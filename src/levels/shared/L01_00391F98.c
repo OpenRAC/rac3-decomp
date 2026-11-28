@@ -1430,8 +1430,8 @@ void func_L01_00394AF0(u8 *m) {
     extern void func_L01_004C7D98(void *, void *);
     extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
     extern void func_L01_00395020(void *);
-    extern void func_L01_003303B8(void *, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    extern void func_L01_00446780(void *, void *, s32, s32, s32, s32, f32, f32, f32);
+    extern void func_L01_003303B8_00394AF0(void *, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+    extern void func_L01_00446780_00394AF0(void *, void *, s32, s32, s32, s32, f32, f32, f32);
     extern s32 func_003D5630(void);
     extern void func_L01_00395288(void *, s32);
     extern f32 func_003824E0(f32, f32);
@@ -1475,11 +1475,11 @@ void func_L01_00394AF0(u8 *m) {
                 cheap = D_L01_001D673C == 0;
                 if (!small) {
                     func_L01_00395020(&impact);
-                    func_L01_003303B8(&impact, 0.5f, 0, 2, 2, 2, 5, 2, 0, 0.0f, 0.0f, 2.0f, cheap, 0, 0, 0, 0, 0, 0x10000, 0, 0x00FF2E10, 0x00FF8020, 0x00FF7F40, 0x00FF3020, 0x00FF8F5F, 0x00FF8020, 0x7FFF3030, 0x28FF8020, 0x00FF8040, 0);
-                    func_L01_00446780(m, &impact, 0x210000, 0, 1, 0, 2.0f, *(f32 *)(p + 0x3C) * 0.5f, 0.5f);
+                    func_L01_003303B8_00394AF0(&impact, 0.5f, 0, 2, 2, 2, 5, 2, 0, 0.0f, 0.0f, 2.0f, cheap, 0, 0, 0, 0, 0, 0x10000, 0, 0x00FF2E10, 0x00FF8020, 0x00FF7F40, 0x00FF3020, 0x00FF8F5F, 0x00FF8020, 0x7FFF3030, 0x28FF8020, 0x00FF8040, 0);
+                    func_L01_00446780_00394AF0(m, &impact, 0x210000, 0, 1, 0, 2.0f, *(f32 *)(p + 0x3C) * 0.5f, 0.5f);
                 } else {
-                    func_L01_003303B8(&impact, 0.5f, 0, 2, 2, 2, 5, 2, 0, 0.0f, 0.0f, 2.0f, cheap, 0, 0, 0, 0, 0, 0x10000, 0, 0x00FF2E10, 0x00FF8020, 0x00FF7F40, 0x00FF3020, 0x00FF8F5F, 0x00FF8020, 0x7FFF3030, 0x28FF8020, 0x00FF8040, 0);
-                    func_L01_00446780(m, &impact, 0x210000, 0, 1, 0, 2.0f, *(f32 *)(p + 0x3C) * 0.5f, 0.5f);
+                    func_L01_003303B8_00394AF0(&impact, 0.5f, 0, 2, 2, 2, 5, 2, 0, 0.0f, 0.0f, 2.0f, cheap, 0, 0, 0, 0, 0, 0x10000, 0, 0x00FF2E10, 0x00FF8020, 0x00FF7F40, 0x00FF3020, 0x00FF8F5F, 0x00FF8020, 0x7FFF3030, 0x28FF8020, 0x00FF8040, 0);
+                    func_L01_00446780_00394AF0(m, &impact, 0x210000, 0, 1, 0, 2.0f, *(f32 *)(p + 0x3C) * 0.5f, 0.5f);
                 }
                 surface = func_003D5630();
                 if ((u32)surface >= 2 && surface != 11) func_L01_00395288(&impact, !small);
