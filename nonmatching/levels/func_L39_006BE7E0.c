@@ -1,3 +1,21 @@
+/* func_L39_006BE7E0 (level 39 multiplayer page, 95 items): wave 13c c42 near under the line
+ * "-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as" (the neighbours L39_006BE260.c / L39_006C0F38.c):
+ * tools/check.py --flags "@ps2as" level 39: 2318 diff by position, 2459 vs 2505 instructions, 1940 rows
+ * outside a difflib alignment (k8's draft: 2448 / 2094 aligned with -mno-split-addresses @ps2as, 2453 / 2329 with
+ * split addresses, 2219 by position under the file's own line with 1946 instructions).
+ * The line is the split-address one, not k8's -mno-split-addresses: retail builds D_L39_0047E998's address with
+ * a lui $v0 and an addiu two instructions later (gcc's split form; -mno-split-addresses gives the adjacent la
+ * pair), and its `lui $at; lwc1 %lo` loads of D_L39_002495xx are Ps2EeAs macro loads of small-data scalars
+ * (declared here as f32 scalars without .extern hints). All four other C functions of L39_006BE580.c MATCH
+ * under this line, so the whole file can take it.
+ * Changed against k8's draft: the D_L39_002495xx floats as scalars, and the two slot columns D_L39_0024957C /
+ * D_L39_00249580 as locals x1/x2 assigned inside item 8's (x1 + x2) * 0.5f (retail keeps them in $f22/$f23
+ * across the calls; the frame is now retail's 0x24A0 with $f20-$f23 saved).
+ * Still differs: register allocation and sched1 placement of the shared constants (0x706EC8FF in three pseudos,
+ * 1.0f in two, see k8's notes below), 46 instructions short.
+ */
+#include "common.h"
+
 /* func_L39_006BE7E0: near miss (k8, 2026-11-26), from the functional C. Same length as retail (2505 words) but
    2455 word differences, under `-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses @ps2as`
    (the file's line has neither): retail's float constants are lui/ori/mtc1 (SN's assembler expanding li.s) and its
@@ -11,7 +29,7 @@
    every 1000 insns, so the exact RTL count of the source matters. Locals x1/x2 for the two columns, assigned at
    the first use (inside the (x1 + x2) * 0.5f) gave the f22/f23 shape but a 0x24B0 frame.
    Tried: constructors returning the item pointer (sibling func_L39_0068CDA8's shape): worse (2832). */
-/* functional: high. Builds the multiplayer-menu page: 95 stack items (27 plain labels, 67 type-12 slot items, 1 selector) in retail creation order, then the item pointer table in retail order (column-major), and hands the page to func_L39_00689670. Items and array order were extracted from the assembly by a symbolic pass; not byte-exact (2222 diff: scheduling/spill order), frame size matches retail (0x24A0). */
+/* localdecomp:start func_L39_006BE7E0 */
 typedef struct {
     /* 0x00 */ s32 type;
     /* 0x04 */ char label[0x34];
@@ -53,21 +71,21 @@ typedef struct {
 extern u8 D_L39_0047E998[];
 __asm__(".extern D_L39_00249550, 4");
 extern char D_L39_00249550[];
-extern f32 D_L39_00249578[];
-extern f32 D_L39_0024957C[];
-extern f32 D_L39_00249580[];
-extern f32 D_L39_00249584[];
-extern f32 D_L39_00249588[];
-extern f32 D_L39_0024958C[];
-extern f32 D_L39_00249590[];
-extern f32 D_L39_00249594[];
-extern f32 D_L39_00249598[];
-extern f32 D_L39_0024959C[];
-extern f32 D_L39_002495A0[];
-extern f32 D_L39_002495AC[];
-extern f32 D_L39_002495B8[];
-extern f32 D_L39_002495BC[];
-extern f32 D_L39_002495C0[];
+extern f32 D_L39_00249578;
+extern f32 D_L39_0024957C;
+extern f32 D_L39_00249580;
+extern f32 D_L39_00249584;
+extern f32 D_L39_00249588;
+extern f32 D_L39_0024958C;
+extern f32 D_L39_00249590;
+extern f32 D_L39_00249594;
+extern f32 D_L39_00249598;
+extern f32 D_L39_0024959C;
+extern f32 D_L39_002495A0;
+extern f32 D_L39_002495AC;
+extern f32 D_L39_002495B8;
+extern f32 D_L39_002495BC;
+extern f32 D_L39_002495C0;
 extern void *func_L39_00688388(void *);
 extern s32 func_0059A970(s32);
 extern void func_L39_0068CD28(u8 *, s32, f32, f32, f32, f32);
@@ -199,6 +217,8 @@ void *func_L39_006BE7E0(u8 *this)
     Slot_006BE7E0 i93;
     Slot_006BE7E0 i94;
     Page_006BE7E0 page;
+    f32 x1;
+    f32 x2;
 
     func_L39_00688388(this);
     *(u8 **)(this + 0x60) = D_L39_0047E998;
@@ -215,94 +235,94 @@ void *func_L39_006BE7E0(u8 *this)
     plain_init(&i4, func_0059A970(0xFF9), 0.287f, 0.3905f, 0.38f, 0.05f);
     plain_init(&i5, func_0059A970(0x1666), 0.287f, 0.3905f, 0.38f, 0.05f);
     sel_init(&i6, (s32)D_L39_00249550, 0.704f, 0.31f, 0.39999998f, 0.21000001f, 0x25);
-    plain_init(&i7, func_0059A970(0x1332), D_L39_00249578[0], 0.46488887f, D_L39_002495A0[0], 0.05f);
-    plain_init(&i8, func_0059A970(0x1607), ((D_L39_0024957C[0]+D_L39_00249580[0])*0.5f), 0.46488887f, D_L39_002495C0[0], 0.05f);
-    slot_init(&i9, (s32)D_L39_00249550, D_L39_0024958C[0], 0.46488887f, 0.03f, 0.04f, 0xED3F);
-    plain_init(&i10, func_0059A970(0x1631), D_L39_00249590[0], 0.46488887f, D_L39_002495B8[0], 0.05f);
-    plain_init(&i11, func_0059A970(0x1632), D_L39_00249594[0], 0.46488887f, D_L39_002495BC[0], 0.05f);
-    plain_init(&i12, func_0059A970(0x1633), D_L39_00249598[0], 0.46488887f, D_L39_002495C0[0], 0.05f);
-    plain_init(&i13, (s32)D_L39_00249550, D_L39_00249578[0], 0.51066667f, D_L39_002495A0[0], 0.05f);
-    slot_init(&i14, (s32)D_L39_00249550, D_L39_0024957C[0], 0.51066667f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i15, (s32)D_L39_00249550, D_L39_00249580[0], 0.51066667f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i16, (s32)D_L39_00249550, D_L39_00249584[0], 0.51066667f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i17, (s32)D_L39_00249550, D_L39_00249588[0], 0.51066667f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i18, (s32)D_L39_00249550, D_L39_0024958C[0], 0.51066667f, 0.03f, 0.04f, 0xED3D);
-    slot_init(&i19, (s32)D_L39_00249550, D_L39_00249590[0], 0.51066667f, 0.021f, 0.027999999f, 0xED3D);
-    plain_init(&i20, (s32)D_L39_00249550, D_L39_00249594[0], 0.51066667f, D_L39_002495AC[0], 0.05f);
-    slot_init(&i21, (s32)D_L39_00249550, D_L39_00249598[0], 0.51066667f, 0.03f, 0.04f, 0xED3D);
-    slot_init(&i22, (s32)D_L39_00249550, D_L39_00249590[0], 0.51066667f, 0.03f, 0.04f, 0xED3D);
-    plain_init(&i23, (s32)D_L39_00249550, D_L39_00249578[0], 0.55644447f, D_L39_002495A0[0], 0.05f);
-    slot_init(&i24, (s32)D_L39_00249550, D_L39_0024957C[0], 0.55644447f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i25, (s32)D_L39_00249550, D_L39_00249580[0], 0.55644447f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i26, (s32)D_L39_00249550, D_L39_00249584[0], 0.55644447f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i27, (s32)D_L39_00249550, D_L39_00249588[0], 0.55644447f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i28, (s32)D_L39_00249550, D_L39_0024958C[0], 0.55644447f, 0.03f, 0.04f, 0xED3D);
-    slot_init(&i29, (s32)D_L39_00249550, D_L39_00249590[0], 0.55644447f, 0.021f, 0.027999999f, 0xED3D);
-    plain_init(&i30, (s32)D_L39_00249550, D_L39_00249594[0], 0.55644447f, D_L39_002495AC[0], 0.05f);
-    slot_init(&i31, (s32)D_L39_00249550, D_L39_00249598[0], 0.55644447f, 0.03f, 0.04f, 0xED3D);
-    slot_init(&i32, (s32)D_L39_00249550, D_L39_00249590[0], 0.55644447f, 0.03f, 0.04f, 0xED3D);
-    plain_init(&i33, (s32)D_L39_00249550, D_L39_00249578[0], 0.6022222f, D_L39_002495A0[0], 0.05f);
-    slot_init(&i34, (s32)D_L39_00249550, D_L39_0024957C[0], 0.6022222f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i35, (s32)D_L39_00249550, D_L39_00249580[0], 0.6022222f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i36, (s32)D_L39_00249550, D_L39_00249584[0], 0.6022222f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i37, (s32)D_L39_00249550, D_L39_00249588[0], 0.6022222f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i38, (s32)D_L39_00249550, D_L39_0024958C[0], 0.6022222f, 0.03f, 0.04f, 0xED3D);
-    slot_init(&i39, (s32)D_L39_00249550, D_L39_00249590[0], 0.6022222f, 0.021f, 0.027999999f, 0xED3D);
-    plain_init(&i40, (s32)D_L39_00249550, D_L39_00249594[0], 0.6022222f, D_L39_002495AC[0], 0.05f);
-    slot_init(&i41, (s32)D_L39_00249550, D_L39_00249598[0], 0.6022222f, 0.03f, 0.04f, 0xED3D);
-    slot_init(&i42, (s32)D_L39_00249550, D_L39_00249590[0], 0.6022222f, 0.03f, 0.04f, 0xED3D);
-    plain_init(&i43, (s32)D_L39_00249550, D_L39_00249578[0], 0.648f, D_L39_002495A0[0], 0.05f);
-    slot_init(&i44, (s32)D_L39_00249550, D_L39_0024957C[0], 0.648f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i45, (s32)D_L39_00249550, D_L39_00249580[0], 0.648f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i46, (s32)D_L39_00249550, D_L39_00249584[0], 0.648f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i47, (s32)D_L39_00249550, D_L39_00249588[0], 0.648f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i48, (s32)D_L39_00249550, D_L39_0024958C[0], 0.648f, 0.03f, 0.04f, 0xED3D);
-    slot_init(&i49, (s32)D_L39_00249550, D_L39_00249590[0], 0.648f, 0.021f, 0.027999999f, 0xED3D);
-    plain_init(&i50, (s32)D_L39_00249550, D_L39_00249594[0], 0.648f, D_L39_002495AC[0], 0.05f);
-    slot_init(&i51, (s32)D_L39_00249550, D_L39_00249598[0], 0.648f, 0.03f, 0.04f, 0xED3D);
-    slot_init(&i52, (s32)D_L39_00249550, D_L39_00249590[0], 0.648f, 0.03f, 0.04f, 0xED3D);
-    plain_init(&i53, (s32)D_L39_00249550, D_L39_00249578[0], 0.6937778f, D_L39_002495A0[0], 0.05f);
-    slot_init(&i54, (s32)D_L39_00249550, D_L39_0024957C[0], 0.6937778f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i55, (s32)D_L39_00249550, D_L39_00249580[0], 0.6937778f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i56, (s32)D_L39_00249550, D_L39_00249584[0], 0.6937778f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i57, (s32)D_L39_00249550, D_L39_00249588[0], 0.6937778f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i58, (s32)D_L39_00249550, D_L39_0024958C[0], 0.6937778f, 0.03f, 0.04f, 0xED3D);
-    slot_init(&i59, (s32)D_L39_00249550, D_L39_00249590[0], 0.6937778f, 0.021f, 0.027999999f, 0xED3D);
-    plain_init(&i60, (s32)D_L39_00249550, D_L39_00249594[0], 0.6937778f, D_L39_002495AC[0], 0.05f);
-    slot_init(&i61, (s32)D_L39_00249550, D_L39_00249598[0], 0.6937778f, 0.03f, 0.04f, 0xED3D);
-    slot_init(&i62, (s32)D_L39_00249550, D_L39_00249590[0], 0.6937778f, 0.03f, 0.04f, 0xED3D);
-    plain_init(&i63, (s32)D_L39_00249550, D_L39_00249578[0], 0.73955554f, D_L39_002495A0[0], 0.05f);
-    slot_init(&i64, (s32)D_L39_00249550, D_L39_0024957C[0], 0.73955554f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i65, (s32)D_L39_00249550, D_L39_00249580[0], 0.73955554f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i66, (s32)D_L39_00249550, D_L39_00249584[0], 0.73955554f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i67, (s32)D_L39_00249550, D_L39_00249588[0], 0.73955554f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i68, (s32)D_L39_00249550, D_L39_0024958C[0], 0.73955554f, 0.03f, 0.04f, 0xED3D);
-    slot_init(&i69, (s32)D_L39_00249550, D_L39_00249590[0], 0.73955554f, 0.021f, 0.027999999f, 0xED3D);
-    plain_init(&i70, (s32)D_L39_00249550, D_L39_00249594[0], 0.73955554f, D_L39_002495AC[0], 0.05f);
-    slot_init(&i71, (s32)D_L39_00249550, D_L39_00249598[0], 0.73955554f, 0.03f, 0.04f, 0xED3D);
-    slot_init(&i72, (s32)D_L39_00249550, D_L39_00249590[0], 0.73955554f, 0.03f, 0.04f, 0xED3D);
-    plain_init(&i73, (s32)D_L39_00249550, D_L39_00249578[0], 0.78533334f, D_L39_002495A0[0], 0.05f);
-    slot_init(&i74, (s32)D_L39_00249550, D_L39_0024957C[0], 0.78533334f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i75, (s32)D_L39_00249550, D_L39_00249580[0], 0.78533334f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i76, (s32)D_L39_00249550, D_L39_00249584[0], 0.78533334f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i77, (s32)D_L39_00249550, D_L39_00249588[0], 0.78533334f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i78, (s32)D_L39_00249550, D_L39_0024958C[0], 0.78533334f, 0.03f, 0.04f, 0xED3D);
-    slot_init(&i79, (s32)D_L39_00249550, D_L39_00249590[0], 0.78533334f, 0.021f, 0.027999999f, 0xED3D);
-    plain_init(&i80, (s32)D_L39_00249550, D_L39_00249594[0], 0.78533334f, D_L39_002495AC[0], 0.05f);
-    slot_init(&i81, (s32)D_L39_00249550, D_L39_00249598[0], 0.78533334f, 0.03f, 0.04f, 0xED3D);
-    slot_init(&i82, (s32)D_L39_00249550, D_L39_00249590[0], 0.78533334f, 0.03f, 0.04f, 0xED3D);
-    plain_init(&i83, (s32)D_L39_00249550, D_L39_00249578[0], 0.83111113f, D_L39_002495A0[0], 0.05f);
-    slot_init(&i84, (s32)D_L39_00249550, D_L39_0024957C[0], 0.83111113f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i85, (s32)D_L39_00249550, D_L39_00249580[0], 0.83111113f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i86, (s32)D_L39_00249550, D_L39_00249584[0], 0.83111113f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i87, (s32)D_L39_00249550, D_L39_00249588[0], 0.83111113f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i88, (s32)D_L39_00249550, D_L39_0024958C[0], 0.83111113f, 0.03f, 0.04f, 0xED3D);
-    slot_init(&i89, (s32)D_L39_00249550, D_L39_00249590[0], 0.83111113f, 0.021f, 0.027999999f, 0xED3D);
-    plain_init(&i90, (s32)D_L39_00249550, D_L39_00249594[0], 0.83111113f, D_L39_002495AC[0], 0.05f);
-    slot_init(&i91, (s32)D_L39_00249550, D_L39_00249598[0], 0.83111113f, 0.03f, 0.04f, 0xED3D);
-    slot_init(&i92, (s32)D_L39_00249550, D_L39_00249590[0], 0.83111113f, 0.03f, 0.04f, 0xED3D);
-    slot_init(&i93, (s32)D_L39_00249550, D_L39_0024959C[0], 0.46488887f, 0.03f, 0.04f, 0xED2B);
-    slot_init(&i94, (s32)D_L39_00249550, D_L39_0024959C[0], 0.46488887f, 0.03f, 0.04f, 0xED2B);
+    plain_init(&i7, func_0059A970(0x1332), D_L39_00249578, 0.46488887f, D_L39_002495A0, 0.05f);
+    plain_init(&i8, func_0059A970(0x1607), (((x1 = D_L39_0024957C)+(x2 = D_L39_00249580))*0.5f), 0.46488887f, D_L39_002495C0, 0.05f);
+    slot_init(&i9, (s32)D_L39_00249550, D_L39_0024958C, 0.46488887f, 0.03f, 0.04f, 0xED3F);
+    plain_init(&i10, func_0059A970(0x1631), D_L39_00249590, 0.46488887f, D_L39_002495B8, 0.05f);
+    plain_init(&i11, func_0059A970(0x1632), D_L39_00249594, 0.46488887f, D_L39_002495BC, 0.05f);
+    plain_init(&i12, func_0059A970(0x1633), D_L39_00249598, 0.46488887f, D_L39_002495C0, 0.05f);
+    plain_init(&i13, (s32)D_L39_00249550, D_L39_00249578, 0.51066667f, D_L39_002495A0, 0.05f);
+    slot_init(&i14, (s32)D_L39_00249550, x1, 0.51066667f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i15, (s32)D_L39_00249550, x2, 0.51066667f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i16, (s32)D_L39_00249550, D_L39_00249584, 0.51066667f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i17, (s32)D_L39_00249550, D_L39_00249588, 0.51066667f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i18, (s32)D_L39_00249550, D_L39_0024958C, 0.51066667f, 0.03f, 0.04f, 0xED3D);
+    slot_init(&i19, (s32)D_L39_00249550, D_L39_00249590, 0.51066667f, 0.021f, 0.027999999f, 0xED3D);
+    plain_init(&i20, (s32)D_L39_00249550, D_L39_00249594, 0.51066667f, D_L39_002495AC, 0.05f);
+    slot_init(&i21, (s32)D_L39_00249550, D_L39_00249598, 0.51066667f, 0.03f, 0.04f, 0xED3D);
+    slot_init(&i22, (s32)D_L39_00249550, D_L39_00249590, 0.51066667f, 0.03f, 0.04f, 0xED3D);
+    plain_init(&i23, (s32)D_L39_00249550, D_L39_00249578, 0.55644447f, D_L39_002495A0, 0.05f);
+    slot_init(&i24, (s32)D_L39_00249550, x1, 0.55644447f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i25, (s32)D_L39_00249550, x2, 0.55644447f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i26, (s32)D_L39_00249550, D_L39_00249584, 0.55644447f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i27, (s32)D_L39_00249550, D_L39_00249588, 0.55644447f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i28, (s32)D_L39_00249550, D_L39_0024958C, 0.55644447f, 0.03f, 0.04f, 0xED3D);
+    slot_init(&i29, (s32)D_L39_00249550, D_L39_00249590, 0.55644447f, 0.021f, 0.027999999f, 0xED3D);
+    plain_init(&i30, (s32)D_L39_00249550, D_L39_00249594, 0.55644447f, D_L39_002495AC, 0.05f);
+    slot_init(&i31, (s32)D_L39_00249550, D_L39_00249598, 0.55644447f, 0.03f, 0.04f, 0xED3D);
+    slot_init(&i32, (s32)D_L39_00249550, D_L39_00249590, 0.55644447f, 0.03f, 0.04f, 0xED3D);
+    plain_init(&i33, (s32)D_L39_00249550, D_L39_00249578, 0.6022222f, D_L39_002495A0, 0.05f);
+    slot_init(&i34, (s32)D_L39_00249550, x1, 0.6022222f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i35, (s32)D_L39_00249550, x2, 0.6022222f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i36, (s32)D_L39_00249550, D_L39_00249584, 0.6022222f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i37, (s32)D_L39_00249550, D_L39_00249588, 0.6022222f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i38, (s32)D_L39_00249550, D_L39_0024958C, 0.6022222f, 0.03f, 0.04f, 0xED3D);
+    slot_init(&i39, (s32)D_L39_00249550, D_L39_00249590, 0.6022222f, 0.021f, 0.027999999f, 0xED3D);
+    plain_init(&i40, (s32)D_L39_00249550, D_L39_00249594, 0.6022222f, D_L39_002495AC, 0.05f);
+    slot_init(&i41, (s32)D_L39_00249550, D_L39_00249598, 0.6022222f, 0.03f, 0.04f, 0xED3D);
+    slot_init(&i42, (s32)D_L39_00249550, D_L39_00249590, 0.6022222f, 0.03f, 0.04f, 0xED3D);
+    plain_init(&i43, (s32)D_L39_00249550, D_L39_00249578, 0.648f, D_L39_002495A0, 0.05f);
+    slot_init(&i44, (s32)D_L39_00249550, x1, 0.648f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i45, (s32)D_L39_00249550, x2, 0.648f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i46, (s32)D_L39_00249550, D_L39_00249584, 0.648f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i47, (s32)D_L39_00249550, D_L39_00249588, 0.648f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i48, (s32)D_L39_00249550, D_L39_0024958C, 0.648f, 0.03f, 0.04f, 0xED3D);
+    slot_init(&i49, (s32)D_L39_00249550, D_L39_00249590, 0.648f, 0.021f, 0.027999999f, 0xED3D);
+    plain_init(&i50, (s32)D_L39_00249550, D_L39_00249594, 0.648f, D_L39_002495AC, 0.05f);
+    slot_init(&i51, (s32)D_L39_00249550, D_L39_00249598, 0.648f, 0.03f, 0.04f, 0xED3D);
+    slot_init(&i52, (s32)D_L39_00249550, D_L39_00249590, 0.648f, 0.03f, 0.04f, 0xED3D);
+    plain_init(&i53, (s32)D_L39_00249550, D_L39_00249578, 0.6937778f, D_L39_002495A0, 0.05f);
+    slot_init(&i54, (s32)D_L39_00249550, x1, 0.6937778f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i55, (s32)D_L39_00249550, x2, 0.6937778f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i56, (s32)D_L39_00249550, D_L39_00249584, 0.6937778f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i57, (s32)D_L39_00249550, D_L39_00249588, 0.6937778f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i58, (s32)D_L39_00249550, D_L39_0024958C, 0.6937778f, 0.03f, 0.04f, 0xED3D);
+    slot_init(&i59, (s32)D_L39_00249550, D_L39_00249590, 0.6937778f, 0.021f, 0.027999999f, 0xED3D);
+    plain_init(&i60, (s32)D_L39_00249550, D_L39_00249594, 0.6937778f, D_L39_002495AC, 0.05f);
+    slot_init(&i61, (s32)D_L39_00249550, D_L39_00249598, 0.6937778f, 0.03f, 0.04f, 0xED3D);
+    slot_init(&i62, (s32)D_L39_00249550, D_L39_00249590, 0.6937778f, 0.03f, 0.04f, 0xED3D);
+    plain_init(&i63, (s32)D_L39_00249550, D_L39_00249578, 0.73955554f, D_L39_002495A0, 0.05f);
+    slot_init(&i64, (s32)D_L39_00249550, x1, 0.73955554f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i65, (s32)D_L39_00249550, x2, 0.73955554f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i66, (s32)D_L39_00249550, D_L39_00249584, 0.73955554f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i67, (s32)D_L39_00249550, D_L39_00249588, 0.73955554f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i68, (s32)D_L39_00249550, D_L39_0024958C, 0.73955554f, 0.03f, 0.04f, 0xED3D);
+    slot_init(&i69, (s32)D_L39_00249550, D_L39_00249590, 0.73955554f, 0.021f, 0.027999999f, 0xED3D);
+    plain_init(&i70, (s32)D_L39_00249550, D_L39_00249594, 0.73955554f, D_L39_002495AC, 0.05f);
+    slot_init(&i71, (s32)D_L39_00249550, D_L39_00249598, 0.73955554f, 0.03f, 0.04f, 0xED3D);
+    slot_init(&i72, (s32)D_L39_00249550, D_L39_00249590, 0.73955554f, 0.03f, 0.04f, 0xED3D);
+    plain_init(&i73, (s32)D_L39_00249550, D_L39_00249578, 0.78533334f, D_L39_002495A0, 0.05f);
+    slot_init(&i74, (s32)D_L39_00249550, x1, 0.78533334f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i75, (s32)D_L39_00249550, x2, 0.78533334f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i76, (s32)D_L39_00249550, D_L39_00249584, 0.78533334f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i77, (s32)D_L39_00249550, D_L39_00249588, 0.78533334f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i78, (s32)D_L39_00249550, D_L39_0024958C, 0.78533334f, 0.03f, 0.04f, 0xED3D);
+    slot_init(&i79, (s32)D_L39_00249550, D_L39_00249590, 0.78533334f, 0.021f, 0.027999999f, 0xED3D);
+    plain_init(&i80, (s32)D_L39_00249550, D_L39_00249594, 0.78533334f, D_L39_002495AC, 0.05f);
+    slot_init(&i81, (s32)D_L39_00249550, D_L39_00249598, 0.78533334f, 0.03f, 0.04f, 0xED3D);
+    slot_init(&i82, (s32)D_L39_00249550, D_L39_00249590, 0.78533334f, 0.03f, 0.04f, 0xED3D);
+    plain_init(&i83, (s32)D_L39_00249550, D_L39_00249578, 0.83111113f, D_L39_002495A0, 0.05f);
+    slot_init(&i84, (s32)D_L39_00249550, x1, 0.83111113f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i85, (s32)D_L39_00249550, x2, 0.83111113f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i86, (s32)D_L39_00249550, D_L39_00249584, 0.83111113f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i87, (s32)D_L39_00249550, D_L39_00249588, 0.83111113f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i88, (s32)D_L39_00249550, D_L39_0024958C, 0.83111113f, 0.03f, 0.04f, 0xED3D);
+    slot_init(&i89, (s32)D_L39_00249550, D_L39_00249590, 0.83111113f, 0.021f, 0.027999999f, 0xED3D);
+    plain_init(&i90, (s32)D_L39_00249550, D_L39_00249594, 0.83111113f, D_L39_002495AC, 0.05f);
+    slot_init(&i91, (s32)D_L39_00249550, D_L39_00249598, 0.83111113f, 0.03f, 0.04f, 0xED3D);
+    slot_init(&i92, (s32)D_L39_00249550, D_L39_00249590, 0.83111113f, 0.03f, 0.04f, 0xED3D);
+    slot_init(&i93, (s32)D_L39_00249550, D_L39_0024959C, 0.46488887f, 0.03f, 0.04f, 0xED2B);
+    slot_init(&i94, (s32)D_L39_00249550, D_L39_0024959C, 0.46488887f, 0.03f, 0.04f, 0xED2B);
     base_006BE7E0(&page.b, 0, 1.0f, 1.0f, 1.0f, 1.0f);
     page.f48 = 0x2E;
     page.count = 0;
@@ -409,4 +429,4 @@ void *func_L39_006BE7E0(u8 *this)
     func_L39_00689670(this, &page);
     return this;
 }
-
+/* localdecomp:end func_L39_006BE7E0 */
