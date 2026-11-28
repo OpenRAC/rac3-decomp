@@ -3878,6 +3878,7 @@ levels	func_L01_0032FBA0	34	-
 levels	func_L01_0032FBE0	34	-
 levels	func_L01_0032FC70	34	-
 levels	func_L01_0032FF68	34	-
+levels	func_L01_003302F8	34	-
 levels	func_L01_00330390	34	-
 levels	func_L01_00331D28	51	-
 levels	func_L01_00331DD0	51	-
@@ -4341,6 +4342,7 @@ levels	func_L01_003ABD60	12	-
 levels	func_L01_003ABE88	12	-
 levels	func_L01_003ABF48	14	-
 levels	func_L01_003AC110	12	-
+levels	func_L01_003AC840	2	-
 levels	func_L01_003AC950	2	-
 levels	func_L01_003ACAD0	12	-
 levels	func_L01_003ACCD8	12	-
@@ -4673,6 +4675,7 @@ levels	func_L01_003D6578	34	-
 levels	func_L01_003D6F10	51	-
 levels	func_L01_003D7100	51	-
 levels	func_L01_003D7168	51	-
+levels	func_L01_003D7220	51	-
 levels	func_L01_003D72E0	51	-
 levels	func_L01_003D7510	51	-
 levels	func_L01_003D8780	34	-
@@ -4693,6 +4696,7 @@ levels	func_L01_003DC690	6	-
 levels	func_L01_003DD0F8	34	-
 levels	func_L01_003DD310	34	-
 levels	func_L01_003DD390	34	-
+levels	func_L01_003DDC58	34	-
 levels	func_L01_003DDDA8	34	-
 levels	func_L01_003DE198	34	-
 levels	func_L01_003DE3A8	34	-
@@ -5589,6 +5593,7 @@ levels	func_L01_0046BA78	34	-
 levels	func_L01_0046BAE0	51	-
 levels	func_L01_0046BC18	51	-
 levels	func_L01_0046BCB0	51	-
+levels	func_L01_0046C260	51	-
 levels	func_L01_0046C2E8	34	-
 levels	func_L01_0046C418	34	-
 levels	func_L01_0046C470	34	-
@@ -5609,6 +5614,7 @@ levels	func_L01_0046DBE8	51	-
 levels	func_L01_0046DC50	34	-
 levels	func_L01_0046DF90	51	-
 levels	func_L01_0046E078	34	-
+levels	func_L01_0046E318	51	-
 levels	func_L01_0046E4A0	51	-
 levels	func_L01_0046E4D8	51	-
 levels	func_L01_0046E4F0	51	-
@@ -14705,6 +14711,7 @@ levels	func_L39_006B4928	1	-
 levels	func_L39_006B49F8	1	-
 levels	func_L39_006B4A78	1	-
 levels	func_L39_006B4B08	1	-
+levels	func_L39_006B4C30	1	-
 levels	func_L39_006B4F50	1	-
 levels	func_L39_006B5288	1	-
 levels	func_L39_006B52A0	1	-
