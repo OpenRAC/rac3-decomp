@@ -27,6 +27,10 @@ byte for byte that of a build with `--no-cache`.
    objects with its own assembler, ee-as 2.10-ee-001003-1: `@eeas` on the file's line
    (tools/eeas.py) assembles the file with it instead of with one of SN's. Like any flag, it
    applies to the whole file.
+   The binary is patched first (`python3 tools/eeas.py --patch`): as shipped it moves macro
+   expansions with an overlapping `memcpy`, so its output depended on the machine's glibc, CPU and
+   locale; the patch makes that copy the forward copy retail's objects have (docs/wiki/
+   Toolchain-and-Build.md, `@eeas`).
 3. **No step may change what the compiler emitted**, except what retail's assembler or linker did
    to that code. The steps that do this are the US project's (`tools/asm_filter.py`: the
    short-loop and divide padding of SN's assembler, `sq`/`lq` saves of `$ra` for the functions in

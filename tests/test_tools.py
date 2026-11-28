@@ -192,6 +192,13 @@ class FlagTableTest(unittest.TestCase):
                     eeas.program()
                 with self.assertRaises(FileNotFoundError):
                     eeas.program(os.path.join(d, "missing"))
+            # the overlapping-memcpy fix: any other file passes the check, and only the shipped
+            # binary can be patched (the patch is the same length as what it replaces)
+            eeas.check_program(prog)
+            with self.assertRaises(SystemExit):
+                eeas.patch(prog)
+            self.assertFalse(os.path.exists(prog + ".orig"))
+            self.assertEqual(len(eeas.PATCH_OLD), len(eeas.PATCH_NEW))
 
     @unittest.skipUnless(importlib.util.find_spec("elftools") and importlib.util.find_spec("capstone"),
                          "tools/check.py needs pyelftools and capstone")

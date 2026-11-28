@@ -77,23 +77,83 @@ def as_options(flags, cflags=()):
     return out
 
 
-# The locale ee-as runs in. Under the C (or POSIX) locale, or with none set, ee-as 2.10-ee
-# assembles some macros wrongly: in func_L39_004D7770 the jump table load `lw $3,$L25($2)`
-# becomes `lw $v1,0($v1)` where retail has the expansion's `lui $v1,%hi(...)` (the object
-# carries the R_MIPS_HI16 either way). Under a UTF-8 locale it gives retail's lui. The build
-# boxes are told to run with LC_ALL=C (WORKFLOW.md, for other toolchains), so it is set here.
-LOCALE = "C.UTF-8"
+# The program as shipped has a bug that makes its output depend on the machine: md_convert_frag
+# (tc-mips.c), shrinking a relaxed macro expansion, moves the frag's variable part back with
+# memcpy() over overlapping memory (`memcpy(p - removed, p, size)`). Glibc's memcpy, as today's
+# i386 builds of it pick it for the CPU, the size and the alignment, may copy such a range in an
+# order that overwrites bytes before it reads them: an expansion's `lui` then comes out as the
+# expansion's last instruction (func_L39_004D7770's `lw $3,$L25($2)` as `lw $v1,0($v1)`,
+# func_L39_004D05D8's `lbu $2,D_L39_00443890($5)` as a second `lbu`). The frag's address, so
+# whether a copy goes wrong, moves with the heap: the locale (setlocale's allocations), the
+# glibc version and the CPU all change it, which is why LC_ALL=C broke level 39 on one machine and
+# C.UTF-8 on another. The glibc of 2000 copied forwards, which is what retail's objects have.
+# patch() replaces that one call with a forward copy (`rep movsb`, 12 bytes in place of the call
+# and its argument pushes; the function restores %esp from %ebp, and %edi is free there), so
+# every machine, locale and environment gives retail's bytes. program() refuses the unpatched
+# binary.
+ORIGINAL_SHA1 = "f032e5a5c6ab638897feba07464f326ce094fc77"
+PATCHED_SHA1 = "0ba99925e1f33bc87db179fc7524eaf4bf549ce3"
+PATCH_OFFSET = 0x31DCC         # file offset of 0x08079DCC, in md_convert_frag
+PATCH_OLD = bytes.fromhex("89d029f0535250e8d8f7fcff")   # mov edx,eax; sub esi,eax; push ebx,edx,eax; call memcpy
+PATCH_NEW = bytes.fromhex("89d729f787d689d9f3a489d6")   # mov edx,edi; sub esi,edi; xchg edx,esi; mov ebx,ecx;
+                                                        # rep movsb; mov edx,esi
+_checked = {}
 
 
-def environment():
-    """The environment for ee-as: the caller's, with LC_ALL set to LOCALE."""
-    return dict(os.environ, LC_ALL=LOCALE)
+def _sha1(path):
+    import hashlib
+    with open(path, "rb") as f:
+        return hashlib.sha1(f.read()).hexdigest()
+
+
+def check_program(p):
+    """Raise RuntimeError when P is the unpatched ee-as binary itself (a wrapper script that runs
+    it elsewhere, e.g. in a container, cannot be checked here: patch the binary it runs)."""
+    st = os.stat(p)
+    key = (p, st.st_size, st.st_mtime_ns)
+    if key not in _checked:
+        _checked[key] = st.st_size == 2169068 and _sha1(p) == ORIGINAL_SHA1
+    if _checked[key]:
+        raise RuntimeError("%s is Sony's ee-as %s without the overlapping-memcpy fix, whose output depends on "
+                           "the locale and the machine: run `python3 tools/eeas.py --patch %s` (keeps the "
+                           "original as %s.orig)" % (p, VERSION, p, p))
+
+
+def patch(path):
+    """Patch the ee-as binary at PATH in place (the original kept as PATH.orig). Returns a message."""
+    with open(path, "rb") as f:
+        data = bytearray(f.read())
+    import hashlib
+    sha = hashlib.sha1(data).hexdigest()
+    if sha == PATCHED_SHA1:
+        return "%s: already patched" % path
+    if sha != ORIGINAL_SHA1 or data[PATCH_OFFSET:PATCH_OFFSET + len(PATCH_OLD)] != PATCH_OLD:
+        raise SystemExit("%s: not ee-as %s (SHA-1 %s, expected %s)" % (path, VERSION, sha, ORIGINAL_SHA1))
+    data[PATCH_OFFSET:PATCH_OFFSET + len(PATCH_NEW)] = PATCH_NEW
+    assert hashlib.sha1(data).hexdigest() == PATCHED_SHA1
+    orig = path + ".orig"
+    if not os.path.exists(orig):
+        os.rename(path, orig)
+    mode = os.stat(orig).st_mode
+    with open(path, "wb") as f:
+        f.write(data)
+    os.chmod(path, mode)
+    return "%s: patched (SHA-1 %s; the original is %s)" % (path, PATCHED_SHA1, orig)
 
 
 def assemble(flags, cflags, spath, opath, cwd=None, path=None, capture=False):
     """Assemble spath into opath with Sony's ee-as. Returns the CompletedProcess."""
-    cmd = [program(path)] + as_options(flags, cflags) + ["-o", opath, spath]
+    prog = program(path)
+    check_program(prog)
+    cmd = [prog] + as_options(flags, cflags) + ["-o", opath, spath]
     if capture:
-        return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=environment())
+        return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
     print(" ".join(cmd), flush=True)
-    return subprocess.run(cmd, cwd=cwd, env=environment())
+    return subprocess.run(cmd, cwd=cwd)
+
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) != 3 or sys.argv[1] != "--patch":
+        raise SystemExit("usage: python3 tools/eeas.py --patch PATH/TO/ee-as   (the i386 Linux binary itself)")
+    print(patch(os.path.expanduser(sys.argv[2])))
