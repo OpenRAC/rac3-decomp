@@ -6067,6 +6067,8 @@
 #define func_L39_004B5548 func_L39_004B5748
 #define func_L39_004B5710 func_L39_004B5910
 #define func_L39_004B5738 func_L39_004B5938
+#define func_L39_004B5750 func_L39_004B5950
+#define func_L39_004B5758 func_L39_004B5958
 #define func_L39_004B5760 func_L39_004B5960
 #define func_L39_004B57D8 func_L39_004B59D8
 #define func_L39_004B59E8 func_L39_004B5BE8
