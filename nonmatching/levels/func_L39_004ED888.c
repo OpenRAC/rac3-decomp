@@ -1,5 +1,19 @@
 #include "common.h"
 
+/* func_L39_004ED888 (PR #169, gelatinous-bullion, 2026-11-28): OpenSSL 0.9.x SHA1_Update, the public
+   source with `p[sw] = l; sw++;` in place of `p[sw++] = l;`. It MATCHES only when the compiler runs
+   under a wibo whose HeapAlloc leaves non-zero bytes after each block (#169's patch: heapAllocFromRecord
+   rounds the request to 8 and fills 16 bytes of 0x5A after it); with the stock wibo everyone builds with
+   it is 20 diff (tools/check.py, the file's @ee29 @eeas line, 2026-11-28, under LC_ALL=C and C.UTF-8).
+   Why: the 2.9-ee cc1 does not grow reg_single_usage when loop.c's biv-increment conversion makes more
+   than 16 new registers, and combine_givs' "single-use DEST_REG" test reads past the array. Arrays of up
+   to 1016 bytes come from the static CRT's small-block heap (the same everywhere); larger ones from
+   HeapAlloc, where on Windows the bytes past the block are the next block's header (non-zero) and under
+   wibo's mimalloc are zero, so another giv wins the main loop's tie. The draft moves to src/ if the
+   project adopts a HeapAlloc-faithful wibo (a fidelity fix for decompals/wibo).
+
+   The closest form under the stock wibo is the earlier draft's, 2 diff, notes below: */
+
 /* func_L39_004ED888 (first draft, fresh entry; wave 13b r31): OpenSSL 0.9.x SHA1_Update with the block
    function taken from c->block (the file's SHA1_Init func_L39_004ED820 sets it, SHA1_Final func_L39_004EE378
    calls it). 2 diff under the file's line (p10/check.py): the 4-word inner loop of the while (len >= 64)
@@ -14,7 +28,12 @@
    data[i] reads, p = c->data moved. */
 
 /* localdecomp:start func_L39_004ED888 */
-/* OpenSSL 0.9.x SHA1_Update (sha_dgst.c, public source); ULONG is u64, sha1_block is c->block */
+/* OpenSSL 0.9.x SHA1_Update (sha_dgst.c, public source); ULONG is u64.
+   The main block loop's pointer choice depends on the 2.9-ee cc1 reading past the end of
+   reg_single_usage (loop.c combine_givs): on Windows the bytes after a HeapAlloc block are the next
+   block's header, so it needs a wibo whose HeapAlloc leaves non-zero bytes there (stock wibo's
+   mimalloc gives zeros, 20 words differ). Where that array ends depends on the function's pseudo
+   count: `p[sw] = l; sw++;` (two fewer temporaries than `p[sw++] = l;`) puts it where retail's was. */
 typedef struct {
     u64 h0, h1, h2, h3, h4;
     u64 Nl, Nh;
@@ -23,19 +42,22 @@ typedef struct {
     void (*block)();
 } S_004ED888;
 
+#define c2nl_004ED888(c, l) (l = (((u64)(*((c)++))) << 24), \
+                             l |= (((u64)(*((c)++))) << 16), \
+                             l |= (((u64)(*((c)++))) << 8), \
+                             l |= (((u64)(*((c)++)))))
+
 void func_L39_004ED888(S_004ED888 *c, u8 *data, u64 len) {
     u64 *p;
     s32 ew, ec, sw, sc;
     u64 l;
 
-    if (len == 0) {
+    if (len == 0)
         return;
-    }
 
     l = (c->Nl + (len << 3)) & 0xffffffff;
-    if (l < c->Nl) {
+    if (l < c->Nl)
         c->Nh++;
-    }
     c->Nh += (len >> 29);
     c->Nl = l;
 
@@ -52,12 +74,10 @@ void func_L39_004ED888(S_004ED888 *c, u8 *data, u64 len) {
             case 2: l |= ((u64)(*(data++))) << 8;
             case 3: l |= ((u64)(*(data++)));
             }
-            p[sw++] = l;
+            p[sw] = l;
+            sw++;
             for (; sw < 16; sw++) {
-                l = ((u64)(*(data++))) << 24;
-                l |= ((u64)(*(data++))) << 16;
-                l |= ((u64)(*(data++))) << 8;
-                l |= ((u64)(*(data++)));
+                c2nl_004ED888(data, l);
                 p[sw] = l;
             }
             len -= (64 - c->num);
@@ -86,12 +106,10 @@ void func_L39_004ED888(S_004ED888 *c, u8 *data, u64 len) {
                 case 2: l |= ((u64)(*(data++))) << 8;
                 case 3: l |= ((u64)(*(data++)));
                 }
-                p[sw++] = l;
+                p[sw] = l;
+                sw++;
                 for (; sw < ew; sw++) {
-                    l = ((u64)(*(data++))) << 24;
-                    l |= ((u64)(*(data++))) << 16;
-                    l |= ((u64)(*(data++))) << 8;
-                    l |= ((u64)(*(data++)));
+                    c2nl_004ED888(data, l);
                     p[sw] = l;
                 }
                 if (ec) {
@@ -108,29 +126,14 @@ void func_L39_004ED888(S_004ED888 *c, u8 *data, u64 len) {
             return;
         }
     }
+
     p = c->data;
     while (len >= 64) {
-        for (sw = 0; sw < 4; sw++) {
-            l = ((u64)(*(data++))) << 24;
-            l |= ((u64)(*(data++))) << 16;
-            l |= ((u64)(*(data++))) << 8;
-            l |= ((u64)(*(data++)));
-            *(p++) = l;
-            l = ((u64)(*(data++))) << 24;
-            l |= ((u64)(*(data++))) << 16;
-            l |= ((u64)(*(data++))) << 8;
-            l |= ((u64)(*(data++)));
-            *(p++) = l;
-            l = ((u64)(*(data++))) << 24;
-            l |= ((u64)(*(data++))) << 16;
-            l |= ((u64)(*(data++))) << 8;
-            l |= ((u64)(*(data++)));
-            *(p++) = l;
-            l = ((u64)(*(data++))) << 24;
-            l |= ((u64)(*(data++))) << 16;
-            l |= ((u64)(*(data++))) << 8;
-            l |= ((u64)(*(data++)));
-            *(p++) = l;
+        for (sw = 16 / 4; sw; sw--) {
+            c2nl_004ED888(data, l); *(p++) = l;
+            c2nl_004ED888(data, l); *(p++) = l;
+            c2nl_004ED888(data, l); *(p++) = l;
+            c2nl_004ED888(data, l); *(p++) = l;
         }
         p = c->data;
         c->block(c, p, 64);
@@ -142,10 +145,7 @@ void func_L39_004ED888(S_004ED888 *c, u8 *data, u64 len) {
     ec &= 0x03;
 
     for (sw = 0; sw < ew; sw++) {
-        l = ((u64)(*(data++))) << 24;
-        l |= ((u64)(*(data++))) << 16;
-        l |= ((u64)(*(data++))) << 8;
-        l |= ((u64)(*(data++)));
+        c2nl_004ED888(data, l);
         p[sw] = l;
     }
     l = 0;
