@@ -1,3 +1,8 @@
+/* l01a pass (2026-11-29): 9 diff (tools/check.py, level 01, file flags), from 12: func_L01_004669B0 is called through the alias
+ * func_L01_004669B0_00321A80 with its real prototype (void *, f32, f32, f32, f32, s32, void *, u32, s32), which fixes the 3 argument-move rows.
+ * Left: the hit record (owner/flags stores before the damage load in retail). Tried: all 24 orders of the four field
+ * stores (9 at best: d,o,f,e / d,o,e,f / d,f,o,e), the vec_sub (ab and ba) at each place among them (271-294: vf1/vf2
+ * swap and the sqc2 moves before func_0038CF68's jal), and the end/weapon assignments moved among them (19 or 38). */
 /* func_L01_00321A80 (Claude wave 14 retry r81, 2026-11-28). Replaces the earlier draft of this function (Codex wave 10 near miss). */
 /* PAL near miss, wave 14 retry r81 (2026-11-28): func_L01_00321A80 (1288 B, 34 places), 12 diff under the file's
  * own line (build/codex/wave10/p10/check.py, level 01); r63's near (from the Codex wave 10 draft) had 20.
@@ -32,6 +37,7 @@ extern vu0_v4 D_L01_001EAA20;
 __asm__(".extern D_L01_001DC940, 4");
 void func_L01_00321A80(u8 *self) {
     extern f32 func_L01_0040E548(void *, void *);
+    extern u8 *func_L01_004669B0_00321A80(void *, f32, f32, f32, f32, s32, void *, u32, s32);
     extern s32 func_L01_00446780(u8 *, f32 *, s32, s32, s32, s32, f32, f32, f32);
     extern f32 func_0038D160(f32, f32);
     extern void func_0038CE20(void *, void *, f32);
@@ -87,7 +93,7 @@ void func_L01_00321A80(u8 *self) {
                 position[0] = *(f32 *)(cam + 0x20) + func_L01_00443A18(0.0f, 0.2f);
                 position[1] = *(f32 *)(cam + 0x24) + func_L01_00443A18(0.0f, 0.2f);
                 position[2] = *(f32 *)(cam + 0x28) + func_L01_00443A18(0.0f, 0.2f);
-                particle = func_L01_004669B0(0.0f, 1.0f, 1.01f, size, (u8 *)position, spin, velocity, 0x7F202020, 0);
+                particle = func_L01_004669B0_00321A80(position, 0.0f, 1.0f, 1.01f, size, spin, velocity, 0x7F202020, 0);
                 if (particle != 0) {
                     particle[3] = 0x44;
                     *(s16 *)(particle + 0xA) = 75;

@@ -1,3 +1,8 @@
+/* l01a pass (2026-11-29): 12 diff (tools/check.py, level 01, file flags), from 15. func_L01_004669B0 is called through
+ * the alias func_L01_004669B0_0031E3B8 with (void *, f32, f32, f32, f32, s32, void *, u32, s32), the order its other
+ * callers use. Better still: fix the file's prototype (func_L01_0031D218's block) and that call to
+ * (a1, 0.3f, 1.0f, 1.01f, f, 0, local, v, 1): func_L01_0031D218 checks MATCH at level 01 with it (full build not run). Left: register allocation
+ * only (s5/s6 for the 0x1A4EC0 base and the smoke address, loop 2's color/at-copy s4/s2), as the notes below say. */
 /* func_L01_0031E3B8 (Claude wave 14 r71, 2026-11-28). Replaces the earlier draft of this function (k6 Opus near miss (2026-11-26)). */
 /* PAL near miss (r71, wave 14, 2026-11-28): 15 differences (tools/check.py, level 01, the file's flags), from the k6 Opus draft's 18.
  * Change: loop 2 has its own counter `j`, declared with an initializer (`s32 j = 0;`). Why: with a fresh counter whose first
@@ -26,7 +31,7 @@ void func_L01_0031E3B8(u8 *position, s32 unused, s32 flag, u8 *owner) {
     extern f32 func_003824E0(f32,f32);
     extern f32 func_L01_00443A18(f32,f32);
     extern void func_0038CE20(f32 *,void *,f32);
-    extern u8 *func_L01_004669B0(f32,f32,f32,f32,u8 *,s32,f32 *,u32,s32);
+    extern u8 *func_L01_004669B0_0031E3B8(void *, f32, f32, f32, f32, s32, void *, u32, s32);
     extern f32 func_00382538(void);
     extern void func_00382760(f32 *,f32,f32,f32);
     extern void func_0038CF68(f32 *,s32,f32);
@@ -50,7 +55,7 @@ void func_L01_0031E3B8(u8 *position, s32 unused, s32 flag, u8 *owner) {
         at[0]=*(f32 *)(position+0)+func_L01_00443A18(0.0f,0.1f);
         at[1]=*(f32 *)(position+4)+func_L01_00443A18(0.0f,0.1f);
         at[2]=*(f32 *)(position+8)+func_L01_00443A18(0.0f,0.1f);
- particle=func_L01_004669B0(0.0f,1.0f,1.01f,size,(u8 *)&at,life,velocity,0x7F101010,0);
+ particle=func_L01_004669B0_0031E3B8(&at,0.0f,1.0f,1.01f,size,life,velocity,0x7F101010,0);
         if(particle) {
             u8 *v=particle+0x20;
             *(s16 *)(particle+0xA)=75;
