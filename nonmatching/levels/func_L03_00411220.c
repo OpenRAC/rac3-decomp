@@ -1,3 +1,15 @@
+/* Wave 15 (2026-11-29): 2 words differ (tools/check.py, level 03, the file's flags; the r23 draft below: 4).
+ * Changes: the case 2 loop indexes the $gp scalars directly ((&D_L03_001D6C68)[i], (&D_L03_001D6C78)[i]), which
+ * gives retail's preheader order (6, 1, then the two strength-reduced pointers: their inits are plain symbol sets,
+ * weight +1, so sched1 keeps source order; the r23 pointer locals die at loop.c's giv copies, weight 0, and go first);
+ * and the zero inits in the order a, c, b, e, d. Why: with direct indexing e (pseudo 120) and the case 2 high part
+ * of D_L03_002E5D50 (pseudo 341, 3 refs / 136 insns) tie in global alloc's priority and e (lower number) took $t6;
+ * e = 0 one statement earlier lengthens e's life enough for retail's $t7 (cc1 -dl/-dg dumps). Left: the last two
+ * zero moves of the entry block, retail d ($t0) then e ($t7); here e then d, because sched1 issues them in source
+ * order and e set after d is back to the tie. All 96 orders of the five zero inits with e not last: best 2 (four
+ * orders); e among the three entry stores or after D_L03_001D6AC5 = 0: 3 to 6; e = 1 before the f30 store, u32/u8 e,
+ * copies through temporaries (c, d, the call argument), the pointer locals set inside the loop (8, registers swapped),
+ * pb = pa + 4 / pa[i + 4] forms (4 / 135), dead identical-arm tests on pa/pb after the loop (124+). */
 /* Wave 13 (r23, 2026-11-28) replaces the earlier draft of this function (Codex wave 11 near miss). */
 /* PAL near miss (wave 13, r23): 4 words differ in its file's context with the file's flags (the draft gave 111).
  * Changes against the draft: D_L03_ names in the level 5/7 sibling forms (u8 record addresses on $gp; each
@@ -77,8 +89,8 @@ void func_L03_00411220(void) {
     a = 0;
     c = 0;
     b = 0;
-    d = 0;
     e = 0;
+    d = 0;
     D_L03_001D6AC5 = 0;
     if (D_001D545C == 3) {
         switch (D_L03_001E6800.f30) {
@@ -97,11 +109,9 @@ void func_L03_00411220(void) {
             if (D_L03_001E6800.f34 < (D_L03_001D6C38 * 5 + 2) / 6) {
                 D_L03_002E5CA0.f30 = 0;
                 e = 1;
-                pa = &D_L03_001D6C68;
-                pb = &D_L03_001D6C78;
                 for (i = 0; i < 4 && D_L03_001D6AC5 == 0; i++) {
-                    if (D_L03_001E6800.f34 >= (pa[i] * 5 + 2) / 6) {
-                        if (D_L03_001E6800.f34 <= (pb[i] * 5 + 2) / 6) {
+                    if (D_L03_001E6800.f34 >= ((&D_L03_001D6C68)[i] * 5 + 2) / 6) {
+                        if (D_L03_001E6800.f34 <= ((&D_L03_001D6C78)[i] * 5 + 2) / 6) {
                             D_L03_001D6AC5 = 1;
                         }
                     }
