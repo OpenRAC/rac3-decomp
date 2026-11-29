@@ -6,7 +6,15 @@
  * pos.z = ((vu0_v4 *)(p + 0x10))->z - w * 0.5f, which gives retail's allocation everywhere.
  * Still differs: that one load, lwc1 $f1, 0x18($s3) where retail reads the stack copy, lwc1 $f1, 8($sp).
  * A decomp-permuter run matched only with a dead if (p) e = ...; else e = ...; (the same extra p reference,
- * removed by cross-jumping after reload), which is not plausible source. */
+ * removed by cross-jumping after reload), which is not plausible source.
+ * Wave 15 (2026-11-29): the -dl dump for retail's pos.z -= p[0x1C] * 0.5f gives obj 23 refs/331 insns (priority
+ * 0.278) and p 22/318 (0.277); a reference inside the particle loop counts twice (loop depth), so p needs one more
+ * reference outside the loop or about two fewer live insns. No change (49): p read after the limit test or before
+ * the counter, limit as ?:, the counter as (*cnt)++ / += 1 / through a pointer, the w/down blocks as direct p[0x1C]
+ * updates, a v = p + 0x10 pointer for the after-switch copy, an up-counting particle loop, a case-1 alias
+ * local for obj (cse propagates the copy: refs unchanged); pos.w for the step gives 61. The final code of
+ * both versions has the same 24/28 uses of $s3/$s4, so retail's extra p reference (or missing obj one) is
+ * one that a pass after global allocation removes. */
 #include "common.h"
 
 /* localdecomp:start func_L01_003A9978 */
