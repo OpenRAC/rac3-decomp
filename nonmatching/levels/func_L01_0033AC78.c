@@ -1,3 +1,6 @@
+/* w6a (2026-11-30): no gain (376 under --mode S --as ps2as --flags=-mvu0-use-vf0-vf2 on the #if 0 form): case 1's tails as a
+ * positive nested if, an early 'if (!ok) break' with separate breaks, one shared func_L01_0033C030 call (382). Retail's two
+ * tails are identical (jal C520, jal C030, b to the m[0xA8] = 0xFF store), so only jump2's cross-jumping differs. */
 /* Cut pass c51 (wave 14c, 2026-11-28), re-measured: under the existing line '-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as'
  * (L01_0033B530.c's, the next file) with the divs row 'func_L01_0033AC78 0 2 0' this draft is 366 diff by
  * position at level 01 (r67's j-form copy wr67/func_L01_0033AC78.cut.c: 367, 12 aligned rows), so it stays.

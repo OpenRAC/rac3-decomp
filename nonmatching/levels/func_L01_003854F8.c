@@ -1,3 +1,8 @@
+/* w6a (2026-11-30): 50 diff (was 361): pos = &m->position is assigned just before the switch, the first two calls
+ * taking &m->position (retail's $s0 temporary plus the $s7 copy); the spark step is vec_add_ba (65); the hero is read
+ * as D_001A4BE0_003854F8.moby in place, not through a hero local (its two assignments made one long-lived pseudo).
+ * Tried without gain: hero declared first, spin as a block temporary or an inline call. Left: $s0/$s1/$s2 for &eye,
+ * the 6 and 0xFF divisors and spin, and $f20/$f21 for 0.0f and 210000.0f in the particle calls. */
 /* func_L01_003854F8 (Claude wave 14 r64, 2026-11-28). First draft kept here. */
 /* func_L01_003854F8, first draft (fresh entry, wave 14 r64): the Suck-Cannon-style shot (class 0x1881) update.
  * Plain C under the file's own line, check.py first placement 361 words, the same length as retail (617
@@ -123,9 +128,8 @@ void func_L01_003854F8(Moby_003854F8 *m) {
         return;
     }
     func_L01_004CAB30(&m->position, &m->position);
-    pos = &m->position;
     *(vu0_q *)&saved = *(vu0_q *)&m->position;
-    func_003C5180(pos, &normal, 1);
+    func_003C5180(&m->position, &normal, 1);
     if (vars->target != 0) {
         if (vars->target[0x20] == 0xFE) {
             vars->target = 0;
@@ -161,6 +165,7 @@ void func_L01_003854F8(Moby_003854F8 *m) {
             }
         }
     }
+    pos = &m->position;
     switch (m->state) {
     case 0: {
         Query_003854F8 query;
@@ -186,8 +191,7 @@ void func_L01_003854F8(Moby_003854F8 *m) {
         query.oclass = m->oclass;
         query.b18 = 1;
         query.b19 = 1;
-        hero = &D_001A4BE0_003854F8;
-        if (func_003D3CB0(&saved, pos, 0, hero->moby, &query)) {
+        if (func_003D3CB0(&saved, pos, 0, D_001A4BE0_003854F8.moby, &query)) {
             if (D_L01_001EAA00_003854F8.moby == 0) {
                 vars->hits++;
                 func_L01_0040E790(&vars->vel, &vars->vel, &D_L01_001EAA00_003854F8.normal);
@@ -219,8 +223,7 @@ void func_L01_003854F8(Moby_003854F8 *m) {
                                   0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x2040FF, 0x63FF, 0x307FFF, 0x20FF, 0x8FFF,
                                   0x2064FF, 0x7F3030FF, 0x280000FF, 0x1010FF, 0);
             }
-            hero = &D_001A4BE0_003854F8;
-            if (D_L01_001EAA00_003854F8.moby != hero->moby) {
+            if (D_L01_001EAA00_003854F8.moby != D_001A4BE0_003854F8.moby) {
                 vec_sub_ba(&eye, &D_L01_001E29C0_003854F8, &D_L01_001EAA00_003854F8.position);
                 func_0038CF68(&eye, &eye, func_003824E0(0.1f, 0.2f));
                 n = (vars->hits <= 1) ? 10 : 2;
@@ -265,7 +268,7 @@ void func_L01_003854F8(Moby_003854F8 *m) {
             spawn.z = spark.z + func_L01_00443A18(0.0f, 0.05f);
             p = func_L01_0046FB40(&spawn, D_L01_001D66B0_003854F8, 0xC, 0x4080FF, spin, 0x20, 0, size * 210000.0f,
                                   size * 0.2f * 210000.0f, 0.0f, 1);
-            vec_add_ab(&spark, &spark, &eye);
+            vec_add_ba(&spark, &spark, &eye);
             if (p != 0) {
                 p[2] = D_L01_00221098[91][0];
             }

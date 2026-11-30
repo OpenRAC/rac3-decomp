@@ -1,3 +1,7 @@
+/* w6a (2026-11-30): 329 diff (was 339): the aim chain reads the hero through one local h = hero_003A70A8()
+ * assigned before it (retail keeps it in $s0 there). Tried without gain: a p10 = v + 0x10 local after the second
+ * func_0038D000 (437; only at the calls 414), obj + 0xD0 as a local (440/519), h only in the first arm (340) or
+ * the first two arms (334). Needs the divs row 'func_L01_003A70A8 1' (now in config/levels/divs_nops.txt). */
 /* func_L01_003A70A8 (Claude wave 14 r71, 2026-11-28). First draft kept here. */
 /* PAL near miss (r71, wave 14, 2026-11-28), first draft: 339 differences (wave10/p10/check.py, level 01, the file's flags,
  * with NEEDS divs row 'func_L01_003A70A8 1': retail has two nops before its div.s and the compiler already emits one for the
@@ -67,6 +71,7 @@ void func_L01_003A70A8(u8 *obj) {
     u128_t a, b, c;
     u8 *v = *(u8 **)(obj + 0x68);
     u8 *target;
+    u8 *h;
     s32 t;
     f32 d;
     f32 ang;
@@ -124,35 +129,36 @@ void func_L01_003A70A8(u8 *obj) {
             *(u8 **)(hero_003A70A8() + 0xBD8) = target;
         }
     }
-    if (*(s16 *)(hero_003A70A8() + 0x2874) != 0 && *(s32 *)(hero_003A70A8() + 0x25C4) != 0x1D &&
-        (*(s32 *)(hero_003A70A8() + 0x16B0) == 0 || *(s32 *)(hero_003A70A8() + 0x1430) != 0)) {
+    h = hero_003A70A8();
+    if (*(s16 *)(h + 0x2874) != 0 && *(s32 *)(h + 0x25C4) != 0x1D &&
+        (*(s32 *)(h + 0x16B0) == 0 || *(s32 *)(h + 0x1430) != 0)) {
         dir = (Vec4 *)(obj + 0xD0);
         k = -20.0f;
-    } else if (*(s32 *)(hero_003A70A8() + 0x25C4) == 0x1D ||
-               (*(s32 *)(hero_003A70A8() + 0x16B0) != 0 && *(s32 *)(hero_003A70A8() + 0x1430) == 0)) {
+    } else if (*(s32 *)(h + 0x25C4) == 0x1D ||
+               (*(s32 *)(h + 0x16B0) != 0 && *(s32 *)(h + 0x1430) == 0)) {
         s32 h;
         func_0038CF68(v + 0x30, (Vec4 *)D_L01_001E29E0, 20.0f);
         vec_add_ba(v, v + 0x30, &a);
         h = func_L01_004CB1F0(0.99f, 150.0f);
         func_L01_003F6F20(0, obj, h, 0, 0x56, -1, 4, 0.75f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
-        *(u8 **)(hero_003A70A8() + 0xBD8) = target;
+        *(u8 **)(h + 0xBD8) = target;
         goto after_aim;
-    } else if (*(s32 *)(hero_003A70A8() + 0x25C4) == 0x1D ||
-               (*(s32 *)(hero_003A70A8() + 0x16B0) != 0 && *(s32 *)(hero_003A70A8() + 0x1430) != 0)) {
+    } else if (*(s32 *)(h + 0x25C4) == 0x1D ||
+               (*(s32 *)(h + 0x16B0) != 0 && *(s32 *)(h + 0x1430) != 0)) {
         func_L01_004CB128(&c, target, 0);
         vec_sub_ba(v + 0x30, &c, v + 0x10);
         dir = (Vec4 *)(v + 0x30);
         k = 20.0f;
     } else if (target == 0) {
-        dir = (Vec4 *)(*(u8 **)(hero_003A70A8() + 0x25C0) + 0xC0);
+        dir = (Vec4 *)(*(u8 **)(h + 0x25C0) + 0xC0);
         k = 20.0f;
     } else {
         goto after_aim;
     }
     func_0038CF68(v + 0x30, dir, k);
     vec_add_ab(v, v + 0x30, &a);
-    *(s32 *)(hero_003A70A8() + 0x16D8) = 0;
-    *(s32 *)(hero_003A70A8() + 0x16D4) = 0;
+    *(s32 *)(h + 0x16D8) = 0;
+    *(s32 *)(h + 0x16D4) = 0;
 after_aim:
     if ((hero_003A70A8()[0x25ED] == 0 && D_L01_001D6694 == 0 && *(s32 *)(hero_003A70A8() + 0x1220) >= 0x13 &&
          (*(s32 *)(D_001D52FC + 0x1A0) & *(s32 *)(hero_003A70A8() + 0x1210)) != 0) ||

@@ -1,3 +1,8 @@
+/* w6a (2026-11-30): the three func_L01_004E9270/9298/92C0 calls now go through per-function aliases
+ * (func_L01_004E9270_004EBDA8(s32) ...) instead of function-pointer casts, so the file's definitions can stay
+ * f(void); same 386 positional (101 aligned rows, 26 ignoring registers; retail is one insn longer at the inner
+ * loop's k == 1/3/4 tests). Tried without gain: a typed H_4EBDA8_slot pointer (141 positional but 56 ignoring
+ * registers), the slot fields through it (392), the break test spelt with != (27 ignoring registers). */
 /* func_L01_004EBDA8 (Claude wave 14 r68, 2026-11-28). Replaces the earlier draft of this function (near miss (open-rac-engine names it hero_place_item_mobys)). */
 /* wave 14 r68 (2026-11-28): the r13 draft (header in nonmatching/levels/func_L01_004EBDA8.c) with func_L01_004EB978 declared as the file defines it (u8 *, void *, s32; the draft's void * first parameter was a conflicting-types error in the file's context) and markers added: 386 positional differences at level 01, the r13 state (26 ignoring register names: the outer preheader's reload registers, the body-start temporaries, the loop tail's delay slots). Still calls func_L01_004E9270 / 004E9298 / 004E92C0 through (s32 (*)(s32)) casts because retail passes k in a0 while the file defines them as f(void): landing needs those three definitions to take an (unused) s32 parameter. */
 #include "common.h"
@@ -91,6 +96,9 @@ extern void func_003C48A8(Vec4 *, Vec4 *);
 extern int func_L01_004E9270(void);
 extern int func_L01_004E9298(void);
 extern s32 func_L01_004E92C0(void);
+extern s32 func_L01_004E9270_004EBDA8(s32);
+extern s32 func_L01_004E9298_004EBDA8(s32);
+extern s32 func_L01_004E92C0_004EBDA8(s32);
 extern void func_003C2EC0(u8 *, s32, void *);
 extern void *func_003C24B0(s32, s32);
 extern void func_L01_00448E10(void *);
@@ -157,9 +165,9 @@ void func_L01_004EBDA8(s32 moby_arg)
                         if (k == 0) {
                             func_L01_004EB978((u8 *)moby, &D_001A5810[mslot], 0);
                         }
-                        a = ((s32 (*)(s32))func_L01_004E9270)(k);
-                        b = ((s32 (*)(s32))func_L01_004E9298)(k);
-                        c = ((s32 (*)(s32))func_L01_004E92C0)(k);
+                        a = func_L01_004E9270_004EBDA8(k);
+                        b = func_L01_004E9298_004EBDA8(k);
+                        c = func_L01_004E92C0_004EBDA8(k);
                         if (!a && !b && !c) {
                             func_003C6FE0((u8 *)moby);
                         }

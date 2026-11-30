@@ -1,3 +1,12 @@
+/* w6a (2026-11-30): 5 diff (was 360): ported from its matched level 39 twin func_L39_00527460
+ * (src/levels/shared/L39_00524E00.c) with the level 1 globals for its constants (318), the .extern hints for
+ * D_L01_001DDC54/44 repeated in the block (74), D_L01_001DDC44 * l order (72), and the divs row corrected to
+ * 'func_L01_00380CE0 2 2 2 2 0' (Ps2EeAs adds the hazard nop after the mtc1 before the last div.s itself) (5).
+ * Left: only $f22/$f23 swapped for the two float parameters (height, width). Cause (-dlg): global.c's priority
+ * 3 * 10000 / live_length is 105 for height (284 insns) and 106 for width (283), so width is allocated first; the
+ * twin has 282/281 (both 106, a tie, so the lower regno, height, goes first). Any +-1 insn in the span that leaves the
+ * code alone would match; tried without luck: chained vs separate col stores, p = pts + i, a zero local, branch
+ * polarity of the length tests, qcopy_00380880, a last local (247), a center pointer (331), a late height copy. */
 /* func_L01_00380CE0 (Claude wave 14 r55, 2026-11-28). Replaces the earlier draft of this function (Codex wave 8 near miss). */
 /* func_L01_00380CE0 rewritten from the retail assembly (worker r55, wave 14). The earlier Codex wave 8
  * draft no longer compiled in its file (its definition conflicted with the file's prototype
@@ -27,155 +36,150 @@ typedef struct {
 __asm__(".extern D_L01_001DDC6C, 4");
 __asm__(".extern D_L01_001DDC70, 4");
 __asm__(".extern D_L01_001DDC50, 4");
+__asm__(".extern D_L01_001DDC54, 4");
+__asm__(".extern D_L01_001DDC44, 4");
 extern s32 D_L01_001DDC6C;
 extern s32 D_L01_001DDC70;
 extern u32 D_L01_001DDC50;
 extern vu0_v4 D_L01_001E29C0_00380CE0;
 
-void func_L01_00380CE0(vu0_v4 *pts, s32 alpha, s32 glow_alpha, s32 count, s32 glow_col, f32 unused, f32 width,
-                       f32 inset) {
+void func_L01_00380CE0(vu0_v4 *pts, s32 a1, s32 a2, s32 n, s32 color, f32 unused, f32 height, f32 width) {
     extern long func_00389598(s32);
     extern void func_0038CE90(void *, void *, void *);
     extern f32 func_0038CEA8(void *);
     extern void func_0038CE20(Q_0037F860 *, Q_0037F860 *, f32);
     extern void func_003D2DA0(void *, s32, s32);
     extern void func_003A9440(s32 reg, long value);
-    S_00380CE0 core;
-    S_00380CE0 glow;
-    vu0_v4 n;
-    vu0_v4 w;
-    vu0_v4 r;
+    S_00380CE0 s1;
+    S_00380CE0 s2;
+    vu0_v4 nrm;
+    vu0_v4 h;
+    vu0_v4 d0;
+    vu0_v4 d1;
     vu0_v4 e;
+    vu0_v4 f;
     vu0_v4 a;
     vu0_v4 b;
-    vu0_v4 ra;
-    vu0_v4 rb;
-    vu0_v4 c;
-    vu0_v4 in;
+    vu0_v4 d2;
+    vu0_v4 g;
     vu0_v4 *p;
-    u32 col;
-    u32 gcol;
+    s32 c1;
+    s32 c2;
     s32 i;
-    s32 last;
     f32 len;
+    f32 l0;
+    f32 l1;
+    f32 la;
     f32 lb;
-    f32 zero;
 
-    core.tex = func_00389598(D_L01_001DDC6C);
-    col = D_L01_001DDC50 | (alpha << 24);
-    core.d = 0x8000000048;
-    core.c = 0xFF9000000260;
-    core.a = 0;
-    core.col[3] = col;
-    core.col[2] = col;
-    core.col[1] = col;
-    core.col[0] = col;
-    glow.tex = func_00389598(D_L01_001DDC70);
-    glow.uv[0][0] = 0.0f;
-    gcol = glow_col | (glow_alpha << 24);
-    vec_sub_ab(&r, pts, &D_L01_001E29C0_00380CE0);
-    zero = glow.uv[0][0];
-    glow.d = core.d;
-    glow.c = core.c;
-    glow.a = core.a;
-    glow.col[3] = gcol;
-    glow.col[2] = gcol;
-    glow.col[1] = gcol;
-    glow.col[0] = gcol;
-    glow.uv[0][1] = 0.0f;
-    glow.uv[1][0] = 0.0f;
-    glow.uv[1][1] = 1.0f;
-    glow.uv[2][0] = 1.0f;
-    glow.uv[2][1] = 0.0f;
-    glow.uv[3][0] = 1.0f;
-    glow.uv[3][1] = 1.0f;
-    core.uv[0][0] = D_L01_001DDC54 + zero;
-    core.uv[0][1] = zero;
-    core.uv[1][0] = D_L01_001DDC54 + zero;
-    core.uv[1][1] = 1.0f;
-    core.uv[2][0] = D_L01_001DDC54 + 1.0f;
-    core.uv[2][1] = zero;
-    core.uv[3][0] = D_L01_001DDC54 + 1.0f;
-    core.uv[3][1] = 1.0f;
-    vec_sub_ab(&e, pts + 1, pts);
-    func_0038CE90(&n, &e, &r);
-    {
-        f32 l = func_0038CEA8(&n);
-        if (l != zero) {
-            l = 1.0f / l;
-        }
-        func_0038CE20((Q_0037F860 *)&n, (Q_0037F860 *)&n, D_L01_001DDC44 * l);
+    s1.tex = func_00389598(D_L01_001DDC6C);
+    c1 = D_L01_001DDC50 | (a1 << 24);
+    s1.d = 0x8000000048L;
+    s1.c = 0xFF9000000260L;
+    s1.a = 0;
+    s1.col[0] = s1.col[1] = s1.col[2] = s1.col[3] = c1;
+    s2.tex = func_00389598(D_L01_001DDC70);
+    s2.d = s1.d;
+    s2.c = s1.c;
+    s2.a = s1.a;
+    c2 = color | (a2 << 24);
+    s2.col[0] = s2.col[1] = s2.col[2] = s2.col[3] = c2;
+    s2.uv[0][0] = 0.0f;
+    s2.uv[0][1] = 0.0f;
+    s2.uv[1][0] = 0.0f;
+    s2.uv[1][1] = 1.0f;
+    s2.uv[2][0] = 1.0f;
+    s2.uv[2][1] = 0.0f;
+    s2.uv[3][0] = 1.0f;
+    s2.uv[3][1] = 1.0f;
+    s1.uv[0][0] = D_L01_001DDC54 + s2.uv[0][0];
+    s1.uv[0][1] = s2.uv[0][1];
+    s1.uv[1][0] = D_L01_001DDC54 + s2.uv[1][0];
+    s1.uv[1][1] = s2.uv[1][1];
+    s1.uv[2][0] = D_L01_001DDC54 + s2.uv[2][0];
+    s1.uv[2][1] = s2.uv[2][1];
+    s1.uv[3][0] = D_L01_001DDC54 + s2.uv[3][0];
+    s1.uv[3][1] = s2.uv[3][1];
+
+    vec_sub_ab(&d0, &pts[0], &D_L01_001E29C0_00380CE0);
+    vec_sub_ab(&d1, &pts[1], &pts[0]);
+    func_0038CE90(&nrm, &d1, &d0);
+    l0 = func_0038CEA8(&nrm);
+    if (l0 != 0.0f) {
+        l0 = 1.0f / l0;
     }
-    vec_add_ba(&core.pos[0], pts, &n);
-    vec_sub_ab(&core.pos[1], pts, &n);
-    last = count - 1;
-    for (i = 1, p = pts + 1; i < last; i++, p++) {
-        vec_sub_ab(&r, p, &D_L01_001E29C0_00380CE0);
-        vec_sub_ab(&e, p + 1, p);
-        func_0038CE90(&n, &e, &r);
-        {
-            f32 l = func_0038CEA8(&n);
-            if (l != zero) {
-                l = 1.0f / l;
-            }
-            func_0038CE20((Q_0037F860 *)&n, (Q_0037F860 *)&n, D_L01_001DDC44 * l);
+    func_0038CE20((Q_0037F860 *)&nrm, (Q_0037F860 *)&nrm, D_L01_001DDC44 * l0);
+    vec_add_ba(&s1.pos[0], &pts[0], &nrm);
+    vec_sub_ab(&s1.pos[1], &pts[0], &nrm);
+
+    for (i = 1; i < n - 1; i++) {
+        p = &pts[i];
+        vec_sub_ab(&d0, p, &D_L01_001E29C0_00380CE0);
+        vec_sub_ab(&d1, p + 1, p);
+        func_0038CE90(&nrm, &d1, &d0);
+        l1 = func_0038CEA8(&nrm);
+        if (l1 != 0.0f) {
+            l1 = 1.0f / l1;
         }
-        vec_add_ba(&core.pos[2], p, &n);
-        vec_sub_ab(&core.pos[3], p, &n);
+        func_0038CE20((Q_0037F860 *)&nrm, (Q_0037F860 *)&nrm, D_L01_001DDC44 * l1);
+        vec_add_ba(&s1.pos[2], p, &nrm);
+        vec_sub_ab(&s1.pos[3], p, &nrm);
         if (i == 1) {
-            core.col[1] = core.col[0] = D_L01_001DDC50;
-        } else if (i == count - 2) {
-            core.col[3] = core.col[2] = D_L01_001DDC50;
+            s1.col[0] = s1.col[1] = D_L01_001DDC50;
+        } else if (i == n - 2) {
+            s1.col[2] = s1.col[3] = D_L01_001DDC50;
         } else if (i == 2) {
-            core.col[0] = core.col[1] = col;
+            s1.col[0] = s1.col[1] = c1;
         }
-        func_003D2DA0(&core, 0, 0);
-        core.pos[0] = core.pos[2];
-        core.pos[1] = core.pos[3];
+        func_003D2DA0(&s1, 0, 0);
+        s1.pos[0] = s1.pos[2];
+        s1.pos[1] = s1.pos[3];
     }
-    for (i = 0, p = pts; i < last; i++, p++) {
-        vec_sub_ab(&ra, p, &D_L01_001E29C0_00380CE0);
-        vec_sub_ab(&rb, p + 1, &D_L01_001E29C0_00380CE0);
-        len = func_0038CEA8(&ra);
-        lb = func_0038CEA8(&rb);
-        if (lb < len) {
+
+    for (i = 0; i < n - 1; i++) {
+        p = &pts[i];
+        vec_sub_ab(&a, p, &D_L01_001E29C0_00380CE0);
+        vec_sub_ab(&b, p + 1, &D_L01_001E29C0_00380CE0);
+        la = func_0038CEA8(&a);
+        lb = func_0038CEA8(&b);
+        if (lb < la) {
             if (lb == 0.0f) {
-                rb = ra;
+                b = a;
             } else {
-                func_0038CE20((Q_0037F860 *)&rb, (Q_0037F860 *)&rb, len / lb);
+                func_0038CE20((Q_0037F860 *)&b, (Q_0037F860 *)&b, la / lb);
             }
-        } else if (len == 0.0f) {
-            ra = rb;
         } else {
-            func_0038CE20((Q_0037F860 *)&ra, (Q_0037F860 *)&ra, lb / len);
-        }
-        vec_add_ba(&a, &D_L01_001E29C0_00380CE0, &ra);
-        vec_add_ab(&b, &D_L01_001E29C0_00380CE0, &rb);
-        vec_sub_ba(&e, &b, &a);
-        func_0038CE20((Q_0037F860 *)&in, (Q_0037F860 *)&e, inset);
-        vec_sub_ba(&a, &a, &in);
-        vec_add_ba(&b, &b, &in);
-        vec_sub_ab(&c, &D_L01_001E29C0_00380CE0, &a);
-        func_0038CE90(&n, &c, &e);
-        {
-            f32 l = func_0038CEA8(&n);
-            if (l != 0.0f) {
-                l = 1.0f / l;
+            if (la == 0.0f) {
+                a = b;
+            } else {
+                func_0038CE20((Q_0037F860 *)&a, (Q_0037F860 *)&a, lb / la);
             }
-            func_0038CE20((Q_0037F860 *)&w, (Q_0037F860 *)&n, width * l);
         }
-        vec_add_ba(&glow.pos[0], &a, &w);
-        vec_sub_ba(&glow.pos[1], &a, &w);
-        vec_add_ba(&glow.pos[2], &b, &w);
-        vec_sub_ab(&glow.pos[3], &b, &w);
+        vec_add_ba(&e, &D_L01_001E29C0_00380CE0, &a);
+        vec_add_ab(&f, &D_L01_001E29C0_00380CE0, &b);
+        vec_sub_ba(&d1, &f, &e);
+        func_0038CE20((Q_0037F860 *)&g, (Q_0037F860 *)&d1, width);
+        vec_sub_ab(&e, &e, &g);
+        vec_add_ab(&f, &f, &g);
+        vec_sub_ba(&d2, &D_L01_001E29C0_00380CE0, &e);
+        func_0038CE90(&nrm, &d2, &d1);
+        len = func_0038CEA8(&nrm);
+        if (len != 0.0f) {
+            len = 1.0f / len;
+        }
+        func_0038CE20((Q_0037F860 *)&h, (Q_0037F860 *)&nrm, height * len);
+        vec_add_ba(&s2.pos[0], &e, &h);
+        vec_sub_ab(&s2.pos[1], &e, &h);
+        vec_add_ba(&s2.pos[2], &f, &h);
+        vec_sub_ab(&s2.pos[3], &f, &h);
         if (i == 0) {
-            glow.col[0] = glow.col[1] = glow_col;
-        } else if (i == count - 2) {
-            glow.col[2] = glow.col[3] = glow_col;
+            s2.col[0] = s2.col[1] = color;
+        } else if (i == n - 2) {
+            s2.col[2] = s2.col[3] = color;
         } else if (i == 1) {
-            glow.col[0] = glow.col[1] = gcol;
+            s2.col[0] = s2.col[1] = c2;
         }
-        func_003D2DA0(&glow, 0, 0);
+        func_003D2DA0(&s2, 0, 0);
     }
     func_003A9440(0x47, 0x5360B);
 }

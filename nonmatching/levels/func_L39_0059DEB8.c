@@ -1,3 +1,5 @@
+/* w6a (2026-11-30): the hardcoded-address form is func_L39_0059DEB8.fake.c (MATCH); no allowed spelling found: any
+ * extern for the image header costs the addiu %lo after lui $s0, 0x100. */
 /* First draft (wave 13, r25) of level 39's boot init, modelled on its matched twins frontbin
  * func_00397FE8 (src/frontbin/397D48.c) and boot_elf func_003983C8 (src/boot_elf/text/398190.c).
  * This file (allowed forms only: the image header at 0x01000000 is an extern, D_01000000) is

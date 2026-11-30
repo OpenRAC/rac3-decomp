@@ -1,3 +1,9 @@
+/* w6a (2026-11-30): 63 diff with --flags=@ps2as (was 378): every item is built by a static inline init helper that
+ * takes the item's address, as in the matched sibling func_L39_006A69C0 (L39_006A61A0.c): f8/l1/t7/n5/k6/p4/menu
+ * helpers and no pointer locals, which gives retail's hoisted stack addresses in retail's spill slots and order
+ * (326); the box helper takes sel (318); each cell loop has its own block-scoped q and n (312); t7 takes the label
+ * string as a parameter (63). Left: $fp/$s6/$s7 roles (retail fp = self, s7 = &pk, s6 = %hi(D_L39_004B0430)), and
+ * at each func_L39_0068CD28 call retail loads D[2] and D[3] before D[0]. */
 /* wave 13c c43 (2026-11-28): 378 diff under the line '-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as'
  * (tools/check.py --flags=@ps2as; L39_006A3690.c's line): the li.s constants and the length now match retail. This
  * attempt declares the pointer variables in the order of retail's spill slots (0xEB4 f3, 0xEB8 menu, 0xEC0 f1, ...);
@@ -106,11 +112,78 @@ static __inline__ void cell_006A2F50(S_006A2F50 *it) {
     it->f5C = 0x706EC8FF;
 }
 
+static __inline__ void f8_006A2F50(F_006A2F50 *t, void *text, f32 x, f32 y, f32 w, f32 h) {
+    item_006A2F50(t, text, x, y, w, h);
+    t->h.type = 8;
+    t->b48 = 0;
+    t->b114 = 0;
+    t->max = 0x20;
+    t->b115 = 0;
+    t->b116 = 0;
+}
+
+static __inline__ void l1_006A2F50(P_006A2F50 *t, void *text, f32 x, f32 y, f32 w, f32 h) {
+    item_006A2F50(t, text, x, y, w, h);
+    t->h.type = 1;
+}
+
+extern void func_00120D28(void *, void *, s32);
+static __inline__ void t7_006A2F50(T_006A2F50 *t, void *text, char *label, f32 x, f32 y, f32 w, f32 h) {
+    item_006A2F50(t, text, x, y, w, h);
+    t->h.type = 7;
+    if (label != 0) {
+        func_00120D28(t->text, label, 0x4F);
+        t->text[0x4F] = 0;
+    } else {
+        t->text[0] = 0;
+    }
+}
+
+static __inline__ void n5_006A2F50(N_006A2F50 *t, void *text, f32 x, f32 y, f32 w, f32 h, void *data) {
+    item_006A2F50(t, text, x, y, w, h);
+    t->data = (s32)data;
+    t->h.type = 5;
+    t->f48 = 0;
+    t->f4C = 0;
+    t->max = 8;
+    t->f58 = 0;
+    t->f5C = 0;
+    t->sel = -1;
+    t->f64 = 0.0f;
+}
+
+static __inline__ void k6_006A2F50(K_006A2F50 *t, void *text, f32 x, f32 y, f32 w, f32 h) {
+    item_006A2F50(t, text, x, y, w, h);
+    t->h.type = 6;
+    t->f50 = 2;
+    t->f5C = -1;
+    t->f48 = 1;
+    t->f4C = 1;
+    t->f54 = 1;
+    t->f58 = -1;
+    t->f60 = -1;
+}
+
+static __inline__ void m_006A2F50(M_006A2F50 *t) {
+    item_006A2F50(t, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    t->f48 = 0x2E;
+    t->n = 0;
+    t->h.x = 0.0f;
+    t->h.y = 0.0f;
+    t->h.w = 1.0f;
+    t->h.h = 1.0f;
+}
+
+static __inline__ void p4_006A2F50(P_006A2F50 *t, void *text, f32 x, f32 y, f32 w, f32 h, s32 sel) {
+    item_006A2F50(t, text, x, y, w, h);
+    t->f4C = sel;
+    t->h.type = 4;
+    t->b48 = 0;
+}
+
 void *func_L39_006A2F50(u8 *self) {
     extern void func_L39_00688388(void *);
-    extern void func_00120D28(void *, void *, s32);
     extern void func_L39_00689670(void *, void *);
-    extern void func_L39_0068CD28(void *, void *, f32, f32, f32, f32);
     P_006A2F50 box;
     S_006A2F50 c0[4];
     S_006A2F50 c1[8];
@@ -126,183 +199,71 @@ void *func_L39_006A2F50(u8 *self) {
     K_006A2F50 pk;
     P_006A2F50 l11;
     M_006A2F50 menu;
-    F_006A2F50 *pf3;
-    M_006A2F50 *pm;
-    F_006A2F50 *pf1;
-    P_006A2F50 *pl8;
-    F_006A2F50 *pf4;
-    F_006A2F50 *pf6;
-    S_006A2F50 *pc1;
-    F_006A2F50 *pf2;
-    N_006A2F50 *pspin;
-    P_006A2F50 *pl11;
-    T_006A2F50 *ptxt;
-    P_006A2F50 *pl7;
-    K_006A2F50 *ppk;
-    S_006A2F50 *q;
-    s32 n;
     s32 i;
     void *data;
-    void *nm;
 
     func_L39_00688388(self);
     *(u8 **)(self + 0x2A4) = self + 0x340;
     *(void **)(self + 0x60) = D_L39_0047D858;
 
-    item_006A2F50(&box, D_L39_00248698, 0.50025f, 0.2175f, 0.815f, 0.15f);
-    box.f4C = -1;
-    box.h.type = 4;
-    box.b48 = 0;
-    pc1 = c1;
-    pf1 = &f1;
-    pf2 = &f2;
-    pf3 = &f3;
-    pf4 = &f4;
-    ptxt = &txt;
-    pf6 = &f6;
-    pl7 = &l7;
-    pl8 = &l8;
-    pspin = &spin;
-    ppk = &pk;
-    pl11 = &l11;
-    pm = &menu;
+    p4_006A2F50(&box, D_L39_00248698, 0.50025f, 0.2175f, 0.815f, 0.15f, -1);
 
-    q = c0;
-    n = 3;
-    do {
-        cell_006A2F50(q);
-        q++;
-    } while (--n != -1);
-    q = pc1;
-    n = 7;
-    do {
-        cell_006A2F50(q);
-        q++;
-    } while (--n != -1);
-
-    nm = func_00381FF0(0xFE6);
-    f1.h.type = 0;
-    func_L39_0068CD28(pf1, nm, D_L39_004B0430[0], D_L39_004B0430[5] * 0.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
-    f1.h.type = 8;
-    f1.b48 = 0;
-    f1.b114 = 0;
-    pf1->max = 0x20;
-    f1.b115 = 0;
-    f1.b116 = 0;
-    nm = func_00381FF0(0xFE9);
-    f2.h.type = 0;
-    func_L39_0068CD28(pf2, nm, D_L39_004B0430[0], D_L39_004B0430[5] + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
-    f2.h.type = 8;
-    f2.b48 = 0;
-    f2.b114 = 0;
-    pf2->max = 0x20;
-    f2.b115 = 0;
-    f2.b116 = 0;
-    nm = func_00381FF0(0xFEA);
-    f3.h.type = 0;
-    func_L39_0068CD28(pf3, nm, D_L39_004B0430[0], D_L39_004B0430[5] * 2.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
-    f3.h.type = 8;
-    f3.b48 = 0;
-    f3.b114 = 0;
-    pf3->max = 0x20;
-    f3.b115 = 0;
-    f3.b116 = 0;
-    nm = func_00381FF0(0x116C);
-    f4.h.type = 0;
-    func_L39_0068CD28(pf4, nm, D_L39_004B0430[0], D_L39_004B0430[5] * 3.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
-    f4.h.type = 8;
-    f4.b48 = 0;
-    f4.b114 = 0;
-    pf4->max = 0x20;
-    f4.b115 = 0;
-    f4.b116 = 0;
-    nm = func_00381FF0(0x1607);
-    txt.h.type = 0;
-    func_L39_0068CD28(ptxt, nm, D_L39_004B0430[0], D_L39_004B0430[5] * 4.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
-    txt.h.type = 7;
-    if (D_L39_00248698 != 0) {
-        func_00120D28(txt.text, D_L39_00248698, 0x4F);
-        txt.text[0x4F] = 0;
-    } else {
-        txt.text[0] = 0;
+    {
+        S_006A2F50 *q = c0;
+        s32 n = 3;
+        do {
+            cell_006A2F50(q);
+            q++;
+        } while (--n != -1);
     }
-    nm = func_00381FF0(0x116D);
-    f6.h.type = 0;
-    func_L39_0068CD28(pf6, nm, D_L39_004B0430[0], D_L39_004B0430[5] * 5.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
-    f6.h.type = 8;
-    f6.b48 = 0;
-    f6.b114 = 0;
-    pf6->max = 0x20;
-    f6.b115 = 0;
-    f6.b116 = 0;
-    nm = func_00381FF0(0x169D);
-    l7.h.type = 0;
-    func_L39_0068CD28(pl7, nm, D_L39_004B0430[0], D_L39_004B0430[5] * 10.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
-    l7.h.type = 1;
-    l8.h.type = 0;
-    func_L39_0068CD28(pl8, D_L39_00248698, 0.0f, 0.0f, 0.0f, 0.0f);
-    l8.h.type = 1;
+    {
+        S_006A2F50 *q = c1;
+        s32 n = 7;
+        do {
+            cell_006A2F50(q);
+            q++;
+        } while (--n != -1);
+    }
+
+    f8_006A2F50(&f1, func_00381FF0(0xFE6), D_L39_004B0430[0], D_L39_004B0430[5] * 0.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
+    f8_006A2F50(&f2, func_00381FF0(0xFE9), D_L39_004B0430[0], D_L39_004B0430[5] + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
+    f8_006A2F50(&f3, func_00381FF0(0xFEA), D_L39_004B0430[0], D_L39_004B0430[5] * 2.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
+    f8_006A2F50(&f4, func_00381FF0(0x116C), D_L39_004B0430[0], D_L39_004B0430[5] * 3.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
+    t7_006A2F50(&txt, func_00381FF0(0x1607), D_L39_00248698, D_L39_004B0430[0], D_L39_004B0430[5] * 4.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
+    f8_006A2F50(&f6, func_00381FF0(0x116D), D_L39_004B0430[0], D_L39_004B0430[5] * 5.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
+    l1_006A2F50(&l7, func_00381FF0(0x169D), D_L39_004B0430[0], D_L39_004B0430[5] * 10.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
+    l1_006A2F50(&l8, D_L39_00248698, 0.0f, 0.0f, 0.0f, 0.0f);
 
     data = func_00381FF0(0x1015);
-    spin.h.type = 0;
-    func_L39_0068CD28(pspin, D_L39_00248698, 0.69f, 0.86f, 0.335f, 1.0f);
-    spin.data = (s32)data;
-    spin.h.type = 5;
-    spin.f48 = 0;
-    spin.f4C = 0;
-    pspin->max = 8;
-    spin.f58 = 0;
-    spin.f5C = 0;
-    pspin->sel = -1;
-    spin.f64 = 0.0f;
+    n5_006A2F50(&spin, D_L39_00248698, 0.69f, 0.86f, 0.335f, 1.0f, data);
 
-    nm = func_00381FF0(0xFE7);
-    pk.h.type = 0;
-    func_L39_0068CD28(ppk, nm, D_L39_004B0430[12], D_L39_004B0430[17] * 0.0f + D_L39_004B0430[13], D_L39_004B0430[14], D_L39_004B0430[15]);
-    pk.h.type = 6;
-    ppk->f50 = 2;
-    ppk->f5C = -1;
-    ppk->f48 = 1;
-    ppk->f4C = 1;
-    ppk->f54 = 1;
-    ppk->f58 = -1;
-    ppk->f60 = -1;
+    k6_006A2F50(&pk, func_00381FF0(0xFE7), D_L39_004B0430[12], D_L39_004B0430[17] * 0.0f + D_L39_004B0430[13], D_L39_004B0430[14], D_L39_004B0430[15]);
 
-    nm = func_00381FF0(0xF8C);
-    l11.h.type = 0;
-    func_L39_0068CD28(pl11, nm, 0.695f, 0.834f, 1.0f, 1.0f);
-    l11.h.type = 1;
+    l1_006A2F50(&l11, func_00381FF0(0xF8C), 0.695f, 0.834f, 1.0f, 1.0f);
 
-    menu.h.type = 0;
-    func_L39_0068CD28(pm, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    pm->f48 = 0x2E;
-    menu.n = 0;
-    menu.h.x = 0.0f;
-    menu.h.y = 0.0f;
-    pm->h.w = 1.0f;
-    pm->h.h = 1.0f;
+    m_006A2F50(&menu);
     menu.n = 24;
     menu.items[0] = &box;
     for (i = 0; i < 4; i++) {
         c0[i].f58 = 0xED26;
-        pm->items[1 + i] = &c0[i];
+        menu.items[1 + i] = &c0[i];
     }
     for (i = 0; i < 8; i++) {
-        pc1[i].f58 = D_L39_002487C0[i];
-        pm->items[5 + i] = &pc1[i];
+        c1[i].f58 = D_L39_002487C0[i];
+        menu.items[5 + i] = &c1[i];
     }
-    menu.items[13] = pf1;
-    menu.items[14] = pf2;
-    menu.items[15] = pf3;
-    menu.items[16] = pf4;
-    menu.items[17] = ptxt;
-    menu.items[18] = pf6;
-    menu.items[19] = pl7;
-    menu.items[20] = pl8;
-    menu.items[21] = pspin;
-    menu.items[22] = ppk;
-    menu.items[23] = pl11;
-    func_L39_00689670(self, pm);
+    menu.items[13] = &f1;
+    menu.items[14] = &f2;
+    menu.items[15] = &f3;
+    menu.items[16] = &f4;
+    menu.items[17] = &txt;
+    menu.items[18] = &f6;
+    menu.items[19] = &l7;
+    menu.items[20] = &l8;
+    menu.items[21] = &spin;
+    menu.items[22] = &pk;
+    menu.items[23] = &l11;
+    func_L39_00689670(self, &menu);
     *(s32 *)(self + 0x310) = 1;
     *(s32 *)(self + 0x2C0) = 0;
     return self;

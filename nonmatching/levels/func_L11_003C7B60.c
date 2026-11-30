@@ -1,3 +1,9 @@
+/* w6a (2026-11-30): 308 diff with --flags=@ps2as (was 346): D_L11_001DE604 and D_L11_001D673C are scalar externs
+ * (retail's lui/lw), and D_001D52FC is one plain scalar extern read in place at the stick checks (Ps2EeAs gives its
+ * $gp form inside the bc1tl delay slot and lui/lw outside, as retail) instead of a pad local fed from the _sda and
+ * [] spellings. Tried without gain: index * 0x20 + table and &tab[index] forms, nested early returns, D_001A71A4
+ * scalar (334), if/else and goto shapes for the func_0038CAD0 test. Left: the beqz slot fill (slti) at the
+ * b46E / n >= 0x11 test, $s0/$s2 for the hero base, and the 0x10 constant's register. Still reads $s3 uninitialised. */
 /* near miss (level 11, Obani Moons): 345-word diff with --as ps2as and the temporary
    divs_nops row `func_L11_003C7B60 2 2` (472 without the row; 477 with the default
    assembler). The owning file src/levels/11_obani_moons/L11_003C7B60.c needs @ps2as: retail
@@ -62,16 +68,14 @@ typedef struct {
 
 typedef struct { u8 pad_100[0x100]; f32 right_x; f32 right_y; } P_3C7B60;
 
-extern u8 *D_L11_001DE604[];
+extern u8 *D_L11_001DE604;
 extern u8 D_L11_001E1780[];
-extern s32 D_L11_001D673C[];
+extern s32 D_L11_001D673C;
 extern s32 D_001D545C[];
 __asm__(".extern D_001D545C_sda, 4");
 extern s32 D_001D545C_sda;
 extern s32 D_001A71A4[];
-extern P_3C7B60 *D_001D52FC[];
-__asm__(".extern D_001D52FC_sda, 4");
-extern P_3C7B60 *D_001D52FC_sda;
+extern P_3C7B60 *D_001D52FC;
 __asm__(".extern D_001FE990_sda, 4");
 extern s32 D_001FE990_sda;
 extern u8 D_001A4C60[];
@@ -136,10 +140,10 @@ CU_3C7B60 *cam;
     s32 i;
     s32 id;
 
-    r = (R_3C7B60 *)((u8 *)D_L11_001DE604[0] + cam->record_index * 0x20);
+    r = (R_3C7B60 *)(cam->record_index * 0x20 + (u32)D_L11_001DE604);
     m = r->m;
     if (m->state == 0) {
-        if (!D_L11_001D673C[0] &&
+        if (!D_L11_001D673C &&
             (D_001D545C[0] != 0x10 || D_001A71A4[0] != 0x86))
             return;
         v[0] = r->x;
@@ -154,7 +158,7 @@ CU_3C7B60 *cam;
     gc = (u8 *)D_L11_001E1780 + cam->player * 0x460;
     u = *(u8 **)(gc + 0x50);
     if (*(s16 *)(u + 0x86) != 0 ||
-        !(D_L11_001D673C[0] ||
+        !(D_L11_001D673C ||
           (D_001D545C_sda == 0x10 && D_001A71A4[0] == 0x86))) {
         if (func_L01_00451580((u8 *)D_L11_001E1780 + cam->player * 0x460) >
             D_001DE4E0_sda) {
@@ -185,8 +189,8 @@ CU_3C7B60 *cam;
 
     if (((H_3C7B60 *)D_001A4BE0)->vehicle_mode == 2) {
         if (((H_3C7B60 *)D_001A4BE0)->h1434 != 0 || ((H_3C7B60 *)D_001A4BE0)->f25C4 == 0x5F ||
-            __builtin_fabsf(D_001D52FC_sda->right_x) >= 0.3f ||
-            __builtin_fabsf(D_001D52FC_sda->right_y) >= 0.3f) {
+            __builtin_fabsf(D_001D52FC->right_x) >= 0.3f ||
+            __builtin_fabsf(D_001D52FC->right_y) >= 0.3f) {
             func_L01_003E8E70(cam->player);
             func_L01_003E8D80(cam->player, 0);
         }
@@ -196,18 +200,12 @@ CU_3C7B60 *cam;
     }
     func_L01_003E8EA8(cam->player);
     func_L01_003E8DB8(cam->player, D_001DE4B8_sda, 0.2f);
-    if (func_0038CAD0(&m->timer) != 0) {
-        if (0.005f < ((H_3C7B60 *)D_001A4BE0)->f170) {
-            pad = D_001D52FC_sda;
-            goto checks;
-        }
+    if (func_0038CAD0(&m->timer) != 0 && !(0.005f < ((H_3C7B60 *)D_001A4BE0)->f170)) {
         func_L01_003E9250(cam->player, (f32 *)((u8 *)((H_3C7B60 *)D_001A4BE0)->f25C0 + 0xC0),
                           0.0052359877f, 0.0f);
     }
-    pad = D_001D52FC[0];
-checks:
-    if (__builtin_fabsf(pad->right_x) >= 0.3f ||
-        __builtin_fabsf(pad->right_y) >= 0.3f)
+    if (__builtin_fabsf(D_001D52FC->right_x) >= 0.3f ||
+        __builtin_fabsf(D_001D52FC->right_y) >= 0.3f)
         m->timer = 0xFA;
 
     {

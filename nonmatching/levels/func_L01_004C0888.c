@@ -1,3 +1,6 @@
+/* w6a (2026-11-30): no gain (16 with --as ps2as): r used for fE0 (r[-1]), f[0] = r[0], qzero through r (22), q from r,
+ * f assigned just before its first store, a 48-byte struct copy of the matrix (337). The lreg dump shows retail loads r[2]
+ * before r[1] and schedules the FA0 lui/addiu before the first lq. */
 /* func_L01_004C0888 (Claude wave 14 r62, 2026-11-28). Replaces the earlier draft of this function (round 21 W5, written from the listing). */
 /* PAL near miss (wave 14 r62): func_L01_004C0888, alone in src/levels/shared/L01_004C0888.c. Under the
  * file's line (-O2 -G8 -fopt-stack -mno-check-zero-division) every wording gives 380 differences: GNU as
