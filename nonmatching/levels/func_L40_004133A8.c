@@ -1,3 +1,4 @@
+/* w5a (2026-11-30): 230 -> 226 (difflib-aligned rows 61 -> 54). Decode as if (*q == 0) r = 0; else { ...; r = buf.w[1]; } return r; (retail's first decode at 0x19E6 now matches row for row: the zero path falls through to a b with move v1,0 in its slot), and the flag inline as u8 r = 0; if (...) r++; return r; (retail's t3 = 0 before the first test and beql/addiu t3,1 instead of sltiu). Left: retail's andi v0,t3,0xff at each return of the flag inline (ours move v0,t3; s32 or u32 return type, an s32 r: 225-238), the self/own s3/s4 swap, the w1C block load order. Tried: decode as if (*q != 0) { ... return; } return 0; (186 positional but 93 aligned: the second decode loses the layout), n = *q read first (243-267), r = 0 before the test (291). */
 /* Wave 13 (r21, 2026-11-28) replaces the earlier draft of this function (NTSC-U draft of `func_L40_00412B88` (Claude wave K)). */
 /* PAL near miss (wave 13 r21, 2026-11-28): 230 differences (build/codex/wave10/p10/check.py, level 40, the file's flags; positional count, most of it a one-instruction shift). First PAL draft: the NTSC-U draft of func_L40_00412B88 rewritten with PAL names, data and constants (0x2DE < 0xC, 0x15E, 100), one hinted name each for D_L40_00241640 and D_L40_00241120 (Ps2EeAs gives the lui form and the  form in delay slots, as retail), own loaded before the counter increment (retail's delay slot). The obfuscated-value decode is a static inline with its own 8-byte buffer and the moved position is a block-local, which gives retail's 0x70 frame with both at sp+0 and retail's decode code; the flag test is an inline returning u8 (retail's andi 0xff). Left: (1) self/own allocation swap (self s3, own s4; retail the reverse): global-alloc priority, self 16 weighted refs over 305 insns vs own 14 over 257; wrapping the code after the flag test in do { } while (0) flips it (222 diff) but swaps fp/s7 and moves a block, so it is not kept; (2) the flag inline keeps its value in v0 and is one instruction shorter than retail, whose u8 result lives in t3 across the decode (set to 0 before the first test); (3) the D_L40_00241640/D_L40_0035746C load order in the w1C block (register choice a1/a2/v1). */
 #include "common.h"
@@ -56,11 +57,12 @@ __asm__(".extern D_L40_0035746C, 16");
 static __inline__ u32 Decode_004133A8(u8 *q) {
     Buf_004133A8 buf;
     s32 n, k, m, i;
+    u32 r;
     u8 *d;
 
     if (*q == 0) {
-        return 0;
-    }
+        r = 0;
+    } else {
     n = *q;
     k = ((u32)q - n) & 7;
     m = n + 1;
@@ -70,14 +72,17 @@ static __inline__ u32 Decode_004133A8(u8 *q) {
     }
     buf.w[0] ^= (u32)q;
     buf.w[1] ^= buf.w[0];
-    return buf.w[1];
+        r = buf.w[1];
+    }
+    return r;
 }
 
 static __inline__ u8 Check_004133A8(u8 *p) {
+    u8 r = 0;
     if (*(u8 **)(p + 0x2530) != 0 && (*(u8 **)(p + 0x2530))[0x27B] != 0 && (Decode_004133A8(p + 0x19E4) ^ 0x31) == 0) {
-        return 1;
+        r++;
     }
-    return 0;
+    return r;
 }
 
 void func_L40_004133A8(u8 *self) {

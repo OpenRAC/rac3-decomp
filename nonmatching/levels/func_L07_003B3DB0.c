@@ -1,3 +1,4 @@
+/* w5a (2026-11-30, nobetter): 224 stays. Retail keeps armOffset (side << 7) in s0 across the calls and recomputes armOffset + p for the 0x430 matrix argument, with arm = p + armOffset in s3; this C lets cse/gcse merge the two, so it is one saved GPR short. Tried: the matrix argument as p + side * 0x80 + 0x430, as &((Arm *)(p + armOffset))->rotation, and arm = p + side * 0x80 with arm2 = p + armOffset: all 224 (still merged). */
 /* PAL near miss (Codex wave 8): near miss: 224 words differ with the file's flags.
  * Worker's note: 224 diff: try2.log; repeated same register allocation with one fewer saved GPR and local scheduling differences; three forms unchanged; full real VU/math draft retained.
  */

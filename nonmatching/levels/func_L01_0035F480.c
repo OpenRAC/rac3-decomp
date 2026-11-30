@@ -1,3 +1,4 @@
+/* w5a (2026-11-30, nobetter): 231 stays (difflib-aligned 111). kind as u32/u8 or the field read in both tests gives retail's sltiu (the draft's s32 kind gives slti) but the count stays 231, so it is a real but invisible fix; a u8 *c = D_L01_001E2A40 pointer for the camera stores (470) or a typed camera struct (489) are worse. */
 /* func_L01_0035F480 (Claude wave 14 r53, 2026-11-28). First draft kept here. */
 #include "common.h"
 

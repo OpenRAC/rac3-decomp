@@ -1,3 +1,4 @@
+/* w5a (2026-11-30): 184 -> 7 diff at level 03 (9 at level 16) with --as ps2as: func_L03_003C77A0's current draft ported (the dead third test at the end of chain 2 and the s32 result of func_0039EC28; see that draft). Left: the family's 7 rows (first extension and raw copy in v1/a0, retail a0/a1). Tried on 003C77A0 for that wall: D_001D545C_sda read once into a local and reused in the dead test (as the o[0x42] or o[0x20] operand: 7 / 185; mode == 3 in place of o[0x42] == 3: 184), D_001D545C_sda itself as the o[0x20] operand (135). Under the file's line (no @ps2as) every li.s differs: needs the whole-file line -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as (the file holds only this function). */
 /* PAL near miss (2026-11-21): func_L03_003C6888's draft ported to this sibling (names, constants and the 0x12xx sound id from nonmatching/functional/func_L03_003C3B38.c). 214 differences (tools/check.py, level 03, the file's flags); 184 with -mvu0-use-vf0-vf2 @ps2as. Blocker: the masked o[0x20] compares (see nonmatching/README.md). Retry 2026-11-22 (upstream 70e001ab): unchanged at 214 / 184; combine drops the join's zero_extend because both copies into gcse's QImode register come from `lbu` pseudos with known high bits, and a `u8` local is promoted to SImode (280, measured on func_L03_003C2C18). */
 #include "common.h"
 #include "vu0.h"
@@ -58,7 +59,7 @@ extern s32 func_003A52A0(s32, s32, void *);
 extern void func_L03_003C3FE0(void *, s32);
 extern void func_L01_00451F60(s32, s32, s32);
 extern void func_0039EF28(void);
-extern void func_0039EC28(s32, s32);
+extern s32 func_0039EC28(s32, s32);
 extern void func_L01_0041A5B0(s32, s32);
 extern void func_L01_004AA7E8(void *, s32);
 extern void func_003C2880(void *);
@@ -156,6 +157,10 @@ void func_L03_003C3B38(u8 *o) {
                         func_003C2880(o);
                     }
                 }
+            } else if (o[0x20] == 0 && o[0x42] == 3 && o[0x43] < 5) {
+                return;
+            } else {
+                return;
             }
         } else if (o[0x20] == 0) {
             o[0x20] = 1;

@@ -1,3 +1,4 @@
+/* w5a (2026-11-30): 260 positional (was 257) but 44 difflib-aligned rows (was 75; retail is 13 instructions longer, so the positional count hides it). The endpoint loop as for (i = 0; i < 4; i++) over neighbors[i] / flags[i]: loop.c's biv elimination gives retail's signed slt of the flag pointer against flags + 4 computed inside the loop (75 -> 51); out[1].sub as if (step <= 0) ... else = 0 (retail bgtzl with the store in its slot; 47); out[0].node = o1->node = goal->id with o1 = &out[1] (retail addiu v1,s3,8 and stores through it; 44). Left: the -1 constant hoisted into s3 (retail materialises it in the loop), entry copied to a1 in retail, the goal->sub clamp arms (ours cross-jumps one tail; tried && / nested forms of the step > 0 arm: 48). */
 /* PAL near miss (Codex wave 7): near miss: 257 words differ with the file's flags.
  * Worker's note: build/codex/w352/func_L09_003BC7F0.final.log; 257 diff; both nearest-node loops match through 0x174. Endpoint loop register allocation/branch shape, interval clamp branches and scheduling remain. Complete PAL reconstruction; exact existing E_003BC450 ...
  */
@@ -53,17 +54,16 @@ void func_L09_003BC7F0(u8 *m, E_003BC450 *goal, E_003BC450 *out, s32 *indices, s
             neighbors = ((N_003BC7F0 *)nodes)[goal->id].n1;
         }
         entry = out;
-        flag = flags; neighbor = neighbors;
-        do {
-            if (*neighbor != -1) {
-                s32 *edgepath = D_L09_0021E640[*neighbor];
+        for (i = 0; i < 4; i++) {
+            if (neighbors[i] != -1) {
+                s32 *edgepath = D_L09_0021E640[neighbors[i]];
                 entry->id = (*counter)++;
-                entry->node = *neighbor;
-                entry->b2 = *flag ? 0 : *(u8 *)edgepath - 1;
-                entry->sub = entry->node == goal->b2 ? goal->sub : *flag ? *(u8 *)edgepath - 1 : 0;
+                entry->node = neighbors[i];
+                entry->b2 = flags[i] ? 0 : *(u8 *)edgepath - 1;
+                entry->sub = entry->node == goal->b2 ? goal->sub : flags[i] ? *(u8 *)edgepath - 1 : 0;
                 entry->parent = -1;
                 if (entry->node == goal->b2) {
-                    if (*flag) entry->g = goal->sub;
+                    if (flags[i]) entry->g = goal->sub;
                     else entry->g = *(u8 *)edgepath - (u8)goal->sub - 1;
                 } else entry->g = *(u8 *)edgepath;
                 node = func_L09_003BD360(entry->node,entry->sub,(s8 *)goal,indices);
@@ -71,8 +71,7 @@ void func_L09_003BC7F0(u8 *m, E_003BC450 *goal, E_003BC450 *out, s32 *indices, s
                 entry->f = entry->g + node;
                 entry++;
             }
-            flag++; neighbor++;
-        } while ((s32)flag < (s32)(flags + 4));
+        }
         return;
     }
     path = D_L09_0021E640[indices[goal->id]];
@@ -84,14 +83,17 @@ void func_L09_003BC7F0(u8 *m, E_003BC450 *goal, E_003BC450 *out, s32 *indices, s
     *(vu0_q *)&temp = *(vu0_q *)&D_L09_001D66B0;
     vec_sub_ab(&temp,m + 0x10,(u8 *)path + 0x10 + (goal->node + step) * 16);
     dot = func_0038CE68(m + 0xC0,&temp);
-    out[1].node = out[0].node = goal->id;
-    out[1].parent = out[0].parent = -1;
+    {
+        E_003BC450 *o1 = &out[1];
+        out[0].node = o1->node = goal->id;
+        out[0].parent = o1->parent = -1;
+    }
     out[0].id = (*counter)++;
     out[1].id = (*counter)++;
     if (step > 0) out[0].sub = *(u8 *)path - 1;
     else out[0].sub = 0;
-    if (step > 0) out[1].sub = 0;
-    else out[1].sub = *(u8 *)path - 1;
+    if (step <= 0) out[1].sub = *(u8 *)path - 1;
+    else out[1].sub = 0;
     if (best < 0.0f) {
         out[0].b2 = goal->node;
         if (dot < 0.0f) out[1].b2 = goal->node + step;

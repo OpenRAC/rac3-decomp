@@ -1,3 +1,4 @@
+/* w5a (2026-11-30, nobetter): 259 stays (253 / 51 aligned with --mode S --as ps2as). The spark temporaries as block-scoped pos/vel/dir locals with q in a later block (so &pos and &vel are separate expressions in use order): 273 S / 137 aligned, worse (the frame layout moves). */
 /* func_L01_003036D8 (Claude wave 14 r55, 2026-11-28). First draft kept here. */
 /* First draft of func_L01_003036D8 (fresh entry; worker r55, wave 14), from the retail assembly and the
  * native port's functional C. Not a match under its file's line: retail is split-address code (the

@@ -1,3 +1,4 @@
+/* w5a (2026-11-30): 227 -> 184 (with the divs row). The goto loop wrapped in for (;;) with the entry goto test jumping into it (loop.c marks the loop invalid: a real loop note and 8-aligned top as retail, but no invariant motion or strength reduction; 197), the skip arm as else { skip: index++; goto next; } before table->set (retail block order; 187), p = D_L01_0021DE20[state->group] before group = state->group (group copied into $a1 as retail; 184). Left: index in $s6 (retail $s4) and the timers base/offset in $s4/$s5 (retail $s5/$s6); fp holds hi(D_L01_001DFB40) from the third test into the cross-jumped tail where retail keeps hi(D_L01_0021DE20) from the loop entry for the end test. Tried: the strength if/else as a ternary or with a default (249), inverted (199); a plain while loop (382), the goto loop as do/while (273). */
 /* func_L01_003D1210 (Claude wave 14 r61, 2026-11-28). Replaces the earlier draft of this function (Codex wave 10 near miss). */
 /* func_L01_003D1210 (PAL, levels), near miss (wave 14 r61): 227 differences with divs 0,2,1,1 injected (retail's nops
    before its four div.s; the Codex wave 10 draft gives 289 under the same check, 334 without the divs row).
@@ -94,11 +95,11 @@ void func_L01_003D1210(u8 *object, State_003D1210 *state) {
             *(u128_t *)&base = *(u128_t *)&state->position;
         }
     }
+    p = D_L01_0021DE20[state->group];
     group = state->group;
-    p = D_L01_0021DE20[group];
     index = 0;
     goto test;
-top:
+    for (;;) {
     m = (u8 *)(((*p & 0x7FFF) << 8) + (s32)D_L01_001E001C);
     if (m == 0) return;
     if (m[0x20] == 0xFE) goto skip;
@@ -146,18 +147,19 @@ top:
         vec_add_ab(&output, &output, &jitter);
         output.z = base.z;
         state->timers[index] = D_L01_001DFB40 + func_00382498(67, 133);
-    } else
-        goto skip;
+    } else {
+    skip:
+        index++;
+        goto next;
+    }
     table->set(m, &output);
-    index++;
-    goto next;
-skip:
     index++;
 next:
     group = state->group;
     p++;
 test:
-    if ((u8)group != 0xFF && group <= D_001E0058_sda && p != 0 && ((s16)p[-1] >= 0 || p == D_L01_0021DE20[group]))
-        goto top;
+    if (!((u8)group != 0xFF && group <= D_001E0058_sda && p != 0 && ((s16)p[-1] >= 0 || p == D_L01_0021DE20[group])))
+        break;
+    }
 }
 /* localdecomp:end func_L01_003D1210 */

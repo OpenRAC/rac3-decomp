@@ -1,3 +1,4 @@
+/* w5a (2026-11-30, nobetter): 227 stays. The first length and the springs length as block-scoped locals (only the reused one kept): retail's 0xC0 frame and $f20-$f23, the length in $f1 at the div, but 235 (one alone: 288 / 305); with that, up = (f32 *)(entry + 0x20) after the first, second or both projections (entry + 0x20 written in them): 293-297. The $s permutation (entry s0, follow s2, view s3) is unchanged by all of them. */
 /* func_L01_003E99E8 (Claude wave 14 r51, 2026-11-28). Replaces the earlier draft of this function (Codex wave 8 near miss). */
 /* func_L01_003E99E8: 227 diff with the file's flags (wave 14 r51; the Codex wave 8 draft had 326). Changes
  * against it: every VU0 block is a vu0.h helper (vec_sub_ab / vec_sub_ba, the file's line has

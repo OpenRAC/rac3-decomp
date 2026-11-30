@@ -1,3 +1,4 @@
+/* w5a (2026-11-30): 261 -> 254. The outer loop as a plain for (i = 0; i < 4; i++) (the next variable made no difference: 261 either way, so it is gone), and t passed as j == 9 ? 1.0f : j * 0.1f (254; an if/else 260). Tried: D_L01_002A1BF0[i][j] = temp in place of the target pointer (281). Still left: retail computes i + 1 early in the then-arm and spills it to 0xD4 while i stays in s4 for the mult/addu after the vadd; ours merges target into mtlo/madd before the calls. */
 /* func_L01_00399E80 (Claude wave 14 r56, 2026-11-28). Replaces the earlier draft of this function (Codex wave 8 near miss). */
 /* func_L01_00399E80: near miss, 261 positional diffs under the file's own line (the Codex wave 8 draft no
  * longer compiles on this master: its func_0038CB00(u8 *) conflicts with the file's
@@ -44,12 +45,11 @@ void func_L01_00399E80(u8 *obj) {
     vu0_v4 *deltas = local.delta;
     s32 i, next, j;
 
-    for (i = 0; i < 4; i = next) {
+    for (i = 0; i < 4; i++) {
         if (func_0038CB00(&D_L01_001E2040[i])) {
             vu0_q *target;
             f32 t;
 
-            next = i + 1;
             D_L01_001E2048[i] = 0;
             D_L01_001E2040[i] = (D_L01_001E2050[i] * 5 + 2) / 6;
             *(vu0_q *)&local.point = *(vu0_q *)(vars + 0x30);
@@ -61,15 +61,10 @@ void func_L01_00399E80(u8 *obj) {
             vec_add_ab(&local.end, &local.point, &local.end);
             target = D_L01_002A1BF0[i];
             for (j = 0; j < 10; j++) {
-                t = j * 0.1f;
-                if (j == 9) {
-                    t = 1.0f;
-                }
-                func_L01_00445208(&local.temp, obj + 0x10, &local.point, vars + 0x40, &local.end, t);
+                func_L01_00445208(&local.temp, obj + 0x10, &local.point, vars + 0x40, &local.end, j == 9 ? 1.0f : j * 0.1f);
                 *target++ = *(vu0_q *)&local.temp;
             }
         } else {
-            next = i + 1;
             for (j = 1; j < 10; j++) {
                 vec_sub_ba(&local.delta[j], &D_L01_002A1BF0[i][j], &D_L01_002A1BF0[i][j - 1]);
                 deltas[j].x += func_L01_00443A18(0.0f, 0.05f);

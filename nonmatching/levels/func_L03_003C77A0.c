@@ -1,3 +1,4 @@
+/* w5a (2026-11-30, nobetter): 7 stays (--as ps2as). Retail's extension in a0 needs v1 blocked while it lives (D_001D545C_sda's value is in v1 there). Tried: s32 mode = D_001D545C_sda read once and reused in the dead third test as the o[0x42] operand (7), as the o[0x20] operand (185), mode == 3 in place of o[0x42] == 3 (184); D_001D545C_sda as the o[0x20] operand (135). */
 /* b39-w10 (2026-11-24): 7 raw differences (was 184) with --mode S --as ps2as: a dead third test at the end of chain 2,
  * `else if (o[0x20] == 0 && A && B) { return; } else { return; }` (three conjuncts, the state compare first, compared
  * with 0, both arms identical). It leaves the zero_extend of the second `== 2` test with two uses at combine time, so its
