@@ -1,3 +1,4 @@
+/* r2b (2026-11-30): sched2 dump: li.s 128 (422) and mtc1 0 (495) are ready from t=1 with nothing else to issue at t=7/t=9; retail issues each in the cycle after a mul.s, so retail had them not ready there (same pattern as func_L31_00349E10). No wording found that delays them. Still 5. */
 /* w2a (2026-11-30), tried without gain: x / 256.0f, the product's operands swapped, the scaled term as a temp, `(u16)q->fC >> 8`, `q->f14 = q->f14 - ...`: 5 or worse; the f4 statement before the pos updates, pos.x before the f14 update: 28-98 (divs row now committed). */
 /* PAL near miss (c51, wave 14c): r65's vec_add_ab version (wr65/out/func_L33_003523C0.vf.c), unchanged, for the line
  * "-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as" (the file's line + -mvu0-use-vf0-vf2; L33_00352A08.c,

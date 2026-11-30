@@ -1,3 +1,4 @@
+/* r2b (2026-11-30): retail's tail is `res = 0 (bc1f delay slot); if (0 < diff) res = diff;` with res in f4 and f2 empty: consistent with a second 0.0f pseudo (in f2) for res that reload_cse replaced by the compare's f1 and then deleted. No form tried here kept two zero pseudos (cse merges equal constants in the block). Still 5. */
 /* w2c (2026-11-30): one ternary on two reads of pv+0x30 8, a named zero local 8, f32 *py with a ternary 293, yy -= dt then <= 0 clamp 26, r = 0 first 26, a/b locals with the sub in the test 8: still 5. */
 /* func_L40_004250A0: near miss, 5 diff at every place. 1276 bytes, 10 places (levels 40-45,
    50-53), src/levels/shared/L40_00424F88.c. Needs "-mvu0-use-vf0-vf2 ... @ps2as" on that file's

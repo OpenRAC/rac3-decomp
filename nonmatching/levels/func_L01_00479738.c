@@ -1,3 +1,4 @@
+/* r2b (2026-11-30): sched1/sched2 explain: block 9 ties hi, [10], [8] at p=5 / deps=2 and goes by luid; local-alloc model: with [10] first, [10] and hi tie (life 3) and hi wins a0, retail's registers; with [8] first [10] lives 2 and outranks bolts and hi. Retail needs [8] first with [10] living >= 3 insns, which no plain wording gives. Still 4. */
 /* w2a (2026-11-30), tried without gain: the second test's [8]/[10] read through the `tallies` local (one or both) or as tallies[2] fields: 92-154 (tallies stays a live pseudo in $t0). */
 /* PAL near miss (sol-2): 4 words differ with the file's flags; the two tally-word loads appear in reverse order at the gain-start check. */
 /* Near miss (6 differing words; open-rac-engine: hud_bolts_roll). Everything matches but the

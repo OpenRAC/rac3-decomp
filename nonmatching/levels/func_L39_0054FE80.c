@@ -1,3 +1,4 @@
+/* r2b (2026-11-30): sched1 dump: block 0 issues the pointer load (9) and li 1 (13) together at t=1, so the pointer lives 2 and the word 1; retail needs li 1 not between them (word life 2, or tie -> pointer first). A split-address alias with section(.data) for the first read only: 10 (the lw moves late); section(.data) on the one name: 141 (hi part kept in s1). Still 4. */
 /* PAL near miss (k6 agent 2, 2026-11-26), from its functional C. 309 = 309 instructions, 4 words differ with tools/check.py at
  * level 39: only the first `*D_L39_00241120 == 1` test, where retail keeps the pointer in $v0 and the word in $v1 (here the other
  * way round). What fixed the rest: the $gp scalars as slot names (D_001DF9D8_sda..D_001DFA08_sda, size 4) and func_L39_00589890's

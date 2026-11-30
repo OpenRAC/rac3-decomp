@@ -1,3 +1,4 @@
+/* r2b (2026-11-30): sched2 dump: li.s 128 (276, prio 56) only wins because the p->f14 load (257, prio 63) waits 2 cycles on its true memory dependence on the v10[0] store (252); retail behaves as if the two cannot alias. Tried: the sums with operands swapped 10, a v10 pointer local 87, the v10[2] update first 11, the w4 or-operands swapped 7, the casts left implicit 5. */
 /* w2c (2026-11-30): p->f10/p->f14 read into locals before the stores 27, both sums in locals 27, v10[2] read before the v10[0] store 5, q = &p->f10 5, const f14 (and f10) fields with cast stores 39 / 127: still 5. */
 /* Fix pass (2026-11-28, Claude Opus): in the sched2 dump of the join block the p->f14 load (insn 257) depends on
  * the m->v10[0] store (252: two incoming pointers, which may alias), so it waits from t=7 to t=9 and li.s 128.0f

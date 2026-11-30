@@ -1,3 +1,4 @@
+/* r2b (2026-11-30): retail's move $a1,$s3 also reads the PRE copy (daddu $19,$16 set after the distance call), and s3 is not used after the call, so retail's 590 also had a death; the tie must have come from 588 having one too (a dying pointer to retreat that cse cannot fold back) or 590 not ready. Nothing new compiled to fewer than 4. */
 /* w2c (2026-11-30): the retreat scale through the damage local, point = &p->dir for the call, a (f32)-cast scale: all 4. */
 /* func_L05_003629B8 (PAL): 4 differences, all one scheduling tie. The PAL port of the NTSC-U draft of
  * func_L05_00361680 (frontbin and level callees by their PAL names, gp slots D_L05_001DDA40..D_L05_001DDA60
