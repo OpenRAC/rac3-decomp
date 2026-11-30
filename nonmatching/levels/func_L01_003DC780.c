@@ -1,3 +1,5 @@
+/* w3b (2026-11-30): the explicit func_L01_003DC690 prototype above Vars_003DC780 lets the snippet check see the
+ * f32 parameter (33 diff with the divs row; without it the call was unprototyped, fptodp, 51). */
 /* func_L01_003DC780 (Claude wave 14 r74, 2026-11-28). Replaces the earlier draft of this function (Codex wave 10 near miss). */
 /* r74 wave 14 (2026-11-28), from the Codex wave 10 draft (which no longer compiled in L01_003D9510.c: its own
  * func_L01_003DC690 prototype conflicted with the file's definition). Changes: the file's func_L01_003DC690(u8 *, u8 *,
@@ -23,6 +25,7 @@ __asm__(".extern D_001DF520_sda, 4");
 __asm__(".extern D_001DF524_sda, 4");
 __asm__(".extern D_001DF510_sda, 4");
 __asm__(".extern D_001DF50C_sda, 4");
+extern void func_L01_003DC690(u8 *, u8 *, vu0_q *, f32);
 typedef struct { vu0_v4 dir; f32 life; s32 ticks; u8 *target; s32 state; f32 speed; } Vars_003DC780;
 void func_L01_003DC780(u8 *obj, Vars_003DC780 *vars) {
     extern f32 func_L01_00448690(void *, s32, f32, f32);

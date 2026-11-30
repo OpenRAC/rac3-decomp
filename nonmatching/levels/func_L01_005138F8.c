@@ -1,3 +1,5 @@
+/* w3b (2026-11-30): D_L01_001DFB40 and D_L01_002C5600 now come from the file's own declarations (u8 and
+   S_50D8F8[]), the frame read is *(s32 *)&D_L01_001DFB40: the draft compiles in its context again (178). */
 /* NEAR MISS: func_L01_005138F8 / xp_level_check (src file L01_00512DF8.c since the master split;
    D_001425C0 and D_L01_002C5600 declared here now). 2026-11-22 (round 13, r13_b/x27.c): 178 words
    positional, 76 structural, 41 ignoring registers (round 10: 178 / 88 / 70).
@@ -55,9 +57,7 @@ typedef struct {
     u8 pad122C[0x2850 - 0x122C];
     s32 health;                    /* 0x2850 */
 } H_5138F8;
-extern s32 D_L01_001DFB40;
 extern u8 D_001425C0[];
-extern u8 D_L01_002C5600[];
 extern s32 D_001DFB40_sda;
 extern s32 D_001DC088_sda;
 __asm__(".extern D_001DC088_sda, 4");
@@ -102,7 +102,7 @@ void func_L01_005138F8(void) {
     s32 t;
     W_5138F8 *row;
     Vec4 velocity;
-    s32 frame = D_L01_001DFB40;
+    s32 frame = *(s32 *)&D_L01_001DFB40;
     s32 *lv;
 
     if ((frame & 0xF) == 1 && frame != 1) {
