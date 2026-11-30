@@ -1,3 +1,10 @@
+/* w4a (2026-11-30): 104 -> 91 words (99 aligned rows) under the cut's line. The x40 branch's k loop counts
+ * up (for (k = 0; k < 8; k++); loop.c still reverses it to retail's 7..0 counter) instead of k = 7..0 in
+ * the source: 93, and slot gets $s1 as retail; the colour for func_L23_00448CD8 built through g and r
+ * (g = (g << 8) | 0x4F000000; r = (r << 16) | g; r | b): 91, retail does the ORs in g's and r's
+ * registers. Without effect: slot as an if/else assignment, n declared before r/g/b. Left: self/&vA0
+ * still swap $s4/$s5 (0.229 against 0.233), n in $s0 where retail has $s2.
+ */
 /* func_L23_003099D0, near miss (k8 split task, 2026-11-28): 104 words differ, 59 once the self/counter
  * ($s4/$s5) and &vA0/&vB0 ($s7/$fp) swaps are discounted. Written as its own file, the cut it needs:
  * src/levels/23_holostar_studios_clank/L23_003099D0.c (0x003099D0-0x0030A6F8, the last function of
@@ -283,9 +290,11 @@ void func_L23_003099D0(u8 *self) {
                     r = func_00382498(63, 127);
                     g = func_00382498(47, 63);
                     b = func_00382498(15, 47);
-                    func_L23_00448CD8(self, (r << 16) | ((g << 8) | 0x4F000000) | b, n, -1, sz);
+                    g = (g << 8) | 0x4F000000;
+                    r = (r << 16) | g;
+                    func_L23_00448CD8(self, r | b, n, -1, sz);
                     func_00382580(&v90, f22 * 0.020000001f, f22 * 2 * 0.020000001f);
-                    for (k = 7; k >= 0; k--) {
+                    for (k = 0; k < 8; k++) {
                         func_0038CE20(&vA0, v, -0.120000005f);
                         func_003C4C18(&vA0, 0.3f);
                         vA0.z += 0.120000005f;

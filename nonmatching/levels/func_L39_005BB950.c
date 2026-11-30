@@ -1,3 +1,6 @@
+/* w4a (2026-11-30), the 0x19E6 reread only, no gain: the test through addr and the read through t, the decode
+ * as a static inline helper taking the u8 pointer, or taking the address as a u32 (*(u8 *)addr inside), all
+ * compile to the same bytes: cse reuses the test's lbu every time (retail loads it again). */
 /* PAL near miss (wave 13c, worker c44): func_L39_005BB950, rebuilt from wave 13 r24's first draft. File
  * src/levels/shared/L39_005BAF38.c holds only a LINKER_REMNANT, func_L39_005BAFA8 (INCLUDE_ASM) and this
  * function, so the whole file can take "-mvu0-use-vf0-vf2 -O2 -G8 -mno-check-zero-division @ps2as" (an

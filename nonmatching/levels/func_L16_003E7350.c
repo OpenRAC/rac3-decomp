@@ -1,3 +1,7 @@
+/* w4a (2026-11-30), the final j loop only, no gain: its test inverted with the two calls swapped (128 raw /
+ * 30 aligned; with -fno-sched-interblock 50 / 27) or an element pointer e = &D_002A3830[st->first + j]
+ * for the test and both calls (126 / 37; with -fno-sched-interblock 54 / 31). The draft stays at 127 / 17
+ * (20 / 13 with -fno-sched-interblock). */
 /* PAL near miss (b29 n2 and nm1, from the b22 nm20-b draft 3, 2026-11-20): 7 instructions differ of 555 when aligned (check.py says
  * 127 because the colour loop is one instruction longer here and shifts the rest). Needs `-mvu0-use-vf0-vf2` on the file's text_parts
  * line (without it the vec_add helpers fail with "vf17 was spilled"); measured with

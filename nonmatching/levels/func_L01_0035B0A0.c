@@ -1,3 +1,9 @@
+/* w4a (2026-11-30): without the a24 local (alpha << 24 written at its three uses) alpha and the spilled
+ * colour word land in $s0 and pos in $s1 as retail, and the first draw call's block matches but for the
+ * numbering (rec $s3, i $s4, col $s5 where retail has $s2/$s3/$s4: a giv pseudo of 14 refs takes $s2
+ * first) and the spill slot (0x74 against 0x6c); the giv set-up after the second call is then further
+ * off, 266 diff / 141 aligned (this draft: 108 / 116). pos = &rec->pos[0] before the alpha test: 124 / 152;
+ * both together: 263 / 114. */
 /* func_L01_0035B0A0 (Claude wave 14 r70, 2026-11-28). Replaces the earlier draft of this function (Round 27 W6, improved from W2). */
 /* PAL near miss, wave 14 r70: 108 diff (wave10/p10 check, level 01, the file's flags; the round 27 W6
  * draft gives 159 there). Changed against the draft: the row lookup written index-first,

@@ -1,3 +1,8 @@
+/* w4a (2026-11-30): evidence for what the two cvt.s.w need, not usable C: a file-local copy of cvtsw_asm
+ * declared __volatile__ (so cse cannot merge the two) gives 15 diff / 9 aligned (with the divs row), the
+ * rest being where the second conversion and mtc1 $zero, $f22 sit; retail converts a mov.s copy of t in
+ * place (cvt.s.w $f1, $f1). An in-place "+f" helper merges like the plain one (125); in-place and
+ * volatile: 134. Volatile asm on an ordinary instruction is not allowed (AGENTS.md), so no change here. */
 /* func_L31_0034BCA8 (Claude wave 14 r64, 2026-11-28). First draft kept here. */
 /* func_L31_0034BCA8, first draft (fresh entry, wave 14 r64). Plain C under the file's own line; needs the
  * divs metadata 2 2 2 (three div.s with two nops each, no row in config/levels/divs_nops.txt yet).

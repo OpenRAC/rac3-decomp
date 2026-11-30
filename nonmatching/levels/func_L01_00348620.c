@@ -1,3 +1,8 @@
+/* w4a (2026-11-30), the colour block only, no gain (still 100 diff / 73 aligned with the divs row): the four
+ * 0xFFFFFF masks as separate u32 temporaries before the float chains, or the four words loaded into u32
+ * temporaries first, compile to the same bytes; the masks assigned into begin_core..end_glow first and
+ * OR-ed later (= or |=) put them in saved registers (205 diff); (c & 0xFFFFFF) | ((s32)f << 24) operand
+ * order: 101. */
 /* func_L01_00348620 (Claude wave 14 r67, 2026-11-28). Replaces the earlier draft of this function (Codex wave 8 near miss). */
 #include "common.h"
 /* PAL near miss (wave 14, r67): 100 diffs at level 01 with the file's flags and an injected divs row 'func_L01_00348620 2'

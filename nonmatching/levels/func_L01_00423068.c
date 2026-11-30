@@ -1,3 +1,8 @@
+/* w4a (2026-11-30): two more loop-2 index forms, both worse than this draft's 68 aligned rows: a
+ * per-entry array view ((s128 (*)[4])buf)[a6][i] so loop 2 has a6*64 with no a6*4 subexpression for gcse
+ * (158 aligned, 293 instructions: loop.c keeps a6<<6 and i<<4 as two givs), and a second counter
+ * j = a6 * 4 stepped with i (146 aligned, 291). Retail's a6 stays in s7 and its early a6*4 (0x60) is
+ * the call's only. */
 /* c53 cut pass (wave 14c, 2026-11-28): r59's VU0 form unchanged, still the closest draft: 85 diff / 68 aligned
  * under '-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2' (tools/check.py --mode S
  * --flags=-mvu0-use-vf0-vf2, divs 2 2 2 injected), same instruction count as retail (285). Finding: retail's

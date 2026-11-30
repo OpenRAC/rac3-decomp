@@ -1,3 +1,8 @@
+/* w4a (2026-11-30): the swap is priority only (tools/regalloc.py, file line without @ps2as: g 2 refs / 70,
+ * e 3 / 109); e takes f25 when 3 * live(g) > 2 * live(e), i.e. 9 more insns inside g's range or 5 fewer
+ * in e's range outside it. e set after g's call gives retail's f25/f26 (e live 102) but the conversion can
+ * no longer sit before the jal (176 diff). The literal 1.0f for `one`, e computed before k: same 10;
+ * t.y stored between t.x and t.z: 15. */
 /* k6 agent 4b (2026-11-26): (@ps2as on the file line) still 10 rows. The greg dump gives the cause of the f25/f26 swap: e is used 3 times across 109 insns, g 2 times across 70, so g's priority (2/70) beats e's (3/109) and g takes the first register; retail needs the opposite. Moving e's statement anywhere else breaks the schedule (99-176). Permuter (box1): no legal improvement (its best duplicates the tail into an if/else). */
 /* Vidcomic 2 animation draft: 112 differing words with the owning file's
  * current flags; 10 with @ps2as (not applied to the owning file).

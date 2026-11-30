@@ -1,3 +1,6 @@
+/* w4a (2026-11-30): a plain u32 col set at loop entry and again at the end of each iteration (two reaching
+ * sets, so the loop head is a join cse cannot see through), or set again before each of the two spawner
+ * calls: both 347, gcse/cse still fold the constant into both argument moves. The draft stays at 111. */
 /* PAL port (2026-11-20) of the NTSC-U draft of func_L05_003BB658 (Codex worker, 2026-11-14), with PAL names, PAL data
  * and PAL's 50 Hz timer `(D_L05_001DEAE0 * 5 + 2) / 6`, and the VU0 sums written with include/vu0.h's helpers.
  * tools/check.py at levels 05, 06, 11, 17 and 21 with its file's line (L05_003BD448.c, which has -fno-sched-interblock):
