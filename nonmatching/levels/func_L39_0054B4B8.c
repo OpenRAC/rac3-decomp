@@ -17,6 +17,14 @@
  * compile does not; register choices (tgt in s4, not s5; flagA = 1 stored before the first call); retail
  * keeps &v80 in s1 for the messages and the later calls; the 2/4 message kind as movn here, a branch in
  * retail; the order of the three message byte stores and of the D_001A5CD0 base loads.
+ *
+ * w7b (2026-11-30): the frame difference is not spills. Every stack offset this draft uses (0x00-0xDC: the
+ * locals, vD0 and the s32 slots at 0xD4/0xD8/0xDC) is the one retail uses, with the same counts; retail just
+ * has 0x20 bytes at 0xE0-0xFF that no instruction references, so its save area starts at 0x100 (here 0xE0).
+ * That looks like two 16-byte locals that got a slot at expand time and were optimized away (an inline
+ * helper's vector local or by-value parameter, or a block-scoped vector whose uses folded), declared after
+ * vD0. The divs row is 1 by tools/gen_divs_nops.counts() (not 2); adding either to config/levels/divs_nops.txt
+ * did not change check.py's count here.
  */
 #include "common.h"
 

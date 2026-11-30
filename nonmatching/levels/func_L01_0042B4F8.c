@@ -9,6 +9,15 @@
  * Left: nearly everything below the prologue: register allocation and the 64-bit GS packet constants
  * (retail builds them with ori/dsll/dsll32 chains in t1..t4), the order of the packet stores, and about 40
  * missing words.
+ *
+ * w7b (2026-11-30): retail's 64-bit constant chains (ori 0x8000; dsll 0x14; ori 0x8000; dsll 0x13; ori 0x4000
+ * for 0x0040000400004000) are Ps2EeAs's dli expansion, not GNU as's (lui/ori/dsll32/ori): with @ps2as added to
+ * L01_0042B4F8.c's line ('-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as') this draft is 821 words against
+ * 831, 396 masked rows (was 792 words, 440), and the file's five C functions (0042C1F8, 0042C278, 0042C370,
+ * 0042C3C0, 0042C458) all still MATCH under that line at level 01. D_001D4B50 and D_001D545C as unsized
+ * arrays read [0] (retail loads both with lui). Left: retail keeps flag and arg2 in their stack homes (sw a0,
+ * 0($sp); lw v0, 0($sp) before each test), the loader state pointer in s1 (here s7), the order of the packet
+ * stores (retail [0], [2], [1] for D_L01_001DFE90, then [2], [1], [0] for D_L01_001DFEA8).
  */
 #include "common.h"
 
@@ -43,14 +52,14 @@ typedef struct {
 } P_0042B4F8;
 
 extern Ld_0042B4F8 D_L01_001EA940;
-extern s32 D_001D4B50;
+extern s32 D_001D4B50[];
 extern s32 D_L01_001F3F40[];
 extern u8 D_L01_001DFE80[];
 extern u8 D_001BBC40[];
 extern unsigned long D_L01_001DFE90[];
 extern unsigned long D_L01_001DFEA8[];
 extern s32 D_001A1ED0[];
-extern s32 D_001D545C;
+extern s32 D_001D545C[];
 extern s32 D_L01_001E0E98;
 extern s32 D_L01_001E000C;
 extern s32 D_L01_001E0F10;
@@ -129,7 +138,7 @@ s32 func_L01_0042B4F8(s32 flag, s32 arg2) {
     Ld_0042B4F8 *L = &D_L01_001EA940;
     Hdr_0042B4F8 *h = (Hdr_0042B4F8 *)L->w0C;
     u8 *hb = (u8 *)h;
-    s32 *boot = (s32 *)D_001D4B50;
+    s32 *boot = (s32 *)D_001D4B50[0];
     s32 base = L->w18;
     s32 cur, tabEnd, size, i, j, k, n, slot;
     s32 *e;
@@ -139,7 +148,7 @@ s32 func_L01_0042B4F8(s32 flag, s32 arg2) {
         func_L01_004B32E8();
         D_L01_001F3F40[0] = 0;
         func_0038CD28(h, (u8 *)boot + boot[2], boot[3]);
-        func_0038CC88(D_L01_001DFE80, D_001BBC40 + D_001D545C * 16, 16);
+        func_0038CC88(D_L01_001DFE80, D_001BBC40 + D_001D545C[0] * 16, 16);
         func_003995A0((u8 *)boot + boot[4], h->w00, h->w84, (s32 *)(hb + h->w04));
         func_0011F0A0(0);
         size = func_003A0760((s32)((u8 *)boot + boot[0x12]), base);

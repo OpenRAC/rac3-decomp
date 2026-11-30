@@ -13,6 +13,12 @@
    several loops count up with slt; here the counts fold to constants and loop.c reverses the loops into
    countdowns. Retail's form looks like the counts were inline-helper parameters or locals the compiler did
    not propagate; not found this round. Also the first row index mult uses a0 where retail has v1. */
+/* w7b (2026-11-30): u32 loop counters and counts (to explain retail's beqz guards, which an unsigned
+   0 < n would give) are worse: 64 masked rows against 52 (aligned diff, registers masked). This draft under
+   -fno-gcse is also worse (59 masked; LESSONS' 27-row figure was another draft). Retail's `li v1, 8; addiu v0,
+   v1, 4; slt` inside the loop test is a pseudo with a REG_EQUIV constant that reload rematerialized, and the
+   guards are `li v0, 1; beqz v0`: a store-flag of a known-true compare whose branch no pass removed. Both say the
+   counts were not visible as constants to cse/gcse when the loop tests were made; not reproduced. */
 #include "common.h"
 
 /* localdecomp:start func_L01_00369E28 */

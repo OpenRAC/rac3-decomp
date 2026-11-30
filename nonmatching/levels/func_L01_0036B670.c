@@ -10,7 +10,13 @@
  * _0036B670 alias, and func_L01_0036C828/0036CB08/0036D8C8/0036DB20 use their definitions' types.
  * Correction the contract will flag: func_003A52A0 returns a value retail uses (vars->i58), but a later
  * block declares it void. Left (unified diff ~880 lines): register choice ($s2 vars vs ours $s4) through
- * the whole function, store orders, and the three ray loops' allocation. */
+ * the whole function, store orders, and the three ray loops' allocation.
+ * w7b (2026-11-30): the fire test reads the field in place (fire = 1; if ((u32)vars->i50 > 0x13) fire = 0;
+ * vars->i50 = vars->i50 + 1;) instead of through r: 472 exact / 275 masked aligned rows (was 507 / 300); kind as
+ * u32 (retail sltiu on the weapon level) and f16D4 stored before f16D8 (retail's store order) give 2 more.
+ * Retail still keeps the constant 1 in s0 (fire is a copy of it, cleared by movn, and vars->i54 = 1 stores s0),
+ * where this compile folds the flag to sltiu; the -1/0 init stores are in another order (retail 0x58, 8, 0xA,
+ * 0x4C, 0x50). */
 #include "common.h"
 
 /* localdecomp:start func_L01_0036B670 */
@@ -172,10 +178,11 @@ void func_L01_0036B670(Moby_0036B670 *moby) {
     u8 *arr60[23];
     s32 arrC0[23];
     Vars_0036B670 *vars = *(Vars_0036B670 **)((u8 *)moby + 0x68);
-    s32 can, fire, kind, i, k, nhit, count, life, rnd, r;
+    s32 can, fire, i, k, nhit, count, life, rnd, r;
     u8 *spark, *hit, *m;
     f32 f20, f22, f12, t;
     s32 col;
+    u32 kind;
 
     if (moby->phase == 0) {
         moby->phase = 1;
@@ -215,8 +222,8 @@ void func_L01_0036B670(Moby_0036B670 *moby) {
         func_L01_003F6F20(0, moby, r, 0, 0x5B, -1, 4, 1.0f, 1.5707963705062866f, 90.0f, 0.5f, 0.5f,
                           D_L01_001DD860, D_L01_001DD864);
     } else {
-        D_001A4BE0_0036B670.f16D8 = 0;
         D_001A4BE0_0036B670.f16D4 = 0;
+        D_001A4BE0_0036B670.f16D8 = 0;
     }
     can = 1;
     if (D_001A4BE0_0036B670.state == 0x1D)
@@ -231,10 +238,9 @@ void func_L01_0036B670(Moby_0036B670 *moby) {
     if (D_L01_002C5600_0036B670[D_001425C0[0x27]].kind != 0) {
         if ((D_001D52FC_0036B670[0]->w1A0 & D_001A4BE0_0036B670.fire_button) && func_L01_005119E0(-1) && !D_001A4BE0_0036B670.no_firing
             && !D_001D6694 && D_001A4BE0_0036B670.state != 0x74) {
-            r = vars->i50;
             fire = 1;
-            if ((u32)r > 0x13) fire = 0;
-            vars->i50 = r + 1;
+            if ((u32)vars->i50 > 0x13) fire = 0;
+            vars->i50 = vars->i50 + 1;
             func_003C2F58((s32)moby, 0, &vars->pos10);
             if (func_L01_004AA710(moby, vars->i58) == 0)
                 vars->i58 = func_003A52A0(4, 4, moby);

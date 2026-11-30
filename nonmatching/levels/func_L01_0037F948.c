@@ -13,7 +13,14 @@
  * symbols with .extern 16 (retail's $at/macro forms), D_L01_001D66B0[8] (rematerialised per call).
  * Still differs (240 of 974 rows after alignment, 63 by mnemonic): register choice and sched order in many small
  * places (reload registers for the spilled vars, the spawn body's statement order, the start of the point loop),
- * and the update loop's b sits at 0x2B0 (retail reuses 0x270 and its hoisted address pseudo). */
+ * and the update loop's b sits at 0x2B0 (retail reuses 0x270 and its hoisted address pseudo).
+ * w7b (2026-11-30): retail's end-point if/else shares one `sqc2 vf1, &end` (the target arm ends with b to the
+ * yaw arm's sqc2), but the arms need different helpers (vec_add_ba in the first, vec_add_ab in the second, by
+ * their lqc2 orders). Cross-jumping compares ASM_OPERANDS with their source file and line, so two asm
+ * statements on different lines of vu0.h never merge. With local copies of the two helpers whose sqc2 is one
+ * shared inline (vst_0037F948, below) the tail cross-jumps exactly as retail: 876 diff, 293 / 128 rows (was
+ * 912, 299 / 134). Suggests vu0.h's vec_add_ab/_ba/vec_sub_ab/_ba could share one store helper; that would
+ * need every matched user rechecked, so it is only proposed here. */
 #include "common.h"
 
 /* localdecomp:start func_L01_0037F948 */
@@ -97,6 +104,24 @@ __asm__(".extern D_L01_001DDC28, 4");
 __asm__(".extern D_L01_001DDC2C, 4");
 __asm__(".extern D_L01_001DDC38, 4");
 
+
+static __inline__ void vst_0037F948(void *d, vu0_q r) {
+    __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)d) : "j"(r));
+}
+static __inline__ void vadd_ab_0037F948(void *d, void *a, void *b) {
+    vu0_q qa, qb, qr;
+    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)a));
+    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)b));
+    __asm__("vadd.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
+    vst_0037F948(d, qr);
+}
+static __inline__ void vadd_ba_0037F948(void *d, void *a, void *b) {
+    vu0_q qa, qb, qr;
+    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)b));
+    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)a));
+    __asm__("vadd.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
+    vst_0037F948(d, qr);
+}
 void func_L01_0037F948(void *obj) {
     extern void func_L01_0037F860(u8 *);
     extern void func_L01_00380880(u8 *);
@@ -155,10 +180,10 @@ void func_L01_0037F948(void *obj) {
     func_0038CF68(&bend, self + 0xD0, -D_L01_001E1DD0_0037F948);
     if (vars->target != 0 && (rec = func_00382348((s32)vars->target)) != 0) {
         func_0038CE20(&tmp, vars->target + 0xE0, rec[4]);
-        vec_add_ba(&end, vars->target + 0x10, &tmp);
+        vadd_ba_0037F948(&end, vars->target + 0x10, &tmp);
     } else {
         func_00382760(&end, D_L01_001DDB84, vars->yaw, vars->pitch);
-        vec_add_ab(&end, &end, vars);
+        vadd_ab_0037F948(&end, &end, vars);
     }
     n = 0;
     dist = D_L01_001DDB84;

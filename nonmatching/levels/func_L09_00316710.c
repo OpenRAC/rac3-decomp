@@ -16,7 +16,15 @@
  * assignment of the four hoisted high halves (retail $fp 0x1c, $s5 0x14 D_001426E0, $s6 0x1f, $s7 0x14
  * D_00142BA0; here $s6, $s5, $s7, $fp; true-size `[16]` vectors give $s5/$fp swapped only but split the la
  * pairs), the && chain retail evaluates into $s0, store order at two joins, case 5's index temp, the case 1
- * D_001D98E0 store in the jal delay slot. Switch: jtcheck needed if it lands. */
+ * D_001D98E0 store in the jal delay slot. Switch: jtcheck needed if it lands.
+ * w7b (2026-11-30): func_L09_00317588 and func_L09_003175A0 both still MATCH under '... @ps2as' (level 09), so the
+ * whole file L09_00316710.c can take that line; under it the draft before this round was 94 masked rows (911 of
+ * 926 words). Case 2's tail is two ifs in retail, not an if/else on the hero test: `if (z->f0 == 4 && z->f1 &&
+ * ok) {A} else if (z->f1 && ok) {B}` with ok = hero f2850 > 0 && f25C4 != 0x6A && f25C4 != 0x7D (retail tests
+ * f1 and the hero again at 0x660, and jumps there from each failed test of the first), and B tests f70 != -1
+ * first: 65 masked rows / 126 exact (with --as ps2as). Left: the three-way rotation of the hoisted highs
+ * (fp/s5/s7), the boolean retail materializes for (D_00142BA0.flags & 0x800000) (sltu + bnez) and for the
+ * && chain into s0, the bnel slot of z->f74 = -1 in A, case 5's index temp. */
 #include "common.h"
 
 /* localdecomp:start func_L09_00316710 */
@@ -234,47 +242,45 @@ void func_L09_00316710(u8 *obj) {
             z->f64 = 0;
         }
         func_L01_00456230(obj, z->f0 + 2);
-        if (z->f0 == 4 && z->f1 != 0) {
-            if (D_001A4BE0.f2850 > 0 && D_001A4BE0.f25C4 != 0x6A && D_001A4BE0.f25C4 != 0x7D) {
-                if ((D_00142BA0.flags & 0x800000) == 0) {
-                    if (z->f1C != -1)
-                        func_L01_00456230(D_L09_001E009C + (z->f1C << 8), 1);
-                } else if (func_L01_004BA800() == 0) {
-                    for (i = 0; i < 2; i++)
-                        ((F18_316710 *)(D_L09_001E009C + (z->f10[i] << 8)))->f18 = ((F18_316710 *)(D_L09_001E009C + (z->f10[i] << 8)))->f18 - 20.0f;
-                    if (z->f6C != -1)
-                        func_L01_0043B510(z->f6C);
-                    if (*(u8 *)((u8 *)&D_001426E0 + z->f74) == 0) {
-                        *(u8 *)((u8 *)&D_001426E0 + z->f74) = 1;
-                        func_0039EF28();
-                    }
-                    z->f74 = -1;
-                    z->f6C = -1;
-                    z->f70 = -1;
-                    z->f1 = 0;
-                    z->f0 = 0;
-                    D_001426E0.f19 = 1;
-                    func_0039EF28();
-                    func_L01_004A3610(D_001A4C60, D_001A4C60 + 0x10);
-                    func_L01_004450F0(obj, 4, -1);
-                }
-            } else {
+        if (z->f0 == 4 && z->f1 != 0 && D_001A4BE0.f2850 > 0 && D_001A4BE0.f25C4 != 0x6A && D_001A4BE0.f25C4 != 0x7D) {
+            if ((D_00142BA0.flags & 0x800000) == 0) {
+                if (z->f1C != -1)
+                    func_L01_00456230(D_L09_001E009C + (z->f1C << 8), 1);
+            } else if (func_L01_004BA800() == 0) {
+                for (i = 0; i < 2; i++)
+                    ((F18_316710 *)(D_L09_001E009C + (z->f10[i] << 8)))->f18 = ((F18_316710 *)(D_L09_001E009C + (z->f10[i] << 8)))->f18 - 20.0f;
                 if (z->f6C != -1)
                     func_L01_0043B510(z->f6C);
                 if (*(u8 *)((u8 *)&D_001426E0 + z->f74) == 0) {
                     *(u8 *)((u8 *)&D_001426E0 + z->f74) = 1;
                     func_0039EF28();
                 }
-                if (z->f70 == -1) {
-                    func_L01_004A3610(D_001A4BE0.f80, D_001A4BE0.f90);
-                } else {
-                    q = D_L09_001E0180 + (z->f70 << 7);
-                    func_L01_004A3610(q + 0x30, q + 0x70);
-                }
-                z->f1 = 0;
-                z->f70 = -1;
+                z->f74 = -1;
                 z->f6C = -1;
+                z->f70 = -1;
+                z->f1 = 0;
+                z->f0 = 0;
+                D_001426E0.f19 = 1;
+                func_0039EF28();
+                func_L01_004A3610(D_001A4C60, D_001A4C60 + 0x10);
+                func_L01_004450F0(obj, 4, -1);
             }
+        } else if (z->f1 != 0 && D_001A4BE0.f2850 > 0 && D_001A4BE0.f25C4 != 0x6A && D_001A4BE0.f25C4 != 0x7D) {
+            if (z->f6C != -1)
+                func_L01_0043B510(z->f6C);
+            if (*(u8 *)((u8 *)&D_001426E0 + z->f74) == 0) {
+                *(u8 *)((u8 *)&D_001426E0 + z->f74) = 1;
+                func_0039EF28();
+            }
+            if (z->f70 != -1) {
+                q = D_L09_001E0180 + (z->f70 << 7);
+                func_L01_004A3610(q + 0x30, q + 0x70);
+            } else {
+                func_L01_004A3610(D_001A4BE0.f80, D_001A4BE0.f90);
+            }
+            z->f1 = 0;
+            z->f70 = -1;
+            z->f6C = -1;
         }
         break;
     case 3:

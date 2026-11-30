@@ -1,4 +1,12 @@
 /* PAL near miss (wave 13 r21, 2026-11-28): 777 differences (build/codex/wave10/p10/check.py, frontbin, the file's flags; positional count). First draft, written from the retail assembly: the weapon-wheel HUD (two fade factors from self+0x70/0x71 clamped to 0..1, six frame sprites 0x88/0x87/0x86 through func_003ABDD8 + func_003AA320, the selection sprite 0x89 with func_003825F8's colour, then one slot per D_001D9EE8 entry placed on a circle with func_0038DAB8/func_0038D098/func_0038D0B0, its type switch (retail's jump table jtbl_0031C0C0: cases 0-3 tint by ammo with D_001D9EB4 and the sum of D_001D9EB8/EBA/EBC, 4 and 6-9 test one counter, 5 nothing, type 6 becomes 7 without D_001D9EB6), func_00396968 + func_00396E50 for the shadow and the icon, the centre icon 0xED47 and the selected weapon's name through func_00381FF0/func_0011B868/func_0038DBD8/func_00390DB8; returns self+0x58). The y rounding is a small inline (v + 0.5f, then the same zero added on both arms of D_001DA070 == 1), which leaves retail's dead li 1 / lw D_001DA070; the lui-form globals carry 16-byte .extern hints and the $gp ones (D_001D5CAC, D_001D5DA8, D_001D5D88, D_001D5D90) 4/1-byte ones. Left: self in fp where retail keeps it in s4, the order of the 208.0/0.5 constant loads in the rounding (one hazard nop more here), and everything after that shift; the switch's case bodies and the per-slot colour stores are written from the listing and not yet compared one by one. */
+/* w7b (2026-11-30): (1) the rounding helper takes the scale as its argument and multiplies by
+   D_001DA074 itself (Round_00395478(208.0f), r = v * D_001DA074 + 0.5f): retail loads 208.0 before
+   D_001DA074, as here now. (2) The extra nop after li.s $f1 before mul.s $f0 is GNU as treating
+   $f0/$f1 as a pair; retail has none, so the file looks assembled by Ps2EeAs: with
+   '-mno-split-addresses @ps2as' on 395478.c's line (the file holds only this function) this draft
+   is 598 diff (271 rows masked, was 292); the first 260 words agree but for self in fp (retail s4).
+   Next: col (func_003825F8's result) is spilled to 0($sp) in retail, D_001D5C78's last load is $gp
+   here (lui in retail), and the slot loop's start differs after that. */
 #include "common.h"
 
 /* localdecomp:start func_00395478 */
@@ -59,7 +67,7 @@ __asm__(".extern D_001D5D90, 4");
 
 static __inline__ s32 Round_00395478(f32 v) {
     f32 zero = 0.0f;
-    f32 r = v + 0.5f;
+    f32 r = v * D_001DA074 + 0.5f;
 
     if (D_001DA070 == 1) {
         return (s32)(r + zero);
@@ -109,12 +117,12 @@ s32 func_00395478(Hud_00395478 *self) {
         b = 0.0f;
     }
     func_003A9CA8(1);
-    func_003AA320(func_003ABDD8(D_001D5C78 + 0x7090, 0x88), 0x41083471, 129.0f, (f32)Round_00395478(D_001DA074 * 208.0f), 1.0f, 1.0f, 0.0f);
-    func_003AA320(func_003ABDD8(D_001D5C78 + 0x7090, 0x88), 0x41083471, 129.0f, (f32)Round_00395478(D_001DA074 * 208.0f), -1.0f, 1.0f, 0.0f);
-    func_003AA320(func_003ABDD8(D_001D5C78 + 0x7090, 0x87), 0x462299DE, 129.0f, (f32)Round_00395478(D_001DA074 * 208.0f), 1.0f, 1.0f, 0.0f);
-    func_003AA320(func_003ABDD8(D_001D5C78 + 0x7090, 0x87), 0x462299DE, 129.0f, (f32)Round_00395478(D_001DA074 * 208.0f), -1.0f, 1.0f, 0.0f);
-    func_003AA320(func_003ABDD8(D_001D5C78 + 0x7090, 0x86), 0x462299DE, 129.0f, (f32)Round_00395478(D_001DA074 * 208.0f), 1.0f, 1.0f, 0.0f);
-    func_003AA320(func_003ABDD8(D_001D5C78 + 0x7090, 0x86), 0x462299DE, 129.0f, (f32)Round_00395478(D_001DA074 * 208.0f), -1.0f, 1.0f, 0.0f);
+    func_003AA320(func_003ABDD8(D_001D5C78 + 0x7090, 0x88), 0x41083471, 129.0f, (f32)Round_00395478(208.0f), 1.0f, 1.0f, 0.0f);
+    func_003AA320(func_003ABDD8(D_001D5C78 + 0x7090, 0x88), 0x41083471, 129.0f, (f32)Round_00395478(208.0f), -1.0f, 1.0f, 0.0f);
+    func_003AA320(func_003ABDD8(D_001D5C78 + 0x7090, 0x87), 0x462299DE, 129.0f, (f32)Round_00395478(208.0f), 1.0f, 1.0f, 0.0f);
+    func_003AA320(func_003ABDD8(D_001D5C78 + 0x7090, 0x87), 0x462299DE, 129.0f, (f32)Round_00395478(208.0f), -1.0f, 1.0f, 0.0f);
+    func_003AA320(func_003ABDD8(D_001D5C78 + 0x7090, 0x86), 0x462299DE, 129.0f, (f32)Round_00395478(208.0f), 1.0f, 1.0f, 0.0f);
+    func_003AA320(func_003ABDD8(D_001D5C78 + 0x7090, 0x86), 0x462299DE, 129.0f, (f32)Round_00395478(208.0f), -1.0f, 1.0f, 0.0f);
     if (self->f74 >= 0) {
         s32 col = func_003825F8(0x80442D00, 0x80FFDE8D, 0x19, 0, 0, 0);
 
@@ -122,7 +130,7 @@ s32 func_00395478(Hud_00395478 *self) {
         if (f < 0.0f) {
             f = 3.0f;
         }
-        func_003AA320(func_003ABDD8(D_001D5C78 + 0x7090, 0x89), col, 129.0f, (f32)Round_00395478(D_001DA074 * 208.0f), 1.0f, 1.0f, f);
+        func_003AA320(func_003ABDD8(D_001D5C78 + 0x7090, 0x89), col, 129.0f, (f32)Round_00395478(208.0f), 1.0f, 1.0f, f);
     }
     D_001D5DA8++;
     sel = 0;

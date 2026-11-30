@@ -1,4 +1,11 @@
 /* func_L01_00343BD8 (Claude wave 14 r59, 2026-11-28). First draft kept here. */
+/* w7b (2026-11-30): D_001A4C60 is now vu0_q in L01_00340670.c, so the draft uses its declaration
+ * (&D_001A4C60). vB0 = { -0.3f } plus vB0.w = 1.0f gives retail's sq-clear of vB0 (masked 359 to 354);
+ * aim block-scoped in the target block (tmpF0 folded into it) and info block-scoped in the hit block gives
+ * retail's 0x1A0 frame: 850 diff, 406 exact / 329 masked aligned rows (was 464/359). Left: self+0xC0/0xD0 in
+ * s0/s1 (retail s1/s0), the spilled address slots 0x11C-0x130 (retail: &tmp110, &tmp114, self+0xC0,
+ * self+0xE0, self+0x10, &vB0 in that order; here 0x120.. with self+0xC0 first), the init trail loop's
+ * pointer now walks trail[k] from k = 1 (403/326 rows), the target search loop's registers. */
 /* PAL first draft (wave 14 r59, 2026-11-28) from the native port's functional C (nonmatching/functional/), made to
  * compile under its file's line (L01_00340670.c: -O2 -G8 -fopt-stack -mno-check-zero-division -fno-sched-interblock
  * @ps2as -mvu0-use-vf0-vf2): 814 diff (p10 check, level 01), functional C as is 908. Changed: the state test as
@@ -48,7 +55,6 @@ extern s32 D_001A71A0[];
 extern s16 D_001A4F48[];
 extern s32 D_L01_001DD2A0[];
 extern u8 D_001A4BE0[];
-extern u8 D_001A4C60[];
 extern u8 *D_L01_001EEA80[];
 extern s32 func_0013D3E0(void);
 extern void func_L01_004C84D8(s32);
@@ -96,14 +102,14 @@ void func_L01_00343BD8(u8 *self) {
     Missile_00343BD8 *v = *(Missile_00343BD8 **)(self + 0x68);
     vu0_v4 oldpos;
     vu0_v4 vA0 = { 0.0f, 0.0f, 1.0f, 0.0f };
-    vu0_v4 vB0 = { -0.3f, 0.0f, 0.0f, 1.0f };
-    vu0_v4 tmpC0, tmpD0, aim, tmpF0;
-    Hit_00343BD8 info;
+    vu0_v4 vB0 = { -0.3f };
+    vu0_v4 tmpC0, tmpD0;
     s32 state, tmp110, tmp114, tmp118;
     s32 k, n, hit, flag;
     f32 d, len;
     u8 *base;
 
+    vB0.w = 1.0f;
     func_L01_004C84D8((s32)self);
     *(u16 *)(self + 0x96) += 1;
     switch (self[0x20]) {
@@ -123,8 +129,8 @@ void func_L01_00343BD8(u8 *self) {
         vec_add_ab(&vB0, &vB0, self + 0x10);
         func_0038CF68(&tmpC0, self + 0xD0, 0.01f);
         v->trail[0] = vB0;
-        for (k = 0; k < 3; k++) {
-            vec_add_ab(&v->trail[k + 1], &v->trail[k], &tmpC0);
+        for (k = 1; k < 4; k++) {
+            vec_add_ab(&v->trail[k], &v->trail[k - 1], &tmpC0);
         }
         v->trail_timer = 2;
     }
@@ -222,6 +228,8 @@ void func_L01_00343BD8(u8 *self) {
         }
     }
     if (hit) {
+        Hit_00343BD8 info;
+
         n = func_003D4D00(self + 0x10, 0, 1.0f, self, 0);
         for (k = 0; k < n; k++) {
             u8 *obj = D_L01_001EEA80[k];
@@ -270,13 +278,13 @@ void func_L01_00343BD8(u8 *self) {
     }
     v->speed = v->speed + v->accel * 1.44f;
     if (v->target != 0) {
+        vu0_v4 aim;
         u8 *r = func_00382348(v->target);
         func_L01_00451290(v->target, &tmpD0, 1);
         flag = D_L01_001D673C;
         if (flag != 0) {
-            func_L01_004512E8(self, &tmpF0);
-            func_0038CF68(&tmpF0, &tmpF0, 1.0f);
-            aim = tmpF0;
+            func_L01_004512E8(self, &aim);
+            func_0038CF68(&aim, &aim, 1.0f);
             aim.x += *(f32 *)(v->target + 0x10); aim.y += *(f32 *)(v->target + 0x14); aim.z += *(f32 *)(v->target + 0x18);
         } else if (r != 0) {
             func_0038CE20(&aim, v->target + 0xE0, *(f32 *)(r + 0x10));
@@ -331,7 +339,7 @@ void func_L01_00343BD8(u8 *self) {
     tmp114 = v->rgba[2];
     if (func_0038CAD0(&tmp114) != 0 || v->rgba[2] == 0) {
         s32 puff = 0;
-        if (v->weave != 0 && func_L01_0040E548(self + 0x10, D_001A4C60) > 900.0f) {
+        if (v->weave != 0 && func_L01_0040E548(self + 0x10, &D_001A4C60) > 900.0f) {
             puff = 1;
         }
         if (!puff && func_L01_004CB2D8() == 0) {

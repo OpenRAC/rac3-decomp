@@ -11,7 +11,14 @@
  * the shot count and m + 0xC0), and scheduling around the first func_L01_004501E8 call. Notes for the
  * next pass: retail reads the $gp-small globals (D_L01_001D6694, D_001D52FC, D_L01_001E1E90...) through
  * $gp only in branch delay slots and lui/lw elsewhere; D_L01_001EAA00's target is at 0x18; the 3-way
- * aim source (camera, D_L01_001E29E0, hero + 0x6F0) appears twice, perhaps an inline helper. */
+ * aim source (camera, D_L01_001E29E0, hero + 0x6F0) appears twice, perhaps an inline helper.
+ * w7b (2026-11-30): retail loads the hero base (D_001A4BE0, lui/addiu) into a fresh register in each region
+ * (s0, s1, s3 at different places), so each region gets its own pointer variable (hwA, hwB, hwC, hw0..hw5, one
+ * per assignment) instead of one reassigned hw: 714 diff, 393 exact / 177 masked aligned rows (was 510/263),
+ * and the frame is now retail's 0x1C0. t (the weapon level) as u32 gives retail's sltiu. Left: v in s4 (retail
+ * s6), the second 0x25C4 test (retail bnel with the reload in its slot), the loop counter/pointer pair swapped
+ * (s1/s3), the gp/lui split of D_L01_001D6694. The variables could become block-scoped once the regions are
+ * settled. */
 
 /* localdecomp:start func_L01_00381720 */
 #include "vu0.h"
@@ -104,7 +111,8 @@ void func_L01_00381720(u8 *m) {
     s32 found;
     s32 shots;
     Vars_00381720 *v;
-    u8 *hw;
+    u8 *hwA, *hwB, *hwC;
+    u8 *hw0, *hw1, *hw2, *hw3, *hw4, *hw5, *hw6, *hw7;
     u8 *tgt;
     u8 *o;
     u8 *r;
@@ -114,7 +122,7 @@ void func_L01_00381720(u8 *m) {
     s32 n;
     s32 i;
     s32 first;
-    s32 t;
+    u32 t;
     f32 range;
     f32 d;
     f32 hp;
@@ -131,20 +139,21 @@ void func_L01_00381720(u8 *m) {
         v->sound = -1;
     }
     func_L01_0040E050(v);
-    hw = D_001A4BE0_00381720;
-    if (*(s32 *)(hw + 0x25C4) == 1) {
+    hw0 = D_001A4BE0_00381720;
+    if (*(s32 *)(hw0 + 0x25C4) == 1) {
         func_L01_005003D0(0x1D, 1);
     }
     ok = 1;
-    if (*(s32 *)(hw + 0x25C4) == 0x1D) {
-        if (func_0038CAD0(hw + 0x28BC) == 0) {
+    if (*(s32 *)(hw0 + 0x25C4) == 0x1D) {
+        if (func_0038CAD0(hw0 + 0x28BC) == 0) {
             ok = 0;
         }
     } else {
-        *(s32 *)(hw + 0x28BC) = 0x21;
+        *(s32 *)(hw0 + 0x28BC) = 0x21;
     }
-    if (*(s32 *)(D_001A4BE0_00381720 + 0x1430) != 0) {
-        *(s32 *)(D_001A4BE0_00381720 + 0xBD8) = *(s32 *)(D_001A4BE0_00381720 + 0x1430);
+    hwA = D_001A4BE0_00381720;
+    if (*(s32 *)(hwA + 0x1430) != 0) {
+        *(s32 *)(hwA + 0xBD8) = *(s32 *)(hwA + 0x1430);
     }
     t = (D_L01_002C5600 + D_001425C0[0x97])->level;
     if (t == 3) {
@@ -159,16 +168,17 @@ void func_L01_00381720(u8 *m) {
         func_L01_00444F38(m, 1, 0, 2, 0);
     }
     v->w20 = 0;
-    if (*(s16 *)(D_001A4BE0_00381720 + 0x2874) != 0) {
+    hwB = D_001A4BE0_00381720;
+    if (*(s16 *)(hwB + 0x2874) != 0) {
         func_0038CE20(&aim, m + 0xD0, -1.0f);
-    } else if (*(s32 *)(D_001A4BE0_00381720 + 0x16B0) == 1) {
+    } else if (*(s32 *)(hwB + 0x16B0) == 1) {
         *(Q_00381720 *)&aim = *(Q_00381720 *)&D_L01_001E29E0;
     } else {
-        *(Q_00381720 *)&aim = *(Q_00381720 *)(D_001A4BE0_00381720 + 0x6F0);
+        *(Q_00381720 *)&aim = *(Q_00381720 *)(hwB + 0x6F0);
     }
-    hw = D_001A4BE0_00381720;
-    func_0038CE20(&from, *(u8 **)(hw + 0x25C0) + 0xE0, 0.75f);
-    vec_add_ba(&from, hw + 0x80, &from);
+    hw1 = D_001A4BE0_00381720;
+    func_0038CE20(&from, *(u8 **)(hw1 + 0x25C0) + 0xE0, 0.75f);
+    vec_add_ba(&from, hw1 + 0x80, &from);
     count = 0;
     func_0038CBA0(list, 0x80);
     func_L01_004C84D8(m);
@@ -196,7 +206,7 @@ void func_L01_00381720(u8 *m) {
             count = max;
         }
         for (i = 0; i < count; i++) {
-            if (*(s32 *)(hw + 0x1430) == 0) {
+            if (*(s32 *)(hw1 + 0x1430) == 0) {
                 d = func_0038CF00(&D_L01_001E29C0_00381720, list[i] + 0x10) / 150.0f;
                 func_L01_004CB128(&at, (s32)list[i], 0);
                 if (i == 0) {
@@ -211,24 +221,24 @@ void func_L01_00381720(u8 *m) {
         if (v->rate != 0.0f && func_L01_005119E0(-1) != 0) {
             goto tail;
         }
-        hw = D_001A4BE0_00381720;
-        if (hw[0x25ED] != 0) {
+        hw2 = D_001A4BE0_00381720;
+        if (hw2[0x25ED] != 0) {
             goto tail;
         }
         if (m[0x42] >= 2) {
             goto tail;
         }
-        if ((D_001D52FC_sda->mask & *(u32 *)(hw + 0x1210)) == 0) {
+        if ((D_001D52FC_sda->mask & *(u32 *)(hw2 + 0x1210)) == 0) {
             goto tail;
         }
-        if (*(s32 *)(hw + 0x1220) < 0x13) {
+        if (*(s32 *)(hw2 + 0x1220) < 0x13) {
             goto tail;
         }
         if (ok == 0) {
             goto tail;
         }
-        if (*(s32 *)(hw + 0x1430) != 0) {
-            *(s32 *)(hw + 0xBD8) = *(s32 *)(hw + 0x1430);
+        if (*(s32 *)(hw2 + 0x1430) != 0) {
+            *(s32 *)(hw2 + 0xBD8) = *(s32 *)(hw2 + 0x1430);
         }
         if (func_L01_005119E0(-1) != 0) {
             func_L01_004EA7D8(-1);
@@ -236,7 +246,7 @@ void func_L01_00381720(u8 *m) {
             vec_add_ab(&pos, &pos, m + 0x10);
             func_0038CE20(&dir, m + 0xC0, 0.275f);
             vec_add_ab(&pos, &pos, &dir);
-            n = func_003D4D00(&pos, 1.0f, 1, *(void **)(hw + 0x25C0), 0);
+            n = func_003D4D00(&pos, 1.0f, 1, *(void **)(hw2 + 0x25C0), 0);
             if (n != 0) {
                 for (i = 0; i < n; i++) {
                     o = D_L01_001EEA80_00381720[i];
@@ -267,11 +277,11 @@ void func_L01_00381720(u8 *m) {
                 shots = 0x10;
             }
             if ((D_L01_002C5600 + D_001425C0[0x97])->level >= 4) {
-                hw = D_001A4BE0_00381720;
-                func_0038CE20(&off, *(u8 **)(hw + 0x25C0) + 0xC0, 10.0f);
-                func_L01_004C7D98(hw + 0x80, &side);
+                hw3 = D_001A4BE0_00381720;
+                func_0038CE20(&off, *(u8 **)(hw3 + 0x25C0) + 0xC0, 10.0f);
+                func_L01_004C7D98(hw3 + 0x80, &side);
                 func_0038CE20(&side, &side, 3.0f);
-                vec_add_ba(&off, hw + 0xE0, &off);
+                vec_add_ba(&off, hw3 + 0xE0, &off);
                 vec_add_ab(&off, &off, &side);
             }
             if ((D_L01_002C5600 + D_001425C0[0x97])->level != 0) {
@@ -283,7 +293,7 @@ void func_L01_00381720(u8 *m) {
                 func_003A52A0(1, 0, m);
             }
             for (i = 0; i < shots; i++) {
-                hw = D_001A4BE0_00381720;
+                hw4 = D_001A4BE0_00381720;
                 first = 0;
                 if ((D_L01_002C5600 + D_001425C0[0x97])->level >= 4) {
                     first = i == 0;
@@ -304,14 +314,14 @@ void func_L01_00381720(u8 *m) {
                     }
                 }
                 if ((D_L01_002C5600 + D_001425C0[0x97])->level >= 4) {
-                    *(s32 *)(hw + 0xBD8) = 0;
+                    *(s32 *)(hw4 + 0xBD8) = 0;
                     tgt = 0;
                 }
-                if (*(s32 *)(hw + 0xBD8) != 0) {
+                if (*(s32 *)(hw4 + 0xBD8) != 0) {
                     if ((D_L01_002C5600 + D_001425C0[0x97])->level != 0) {
-                        r = func_L01_003DCAA0(m, &muzzle, *(void **)(hw + 0xBD8), &D_L01_001D66B0_00381720, &off, first, hp, 2.0f, 5.0f, 0.6f);
+                        r = func_L01_003DCAA0(m, &muzzle, *(void **)(hw4 + 0xBD8), &D_L01_001D66B0_00381720, &off, first, hp, 2.0f, 5.0f, 0.6f);
                     } else {
-                        r = func_L01_00383FB8(m, &muzzle, *(void **)(hw + 0xBD8), &D_L01_001D66B0_00381720, hp, 2.0f, 5.0f, 0.6f);
+                        r = func_L01_00383FB8(m, &muzzle, *(void **)(hw4 + 0xBD8), &D_L01_001D66B0_00381720, hp, 2.0f, 5.0f, 0.6f);
                     }
                 } else if ((D_L01_002C5600 + D_001425C0[0x97])->level != 0) {
                     r = func_L01_003DCAA0(m, &muzzle, tgt, &D_L01_001D66B0_00381720, &off, first, hp, 2.0f, 5.0f, 0.6f);
@@ -326,12 +336,12 @@ void func_L01_00381720(u8 *m) {
             D_L01_001E1E94_00381720 = 8;
             func_L01_005118D0(-1, 1);
             D_L01_001E1E90 = 1;
-        } else if ((*(u32 *)((u8 *)D_001D52FC_sda + 0x1A4) & *(u32 *)(hw + 0x1210)) != 0 || D_L01_001E1E90 == 1) {
+        } else if ((*(u32 *)((u8 *)D_001D52FC_sda + 0x1A4) & *(u32 *)(hw4 + 0x1210)) != 0 || D_L01_001E1E90 == 1) {
             func_003A52A0(2, 0, m);
             D_L01_001E1E90 = 0;
         }
-        hw = D_001A4BE0_00381720;
-        if (((D_001D52FC_sda->mask & *(u32 *)(hw + 0x1210)) == 0 || hw[0x25E9] == 0) && v->sound >= 0) {
+        hw5 = D_001A4BE0_00381720;
+        if (((D_001D52FC_sda->mask & *(u32 *)(hw5 + 0x1210)) == 0 || hw5[0x25E9] == 0) && v->sound >= 0) {
             func_L01_003F2278(v->sound, 0);
             v->sound = -1;
             func_L01_004EAA80();
@@ -358,12 +368,13 @@ tail:
             c1 = x * 0.5f * 0.1f;
             c2 = x * 0.8f * 0.1f;
         }
-        if (*(s16 *)(D_001A4BE0_00381720 + 0x2874) != 0) {
+    hwC = D_001A4BE0_00381720;
+        if (*(s16 *)(hwC + 0x2874) != 0) {
             func_0038CE20(&dir, m + 0xD0, -1.0f);
-        } else if (*(s32 *)(D_001A4BE0_00381720 + 0x16B0) == 1) {
+        } else if (*(s32 *)(hwC + 0x16B0) == 1) {
             *(Q_00381720 *)&dir = *(Q_00381720 *)&D_L01_001E29E0;
         } else {
-            *(Q_00381720 *)&dir = *(Q_00381720 *)(D_001A4BE0_00381720 + 0x6F0);
+            *(Q_00381720 *)&dir = *(Q_00381720 *)(hwC + 0x6F0);
         }
         func_0038D000(&pos, D_L01_001DDCE0_00381720, m + 0xC0);
         vec_add_ba(&pos, m + 0x10, &pos);
