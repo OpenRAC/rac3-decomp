@@ -1,4 +1,6 @@
 /* func_L01_00305F00 (Claude wave 14 r58, 2026-11-28). First draft kept here. */
+/* w6b (2026-11-30): the weapon-level lookup through a static inline helper (one call per site) gives 396:
+ * D_L01_002C5600's %hi is still kept in s1 across the calls (D_001425C0's is rebuilt, as in retail). */
 /* PAL near miss (wave 14 r58, 2026-11-28): first draft, 395 words differ with the file's flags (-O2 -G8
  * -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2). Written from the retail assembly
  * with nonmatching/functional/func_L01_00305F00.c for the layout: three 0x90-byte quad packets, the

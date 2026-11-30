@@ -1,4 +1,8 @@
 /* func_L01_0033C520 (Claude wave 14 r74, 2026-11-28). First draft kept here. */
+/* w6b (2026-11-30): under '@ps2as -mvu0-use-vf0-vf2' added to the file's line (`--as ps2as
+ * --flags=-mvu0-use-vf0-vf2`), this plain draft is 336; reading p = m->0x68 before the
+ * func_L01_0033C4B8 call (retail loads it in the call's delay slot) makes the prologue exact: 332. The
+ * abs test operand order (v0/v1) stays swapped (a d local 334, a negated form 332). */
 /* r74 wave 14 (2026-11-28), first draft (fresh entry), from the functional C. NEEDS ANOTHER LINE: retail loads float
  * constants as lui/ori/mtc1 through $at (Ps2EeAs li.s: @ps2as) and has lqc2/vsub.xyz/vadd.xyz/sqc2 (vu0.h helpers:
  * -mvu0-use-vf0-vf2); the file's line '-O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses' has neither.
@@ -63,8 +67,8 @@ void func_L01_0033C520(u8 *m, s32 a1, u8 *a2) {
     s32 n;
     s32 i;
 
-    func_L01_0033C4B8((S_33BDC8 *)m);
     p = *(u8 **)(m + 0x68);
+    func_L01_0033C4B8((S_33BDC8 *)m);
     if (abs_asm(D_L01_001DFB40 - D_L01_001E1894) >= 2) {
         switch (*(s16 *)(m + 0xAA)) {
         case 0x1FA:
@@ -273,8 +277,8 @@ void func_L01_0033C520(u8 *m, s32 a1, u8 *a2) {
     s32 n;
     s32 i;
 
-    func_L01_0033C4B8((S_33BDC8 *)m);
     p = *(u8 **)(m + 0x68);
+    func_L01_0033C4B8((S_33BDC8 *)m);
     if (abs_asm(D_L01_001DFB40 - D_L01_001E1894) >= 2) {
         switch (*(s16 *)(m + 0xAA)) {
         case 0x1FA:

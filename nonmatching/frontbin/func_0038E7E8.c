@@ -1,3 +1,11 @@
+/* w6b (2026-11-30): 192 diff with split addresses (`tools/check.py --mode S`; 330 for the earlier draft
+ * that way, 450 under the file's -mno-split-addresses line). With split addresses the jump table load and
+ * &D_001D5B48 + (c - 8) * 4 take retail's forms, so this function needs a cut: its own file at 0x0038E7E8
+ * with '-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division' (needs cut). New here: the space
+ * glyph re-reads ((E *)D_001D55C4[0])[0x20].w4 per use and clears kern after the add (with split addresses
+ * this now gains: 330 -> 192). Left: retail loads the base once into v1 and copies it to a0 in the bltz
+ * delay slot (then reads 0x104($a0)); here the base is reloaded for the second read (a base pointer local
+ * gives 253-268: no copy, or s0); the mtc1 $zero / sw order at the start. */
 /* PAL near miss (wave 13, r23), first draft of a fresh entry: 450 words differ in its file's context with
  * the file's flags (no div.s, no sqrt.s, no rows needed). The count is positional and this draft is two
  * words short, so most of it is shifted words; the real difference is about twenty instructions.
@@ -137,9 +145,9 @@ void func_0038E7E8(f32 x, f32 y, f32 sx, f32 sy, unsigned long color, u8 *str, s
                 cur = (color & 0xFF000000) | (D_001D5B48[str[i] - 8] & 0xFFFFFF);
             }
         } else if (str[i] == 0x20) {
-            E_0038E7E8 *spc = &((E_0038E7E8 *)D_001D55C4[0])[0x20];
+            x += (f32)(((((E_0038E7E8 *)D_001D55C4[0])[0x20].w4 >> 29) + 2) & 0xFC) * q
+                + (f32)((((E_0038E7E8 *)D_001D55C4[0])[0x20].w4 >> 23) & 0x3F) * sx;
             kern = 0.0f;
-            x += (f32)(((spc->w4 >> 29) + 2) & 0xFC) * q + (f32)((spc->w4 >> 23) & 0x3F) * sx;
         } else {
             f32 b;
             f32 fw;

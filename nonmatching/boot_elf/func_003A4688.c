@@ -1,3 +1,8 @@
+/* w6b (2026-11-30): blocker (3) solved: `if (((*(u8 *)&ch->flags ^ 1) & 1) == 0) continue;` gives retail's
+ * lbu/xori/andi/beql (the `!(...)` form of the same test gives andi/bnel); 437, same count because the
+ * rows around it are shifted by the hoisted 0x20: retail loads `addiu $a1, $zero, 0x20` at each
+ * act[i] = 0x20 site (bnel delay slots) where this C hoists it into s7, which then holds what retail keeps
+ * in s5 (the reduced &ch->timer). One shared `goto set20` site instead: 496. */
 /* func_003A4688 (PAL boot_elf, src/boot_elf/text/3A2FC0.c, flags -mvu0-use-vf0-vf2 -O2 -G8
    -fopt-stack -mno-check-zero-division @ps2as): the sound manager's per-frame update. Plain-C
    draft written 2026-11-22 from the assembly (Promises), starting from Flavius's functional draft
@@ -360,7 +365,7 @@ s32 func_003A4688(void) {
             act[i] = 0x20;
             continue;
         }
-        if (*(u8 *)&ch->flags & 1) {
+        if (((*(u8 *)&ch->flags ^ 1) & 1) == 0) {
             continue;
         }
         {

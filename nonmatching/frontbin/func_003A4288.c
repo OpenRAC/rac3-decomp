@@ -1,4 +1,6 @@
 /* Unlinked regional matching draft. PAL: 423 words; timer pointer, callback loads, ring setup and division padding remain. */
+/* w6b (2026-11-30): the boot_elf twin's fix applies here too: `if (((*(u8 *)&ch->flags ^ 1) & 1) == 0)`
+ * gives retail's xori/andi/beql (436). See nonmatching/boot_elf/func_003A4688.c's header. */
 /* PAL frontbin near miss (Nov 24): 423 raw positional words differ with the
  * owning 3A3B70.c flags. Ported from the read-only boot_elf mixer draft by
  * pairing each retail reference at the same instruction offset. The stack
@@ -326,7 +328,7 @@ s32 func_003A4288(void) {
             act[i] = 0x20;
             continue;
         }
-        if (*(u8 *)&ch->flags & 1) {
+        if (((*(u8 *)&ch->flags ^ 1) & 1) == 0) {
             continue;
         }
         {

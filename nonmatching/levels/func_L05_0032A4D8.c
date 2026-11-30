@@ -1,3 +1,5 @@
+/* w6b (2026-11-30): also tried `f = 20.0f; f = func_L01_00477ED0(..., f);` (the 20.0 in the call's
+ * result variable): 408, the same bytes. */
 /* func_L05_0032A4D8: Promises (2026-11-21), written from the PAL asm (upstream also has a
  * nonmatching/functional/ draft of it, not used here).
  * NTSC-U also differs in 10 float constants (for example 0.02 on PAL, about 1/60 on NTSC-U), so a match

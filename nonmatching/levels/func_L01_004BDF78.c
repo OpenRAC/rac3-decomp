@@ -1,4 +1,12 @@
 /* func_L01_004BDF78 (Claude wave 14 r57, 2026-11-28). First draft kept here. */
+/* w6b (2026-11-30): 10 diff with @ps2as (`tools/check.py --as ps2as`, level 01) and the divs row
+ * 'func_L01_004BDF78 2 2 0 1 1' (299 before). New: no `.extern` hints on D_L01_001E0F88/8C: SN's assembler
+ * then writes the zero stores absolute (lui $at; sw $zero) and the increments $gp-relative, as retail does
+ * (blocker (1) below), and the fabs() soft-double calls now resolve. Left: (a) 150.0f is hoisted before
+ * 100.0f (f22/f23 right, order swapped; swapping sx/sy, a `s = 150.0f` local, `sy = stick; sy /= 100`
+ * and swapping the idle arms are all worse); (b) the second `f60 == 0` test loads into v0 (retail v1;
+ * through c or v locals no better); (c) info/flag in v1/v0 (retail v0/v1; `spin * info` order 11,
+ * o->scale direct 23). Still needs the cut 0x004BDF78-0x004BE6B8 with an @ps2as line. */
 /* PAL first draft (wave 14 r57, 2026-11-28): func_L01_004BDF78 (1852 B), written from retail with the
  * functional port's fields. Needs the existing line "-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as":
  * retail loads 0.1f, 0.9f and 0.01f with Ps2EeAs's lui/ori/mtc1 (the file's GNU as line uses .lit4 lwc1,
@@ -97,8 +105,6 @@ __asm__(".extern D_L01_001DABA0, 4");
 __asm__(".extern D_L01_001DABA8, 4");
 __asm__(".extern D_L01_001DABD8, 4");
 __asm__(".extern D_L01_001D7BE0, 4");
-__asm__(".extern D_L01_001E0F88, 4");
-__asm__(".extern D_L01_001E0F8C, 4");
 __asm__(".extern D_L01_001E0F90, 4");
 extern s32 D_L01_001E0F7C;
 __asm__(".extern D_L01_001E0F7C, 16");

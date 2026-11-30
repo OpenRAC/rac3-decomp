@@ -1,4 +1,13 @@
 /* func_L01_003AC000 (Claude wave 14 r60, 2026-11-28). First draft kept here. */
+/* w6b (2026-11-30): 203 diff (tools/check.py, level 01, from 428). Needs the file's func_L01_003ABE88 to take
+ * the fifth f32 (`void func_L01_003ABE88(u8 *, Points_003ABE88 *, s32, void *out, f32 t)`, passed on as
+ * func_0038CDF8(out, &a, &b, t), the prototype the other files give func_0038CDF8): that definition still
+ * MATCHes with it (checked at level 01), and this draft is measured with it in the file. New here: the call
+ * result goes into u and is copied to g (`u = call; *(D14) = u; ... g = u; u = u - seg;`, retail's f12/f2),
+ * and a named `op = o + 0x10` set before `end = 0` plus again in the r = 2 arm (retail rebuilds s4 there),
+ * which gives retail's o/op (s3/s4) and path/pts (s2/s1) registers. Left: op's addiu is scheduled above the
+ * func_003C41A0 call (retail sets it just before `beqz end`; set there, the s3/s4 pair swaps back: 290),
+ * f3/f4/f5 in the speed/accel terms, a0/a1 order at the third call. */
 #include "common.h"
 
 /* func_L01_003AC000 (fresh entry, first draft; sibling of func_L05_0032A4D8, whose draft it follows).
@@ -66,7 +75,7 @@ extern void func_003C41A0(void *, void *, f32, f32, f32, f32);
 extern f32 func_L01_00448890(void *, f32, void *, f32, f32, f32, s32);
 extern f32 func_L01_003ABD10(u8 *object, u8 *state, f32 value);
 extern f32 func_L01_003ABD60(u8 *object, Path_003ABD60 *path, s32 *index, f32 position, f32 distance);
-extern void func_L01_003ABE88(u8 *object, Points_003ABE88 *points, s32 index, void *out);
+extern void func_L01_003ABE88(u8 *object, Points_003ABE88 *points, s32 index, void *out, f32 t);
 extern void func_L01_003ABF48(u8 *obj, s32 unused, Vec4 *a2, f32 *out1, f32 *out2);
 
 s32 func_L01_003AC000(u8 *o, u8 *s) {
@@ -92,6 +101,7 @@ s32 func_L01_003AC000(u8 *o, u8 *s) {
     f32 u;
     s32 r;
     s32 end;
+    u8 *op;
 
     path = (Path_003ABD60 *)D_L01_0021F6C0[*(s32 *)(s + 0xD10)];
     t = D_L01_001E0100 + (*(s32 *)(s + 0xC80 + *(s32 *)(s + 0xD0C) * 4) << 7);
@@ -126,36 +136,39 @@ s32 func_L01_003AC000(u8 *o, u8 *s) {
     tmp = 0.0f;
     func_003C41A0(&tmp, s + 0xD18, f, ac * 0.00040000002f, ac * 0.00040000002f, sp * 0.020000001f);
     r = 0;
-    g = func_L01_003ABD60(s, path, &seg, *(f32 *)(s + 0xD14), *(f32 *)(s + 0xD18));
-    *(f32 *)(s + 0xD14) = g;
+    u = func_L01_003ABD60(s, path, &seg, *(f32 *)(s + 0xD14), *(f32 *)(s + 0xD18));
+    *(f32 *)(s + 0xD14) = u;
+    op = o + 0x10;
     end = 0;
     if (seg >= path->count - 1) {
         seg = path->count - 1;
         end = 1;
     }
-    u = g - seg;
+    g = u;
+    u = u - seg;
     if (end && 1.0f <= u) {
         if (o[0x20] == 5 && *(s32 *)(s + 0xC54) != 0) {
-            if (func_0038CF00(o + 0x10, &path->pts[0]) < D_L01_001DE3C4) {
+            if (func_0038CF00(op, &path->pts[0]) < D_L01_001DE3C4) {
                 *(f32 *)(s + 0xD14) = *(f32 *)(s + 0xD14) - (f32)(path->count - 1);
                 *(u128_t *)(s + 0xD60) = *(u128_t *)&path->pts[0];
                 *(f32 *)(s + 0xD6C) = -1.0f;
             } else {
                 *(f32 *)(s + 0xD14) = *(f32 *)(s + 0xD14) - (f32)path->count;
-                *(u128_t *)(s + 0xD60) = *(u128_t *)(o + 0x10);
-                *(f32 *)(s + 0xD6C) = func_0038CF00(o + 0x10, &path->pts[0]);
+                *(u128_t *)(s + 0xD60) = *(u128_t *)op;
+                *(f32 *)(s + 0xD6C) = func_0038CF00(op, &path->pts[0]);
             }
             seg = *(f32 *)(s + 0xD14);
             u = *(f32 *)(s + 0xD14) - seg;
         } else {
             r = 2;
+            op = o + 0x10;
             u = 1.0f;
             *(f32 *)(s + 0xD14) = g - *(f32 *)(s + 0xD18) / path->pts[seg].v[3];
         }
     }
-    func_L01_003ABE88(s, (Points_003ABE88 *)path, seg, o + 0x10);
+    func_L01_003ABE88(s, (Points_003ABE88 *)path, seg, op, u);
     if (*(s32 *)(s + 0xC4C) != 0 && *(s16 *)(s + 0x44) == 1) {
-        vec_sub_ba(&dir, s + 0x30, o + 0x10);
+        vec_sub_ba(&dir, s + 0x30, op);
         func_L01_003ABF48(o, (s32)s, &pos, &rot.f[0], &rot.f[1]);
         rot.f[1] = func_0038DAB8(rot.f[1], -func_0038D160(func_0038CED8(&dir), dir.f[2]));
         if (D_L01_001DE3F0 * 0.017453292f < rot.f[1]) {
@@ -206,8 +219,8 @@ mode1:
                 }
                 h = func_L01_003ABD60(s, path, &seg, *(f32 *)(s + 0xD14), lim);
                 seg = h;
-                func_L01_003ABE88(s, (Points_003ABE88 *)path, seg, &tgt);
-                vec_sub_ab(&d2, &tgt, o + 0x10);
+                func_L01_003ABE88(s, (Points_003ABE88 *)path, seg, &tgt, h - seg);
+                vec_sub_ab(&d2, &tgt, op);
                 rot.f[0] = 0.0f;
                 rot.f[1] = -func_0038D160(func_0038CED8(&d2), d2.f[2]);
                 if (D_L01_001DE3F0 * 0.017453292f < rot.f[1]) {

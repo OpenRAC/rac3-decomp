@@ -1,3 +1,6 @@
+/* w6b (2026-11-30): retail makes `if (pt) ifree(pt)` a sibling call (j after the epilogue) but the last
+ * ifree(vp) of free_bytes a jal; here both are jal. `if (pt) { call; return; }` gives 758 (prologue
+ * reordered, still no sibcall), `if (!pt) return; call;` 243 (the same). */
 /* PAL draft (k6 a5, 2026-11-26): phkmalloc's ifree() with free_pages() and free_bytes() inlined, as
  * Sony's DNAS allocator has it (seven protected blocks; Sony's texts, no madvise, no return of
  * memory to the system, page and byte counters). 395 differences with the file's line; 243 with
