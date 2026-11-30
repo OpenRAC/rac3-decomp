@@ -1,3 +1,7 @@
+/* r2h (2026-11-30, nobetter, 49): -dlg shows the y+2 pseudo (refs 8, 0.258) beating e (refs 6, 0.255) for $s3 by a hair;
+ * a named y2 inside the if (49), before e (49), at the top of the loop body (161), e->rgb (244), entries[n].f0 for text
+ * or the test (49), m-> for selected/count (240), the offset through the global (49). The sq save: see
+ * func_L01_0046FB40's r2h note (needs a TImode pseudo global-allocated to s0). */
 /* PAL near miss: 49 words differ with the file's flags (was 101); holding D_L01_001DAE44 in a loop-invariant s32 *py reproduces retail's rematerialized lui+addiu+lwc1 0(reg) at both func_00396E50 calls, and splitting c1/c0 narrows the second colors block. Left: 28 diffs from retail saving/restoring $s0 with sq/lq (frame 0xA0 vs 0x90, shared with sibling func_L01_004BED50 despite no 128-bit ops in the body), plus 21 diffs ($s3/$s4 swap between y+2 and &entries[n], lw $v1 vs $v0 on offset, and colors/lui scheduling). */
 #include "common.h"
 /* localdecomp:start func_L01_004C48D0 */

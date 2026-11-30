@@ -1,3 +1,7 @@
+/* r2h (2026-11-30, nobetter, 41 with the (u8 *) declaration): scroll loops with a block-local f32 of s->f1C (41), the
+ * v store first (57), table pair through a UV view (232), all three values in locals (47), a count-down index (60);
+ * obj+0x10 as a pointer local for all uses (116), for the sparks only (41), vec_copy / u128 copy of a (47 / 41).
+ * -dlg: the obj+0x10 pseudo (prio 0.023) beats the &f copy (0.012) for $s7. */
 /* PAL near miss (Sonnet round 20, b33 h4b): 41 raw / 23 aligned / 17 registers-masked differences in the file's flags (S + @ps2as + vu flag).
  * Laser-beam style drawer (family of func_L01_003AE1A0 / func_L07_003CB1F8): fade alpha from the distance to the camera, scroll counter
  * s->f1C, two GS quads whose corners are d -/+ e and a -/+ g (e, g = (point - camera) x f normalised to 0.4, f = a - d), uv tables

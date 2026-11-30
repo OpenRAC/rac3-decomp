@@ -1,3 +1,7 @@
+/* r2h (2026-11-30): 53 (was 63): f8 and t7 take (w, h, x, y) so the table loads come in retail's D[2], D[3], D[0]
+ * order at those calls; the same for l1 (54) and k6 (56) is not better. u8 *const self, a sized const table: 63;
+ * a non-const table: 432; calling func_L39_0068CD28 directly in the helpers: 63. Left: fp/s6/s7 roles and the l1 calls'
+ * load order. */
 /* w6a (2026-11-30): 63 diff with --flags=@ps2as (was 378): every item is built by a static inline init helper that
  * takes the item's address, as in the matched sibling func_L39_006A69C0 (L39_006A61A0.c): f8/l1/t7/n5/k6/p4/menu
  * helpers and no pointer locals, which gives retail's hoisted stack addresses in retail's spill slots and order
@@ -112,7 +116,7 @@ static __inline__ void cell_006A2F50(S_006A2F50 *it) {
     it->f5C = 0x706EC8FF;
 }
 
-static __inline__ void f8_006A2F50(F_006A2F50 *t, void *text, f32 x, f32 y, f32 w, f32 h) {
+static __inline__ void f8_006A2F50(F_006A2F50 *t, void *text, f32 w, f32 h, f32 x, f32 y) {
     item_006A2F50(t, text, x, y, w, h);
     t->h.type = 8;
     t->b48 = 0;
@@ -128,7 +132,7 @@ static __inline__ void l1_006A2F50(P_006A2F50 *t, void *text, f32 x, f32 y, f32 
 }
 
 extern void func_00120D28(void *, void *, s32);
-static __inline__ void t7_006A2F50(T_006A2F50 *t, void *text, char *label, f32 x, f32 y, f32 w, f32 h) {
+static __inline__ void t7_006A2F50(T_006A2F50 *t, void *text, char *label, f32 w, f32 h, f32 x, f32 y) {
     item_006A2F50(t, text, x, y, w, h);
     t->h.type = 7;
     if (label != 0) {
@@ -225,12 +229,12 @@ void *func_L39_006A2F50(u8 *self) {
         } while (--n != -1);
     }
 
-    f8_006A2F50(&f1, func_00381FF0(0xFE6), D_L39_004B0430[0], D_L39_004B0430[5] * 0.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
-    f8_006A2F50(&f2, func_00381FF0(0xFE9), D_L39_004B0430[0], D_L39_004B0430[5] + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
-    f8_006A2F50(&f3, func_00381FF0(0xFEA), D_L39_004B0430[0], D_L39_004B0430[5] * 2.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
-    f8_006A2F50(&f4, func_00381FF0(0x116C), D_L39_004B0430[0], D_L39_004B0430[5] * 3.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
-    t7_006A2F50(&txt, func_00381FF0(0x1607), D_L39_00248698, D_L39_004B0430[0], D_L39_004B0430[5] * 4.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
-    f8_006A2F50(&f6, func_00381FF0(0x116D), D_L39_004B0430[0], D_L39_004B0430[5] * 5.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
+    f8_006A2F50(&f1, func_00381FF0(0xFE6), D_L39_004B0430[2], D_L39_004B0430[3], D_L39_004B0430[0], D_L39_004B0430[5] * 0.0f + D_L39_004B0430[1]);
+    f8_006A2F50(&f2, func_00381FF0(0xFE9), D_L39_004B0430[2], D_L39_004B0430[3], D_L39_004B0430[0], D_L39_004B0430[5] + D_L39_004B0430[1]);
+    f8_006A2F50(&f3, func_00381FF0(0xFEA), D_L39_004B0430[2], D_L39_004B0430[3], D_L39_004B0430[0], D_L39_004B0430[5] * 2.0f + D_L39_004B0430[1]);
+    f8_006A2F50(&f4, func_00381FF0(0x116C), D_L39_004B0430[2], D_L39_004B0430[3], D_L39_004B0430[0], D_L39_004B0430[5] * 3.0f + D_L39_004B0430[1]);
+    t7_006A2F50(&txt, func_00381FF0(0x1607), D_L39_00248698, D_L39_004B0430[2], D_L39_004B0430[3], D_L39_004B0430[0], D_L39_004B0430[5] * 4.0f + D_L39_004B0430[1]);
+    f8_006A2F50(&f6, func_00381FF0(0x116D), D_L39_004B0430[2], D_L39_004B0430[3], D_L39_004B0430[0], D_L39_004B0430[5] * 5.0f + D_L39_004B0430[1]);
     l1_006A2F50(&l7, func_00381FF0(0x169D), D_L39_004B0430[0], D_L39_004B0430[5] * 10.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
     l1_006A2F50(&l8, D_L39_00248698, 0.0f, 0.0f, 0.0f, 0.0f);
 

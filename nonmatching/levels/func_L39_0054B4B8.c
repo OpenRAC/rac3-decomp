@@ -1,3 +1,6 @@
+/* r2h (2026-11-30, nobetter): two unused V4 locals after vD0 make the frame 0x190 (865) but move flagA's slot from 0xD4
+ * to 0xF4: the 0x20 unused bytes come after retail's s32 spill slots, so they are reload slots (two pseudos spilled
+ * and then given registers again), not locals. */
 /* PAL near miss (wave 13, r23), first matching-oriented draft of a fresh entry (built from retail over the
  * functional draft nonmatching/functional/func_L39_0054B4B8.c): 870 words differ in its file's context with
  * the file's flags (measured with the divs row `func_L39_0054B4B8 2` injected: one div.s, not in

@@ -1,3 +1,6 @@
+/* r2h (2026-11-30, nobetter, 85): retail's loop 2 is one count-down giv a6*64 + i*16 (sll s0,s7,6, step 0x10). Folded
+ * forms that leave no a6*4 in the loop (buf + i + a6 * 4, (buf + i) + a6 * 4, with n = a6 * 4 for the call, a6 * 4 * 1)
+ * give 268-272 (two givs, i<<4 and a spilled a6*64); &buf[i + a6 * 4] is 85. */
 /* w4a (2026-11-30): two more loop-2 index forms, both worse than this draft's 68 aligned rows: a
  * per-entry array view ((s128 (*)[4])buf)[a6][i] so loop 2 has a6*64 with no a6*4 subexpression for gcse
  * (158 aligned, 293 instructions: loop.c keeps a6<<6 and i<<4 as two givs), and a second counter

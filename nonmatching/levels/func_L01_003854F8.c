@@ -1,3 +1,7 @@
+/* r2h (2026-11-30): 27 (was 50): the last spark loop counts with its own j instead of reusing i; spin and the
+ * divisors now take retail's registers. A separate phase local for the three spawns gives 41 (27 with j), vec_add_ab
+ * for the spark step 29, the step after the p test 109. Left: f20/f21 for 0.0f and 210000.0f (-dlg: 210000 0.200 vs
+ * 0.0f 0.189, refs 7 each) and the a0/a1 for p and the spark loads at the end. */
 /* w6a (2026-11-30): 50 diff (was 361): pos = &m->position is assigned just before the switch, the first two calls
  * taking &m->position (retail's $s0 temporary plus the $s7 copy); the spark step is vec_add_ba (65); the hero is read
  * as D_001A4BE0_003854F8.moby in place, not through a hero local (its two assignments made one long-lived pseudo).
@@ -176,6 +180,7 @@ void func_L01_003854F8(Moby_003854F8 *m) {
         u8 *p;
         s32 n;
         s32 i;
+        s32 j;
         s32 spin;
         f32 size;
 
@@ -260,7 +265,7 @@ void func_L01_003854F8(Moby_003854F8 *m) {
         vec_sub_ba(&eye, &m->position, &saved);
         func_0038CE20((vu0_q *)&eye, (vu0_q *)&eye, 0.4f);
         *(vu0_q *)&spark = *(vu0_q *)&saved;
-        for (i = 0; i < 2; i++) {
+        for (j = 0; j < 2; j++) {
             spin = func_00382468(0xFF);
             size = func_003824E0(0.2f, 0.6f);
             spawn.x = spark.x + func_L01_00443A18(0.0f, 0.05f);

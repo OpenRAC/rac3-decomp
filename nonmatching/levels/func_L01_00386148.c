@@ -1,3 +1,6 @@
+/* r2h (2026-11-30, nobetter): retail never touches 0xF0 (its 0x100 is the reload slot), so an unused vu0_v4 before temp
+ * was tried to move temp to 0x100: frame 0x180 (67), the unused reload slot stays after it. The memory temp lets sched1
+ * move the D load either way; the original's temp was a spilled VU0 pseudo. */
 /* func_L01_00386148 (Claude wave 14 retry r85, 2026-11-28). Replaces the earlier draft of this function (Codex wave 8 near miss). */
 #include "common.h"
 /* PAL near miss (wave 14 retry r85): 41 diffs at level 01 with the file's flags and an injected divs row

@@ -1,3 +1,8 @@
+/* r2h (2026-11-30, nobetter, 33): probe on the file's flags: SN cc1 saves an $s register with sq exactly when a TImode
+ * pseudo is allocated to it by global alloc (a 128-bit value live across a call: sq; a TImode asm output tied to an int
+ * "0" input, local-alloc'd into the same $s: still sd). retail's s3 only ever holds life with daddu moves, so the sq
+ * needs the original abs macro's operand to be a 128-bit pseudo with no por copies; tried here: asm "=r"(vu0_q t) :
+ * "0"(life) with (s16)t stored (53: sd kept, plus an andi), and a union { int; TImode } operand (goes to memory). */
 /* func_L01_0046FB40 (Claude wave 14 r72, 2026-11-28). Replaces the earlier draft of this function (PAL draft (k6 a6, 2026-11-26), written from retail). */
 /* PAL near miss (wave 14 r72, 2026-11-28): func_L01_0046FB40 (468 B, 49 places), the particle spawner
  * the L02 callers call with (src, pos, life, colour, b15, alpha, alpha2, w, size, size2, f2C).

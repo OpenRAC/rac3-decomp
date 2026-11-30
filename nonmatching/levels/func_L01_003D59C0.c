@@ -1,3 +1,7 @@
+/* r2h (2026-11-30, nobetter, 80 with the divs row): retail's five record stores use five copies of the record pointer
+ * (a1, s0, a0, a2, a3); tried: an inline (r, off, src) store helper (81), the record as a struct of five vectors (80),
+ * a by-value vector helper (96), one helper storing all five (80), an inline record accessor per store (83) and an
+ * identity inline around record (80): cse always folds the copies into one base. */
 /* PAL near miss (Codex wave 10): near miss: 80 words differ with the file's flags.
  * Worker's note: 80 diff c07.log with injected divs 1: branch bodies reproduce PAL; residual GPR allocation, repeated vector-copy address temporaries and tail scheduling/length; c01/c02/c05 detailed logs; no MATCH
  */

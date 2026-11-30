@@ -1,3 +1,9 @@
+/* r2h (2026-11-30): 115 (was 178): the Nano-pak block reads D_001426E0[0xD3] in place at every use (no nano local)
+ * and the else arm adds it to health before storing 0: the whole nano block and the bgez shift now match retail.
+ * Also found: `(s8)row.is_weapon == 0` in the level >= 2 value keeps retail's second is_weapon test and join (cse1 no
+ * longer deletes it; 119 here because the later rows then reuse a hoisted base instead of lui/mtlo/madd); (s8) on the
+ * guard as well gives lb (115). D_L01_001DFD38 as s32[] did not change the count. Left: the item loop's lui registers,
+ * the is_weapon value (movn), the ground_frames beql slot and the D_L01_001DFD38 = 0 $gp store in the b's slot. */
 /* w3b (2026-11-30): D_L01_001DFB40 and D_L01_002C5600 now come from the file's own declarations (u8 and
    S_50D8F8[]), the frame read is *(s32 *)&D_L01_001DFB40: the draft compiles in its context again (178). */
 /* NEAR MISS: func_L01_005138F8 / xp_level_check (src file L01_00512DF8.c since the master split;
@@ -139,16 +145,15 @@ void func_L01_005138F8(void) {
 
     /* the Nano-pak: below a tenth of max health, it refills him from its reserve */
     if (((H_5138F8 *)&D_001A4BE0)->health <= (s32)((f32)((P_5138F8 *)&D_00142660)->max_health * 0.1f)) {
-        nano = D_001426E0[0xD3];
-        if (nano != 0) {
+        if (D_001426E0[0xD3] != 0) {
             s32 missing;
 
-            if ((u8)nano >= (missing = ((P_5138F8 *)&D_00142660)->max_health - ((H_5138F8 *)&D_001A4BE0)->health)) {
+            if (D_001426E0[0xD3] >= (missing = ((P_5138F8 *)&D_00142660)->max_health - ((H_5138F8 *)&D_001A4BE0)->health)) {
                 ((H_5138F8 *)&D_001A4BE0)->health = ((P_5138F8 *)&D_00142660)->max_health;
-                D_001426E0[0xD3] = nano - missing;
+                D_001426E0[0xD3] = D_001426E0[0xD3] - missing;
             } else {
+                ((H_5138F8 *)&D_001A4BE0)->health = ((H_5138F8 *)&D_001A4BE0)->health + D_001426E0[0xD3];
                 D_001426E0[0xD3] = 0;
-                ((H_5138F8 *)&D_001A4BE0)->health = ((H_5138F8 *)&D_001A4BE0)->health + (u8)nano;
             }
             func_L01_0047B470(0);
             for (k = 39; k >= 0; k--) {
