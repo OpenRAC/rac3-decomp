@@ -1,3 +1,4 @@
+/* w2b (2026-11-30, nobetter): 7 stays. Tried: switch (o[0x20]) for chain 1 (280), chain 2 without the dead test (284) and both (284): the switch moves the blocks. */
 /* b39-w10 (2026-11-24): 7 raw differences (was 184) with --mode S --as ps2as: a dead third test at the end of chain 2,
  * `else if (o[0x20] == 0 && A && B) { return; } else { return; }` (three conjuncts, the state compare first, compared
  * with 0, both arms identical). It leaves the zero_extend of the second `== 2` test with two uses at combine time, so its

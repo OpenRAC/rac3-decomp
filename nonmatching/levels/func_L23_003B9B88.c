@@ -1,3 +1,4 @@
+/* w2b (2026-11-30): 4 -> 2 diff (tools/check.py level 23, divs row 'func_L23_003B9B88 0 2' added): the same TImode tmp operand in the vsub block as func_L23_003BA670; the same two sqc2 left. */
 /* func_L23_003B9B88 (Claude wave 13 second pass r41, 2026-11-28). Replaces the earlier draft of this function (Claude wave 13 r21 near miss (2026-11-28); replaces the draft from k6 Opus near miss (2026-11-26)). */
 /* PAL near miss (wave 13 opus r41, 2026-11-28): 4 differences (build/codex/wave10/p10/check.py, level 23, the
  * file's flags) with the divs_nops row 'func_L23_003B9B88 0 2' injected (--divs 0,2, not committed); the wr21 near
@@ -163,7 +164,13 @@ void func_L23_003B9B88(Moby_003B9B88 *self)
             vec_add_ab(&p0, &p0, &self->pos);
             vec_copy(&tmp, &self->pos);
             p0.z = v->x4;
-            vec_sub_ba(&vel, &p0, &tmp);
+            {
+                vu0_q qa, qb, qr;
+                __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_q *)&tmp));
+                __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(p0));
+                __asm__("vsub.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
+                __asm__("sqc2 %1, %0" : "=m"(vel) : "j"(qr));
+            }
             vel.x = func_L01_00443A18(0.0f, 10.0f);
             vel.y = func_L01_00443A18(0.0f, 10.0f);
             vel.z = func_003824E0(1.0f, r3 * 4.0f);

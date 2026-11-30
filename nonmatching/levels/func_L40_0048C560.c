@@ -1,3 +1,4 @@
+/* w2b (2026-11-30, nobetter): 2 stays. Tried the third argument as isTen (set before the call, twice), result, (int)old, and isTen = 0 inside the mask block: 2 each. */
 /* Wave 13 (c44, 2026-11-28) replaces the earlier draft of this function (Codex wave 7 draft, k6 agent 4, k8 agent 3 (2026-11-26)). */
 /* PAL near miss (wave 13c, worker c44): func_L40_0048C560, the only function of src/levels/shared/L40_0048C560.c.
  * Line: the file's line + @ps2as ("-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as", as L40_00489BC0.c /

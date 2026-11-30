@@ -1,3 +1,4 @@
+/* w2b (2026-11-30): 4 -> 2 diff (tools/check.py level 23, the file line, with the divs row 'func_L23_003BA670 0 2' added): the case 3 vsub reads tmp through a TImode operand (*(vu0_q *)&tmp) in its own lqc2/lqc2/vsub/sqc2 block instead of vec_sub_ba, so its tmp load no longer waits for the p0.z swc1. Left: retail stores the copy (sqc2 vf1, tmp) before the sum (sqc2 vf2, p0). Tried for that: TImode/BLKmode for the add's p0 load/store and the copy's store in file-local helpers, copy before/after the add, _ab/_ba load order, the sum into the add's own input register (2 at best; copy first with TImode stores gives the right order but swaps vf1/vf2, 4, or spills a frame slot, 239-241). */
 /* func_L23_003BA670 (Claude wave 13 second pass r41, 2026-11-28). Replaces the earlier draft of this function (Claude wave 13 r30 near miss (2026-11-28); replaces the draft from k6 Opus near miss (2026-11-26)). */
 /* PAL near miss (wave 13 opus r41, 2026-11-28): 4 differences (build/codex/wave10/p10/check.py, level 23, the
  * file's flags) with the divs_nops row 'func_L23_003BA670 0 2' injected (--divs 0,2, not committed); the wr30 near
@@ -146,7 +147,13 @@ void func_L23_003BA670(u8 *self)
             vec_add_ab(&p0, &p0, self + 0x10);
             vec_copy(&tmp, self + 0x10);
             p0.z = *(f32 *)(v + 4);
-            vec_sub_ba(&vel, &p0, &tmp);
+            {
+                vu0_q qa, qb, qr;
+                __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_q *)&tmp));
+                __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(p0));
+                __asm__("vsub.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
+                __asm__("sqc2 %1, %0" : "=m"(vel) : "j"(qr));
+            }
             vel.x = func_L01_00443A18(0.0f, 10.0f);
             vel.y = func_L01_00443A18(0.0f, 10.0f);
             vel.z = func_003824E0(1.0f, r3 * 4.0f);

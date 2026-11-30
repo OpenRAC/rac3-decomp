@@ -1,3 +1,4 @@
+/* w2b (2026-11-30, nobetter): 126 stays. Retail has three i * 0xA0 products (the vsub loop, the head store with its own 0xA0 constant, loop 2) where this C has two. Tried: head store through a pointer local (two forms) and *D[i] (126), loop 2 with j from 0 (134), a walked pointer or a scoped q = &D[i][j] (147), the .w from D[i][0].w (127). */
 /* Wave 13 (c42, 2026-11-28) replaces the earlier draft of this function (k6 Opus near miss (2026-11-26)). */
 /* func_L39_00563E40 (levels 39-53, now in L39_00563DB8.c): wave 13c c42 near under the line
  * "-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as" (the line of the next file,

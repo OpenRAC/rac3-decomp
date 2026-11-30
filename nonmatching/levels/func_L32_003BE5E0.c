@@ -1,3 +1,4 @@
+/* w2b (2026-11-30, nobetter): 10 stays. Tried six orders of v/f20/f21 against the a1+0x14 and a0 stores, D_198 const and not const (12 forms): 10 at best (f20 before f21), 31-85 otherwise. */
 /* func_L32_003BE5E0 (Claude wave 14 r51, 2026-11-28). Replaces the earlier draft of this function (shared-2 worker draft (2026-11-16), updated round 23 (b37 W8)). */
 /* func_L32_003BE5E0: 10 diff with the file's flags (wave 14 r51; the previous draft had 34). Changes against it:
  * D_L32_001DF1A0 is not const (its lwc1 becomes the first insn of the || body, so both delay slots take it

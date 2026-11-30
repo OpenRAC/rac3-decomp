@@ -1,3 +1,4 @@
+/* w2b (2026-11-30, nobetter): 8 stays; analysis only: the lerp tail starts at the shared sw 4($s2) (cross-jumped colour store), so lh hE/lh hC are both ready after it and lh hC outranks the hE andi; no new wording found. */
 /* func_L30_00343E10 (Claude wave 14 retry r83, 2026-11-28). Replaces the earlier draft of this function (PAL draft (k6 a6, 2026-11-26), written from retail). */
 /* PAL near miss, wave 14 retry r83 (2026-11-28): func_L30_00343E10 (884 B, levels 30-36), from r63's 10-diff near.
  * 8 diff (build/codex/wave10/p10/check.py, level 30, the file's own line, existing divs row 2 2 2 2 2).
