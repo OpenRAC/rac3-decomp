@@ -8,7 +8,14 @@
  * first two div.s, none before the last; check with --divs 2,2,0). The control flow, the calls and their
  * arguments follow retail; most of the count is positional: this C keeps one more float in a saved register
  * ($f26, frame 0x150 against 0x140) and allocates self/g one register later ($s4/$s5 against $s3/$s4), which shifts
- * every slot and register after the prologue. */
+ * every slot and register after the prologue.
+ * w7a (2026-11-30): the extra saved float was `f`, one variable for four values (the mode-0 ratio, the else
+ * branch's offset, the length and the pitch): the pitch is live across func_0038CE90, so all four shared a saved
+ * register. Separate fm/fl/fp_ give retail's frame 0x140 and f20-f25: 629 positional, difflib-aligned 278 of
+ * 645 (was 308). Left: self/g one register late ($s4/$s5 vs $s3/$s4; retail also loads e->path into $s0 in
+ * the first block: a path local read at the top for the two mode-0 uses gives 587 positional but 288 aligned),
+ * then the mode-0 block's hoisted self+0x10/0x20/0x40 and g+0x64 spills. Folding r into s (r == s always) is
+ * not retail: retail rematerializes 0.01f for r. */
 #include "common.h"
 
 /* localdecomp:start func_L17_003C6DA0 */
@@ -62,6 +69,7 @@ void func_L17_003C6DA0(u8 *self) {
     f32 x;
     f32 ang;
     f32 f;
+    f32 fm, fl, fp_;
     s32 i, k, cur, prev, j, start, n, m;
     f32 sum;
 
@@ -91,9 +99,9 @@ void func_L17_003C6DA0(u8 *self) {
         func_L01_00476498(D_L17_0021CD80[e->path], &out, (s32 *)g150, (f32 *)(g150 + 4), 0, 1.0f);
         *(vu0_q *)g80 = *(vu0_q *)&out;
         pa = D_L17_0021CD80[e->path];
-        f = t7C / hp->pts[i78].w;
+        fm = t7C / hp->pts[i78].w;
         vec_sub_ba(&v50, &pa->pts[i78 + 1], &pa->pts[i78]);
-        func_0038CF68(&v40, &v50, pa->pts[i78].w * f);
+        func_0038CF68(&v40, &v50, pa->pts[i78].w * fm);
         vec_add_ba(&v60, &pa->pts[i78], &v40);
         *(f32 *)(self + 0x30) = func_00382BC8((f32 *)(g + 0), *(f32 *)(self + 0x30), v60.x, 0.01f, 0.175f, 0.0f);
         *(f32 *)(self + 0x34) = func_00382BC8((f32 *)(g + 4), *(f32 *)(self + 0x34), v60.y, 0.01f, 0.175f, 0.0f);
@@ -187,10 +195,10 @@ void func_L17_003C6DA0(u8 *self) {
     func_0038CF68(&v10, D_L17_001E19E0 + *(s32 *)(self + 0x94) * 0x460 + 0x20, *(f32 *)(g80 + 0x4C));
     vec_add_ba(&v30, &v10, &v40);
     vec_sub_ba(&v20, &v30, self + 0x30);
-    f = func_0038CEA8(&v20);
+    fl = func_0038CEA8(&v20);
     ang = 0.0f;
-    if (f != ang) {
-        func_0038CE20(&v20, &v20, 1.0f / f);
+    if (fl != ang) {
+        func_0038CE20(&v20, &v20, 1.0f / fl);
         ang = 1.5707964f - func_0038D0C8(func_0038CE68(&v20, self));
     }
     if (fabs_asm(*(f32 *)(g30 + 0x20) - s) < 0.00015f) {
@@ -200,9 +208,9 @@ void func_L17_003C6DA0(u8 *self) {
     } else {
         *(f32 *)(g30 + 0x20) = *(f32 *)(g30 + 0x20) - 0.00015f;
     }
-    f = func_00382C58(g30 + 0x34, 0.0f, ang, *(f32 *)(g30 + 0x20), 0.175f, 0.0f);
+    fp_ = func_00382C58(g30 + 0x34, 0.0f, ang, *(f32 *)(g30 + 0x20), 0.175f, 0.0f);
     func_0038CE90(&v50, &v20, self + 0x40);
-    func_0038D890(self, self + 0x40, &v50, f);
+    func_0038D890(self, self + 0x40, &v50, fp_);
     func_0038CF68(self + 0x40, self, 1.0f);
     func_0038CF68(self, self, 1.0f);
     func_0038CE90(self + 0x10, self, D_L17_001E19E0 + *(s32 *)(self + 0x94) * 0x460 + 0x20);

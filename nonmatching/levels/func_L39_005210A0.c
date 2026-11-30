@@ -6,7 +6,11 @@
    file's own func_003D3CB0 prototype (4th argument void *). The player layout and the remaining
    constants are the same on both discs. 537 differences: the frame is 0x110 against retail's 0x120
    (retail spills five words at 0xA0-0xB0: p+0x10, p+0x20/0x30 addresses, the matrix row address and
-   &hit; here fewer values spill), which shifts every stack offset; not yet compared block by block. */
+   &hit; here fewer values spill), which shifts every stack offset; not yet compared block by block.
+   w7a (2026-11-30): retail's extra word is func_L39_00639D90's result, saved at 0xA0 in the beqz delay
+   slot and restored once (dead) in the delay slot of `beqz target_data`: the shape of a caller-save of a
+   value still live after func_L01_003F6F20. Holding that result in colour, flag, decoded or status
+   instead of its own variable compiles identically (537, difflib-aligned 122 of 711). */
 #include "common.h"
 #include "vu0.h"
 #include "structs/moby.h"

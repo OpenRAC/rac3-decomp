@@ -14,7 +14,13 @@
  * the sel copy in that delay slot, the order of the 0x46/0x41 and -1 stores, the first slot search
  * loop's layout and the hoisted half of cnt / 2. Levers: if/else for the 1.0769230f store (ends CSE's block),
  * case 0/2 stores in reverse order, a T pointer taken before func_L01_0041FE30, base = EA940[4] +
- * 0x60000, array-indexed globals for base+offset addressing. */
+ * 0x60000, array-indexed globals for base+offset addressing.
+ * w7a (2026-11-30): the saved-slot search as a plain `for (i = 0; i < t->count; i++) { if (id ==
+ * savedId) { cur = i; break; } }` gives retail's exact loop shape (slot 0 test peeled, `b; nop; nop`,
+ * mult-indexed reload of count); difflib-aligned 85 vs 86 under line 667. Left there: retail keeps the
+ * T base in $a1 (ours $a0) and sched1 speculates the srl/addu of cnt / 2 above `beqz saved` into $a0;
+ * a `half = cnt / 2` local before the if puts the sra there too (worse); reordering the 0x41/0x46/0x60
+ * and -1 stores (3 orders) did not move them (116-118). */
 #include "common.h"
 
 /* localdecomp:start func_L01_004BB4E0 */
@@ -322,16 +328,10 @@ void func_L01_004BB4E0(s32 arg) {
     if (saved != 0) {
         ((T_004BB4E0 *)D_L01_002446C0)->cur = 0;
         i = 0;
-        if (cnt > 0) {
-            if (((T_004BB4E0 *)D_L01_002446C0)->slots[0].id != savedId) {
-            next:
-                i++;
-                if (i < ((T_004BB4E0 *)D_L01_002446C0)->count) {
-                    if (((T_004BB4E0 *)D_L01_002446C0)->slots[i].id != savedId) {
-                        goto next;
-                    }
-                    ((T_004BB4E0 *)D_L01_002446C0)->cur = i;
-                }
+        for (i = 0; i < ((T_004BB4E0 *)D_L01_002446C0)->count; i++) {
+            if (((T_004BB4E0 *)D_L01_002446C0)->slots[i].id == savedId) {
+                ((T_004BB4E0 *)D_L01_002446C0)->cur = i;
+                break;
             }
         }
     } else {

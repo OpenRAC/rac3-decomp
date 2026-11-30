@@ -10,7 +10,12 @@
  * rematerialized at each use as in retail. Still differs: retail rematerializes the labels' 0.687f and 1.0f at
  * each call (here they are CSE'd into f23/f21 for the whole function), so retail's float registers (f20 y/one,
  * f21 step/zero, f22-f25 0.41/0.475/0.04/0.37) and frame (0x1210 vs 0x1220) differ, and retail keeps 1, 0xB, -1
- * in s2/s3/s6. Literal 1.0f/0.0f, or 0.475/0.41/0.37/0.04 as variables set at the top, change nothing. */
+ * in s2/s3/s6. Literal 1.0f/0.0f, or 0.475/0.41/0.37/0.04 as variables set at the top, change nothing.
+ * w7a (2026-11-30): the four labels through a static inline helper lab_0068E160(h, s, x, y, w, h) that sets
+ * type 0, calls func_L39_0068CD28 and sets type 1: the inlined 0.687f is then loaded straight into $f12 at each
+ * call as in retail (514 positional but difflib-aligned 237 vs 251 before). The labels' 1.0f still shares
+ * the hoisted $f21 with `one` (retail loads it into $f14 per call and `one` into $f20 only before label 2);
+ * the helper with 1.0f inside its body, or no `one` variable at all, compiles the same. */
 #include "common.h"
 
 /* localdecomp:start func_L39_0068E160 */
@@ -25,6 +30,13 @@ __asm__(".extern D_001DC590_sda, 4");
 extern u8 D_001DC590_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001DC58C_sda, 4");
 extern f32 D_001DC58C_sda;
+
+static __inline__ void lab_0068E160(H_0068E160 *h, u8 *s, f32 x, f32 y, f32 w, f32 hh) {
+    extern void func_L39_0068CD28(void *, u8 *, f32, f32, f32, f32);
+    h->type = 0;
+    func_L39_0068CD28(h, s, x, y, w, hh);
+    h->type = 1;
+}
 
 void *func_L39_0068E160(u8 *self) {
     extern void func_L39_00688388(void *);
@@ -71,28 +83,20 @@ void *func_L39_0068E160(u8 *self) {
     s = func_00381FF0(0xF90);
     y = D_001DC58C_sda;
     l0 = &lab0;
-    lab0.type = 0;
-    func_L39_0068CD28(l0, s, 0.687f, y, 1.0f, 1.0f);
+    lab_0068E160(l0, s, 0.687f, y, 1.0f, 1.0f);
     y += step;
-    lab0.type = 1;
     s = func_00381FF0(0x10ED);
     l1 = &lab1;
-    lab1.type = 0;
-    func_L39_0068CD28(l1, s, 0.687f, y, 1.0f, 1.0f);
+    lab_0068E160(l1, s, 0.687f, y, 1.0f, 1.0f);
     y += step;
-    lab1.type = 1;
     s = func_00381FF0(0xFC1);
     l2 = &lab2;
-    lab2.type = 0;
-    func_L39_0068CD28(l2, s, 0.687f, y, 1.0f, 1.0f);
-    lab2.type = 1;
+    lab_0068E160(l2, s, 0.687f, y, 1.0f, 1.0f);
     zero = 0.0f;
     one = 1.0f;
     s = func_00381FF0(0xFC2);
     l3 = &lab3;
-    lab3.type = 0;
-    func_L39_0068CD28(l3, s, 0.27f, 0.185f, one, one);
-    lab3.type = 1;
+    lab_0068E160(l3, s, 0.27f, 0.185f, one, one);
     s = func_00381FF0(0xF8A);
     ta0 = &txa[0];
     txa[0].b.type = 0;

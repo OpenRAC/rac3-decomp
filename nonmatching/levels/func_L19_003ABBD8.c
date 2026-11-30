@@ -6,7 +6,12 @@
  * each with vf1/vf2 clobbered); part 3's velocity/acceleration/position are pb's rows 0-2 (retail's 0xF0/0x100/0x110
  * overlap the part-2 packet); the zeroed vectors are qzero; (q * 25) / 4 is a signed divide. Still differs: the frame
  * (0x230 here, 0x240 retail: retail keeps 0.2f and 1.0f of the second ribbon loop in f30/f31), obj is spilled here
- * (retail keeps it in s7 and spills the two part-3 vector addresses), so most registers and the scheduling differ. */
+ * (retail keeps it in s7 and spills the two part-3 vector addresses), so most registers and the scheduling differ.
+ * w7a (2026-11-30): the second ribbon loop walks T as a pointer (T += 4) and reads T[0..3] into locals right after
+ * b = c + b, before the d/e/f/s calls (retail's lwc1 f24-f27 there, kept across the calls): retail's frame 0x240
+ * and 0.25/0.7/0.2/1.0 in f28-f31; 713 positional (the length is now 719 vs 709) but difflib-aligned 258 of 709
+ * (was 297). Left: obj still spilled (retail keeps obj in s7 and sp+0xE0 in fp; here sp+0xE0 is spilled too), then
+ * the positional shift. */
 #include "common.h"
 
 /* localdecomp:start func_L19_003ABBD8 */
@@ -134,8 +139,9 @@ void func_L19_003ABBD8(u8 *obj) {
         {
             s32 j = 0;
             f32 a, b, c, d, e, f, s, w, *T;
-            for (m = 0; m < 8; m++) {
-                T = D_L19_002BDC30[m];
+            f32 t0, t1, t2, t3;
+            T = D_L19_002BDC30[0];
+            for (m = 0; m < 8; m++, T += 4) {
                 a = func_0038DB48((f32)m * 0.89759785f);
                 t = j % 5 + 2;
                 j += 17;
@@ -143,22 +149,26 @@ void func_L19_003ABBD8(u8 *obj) {
                 c = (f32)(m * 2);
                 a = c + a;
                 b = c + b;
+                t0 = T[0];
+                t1 = T[1];
+                t2 = T[2];
+                t3 = T[3];
                 d = func_0038D0B0(func_0038DB48(a + (f32)((D_L19_001DF240 >> 1) % 60) * 6.0f * 0.017453292f)) * 0.25f + 1.0f;
                 e = func_0038D0B0(func_0038DB48(b + (f32)((D_L19_001DF240 >> 1) % 60) * 6.0f * 0.017453292f)) * 0.25f + 1.0f;
                 f = func_0038D098(func_0038DB48(a));
                 s = func_0038D0B0(func_0038DB48(b));
                 w = *(f32 *)(pv + 0x25C) * 0.5f * (f * 0.2f + 0.7f);
                 f = (*(f32 *)(pv + 0x258) - 1.30395f) * (s * 0.2f + 0.7f);
-                pb.v[0].y = T[0] * 0.25f;
-                pb.v[0].z = T[1] * 0.25f;
+                pb.v[0].y = t0 * 0.25f;
+                pb.v[0].z = t1 * 0.25f;
                 pb.v[3].x = f * e;
-                pb.v[3].z = T[3] * w * e;
-                pb.v[2].z = T[1] * w * d;
-                pb.v[2].y = T[0] * w * d;
-                pb.v[3].y = T[2] * w * e;
+                pb.v[3].z = t3 * w * e;
+                pb.v[2].z = t1 * w * d;
+                pb.v[2].y = t0 * w * d;
+                pb.v[3].y = t2 * w * e;
                 pb.v[2].x = f * d;
-                pb.v[1].y = T[2] * 0.25f;
-                pb.v[1].z = T[3] * 0.25f;
+                pb.v[1].y = t2 * 0.25f;
+                pb.v[1].z = t3 * 0.25f;
                 func_003D2DA0(&pb, &mtx[0], 0);
             }
         }

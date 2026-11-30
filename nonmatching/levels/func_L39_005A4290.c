@@ -1,4 +1,8 @@
-/* PAL near miss (wave 13 r21, 2026-11-28): 555 differences (build/codex/wave10/p10/check.py, level 39, the file's flags; positional count). First draft, from nonmatching/functional/func_L39_005A4290.c (580 under the same check). Changed: the PAL names of the six $gp counters and tables the functional C had 0x600 off (D_L39_0024C9A8, 0024BF4C, 0024CA28, 0024C90C, 0024BE60, 0024CAE0) and of D_L39_002142D0 / D_L39_001FC450; the four texture-table loops as retail has them (base pointer and count read first, the count stored in the blez delay slot, a counted for loop that gcc reverses to retail's bnez countdown, one count/counter variable per loop, which gives retail's 0x50 frame without fp or a spill); the header pointer read through an unsized array so gcc does not put its load in the first delay slot. Left: the header/image load order at the top (retail loads D_L39_00240290 first, then the image pointer in the beqz delay slot), the GS packet words (retail ors its constants 0x5C0000000/0x1DB08000 and 0x580000000/0x19B04000 separately where gcc folds them into one), hp = heap + r kept in s4 by retail where ours keeps hp + 0x3F, and everything after the first length difference. */
+/* PAL near miss (wave 13 r21, 2026-11-28): 555 differences (build/codex/wave10/p10/check.py, level 39, the file's flags; positional count). First draft, from nonmatching/functional/func_L39_005A4290.c (580 under the same check). Changed: the PAL names of the six $gp counters and tables the functional C had 0x600 off (D_L39_0024C9A8, 0024BF4C, 0024CA28, 0024C90C, 0024BE60, 0024CAE0) and of D_L39_002142D0 / D_L39_001FC450; the four texture-table loops as retail has them (base pointer and count read first, the count stored in the blez delay slot, a counted for loop that gcc reverses to retail's bnez countdown, one count/counter variable per loop, which gives retail's 0x50 frame without fp or a spill); the header pointer read through an unsized array so gcc does not put its load in the first delay slot. Left: the header/image load order at the top (retail loads D_L39_00240290 first, then the image pointer in the beqz delay slot), the GS packet words (retail ors its constants 0x5C0000000/0x1DB08000 and 0x580000000/0x19B04000 separately where gcc folds them into one), hp = heap + r kept in s4 by retail where ours keeps hp + 0x3F, and everything after the first length difference.
+ * w7a (2026-11-30): the GS words built in separate statements (b = ...; a = ...; b |= C1; a = (a << 37) | C2;
+ * b |= a; word = b | sign) keep retail's separate constant loads (one expression lets fold-const merge C1|C2),
+ * and hp = heap + r moved after the first texture loop puts it in s4 as retail: 409 positional (was 555),
+ * difflib-aligned 246 of 593 (was 247). Left: register choice in the GS block, then scheduling. */
 #include "common.h"
 
 /* localdecomp:start func_L39_005A4290 */
@@ -131,17 +135,22 @@ int func_L39_005A4290(int load, int unused) {
         func_L39_0059FC80((char *)hdr + hdr[4], i[0], i[0x84 / 4], img + i[1]);
         func_001264E0(0);
         r = func_003A0760((char *)hdr + hdr[0x48 / 4], heap);
-        hp = heap + r;
         D_L39_0025F680.f2C = heap + i[0x60 / 4];
 
-        a = (D_L39_001FC450[0x20 / 4] + i[0x94 / 4]) >> 8;
         b = (D_L39_001FC450[0x34 / 4] + (i[0x90 / 4] << 2)) >> 8;
-        D_L39_0024BDF0[0] = ((a << 37) | 0x5C0000000L) | (b | 0x1DB08000L) | 0x8000000000000000L;
+        a = (D_L39_001FC450[0x20 / 4] + i[0x94 / 4]) >> 8;
+        b = b | 0x1DB08000L;
+        a = (a << 37) | 0x5C0000000L;
+        b |= a;
+        D_L39_0024BDF0[0] = b | 0x8000000000000000L;
         D_L39_0024BDF0[1] = 0xFFA0000000E0L;
         D_L39_0024BDF0[2] = 0x40000400004000L;
-        a = (D_L39_001FC450[0x20 / 4] + i[0x9C / 4]) >> 8;
         b = (D_L39_001FC450[0x34 / 4] + (i[0x98 / 4] << 2)) >> 8;
-        D_L39_0024BE08[0] = ((b | 0x19B04000L) | ((a << 37) | 0x580000000L)) | 0x8000000000000000L;
+        a = (D_L39_001FC450[0x20 / 4] + i[0x9C / 4]) >> 8;
+        b = b | 0x19B04000L;
+        a = (a << 37) | 0x580000000L;
+        b |= a;
+        D_L39_0024BE08[0] = b | 0x8000000000000000L;
         D_L39_0024BE08[1] = 0xFFA0000000E0L;
         D_L39_0024BE08[2] = 0x40000400004000L;
 
@@ -156,6 +165,7 @@ int func_L39_005A4290(int load, int unused) {
                 D_L39_002B9640[m] = (int)base + p[0] + ((30 - plzcw_asm(*(unsigned short *)(p + 1))) << 28);
             }
         }
+        hp = heap + r;
         {
             int c, m;
 

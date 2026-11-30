@@ -11,6 +11,11 @@
  * Left: register allocation (retail obj in s7, vars in s5, pos kept in s1; here obj in fp, vars in s6 and pos
  * spilled, frame 0x220 against 0x200), the homing loop's registers, the damage loop and the explosion call's
  * argument setup.
+ * w7a (2026-11-30): the frame difference is the homing temporaries: retail's dmg is at 0x120 and the five homing
+ * vectors at 0x130-0x170 overlap its fields (here 0x150-0x190), so the homing block and the damage record share
+ * frame space in retail; frame 0x200 = 0x180 + the spill words. Moving tmp130-tmp170 (plus a target vector) and
+ * the spin-kick vectors into their own blocks with dmg in a later sibling block does not make gcc reuse the
+ * slots (570, frame 0x240); the sharing probably comes from a union or an inlined helper's locals.
  */
 #include "common.h"
 

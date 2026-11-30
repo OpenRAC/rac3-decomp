@@ -7,7 +7,13 @@
  * from D_001D52FC + 0x100/0x104: retail's sq $zero, 0($sp) and the 0x60 frame); D_001D52FC read as the
  * file's s32. Left: retail repeats the whole stat update at every site (S-relative offsets 0x3C/0x40/0x44),
  * here the record address is formed once and cross-jumping shares the tails; the hero base is folded
- * into the loads where retail forms D_001A4BE0 in a register; everything after shifts. */
+ * into the loads where retail forms D_001A4BE0 in a register; everything after shifts.
+ * w7a (2026-11-30): the file now declares D_00142CA0 as Flag_004DF428[], so this draft reads it as
+ * ((u8 *)D_00142CA0)[i] (it failed to compile in context before; still 558). Retail keeps &D_001A7C10 in $a2
+ * and uses 0x3C/0x40/0x44 off it; every form here folds sym+0x3C into the base, so the tails stay merged:
+ * each site written out with ((Stat_004E1638 *)D_001A7C10)[5].count etc. (561, the address goes into
+ * lhu's %lo, the rest still shared) and the helper taking only the index with a local stats pointer (558)
+ * compile no closer. */
 #include "common.h"
 
 /* localdecomp:start func_L01_004E1638 */
@@ -21,7 +27,6 @@ extern u8 D_001A7C10[];
 extern u8 D_001A7E18[];
 extern s32 D_001A7D04;
 extern u8 D_001426E0[];
-extern u8 D_00142CA0[];
 
 /* one "stat" record: u16 count (saturating), u32 best (max of the rescaled frame counter), u32 mask of levels */
 typedef struct { u16 count; u16 pad; u32 best; u32 mask; } Stat_004E1638;
@@ -140,14 +145,14 @@ L1B50:
         if (P[0xDF] < 7) {
             cnt = 0;
             for (i = 0; i < 0x9C; i++) {
-                if (*(s32 *)((u8 *)D_L01_002C5600 + D_001425C0[i] * 0xF0 + 8) == 0 && i != 9 && D_00142CA0[i] != 0) {
+                if (*(s32 *)((u8 *)D_L01_002C5600 + D_001425C0[i] * 0xF0 + 8) == 0 && i != 9 && ((u8 *)D_00142CA0)[i] != 0) {
                     if (func_L01_00418FB8(i)) cnt++;
                 }
                 if (P[0x85] == 0 && (i == 0xB || i == 0x14)) {
-                    if (D_00142CA0[i]) cnt--;
+                    if (((u8 *)D_00142CA0)[i]) cnt--;
                 }
                 if (P[0xD6] != 0 && P[0xD6] == i) {
-                    if (D_00142CA0[i]) cnt--;
+                    if (((u8 *)D_00142CA0)[i]) cnt--;
                 }
             }
             lt9 = cnt < 9;

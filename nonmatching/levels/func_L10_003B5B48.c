@@ -4,7 +4,8 @@
  * 0x430, 0x588, 0x8D0), which needs -mvu0-use-vf0-vf2: L10_003B5B48.c's line '-O2 -G8 -fopt-stack -mno-check-zero-division
  * @ps2as' has no VU0 class, so the function cannot match there; the existing line '-O2 -G8 -fopt-stack
  * -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2' (L10_003B9570.c) on a cut 0x003B5B48-0x003B64C8 (the file's first
- * function; both ends 8-aligned) is the line to try, with the vector steps as vu0.h helpers. Not yet worked for bytes. */
+ * function; both ends 8-aligned) is the line to try, with the vector steps as vu0.h helpers. Not yet worked for bytes.
+ * w7a: the #if 0 cut draft below is the one to continue (463 diff under the cut line with the divs row). */
 #include "common.h"
 
 /* localdecomp:start func_L10_003B5B48 */
@@ -213,7 +214,12 @@ void func_L10_003B5B48(void *arg) {
 /* PAL near miss (r54, wave 14) for the cut line '-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2'
  * (0x003B5B48-0x003B64C8) with divs '1 0 2': 567 diff, the retail control flow rewritten with vu0.h vec_sub_ab/vec_add_ba/
  * vec_add_ab for retail's VU0 steps and the +-9999.0f bounds; still misaligned from the prologue (retail keeps &D_L10_001E5F00
- * in a register and its high half in t2, the bound stores' order) and not worked further. */
+ * in a register and its high half in t2, the bound stores' order) and not worked further.
+ * w7a (2026-11-30), same line and divs: D_L10_001E5F00 as a struct with the state at 0x34 (retail's addiu base +
+ * 0x34(base), the prologue now matches), the bounds as mx.z = mx.y = mx.x (retail's store order), the 0x1834 byte
+ * on the left of ==, `c.x > mx.x` for the max tests, a second pointer q for the second marker loop: 463 diff,
+ * difflib-aligned 170 of 608 (was 567 / 213). Left: the centre/size block's registers, the clamp store of 1.0f
+ * (retail lui/swc1 -0x13A8, not gp-relative like the two stores before it), then the dust loop. */
 #include "common.h"
 
 /* localdecomp:start func_L10_003B5B48 */
@@ -236,7 +242,8 @@ typedef struct {
 
 extern f32 D_L10_001DEC58;
 __asm__(".extern D_L10_001DEC58, 4");
-extern u8 D_L10_001E5F00[];
+typedef struct { u8 pad[0x34]; s32 state; } Sc_3B5B48;
+extern Sc_3B5B48 D_L10_001E5F00;
 extern Mark_003B5B48 *D_L10_001E0154;
 extern Mark_003B5B48 *D_L10_001E0158;
 extern u8 D_L10_0023A300[];
@@ -260,7 +267,7 @@ void func_L10_003B5B48(void *arg) {
     s32 st;
     s32 i;
 
-    st = ((s32 *)D_L10_001E5F00)[13];
+    st = D_L10_001E5F00.state;
     if (st == 1) {
         vu0_v4 mn;
         vu0_v4 mx;
@@ -273,21 +280,22 @@ void func_L10_003B5B48(void *arg) {
         cnt = 0;
         for (r = D_L10_001E0154; r < D_L10_001E0158; r++) {
             r->b1C = 0xFF;
-            if (r->b1D == D_L10_0023A300[0x1834]) {
+            if (D_L10_0023A300[0x1834] == r->b1D) {
                 cnt++;
             }
         }
-        mx.x = mx.y = mx.z = -9999.0f;
-        mn.x = mn.y = mn.z = 9999.0f;
+        mx.z = mx.y = mx.x = -9999.0f;
+        mn.z = mn.y = mn.x = 9999.0f;
         if (cnt != 0) {
-            for (r = D_L10_001E0154; r < D_L10_001E0158; r++) {
-                if (r->b1D == D_L10_0023A300[0x1834]) {
-                    c.x = r->x;
-                    c.y = r->y;
-                    c.z = r->z;
-                    if (mx.x < c.x) mx.x = c.x;
-                    if (mx.y < c.y) mx.y = c.y;
-                    if (mx.z < c.z) mx.z = c.z;
+            Mark_003B5B48 *q;
+            for (q = D_L10_001E0154; q < D_L10_001E0158; q++) {
+                if (D_L10_0023A300[0x1834] == q->b1D) {
+                    c.x = q->x;
+                    c.y = q->y;
+                    c.z = q->z;
+                    if (c.x > mx.x) mx.x = c.x;
+                    if (c.y > mx.y) mx.y = c.y;
+                    if (c.z > mx.z) mx.z = c.z;
                     if (c.x < mn.x) mn.x = c.x;
                     if (c.y < mn.y) mn.y = c.y;
                     if (c.z < mn.z) mn.z = c.z;
@@ -313,7 +321,7 @@ void func_L10_003B5B48(void *arg) {
             D_L10_001DEC58 = 1.0f;
         }
     }
-    if (*(s32 *)(D_L10_001E5F00 + 0x34) < 0x3B) {
+    if (D_L10_001E5F00.state < 0x3B) {
         return;
     }
     for (i = 0; i < 4; i++) {

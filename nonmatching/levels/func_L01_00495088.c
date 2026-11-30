@@ -10,7 +10,15 @@
  * loop and computes D_L01_002EB940/D_L01_001D9138 after the second loop (ours hoists other high parts to the
  * entry block instead); the three gp tables are addressed with lui/addiu (retail: $gp, which a 20-byte
  * .extern does not give; 4 breaks more); 0x110011 + i keeps the constant in $v0 instead of the sum's $s0;
- * a1/a2 order before each func_003E8FE8 call; the store of D_L01_001D902C sits in a jal delay slot. */
+ * a1/a2 order before each func_003E8FE8 call; the store of D_L01_001D902C sits in a jal delay slot.
+ * w7a (2026-11-30), same line (tools/check.py --flags @ps2as): 36 diff, same length (was 437 / 68 aligned).
+ * The three gp tables take .extern size 8 (retail's addiu $gp; 8, 1 or 0 all give it); pon/poff = on/off set
+ * just before the first loop and used for the two func_0011A264 calls (retail's $s6/$s7, frame 0xC0);
+ * buf/fmt = D_L01_002EB940/D_L01_001D9138 set after the second loop ($s0/$s1); h = 0x110011; h += i (the
+ * constant in $s0). Left: ori $a2 (0x8066CCFF) vs move $a1, $v0 order before each of the ten func_003E8FE8
+ * calls (the call nested in the argument list compiles the same) and the D_L01_001D902C store, which retail
+ * schedules last into the func_003E9138 jal delay slot (storing the call result directly, or i = 0 after the
+ * store, change nothing). */
 #include "common.h"
 
 /* localdecomp:start func_L01_00495088 */
@@ -99,9 +107,9 @@ __asm__(".extern D_L01_001D90AC, 4");
 __asm__(".extern D_L01_001D90B0, 4");
 __asm__(".extern D_L01_001D90B4, 4");
 __asm__(".extern D_L01_001D9028, 4");
-__asm__(".extern D_L01_001D9120, 20");
-__asm__(".extern D_L01_001D90F0, 20");
-__asm__(".extern D_L01_001D9108, 20");
+__asm__(".extern D_L01_001D9120, 8");
+__asm__(".extern D_L01_001D90F0, 8");
+__asm__(".extern D_L01_001D9108, 8");
 extern u8 D_001D554E;
 __asm__(".extern D_001D554E, 16");
 extern u8 D_001D554F;
@@ -151,6 +159,10 @@ void func_L01_00495088(void) {
     u8 on[6];
     u8 off[6];
     u8 flags;
+    u8 *pon;
+    char *buf;
+    char *fmt;
+    u8 *poff;
 
     ops = func_L01_0043B548(0x18E2, 0xC);
     i = 0;
@@ -162,9 +174,12 @@ void func_L01_00495088(void) {
     func_003E8630(0x110000, 0x11000B);
     func_L01_00518D40(0x11001C);
     func_003E8630(0x110000, 0x11001C);
+    pon = on;
+    poff = off;
     x = 0.21f;
     do {
-        h = 0x110011 + i;
+        h = 0x110011;
+        h += i;
         func_003E9138(h, D_L01_001D9134, 0, 0.15f, x, 0.112f, 0.135f);
         r = ops[1](i);
         func_L01_00516AA0(h, 1, r);
@@ -201,6 +216,8 @@ void func_L01_00495088(void) {
         func_003E8630(0x11000B, h);
         x += D_L01_001D9044;
     } while (i < 4);
+    buf = D_L01_002EB940;
+    fmt = D_L01_001D9138;
     str = func_00381FF0(0xC6E);
     func_003E8FE8(0x110023, str, 0x8066CCFF, D_L01_001D9048, D_L01_001D904C, D_L01_001D9050,
                   D_L01_001D9054);
@@ -251,12 +268,12 @@ void func_L01_00495088(void) {
     func_003E8630(0x11001C, 0x11002B);
     func_L01_00516B90(0x11002B, 2, 3);
     str = func_00381FF0(0xE73);
-    func_0011B2E8(D_L01_002EB940, D_L01_001D9138, 0x13, str);
-    func_003E8FE8(0x11002D, (s32)D_L01_002EB940, 0x8066CCFF, 0.5f, 0.93f, 1.0f, 1.0f);
+    func_0011B2E8(buf, fmt, 0x13, str);
+    func_003E8FE8(0x11002D, (s32)buf, 0x8066CCFF, 0.5f, 0.93f, 1.0f, 1.0f);
     func_L01_00516B90(0x11002D, 3, 3);
     func_003E8630(0x11001C, 0x11002D);
-    func_0011A264(on, 0, 6);
-    func_0011A264(off, 0, 6);
+    func_0011A264(pon, 0, 6);
+    func_0011A264(poff, 0, 6);
     flags = D_001426E0[0x54];
     on[0] = D_001D554E;
     on[1] = D_001D554F;
