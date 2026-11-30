@@ -1,3 +1,4 @@
+/* r2d (2026-11-30): rechecked under the ee29 line through an in-memory flag override (12, only $s4/$s5); OpenSSL 0.9.6's text has EVP_PKEY_free(pktmp) after EVP_PKEY_copy_parameters, retail has none (the third call takes no argument: ERR_clear_error), so the library is an earlier 0.9.x. Tried the bad path through `goto err` to a shared `return 0` (12) and braces/NULL casts (12). */
 /* PAL near miss (k6 a5, 2026-11-26): OpenSSL 0.9.6's ssl_set_pkey (ssl/ssl_rsa.c), written as its source.
  * Sony's library code: it needs Sony's 2.9-ee (`@ee29 @eeas -O2 -G8 -fno-strict-aliasing`, the line of the
  * other OpenSSL files of level 39), not the SN line of L39_004EC830.c, which gives 99-100 differences.

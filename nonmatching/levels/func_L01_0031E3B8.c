@@ -1,3 +1,4 @@
+/* r2d (2026-11-30): smoke declared in loop 2's body, or in a block around loop 2 (its address pseudo hoisted to the function entry either way): 12, the same s5/s6 swap. */
 /* l01a pass (2026-11-29): 12 diff (tools/check.py, level 01, file flags), from 15. func_L01_004669B0 is called through
  * the alias func_L01_004669B0_0031E3B8 with (void *, f32, f32, f32, f32, s32, void *, u32, s32), the order its other
  * callers use. Better still: fix the file's prototype (func_L01_0031D218's block) and that call to

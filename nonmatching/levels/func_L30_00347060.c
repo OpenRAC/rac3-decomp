@@ -1,3 +1,4 @@
+/* r2d (2026-11-30): sched2 dump: a0 = 1, a1 = 0, a2 = 0 all p=46 with no dependence, ready at t=1; retail issues a2 at t=1 but a0/a1 only after the last cvt, as if they depended on it (the same signature as func_L30_00347C20 and func_L33_0034F250, the first call after the flag-guarded init block). Tried an inline wrapper taking s32 or f32 t/period (11) and all 20 EABI-equivalent int/float orders of the callee's prototype through an alias: 11 each. */
 /* w2a (2026-11-30), tried without gain: the join reached by `if (!(p->hA & 1)) goto join;`, the last f1C store through a temp, a null pointer local as the second argument, m->hA through a pointer local: the same 11. */
 /* PAL near miss (k6 a6, 2026-11-26): func_L30_00347060 (648 B, levels 30-36), a particle update
  * callback (sibling of func_L30_0034E548 / func_L30_00350050), written from retail. 11 diff with

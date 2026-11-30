@@ -1,3 +1,4 @@
+/* r2d (2026-11-30): sched1 dump: the helpers' sqc2 operands are BLKmode, so the t copy's sqc2 has output deps on a's sq/swc1 and on b's sqc2; retail stores t before a.z and b after. The b vsub and the t copy as in-function VU0 asm blocks with TImode operands (*(vu0_q *)&t, &b): t and b both move above a.z (shape closer) but vf1/vf2 stay swapped: 14; copy between the vsub and b's store: 14 (TImode) / 125 (BLK); vec_sub_ab: 14; copy first: 113. */
 /* w2a (2026-11-30), tried without gain: the second colour word in all 24 orders of its four | terms: 14 at best (ARGC, RAGC); `(r << 16) | (A | (g << 8)) | c`: 30; the clamp as a local or an if: 14; bl reused for the clamp: 80; `col |= clamp`: 26; g/r/bl declaration orders: no effect; vec_sub_ab for b, or the vec_copy first: 113 / 14. */
 /* func_L12_003D73C0 (Claude wave 14 r70, 2026-11-28). First draft kept here. */
 /* func_L12_003D73C0 (776 B, levels 12/18/29), first draft (wave 14 r70). It cannot compile under its

@@ -1,3 +1,4 @@
+/* r2d (2026-11-30): the file line plus -fno-schedule-insns (9) or -fno-schedule-insns2 (10), natural store order and the 6-diff order: no flag lever either. */
 /* w2a (2026-11-30), tried without gain: inline helpers: a base wrapper that calls func_003ED988 and returns the object, an init helper (void, or returning the object, as the return value), a statement expression; with the 6-diff and the natural store order: 6 / 10. */
 /* US draft of func_003EE760 (rac3-uya-decomp func_003E91F8, commit 13cf5c5), names moved to PAL addresses
    where known. Not carried: flags: the US matched it with `@ps2as` (a single-function override). */

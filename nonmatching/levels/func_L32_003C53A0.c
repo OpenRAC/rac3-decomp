@@ -1,3 +1,4 @@
+/* r2d (2026-11-30): sched1 dump: the argument set `$4 = s + 0xC` (luid 8) has no dependence and fills the empty ALU slot at t=1; retail's needs a barrier after the div. Tried &s->fC in a timer pointer local (and fE as timer[1]), the remainder through a temporary, m->f8 = m->f8 + fE % (k * 2) - k (9, same blocker), rem - k as one local: 9-10. */
 /* w2c (2026-11-30): the jitter through an s32 j, k + k, k << 1, -k + rem, an fe local: 10; a u8 b = m->f8 copy first 9 (only the register naming of the sum differs). */
 /* Wave 13 (c42, 2026-11-28) replaces the earlier draft of this function (Codex wave 7 near miss; round 12 (s4)). */
 /* func_L32_003C53A0 (level 32): wave 13c c42 near under the line
