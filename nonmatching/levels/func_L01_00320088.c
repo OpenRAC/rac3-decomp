@@ -1,4 +1,5 @@
 /* func_L01_00320088 (Claude wave 14 r64, 2026-11-28). First draft kept here. */
+/* w7c (2026-11-30): the three weapon-level reads written as the file's ((Weapon_0031CCE8 *)D_L01_002C5600)[D_001425C0[0x47]].level: the same bytes (retail's $s0 = %hi(D_001425C0) is gcse's choice of high half, here %hi(D_L01_002C5600)). */
 /* PAL near miss (wave 14 r64, a new first draft; the k8 Opus draft its README row names is not in nonmatching/):
  * hydra_update, the Spitting Hydra's per-frame update. Plain C under the file's own line, check.py first
  * placement 1031 words, 1378 words against retail's 1375: same frame (0x120; the scratch vectors at 0x30..0x5F

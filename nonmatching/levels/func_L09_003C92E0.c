@@ -1,4 +1,5 @@
 /* Wave 13 (r27, 2026-11-28) replaces the earlier draft of this function (Opus draft (2026-11-14): about 208 aligned rows left; retail keeps yaw in $fp). */
+/* w7c (2026-11-30), diagnosis only: retail's extra word at 0xD8 is `reverse` (spilled, stored 0 in the prologue and read back with lw 0xD8 after the probe calls), so here reverse sits in $fp where retail keeps yaw; retail's four &probe[i] spill slots are 0xE0/0xE8/0xEC/0xF0 against 0xEC..0xF8 here, the frame's extra 0x10. No C change found in the time box. */
 #include "common.h"
 
 /* func_L09_003C92E0 (wave 13 r27): the Opus draft of 2026-11-14 made to compile in its file. Its own

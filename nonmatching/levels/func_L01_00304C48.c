@@ -1,4 +1,5 @@
 /* func_L01_00304C48 (2900 B, 34 places): unlinked draft, round 30 W8 (from sonnet-b33-h2d's 565-raw draft).
+/* w7c (2026-11-30): tried one increment of i at the loop end (every path increments once; `} while (++i < s->w44)` or a trailing i++): idx still takes $s7 and i the 0xE4 slot, 727 words, 608 -> 679 positional; the per-arm i++ stays. */
  * Measured: check.py FILE func_L01_00304C48 --no-context --mode S --as ps2as --flags=-mvu0-use-vf0-vf2: 608 raw, 155 aligned (difflib on the listing), 92 aligned with
  * registers normalised; 733 vs 725 insns. The file's own flags (no @ps2as, no -mvu0-use-vf0-vf2) do not match: it needs a cut at 0x304C48 with
  * "-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2" (S mode).

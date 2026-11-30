@@ -1,4 +1,9 @@
 /* func_L01_00370A48 (Claude wave 14 r69, 2026-11-28). First draft kept here. */
+/* w7c (2026-11-30): measured with an LCS alignment (difflib on check.py's listing) instead of row by row, the two
+ * shapes r69 left out are both closer: switch (m[0x20]) for the state dispatch and a boolean `full` for the
+ * 168/334 limit take the draft from 409 to 382 aligned rows (1176 vs 1171 words; 1065 -> about 1100 row by row,
+ * which is why r69 dropped them), so this draft has both. Tried for the 0x98 size limit: x read before the if
+ * (same bytes), the limit as a ternary inside the compare (391, two compares). */
 /* func_L01_00370A48 (4684 B, 34 places): first PAL draft, wave 14 worker r69 (2026-11-28), written from
  * the retail assembly alone (no functional draft). 1065 diff at level 01 under the file's line, but the
  * checker compares row by row and this draft is 1175 instructions against retail's 1171, so most rows are
@@ -116,7 +121,7 @@ void func_L01_00370A48(u8 *m) {
     u8 *r;
     u8 *hit;
     u8 *e;
-    s32 state;
+    s32 full;
     s32 n;
     s32 i;
     s32 bit;
@@ -149,8 +154,8 @@ void func_L01_00370A48(u8 *m) {
     func_0038D850(m + 0xC0, m + 0xC0, &rot);
     func_0038D850(m + 0xD0, m + 0xD0, &rot);
     func_0038D850(m + 0xE0, m + 0xE0, &rot);
-    state = m[0x20];
-    if (state == 0) {
+    switch (m[0x20]) {
+    case 0: {
         func_0038D570(&b, m + 0xC0);
         func_003C48A8(&b, m + 0xF0);
         func_L01_0044E468(v + 0x20, 0);
@@ -330,10 +335,13 @@ void func_L01_00370A48(u8 *m) {
                 }
             }
         }
-        if (*(s32 *)(v + 0x2D4) >= 3 ? *(s32 *)(v + 0x170) >= 334 : *(s32 *)(v + 0x170) >= 168) {
+        full = *(s32 *)(v + 0x2D4) >= 3 ? *(s32 *)(v + 0x170) >= 334 : *(s32 *)(v + 0x170) >= 168;
+        if (full) {
             m[0x20] = 1;
         }
-    } else if (state == 1) {
+        break;
+    }
+    case 1: {
         func_L01_0044E740(v + 0x20);
         if (*(s32 *)(v + 0x2D4) >= 4) {
             D_L01_001DD9A0 = D_L01_001DD9A0 - 1;
@@ -367,6 +375,7 @@ void func_L01_00370A48(u8 *m) {
         func_L01_004C8668(*(s32 *)(v + 0x2D8));
         func_003C2880(m);
         return;
+    }
     }
     b = *(vu0_v4 *)(m + 0x10);
     b.w = 0.5f;

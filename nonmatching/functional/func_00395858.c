@@ -1,4 +1,4 @@
-/* functional: high. Rewritten from the PAL boot_elf assembly (frontbin twin func_00395478 unmatched, no draft). Retail's y-scaling is an inline with two identical arms on D_001DA070 == 1 (both add 0.0f), written once here; its dead loads of D_001DA070 are dropped. Register allocation and block order differ. */
+/* functional: high. Rewritten from the PAL boot_elf assembly (frontbin twin func_00395478 unmatched, no draft). Check it with --target boot_elf. w7c (2026-11-30): 315 LCS-aligned rows (was 883, nothing aligned) under --flags='-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses @ps2as' (395858.c holds only this function, so its line can take @ps2as without a cut; 329 under the current line): the y-scaling inline written as func_003AB750's matched `+ (D_1DA070 == 1 ? z0 : z1)` with two zero locals (this gives retail's dead `li 1` and D_1DA070 load at every call), the globals retail reads with lui as scalars under retail's own alias names (D_1D9EB4..BC, D_1D9EE8, D_1DA070, D_1DA074, all `.extern X, 16`), D_001D5C78 as a scalar with a 16 hint (retail reloads it at each call), `.extern` size hints for the $gp scalars (needed under @ps2as), and `u8 *st = p->st` (retail forms p+0x70 once and reads st[1] through it). Left: p in $s4 (here $fp), and the switch: retail has the tint block (four stores, found via xor/movz, lit = 1) inside each of cases 0-3, and the owned_check reads of D_1D9EBA/B8/BC come out as $gp loads here despite the hints; the loop's x/y spill. */
 typedef struct {
     u8 pad0[0x58]; s32 f58; u8 pad5C[0x70 - 0x5C];
     u8 st[2]; u8 pad72[2]; s32 sel;
@@ -6,19 +6,28 @@ typedef struct {
 typedef struct { s32 f0; s32 type; s32 f8; s32 fC; s32 f10; s32 f14; s32 id; } E_00395858;
 typedef struct { s32 w[4]; } Q_00395858;
 
-extern s16 D_001D9EB4_bf5858[];
-extern s16 D_001D9EB6_bf5858[];
-extern s16 D_001D9EB8_bf5858[];
-extern s16 D_001D9EBA_bf5858[];
-extern s16 D_001D9EBC_bf5858[];
-extern s32 D_001D5C78_bf5858[];
-extern f32 D_001DA074_bf5858[];
-extern s32 D_001D9EE8_bf5858[];
+extern s16 D_1D9EB4, D_1D9EB6, D_1D9EB8, D_1D9EBA, D_1D9EBC;
+__asm__(".extern D_1D9EB4, 16");
+__asm__(".extern D_1D9EB6, 16");
+__asm__(".extern D_1D9EB8, 16");
+__asm__(".extern D_1D9EBA, 16");
+__asm__(".extern D_1D9EBC, 16");
+extern s32 D_1D9EE8, D_1DA070;
+extern f32 D_1DA074;
+__asm__(".extern D_1D9EE8, 16");
+__asm__(".extern D_1DA070, 16");
+__asm__(".extern D_1DA074, 16");
+extern s32 D_001D5C78_bf5858;
+__asm__(".extern D_001D5C78_bf5858, 16");
 extern s32 D_001D5CAC_bf5858;
+__asm__(".extern D_001D5CAC_bf5858, 4");
 extern E_00395858 **D_001D9EF0_bf5858[];
 extern u8 D_001D5DA8_bf5858;
+__asm__(".extern D_001D5DA8_bf5858, 1");
 extern s32 D_001D5D88_bf5858;
+__asm__(".extern D_001D5D88_bf5858, 4");
 extern s32 D_001D5D90_bf5858;
+__asm__(".extern D_001D5D90_bf5858, 4");
 extern s32 D_001D5D8C_bf5858[];
 extern s32 D_001D5D94_bf5858[];
 extern Q_00395858 D_001D5D98_bf5858[];
@@ -39,7 +48,8 @@ extern s32 func_0038DFB8(s32, s32, f32);
 extern s32 func_00391198(s32, s32, unsigned long, s32, s32);
 
 static __inline__ s32 ys_00395858(f32 v) {
-    return (s32)(v * D_001DA074_bf5858[0] + 0.5f + 0.0f);
+    f32 z0 = 0.0f, z1 = 0.0f;
+    return (s32)(v * D_1DA074 + 0.5f + (D_1DA070 == 1 ? z0 : z1));
 }
 
 /* clank_ring_draw (boot_elf copy of frontbin func_00395478): draws Clank's gadget ring:
@@ -56,15 +66,16 @@ s32 func_00395858(P_00395858 *p) {
     s32 any;
     s32 i;
     u8 *tex;
+    u8 *st = p->st;
 
-    open = (f32)p->st[0] * 0.125f;
-    owned = D_001D9EB8_bf5858[0] + D_001D9EBC_bf5858[0] + D_001D9EBA_bf5858[0];
+    open = (f32)st[0] * 0.125f;
+    owned = D_1D9EB8 + D_1D9EBC + D_1D9EBA;
     if (1.0f < open) {
         open = 1.0f;
     } else if (open < 0.0f) {
         open = 0.0f;
     }
-    sub = (f32)p->st[1] * 0.125f;
+    sub = (f32)st[1] * 0.125f;
     if (1.0f < sub) {
         sub = 1.0f;
     } else if (sub < 0.0f) {
@@ -72,13 +83,13 @@ s32 func_00395858(P_00395858 *p) {
     }
 
     func_003AA060(1);
-    tex = (u8 *)D_001D5C78_bf5858[0] + 0x7090;
-    func_003AA6D8(func_003AC190((u8 *)D_001D5C78_bf5858[0] + 0x7090, 0x88), 0x41083471, 129.0f, (f32)ys_00395858(208.0f), 1.0f, 1.0f, 0.0f);
-    func_003AA6D8(func_003AC190((u8 *)D_001D5C78_bf5858[0] + 0x7090, 0x88), 0x41083471, 129.0f, (f32)ys_00395858(208.0f), -1.0f, 1.0f, 0.0f);
-    func_003AA6D8(func_003AC190((u8 *)D_001D5C78_bf5858[0] + 0x7090, 0x87), 0x462299DE, 129.0f, (f32)ys_00395858(208.0f), 1.0f, 1.0f, 0.0f);
-    func_003AA6D8(func_003AC190((u8 *)D_001D5C78_bf5858[0] + 0x7090, 0x87), 0x462299DE, 129.0f, (f32)ys_00395858(208.0f), -1.0f, 1.0f, 0.0f);
-    func_003AA6D8(func_003AC190((u8 *)D_001D5C78_bf5858[0] + 0x7090, 0x86), 0x462299DE, 129.0f, (f32)ys_00395858(208.0f), 1.0f, 1.0f, 0.0f);
-    func_003AA6D8(func_003AC190((u8 *)D_001D5C78_bf5858[0] + 0x7090, 0x86), 0x462299DE, 129.0f, (f32)ys_00395858(208.0f), -1.0f, 1.0f, 0.0f);
+    tex = (u8 *)D_001D5C78_bf5858 + 0x7090;
+    func_003AA6D8(func_003AC190((u8 *)D_001D5C78_bf5858 + 0x7090, 0x88), 0x41083471, 129.0f, (f32)ys_00395858(208.0f), 1.0f, 1.0f, 0.0f);
+    func_003AA6D8(func_003AC190((u8 *)D_001D5C78_bf5858 + 0x7090, 0x88), 0x41083471, 129.0f, (f32)ys_00395858(208.0f), -1.0f, 1.0f, 0.0f);
+    func_003AA6D8(func_003AC190((u8 *)D_001D5C78_bf5858 + 0x7090, 0x87), 0x462299DE, 129.0f, (f32)ys_00395858(208.0f), 1.0f, 1.0f, 0.0f);
+    func_003AA6D8(func_003AC190((u8 *)D_001D5C78_bf5858 + 0x7090, 0x87), 0x462299DE, 129.0f, (f32)ys_00395858(208.0f), -1.0f, 1.0f, 0.0f);
+    func_003AA6D8(func_003AC190((u8 *)D_001D5C78_bf5858 + 0x7090, 0x86), 0x462299DE, 129.0f, (f32)ys_00395858(208.0f), 1.0f, 1.0f, 0.0f);
+    func_003AA6D8(func_003AC190((u8 *)D_001D5C78_bf5858 + 0x7090, 0x86), 0x462299DE, 129.0f, (f32)ys_00395858(208.0f), -1.0f, 1.0f, 0.0f);
     (void)tex;
 
     if (p->sel >= 0) {
@@ -89,7 +100,7 @@ s32 func_00395858(P_00395858 *p) {
         if (rot < 0.0f) {
             rot = 3.0f;
         }
-        func_003AA6D8(func_003AC190((u8 *)D_001D5C78_bf5858[0] + 0x7090, 0x89), cols.w[0], 129.0f, (f32)ys_00395858(208.0f), 1.0f, 1.0f, rot);
+        func_003AA6D8(func_003AC190((u8 *)D_001D5C78_bf5858 + 0x7090, 0x89), cols.w[0], 129.0f, (f32)ys_00395858(208.0f), 1.0f, 1.0f, rot);
     }
 
     D_001D5DA8_bf5858 = D_001D5DA8_bf5858 + 1;
@@ -97,8 +108,8 @@ s32 func_00395858(P_00395858 *p) {
     found = 0;
     uv20 = D_001D5D98_bf5858[0];
 
-    for (i = 0; i < D_001D9EE8_bf5858[0]; i++) {
-        f32 n = (f32)D_001D9EE8_bf5858[0];
+    for (i = 0; i < D_1D9EE8; i++) {
+        f32 n = (f32)D_1D9EE8;
         f32 a = func_0038DE98(((f32)i + (f32)i) * 3.1415927f / n - 3.1415927f + 0.0f, 1.5707964f);
         s32 x = D_001D5D88_bf5858 + (s32)((f32)D_001D5D90_bf5858 * func_0038D478(a));
         s32 y = D_001D5D8C_bf5858[0] + (s32)((f32)D_001D5D94_bf5858[0] * func_0038D490(a));
@@ -111,46 +122,46 @@ s32 func_00395858(P_00395858 *p) {
             s32 col = 0;
             s32 v;
 
-            if (type == 6 && D_001D9EB6_bf5858[0] == 0) {
+            if (type == 6 && D_1D9EB6 == 0) {
                 type = 7;
             }
             switch (type) {
             case 0:
-                if (D_001D9EB4_bf5858[0] != 0 && owned < D_001D9EB4_bf5858[0]) {
+                if (D_1D9EB4 != 0 && owned < D_1D9EB4) {
                     col = 0x600000FF;
                     tinted = 1;
                 }
                 break;
             case 1:
-                if (D_001D9EB4_bf5858[0] != 0 && owned < D_001D9EB4_bf5858[0]) {
+                if (D_1D9EB4 != 0 && owned < D_1D9EB4) {
                     col = 0x60FF0000;
                     tinted = 1;
                 }
                 break;
             case 2:
-                if (D_001D9EB4_bf5858[0] != 0) {
+                if (D_1D9EB4 != 0) {
                     col = 0x6000FF00;
                     tinted = 1;
                 }
                 break;
             case 3:
-                if (D_001D9EB4_bf5858[0] != 0) {
+                if (D_1D9EB4 != 0) {
                     col = 0x6029A1FF;
                     tinted = 1;
                 }
                 break;
             case 4:
-                v = D_001D9EBA_bf5858[0];
+                v = D_1D9EBA;
                 goto owned_check;
             case 6:
             case 7:
-                v = D_001D9EB8_bf5858[0];
+                v = D_1D9EB8;
                 goto owned_check;
             case 8:
-                v = D_001D9EBC_bf5858[0];
+                v = D_1D9EBC;
                 goto owned_check;
             case 9:
-                v = D_001D9EB4_bf5858[0];
+                v = D_1D9EB4;
             owned_check:
                 if (v != 0) {
                     lit = 1;

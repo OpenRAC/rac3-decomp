@@ -1,4 +1,10 @@
 /* func_L01_003E01B8 (Claude wave 14 r74, 2026-11-28). First draft kept here. */
+/* w7c (2026-11-30): the draft no longer compiled in its file (L01_003D9510.c now declares func_003D4D00 as
+ * (void *, s32, f32, void *, s32)); the block's prototype and its three calls now use that order (the same bytes,
+ * 1031 positional / 857 LCS rows). The kill-list loop is now for (i = 0; i < n; i++) (retail tests blez on the
+ * count). Seen in the diff: retail hoists 600.0f ($f20) and the 9 ($fp) of the award block out of that loop and
+ * reloads *slot after func_00382348; &vD0 is spilled at 0x108 in retail but at 0xF8 here (created earlier), which
+ * shifts every spill slot of the first part by 4. */
 /* r74 wave 14 (2026-11-28), first draft (fresh entry, no functional C), written from the PAL disassembly: 1031 diff
  * at level 01 under the file's line (1250 instructions here, 1254 in retail; most remaining rows are register
  * renames: the moby pointer is s6 here, s5 in retail, and every s-register use shifts with it). Structure: state-0
@@ -154,7 +160,7 @@ void func_L01_003E01B8(u8 *m) {
     extern void func_L01_004C7D98(void *, void *);
     extern s32 func_L01_004C7E70(void *, s32);
     extern s32 func_L01_004CB018(s32);
-    extern s32 func_003D4D00(void *, s32, void *, s32, f32);
+    extern s32 func_003D4D00(void *, s32, f32, void *, s32);
     extern s32 func_003C4B50(void *);
     extern f32 func_L01_00443A18(f32, f32);
     extern void func_003C4840(f32, void *, void *);
@@ -234,7 +240,7 @@ void func_L01_003E01B8(u8 *m) {
         func_0038D850(m + 0xD0, m + 0xD0, v + 0x10);
         func_0038D850(m + 0xE0, m + 0xE0, v + 0x10);
         if (hits > 0) {
-            n = func_003D4D00(m + 0x10, 1, *(u8 **)((u8 *)&D_001A4BE0 + 0x25C0), 0, 5.0f);
+            n = func_003D4D00(m + 0x10, 1, 5.0f, *(u8 **)((u8 *)&D_001A4BE0 + 0x25C0), 0);
             best = -1;
             if (n != 0) {
                 bestd = 10000.0f;
@@ -312,7 +318,7 @@ void func_L01_003E01B8(u8 *m) {
             hit->b8 = 3;
             hit->b9 = 1;
             hit->type = *(u16 *)(m + 0xAA);
-            n = func_003D4D00(m + 0x10, 1, *(u8 **)((u8 *)&D_001A4BE0 + 0x25C0), 0, 1.0f);
+            n = func_003D4D00(m + 0x10, 1, 1.0f, *(u8 **)((u8 *)&D_001A4BE0 + 0x25C0), 0);
             for (i = 0; i < n; i++) {
                 o = D_L01_001EEA80[i];
                 q = func_00382348_003D9548(o);
@@ -343,9 +349,9 @@ void func_L01_003E01B8(u8 *m) {
         }
         if (kill != 0) {
             func_003A52A0(1, 0, m);
-            n = func_003D4D00(m + 0x10, 0, m, 0, 1.0f);
-            for (i = n; i != 0; i--) {
-                u8 **slot = &D_L01_001EEA80[n - i];
+            n = func_003D4D00(m + 0x10, 0, 1.0f, m, 0);
+            for (i = 0; i < n; i++) {
+                u8 **slot = &D_L01_001EEA80[i];
                 q = func_00382348_003D9548(*slot);
                 if (q == 0) continue;
                 if (q[0x2F] != 0) continue;

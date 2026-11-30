@@ -1,4 +1,5 @@
 /* func_L39_006BE7E0 (level 39 multiplayer page, 95 items): wave 13c c42 near under the line
+/* w7c (2026-11-30): swapping the two -1 stores (0x2AC before 0x2B0) does not change their scheduled order (retail stores 0x2B0 first); here 1.0f is copied into a fifth saved float ($f24 = $f20 at entry), retail saves only $f20-$f23. */
  * "-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as" (the neighbours L39_006BE260.c / L39_006C0F38.c):
  * tools/check.py --flags "@ps2as" level 39: 2318 diff by position, 2459 vs 2505 instructions, 1940 rows
  * outside a difflib alignment (k8's draft: 2448 / 2094 aligned with -mno-split-addresses @ps2as, 2453 / 2329 with

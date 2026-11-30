@@ -1,4 +1,5 @@
 /* func_L01_00452FB0 (Claude wave 14 r60, 2026-11-28). First draft kept here. */
+/* w7c (2026-11-30): retail materialises the shared 1 ($s6) before the func_L01_00452E60 call (it is scheduled into the slot after func_L01_0044ABD0). `ok = 1` moved up between those two calls gives retail's shape there (addiu 1 before the call, movn $a1 from it) but keeps the pseudo alive to the end (retail sets ok's 1 afresh) and turns `mode` into movz: 23 -> 37 LCS rows; a separate `one = 1` there folds mode into sltiu again (25). Not kept. */
 #include "common.h"
 
 /* func_L01_00452FB0 (fresh entry, first draft). Blocked in its file: func_L01_00452F78's block declares
