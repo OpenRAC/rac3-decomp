@@ -1,3 +1,4 @@
+/* r2f (2026-11-30): checked under the cut line with the divs row (14). Tried do { } while (0) around each run of the post-join statements pos.x..func_L33_00344F88 (21 forms, 36 or more), an empty do/while after the pos.x step (39: the label gets alignment), &v through a do/while statement expression (41), the init if inside do/while (102) and &v through a pointer local in a block (14). */
 /* r2d (2026-11-30): rechecked under the cut line with the divs row (14); n = p->hA read before the pos steps (33); &v through a pointer local (14). Same family as func_L30_00347060: retail's first argument move after the init block's join is late. */
 /* w2b (2026-11-30, nobetter): 14 stays (cut line, divs row 0 2 2). Tried the sibling func_L33_00353970's forms: one n for both hA reads (17), raw pointer accesses for the pos/f1C steps (31) and the fC step (17). */
 /* PAL near miss (c51, wave 14c), unchanged C from r54's cut version, for the cut line
