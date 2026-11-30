@@ -1,3 +1,4 @@
+/* r2c (2026-11-30, nobetter): 9 stays. New idea: the field order of the hit-record initializer func_L01_00446760 (owner, flags, damage, enabled, vector last), since retail's sqc2 of the vector is the last store as there: owner/flags/damage/enabled then vec_sub_ba 38; vec_sub_ba first 279; vsub kept in registers (lqc2/lqc2/vsub first, the four stores, then the sqc2) 38: sched1 then hoists the owner/flags stores above the address of `end`, retail keeps owner after the lqc2 of end. */
 /* l01a pass (2026-11-29): 9 diff (tools/check.py, level 01, file flags), from 12: func_L01_004669B0 is called through the alias
  * func_L01_004669B0_00321A80 with its real prototype (void *, f32, f32, f32, f32, s32, void *, u32, s32), which fixes the 3 argument-move rows.
  * Left: the hit record (owner/flags stores before the damage load in retail). Tried: all 24 orders of the four field

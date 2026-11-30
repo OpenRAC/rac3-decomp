@@ -1,3 +1,4 @@
+/* r2c (2026-11-30, nobetter): 9 stays (with the divs row 'func_L30_00357570 2' added for the check and removed after). Not retried beyond w15: retail loads the quad into a1, i.e. a0 was busy at the copy in its allocation. */
 /* func_L30_00357570 (Claude wave 14 retry r82, 2026-11-28). Replaces the earlier draft of this function (Codex wave 7 near miss). */
 #include "common.h"
 /* PAL near miss (wave 14 retry r82): 9 diffs with the file's line and the injected divs row 'func_L30_00357570 2'

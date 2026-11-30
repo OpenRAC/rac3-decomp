@@ -1,3 +1,4 @@
+/* r2c (2026-11-30, nobetter): no new count; same wall as func_L02_003B5268 (its r2c note): the only zext pseudos left at lreg are x and the block-12 join zext (x2), which is defined only at the == 2 test block (the andi in the chain-1 bne delay slot is reorg's steal from that target), so x and x2 never overlap. */
 /* func_L03_003C5968 (Claude wave 14 r74, 2026-11-28). Replaces the earlier draft of this function (PAL port of the NTSC-U draft of `func_L03_003C3B00` (Claude wave K)). */
 /* r74 wave 14 (2026-11-28): the b39-w10 draft made file-ready again: it declared func_L03_003C5460 and
  * func_L03_003C5760 as void (void *), which conflicts with L03_003C5460.c's definitions (u8 * and O_003C5760 *);

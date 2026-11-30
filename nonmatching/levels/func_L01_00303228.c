@@ -1,3 +1,4 @@
+/* r2c (2026-11-30, nobetter): 8 stays. greg (-da): the D29C0 pseudo (165) gets no hard reg and its output reload at insn 169 takes vf1 because no pseudo in vf1 or vf2 is live there (both spill costs 0, lowest regno wins). Retail's vf2 means vf1 was live at that load in its sched1 order (the c load before the D29C0 load, sched2 swapped them after). Tried: the D29C0 asm after the c load in source (8: sched1 reorders), the c load typed vu0_q (201: frame 0x190 and an extra spill). */
 /* w2a (2026-11-30), tried without gain: the loop's vec_sub_ab written in place as its own VU0 block, every TI/BLK typing of its three operands: 8 (the same) or 192 (no vf spill, frame 0x170 vs retail 0x180). */
 /* c51 (wave 14c): re-measured unchanged under the cut line "-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
  * -mvu0-use-vf0-vf2" (L01_00302118.c's line, the file before; split addresses): wc51/chk.py --line ... --target level_01

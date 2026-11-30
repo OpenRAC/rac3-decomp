@@ -1,3 +1,4 @@
+/* r2c (2026-11-30, nobetter): 201 stays; msg 8 tail as `if (r != 1) return 1;` 207. jump2 dumps (-da): cross-jumping redirects every `v0 = 1; jump` block to the earliest one that follows a conditional branch (FC0's merges into 0068AEF8's; with FC0 returning 2, msg 7's idx<0 block is kept instead); blocks that start with a label (msg 6's end, msg 8's final) are never the kept one here, but retail keeps msg 8's final block (L_EBC). */
 /* w2a (2026-11-30), tried without gain: the msg tests as a `switch (msg)` (case 6/7/8, default for the f290 branch): 218, the 0068AEF8 return-1 block stays the shared one. Retail's two 0068A2D0 calls end `jal; b epilogue; li v0,0` / `jal; li v0,0` with nothing merged: no cross-jumping at all there. */
 #include "common.h"
 
