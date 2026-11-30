@@ -1,3 +1,4 @@
+/* r2a (2026-11-30, nobetter): the third argument as result or a block-scoped zero local, mask = one with if (!mode) mask = 0x10000, a block copy of m for the first argument, an unsigned mask parameter in the prototype: all 2; (int)old as the third argument: 354. */
 /* w2b (2026-11-30, nobetter): 2 stays. Tried the third argument as isTen (set before the call, twice), result, (int)old, and isTen = 0 inside the mask block: 2 each. */
 /* Wave 13 (c44, 2026-11-28) replaces the earlier draft of this function (Codex wave 7 draft, k6 agent 4, k8 agent 3 (2026-11-26)). */
 /* PAL near miss (wave 13c, worker c44): func_L40_0048C560, the only function of src/levels/shared/L40_0048C560.c.

@@ -1,3 +1,4 @@
+/* r2a (2026-11-30, nobetter): with pos.z -= p[0x1C] * 0.5f, alpha read at the end of each arm of the limit if/else (one more p reference) gives retail's s3/s4 allocation everywhere, but the two loads are not merged (4 diff: lwc1 f20 in each arm, retail one in the switch beqz slot); stores of pos/alpha duplicated into the got branches, or the after-switch copy moved into case 0/default: 176 (no cross-jumping); alpha read inside case 0: 16 / 60. */
 /* func_L01_003A9978 (Claude wave 14 retry r85, 2026-11-28). First draft kept here. */
 /* func_L01_003A9978: near miss (wave 14 retry r85), 1 diff with the file's flags at level 01 (p10/check.py first
  * placement). Changed against the r51 draft (49 diff, every row the $s3/$s4 swap of obj and its vars pointer p):

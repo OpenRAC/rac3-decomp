@@ -1,3 +1,4 @@
+/* r2a (2026-11-30, nobetter): the second o + 0x10 load into a third vu0_q (z) so it no longer waits for the sqc2 of e: 232-235 (three VU values live with only vf1/vf2 allocatable: spills). */
 /* w2b (2026-11-30, nobetter): 2 diff stays. Tried: the e load with x as a tied input ("=j"(x) : "m"(e), "0"(x)) so the a store no longer kills x and loses its register-weight edge: 10 (vf1/vf2 roles swap). */
 /* func_L04_00355740 (Claude wave 14 r52, 2026-11-28). Replaces the earlier draft of this function (PAL draft (2026-11-21, retried 2026-11-22 and three times 2026-11-23), written from retail; PROVISIONAL VU0 j-constraint form for three sequences). */
 /* func_L04_00355740 (r52, wave 14): 2 diff at level 04 (p10/check.py, file flags), the existing draft measures 3 there.

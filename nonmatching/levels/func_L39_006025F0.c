@@ -1,3 +1,4 @@
+/* r2a (2026-11-30): 3 diff under the cut line (25 under the file's line; the previous draft 7 aligned rows / 168): the loop test as `c == one` with `s32 one = 1;` keeps the hoisted 1 in fp and lets the mode switch's case-1 compare reuse it. Left: retail's `andi a0, v1, 0xff` before the bne and `beq v1, a0` for mode == 1 (c zero-extended into a second register). No change: switch (c) / switch (*p), (c = *p) in the for condition with u8/s8/u16/s32 c, s8 c with (u8)c, u8 one, c == nobreak, buf[idx] = *p. */
 /* w4a (2026-11-30): 1 instruction from retail when built with -fopt-stack (the file's line lacks it;
  * retail saves s0-fp with sd in a 0x160 frame, so this function needs its own file cut with
  * "-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as", L39_00602930 staying on the old line).
@@ -51,6 +52,7 @@ void func_L39_006025F0(S_006025F0 *self, s32 mode, f32 x, f32 y, s32 a4) {
     s32 nobreak = 1;
     s32 k;
     u8 c;
+    s32 one = 1;
     u8 *p;
     Lines_006025F0 *lines = &self->lines;
 
@@ -69,7 +71,7 @@ void func_L39_006025F0(S_006025F0 *self, s32 mode, f32 x, f32 y, s32 a4) {
     func_0038E150(1);
     for (i = 0; i < 0xFF && *p != 0; i++, p++) {
         c = *p;
-        if (c == 1) {
+        if (c == one) {
             *p = 0;
             buf[idx] = 0;
             nobreak = 0;

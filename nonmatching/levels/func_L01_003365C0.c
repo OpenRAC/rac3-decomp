@@ -1,3 +1,4 @@
+/* r2a (2026-11-30, nobetter): chained zeroes up.x = up.y = 0.0f / up.y = up.x = 0.0f (63: a $f4 zero register), a block-scoped zero local (63), up.y = up.x after the roll (22), roll before the chained zeroes (179). */
 /* PAL near miss (opus-w18): 4 words differ with the file's flags (-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as; no divs_nops/sq_ra row); only the second up-vector setup before func_0038D308 differs: retail stores up.x, up.z then up.y in the jal slot, this C schedules up.y first and up.z in the slot. The t3 copy and the cols pointer are load-bearing: t3 sets gcse's expression table to 215 buckets, which gives retail's spill-slot order for the hoisted &c[]/&sq[] addresses. */
 #include "common.h"
 /* localdecomp:start func_L01_003365C0 */

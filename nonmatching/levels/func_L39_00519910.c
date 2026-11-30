@@ -1,3 +1,4 @@
+/* r2a (2026-11-30, nobetter): the list as one struct {head, tail} in .data: 12-15 (the &list address is shared, tail store loses its own lui; with head stored before n->prev = 0 the store order is right); head-only struct: 12-13; t->prev written as n->next->prev: 2 (5 head-first). */
 /* func_L39_00519910 (Claude wave 13 second pass r39, 2026-11-28). Replaces the earlier draft of this function (PAL draft (k6 a6, 2026-11-26), written from retail). */
 /* PAL near miss (k6 a6, 2026-11-26): func_L39_00519910 (328 B, level 39), written from retail;
  * 2 diff with its file's line (@ee29 @eeas -O2 -G8 -fno-strict-aliasing). The new node is

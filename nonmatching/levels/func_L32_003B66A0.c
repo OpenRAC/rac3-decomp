@@ -1,3 +1,4 @@
+/* r2a (2026-11-30, nobetter): the func_L30_003518F0 forms (the first short read before the copy-back sq, the copy-back inside the first argument, a TImode copy-back) give 2 there (not rerun here; the same 2 words as here). */
 /* w2a (2026-11-30), tried without gain: 0.0f literals instead of fz, the first func_L03_0034B148 result as a temp, both shorts in locals after the copy-back, fz/fs/copy-back reordered: the same 2; *(s16 *)(a1 + 8) read into a local before the copy-back sq: 3 (lh $a1 moves above the sq, the sq takes the slot). */
 /* Fix pass (2026-11-28, Claude Opus): the sched2 dump (cc1 -dS -fsched-verbose-5) of the join block: the 0.0f
  * mtc1 (insn 427, [memory flop]) issues at t=2 with cost 2, so the mov.s $f12,$f20 (433, alu) is ready at t=4 and

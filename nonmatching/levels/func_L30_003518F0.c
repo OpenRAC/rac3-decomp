@@ -1,3 +1,4 @@
+/* r2a (2026-11-30, nobetter): o->hA read into a block-scoped s32 before the copy-back sq (cse reloads it after the sq: same code), the copy-back as a comma expression in the first argument, a TImode copy-back: all 2; the matched siblings func_L31_003ABD70 / func_L30_00351558 have no copy-back sq before their func_L03_0034B148 calls. */
 /* w2c (2026-11-30): a s32 copy of a->h8 read before the o->pos store 3 (sq goes to the delay slot), the fC result through w 2, (s16) casts on the call 2, dur + fE 3, o->pos stored by fields 72: still 2. */
 /* Fix pass (2026-11-28, Claude Opus): the sched2 dump (cc1 -dS -fsched-verbose-5) of the join block: the 0.0f
  * mtc1 (insn 427, [memory flop]) issues at t=2 with cost 2, so the mov.s $f12,$f20 (433, alu) is ready at t=4 and

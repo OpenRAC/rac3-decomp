@@ -1,3 +1,4 @@
+/* r2a (2026-11-30, nobetter): the source as w + (l * 16 + 0x30), a whole-union copy V[3 + l] = *(R *)(w + ...), (V + 3)[l], a byte-offset store into V: all 4; vp[l] = ((u128 *)(w + 0x30))[l]: 248. tools/sched_explain.py does not take level names (int(func[5:13], 16)). */
 /* w2a (2026-11-30), tried without gain: a destination pointer local `d = &V[3 + l]` beside the in-body `vp` for the argument, `vp[l]` as the store or the argument (or both), and an in-body `src` pointer for the 0x1290 loop: the same 4 (or 119 with vp for both). */
 /* k6 agent 4b (2026-11-26): still 4 rows. The loop dump (-dL) shows why: in the 0x1290 copy loop the store's
  * address is a DEST_REG giv (insn `r532 = at + (l+3)*16`, made at expand before the load) but loop.c records the
