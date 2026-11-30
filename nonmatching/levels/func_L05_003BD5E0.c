@@ -1,3 +1,4 @@
+/* r2i (2026-11-30): two new colour forms: union { u64 w; u32 u[4]; } with u.w = c, passing u.u[0] (122); long col = (long)(u64)c (347, folded). The draft stays at 111. */
 /* w4a (2026-11-30): a plain u32 col set at loop entry and again at the end of each iteration (two reaching
  * sets, so the loop head is a join cse cannot see through), or set again before each of the two spawner
  * calls: both 347, gcse/cse still fold the constant into both argument moves. The draft stays at 111. */

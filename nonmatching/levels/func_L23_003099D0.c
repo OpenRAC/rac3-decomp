@@ -1,3 +1,4 @@
+/* r2i (2026-11-30): 91 -> 73: the x40 branch's colour as in-place updates, g <<= 8; g |= 0x4F000000; r <<= 16; r |= g; (one pseudo each, the shifts in g's and r's registers as retail): self now gets $s4 as retail. Left: slot ($s1) against state 1's self + 0x10 ($s2) swapped, and g's in-place sll is scheduled before the third func_00382498 call (retail after it), which moves n/g/r/k registers in that branch. Same 73: r |= b before the call, r <<= 16 first; worse: the shifts/ORs as one expression or with the b call inside it (93), (g << 8) | 0x4F000000 with r in place (104). */
 /* w4a (2026-11-30): 104 -> 91 words (99 aligned rows) under the cut's line. The x40 branch's k loop counts
  * up (for (k = 0; k < 8; k++); loop.c still reverses it to retail's 7..0 counter) instead of k = 7..0 in
  * the source: 93, and slot gets $s1 as retail; the colour for func_L23_00448CD8 built through g and r
@@ -290,8 +291,10 @@ void func_L23_003099D0(u8 *self) {
                     r = func_00382498(63, 127);
                     g = func_00382498(47, 63);
                     b = func_00382498(15, 47);
-                    g = (g << 8) | 0x4F000000;
-                    r = (r << 16) | g;
+                    g <<= 8;
+                    g |= 0x4F000000;
+                    r <<= 16;
+                    r |= g;
                     func_L23_00448CD8(self, r | b, n, -1, sz);
                     func_00382580(&v90, f22 * 0.020000001f, f22 * 2 * 0.020000001f);
                     for (k = 0; k < 8; k++) {

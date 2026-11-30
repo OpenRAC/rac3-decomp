@@ -1,7 +1,7 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 89.100344,
+  "fuzzy_match_percent": 89.139025,
   "total_code": "7482184",
   "matched_code": "6186128",
   "matched_code_percent": 82.678106,
@@ -18,7 +18,7 @@
    "id": "core",
    "name": "Core programs",
    "measures": {
-    "fuzzy_match_percent": 97.447499,
+    "fuzzy_match_percent": 97.428073,
     "total_code": "638876",
     "matched_code": "617948",
     "matched_code_percent": 96.724247,
@@ -35,7 +35,7 @@
    "id": "frontbin",
    "name": "frontbin (front end)",
    "measures": {
-    "fuzzy_match_percent": 97.457708,
+    "fuzzy_match_percent": 97.430149,
     "total_code": "450340",
     "matched_code": "437604",
     "matched_code_percent": 97.171915,
@@ -52,7 +52,7 @@
    "id": "frontbin_text",
    "name": "frontbin .text",
    "measures": {
-    "fuzzy_match_percent": 97.457708,
+    "fuzzy_match_percent": 97.430149,
     "total_code": "450340",
     "matched_code": "437604",
     "matched_code_percent": 97.171915,
@@ -154,7 +154,7 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 88.321072,
+    "fuzzy_match_percent": 88.365178,
     "total_code": "6843308",
     "matched_code": "5568180",
     "matched_code_percent": 81.366789,
@@ -171,7 +171,7 @@
    "id": "common",
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 84.385994,
+    "fuzzy_match_percent": 84.463728,
     "total_code": "3882896",
     "matched_code": "2882912",
     "matched_code_percent": 74.246439,
@@ -3419,7 +3419,7 @@
   {
    "name": "frontbin/38E3C0",
    "measures": {
-    "fuzzy_match_percent": 31.230896,
+    "fuzzy_match_percent": 30.670196,
     "total_code": "5712",
     "matched_code": "1116",
     "matched_code_percent": 19.537815,
@@ -3462,7 +3462,7 @@
     {
      "name": "func_00389FB8",
      "size": "2192",
-     "fuzzy_match_percent": 17.88,
+     "fuzzy_match_percent": 14.05,
      "address": "1064",
      "metadata": {
       "virtual_address": "3710904"
@@ -3471,7 +3471,7 @@
     {
      "name": "func_0038A848",
      "size": "2404",
-     "fuzzy_match_percent": 11.48,
+     "fuzzy_match_percent": 13.64,
      "address": "3256",
      "metadata": {
       "virtual_address": "3713096"
@@ -4958,7 +4958,7 @@
   {
    "name": "frontbin/395478",
    "measures": {
-    "fuzzy_match_percent": 13.741385,
+    "fuzzy_match_percent": 11.169296,
     "total_code": "3580",
     "matched_code": "52",
     "matched_code_percent": 1.452514,
@@ -4974,7 +4974,7 @@
     {
      "name": "func_00390C18",
      "size": "3528",
-     "fuzzy_match_percent": 12.47,
+     "fuzzy_match_percent": 9.86,
      "address": "0",
      "metadata": {
       "virtual_address": "3738648"
@@ -42119,7 +42119,7 @@
   {
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 84.385994,
+    "fuzzy_match_percent": 84.463728,
     "total_code": "3882896",
     "matched_code": "2882912",
     "matched_code_percent": 74.246439,
@@ -49362,7 +49362,7 @@
     {
      "name": "func_L01_00347CA8",
      "size": "1144",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "328744",
      "metadata": {
       "virtual_address": "3439784"
@@ -60630,7 +60630,7 @@
     {
      "name": "func_L19_003AC958",
      "size": "1584",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 96.97,
      "address": "741592",
      "metadata": {
       "virtual_address": "3852632"
@@ -71853,7 +71853,7 @@
     {
      "name": "func_L01_004086B8",
      "size": "1156",
-     "fuzzy_match_percent": 100.0,
+     "fuzzy_match_percent": 0.0,
      "address": "1117752",
      "metadata": {
       "virtual_address": "4228792"
@@ -99312,7 +99312,7 @@
     {
      "name": "func_L39_00543E38",
      "size": "1836",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 81.39,
      "address": "2409912",
      "metadata": {
       "virtual_address": "5520952"

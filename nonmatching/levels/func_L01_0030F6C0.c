@@ -1,3 +1,4 @@
+/* r2i (2026-11-30): 103 -> 84 by reusing variables for the pointers retail keeps in one register (a sweep of 106 renames): state 2 holds self + 0x10 in la and its two lerp pointers in lb (p + 0x30) and t (p + 0x40), as retail's s2/s1/s0 (no p2 local). Left: pos and c0/d swap $s6/$s7 (pos used again for the spawn section's self + 0x10 fixes that, 89-92, but breaks state 2), the t/pos copy (move s6,s0), li/lui order before the burst loops, state-2 float registers, spawn-loop counters. */
 /* w4b (2026-11-30): 138 -> 103. The damage power is read as a field of a 0xF0-byte row array (D_002C5600 typed S_0030F6C0[], `(D_002C5600 + D_001425D1[0])->f6C`: retail's addiu 0x5600 then lwc1 0x6C, 136); the second burst branch copies D_001EAA20 into self+0x10 before the state and flag stores (119); the hit branch copies the target's position into v50 and adds 5.0f before the self+0x10 copy, the state and the flags (103). Left: the s6/s7 roles of pos and c0/d (retail's `move s6,s0` copy; pos/t assignment orders still merge), li/lui order before the spawn loops, state-2 float registers. */
 /* func_L01_0030F6C0 (Claude wave 14 r53, 2026-11-28). Replaces the earlier draft of this function (round 30 W7 near miss (TheBoso, #159)). */
 /* wr53 (wave 14): the collision test is now `if (func_L01_003FA5F0(..) != 0) k = 1; else k =
@@ -74,7 +75,6 @@ void func_L01_0030F6C0(u8 *self)
     u8 *pt;
     u8 *q0;
     s32 *kp;
-    u8 *p2;
     u8 *pp;
     u8 *q2;
     u8 *c0;
@@ -243,42 +243,42 @@ void func_L01_0030F6C0(u8 *self)
         ((s32 *)&v40)[0] = 0x44;
         ((s32 *)&v40)[1] = 0x48;
         func_L01_0040E620(w, p, 2.0f);
-        p2 = self + 0x10;
-        vec_add_ab(&v50, &v50, p2);
-        func_L01_0040E450(v60, p2, &v50);
+        la = self + 0x10;
+        vec_add_ab(&v50, &v50, la);
+        func_L01_0040E450(v60, la, &v50);
         func_L01_0040E620(v60, v60, 1.0f);
         func_L01_0040F1D0(v60, v60, p, func_00443A78());
         a = func_L01_004439C0(0.010000001f, 0.060000002f);
         kp = (s32 *)&v40 + func_0013D3E0() % 2;
         n = func_L01_00443978(0x19, 0x2A);
-        func_L01_004729D8(p2, p, v60, *kp, n, 0, 0, 0, a, 0, 0);
+        func_L01_004729D8(la, p, v60, *kp, n, 0, 0, 0, a, 0, 0);
         a = func_L01_004439C0(0.75f, 1.2f);
         n = func_L01_00443978(0x3F, 0x5F);
-        func_L01_00310C38(p2, a, 0x103080, n, func_00443A78(), 0xB, 2, p);
+        func_L01_00310C38(la, a, 0x103080, n, func_00443A78(), 0xB, 2, p);
         a = func_L01_004439C0(0.75f, 1.2f) * 0.75f;
         n = func_L01_00443978(0x4F, 0x6F);
-        func_L01_00310C38(p2, a, 0x103080, n, func_00443A78(), 0xB, 2, p);
+        func_L01_00310C38(la, a, 0x103080, n, func_00443A78(), 0xB, 2, p);
         a = func_L01_004439C0(0.75f, 1.2f) * 0.5f;
         n = func_L01_00443978(0x5F, 0x7F);
-        func_L01_00310C38(p2, a, 0x103080, n, func_00443A78(), 0xB, 2, p);
+        func_L01_00310C38(la, a, 0x103080, n, func_00443A78(), 0xB, 2, p);
         if (func_L01_0040DFC0(p + 0x60) != 0) {
             goto kill;
         }
         if (*(s32 *)(p + 0x7C) == 0) {
-            la = p + 0x30;
-            lb = p + 0x40;
+            lb = p + 0x30;
+            t = p + 0x40;
             for (i = 3; i > 0; i--) {
-                func_L01_0040E398(lb, lb, la, 0.2f);
-                la -= 0x10;
+                func_L01_0040E398(t, t, lb, 0.2f);
                 lb -= 0x10;
+                t -= 0x10;
             }
         } else {
-            la = p + 0x30;
-            lb = p + 0x40;
+            lb = p + 0x30;
+            t = p + 0x40;
             for (i = 3; i > 0; i--) {
-                func_L01_0040E398(lb, lb, la, 0.5f);
-                la -= 0x10;
+                func_L01_0040E398(t, t, lb, 0.5f);
                 lb -= 0x10;
+                t -= 0x10;
             }
         }
         *(s128 *)(p + 0x10) = *(s128 *)(self + 0x10);

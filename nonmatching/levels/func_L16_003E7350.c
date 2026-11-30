@@ -1,3 +1,4 @@
+/* r2i (2026-11-30): the colour loop's arms as c0/c1 locals loaded first, then six identical stores per arm (more insns at sched1 that cross-jumping could merge, to push the loop over the region limit): 137, worse. */
 /* w4a (2026-11-30), the final j loop only, no gain: its test inverted with the two calls swapped (128 raw /
  * 30 aligned; with -fno-sched-interblock 50 / 27) or an element pointer e = &D_002A3830[st->first + j]
  * for the test and both calls (126 / 37; with -fno-sched-interblock 54 / 31). The draft stays at 127 / 17

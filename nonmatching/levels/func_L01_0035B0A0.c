@@ -1,3 +1,4 @@
+/* r2i (2026-11-30): three new forms, all worse: ca = col + a24 as a local for the first call and c[2]/c[0] (266); with alpha <<= 24 in place (270); no src local, source = &rec->pk[m] (271). */
 /* w4a (2026-11-30): without the a24 local (alpha << 24 written at its three uses) alpha and the spilled
  * colour word land in $s0 and pos in $s1 as retail, and the first draw call's block matches but for the
  * numbering (rec $s3, i $s4, col $s5 where retail has $s2/$s3/$s4: a giv pseudo of 14 refs takes $s2

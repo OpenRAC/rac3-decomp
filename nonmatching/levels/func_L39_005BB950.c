@@ -1,3 +1,4 @@
+/* r2i (2026-11-30): 138 -> 131 (same line and sq_ra row): the 0x19E6 test read as a signed byte, if (*(s8 *)addr != 0), so cse no longer matches it with b = *addr: retail's second lbu after the test now comes out, but the test itself is lb where retail has lbu. Same bytes as the old draft: (*(s8 *)addr & 0xFF) and the reverse (b read as (u8)*(s8 *)addr); (u8)*(s8 *)addr != 0 stays lb; the decode block or b's read in do-while(0): 146 / 418. */
 /* w4a (2026-11-30), the 0x19E6 reread only, no gain: the test through addr and the read through t, the decode
  * as a static inline helper taking the u8 pointer, or taking the address as a u32 (*(u8 *)addr inside), all
  * compile to the same bytes: cse reuses the test's lbu every time (retail loads it again). */
@@ -131,7 +132,7 @@ u8 *func_L39_005BB950(f32 *org, f32 *dir, s32 mode, s32 *count, u8 **out, s32 ma
             if ((t->b3 & 0xF) == 0) {
                 u8 *addr = &t->b19E6;
                 u32 dec = 0;
-                if (t->b19E6 != 0) {
+                if (*(s8 *)addr != 0) {
                     u8 *p = (u8 *)pos;
                     s32 b = *addr;
                     s32 b1 = b + 1;

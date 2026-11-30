@@ -1,3 +1,4 @@
+/* r2i (2026-11-30): two new forms, no gain: h = k + e (10), the sum inside the last call as e + k (70); do-while(0) wraps to raise k's/e's reference weight (k def nested twice, e def once) put k > e > g in priority but the loop notes break the schedule (96). Priority needs 3*live(g) > 2*live(e) still. */
 /* w4a (2026-11-30): the swap is priority only (tools/regalloc.py, file line without @ps2as: g 2 refs / 70,
  * e 3 / 109); e takes f25 when 3 * live(g) > 2 * live(e), i.e. 9 more insns inside g's range or 5 fewer
  * in e's range outside it. e set after g's call gives retail's f25/f26 (e live 102) but the conversion can

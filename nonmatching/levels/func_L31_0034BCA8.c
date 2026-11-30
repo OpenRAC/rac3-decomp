@@ -1,3 +1,4 @@
+/* r2i (2026-11-30): the then-block frac in do-while(0) (cuts cse): 125; the FRAC idiom pos - cvtsw_asm(cvtws_asm(pos)) at both sites, with and without do-while(0): 125, the two cvt.s.w still merge. */
 /* w4a (2026-11-30): evidence for what the two cvt.s.w need, not usable C: a file-local copy of cvtsw_asm
  * declared __volatile__ (so cse cannot merge the two) gives 15 diff / 9 aligned (with the divs row), the
  * rest being where the second conversion and mtc1 $zero, $f22 sit; retail converts a mov.s copy of t in
