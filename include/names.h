@@ -776,8 +776,11 @@
 #define weapon_buy_mega func_L01_00419D48
 #define weapon_row_at_level func_L01_00419E60
 #define challenge_mode_active func_L01_0041A4F0
+#define is_vidcomic_level func_L01_0041A518
 #define dismiss_help func_L01_0041A528
 #define help_show func_L01_0041A5B0
+#define help_seen_table func_L01_0041A678
+#define help_reset func_L01_0041A6E0
 #define help_open func_L01_0041A9A0
 #define help_update func_L01_0041AB50
 #define DrawHudSpriteSubpixel func_L01_004208E0
@@ -851,6 +854,10 @@
 #define angle_approach func_L01_00448890
 #define colour_from_floats func_L01_00448CC0
 #define swap_color_channel_words func_L01_00448D28
+#define colour_swap_channels func_L01_00448D88
+#define mat3_normalize_columns func_L01_00448E10
+#define vec_local_axis_offset func_L01_00448EC0
+#define vec_remove_axis_component func_L01_00448F30
 #define moby_target_info func_L01_00449020
 #define blast_pieces_spawn func_L01_0044AF78
 #define small_blast_spawn func_L01_0044BB30
