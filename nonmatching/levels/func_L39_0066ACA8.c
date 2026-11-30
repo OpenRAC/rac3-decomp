@@ -1,3 +1,4 @@
+/* r2e (2026-11-30, nobetter): 14 stays. The -da dumps show gcse already PREs the final halfword as a HImode pseudo (movhi lhu + sll/sra); combine then drops the extension because every set of that pseudo is an lhu (nonzero bits 0xFFFF). Retail keeps the sll, so there one set is not a plain load (or the pseudo is live at entry). New forms: the final if/else in an inline helper taking an s16 mode (11, but the model load moves above the test), s16 local at the top for all tests (57), s16/u16 field x five final-test spellings (14 each), a signed 16-bit bitfield (14), an unsigned one (32). */
 /* func_L39_0066ACA8 (Claude wave w3b, 2026-11-30). Replaces the r41 draft (31 diff). */
 /* PAL near miss: 14 differences (tools/check.py, level 39, the file's line). The fix against r41: the
  * else-branch callee is level 39's 0x005AC528 = func_L01_0043B9E8(void *, s32 r, s32 g, s32 b) (the

@@ -1,3 +1,4 @@
+/* r2e (2026-11-30, nobetter): 20 stays (divs row injected, then removed). New forms for the unpack: all five other orders of the r/g/b statements (38-62), the three 16-bit ints in s32 locals first then the three divides (20), r/g/b converted first and divided after (25), b's high byte as `(rgba & 0xFF0000) >> 8` (20). */
 /* func_L01_00463A70 (Claude permuter pass p01, 2026-11-28). Replaces the earlier draft of this function (PAL draft (k8 a5, 2026-11-27), from the functional C); wave 14's r52 near had 26 and its retry r83 25 under the same check. */
 /* func_L01_00463A70 (p01 permuter pass, 2026-11-28): 20 diff (p10/check.py, level 01, file flags, divs row
  * 'func_L01_00463A70 2 2 2' injected); wr52's near had 26 under the same check. Changes against it, both found by

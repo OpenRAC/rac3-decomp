@@ -1,3 +1,4 @@
+/* r2e (2026-11-30, nobetter): 8 stays. New forms for the colour: masked-first with `(f32)p->age * e->alpha` (14), shift-first with that order (11), `alpha * (age / life)` (25), the mask in a local before c (11), `(u32)(color << 8) >> 8` (67), c shifted then ORed masked-first (11). -fno-schedule-insns2 (diagnostic only) 34. */
 /* r2c (2026-11-30, nobetter): 8 stays; not retried beyond w2c. Retail issues div.s right after the and (mul.s -> div.s with one filler) and leaves the three ready loads after it; this compiler fills the mul.s latency with them. Same shape as func_L24_003A9C10 / func_L30_00343E10. */
 /* w2c (2026-11-30): pos update and fade computed before the colour 58 / 59, colour after the pos update 31, the mask in a local first 8, mask | shift 11, &= then |= 11: still 8. */
 /* func_L31_003AC578 (Claude wave 14 r66, 2026-11-28). Replaces the earlier draft of this function (k6 agent 2, from its functional C). */

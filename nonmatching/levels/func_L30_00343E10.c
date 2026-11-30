@@ -1,3 +1,4 @@
+/* r2e (2026-11-30, nobetter): 8 stays. New forms for the last lerp: hC as an s32 local (8), hE and hC as s32 locals hE first (8), `e * D + a` and `a + e * D` (9 / 8), hC read twice in place (8), the halfwords through `s16 *h = &p->hC; h[0], h[1]` (8), hE or hC through a byte-offset cast (8), the hE product in a float temp (10). */
 /* r2c (2026-11-30, nobetter): 8 stays; not retried beyond w2b's analysis. The same shape as func_L24_003A9C10 and func_L31_003AC578: retail's sched2 leaves an independent load (lh hC) in source order where this compiler hoists it. */
 /* w2b (2026-11-30, nobetter): 8 stays; analysis only: the lerp tail starts at the shared sw 4($s2) (cross-jumped colour store), so lh hE/lh hC are both ready after it and lh hC outranks the hE andi; no new wording found. */
 /* func_L30_00343E10 (Claude wave 14 retry r83, 2026-11-28). Replaces the earlier draft of this function (PAL draft (k6 a6, 2026-11-26), written from retail). */

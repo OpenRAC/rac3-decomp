@@ -1,3 +1,4 @@
+/* r2e (2026-11-30, nobetter): 7 stays. Retail's first zext avoids $v1, so it must overlap a $v1 value; tried keeping D_001D545C_sda live past it with a repeated `!= 3` test in the ==1 arm, in the D_00142791 test or in the ==0 test (7 each, the same bytes). */
 /* w2c (2026-11-30): chain 1's ==1 arm as one && test 7; D_00142791 test without != 0 7; the dead third test as == 0 alone, == 3, two or four conjuncts 184-186, == 3 first 9, without the else 7; the D_001D545C_sda test inverted (== 3 arm first) 282. */
 /* b39-w10 (2026-11-24): 7 raw differences (was 184) with --mode S --as ps2as: a dead third test at the end of chain 2,
  * `else if (o[0x20] == 0 && A && B) { return; } else { return; }` (three conjuncts, the state compare first, compared

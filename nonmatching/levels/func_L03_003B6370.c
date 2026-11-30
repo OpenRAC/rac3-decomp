@@ -1,3 +1,4 @@
+/* r2e (2026-11-30, nobetter): 14 in S mode stays (divs row injected, then removed). New forms: vars->size stored through m->vars (133), the colour's age read into a block s32 local (14). */
 /* PAL draft (2026-11-21, Promises): written from level 3's assembly. Its file is
  * src/levels/shared/L03_003B6180.c (the cut at 0x3B6180, 2026-11-22), with the flags
  * -O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses @ps2as, which

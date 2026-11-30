@@ -1,3 +1,4 @@
+/* r2e (2026-11-30, nobetter): 6 with --as ps2as stays. New forms: the result copied into a local before the call (10), func_003EDD40 taking the object (6, the same bytes), the matched sibling func_003EF4C8's `new_var = &arg0; return *new_var` (6), a struct type with chained stores `o->x1C = o->x18 = 0.5f` in three orders (8-10), retail's store order through struct fields (6). Still needs @ps2as on its file (needs cut). */
 /* US draft of func_003EEB18 (rac3-uya-decomp func_003EE9B8, commit 13cf5c5), names moved to PAL addresses
    where known. Not carried: flags: the US matched it with `@ps2as` (a single-function override). */
 /* Plain-C near miss (2026-11-22): the C below has no pins, barriers or volatile and is

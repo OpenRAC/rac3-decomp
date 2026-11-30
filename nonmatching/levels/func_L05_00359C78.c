@@ -1,3 +1,4 @@
+/* r2e (2026-11-30, nobetter): 19 stays. New forms: func_L01_004450F0 called unprototyped (K&R alias) for the (m, 7, 4) call (19), and for the (m, 7, 0) call with func_L05_0035AA68 prototyped (19). */
 /* NTSC-U draft (Codex wave 3): C of func_L05_00358B60, the NTSC-U twin of func_L05_00359C78, with NTSC-U names and addresses (the two versions' code differs).
  * near miss: 21 words differ on NTSC-U with the file's flags (NTSC-U twin "func_L05_00358B60", whose code is not the PAL one).
  * Worker's note: 21 diff; 7 checks; six float register assignments and nine argument-setup positions remain; direct calls, local transition variable and inline helper rewrites produce identical wrong bytes; constant/store reorders worsen; best log func_L05_00358B60.check01.log
