@@ -1,3 +1,4 @@
+/* w2c (2026-11-30): pos update and fade computed before the colour 58 / 59, colour after the pos update 31, the mask in a local first 8, mask | shift 11, &= then |= 11: still 8. */
 /* func_L31_003AC578 (Claude wave 14 r66, 2026-11-28). Replaces the earlier draft of this function (k6 agent 2, from its functional C). */
 /* PAL near miss (wave 14 r66, 2026-11-28): 8 instruction diffs at level 31 under the file's own line
  * (-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as; no -mvu0-use-vf0-vf2 needed any more). Against the k6 draft

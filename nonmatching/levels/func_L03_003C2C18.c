@@ -1,3 +1,4 @@
+/* w2c (2026-11-30): the dead third test's conjuncts varied (<= 4, D_001D545C_sda in place of o[0x42] or o[0x43], != 3): all 7, so its content does not matter. */
 /* PAL near miss (c51, wave 14c): the existing draft plus the family's b39-w10 change from func_L03_003C0DD8 (a dead third
  * test at the end of chain 2, `else if (o[0x20] == 0 && o[0x42] == 3 && o[0x43] < 5) return; else return;`) and
  * func_0039EC28 returning s32, as r63's port to func_L03_003C1CF8. Under the line "-O2 -G8 -fopt-stack -mno-check-zero-division

@@ -1,3 +1,4 @@
+/* w2c (2026-11-30): the jitter through an s32 j, k + k, k << 1, -k + rem, an fe local: 10; a u8 b = m->f8 copy first 9 (only the register naming of the sum differs). */
 /* Wave 13 (c42, 2026-11-28) replaces the earlier draft of this function (Codex wave 7 near miss; round 12 (s4)). */
 /* func_L32_003C53A0 (level 32): wave 13c c42 near under the line
  * "-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as" (an existing levels line, L39_00561FF8.c

@@ -1,3 +1,4 @@
+/* w2c (2026-11-30): colour through a (u32) cast, an s32 local, * 0x1000000, one - r in fa, age and life as s32 locals cast in the call: all 13. */
 /* func_L30_00347C20 (Claude wave 14 r58, 2026-11-28). Replaces the earlier draft of this function (k8-a6 typed draft (2026-11-27)). */
 /* PAL near miss (wave 14 r58, 2026-11-28): 13 words differ with the file's flags (-mvu0-use-vf0-vf2 -O2
  * -G8 -fopt-stack -mno-check-zero-division @ps2as), was 43 for the k8-a6 draft.

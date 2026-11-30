@@ -1,3 +1,4 @@
+/* w2c (2026-11-30): the retreat scale through the damage local, point = &p->dir for the call, a (f32)-cast scale: all 4. */
 /* func_L05_003629B8 (PAL): 4 differences, all one scheduling tie. The PAL port of the NTSC-U draft of
  * func_L05_00361680 (frontbin and level callees by their PAL names, gp slots D_L05_001DDA40..D_L05_001DDA60
  * (level names: level 10 has them at other $gp offsets, where the earlier D_001DDA40_sda names gave 13 more differences), 0.020000001f and

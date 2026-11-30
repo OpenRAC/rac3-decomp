@@ -1,3 +1,4 @@
+/* w2c (2026-11-30): one ternary on two reads of pv+0x30 8, a named zero local 8, f32 *py with a ternary 293, yy -= dt then <= 0 clamp 26, r = 0 first 26, a/b locals with the sub in the test 8: still 5. */
 /* func_L40_004250A0: near miss, 5 diff at every place. 1276 bytes, 10 places (levels 40-45,
    50-53), src/levels/shared/L40_00424F88.c. Needs "-mvu0-use-vf0-vf2 ... @ps2as" on that file's
    line (vadd.xyz through include/vu0.h; Ps2EeAs for the loop's .p2align nop and the $gp loads).

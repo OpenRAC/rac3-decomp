@@ -1,3 +1,4 @@
+/* w2c (2026-11-30): a s32 copy of a->h8 read before the o->pos store 3 (sq goes to the delay slot), the fC result through w 2, (s16) casts on the call 2, dur + fE 3, o->pos stored by fields 72: still 2. */
 /* Fix pass (2026-11-28, Claude Opus): the sched2 dump (cc1 -dS -fsched-verbose-5) of the join block: the 0.0f
  * mtc1 (insn 427, [memory flop]) issues at t=2 with cost 2, so the mov.s $f12,$f20 (433, alu) is ready at t=4 and
  * issues beside lh $a0 (429); lh $a1 (431) depends on the o->pos sq (410, t=3, cost 2) and issues at t=5, so reorg

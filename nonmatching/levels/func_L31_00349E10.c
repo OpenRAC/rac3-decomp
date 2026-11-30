@@ -1,3 +1,4 @@
+/* w2c (2026-11-30): p->f10/p->f14 read into locals before the stores 27, both sums in locals 27, v10[2] read before the v10[0] store 5, q = &p->f10 5, const f14 (and f10) fields with cast stores 39 / 127: still 5. */
 /* Fix pass (2026-11-28, Claude Opus): in the sched2 dump of the join block the p->f14 load (insn 257) depends on
  * the m->v10[0] store (252: two incoming pointers, which may alias), so it waits from t=7 to t=9 and li.s 128.0f
  * (276) takes the memory slot at t=8. Retail issues the load in the cycle right after the store, as if the two did
