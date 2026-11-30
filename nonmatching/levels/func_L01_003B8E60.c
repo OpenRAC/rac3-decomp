@@ -1,3 +1,4 @@
+/* w2a (2026-11-30), tried without gain: a destination pointer local `d = &V[3 + l]` beside the in-body `vp` for the argument, `vp[l]` as the store or the argument (or both), and an in-body `src` pointer for the 0x1290 loop: the same 4 (or 119 with vp for both). */
 /* k6 agent 4b (2026-11-26): still 4 rows. The loop dump (-dL) shows why: in the 0x1290 copy loop the store's
  * address is a DEST_REG giv (insn `r532 = at + (l+3)*16`, made at expand before the load) but loop.c records the
  * store as a separate DEST_ADDR giv at the store insn, after the load's DEST_ADDR giv; strength_reduce walks

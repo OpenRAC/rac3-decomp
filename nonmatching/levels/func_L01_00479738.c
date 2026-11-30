@@ -1,3 +1,4 @@
+/* w2a (2026-11-30), tried without gain: the second test's [8]/[10] read through the `tallies` local (one or both) or as tallies[2] fields: 92-154 (tallies stays a live pseudo in $t0). */
 /* PAL near miss (sol-2): 4 words differ with the file's flags; the two tally-word loads appear in reverse order at the gain-start check. */
 /* Near miss (6 differing words; open-rac-engine: hud_bolts_roll). Everything matches but the
  * second tally-start branch's test `[8] + [10] < bolts`: retail puts the 0x142660 high half in

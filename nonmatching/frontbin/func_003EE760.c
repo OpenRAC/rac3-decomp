@@ -1,3 +1,4 @@
+/* w2a (2026-11-30), tried without gain: inline helpers: a base wrapper that calls func_003ED988 and returns the object, an init helper (void, or returning the object, as the return value), a statement expression; with the 6-diff and the natural store order: 6 / 10. */
 /* US draft of func_003EE760 (rac3-uya-decomp func_003E91F8, commit 13cf5c5), names moved to PAL addresses
    where known. Not carried: flags: the US matched it with `@ps2as` (a single-function override). */
 /* Plain-C near miss (2026-11-22): the C below has no pins, barriers or volatile and is

@@ -1,3 +1,4 @@
+/* w2a (2026-11-30), tried without gain: the join reached by `if (!(p->hA & 1)) goto join;`, the last f1C store through a temp, a null pointer local as the second argument, m->hA through a pointer local: the same 11. */
 /* PAL near miss (k6 a6, 2026-11-26): func_L30_00347060 (648 B, levels 30-36), a particle update
  * callback (sibling of func_L30_0034E548 / func_L30_00350050), written from retail. 11 diff with
  * --flags "-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as": the file's line

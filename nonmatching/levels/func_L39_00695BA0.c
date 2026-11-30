@@ -1,3 +1,4 @@
+/* w2a (2026-11-30), tried without gain: the msg tests as a `switch (msg)` (case 6/7/8, default for the f290 branch): 218, the 0068AEF8 return-1 block stays the shared one. Retail's two 0068A2D0 calls end `jal; b epilogue; li v0,0` / `jal; li v0,0` with nothing merged: no cross-jumping at all there. */
 #include "common.h"
 
 /* func_L39_00695BA0 (level 39 menu page handler, msg 6/7/8): wave 13c c42 near under the line

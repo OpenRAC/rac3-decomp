@@ -1,3 +1,4 @@
+/* w2a (2026-11-30), tried without gain: the second colour word in all 24 orders of its four | terms: 14 at best (ARGC, RAGC); `(r << 16) | (A | (g << 8)) | c`: 30; the clamp as a local or an if: 14; bl reused for the clamp: 80; `col |= clamp`: 26; g/r/bl declaration orders: no effect; vec_sub_ab for b, or the vec_copy first: 113 / 14. */
 /* func_L12_003D73C0 (Claude wave 14 r70, 2026-11-28). First draft kept here. */
 /* func_L12_003D73C0 (776 B, levels 12/18/29), first draft (wave 14 r70). It cannot compile under its
  * file's line: src/levels/shared/L12_003D72E8.c is "-O2 -G8 -fopt-stack -mno-check-zero-division", but

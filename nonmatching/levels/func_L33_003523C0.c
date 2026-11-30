@@ -1,3 +1,4 @@
+/* w2a (2026-11-30), tried without gain: x / 256.0f, the product's operands swapped, the scaled term as a temp, `(u16)q->fC >> 8`, `q->f14 = q->f14 - ...`: 5 or worse; the f4 statement before the pos updates, pos.x before the f14 update: 28-98 (divs row now committed). */
 /* PAL near miss (c51, wave 14c): r65's vec_add_ab version (wr65/out/func_L33_003523C0.vf.c), unchanged, for the line
  * "-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as" (the file's line + -mvu0-use-vf0-vf2; L33_00352A08.c,
  * the next file, and L33_00353970.c have it) plus the divs row 'func_L33_003523C0 0 2'. wc51/chk.py (tools/check.py, line and

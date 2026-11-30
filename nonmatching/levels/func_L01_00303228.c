@@ -1,3 +1,4 @@
+/* w2a (2026-11-30), tried without gain: the loop's vec_sub_ab written in place as its own VU0 block, every TI/BLK typing of its three operands: 8 (the same) or 192 (no vf spill, frame 0x170 vs retail 0x180). */
 /* c51 (wave 14c): re-measured unchanged under the cut line "-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
  * -mvu0-use-vf0-vf2" (L01_00302118.c's line, the file before; split addresses): wc51/chk.py --line ... --target level_01
  * 8 diff (wc51/func_L01_00303228/try-01.log), the W20 rows below: reload's register for the spilled D_L01_001E29C0
