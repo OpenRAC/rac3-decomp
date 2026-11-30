@@ -1,3 +1,4 @@
+/* r2g (2026-11-30): 25 -> 22. The shot scale as one ?: operand, `shot = (c ? D_L09_001DA9F0 : D_L09_002F1D50[i]) * shot;`, gives retail's mul.s $f20, $f0, $f20 (an if/else scale temp, `*=` or `sc * shot` stay 25); the 0.019f product stored in `turn` first (`turn = func_0038D098(..) * 0.019f; p[0x764] += turn;`) gives retail's $f13 (turn is the func_0038DAB8 argument, so it prefers $f13). Tried without gain: the 0x762 toggle as s16 ^=, u16 = x ^ 1, == 0 (22), 1 - x (142); po block-scoped in each block (295: block 1 loses the move to $s3). regalloc: m 9 refs/246 (0.110) beats po 6/176 (0.068); retail needs po allocated first (two short pseudos), but a single-set po in block 1 is propagated away. */
 /* func_L09_003C6388: near miss (k6, 2026-11-26), 16 aligned differences in its file with the file's flags. From the
    functional C with the two xyz subtractions through vec_sub_ab (retail has lqc2/lqc2/vsub/sqc2) and the origin pointer
    passed as `po = &origin`. Left: register allocation only (retail copies &origin from $v1 into $s3 in the first
@@ -101,11 +102,7 @@ void func_L09_003C6388(u8 *m) {
             func_0038CF68(&direction, &direction, 0.6f);
             shot = 10.0f;
             if (func_L01_0041A4F0() != 0) {
-                if (D_001D545C == 7 && D_0014275B[0] != 0) {
-                    shot = D_L09_001DA9F0 * shot;
-                } else {
-                    shot = D_L09_002F1D50[D_001D545C] * shot;
-                }
+                shot = (D_001D545C == 7 && D_0014275B[0] != 0 ? D_L09_001DA9F0 : D_L09_002F1D50[D_001D545C]) * shot;
             }
             func_003A52A0(3, 0, m);
             func_L09_003DF890(m, po, &direction, shot, 0x10000);
@@ -129,7 +126,8 @@ void func_L09_003C6388(u8 *m) {
             *(s16 *)(p + 0x760) = (func_00382498(30, 300) * 5 + 2) / 6;
         }
         *(f32 *)(p + 0x770) = func_0038DAB8(*(f32 *)(p + 0x770), 0.06981318f);
-        *(f32 *)(p + 0x764) += func_0038D098(*(f32 *)(p + 0x770)) * 0.019f;
+        turn = func_0038D098(*(f32 *)(p + 0x770)) * 0.019f;
+        *(f32 *)(p + 0x764) += turn;
     }
     func_L01_00448728(p + 0x724, *(f32 *)(p + 0x764), p + 0x76C,
                       (accel * 0.017453292f) * 0.00040000002f,

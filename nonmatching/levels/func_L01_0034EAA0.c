@@ -1,3 +1,4 @@
+/* r2g (2026-11-30, no closer): both loop constants as locals (`hi = 0x7F000000`, `lo = 0.15f`) used by the loop and by the final func_003824E0(lo, 3.0f) / `| hi` call, set at the loop top (375), after the spin test (375, the maybe-never position), or hi after the spin test and lo after the first particle call (376): loop.c still hoists hi into the preheader and now hoists 0.5f too, which adds $f26 and grows the frame to 0xB0. */
 /* func_L01_0034EAA0 (1548 B, 34 places): PAL near miss. Codex wave 10 draft, reworked by k6 agent 4 (2026-11-26):
  * check.py at level 01: 97 positional / 33 aligned diffs, 387 = 387 words; needs the divs_nops row
  * `func_L01_0034EAA0 2 2`. Levers: the hit direction as vec_sub_ba, hit.source stored before hit.flags,

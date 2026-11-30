@@ -1,3 +1,4 @@
+/* r2g (2026-11-30, no closer): the first 24-count loop with i reused as its counter (do/while --i >= 0, or for (i = 23; i >= 0; i--): 14, same rows), count = 24 with --count > 0 or != 0 (15), for (j = 0; j < 24; j++) (307). The hoisted &matrix still lands after the count init. */
 /* PAL near miss: 14 aligned rows with the owning file's flags (was 20; 27 before a separate counter
  * for the second UV/colour loop).
  * Round 30 (W16): the phase temporary is now the block-scoped offset variable of each i-loop body

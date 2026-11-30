@@ -1,3 +1,4 @@
+/* r2g (2026-11-30, no closer): switch (i) with case 0/case 1 (83) or case 0/default (49); else-if (i == 1) (83: v lives across the call in $f20); i != 0 arm order (51); a >= 1.0f test (49); `v = 1.5f - a; v = v + v;` or `v *= 2.0f` (29, the draft's bytes); 2.0f * x in both arms (49); (1.5f - a) + (1.5f - a) (49); v + v arm with a ?: call argument tail (41). */
 /* Wave 13 (r24, 2026-11-28) replaces the earlier draft of this function (Regional matching study (2026-11-24)). */
 /* func_L07_003B3C78 near (wave 13 r24). Against the existing draft (48 under the file's line): the callee
    result reuses the argument variable (v = func_003C3BE8(-7, 7, v)), which puts it in $f0 with retail's

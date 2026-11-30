@@ -1,3 +1,4 @@
+/* r2g (2026-11-30, no closer): the twenty list item stores through a `void **it = list.items;` walker `*it++ = &x;` (28, same bytes), as it[i] through that pointer (71: the store base becomes a register and the s6/s7 roles swap), and in reverse order (498). */
 /* func_L39_0068FFD8 (level 39, L39_0068FA80.c): first draft (fresh entry), wave 13 r22.
  * check.py 28 diff at level 39; aligned, only 2 rows differ (one instruction placed elsewhere).
  * The multiplayer-menu screen constructor: base ctor func_L39_00688388, vtable at +0x60,

@@ -1,3 +1,4 @@
+/* r2g (2026-11-30, no closer): the early branch's rate as if/else (33) or `== 0 ? :` order (33), rate / 2.0f (33), an `m = obj + 0xC0` local for the two calls (189). regalloc.py: obj 11 refs/146 insns (0.226) vs hero 8/110 (0.218); retail's order needs hero >= 9 refs or obj live >= 152 insns outside hero's range. */
 /* w3b (2026-11-30): the explicit func_L01_003DC690 prototype above Vars_003DC780 lets the snippet check see the
  * f32 parameter (33 diff with the divs row; without it the call was unprototyped, fptodp, 51). */
 /* func_L01_003DC780 (Claude wave 14 r74, 2026-11-28). Replaces the earlier draft of this function (Codex wave 10 near miss). */

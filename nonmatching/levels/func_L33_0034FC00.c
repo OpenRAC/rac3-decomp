@@ -1,3 +1,4 @@
+/* r2g (2026-11-30, no closer; j-form under the VU0 line with the divs row, check.py --flags=-mvu0-use-vf0-vf2: 16): statement order of the join's tail (colour line before the pos updates 33, between them 29; k first 84, k before the vy update 86; e before the colour line 46); colour through an s32 col temp or an f32 alpha temp (16, same bytes). sched_explain (sched2, block 9): the add.s for vy issues at t=4, its store is not ready until t=7, so 128.0f (prio 51) and 1/256 (30) fill t=5/t=6; retail issues the store first, which a list scheduler only does if those li.s were not ready yet (not found what delays them). */
 /* func_L33_0034FC00 (Claude wave 14 r56, 2026-11-28). First draft kept here. */
 /* func_L33_0034FC00 (fresh entry, first draft). Written from the PAL assembly with struct views of the
  * particle (a) and its emitter record (b), plain struct-field access (which lets the D_L33_001DD830/820/844

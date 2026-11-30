@@ -1,3 +1,4 @@
+/* r2g (2026-11-30, no closer): springs stores with the constants written in place of gain/damping (415: the constants are no longer the hoisted $f23/$f22), chained `other_gain = gun_gain = ...` forms (415), `off = offset` copied before the kind/blending test (413). sched_explain (sched1, the springs block): all six stores are ready at t=1 with priority 2; 0x694 wins on reg weight (w=+0, the last use of offset, REG_DEAD) and 0x5E4 next by LUID; retail's source order needs offset live past that block. */
 /* NEAR MISS: func_L01_004E9FB0 (hero_hold_layers_update).
  * 2026-11-22 (r13): 300 words positionally (check.py), 60 structurally, 21 ignoring register
  * names (scratch/match/r13_a/sd.py), from 305/65/31. Remeasured 2026-11-23 with the file's new

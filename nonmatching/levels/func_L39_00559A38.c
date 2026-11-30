@@ -1,3 +1,4 @@
+/* r2g (2026-11-30): 705 -> 681 (tools/check.py --flags=-mvu0-use-vf0-vf2 --as ps2as, level 39). The 0x109D branch's 1.5f as a local `back = 1.5f;` set with f = 1.0f before the angle search and used for the two func_0038D098/0B0(m->fF8) * back stores after it: retail keeps it in $f24 across the loop (lui 0x3FC0; mtc1 $f24 at the branch top), which gives the seventh float callee-saved register, f20-f26, and retail's 0x130 frame. Left: the 0x109D/0x109F branch bodies are 0x44 bytes shorter and j/0x109D take s1/s3 for retail's s4/s1. */
 /* Wave 13c (c41, 2026-11-28): measured under the line it needs, "-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack
  * -mno-check-zero-division @ps2as" (existing; the file's two C functions give 23/29 diff under it, so it needs
  * its own object, 0x00559A38-0x0055A880 with the 4 pad bytes before L39_0055A880.c): 705 positional / 336
@@ -256,9 +257,11 @@ void func_L39_00559A38(u8 *obj) {
                 f32 ang;
                 f32 tab;
                 s32 hit;
+                f32 back;
 
                 vec_sub_ab(&t0, d8C + 0x3A0, &v->base);
                 f = 1.0f;
+                back = 1.5f;
                 ang = func_0038DAB8(func_0038D160(t0.x, t0.y), D_L39_0024B310[i] * 0.017453292f);
                 tab = D_001DFBE4_sda[i];
                 for (;;) {
@@ -279,9 +282,9 @@ void func_L39_00559A38(u8 *obj) {
                     if (1.0f <= f) {
                         if (func_L39_00558D80(&t30, &t40) == 1) {
                             if (func_0038CF38((u8 *)&m->pos, mv + 0x2E0) < zero) {
-                                *(f32 *)(mv + 0x2E0) = func_0038D098(m->fF8) * 1.5f;
+                                *(f32 *)(mv + 0x2E0) = func_0038D098(m->fF8) * back;
                                 *(f32 *)(mv + 0x2E8) = 0.0f;
-                                *(f32 *)(mv + 0x2E4) = func_0038D0B0(m->fF8) * 1.5f;
+                                *(f32 *)(mv + 0x2E4) = func_0038D0B0(m->fF8) * back;
                                 vec_add_ab(mv + 0x2E0, mv + 0x2E0, &m->pos);
                             }
                         }

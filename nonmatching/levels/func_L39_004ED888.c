@@ -1,3 +1,4 @@
+/* r2g (2026-11-30, stock wibo, no closer): the main block loop through a block-scoped `pp = p` walker with c->block(c, p, 64) (211), and p[0..3] stores with one `p += 4` per pass (139); the draft stays 20. Still toolchain work (the HeapAlloc-faithful wibo). */
 #include "common.h"
 
 /* func_L39_004ED888 (PR #169, gelatinous-bullion, 2026-11-28): OpenSSL 0.9.x SHA1_Update, the public
