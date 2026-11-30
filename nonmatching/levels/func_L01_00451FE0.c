@@ -1,3 +1,4 @@
+/* w3c (2026-11-30), 13 (with the sq_ra row and -fno-opt-stack; 29 without the row): count = 0 and i from it in three spellings (for (i = count = 0; ...), count = 0; for (i = count; ...), i = count = 0;): all 13, cse folds each to two constant moves; retail's move s3,s4 (i copied from count after count is set) is not reached. */
 /* func_L01_00451FE0 (Claude wave 14 r69, 2026-11-28). Replaces the earlier draft of this function (NTSC-U draft of `func_L01_0044ED60` (Codex wave 3)). */
 /* func_L01_00451FE0 (816 B, 49 places): PAL C written from the retail assembly, wave 14 worker r69
  * (2026-11-28). Replaces the NTSC-U draft of func_L01_0044ED60, which names the NTSC-U function and gives

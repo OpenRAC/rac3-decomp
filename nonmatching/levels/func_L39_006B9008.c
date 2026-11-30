@@ -1,3 +1,4 @@
+/* w3c (2026-11-30), 59: every widget its own local (one declaration per type, and one per widget) instead of arrays: same 59, same frame. -dlg: big8..quad1 are local-alloc'd (s7..s3; local-alloc never hands out fp) and big7 is the first global pseudo (gets fp); retail's fp for big8 means local-alloc gave up one qty earlier there. */
 /* func_L39_006B9008, wave 13 (r29): first plain-C draft (fresh entry), 59 diff positional under its file's line
  * (wave10/p10/check.py, first placement; 32 words when aligned, same 977-word length). Written unrolled as retail
  * is, through inline widget helpers (base: kind 0 then the func_L39_0068CD28 call; row kind 1; text kind 8 with

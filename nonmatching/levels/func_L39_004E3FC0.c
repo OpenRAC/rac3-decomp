@@ -1,3 +1,4 @@
+/* w3c (2026-11-30), 57: ret = 2; return ret; in the mode test as the third constant set instead of blind == 0 (91, folded by cse), the sibling func_L39_004E3CB8's nested-if form with blind == 0 -> ret = 1 and else ret = 1 (92), ret declared first / third (91, creation order does not decide it). */
 #include "common.h"
 
 /* func_L39_004E3FC0 (first draft, fresh entry; wave 13b r31): an RSA-style "mode 4 or 9" operation of

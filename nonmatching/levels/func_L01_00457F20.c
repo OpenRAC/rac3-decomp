@@ -1,3 +1,4 @@
+/* w3c (2026-11-30), 66 (no divs row): the m2c 'var_s0_2 = (arg2 != 0)' inside if (arg2 != 0) is the sltu retail lacks; writing it as = 1 (627), or ok = (arg2 != 0) before the test with if (arg2) / if (ok) (625/628): retail's addiu s0,1 comes back but arg2 loses a reference and arg2/arg3/var_s7 move to s6/s7/s5, so retail must read arg2 once more somewhere the draft does not. */
 /* func_L01_00457F20 (Claude wave 14 r63, 2026-11-28). Replaces the earlier draft of this function (PAL m2c-style draft (W18), reworked in round 27 (W32)). */
 /* PAL near miss, wave 14 r63 (2026-11-28): func_L01_00457F20 (3444 B, 21 places), from the round-30 W21 draft.
  * 64 diff (build/codex/wave10/p10/check.py, level 01, the file's own line "-O2 -G8 -fopt-stack

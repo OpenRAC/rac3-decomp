@@ -1,3 +1,4 @@
+/* w3c (2026-11-30), 75 (with divs 2 2): D_L04_001E2680 read directly with no g local (86), both loads into block locals first in either order (75), both quotients into locals first and stored y-then-x or x-then-y in all orders (75, identical bytes): the f0/f1 choice does not follow statement order. */
 /* Round 10 (sonnet b18-q3): measured with the divs_nops row `func_L04_003E5940 2 2` it is 75 diff (245 without the row). With `t.x` written first
    retail's order of the two loads and divides (+0x158 then +0x154) and of the two `swc1` is right, but the two registers are swapped (retail: y in $f1,
    x in $f0); the rest of the diff is that shift plus (a) the loop test at the bottom: retail reloads `self` from its spill slot and reads

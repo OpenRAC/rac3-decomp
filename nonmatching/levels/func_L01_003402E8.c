@@ -1,3 +1,4 @@
+/* w3c (2026-11-30), 64 (cut line): aimed at retail's separate mult + mtlo/madd for the p[0] address: p[0] stored as *(vu0_v4 *)&D[i] (64), moved before the call (70) or after sign = 1 (64), through a block pointer e = &D[i] for p[0] only (85) or in its own block (76), the whole build loop through e (171); none gives a madd, cse2 shares the product with the giv each time. */
 /* func_L01_003402E8 (Claude wave 14 r63, 2026-11-28). Replaces the earlier draft of this function (Round 26 W8 draft). */
 /* func_L01_003402E8 (lightning bolts, 716 B, 34 places), wave 14 r63 near miss.
  * Needs another flag line: retail loads li.s 0.17453292 / 0.7853982 / 0.1 as lui/ori/mtc1 (Ps2EeAs, @ps2as) and

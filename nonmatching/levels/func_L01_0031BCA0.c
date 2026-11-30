@@ -1,3 +1,4 @@
+/* w3c (2026-11-30), 71: direction computed before the camera copies (243), camera2 copied after direction (249), left from D_L01_001E29C0 directly with no camera1 (88). Reading of the retail order: sched2 cannot move retail's lqc2 of D_L01_001E29C0 (s0-based) above the sqc2 of q (sp-based, may alias), so retail's sched1 already had the camera1 load first; ours ranks the sqc2 of q at least as high. */
 /* func_L01_0031BCA0 (Claude wave 14 r66, 2026-11-28). Replaces the earlier draft of this function (Codex wave 6 near miss). */
 /* PAL near miss (wave 14 r66, 2026-11-28): 71 instruction diffs at level 01 under the file's own line. Against the
  * Codex wave 6 draft: func_0038CF68 and func_003D2DA0 now use the file's own prototypes (f32 *, f32 *, f32) and

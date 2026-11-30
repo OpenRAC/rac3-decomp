@@ -1,3 +1,4 @@
+/* w3c (2026-11-30), 6: 8 tail wordings (scale s = D*life*hi/256 precomputed, D*life first in its own local, s32 color/int lo, age read into a local before the call, (f32)life local, (f32)hi*(D*life), 1/256 first): 6 diff at best (others 7-20); the andi/mul.s and lh age order is sched1 priority, untouched by statement order. */
 /* PAL near miss (k6-a3, 2026-11-26): 6 raw / 5 aligned rows with the file's flags (was 55 raw).
  * Found: v = o->vars read before the o null test (as the matched L30 particle callbacks do), the alpha
  * clamp as an if/else whose arms each store al |= ...; a0->color = al (cross-jumped tail, and it ends

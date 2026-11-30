@@ -1,3 +1,4 @@
+/* w3c (2026-11-30), 78 (was 80): o = h * 8 moved above if (sel[0] == -1) goto fail: the sll fills that beq's delay slot as in retail (78); left the gcse copy of h*8 into s4 (here the sll writes s4 directly); o-offset or [h][0] for 860/864 with o first (78/80), h * 8 + (char *)D spelled out everywhere (84). */
 /* Wave 13 (r24, 2026-11-28) replaces the earlier draft of this function (Regional matching study (2026-11-24)). */
 /* func_L03_003B0810 near (wave 13 r24): 80 differences under the file's line (the draft: 123). Changed
  * against the draft: (1) the sel[2] bounds load hi before A in both arms (retail's lw $s1/$s0 order);
@@ -96,9 +97,9 @@ s32 func_L03_003B0810(A_003B0810 *a) {
     } else {
         sel[0] = D_L03_002BE328[g][h];
     }
+    o = h * 8;
     if (sel[0] == -1) goto fail;
     lo = D_L03_001DE860[h][0];
-    o = h * 8;
     hi = D_L03_001DE864[h][0];
     t = 0;
     if (h != 5 && func_003824E0(0.0f, 1.0f) < 0.25f) t = 1;
