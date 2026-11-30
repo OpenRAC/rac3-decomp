@@ -7,7 +7,14 @@
  * keeps a second copy of the nudge loop that scales by 0.25 behind `bnez $7` on a register that is always 0
  * (a pseudo whose zero reload rematerialises; not reproduced), the quad loop keeps seven values in t0-t5/$13
  * across func_0038CE20 with sq/lq caller saves (here other registers), the frame is 0x20 smaller, and the
- * register numbering of the strand loop differs throughout (ours 480 instructions, retail 543). */
+ * register numbering of the strand loop differs throughout (ours 480 instructions, retail 543).
+ * w6c (2026-11-30): retail's second nudge loop is reproduced with a zero flag, `s32 half = 0;` at the top and
+ * `if (half == 1) { the loop with D_L01_0029C290[..] * 0.25f } else { the plain loop }` (515 -> 481, difflib rows
+ * 406 -> 310): only a compare against a non-zero constant survives gcse's constant propagation into the jump, so
+ * reload rematerialises the zero (move $v1, $zero; bne $v1, 1) where retail has move $a3, $zero; bnez $a3.
+ * `if (half)`, `if (half != 0)`, `if (!half)` / `== 0` with the arms swapped, and the flag set before the loop
+ * or in it all fold the branch away; `if (s > 3)` keeps both copies too (463, 318 rows) but tests slti s, 4; an f32 flag (`if (half)`) also keeps them (498, 290 rows) with a c.eq.s test; u8 and long
+ * flags fold like s32. */
 #include "common.h"
 
 /* localdecomp:start func_L01_0038EB80 */
@@ -57,6 +64,7 @@ void func_L01_0038EB80(u8 *obj) {
     u32 color;
     Vars_0038EB80 *v = *(Vars_0038EB80 **)(obj + 0x68);
     s32 s, i, q, k;
+    s32 half = 0;
     packet.texture = func_00389598(0x39);
     packet.flags = 0xFF9000000260UL;
     packet.zero = 0;
@@ -82,16 +90,31 @@ void func_L01_0038EB80(u8 *obj) {
         packet.color[3] = color;
         packet.color[2] = color;
         packet.color[1] = color;
-        for (i = 0; i < 45; i++) {
-            if (i % 5 == 0 && i >= 6) {
-                vu0_v4 *pt = (vu0_v4 *)&D_L01_00291750[v->index][s][i];
-                vu0_q qa, qb;
-                func_0038CE20(tmp.f, D_L01_002B62E0[i], D_L01_0029C290[v->index][s][i]);
-                __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(tmp));
-                __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*pt));
-                __asm__("vadd.xyz %0, %0, %1" : "+j"(qa) : "j"(qb));
-                __asm__("sqc2 %1, %0" : "=m"(*pt) : "j"(qa));
-                __asm__("sqc2 %1, %0" : "=m"(sum) : "j"(qa));
+        if (half == 1) {
+            for (i = 0; i < 45; i++) {
+                if (i % 5 == 0 && i >= 6) {
+                    vu0_v4 *pt = (vu0_v4 *)&D_L01_00291750[v->index][s][i];
+                    vu0_q qa, qb;
+                    func_0038CE20(tmp.f, D_L01_002B62E0[i], D_L01_0029C290[v->index][s][i] * 0.25f);
+                    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(tmp));
+                    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*pt));
+                    __asm__("vadd.xyz %0, %0, %1" : "+j"(qa) : "j"(qb));
+                    __asm__("sqc2 %1, %0" : "=m"(*pt) : "j"(qa));
+                    __asm__("sqc2 %1, %0" : "=m"(sum) : "j"(qa));
+                }
+            }
+        } else {
+            for (i = 0; i < 45; i++) {
+                if (i % 5 == 0 && i >= 6) {
+                    vu0_v4 *pt = (vu0_v4 *)&D_L01_00291750[v->index][s][i];
+                    vu0_q qa, qb;
+                    func_0038CE20(tmp.f, D_L01_002B62E0[i], D_L01_0029C290[v->index][s][i]);
+                    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(tmp));
+                    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*pt));
+                    __asm__("vadd.xyz %0, %0, %1" : "+j"(qa) : "j"(qb));
+                    __asm__("sqc2 %1, %0" : "=m"(*pt) : "j"(qa));
+                    __asm__("sqc2 %1, %0" : "=m"(sum) : "j"(qa));
+                }
             }
         }
         for (q = 0; q < 42; q++) {

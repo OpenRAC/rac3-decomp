@@ -9,7 +9,9 @@
  * inside the slot loop and adds the base with addu (lw 0x68(row)); here the base folds into a constant and the later
  * row accesses become mtlo/madd, which frees a register, so the loop counter stays in s6 where retail spills it
  * (0x1C(sp)) and keeps the name pointer in s6; the spill slots of the CSE'd obj+offset addresses differ from there.
- * Tried: a local table pointer (499) and an inline row helper (530). */
+ * Tried: a local table pointer (499) and an inline row helper (530).
+ * w6c (2026-11-30): rows spelled base-first, (D_L01_002C5600 + D_001425C0[w])->, as the matched sibling
+ * func_L01_00364C20 (which gets retail's mult + addu): still madd (494 positional, difflib rows 378 -> 406). */
 #include "common.h"
 
 /* localdecomp:start func_L01_004D0E90 */

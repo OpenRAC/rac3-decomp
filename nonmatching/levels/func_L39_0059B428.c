@@ -10,7 +10,9 @@
  * before the last conversions); retail keeps a dead 'li s6, 0x3D' in case 4-6 (a layout variable whose use
  * became the immediate 0x3D), so it runs out of s-registers and spills ent0 to 0x30(sp) and uses fp: here
  * the constant is propagated early, one register is free and the whole 4-6 block's allocation shifts
- * (rect at 0x20 instead of 0x10); store orders of f18/f1C. */
+ * (rect at 0x20 instead of 0x10); store orders of f18/f1C.
+ * w6c (2026-11-30): h0 = 0x3D also set in both layout branches, initialised at its declaration, or set
+ * after ent0: the same bytes each time (497); the constant is always propagated and $s6 stays free. */
 
 /* localdecomp:start func_L39_0059B428 */
 typedef struct {

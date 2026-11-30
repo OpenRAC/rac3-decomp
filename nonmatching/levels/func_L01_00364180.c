@@ -11,7 +11,11 @@
  * Declarations: func_L01_003660B0 and func_0038D328 are declared here with void * where the file's later
  * block uses S_38C110v/s128 (that typedef is defined after this function: it must move up, or these
  * prototypes take its type, before the block can land); D_L01_001DD7DC is s32 in a later block, so it is
- * read as *(f32 *)&D_L01_001DD7DC. */
+ * read as *(f32 *)&D_L01_001DD7DC.
+ * w6c (2026-11-30): the level byte read into an s32 local first (val = row->b1; base = 0x404040; if (val >= 2)
+ * base = 0x406080;), as the matched sibling func_L01_00364C20 reads it (lvl): retail's slti x, 2 and movz with
+ * its register roles (difflib rows 236 -> 223; positional 477 -> 494; the row read without a local gives sltiu,
+ * the ?: form sltu 1, x). Still madd for the row address; base-first, &D[...], u8 * arithmetic all keep madd. */
 #include "common.h"
 
 /* localdecomp:start func_L01_00364180 */
@@ -113,7 +117,9 @@ void func_L01_00364180(void)
         if (7.0f < t) {
             D_L01_001DD780 = t - 7.0f;
         }
-        base = ((D_001425C0[0x87] + D_L01_002C5600_00364180)->b1 < 2) ? 0x404040 : 0x406080;
+        val = (D_001425C0[0x87] + D_L01_002C5600_00364180)->b1;
+        base = 0x404040;
+        if (val >= 2) base = 0x406080;
         unext = u + 0.3f;
         for (k = 0; k < 20; k++) {
             k1 = (k + 1) % 20;

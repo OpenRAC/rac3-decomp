@@ -7,7 +7,12 @@
  * spills the shadow x offset (f16 to 0x4C) and keeps the y offset in f31, here the reverse; the colour-code
  * block re-reads str[i] and indexes D_001D5B48 from its gp address (and the char is masked with andi 0xFF
  * for the 0 and 0x20 tests) where this C reuses the first load; register choices in the alpha and texture
- * page blocks; the 1.0f constant/compare is scheduled before the 0.25f products in retail. */
+ * page blocks; the 1.0f constant/compare is scheduled before the 0.25f products in retail.
+ * w6c (2026-11-30): prototypes of func_0038E3C8/func_0038E548 added (check.py's context no longer supplies
+ * them: without them the float argument went through fptodp, 532 diff; with them 519 again). Tried: a switch
+ * on c (case 0 / 8..15 / 0x20 / default): 384 positional but a slti 0x10 / slti 8 decision tree where retail
+ * tests andi c, 0xFF then sltiu (c - 8), 8 (155 difflib rows against 150); c as s32 with (u8)c == 0 and
+ * (u32)(c - 8) < 8 (518); D_001D5B48[(u32)(str[i] - 8)] still folds the -8 into the symbol (519). */
 
 /* localdecomp:start func_0038F078 */
 typedef struct { s32 c[4]; } C4_0038F078;
@@ -29,6 +34,8 @@ __asm__(".extern D_001DA050_0038F078, 16");
 extern u8 *D_001D55C0_0038F078[];
 extern u8 D_001D77E0[];
 extern void func_0038DED0(void);
+extern s32 func_0038E3C8(u8 *str, s32 len, f32 scale);
+extern s32 func_0038E548(u8 *str, s32 len, f32 scale);
 extern void func_003A9440(s32, unsigned long);
 extern s32 func_0038E0A8(u8 *p, s32 off, s32 *out);
 extern unsigned long func_00389D00(s32, s32, s32, s32, s32);

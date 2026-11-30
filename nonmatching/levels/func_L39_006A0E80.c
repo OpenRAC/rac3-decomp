@@ -8,7 +8,10 @@
  * D_L39_002485E0 is hoisted to the prologue in retail, the spill slots of color / &l0 / &l1 are in another
  * order (retail 0x7EC / 0x7E4 / 0x7E8), the cells store tex/v0/v1/color through their pointer register where
  * this stores color sp-relative, and a few temporaries of the struct copies use other registers.
- */
+ * w6c (2026-11-30): `.extern D_001DCED0_sda, 1` added: without it Ps2EeAs expands the item text
+ * address as lui/addiu where retail has `addiu $a1, $gp, 0x620` (difflib rows 196 -> 189 under @ps2as).
+ * Tried: the cells written in place as func_L39_006B32A8's matched cells (pointer p, kind/u0/u1 by
+ * name, tex/v0/v1/color through p): worse, 245 rows. */
 #include "common.h"
 
 /* localdecomp:start func_L39_006A0E80 */
@@ -50,6 +53,7 @@ typedef struct { char *s[2]; } Strings2_006A0E80;
 typedef struct { char *s[8]; } Strings8_006A0E80;
 typedef struct { char *s[1]; } Strings1_006A0E80;
 extern u8 D_L39_0047D730[];
+__asm__(".extern D_001DCED0_sda, 1");
 extern char D_001DCED0_sda;
 extern char D_L39_002485E0[];
 extern char D_L39_002485E8[];

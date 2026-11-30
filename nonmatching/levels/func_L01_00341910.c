@@ -18,7 +18,12 @@
    damage count in $t1; target-section base in $s0), the particle field stores are scheduled after retail's early
    D_L01_001DD280/284/288 loads, the target section reaches its lq of v10 by bnel likely slots, and retail
    computes the D_L01_00279480[i] row address three times (two madd, one mult from D_L01_00279470) where ours
-   shares one mult (about eight instructions shorter there). NEEDS divs row 'func_L01_00341910 2'. */
+   shares one mult (about eight instructions shorter there). NEEDS divs row 'func_L01_00341910 2'.
+   w6c (2026-11-30): the file now declares D_001A4C60 as vu0_q (an earlier matched function), so this draft
+   uses it as that (it did not compile in context any more): 470 positional / 293 difflib rows with the divs
+   row. Tried: the lightning rows as a flat D_L01_00279480[i * 10 + j] array to get retail's three separate
+   row-address computations (two madd with $fp, one mult with a fresh 0xA0 for the D_L01_00279470 walker):
+   still one shared mult, 304 rows. */
 #include "common.h"
 
 /* localdecomp:start func_L01_00341910 */
@@ -63,7 +68,6 @@ extern f32 D_L01_001DD28C;
 extern s32 D_L01_001DD294;
 extern s32 D_L01_001DD298;
 extern u8 D_001A4BE0[];
-extern u8 D_001A4C60[];
 extern u8 D_001425C0[];
 extern S_00341C10 D_L01_002C5600[];
 extern u8 D_001A30B0[];
@@ -118,9 +122,9 @@ void func_L01_00341910(u8 *self) {
 
     v = *(Vars_00341910 **)(self + 0x68);
     if (D_L01_001D6694 != 0) return;
-    *(vu0_q *)(self + 0x10) = *(vu0_q *)D_001A4C60;
+    *(vu0_q *)(self + 0x10) = D_001A4C60;
     func_L01_004C93B0();
-    if (D_L01_001D6694 == 0 && *(s32 *)(D_001A4C60 + 0x2544) != 0x74) {
+    if (D_L01_001D6694 == 0 && *(s32 *)((u8 *)&D_001A4C60 + 0x2544) != 0x74) {
         if (func_L01_004AA710(self, v->slot) == 0)
             v->slot = func_003A52A0(3, 4, self);
     } else if (func_L01_004AA710(self, v->slot) != 0) {

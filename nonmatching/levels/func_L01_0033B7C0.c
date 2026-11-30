@@ -14,7 +14,11 @@
  * "-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2" (L01_0033CBC0.c); the
  * function spans 0x0033B7C0-0x0033C02C (+4 pad), both cut points 8-aligned (next func 0x0033C030).
  * Still differs besides: frame 0xA0 against 0x90 (s6/s7 saved here; retail uses s0-s5 with
- * pvars in s0, id in s3, &m in s5, &v44 in s4, D_L01_001EAA00 in s1), block order and registers. */
+ * pvars in s0, id in s3, &m in s5, &v44 in s4, D_L01_001EAA00 in s1), block order and registers.
+ * w6c (2026-11-30): loop 1 uses m itself (no c = m copy), so every use reloads it from 0x40($sp) as retail
+ * does (under --mode S --flags "@ps2as -mvu0-use-vf0-vf2": difflib rows 346 -> 320, positional 527 -> 539).
+ * Left: the frame (0xA0 against 0x90) comes from loop.c hoisting 0xFF and &D_001D4CA8 into s3/s7 where retail
+ * rematerialises them in the loop; a while loop gives the same bytes. */
 #include "common.h"
 
 /* localdecomp:start func_L01_0033B7C0 */
@@ -109,26 +113,25 @@ void func_L01_0033B7C0(u8 *m) {
     func_L01_00445C48(&m, id, 0, 0);
     if (m != 0) {
         do {
-            c = m;
-            pc = *(u8 **)(c + 0x68);
-            if (func_003C4B50(c) != 0) {
-                if (*(s16 *)(c + 0xAA) == 0x1F4) {
+            pc = *(u8 **)(m + 0x68);
+            if (func_003C4B50(m) != 0) {
+                if (*(s16 *)(m + 0xAA) == 0x1F4) {
                     if (func_00382468(2) != 0) {
-                        if (*(f32 *)(c + 0xF0) == 0.0f && *(f32 *)(c + 0xF4) == 0.0f) {
-                            *(f32 *)(c + 0xF8) = func_0038DAB8(*(f32 *)(c + 0xF8), 1.5707964f);
+                        if (*(f32 *)(m + 0xF0) == 0.0f && *(f32 *)(m + 0xF4) == 0.0f) {
+                            *(f32 *)(m + 0xF8) = func_0038DAB8(*(f32 *)(m + 0xF8), 1.5707964f);
                         }
                     }
                 }
-                t = *(s16 *)(c + 0xAA);
-                if ((t == 0x1F5 || t == 0x200) && c[0xB0] != 0xFF &&
-                    D_001D4CA8[c[0xB0]] < *(s32 *)(pc + 0x128)) {
-                    func_L01_0033D188(c, 1);
+                t = *(s16 *)(m + 0xAA);
+                if ((t == 0x1F5 || t == 0x200) && m[0xB0] != 0xFF &&
+                    D_001D4CA8[m[0xB0]] < *(s32 *)(pc + 0x128)) {
+                    func_L01_0033D188(m, 1);
                 } else {
-                    *(u16 *)(pc + 0xF4) = *(u16 *)(c + 0xAC);
+                    *(u16 *)(pc + 0xF4) = *(u16 *)(m + 0xAC);
                     *(f32 *)(pc + 0xE0) = 1.0f;
                     *(s32 *)(pc + 0xDC) = *(s32 *)(pc + 0xDC) | 1;
-                    *(Q16_0033B7C0 *)((u8 *)buf) = *(Q16_0033B7C0 *)(c + 0x10);
-                    *(Q16_0033B7C0 *)(((u8 *)buf) + 0x10) = *(Q16_0033B7C0 *)(c + 0x10);
+                    *(Q16_0033B7C0 *)((u8 *)buf) = *(Q16_0033B7C0 *)(m + 0x10);
+                    *(Q16_0033B7C0 *)(((u8 *)buf) + 0x10) = *(Q16_0033B7C0 *)(m + 0x10);
                     *(f32 *)(((u8 *)buf) + 0x18) = 0.1f;
                     *(f32 *)(((u8 *)buf) + 0x8) = *(f32 *)(((u8 *)buf) + 0x8) + *(f32 *)(pc + 0xE0) * 0.5f;
                     if (func_003D3CB0(((u8 *)buf), ((u8 *)buf) + 0x10, 2, 0, 0) == 0) {
@@ -136,35 +139,35 @@ void func_L01_0033B7C0(u8 *m) {
                     } else {
                         q = D_L01_001EAA00;
                         if (*(u8 **)(q + 0x18) == 0) {
-                            *(f32 *)(c + 0x18) = *(f32 *)(q + 0x28);
+                            *(f32 *)(m + 0x18) = *(f32 *)(q + 0x28);
                             *(s32 *)(pc + 0xD4) = 0;
                         } else {
                             y = *(u8 **)(q + 0x18);
                             if (func_003C4B50(y) == 0 && (u32)((*(u16 *)(y + 0xAA)) - 0x128) >= 2u) {
                                 *(s32 *)(pc + 0xD4) = 0;
-                                c[0x30] = 0xFF;
+                                m[0x30] = 0xFF;
                                 *(s32 *)(pc + 0xDC) = *(s32 *)(pc + 0xDC) | 8;
                             } else {
                                 y = *(u8 **)(q + 0x18);
                                 if (*(u8 **)(y + 0x68) == 0) {
                                     *(s32 *)(pc + 0xD4) = 0;
-                                } else if (y[0x21] != c[0x21]) {
+                                } else if (y[0x21] != m[0x21]) {
                                     *(s32 *)(pc + 0xD4) = 0;
                                 } else if (func_003C4B50(y) == 0) {
                                     *(s32 *)(pc + 0xD4) = 0;
-                                    *(f32 *)(c + 0x18) = *(f32 *)(q + 0x28);
+                                    *(f32 *)(m + 0x18) = *(f32 *)(q + 0x28);
                                 } else {
                                     u8 *py;
                                     *(u8 **)(pc + 0xD4) = *(u8 **)(q + 0x18);
-                                    *(Q16_0033B7C0 *)(c + 0x10) = *(Q16_0033B7C0 *)(*(u8 **)(q + 0x18) + 0x10);
+                                    *(Q16_0033B7C0 *)(m + 0x10) = *(Q16_0033B7C0 *)(*(u8 **)(q + 0x18) + 0x10);
                                     y = *(u8 **)(q + 0x18);
-                                    ((V4_0033B7C0 *)(c + 0x10))->x = ((V4_0033B7C0 *)(c + 0x10))->x + ((V4_0033B7C0 *)(y + 0xE0))->x;
-                                    ((V4_0033B7C0 *)(c + 0x10))->y = ((V4_0033B7C0 *)(c + 0x10))->y + ((V4_0033B7C0 *)(y + 0xE0))->y;
-                                    ((V4_0033B7C0 *)(c + 0x10))->z = ((V4_0033B7C0 *)(c + 0x10))->z + ((V4_0033B7C0 *)(y + 0xE0))->z;
+                                    ((V4_0033B7C0 *)(m + 0x10))->x = ((V4_0033B7C0 *)(m + 0x10))->x + ((V4_0033B7C0 *)(y + 0xE0))->x;
+                                    ((V4_0033B7C0 *)(m + 0x10))->y = ((V4_0033B7C0 *)(m + 0x10))->y + ((V4_0033B7C0 *)(y + 0xE0))->y;
+                                    ((V4_0033B7C0 *)(m + 0x10))->z = ((V4_0033B7C0 *)(m + 0x10))->z + ((V4_0033B7C0 *)(y + 0xE0))->z;
                                     y = *(u8 **)(q + 0x18);
                                     py = *(u8 **)(y + 0x68);
-                                    if (func_003C4B50(c) != 0) {
-                                        *(u8 **)(py + 0xD0) = c;
+                                    if (func_003C4B50(m) != 0) {
+                                        *(u8 **)(py + 0xD0) = m;
                                     } else {
                                         *(s32 *)(py + 0xD0) = 0;
                                     }

@@ -13,7 +13,11 @@
  * spilled at 0x10); this C uses sd (frame 0x90) and keeps i in a register; register choice in the loop
  * (0x66CCFF rebuilt per iteration in s2 in retail, hoisted here; 0.75f/0.0f in f22/f21 in retail);
  * the double helpers (fptodp/dpcmp/dpsub/dpmul/dptoli at 0x129A18/0x1294B8/0x128F28/0x128F90/0x1295C0)
- * are the compiler's soft-double calls, which this check leaves unresolved. */
+ * are the compiler's soft-double calls, which this check leaves unresolved.
+ * w6c (2026-11-30): retail's sq save of $s0 (frame 0xA0) is gcc's TImode save: some value held in $s0 is
+ * 128-bit. h (func_0038DBD8's result) as mode(TI) gives frame 0xA0 and the sq (449 -> 430) but por moves where
+ * retail has daddu, so it is not h; v as TImode does not compile (the multiply), d as long double changes
+ * nothing. Which value is 128-bit is open (the matched sister func_L01_004C3EB8 has no sq). */
 #include "common.h"
 
 /* localdecomp:start func_L01_004BED50 */

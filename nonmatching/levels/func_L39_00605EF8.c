@@ -1,4 +1,7 @@
 /* Wave 13 (r28, 2026-11-28) replaces the earlier draft of this function (k4 Sonnet first pass). */
+/* w6c (2026-11-30): D_001A5810 as a struct with a u8 bA4[] member, read as D_001A5810.bA4[p->idx] (the form of the
+ * matched func_L39_00656F28 and func_L39_006487E8): retail's lui/addiu, addu idx, lbu 0xA4 now match (506 -> 501).
+ * Left: the register allocation (p in $fp where retail has $s6) and the spill slots below. */
 /* PAL near miss (wave 13 r28, 2026-11-28): 506 diff under the file's line (the k4 draft below was 597). Changed: the
  * D_001A5810 test is a byte-offset access ((D_001A5810 + p->idx)[0xA4]: retail adds idx unscaled, the draft's 0xA5-byte
  * struct gave a mult), and obj + 0x5C8 is written in both calls of the first if/else (retail computes it in the bnez
@@ -49,7 +52,8 @@ typedef union { u8 b[8]; u32 w[2]; u16 h[4]; } Buf_00605EF8;
 extern u8 *func_L39_0061BF38(s32);
 extern R_00605EF8 **D_L39_0024BD48[] __attribute__((section(".sdata")));
 extern E_00605EF8 D_L39_0049C890[];
-extern u8 D_001A5810[];
+typedef struct { u8 pad[0xA4]; u8 bA4[4]; } G_00605EF8;
+extern G_00605EF8 D_001A5810;
 extern u8 D_L39_0049C340[];
 extern u8 D_L39_00483A00[];
 extern u8 *D_L39_00242A50;
@@ -138,7 +142,7 @@ void func_L39_00605EF8(u8 *obj, s32 pl) {
 
     p = func_L39_0061BF38(pl);
     if (D_L39_0024BD48[pl] != 0 && p != 0) {
-        if ((D_001A5810 + ((P_00605EF8 *)p)->idx)[0xA4] == 0) {
+        if (D_001A5810.bA4[((P_00605EF8 *)p)->idx] == 0) {
             func_003AAF00(obj + 0x5C8, 1);
             func_003AAF00(obj + 0x5F8, 0);
         } else {
