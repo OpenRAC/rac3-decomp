@@ -1,3 +1,4 @@
+/* w5c (2026-11-30): 310 -> 220. Block 0 is now retail's 0xC4 bytes with the three texts in $s0: `s` is also the host pointer of the else branch (s = D_L39_00442C50; func_L39_004B87B0(s, port)), so its last use lies past the block and cse keeps s, not DNAS_STRING's temporary, as the canonical register (224); the wipe helper as (u8 *buf, u32 n) with buf[i] = (u32)(...) (220). Left: in the wipe loops sched1 hoists i++, the sltiu and the addu into the first block (retail keeps them in the join block), the 0x21A wipe becomes an end-pointer loop, a few registers. */
 /* PAL near miss (wave 13b r32, 2026-11-28), first draft, written from retail (decrypted with tools/dnas_blocks.py
  * --show). With the file's line (-O2 -G0 -fno-strict-aliasing @ee296 @eeas) check.py gives 310 diff, but almost all
  * of it is one shift: DNAS block 0 comes out 0xB4 bytes, 0xC4 in retail. Retail loads all three block texts into
@@ -62,12 +63,11 @@ extern u16 D_L39_00442E50;
 extern char D_L39_00442E58[];
 extern char D_L39_00474B18[];
 
-static __inline__ void wipe_004B8A30(void *buf, u32 n) {
-    u8 *q = buf;
+static __inline__ void wipe_004B8A30(u8 *buf, u32 n) {
     u32 i;
 
     for (i = 0; i < n; i++) {
-        q[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+        buf[i] = (u32)(((f32)func_L39_004D0C78() / 2147483520.0f) * 256.0f);
     }
 }
 
@@ -118,7 +118,8 @@ s32 func_L39_004B8A30(void) {
             goto fail;
         }
     } else {
-        ret = func_L39_004B87B0(D_L39_00442C50, D_L39_00442E50);
+        s = D_L39_00442C50;
+        ret = func_L39_004B87B0(s, D_L39_00442E50);
         if (ret < 0) {
             if (lock >= 0) {
                 func_L39_004B8150();

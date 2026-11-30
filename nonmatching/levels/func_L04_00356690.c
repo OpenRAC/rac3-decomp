@@ -1,3 +1,4 @@
+/* w5c (2026-11-30): 332 -> 138 (divs row 2 injected): cc[1]'s D_L04_001DD37C reads go through D_L04_001DD378_00356690[1] (s32[2] alias, .extern 16), a small symbol at an offset that reorg never puts in a delay slot, so the bc1f slot keeps retail's nop (all reads through the alias: also 138). Left: frame 0x5C0 against 0x590 (0x30 more stack, saves at 0x560), the VU0 loop's pointer registers and order. */
 /* func_L04_00356690 (Claude wave 14 r72, 2026-11-28). First draft kept here. */
 /* PAL near miss (wave 14 r72, 2026-11-28): func_L04_00356690 (1684 B, level 04 only), the draw callback that
  * func_L04_00356318 registers (func_L01_00404808): seven 0x90-byte strip buffers built with func_003D9450, their
@@ -39,6 +40,8 @@ extern s32 D_L04_001DD370;
 extern s32 D_L04_001DD374;
 extern s32 D_L04_001DD378;
 extern s32 D_L04_001DD37C;
+extern s32 D_L04_001DD378_00356690[2];
+__asm__(".extern D_L04_001DD378_00356690, 16");
 extern s32 D_L04_001DD320;
 extern s32 D_L04_001DD324;
 extern u8 D_L04_001DD330[] __attribute__((section(".sdata")));
@@ -104,7 +107,7 @@ void func_L04_00356690(void *arg) {
     f = p->f08;
     f = (f < 0.2f) ? 1.0f - f * 5.0f : f;
     mask = 0xFFFFFF;
-    cc[1] = func_0038DBD8(D_L04_001DD37C, D_L04_001DD37C & mask, f);
+    cc[1] = func_0038DBD8(D_L04_001DD378_00356690[1], D_L04_001DD378_00356690[1] & mask, f);
     if (p->f00 < 1.0f) {
         col0 = func_0038DBD8(col0 & mask, col0, p->f00);
         col1 = func_0038DBD8(col1 & mask, col1, p->f00);

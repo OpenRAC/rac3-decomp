@@ -1,3 +1,4 @@
+/* w5c (2026-11-30): position and stats as in-loop expressions (&vars->position, D_00142DE0.total) for loop.c to hoist: 317 positional but 126 aligned (draft 339/106): loop.c then hoists the hero base into $fp and position/muzzle share one register. */
 /* func_L01_00363690 (Claude wave 14 r71, 2026-11-28). Replaces the earlier draft of this function (Codex wave 10 near miss). */
 /* PAL near miss (r71, wave 14, 2026-11-28): 339 positional / 85 aligned differences (wave10/p10/check.py, level 01, the
  * file's flags; aligned = difflib over the two instruction columns, 345 retail words), from the Codex wave 10 draft (313

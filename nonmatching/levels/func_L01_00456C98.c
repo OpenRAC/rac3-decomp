@@ -1,3 +1,4 @@
+/* w5c (2026-11-30): measured 308 with the file's line, -fno-opt-stack and the sq_ra row. height through a local copy h: 364; the D_L01_001D673C_004566F8 test inverted (add first, call in the else) in both id arms: 308, same bytes. */
 /* func_L01_00456C98 (Claude wave 14 r51, 2026-11-28). Replaces the earlier draft of this function (near miss (open-rac-engine names it enemy_find_target)). */
 /* func_L01_00456C98 (enemy_find_target): 325 diff with the file's flags (wave 14 r51; the round-13 draft had
  * 337). Change against it: the id != -1 path is written with nested ifs and the single `return out->valid`

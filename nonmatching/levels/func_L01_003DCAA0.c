@@ -1,3 +1,4 @@
+/* w5c (2026-11-30): 316 -> 193: the 0x1D path's first normalize is one call after the source if/else, through a pointer (p = c0 / p = &s50; func_0038CF68(c0, p, one)). The whole 0x1D tail through basis_003DCAA0 instead: 314. Left: gcse cprop still turns `one` into the constant (retail keeps 1.0f in $f20), m/vars/vel in $s3/$s4/$s2 against retail's $s2/$s3/$s4. */
 /* func_L01_003DCAA0 (Claude wave 14 r69, 2026-11-28). First draft kept here. */
 /* func_L01_003DCAA0 (1616 B, 34 places): first PAL draft, wave 14 worker r69 (2026-11-28), written from
  * the retail assembly with the functional draft (nonmatching/functional/) for the fields. 316 diff at level 01
@@ -99,6 +100,7 @@ u8 *func_L01_003DCAA0(u8 *owner, u8 *origin, u8 *source, u8 *dir, u8 *vel, s32 e
     u8 *c0;
     u8 *d0;
     u8 *e0;
+    u8 *p;
 
     m = func_003C24B0(0x1DCE, 0xC0);
     if (m != 0) {
@@ -141,7 +143,7 @@ u8 *func_L01_003DCAA0(u8 *owner, u8 *origin, u8 *source, u8 *dir, u8 *vel, s32 e
         if (source != 0) {
             one = 1.0f;
             vec_sub_ab(c0, &base, m + 0x10);
-            func_0038CF68(c0, c0, one);
+            p = c0;
         } else {
             func_0038CE20(&s40, tbl, 30.0f);
             vec_add_ab(&s40, &tbl[-2], &s40);
@@ -150,8 +152,9 @@ u8 *func_L01_003DCAA0(u8 *owner, u8 *origin, u8 *source, u8 *dir, u8 *vel, s32 e
             }
             one = 1.0f;
             vec_sub_ab(&s50, &s40, m + 0x10);
-            func_0038CF68(c0, &s50, one);
+            p = (u8 *)&s50;
         }
+        func_0038CF68(c0, p, one);
         func_0038CE90(d0, c0, D_001A4BE0_003DCAA0.cam + 0xE0);
         func_0038CF68(d0, d0, one);
         func_0038CE90(e0, d0, c0);

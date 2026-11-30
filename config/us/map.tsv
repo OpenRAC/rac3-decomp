@@ -11871,8 +11871,8 @@ func_L19_003ABAE8	levels	func_L19_003A9F10	19:003A9F10	236	C	match	100.00	c2bc48
 func_L19_003ABBD8	levels	func_L19_003AA000	19:003AA000	2836	INCLUDE_ASM	differs	0.00	-
 func_L19_003AD6B0	levels	func_L19_003ABAB0	19:003ABAB0	448	C	match	100.00	09445690d0f8
 func_L19_003ADE70	levels	func_L19_003AC268	19:003AC268	660	C	differs	24.24	a0697083a81c
-func_L19_003AE108	levels	func_L19_003AC4B8	19:003AC4B8	1180	C	match	100.00	b15c7fee81bf
-func_L19_003AE5A8	levels	func_L19_003AC958	19:003AC958	1584	INCLUDE_ASM	differs	0.00	-
+func_L19_003AE108	levels	func_L19_003AC4B8	19:003AC4B8	1180	C	match	100.00	4b76f919e08a
+func_L19_003AE5A8	levels	func_L19_003AC958	19:003AC958	1584	C	differs	96.97	4b76f919e08a
 func_L19_003AEBD8	levels	func_L19_003ACF88	19:003ACF88	48	C	match	100.00	9bd6bf529d2c
 func_L19_003AEC08	levels	func_L19_003ACFB8	19:003ACFB8	180	C	match	100.00	9bd6bf529d2c
 func_L19_003AECC0	levels	func_L19_003AD070	19:003AD070	740	C	match	100.00	9bd6bf529d2c
@@ -18492,7 +18492,7 @@ func_00397FE8	frontbin	-	-	1156	near	none	0.00	67ad7c4142cd
 func_003A4288	frontbin	-	-	3212	near	none	0.00	ac10d5decb72
 func_003C3BE8	frontbin	func_003BE6A8	003BE6A8	148	near	near	89.19	1f34f255c0b2
 func_003C3EC8	frontbin	func_003BE988	003BE988	244	near	near	3.28	028910bbfad7
-func_003EE760	frontbin	func_003E91F8	003E91F8	100	near	near	76.00	8f916294653b
+func_003EE760	frontbin	func_003E91F8	003E91F8	100	near	near	76.00	9a963f2ef2cb
 func_003F08E0	frontbin	func_003EB358	003EB358	156	near	near	87.18	cfb83ebfa38d
 func_00121B70	boot_elf	func_00121B70	00121B70	120	near	near	3.33	37684396943e
 func_001222E8	boot_elf	func_001222E8	001222E8	204	near	near	39.22	09d7a36767c2
@@ -18515,7 +18515,7 @@ func_003B55D8	boot_elf	-	-	696	near	none	0.00	49f8cca0ffb6
 func_003B6128	boot_elf	-	-	676	near	none	0.00	6cc294f58b92
 func_003C1638	boot_elf	func_003C1530	003C1530	36	near	near	100.00	0829fea207b4
 func_003EEB18	boot_elf	func_003EE9B8	003EE9B8	100	near	near	40.00	4a92df7f3347
-func_003EF698	boot_elf	func_003EF538	003EF538	768	near	near	23.96	f6b7c80f7700
+func_003EF698	boot_elf	func_003EF538	003EF538	768	near	near	23.96	72e699550957
 func_003F0C98	boot_elf	func_003F0B18	003F0B18	156	near	near	87.18	a6963df88be0
 -	boot_elf	func_00381228	00381228	88	C	match	100.00	2ce936548f72
 -	boot_elf	func_003824B8	003824B8	12	C	match	100.00	f0da4ce47ad8

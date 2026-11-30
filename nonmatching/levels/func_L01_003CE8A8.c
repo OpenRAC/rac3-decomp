@@ -1,3 +1,4 @@
+/* w5c (2026-11-30): w/w2 as vu0_q (TImode, slots at first use): same 309 and frame. Index bivs k += 2 / m += 3 in the first loop: the counter is then reversed (bgez) and every table pointer reduced except D_L01_001E22A4/22A8 (m*4 still computed): 311; the positions as D_L01_001E22A0[m + 1]/[m + 2]: one shared pointer, 311. */
 /* func_L01_003CE8A8 (Claude wave 14 r54, 2026-11-28). First draft kept here. */
 /* PAL near miss (r54, wave 14): first draft of a fresh entry (the native port's functional C as a guide), 309 diff under
  * the file's line with the divs row 'func_L01_003CE8A8 2' injected (retail pads its div.s with two nops; not in

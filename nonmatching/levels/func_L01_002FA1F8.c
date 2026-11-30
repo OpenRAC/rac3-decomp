@@ -1,3 +1,4 @@
+/* w5c (2026-11-30): 332 -> 323 (divs row 1 injected): the count loop as for (i = 0; i < count; i++) (loop.c reverses it to retail's blez/bnez, $s3 set after the first constant) 326; scale * 400000.0f written in the call (0.02 and 400000.0f now hoisted in retail's order) 323. Left: retail multiplies scale * 400000.0f at the loop top into $f21 and keeps it across the calls, here combine puts the product into $f12 at the call (a size local after f20: 522). */
 /* func_L01_002FA1F8 (Claude wave 14 r66, 2026-11-28). First draft kept here. */
 /* PAL near miss (wave 14 r66, 2026-11-28), first draft of a fresh entry: 332 instruction diffs at level 01 under the
  * file's line with divs metadata '1' (one nop before retail's div.s). From the functional C (581 there) with, against
@@ -106,15 +107,14 @@ void func_L01_002FA1F8(u8 *self, f32 *dir, f32 *axis) {
     if (dist < 7.0f) {
         f24 = 7.0f - dist;
     }
-    for (i = count; i > 0; i--) {
-        f32 size = scale * 400000.0f;
+    for (i = 0; i < count; i++) {
         f20 = scale * func_003824E0(8.0f, 10.0f) * 0.020000001f - f24 * 0.020000001f;
         colsA = D_L01_001DC318;
         colsB = D_L01_001DC330;
         ca = func_L01_00448D88(colsA.c[func_00382468(6)], 1);
         cb = func_L01_00448D88(colsB.c[func_00382468(6)], 1);
         na = func_00382498(12, 17);
-        func_L01_00464690(self + 0x10, dir, ca, cb, na, func_00382498(21, 25), 0, 0, size, f20);
+        func_L01_00464690(self + 0x10, dir, ca, cb, na, func_00382498(21, 25), 0, 0, scale * 400000.0f, f20);
     }
     if (dist > 9.0f) {
         f20 = scale * 4.0f;

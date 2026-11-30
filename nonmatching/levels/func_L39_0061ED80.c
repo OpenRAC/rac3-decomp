@@ -1,3 +1,4 @@
+/* w5c (2026-11-30): pv forms, all 319-321: no pv (&k->vA0 everywhere) 321; pv set before the old90/oldA0 copies with oldA0 = *pv, pv after the func_0038CF00 call, the fEC condition through &k->vA0: 319. pv is always computed straight into $s2, never into $a2 with retail's delay-slot copy. */
 /* PAL near miss (wave 13, r23), first draft of a fresh entry: 319 words differ in its file's context with
  * the file's flags (measured with the divs row `func_L39_0061ED80 0 2 2 2` injected; four div.s, the row
  * is not in config/levels/divs_nops.txt yet), but almost all of them are one shifted word: the real

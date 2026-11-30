@@ -1,3 +1,4 @@
+/* w5c (2026-11-30): 324 -> 310 (same line and sq_ra row): the dirH.dH dot product of the VU0 angle path goes into `dot`, so angA is set once (1.5707964f - acos(dot / ...)) and angA/angB now get retail's $f22/$f23. angB = angA = 0.0f or two statements: 324. */
 /* wave 13c c43 (2026-11-28): 324 diff at level 39 under the line
  * '-mvu0-use-vf0-vf2 -O2 -G8 -mno-check-zero-division @ps2as' (L01_003225F8.c's; tools/check.py
  * --flags="-fno-opt-stack @ps2as -mvu0-use-vf0-vf2") with an sq_ra_funcs row injected (r25's draft: 480
@@ -237,8 +238,8 @@ u8 *func_L39_005BAFA8(f32 *org, f32 *dir, f32 aLim, s32 *count, u8 **out, s32 ma
                     dot = func_0038CE68(&up, dir);
                     func_0038CE20(&dirV, &up, dot);
                     vec_sub_ba(&dirH, dir, &dirV);
-                    angA = func_0038CE68(&dirH, &dH);
-                    if (angA < 0.0f) {
+                    dot = func_0038CE68(&dirH, &dH);
+                    if (dot < 0.0f) {
                         goto next;
                     }
                     f21 = func_0038CEA8(&dH);
@@ -249,7 +250,7 @@ u8 *func_L39_005BAFA8(f32 *org, f32 *dir, f32 aLim, s32 *count, u8 **out, s32 ma
                     if (f20 == 0.0f) {
                         goto next;
                     }
-                    angA = 1.5707964f - func_0038D0C8(angA / (f21 * f20));
+                    angA = 1.5707964f - func_0038D0C8(dot / (f21 * f20));
                     lim = aLim;
                     if (0.0f < aMin) {
                         lim = aMin + (aLim - aMin) * w;
