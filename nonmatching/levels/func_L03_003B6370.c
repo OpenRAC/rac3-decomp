@@ -17,7 +17,9 @@
  * Tried for the constant: / 256.0f, the fade without (f32) casts (14 in S mode); earlier: four
  * store orders, / 256.0f, a pointer local for D_L03_0021F2D4 (23), read before the kind test (42);
  * the alpha fade as a static inline helper at both sites (23); the tint terms before the first fade
- * (137); a switch on the kind (230). */
+ * (137); a switch on the kind (230).
+ *
+ * w3a (2026-11-30): in S mode the 1/256 li.s fills the stall after the vars->size store (its lh d->age reload depends on that store); retail issues the lh straight after the store and the li.s only after the `and`, as if the reload did not depend on the store. Six orders of the hi product (`life * (tint * c)`, `c * life * tint`, `tint * life * c`, `tint * c * life`, the add last, `/ 256.0f` inside): 15 to 26 aligned, none better than the draft's 15; -fstrict-aliasing (diagnostic) 65. */
 #include "common.h"
 
 /* localdecomp:start func_L03_003B6370 */

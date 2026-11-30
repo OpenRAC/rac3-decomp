@@ -13,6 +13,8 @@
  * put helpers (same 28), literal 0.0f in the list init (same), do { } while (0) around the
  * call (93, a barrier), &self through an inline helper (49, self gets a late slot), a char[4]
  * stack copy of self (541, moves the reload to just before the jal but grows the frame).
+ *
+ * w3a (2026-11-30): still 28. The self reload (`lw $a0, 0x1160($sp)`, a spill slot) always rises to the top of the item stores; retail has it right after the items[14] store (sw $s2, 0x1018). items[14] stored first (right after items[0]): the stores reorder but the reload still rises (28, 4 aligned); items[14] last (42); the call through a block-local copy of self (28, same bytes).
  */
 #include "common.h"
 

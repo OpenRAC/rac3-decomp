@@ -30,7 +30,8 @@
  * Older notes (r10): structure, branch layout, stack layout and callee-saved registers (hero in
  * $fp, i in $s7, layer $s1) match; the k-loops' counter/pointer registers were swapped.
  * Externs not in the src file: func_003C4138 (core f32 step function), func_L01_004DFE80,
- * D_001A5A50, D_L01_002F4540, D_L01_00254080, D_L01_00257080 (all unique to this function). */
+ * D_001A5A50, D_L01_002F4540, D_L01_00254080, D_L01_00257080 (all unique to this function).
+ * w3a (2026-11-30): still 300 positional (62 aligned by difflib). The hero base without a local: every hero-> access as ((H_4E9FB0 *)D_001A4BE0)-> (154 aligned), also the p/pd/pe block locals (97), all but the changed block (158); the changed block's pd as a fresh cast taken before the `layer == 0` test (143): retail keeps $fp and rematerialises only there, none of these reproduce it. */
 __asm__(".extern D_L01_001DBD48, 8");
 __asm__(".extern D_L01_001DBDA0, 8");
 extern s32 D_L01_001DBD48[2];

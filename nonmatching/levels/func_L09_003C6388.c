@@ -2,6 +2,14 @@
    functional C with the two xyz subtractions through vec_sub_ab (retail has lqc2/lqc2/vsub/sqc2) and the origin pointer
    passed as `po = &origin`. Left: register allocation only (retail copies &origin from $v1 into $s3 in the first
    block, $s3/$s4 roles swapped in the second, `shot` multiply operand order, the 0x716/0x762 temporaries). */
+/* w3a (2026-11-30): 25 positional differences (was 129). One pointer `po` for &origin across both blocks, set
+   AFTER block 1's call (the call itself takes &origin), and used in block 2's call, vec_sub_ab and
+   func_L09_003DF890: block 1 is now retail's `addiu v1; move a2,v1; move s3,v1` and block 2 its single s3.
+   Left: m and po swap $s3/$s4 for the whole function (global-alloc priority), the shared `shot` mul.s
+   operand order (both branch orders and `*=` give the same), the 0x716/0x762 temporaries, and f13 vs f0
+   for the 0.019f product. Tried without effect: po = &origin before the call (either block), a second
+   pointer po2 for block 2 (295, block 1 reverts), D_001A4CC0 = *po, p assigned after the declarations,
+   statement order of the three stores after func_L09_003DF890. */
 #include "vu0.h"
 /* functional: high. Rewritten from the PAL assembly (NTSC draft differs: frame counter % 37, cooldown 8, scale 0.6f, other globals/callees); VU0 xyz subs as plain float ops. Compiles at level 09, same stack (0xA0); diffs are scheduling. Switch-free; D_001A4CC0+0x24E4 is the game-mode word the draft names as .state. */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003C6388;
@@ -42,7 +50,8 @@ void func_L09_003C6388(u8 *m) {
     }
     if (D_L09_001DFBC0 % 37 == 0) {
         temp = D_001A4CC0;
-        func_003C2F58(m, *(s16 *)(p + 0x762) ? 18 : 17, po = &origin);
+        func_003C2F58(m, *(s16 *)(p + 0x762) ? 18 : 17, &origin);
+        po = &origin;
         D_001A4CC0 = origin;
         if (*(s32 *)((u8 *)&D_001A4CC0 + 0x24E4) == 49) {
             a = func_L01_004E9980(&target, 18.0f, *(f32 *)(m + 0xF8), 2.3561945f, 0.5f, 5, 1);
@@ -88,7 +97,7 @@ void func_L09_003C6388(u8 *m) {
             if (extra2 != 0) {
                 target.z += *(f32 *)(extra2 + 0x10);
             }
-            vec_sub_ab(&direction, &target, &origin);
+            vec_sub_ab(&direction, &target, po);
             func_0038CF68(&direction, &direction, 0.6f);
             shot = 10.0f;
             if (func_L01_0041A4F0() != 0) {
@@ -99,7 +108,7 @@ void func_L09_003C6388(u8 *m) {
                 }
             }
             func_003A52A0(3, 0, m);
-            func_L09_003DF890(m, &origin, &direction, shot, 0x10000);
+            func_L09_003DF890(m, po, &direction, shot, 0x10000);
             *(s16 *)(p + 0x716) = 8;
             *(u8 *)(p + 0x7AE) = 1;
             *(u16 *)(p + 0x762) ^= 1;

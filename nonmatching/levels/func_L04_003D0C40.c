@@ -96,7 +96,8 @@
  * Stopped per AGENTS.md.
  * k6 a5 (2026-11-26, a decomp-permuter find): arm 1 (the `goto test1; for (;;)` search) wrapped in
  * do { } while (0) gives 13 differences (from 20). Left: the m[0x21] copy order and the
- * $t0/$a3/$t1 copies of it. */
+ * $t0/$a3/$t1 copies of it.
+ * w3a (2026-11-30): still 13 (15 aligned). Idea: gcse's copy order follows its hash buckets, which hash pseudo numbers, so renumbering might flip the m[0x21] copies; m and v declared in the other order, m declared after the other pointer locals, an own `p1` iterator for arm 1 (block or function scope) and one to five extra locals all give the same bytes. */
 #include "common.h"
 
 /* localdecomp:start func_L04_003D0C40 */

@@ -25,7 +25,8 @@
    GE form; retail looks like its NE form). Tried: sw <= 3, sw != 4 (370), sw += 4 to 16 (3), counter update at
    the top of the body (2), down-count forms sw > 0 / sw >= 1 / sw-- > 0 / while (sw--) / do-while / sw = 3
    down to >= 0 (20-159), comma-expression c2nl, register, declaration orders, len -= 64 moved, p[i] stores,
-   data[i] reads, p = c->data moved. */
+   data[i] reads, p = c->data moved.
+   w3a (2026-11-30, macOS, stock wibo): the draft is 20 and r31's form (git show 483c9839) is now 21, not 2: its 2 depended on the same read past reg_single_usage, so no stock-wibo C form is known to be close; the up-count r31 loop with `p[sw++] = l` kept elsewhere gives 21 too. Not C work: needs the HeapAlloc-faithful wibo. */
 
 /* localdecomp:start func_L39_004ED888 */
 /* OpenSSL 0.9.x SHA1_Update (sha_dgst.c, public source); ULONG is u64.

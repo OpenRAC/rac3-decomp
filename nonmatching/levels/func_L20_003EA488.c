@@ -12,6 +12,7 @@
  * the preheader after sched1; the six statement orders of the k-loop body and j/k/count counters
  * give the same registers).
  * The owning source remains assembly.
+ * w3a (2026-11-30): still 14 aligned. A static inline fill helper (col/uv loop) for both i-loops or only the second (162 / 104 aligned), a `u32 *cp = q[i].col` pointer in the second loop (88), the second loop storing `color` set to 0x7F7F7F7F per iteration or before the loop (36 / 40), and an unsigned constant (14, same bytes).
  */
 #include "common.h"
 /* localdecomp:start func_L20_003EA488 */

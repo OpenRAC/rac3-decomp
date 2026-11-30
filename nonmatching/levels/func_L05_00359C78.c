@@ -288,7 +288,8 @@ configured:
  * so LUID decides and they keep the expand order a0, a1, a2; retail's order (a2 first, then a2/a3 before a0/a1 for
  * func_L05_0035AA68) needs the a2/a3 moves created first. These give the same bytes (19): a static inline wrapper
  * (m, st) for each of the two callees, a local for the 4 in the f3B8 block, an alias local for m in that block, and
- * both callees declared s32 under suffix aliases with the result kept in a local. */
+ * both callees declared s32 under suffix aliases with the result kept in a local.
+ * w3a (2026-11-30): still 19 (24 aligned). Retail's hidden-path call func_L05_0035AA68(m, 0, 0, 0) keeps a0..a3 order and only the (m, 2, 0, 0) call after func_L01_004450F0(m, 7, 0) has a2/a3 first; a block-local `int z = 0` for its two zeros gives the same bytes. */
 /* localdecomp:start func_L05_00359C78 */
 typedef struct { float x,y,z,w; } __attribute__((aligned(16))) V4_359C78;
 typedef int Pair_359C78 __attribute__((mode(DI)));

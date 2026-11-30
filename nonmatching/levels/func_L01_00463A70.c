@@ -6,7 +6,8 @@
  * flags word cfg+0x70 is read in each test (& 2, & 4) instead of through a flags local, as the function's other
  * cfg+0x70 tests already do (21 -> 20). Still differs as wr52 described: the unpack (65535.0f loaded before g's cvt,
  * b's divide before g's) and the rest of the pack's 65535/255 product interleave. Tried: green/blue temps as well
- * (26, 32), red set after the first byte store (26), declaration order (26). wr52's header follows. */
+ * (26, 32), red set after the first byte store (26), declaration order (26). wr52's header follows.
+ * w3a (2026-11-30): still 20 (19 aligned, divs row injected). Each channel reading *(u32 *)(p + 4) itself (19), g as `(rgba >> 8 & 0xFF) << 8`, r as `rgba << 8 & 0xFF00` (21), b as `(rgba >> 16 & 0xFF) << 8` (19), and the three conversions first with the three divides after (`r = r / 65535.0f` or `/=`: 24): the 65535.0f load stays ahead of g's cvt. */
 /* func_L01_00463A70 (r52, wave 14): 26 diff (p10/check.py, level 01, file flags, divs row 'func_L01_00463A70 2 2 2' injected;
  * the k8 draft measures 357 there). Changes against the k8 draft: localdecomp markers (the block includes vu0.h); the alpha
  * step stores v+0x10 in each arm (retail reloads it after the join); the alpha and p+0xC clamps compare with the
