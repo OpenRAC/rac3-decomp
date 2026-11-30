@@ -160,6 +160,7 @@
 #define func_0038CB60 func_00391398
 #define func_0038CBD0 func_00391408
 #define func_0038CC58 func_00391490
+#define func_0038CC68 func_003914A0
 #define func_0038CE40 func_00391678
 #define func_0038DA50 func_00392288
 #define func_0038DA58 func_00392290
@@ -193,7 +194,6 @@
 #define func_0038F0F8 func_00393930
 #define func_0038F2A8 func_00393AF0
 #define func_0038F310 func_00393B58
-#define func_003917C0 func_00391880
 #define func_003919E0 func_00396240
 #define func_00391A18 func_00396278
 #define func_00391B30 func_00396688
