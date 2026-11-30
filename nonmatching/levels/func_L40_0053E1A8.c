@@ -1,3 +1,4 @@
+/* w5b (2026-11-30): 59 rows after alignment (366 vs 364 words). A block-scope record pointer `Rec *r = &D[i]` (or one declared at function level) gives 133; constants first in the 0x109D/0x539 compares, the two compares nested, the zlimit test as one `&&`, and `i = 0;` before the for all give the same object (loop.c still hoists only 1, not 0x109D/0x539). */
 /* PAL near miss (wave 13 r28, 2026-11-28), first draft (fresh entry): 274 positional diff under the file's line, most of
  * them a one-word shift. Control flow, callee prototypes, both loops, the DecU/DecF/GtF helpers of the sibling
  * func_L40_0053E760 ((DecU ^ 0x14) != 0, (u8)GtF > 0.0f), the in = 0; if (d < X) in = 1 arms, the float register

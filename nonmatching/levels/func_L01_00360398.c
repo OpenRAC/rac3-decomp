@@ -1,3 +1,4 @@
+/* w5b (2026-11-30): retail's frame slots initial_view 0x1D0, end_copy 0x1E0, 0x1F0, camera0/1 0x200/0x210 and point_copy 0x230 sit between the spilled count (0x1C0) and count-1 (0x220): they are reload spill slots of VU0 pseudos, not locals (the same as func_L01_003430E8). Rewritten with those five as vu0_q values held between per-instruction lqc2/vsub/sqc2 statements (small ld/st/sub inline helpers, the other blocks as vu0.h helpers): 115 rows after alignment against the draft's 134 (with divs '2 2 2 2 1'), but 328 positional (408 vs 398 words); reload moves some of them through GPRs (lq/sq/dmtc2) where retail uses sqc2/lqc2. */
 /* PAL near miss (Codex wave 8): near miss: 278 words differ with the file's flags.
  * Worker's note: Best 233 diff; full PAL draw reconstruction; stack temporaries, register allocation and opaque VU scheduling remain. Trial --divs 2,2,2,2,1 (not proven metadata). build/codex/w423/360398-07.log
  */

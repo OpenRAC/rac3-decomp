@@ -1,11 +1,17 @@
-/* func_L01_00314C90 (Claude wave 14 r54, 2026-11-28). First draft kept here. */
-/* PAL near miss (r54, wave 14): first draft of a fresh entry (structure from the native port's functional C and the
- * matched siblings func_L01_00315350 / func_L01_00330820), 295 diff under the file's line. The spark burst of
- * func_L01_00314158's case 3: scratchpad hits (0x70000000, 0x20 per entry, as the siblings read it) or, with none,
- * the points of func_L01_00447938 fanned towards the camera; two func_L01_004713C8 sparks each. Still differs: our
- * loop.c hoists the &D_L01_001D66B0 argument into a callee-saved register (retail rebuilds it at each call), which adds
- * fp to the frame (0x1E0 vs 0x1D0) and shifts every register after; retail also keeps the else path's 6 and 210000.0f
- * in s3/f23 per iteration, the if path's hoisted (s5/f25), and uses a beql for the count test. */
+/* func_L01_00314C90 (Claude wave 14 r54, 2026-11-28; w5b 2026-11-30). */
+/* w5b (2026-11-30): 11 diff under the file's line (tools/check.py, level 01, 432 = 432 instructions; was 295
+ * for the r54 draft and 409 for its .b8 variant below). Built on the .b8 form (`extern u8 D_L01_001D66B0[8];`, address
+ * rebuilt per call, frame 0x1D0 as retail) with five changes, each measured: the second path's count is its own
+ * variable `num` (the func_003C2B88 count then dies in v1 and is copied into the loop counter, retail's beql/blez:
+ * 85 -> 69 aligned rows); `size` block-scoped in each loop body (69 -> 48: retail's f20/f21/f22 roles); `g =
+ * D_L01_00221098;` as the first statement of the scratch loop body instead of before the loop (48 -> 39; loop.c hoists
+ * it after the count test as retail); `u8 *p` block-scoped in each arm and in the second loop (306 -> 32 positional:
+ * the arms' p[2] tails stop cross-jumping); in the else arm `p[2] = ...;` before `p[3] = 0x44;` (32 -> 11: p in a2,
+ * the 0x44 in a1 and the D_L01_001D66B0 address after the other arguments, as retail). Left, 11 rows, all registers of
+ * the second loop: retail counts down in num's own register s1 and copies &pts (s2) into a new giv s3, ours copies num
+ * to s4 and walks s2 itself (the constant 6 and g then shift: s1/s6 vs s2/s4). Tried there: pts + k (same), a walked
+ * `vu0_v4 *pt` (38), `for (pt = pts; num > 0; num--, pt++)` (38), `for (k = 0; num > 0; num--, k++)` (13),
+ * `k != num` (46), an explicit count-down `for (k = num, e2 = pts; k > 0; ...)` (65), reusing `count` for num (67). */
 #include "common.h"
 
 /* localdecomp:start func_L01_00314C90 */
@@ -19,7 +25,7 @@ typedef struct {
     vu0_v4 pos;
     u8 pad10[0x450];
 } Cam_00314C90;
-extern u8 D_L01_001D66B0[];
+extern u8 D_L01_001D66B0[8];
 extern u8 D_L01_00221098[];
 extern s32 D_001D52F0;
 extern Cam_00314C90 D_L01_001E2A40[];
@@ -50,10 +56,9 @@ void func_L01_00314C90(u8 *obj, Colors_00314158 *colors, f32 t) {
     vu0_v4 pts[16];
     R_00314C90 *r;
     s32 count;
+    s32 num;
     s32 k;
     s32 n;
-    f32 size;
-    u8 *p;
     u8 *g;
 
     r = func_L01_00448FF0(obj);
@@ -64,9 +69,13 @@ void func_L01_00314C90(u8 *obj, Colors_00314158 *colors, f32 t) {
     if (count != 0) {
         Scratch_00314C90 *e = (Scratch_00314C90 *)0x70000000;
 
-        g = D_L01_00221098;
         for (k = 0; k < count; k++, e++) {
+            f32 size;
+
+            g = D_L01_00221098;
             if (e->b.w == 0.0f) {
+                u8 *p;
+
                 *(vu0_q *)&a = *(vu0_q *)&e->a;
                 a.w = 1.0f;
                 func_00382580(&b, 0.0f, e->a.w);
@@ -82,6 +91,8 @@ void func_L01_00314C90(u8 *obj, Colors_00314158 *colors, f32 t) {
                     p[2] = **(u8 **)(g + 0x198);
                 }
             } else {
+                u8 *p;
+
                 *(vu0_q *)&a = *(vu0_q *)&e->a;
                 *(vu0_q *)&b = *(vu0_q *)&e->b;
                 a.w = 1.0f;
@@ -96,8 +107,8 @@ void func_L01_00314C90(u8 *obj, Colors_00314158 *colors, f32 t) {
                                       0x4F, 0x4F, 0.01f * 210000.0f, -0.0012f, 1);
                 n *= -2;
                 if (p != 0) {
-                    p[3] = 0x44;
                     p[2] = **(u8 **)(g + D_L01_001DC78C * 4);
+                    p[3] = 0x44;
                 }
                 p = func_L01_004713C8(&c, D_L01_001D66B0, (func_00382498(10, 15) * 5 + 2) / 6, size * 4.0f * 210000.0f, D_L01_001DC788, n,
                                       0x20, 0x10, 0.02f * 210000.0f, -0.0012f, 0);
@@ -108,7 +119,7 @@ void func_L01_00314C90(u8 *obj, Colors_00314158 *colors, f32 t) {
         }
         return;
     }
-    count = func_L01_00447938(obj, 0x10, pts, r->b19, D_L01_001DC780);
+    num = func_L01_00447938(obj, 0x10, pts, r->b19, D_L01_001DC780);
     {
         f32 ang;
         f32 speed;
@@ -116,7 +127,9 @@ void func_L01_00314C90(u8 *obj, Colors_00314158 *colors, f32 t) {
 
         ang = func_0038D160(D_L01_001E2A40[D_001D52F0].pos.x - ((vu0_v4 *)(obj + 0x10))->x,
                             D_L01_001E2A40[D_001D52F0].pos.y - ((vu0_v4 *)(obj + 0x10))->y);
-        for (k = 0; k < count; k++) {
+        for (k = 0; k < num; k++) {
+            f32 size;
+            u8 *p;
             n = func_L01_00443A18(2.0f, 5.0f);
             size = func_003824E0(0.6f, 1.0f) * 0.1f;
             speed = func_003824E0(9.0f, 12.0f);

@@ -1,3 +1,4 @@
+/* w5b (2026-11-30): retail's then branch loads 0.35 and 0.08 near the block start (0.08 into f22), its else branch loads 0.08 late (shares f21): an asymmetry between two otherwise identical arms. The then arm as a static inline helper (0.08 a parameter, or not): 311 / 107 aligned (worse); a block-scope `f32 w = 0.08f;` at the top of the then arm: the same object (304, 37 aligned). */
 /* func_L01_003AA120 (Claude wave 14 r53, 2026-11-28). Replaces the earlier draft of this function (Codex wave 8 near miss). */
 #include "common.h"
 

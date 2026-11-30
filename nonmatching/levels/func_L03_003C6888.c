@@ -1,3 +1,4 @@
+/* w5b (2026-11-30): still 7 with --flags=@ps2as. Same 7: `(s8)o[0x20] == 0` for the first test and every o[0x20] read through a typed `M_3C6888 *m` struct field. Worse: `(s8)` on the chain-1 == 1 test (234), on the == 2 test (186), on chain 2's == 1 (282); the chain-1 == 1 arm as one && with an empty `else if (o[0x20] == 2)` (279); the dead third test as `else if (o[0x20] == 3) return;` (63). */
 /* k6-a3 2026-11-26: with func_L03_003C0DD8's dead third test at the end of chain 2 this is 7 raw rows with
  * --as ps2as (was 68); this file has only this function, so its line can take @ps2as when it lands. Left: the
  * same as 003C0DD8: the masked state in $v1 and its raw copy in $a0 where retail has $a0/$a1 (and the andi

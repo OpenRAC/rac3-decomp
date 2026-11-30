@@ -1,3 +1,4 @@
+/* w5b (2026-11-30): with divs '2 2' and --flags=-mvu0-use-vf0-vf2, the two raw blocks as vec_sub_ba(&diff, &pos, vars + 0x30) / vec_sub_ab(&vel, &pos, &D.pos): 168 rows after alignment (raw blocks: 162). The big gap is one more saved GPR in retail (fp saved, frame the same 0x100), which shifts mode/more/vars and the 0x1E hi base by one register. */
 /* func_L19_00307548 (Claude wave 14 r51, 2026-11-28). First draft kept here. */
 /* func_L19_00307548: first draft (wave 14 r51), 281 diff with the file's flags (fresh entry, no metadata
  * injected). Structure from the retail assembly: the level switch (0xC/0x13/0x200), the mode switch

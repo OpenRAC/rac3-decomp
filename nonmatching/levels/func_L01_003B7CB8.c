@@ -1,3 +1,4 @@
+/* w5b (2026-11-30): re-measured the #if 0 VU0 form with --mode S --flags='@ps2as -mvu0-use-vf0-vf2': 20 rows after alignment (309 vs 308). The extra word is a nop after the 0.2/0.99 func_003824E0 call: retail computes &hit.a (s0) just before that call and fills the slot with the s5 = s0 copy (s5 is set to sp+0x30 before the test, a gcse PRE copy); ours hoists s0 and the copy to the block start. No change from: the random value in a local before func_0038CE20, &hit / (u8 *)&hit + 0 for &hit.a in the block or in func_L01_00446760, vec_add_ab for the hit.b add (22). */
 /* func_L01_003B7CB8 (Claude wave 14 r74, 2026-11-28). First draft kept here. */
 /* r74 wave 14 (2026-11-28), first draft (fresh entry). NEEDS ANOTHER LINE: retail loads its float constants as
  * lui/ori/mtc1 through $at (Ps2EeAs li.s: @ps2as) and does the vector adds/subtracts with lqc2/vadd.xyz/vsub.xyz/sqc2

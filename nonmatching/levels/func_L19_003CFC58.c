@@ -1,3 +1,4 @@
+/* w5b (2026-11-30): still 6 with the divs row. Same 6: `v->w5c * 16`, `(u32)(v->w5c << 4)`, `e = base; e += w5c << 4;`, reading the two points as ((vu0_v4 *)e)[1] / [2]. `&pts[w5c - 1]` reads: 6 with the two-argument call, 140 with one argument; `pts + w5c - 1`: 9; writing v70 / v80 first and copying them to v90 / va0: 10. */
 /* PAL near miss (sonnet-b30-j3d): a three-state path-follower moby (state 0 loads the waypoint path D_L19_0021D500[w0] and the first two points, state 2 releases
  * the sound slot, state 1 steps to the next point, keeps a sound slot via func_003A52A0, calls the particle emitter func_L01_0046B458 twice with the rope ends
  * and runs func_L03_00433C70), the same tail as the matched func_L19_00323000 (take its externs). 6 raw words differ with the file's own line (S mode, @ps2as,
