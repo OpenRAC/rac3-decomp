@@ -1,4 +1,12 @@
 /* Wave 13 (r29, 2026-11-28) replaces the earlier draft of this function (shared-2 worker draft (2026-11-16); round 12 (s4) notes). */
+/* w4c (2026-11-30): 27 diff (24 aligned) under '-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
+ * @ps2as' (tools/check.py --flags "-mvu0-use-vf0-vf2 @ps2as"; the divs row 'func_L32_003B58D0 2' is now in
+ * config/levels/divs_nops.txt). Changes: vec_add_ab from vu0.h for the position add (the asm block: 88 there, the
+ * helper 81), and D_L32_001DEE90 passed straight to func_0038DBD8 (81 -> 27; r = D_L32_001DEE90 cost a move).
+ * Left: the join block's argument conversions (retail lh a0+0xA first, so it fills the beql slot, then 1.0, then
+ * a1+8; ours a1+8 first, the cur local makes no difference), and the D_L32_001DEE90 / f20 / 0x3B80 constant
+ * placement around func_0038DBD8. Needs a cut: this is the last function of L32_003B5828.c (no @ps2as); the next
+ * file L32_003B5C98.c is @ps2as without -mvu0-use-vf0-vf2, so it needs its own file at 0x003B58D0. */
 /* func_L32_003B58D0, wave 13 (r29): plain C under its file's own line (-O2 -G8 -fopt-stack
    -mno-check-zero-division): 213 diff positional with an injected divs row 'func_L32_003B58D0 2'
    (wave10/p10/check.py, first placement); 29 words when both sides are aligned with difflib (the
@@ -19,6 +27,7 @@
 #include "common.h"
 
 /* localdecomp:start func_L32_003B58D0 */
+#include "vu0.h"
 extern f32 D_L32_001DEEC0;
 __asm__(".extern D_L32_001DEEC0, 4");
 extern f32 D_L32_001DEEC4;
@@ -96,8 +105,7 @@ void func_L32_003B58D0(u8 *a0, u8 *a1) {
                 } else {
                     func_003C2F58(m, r % 8 + 2, a0 + 0x10);
                 }
-                __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-                        : "=m"(*(V4_003B58D0 *)(a0 + 0x10)) : "m"(*(V4_003B58D0 *)(a0 + 0x10)), "m"(*(V4_003B58D0 *)vec) : "vf1", "vf2");
+                vec_add_ab(a0 + 0x10, a0 + 0x10, vec);
                 *(f32 *)(a0 + 0x14) = *(f32 *)(a0 + 0x14) + D_L32_001DEEDC;
                 f0 = func_003824E0(0.0f, 1.0f);
                 if (D_L32_001DEEC4 < f0) {
@@ -124,10 +132,9 @@ void func_L32_003B58D0(u8 *a0, u8 *a1) {
             }
             cur = (f32)*(s16 *)(a0 + 0xA);
             vol = func_L03_0034B440(1, 0, 0, cur, (f32)*(s16 *)(a1 + 8), 1.0f);
-            r = D_L32_001DEE90;
             *(f32 *)(a0 + 0x10) = *(f32 *)(a0 + 0x10) + *(f32 *)(a1 + 0x10);
             *(f32 *)(a0 + 0x18) = *(f32 *)(a0 + 0x18) + *(f32 *)(a1 + 0x14);
-            *(s32 *)(a0 + 4) = func_0038DBD8(vol, *(s32 *)(a1 + 0x18), r);
+            *(s32 *)(a0 + 4) = func_0038DBD8(vol, *(s32 *)(a1 + 0x18), D_L32_001DEE90);
             f21 = (f32)(*(u16 *)(a1 + 0xE) & 0xFF);
             f20 = f21 + D_L32_001DEEAC * (f32)*(s16 *)(a1 + 8) * (f32)(*(u16 *)(a1 + 0xE) >> 8) * 0.00390625f;
             f0 = func_L03_0034B148(*(s16 *)(a0 + 0xA), *(s16 *)(a1 + 8), 0.0f);

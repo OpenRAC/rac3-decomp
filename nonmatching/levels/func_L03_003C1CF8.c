@@ -1,3 +1,4 @@
+/* w4c (2026-11-30, nobetter): under @ps2as, the first o[0x20] chain as `switch (o[0x20]) { case 0: ... break; case 1: ... break; }` gives 280 (the draft 7 stays; func_L03_003C4A58 has the same register pair, its switch and state-local tries are in its row). */
 /* func_L03_003C1CF8 (Claude wave 14 r63, 2026-11-28). Replaces the earlier draft of this function (NTSC-U draft of `func_L03_003BFEF0` (Claude wave K)). */
 /* PAL near miss, wave 14 r63 (2026-11-28): func_L03_003C1CF8 (1188 B, levels 03 and 19).
  * func_L03_003C0DD8's b39-w10 draft ported to this sibling (flag byte D_00142792, D_001DEC70_sda, callees

@@ -1,4 +1,8 @@
 /* func_L20_003372C8 (Claude wave 14 r57, 2026-11-28). Replaces the earlier draft of this function (Reserved-50 retry (2026-11-23)). */
+/* w4c (2026-11-30): 190 -> 171 diff: one `s32 odd = k & 1;` before `if (k < 2)` in both corner loops (retail
+ * computes it once, in the delay slot of the k < 2 test; one per arm gave a copy into a second register).
+ * The 4-byte UV hint on top gives 167 (retail addresses the table through $gp), not used. A do/while k loop
+ * gives the same bytes as the for. */
 /* PAL near miss (wave 14 r57, 2026-11-28): func_L20_003372C8, 190 words differ with its file's own line
  * (the previous draft measures 191 there; its 76 was under a proposed -fno-sched-interblock). Change: the
  * index test is two nested ifs (`if (index < 31) { if (index >= 0) return 1; } return 0;`); the UV table
@@ -123,13 +127,12 @@ void func_L20_003372C8(void *self) {
             qzero(&current);
         }
         for (k = 0; k < 4; k++) {
+            s32 odd = k & 1;
             if (k < 2) {
-                s32 odd = k & 1;
                 copy_3372C8(&q[0].v[k], &v->pos[j]);
                 if (odd) vec_add_ab(&q[0].v[k], &q[0].v[k], &previous);
                 else vec_sub_ab(&q[0].v[k], &q[0].v[k], &previous);
             } else {
-                s32 odd = k & 1;
                 copy_3372C8(&q[0].v[k], &v->pos[j+1]);
                 if (odd) vec_add_ab(&q[0].v[k], &q[0].v[k], &current);
                 else vec_sub_ab(&q[0].v[k], &q[0].v[k], &current);
@@ -153,13 +156,12 @@ void func_L20_003372C8(void *self) {
                 }
                 if (m == 0) previous = current;
                 for (k2 = 0; k2 < 4; k2++) {
+                    s32 odd = k2 & 1;
                     if (k2 < 2) {
-                        s32 odd = k2 & 1;
                         copy_3372C8(&q[0].v[k2], &v->grid[m][i]);
                         if (odd) vec_add_ab(&q[0].v[k2], &q[0].v[k2], &previous);
                         else vec_sub_ab(&q[0].v[k2], &q[0].v[k2], &previous);
                     } else {
-                        s32 odd = k2 & 1;
                         copy_3372C8(&q[0].v[k2], &v->grid[m+1][i]);
                         if (odd) vec_add_ab(&q[0].v[k2], &q[0].v[k2], &current);
                         else vec_sub_ab(&q[0].v[k2], &q[0].v[k2], &current);

@@ -1,4 +1,11 @@
 /* Wave 13 (r26, 2026-11-28) replaces the earlier draft of this function (NTSC-U draft of `func_L14_00361C00` (Claude wave K)). */
+/* w4c (2026-11-30): 182 -> 101 diff (divs row 'func_L14_00362D30 2 2 2 2 2 0' in config/levels/divs_nops.txt;
+ * check.py no longer takes --divs). The last loop is `while (c < dist - 0.1f)` instead of lim + if/do-while:
+ * retail computes dist - 0.1 into f0 for the first test and copies it to f24 after it (loop.c's hoisted
+ * invariant). Left: c still gets f23 (regalloc.py: refs 16, live 760, priority 0.084, far below t's 0.517), so
+ * t/1.0/a shift one register down; the n loop's t = 1.0 is propagated to the 1.0 constant (retail copies it
+ * into t's f21); the f12 move of the func_L14_00362A50 calls schedules early. A for (c = c + D984; ...) header
+ * gives the same bytes. */
 /* PAL near miss (wave 13 r26), the first PAL C of func_L14_00362D30 (the old draft was the NTSC-U twin
  * func_L14_00361C00's C). PAL: func_L14_00361D00 / 00362A50 / 00362BF8 / 00362C28 with the types of the
  * file's own definitions, func_0038CF00 / 0038CE90 / 0038CF68 / 0038CE20 / 003824E0 / 00382498 /
@@ -105,7 +112,6 @@ void func_L14_00362D30(u8 *self) {
     f32 b;
     f32 dist;
     f32 c;
-    f32 lim;
     f32 step;
     f32 fa;
     f32 fb;
@@ -200,9 +206,9 @@ void func_L14_00362D30(u8 *self) {
     func_L14_00362A50(-b, -a, (s32)self, (s32)o, (f32 *)&v30, (f32 *)&v40, (f32 *)&v50, &D_L14_001DD958);
     func_L14_00362C28((s32)self, (s32)o, (s32)&u4, (s32)&u5, (s32)&D_L14_001DD918, (s32)&D_L14_001DD958, t);
     c = c + D_L14_001DD984;
-    lim = dist - 0.1f;
-    if (c < lim) {
-        do {
+
+    while (c < dist - 0.1f) {
+        {
             step = dist - c;
             if (D_L14_001DD988 * D_L14_001DD98C < step) {
                 step = D_L14_001DD988 * D_L14_001DD98C;
@@ -220,7 +226,7 @@ void func_L14_00362D30(u8 *self) {
             func_L14_00362C28((s32)self, (s32)o, (s32)&u2, (s32)&u3, (s32)&D_L14_001DD918, (s32)&D_L14_001DD958, step);
             func_L14_00362A50(-a, -a, (s32)self, (s32)o, (f32 *)&v30, (f32 *)&v40, (f32 *)&v50, &D_L14_001DD958);
             func_L14_00362C28((s32)self, (s32)o, (s32)&u4, (s32)&u5, (s32)&D_L14_001DD918, (s32)&D_L14_001DD958, step);
-        } while (c < lim);
+        }
     }
     func_003A9440(0x47, 0x5360B);
 }

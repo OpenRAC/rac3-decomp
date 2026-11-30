@@ -1,3 +1,9 @@
+/* w4c (2026-11-30): the final 19-byte copy is now retail's loop instruction for instruction: pointer walk with
+ * `for (n = 18; n != -1; n--) *d++ = *p++;` (v1 = 18, bne v1, -1 in a2), and D_001D5480 declared
+ * section(".sdata") (as L01_00480800.c declares D_001D5468) so its address is an adjacent lui/addiu like retail's.
+ * 184 -> 220 positional but 100 -> 84 aligned rows (difflib over check.py's columns). D_001D5468 as .sdata too
+ * makes loop.c hoist its address into s7 for the whole row loop (87 aligned); retail loads it in the loop and
+ * hoists 0x11 into s7. Left as before: the row loop's hoisted invariants/saved registers and the init li.s order. */
 /* c51 (wave 14c): r67's near unchanged, re-measured under the line "-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as"
  * (L01_00480800.c's, the next file): tools/check.py --flags=@ps2as --target level_01 184 diff, 97 aligned rows
  * (wc51/func_L01_00480170/try-01.log, wc51/aln.py). Groups left: the init block's li.s constants (registers/order of the
@@ -35,7 +41,7 @@ extern OptRow_00480170 D_L01_002EA230[];
 typedef struct { u8 pad0[0x694]; s32 f694; u8 pad698[0x10E0 - 0x698]; u8 f10E0[1]; } S_160C40_00480170;
 extern S_160C40_00480170 D_00160C40;
 extern u8 D_001D5468[];
-extern u8 D_001D5480[];
+extern u8 D_001D5480[] __attribute__((section(".sdata")));
 extern s32 D_L01_001E06A8;
 extern s32 D_L01_001D8318;
 extern f32 D_L01_001D831C;
@@ -181,8 +187,12 @@ void func_L01_00480170(void) {
     func_003E9270(0x520001, 0x332299DE, D_L01_001D8334, D_L01_001D8338, D_L01_001D833C, D_L01_001D8340, 0.0035f, 0.006f);
     func_003E9270(0x520002, 0x332299DE, D_L01_001D831C, D_L01_001D832C, D_L01_001D8324, D_L01_001D8330, 0.0035f, 0.006f);
     func_003E8A08(0x520000, 0x520001, 0x520002);
-    for (n = 0; n < 19; n++) {
-        D_001D5480[n] = D_001D5468[n];
+    {
+        u8 *d = D_001D5480;
+        u8 *p = D_001D5468;
+        for (n = 18; n != -1; n--) {
+            *d++ = *p++;
+        }
     }
 }
 /* localdecomp:end func_L01_00480170 */

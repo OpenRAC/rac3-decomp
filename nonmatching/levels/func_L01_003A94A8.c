@@ -1,4 +1,9 @@
 /* func_L01_003A94A8 (Claude wave 14 r73, 2026-11-28). Replaces the earlier draft of this function (Codex wave 8 near miss). */
+/* w4c (2026-11-30): 204 -> 186 diff. scale is no longer bumped in place: both func_0038CF68 calls take
+ * `scale + 0.75f`; cse turns the two adds into one pseudo, so combine no longer folds the call result's copy into
+ * the add and retail's `mov.s $f20,$f0` ... `add.s $f20,$f20,$f21` appear. Left: the extra $fp (sd $fp), the
+ * saved-register order, the VU0 interleave after func_L01_00443A18, an unfilled jal slot. The index-source uv
+ * loops on top give 232 (108 aligned). */
 /* PAL near miss (wr73, wave 14): 204 words differ (wave10/p10/check.py, level 01, the file's flags); the
  * Codex wave 8 draft before it did not compile (literal newlines in its asm strings) and used one asm block
  * per vector op. This version is plain C with the vu0.h helpers (vec_add_ab/vec_sub_ab/vec_sub_ba/vec_copy),
@@ -43,14 +48,13 @@ void func_L01_003A94A8(u8 *obj) {
     scale = func_L01_00443A18(0.0f, 0.2f);
     vec_sub_ba(&diff, &pos, &offset);
     vec_copy(&cam2, &D_L01_001E29C0);
-    scale += 0.75f;
     vec_copy(&cam0, &D_L01_001E29C0);
     vec_sub_ab(&a, &pos, &cam2);
     vec_sub_ab(&b, &offset, &cam0);
     func_0038CE90((u8 *)&a, (u8 *)&a, (u8 *)&diff);
-    func_0038CF68((u8 *)&a, &a, scale);
+    func_0038CF68((u8 *)&a, &a, scale + 0.75f);
     func_0038CE90((u8 *)&b, (u8 *)&b, (u8 *)&diff);
-    func_0038CF68((u8 *)&b, &b, scale);
+    func_0038CF68((u8 *)&b, &b, scale + 0.75f);
     packet.state[1] = func_00389598(0x3F);
     packet.state[2] = 0xFF9000000260L;
     packet.state[3] = 0x8000000048L;

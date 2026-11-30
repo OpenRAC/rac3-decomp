@@ -1,3 +1,4 @@
+/* w4c (2026-11-30, nobetter): measured under @ps2as (211, 90 aligned; the file line gives 208): retail keeps m in fp and spills both [n][1]/[n+1][1] row givs (0x1C/0x20), here the 0xC giv takes fp and m is spilled; chained stores written n-first for the position rows (213) or for the uv rows (210) do not flip it. */
 /* PAL near miss (Codex wave 11): near miss: 208 words differ in its file's context with the file's flags.
  * Replaces the earlier draft (Codex wave 6 near miss: 211 words differ under tools/check.py in its file's context with the file's flags, measured 2026-11-21;
  * this one: 208).

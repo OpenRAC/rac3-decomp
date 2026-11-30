@@ -1,3 +1,4 @@
+/* w4c (2026-11-30, nobetter): a static inline u16 helper `return ++*c;` for the three 0x4F6 counter tests (same bytes, one andi 1); an s16 v local (171); `(s16)v > (p[0] >> 1)` and a re-read of the stored s16 at 0x218 for the compare (169, same bytes as the draft). */
 /* PAL near miss (wave 13 r28, 2026-11-28), first draft (fresh entry; from the functional C, 381 diff -> 169 with the
  * file's flags). Changed: case 10's body placed between cases 5 and 6 (retail text order; its jump to
  * func_L07_003BE708 is cross-jumped with case 9), saved copy of obj+0x10 as a union declared before tmp (0x10/0x20

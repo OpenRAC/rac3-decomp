@@ -1,3 +1,4 @@
+/* w4c (2026-11-30, nobetter): under the cut line, the pos copies as vu0_v4 struct assignments (`p->pos = tmp;`, and `tmp = p->pos;` too) instead of the u128_t copies: same 2 diff, so the lh a1 (q->h8) dependence on the sq is not type-based (two argument bases alias in alias.c whatever the types). */
 /* func_L33_0034EE00 (Claude wave 14 r72, 2026-11-28). Replaces the earlier draft of this function (sonnet-b30-j3d near miss (round 19)). */
 /* PAL near miss (wave 14 r72, 2026-11-28): func_L33_0034EE00 (1104 B, level 33 only), a particle's per-frame update
  * (the bigger sibling of func_L33_0034F250). First plain-C version that compiles under its file's own line
