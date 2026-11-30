@@ -1,3 +1,4 @@
+/* w4b (2026-11-30): 133 -> 69. The second effect call's size is written in place as `scale * 6.0f * 210000.0f` (no `scale *= 6.0f` statement): the multiply now stays after the second func_00382498 call as in retail. Left: that temporary is in $f12 (retail reuses $f20); &b of the else branch kept in $fp; *list re-read in the hit loop. Tried without gain: `(scale *= 6.0f) * 210000.0f` (133), `scale *= 6.0f` before n or r (133), `6.0f * scale` (69), `scale * (6.0f * 210000.0f)` (214), block-scoped vectors per branch and hit[] in the hit block (117, frame 0xF0). */
 /* func_L19_0035D2B8 (Claude wave 14 r61, 2026-11-28). Replaces the earlier draft of this function (NTSC-U draft of `func_L19_0035C238`). */
 /* func_L19_0035D2B8 (PAL, level 19), near miss (wave 14 r61): 133 differences (wave10/p10 check, the file's line
    -mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as). The previous draft was the NTSC-U twin's C
@@ -58,8 +59,7 @@ void func_L19_0035D2B8(u8 *m, s32 *colors) {
                 func_L01_004713C8(&a, D_L19_001D66F0, (r * 5 + 2) / 6, colors[0], n, 127, 127, scale * 210000.0f, 2100.0f, -0.0012f, 1);
                 n = -(n * 2);
                 r = func_00382498(10, 15);
-                scale *= 6.0f;
-                fx = func_L01_004713C8(&a, D_L19_001D66F0, (r * 5 + 2) / 6, colors[1], n, 48, 48, scale * 210000.0f, 4200.0f, -0.0012f, 0);
+                fx = func_L01_004713C8(&a, D_L19_001D66F0, (r * 5 + 2) / 6, colors[1], n, 48, 48, scale * 6.0f * 210000.0f, 4200.0f, -0.0012f, 0);
             } else {
                 a = *v;
                 b = v[1];
@@ -76,8 +76,7 @@ void func_L19_0035D2B8(u8 *m, s32 *colors) {
                 func_L01_004713C8(&c, D_L19_001D66F0, (r * 5 + 2) / 6, colors[0], n, 127, 127, scale * 210000.0f, 2100.0f, -0.0012f, 1);
                 n = -(n * 2);
                 r = func_00382498(10, 15);
-                scale *= 6.0f;
-                fx = func_L01_004713C8(&c, D_L19_001D66F0, (r * 5 + 2) / 6, colors[1], n, 48, 48, scale * 210000.0f, 4200.0f, -0.0012f, 0);
+                fx = func_L01_004713C8(&c, D_L19_001D66F0, (r * 5 + 2) / 6, colors[1], n, 48, 48, scale * 6.0f * 210000.0f, 4200.0f, -0.0012f, 0);
             }
             if (fx)
                 fx[2] = **(u8 **)(eed + 0xD4);

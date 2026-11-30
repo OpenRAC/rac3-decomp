@@ -1,3 +1,4 @@
+/* w4b (2026-11-30, no gain): retail rebuilds pt = &trails[i].point[0] with madd from the spilled i and trails; pt from trails[next - 1] (316), the outer loop as for (171), the ring loop in index form with it (311). */
 /* func_L01_00348E30 (Claude wave 14 r73, 2026-11-28). Replaces the earlier draft of this function (Codex wave 8 near miss). */
 /* PAL near miss (wr73, wave 14): 169 words differ (wave10/p10/check.py, level 01, the file's flags), from the
  * Codex wave 8 draft's 312, with the same instruction count as retail (358). Changes: the nine VU sequences use

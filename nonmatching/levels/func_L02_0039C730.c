@@ -1,3 +1,4 @@
+/* w4b (2026-11-30, no gain): the scale test as `if (g != 0) { if (g == st->x10) goto moved; scale = 1.5f; } else scale = 3.0f;` gives retail's branch layout (beql g==0 to the 3.0f arm, 1.5f arm first) at the same 167 (the &dir address stays at the join, retail sets s0 in each arm); `g == 0` first (169), `scale = 3.0f; if (g) scale = 1.5f;` (168), if/else (167), a pointer local for self + 0x10 before or after st (253). */
 /* func_L02_0039C730 (Claude wave 14 r74, 2026-11-28). First draft kept here. */
 /* r74 wave 14 (2026-11-28), first draft (fresh entry), from the functional C. 167 diff / 52 aligned rows at level 02 under
  * the file's line (377 retail instructions, 375 here). Forms that retail's code fixes: a switch on self[0x20] (beqz to case 0,

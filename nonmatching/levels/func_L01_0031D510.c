@@ -1,3 +1,4 @@
+/* w4b (2026-11-30): 142 -> 139 (with the divs row). The damage record's fields are set before its direction copy (kind, owner, enabled, power, then dir = vars: retail loads vars after those stores), and the trail size is `size + 10000.0f` at the call (no change alone). Left: retail keeps obj + 0x10 in $s1 from before the third func_0038D850 call to func_003D4D00 (here it is rebuilt at the call, and s1/s4, s5/s6 swap), the hoisted 1.0f/65000.0f order, the trail call's movz. */
 /* func_L01_0031D510 (Claude wave 14 r71, 2026-11-28). First draft kept here. */
 /* PAL near miss (r71, wave 14, 2026-11-28), first draft: 142 differences (wave10/p10/check.py, level 01, the file's flags,
  * with the divs_nops row this function needs: NEEDS divs row 'func_L01_0031D510 2' (two nops before its one div.s)).
@@ -115,8 +116,8 @@ void func_L01_0031D510(u8 *obj) {
                 func_003C4098(b, a, c, (f32)i * 0.3333f);
                 life = func_00382468(6);
                 sign = func_00382468(2);
-                size = (f32)*(s32 *)(vars + 0x28) / 42.0f * 65000.0f + 10000.0f;
-                p = func_L01_004669B0(0.025f, 1.0f, 1.0f, size,
+                size = (f32)*(s32 *)(vars + 0x28) / 42.0f * 65000.0f;
+                p = func_L01_004669B0(0.025f, 1.0f, 1.0f, size + 10000.0f,
                     (u8 *)b, sign ? -life : life, (f32 *)D_L01_001D66B0, 0x80808080, 1);
                 if (p != 0) {
                     u8 *q = p + 0x20;
@@ -163,11 +164,11 @@ void func_L01_0031D510(u8 *obj) {
             func_0038D850(obj + 0xC0, obj + 0xC0, vars + 0x10);
             func_0038D850(obj + 0xD0, obj + 0xD0, vars + 0x10);
             func_0038D850(obj + 0xE0, obj + 0xE0, vars + 0x10);
-            *(Q_0031D510 *)dmg.dir = *(Q_0031D510 *)vars;
-            dmg.owner = obj;
             dmg.kind = 0x01030000;
-            dmg.power = D_L01_002C5600[D_001425C0[0x13]].f6C;
+            dmg.owner = obj;
             dmg.enabled = 1;
+            dmg.power = D_L01_002C5600[D_001425C0[0x13]].f6C;
+            *(Q_0031D510 *)dmg.dir = *(Q_0031D510 *)vars;
             func_0038CF68(dmg.dir, (s32)dmg.dir, 1.0f);
             dmg.dir[3] = 5627.9248046875f;
             dmg.type = 3;

@@ -1,3 +1,4 @@
+/* w4b (2026-11-30): 140 -> 38 (same line, --flags=-fsched-interblock). The .w store of D[i][0] written as `((f32 *)D_L01_00279480[i])[3] = 0.04f;` (the same with `*(f32 *)((u8 *)D[i] + 0xC)`): the multiplies and the whole first loop now line up. Left: gcc folds D + 0xC into a constant that loop.c hoists into $s0 (retail keeps the high half in $s0 and copies the row address, move a1,a2), and the alpha mul.s operands. Tried: a row pointer p (184), struct copy of origin (184/140), (u32)i (184), ((f32 *)D[next - 1])[3] (162), (*(vu0_v4 *)D[i]).w (184), the alpha product with its operands swapped (no change). */
 /* c53 cut pass (wave 14c, 2026-11-28), from r74's near. Needs the existing line of L01_003405B8.c,
  * '-O2 -G8 -fopt-stack -mno-check-zero-division -mvu0-use-vf0-vf2 @ps2as' (the file's line without
  * -fno-sched-interblock: retail's k loop hoists the call's argument loads, k++ and the pointer steps above
@@ -41,7 +42,7 @@ void func_L01_00342640(u8 *self) {
             for (j = 1; j < 10; j++)
                 vec_sub_ab(&delta[j], &D_L01_00279480[i][j], &D_L01_00279480[i][j - 1]);
             *(vu0_q *)D_L01_00279480[i] = *(vu0_q *)&origin;
-            D_L01_00279480[next - 1][0].w = 0.04f;
+            ((f32 *)D_L01_00279480[i])[3] = 0.04f;
             for (j = 1; j < 10; j++) {
                 vec_add_ab(&D_L01_00279480[i][j], &D_L01_00279480[i][j - 1], &delta[j]);
                 D_L01_00279480[i][j].w = 0.04f;

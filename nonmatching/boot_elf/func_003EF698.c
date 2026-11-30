@@ -1,3 +1,4 @@
+/* w4b (2026-11-30, no gain): both draws written out in the function without the draw inline (178), with `col` passed directly (182) and with b's four fields chained (179). */
 /* func_003EF698 (boot_elf), near miss. FE-A1 2026-11-22 (175, frontbin; the boot_elf Codex wave 6 draft 177), NM-FE6
    2026-11-22 (lead: 187), PASS-P5 2026-11-23: 146 differences (tools/check.py) with its file's line
    (src/boot_elf/text/3EF658.c: -mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses

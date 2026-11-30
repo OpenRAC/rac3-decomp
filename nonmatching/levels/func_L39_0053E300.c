@@ -1,3 +1,4 @@
+/* w4b (2026-11-30): 161 -> 44, NEEDS A CUT onto '-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as' (checked with --flags=-mvu0-use-vf0-vf2; without the flag the helpers do not compile here). The VU0 asm blocks are include/vu0.h's vec_copy/vec_sub_ab/vec_sub_ba/vec_add_ba (load order as retail's lqc2), and the second packet's colours as `q.c[3] = q.c[2] = ...`. The function is the last of L39_0053DA40.c, so the cut is 0x0053E300 to the file's end (8-aligned). Left: the colour-table address and lbu order, the uv constant registers (1.0f/5.0f in f0/f1 swapped) and the first colour store order, the uv loop counter (a3 for a0), vec_copy's lqc2 after e's first load (retail loads e's a0->pos first; writing e first gives 152). */
 /* PAL near miss (wave 13, r23), first draft of a fresh entry: 161 words differ in its file's context with
  * the file's flags, measured with the divs row `func_L39_0053E300 2 2 2 2` injected (four div.s, two nops
  * each; the row is not in config/levels/divs_nops.txt yet).
@@ -15,6 +16,7 @@
  * in a3/a2 across it, and the colour/uv store order (c[] chain orders tried: no better).
  */
 #include "common.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L39_0053E300 */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_0053E300;
@@ -96,21 +98,15 @@ void func_L39_0053E300(O_0053E300 *a0) {
     }
     d = a0->pos;
     d.z = 500.0f;
-    __asm__("lqc2 $vf1, %1\n\tsqc2 $vf1, %0" : "=m"(pos) : "m"(a0->pos));
-    __asm__("lqc2 $vf2, %1\n\tlqc2 $vf1, %2\n\tvsub.xyz $vf2, $vf2, $vf1\n\tsqc2 $vf2, %0"
-            : "=m"(e) : "m"(a0->pos), "m"(D_L39_0024DE80[D_L39_00241118].pos));
-    __asm__("lqc2 $vf2, %2\n\tlqc2 $vf1, %1\n\tvsub.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-            : "=m"(f) : "m"(d), "m"(pos));
+    vec_copy(&pos, &a0->pos);
+    vec_sub_ab(&e, &a0->pos, &D_L39_0024DE80[D_L39_00241118].pos);
+    vec_sub_ab(&f, &d, &pos);
     func_0038CE90(&c0, &e, &f);
     func_0038CF68(&c0, &c0, 2.0f);
-    __asm__("lqc2 $vf2, %2\n\tlqc2 $vf1, %1\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-            : "=m"(q.v[0]) : "m"(a0->pos), "m"(c0));
-    __asm__("lqc2 $vf2, %1\n\tlqc2 $vf1, %2\n\tvsub.xyz $vf2, $vf2, $vf1\n\tsqc2 $vf2, %0"
-            : "=m"(q.v[1]) : "m"(a0->pos), "m"(c0));
-    __asm__("lqc2 $vf2, %2\n\tlqc2 $vf1, %1\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-            : "=m"(q.v[2]) : "m"(d), "m"(c0));
-    __asm__("lqc2 $vf1, %2\n\tlqc2 $vf2, %1\n\tvsub.xyz $vf2, $vf2, $vf1\n\tsqc2 $vf2, %0"
-            : "=m"(q.v[3]) : "m"(d), "m"(c0));
+    vec_add_ba(&q.v[0], &a0->pos, &c0);
+    vec_sub_ab(&q.v[1], &a0->pos, &c0);
+    vec_add_ba(&q.v[2], &d, &c0);
+    vec_sub_ab(&q.v[3], &d, &c0);
     func_003D2DA0(&q, 0, 0);
     func_003D93B0(&q, 0xE, 1, 0x80);
     r2 = r + 0x20;
@@ -118,7 +114,7 @@ void func_L39_0053E300(O_0053E300 *a0) {
         r2 = 0xFF;
     }
     q.c[0] = q.c[1] = 0x40000000 | (b << 16) | (g << 8) | r2;
-    q.c[2] = q.c[3] = (b << 16) | (g << 8) | r2;
+    q.c[3] = q.c[2] = (b << 16) | (g << 8) | r2;
     q.uv[0] = 0.0f;
     q.uv[1] = 0.0f;
     q.uv[2] = 0.0f;
@@ -128,14 +124,10 @@ void func_L39_0053E300(O_0053E300 *a0) {
     q.uv[6] = 1.0f;
     q.uv[7] = 1.0f;
     func_0038CF68(&c0, &c0, 6.0f);
-    __asm__("lqc2 $vf2, %2\n\tlqc2 $vf1, %1\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-            : "=m"(q.v[0]) : "m"(a0->pos), "m"(c0));
-    __asm__("lqc2 $vf2, %1\n\tlqc2 $vf1, %2\n\tvsub.xyz $vf2, $vf2, $vf1\n\tsqc2 $vf2, %0"
-            : "=m"(q.v[1]) : "m"(a0->pos), "m"(c0));
-    __asm__("lqc2 $vf2, %2\n\tlqc2 $vf1, %1\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-            : "=m"(q.v[2]) : "m"(d), "m"(c0));
-    __asm__("lqc2 $vf2, %1\n\tlqc2 $vf1, %2\n\tvsub.xyz $vf2, $vf2, $vf1\n\tsqc2 $vf2, %0"
-            : "=m"(q.v[3]) : "m"(d), "m"(c0));
+    vec_add_ba(&q.v[0], &a0->pos, &c0);
+    vec_sub_ab(&q.v[1], &a0->pos, &c0);
+    vec_add_ba(&q.v[2], &d, &c0);
+    vec_sub_ab(&q.v[3], &d, &c0);
     func_003D2DA0(&q, 0, 0);
 }
 /* localdecomp:end func_L39_0053E300 */

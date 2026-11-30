@@ -1,3 +1,4 @@
+/* w4b (2026-11-30, no gain): loop 1 with a walking D pointer (dp, dp - 1: 259) and with j == count - 1 (262). */
 /* Wave 13 (r27, 2026-11-28) replaces the earlier draft of this function (Codex wave 8 near miss). */
 #include "common.h"
 
