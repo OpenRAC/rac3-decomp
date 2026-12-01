@@ -509,19 +509,21 @@ class LevelDivsNopsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             table = os.path.join(d, "divs_nops.txt")
             with open(table, "w") as f:
-                f.write("# comment\nfunc_L08_00000010 2 0 1\nfunc_L09_00000020 1\nfunc_L08_00000030\n")
+                f.write("# comment\nfunc_L08_00000010 2 0 1\nfunc_L09_00000020 1\n"
+                        "func_L08_00000030\nfunc_U_L08_00000040 2\n")
             rows = level_tree.read_divs_nops(table)
-            self.assertEqual(sorted(rows), ["func_L08_00000010", "func_L09_00000020"])
-            places = [(0x00400010, ["func_L08_00000010"]), (0x00400030, ["func_L08_00000030"])]
+            self.assertEqual(sorted(rows), ["func_L08_00000010", "func_L09_00000020", "func_U_L08_00000040"])
+            places = [(0x00400010, ["func_L08_00000010"]), (0x00400030, ["func_L08_00000030"]),
+                      (0x00400040, ["func_U_L08_00000040"])]
             level_tree.write_divs_nops(d, 8, places, rows)
             with open(os.path.join(d, "divs_nops.txt")) as f:
                 lines = [l for l in f if not l.startswith("#")]
-            self.assertEqual(lines, ["func_00400010 2 0 1\n"])  # under the level's own names
+            self.assertEqual(lines, ["func_00400010 2 0 1\n", "func_00400040 2\n"])
 
     def test_committed_table_parses(self):
         import level_tree
         for name, line in level_tree.read_divs_nops().items():
-            self.assertTrue(re.match(r"func_L\d\d_[0-9A-F]{8}$", name), name)
+            self.assertIsNotNone(re.fullmatch(r"func_(?:U_)?L\d\d_[0-9A-F]{8}", name), name)
             self.assertTrue(all(re.match(r"\d+w?$", x) for x in line.split()[1:]), line)
 
 
