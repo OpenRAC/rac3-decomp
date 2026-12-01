@@ -66,6 +66,11 @@ void func_L01_00421988(s32 mode, s32 a1, s32 a2, f32 f) {
 /* localdecomp:end func_L01_00421988 */
 
 /* localdecomp:start func_L01_00421A30 */
+__asm__(".extern D_L01_001D6A08, 4");
+__asm__(".extern D_L01_001D6A0C, 4");
+__asm__(".extern D_L01_001D6A10, 4");
+__asm__(".extern D_L01_001D6A14, 4");
+__asm__(".extern D_L01_001D6A18, 4");
 extern u8 D_L01_001D6808;
 __asm__(".extern D_L01_001D6808, 1");
 extern u8 *D_L01_001D67C8;
