@@ -1,3 +1,4 @@
+/* s2 (2026-11-30): 41 -> 39 aligned differences (difflib over check.py's two columns) from declarations alone: func_L01_00446760 with parameter order iiifi. Found by a sweep over each extern's .sdata attribute, .extern size line, callee return type (a value call sets $v0/$f0, which changes the scheduler's dependent counts) and callee parameter order. */
 /* r2i (2026-11-30): 69 -> no gain in the effect size: scale *= 6.0f after the second func_00382498 call (133, the in-place multiply still lands in the first call's delay slot), a block-local s6 = scale * 6.0f (69), (scale = scale * 6.0f) * 210000.0f (133). *list read at every use in the hit loop (no obj local): the hit-loop body then matches retail's instructions (re-reads, lui 0x1a, bbit/vsub) but for registers, 141 overall because the callback's lui 0x36 is hoisted into $fp at the prologue (and fp pressure moves the entry beql). */
 /* w4b (2026-11-30): 133 -> 69. The second effect call's size is written in place as `scale * 6.0f * 210000.0f` (no `scale *= 6.0f` statement): the multiply now stays after the second func_00382498 call as in retail. Left: that temporary is in $f12 (retail reuses $f20); &b of the else branch kept in $fp; *list re-read in the hit loop. Tried without gain: `(scale *= 6.0f) * 210000.0f` (133), `scale *= 6.0f` before n or r (133), `6.0f * scale` (69), `scale * (6.0f * 210000.0f)` (214), block-scoped vectors per branch and hit[] in the hit block (117, frame 0xF0). */
 /* func_L19_0035D2B8 (Claude wave 14 r61, 2026-11-28). Replaces the earlier draft of this function (NTSC-U draft of `func_L19_0035C238`). */
@@ -35,7 +36,7 @@ void func_L19_0035D2B8(u8 *m, s32 *colors) {
     extern s32 func_003D4D00(f32, void *, s32, void *, s32);
     extern s32 func_00382348(void *);
     extern void func_0038CF68(void *, void *, f32);
-    extern void func_L01_00446760(void *, void *, s32, void *, f32);
+    extern void func_L01_00446760(void *, void *, s32, f32, void *);
     extern void func_L01_00446978(void *, void *);
     extern void func_003C4138(f32, f32, void *);
     extern void func_L01_00404A10(void *, void *);
@@ -92,7 +93,7 @@ void func_L19_0035D2B8(u8 *m, s32 *colors) {
                 if ((func_00382348(obj) || (*(u16 *)(obj + 0x34) & 0x4000)) && obj != (u8 *)D_001A4BE0.x25C0) {
                     vec_sub_ab(&a, obj + 0x10, (u8 *)&D_001A4BE0 + 0xE0);
                     func_0038CF68(&a, &a, 2.0f);
-                    func_L01_00446760(hit, m, 0x410000, &a, 2.0f);
+                    func_L01_00446760(hit, m, 0x410000, 2.0f, &a);
                     *(Q_35D2B8 *)hit = *(Q_35D2B8 *)&a;
                     *(s32 *)(hit + 0x20) = 1;
                     *(f32 *)(hit + 0xC) = 5627.9248f;

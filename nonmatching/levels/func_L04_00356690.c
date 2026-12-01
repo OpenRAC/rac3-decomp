@@ -1,3 +1,4 @@
+/* s5 (2026-11-30): 109 -> 105 aligned differences by switching vec_add / vec_sub helper variants (_ab against _ba, which decides the vf1 / vf2 roles and the lqc2 order), one call at a time, keeping each switch that lowers the aligned count. */
 /* w5c (2026-11-30): 332 -> 138 (divs row 2 injected): cc[1]'s D_L04_001DD37C reads go through D_L04_001DD378_00356690[1] (s32[2] alias, .extern 16), a small symbol at an offset that reorg never puts in a delay slot, so the bc1f slot keeps retail's nop (all reads through the alias: also 138). Left: frame 0x5C0 against 0x590 (0x30 more stack, saves at 0x560), the VU0 loop's pointer registers and order. */
 /* func_L04_00356690 (Claude wave 14 r72, 2026-11-28). First draft kept here. */
 /* PAL near miss (wave 14 r72, 2026-11-28): func_L04_00356690 (1684 B, level 04 only), the draw callback that
@@ -151,9 +152,9 @@ void func_L04_00356690(void *arg) {
         vec_add_ba(&mesh[1][i], &D_L04_001DD3D0[i], &vV);
         vec_copy(&tC, &D_L04_001DD410[i]);
         vec_copy(&tB, &D_L04_001DD3D0[i]);
-        vec_add_ab(&mesh[2][i], &tC, &vV);
+        vec_add_ba(&mesh[2][i], &tC, &vV);
         vec_copy(&tC2, &D_L04_001DD410[i]);
-        vec_add_ab(&tB, &tB, &vV);
+        vec_add_ba(&tB, &tB, &vV);
         vec_copy(&tB2, &D_L04_001DD3D0[i]);
         vec_copy(&mesh[3][i], &tB);
         vec_copy(&tB, &D_L04_001DD410[i]);

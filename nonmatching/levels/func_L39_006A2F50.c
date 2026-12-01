@@ -1,3 +1,4 @@
+/* s1 (2026-11-30): 36 diff with @ps2as (was 53): f8_006A2F50 takes the text limit as a parameter (t->max = max, called with 0x20), so the constant is loaded before the helper's inner call and lives across it in $s1 at the sixth text widget too, as in func_L39_0068FFD8's T_init; D_L39_002487C0 as a sized small array [2] (placeholder size). Left: the three saved registers of self / %hi(D_L39_004B0430) / &spin are rotated (retail $fp / $s6 / $s7; -dl here: &spin 10 refs / 340, self 9 / 380, the high part 10 / 438, so retail's order needs &spin and self at 7 refs or fewer, i.e. their uses inside the helpers on the helpers' own parameter pseudos), two lw $a0 / lwc1 orders and the cell helper's store order. A single-statement move search finds nothing below 36. */
 /* r2h (2026-11-30): 53 (was 63): f8 and t7 take (w, h, x, y) so the table loads come in retail's D[2], D[3], D[0]
  * order at those calls; the same for l1 (54) and k6 (56) is not better. u8 *const self, a sized const table: 63;
  * a non-const table: 432; calling func_L39_0068CD28 directly in the helpers: 63. Left: fp/s6/s7 roles and the l1 calls'
@@ -97,7 +98,7 @@ typedef struct M_006A2F50 {
 extern u8 D_L39_0047D858[];
 extern char D_L39_00248698[];
 extern const f32 D_L39_004B0430[];
-extern s32 D_L39_002487C0[];
+extern s32 D_L39_002487C0[2];
 
 static __inline__ void item_006A2F50(void *it, void *name, f32 x, f32 y, f32 w, f32 h) {
     extern void func_L39_0068CD28(void *, void *, f32, f32, f32, f32);
@@ -116,12 +117,12 @@ static __inline__ void cell_006A2F50(S_006A2F50 *it) {
     it->f5C = 0x706EC8FF;
 }
 
-static __inline__ void f8_006A2F50(F_006A2F50 *t, void *text, f32 w, f32 h, f32 x, f32 y) {
+static __inline__ void f8_006A2F50(F_006A2F50 *t, void *text, f32 w, f32 h, f32 x, f32 y, s32 max) {
     item_006A2F50(t, text, x, y, w, h);
     t->h.type = 8;
     t->b48 = 0;
     t->b114 = 0;
-    t->max = 0x20;
+    t->max = max;
     t->b115 = 0;
     t->b116 = 0;
 }
@@ -229,12 +230,12 @@ void *func_L39_006A2F50(u8 *self) {
         } while (--n != -1);
     }
 
-    f8_006A2F50(&f1, func_00381FF0(0xFE6), D_L39_004B0430[2], D_L39_004B0430[3], D_L39_004B0430[0], D_L39_004B0430[5] * 0.0f + D_L39_004B0430[1]);
-    f8_006A2F50(&f2, func_00381FF0(0xFE9), D_L39_004B0430[2], D_L39_004B0430[3], D_L39_004B0430[0], D_L39_004B0430[5] + D_L39_004B0430[1]);
-    f8_006A2F50(&f3, func_00381FF0(0xFEA), D_L39_004B0430[2], D_L39_004B0430[3], D_L39_004B0430[0], D_L39_004B0430[5] * 2.0f + D_L39_004B0430[1]);
-    f8_006A2F50(&f4, func_00381FF0(0x116C), D_L39_004B0430[2], D_L39_004B0430[3], D_L39_004B0430[0], D_L39_004B0430[5] * 3.0f + D_L39_004B0430[1]);
+    f8_006A2F50(&f1, func_00381FF0(0xFE6), D_L39_004B0430[2], D_L39_004B0430[3], D_L39_004B0430[0], D_L39_004B0430[5] * 0.0f + D_L39_004B0430[1], 0x20);
+    f8_006A2F50(&f2, func_00381FF0(0xFE9), D_L39_004B0430[2], D_L39_004B0430[3], D_L39_004B0430[0], D_L39_004B0430[5] + D_L39_004B0430[1], 0x20);
+    f8_006A2F50(&f3, func_00381FF0(0xFEA), D_L39_004B0430[2], D_L39_004B0430[3], D_L39_004B0430[0], D_L39_004B0430[5] * 2.0f + D_L39_004B0430[1], 0x20);
+    f8_006A2F50(&f4, func_00381FF0(0x116C), D_L39_004B0430[2], D_L39_004B0430[3], D_L39_004B0430[0], D_L39_004B0430[5] * 3.0f + D_L39_004B0430[1], 0x20);
     t7_006A2F50(&txt, func_00381FF0(0x1607), D_L39_00248698, D_L39_004B0430[2], D_L39_004B0430[3], D_L39_004B0430[0], D_L39_004B0430[5] * 4.0f + D_L39_004B0430[1]);
-    f8_006A2F50(&f6, func_00381FF0(0x116D), D_L39_004B0430[2], D_L39_004B0430[3], D_L39_004B0430[0], D_L39_004B0430[5] * 5.0f + D_L39_004B0430[1]);
+    f8_006A2F50(&f6, func_00381FF0(0x116D), D_L39_004B0430[2], D_L39_004B0430[3], D_L39_004B0430[0], D_L39_004B0430[5] * 5.0f + D_L39_004B0430[1], 0x20);
     l1_006A2F50(&l7, func_00381FF0(0x169D), D_L39_004B0430[0], D_L39_004B0430[5] * 10.0f + D_L39_004B0430[1], D_L39_004B0430[2], D_L39_004B0430[3]);
     l1_006A2F50(&l8, D_L39_00248698, 0.0f, 0.0f, 0.0f, 0.0f);
 

@@ -1,3 +1,5 @@
+/* s6 (2026-12-01): divs row 'func_L04_003E5940 2 2' added to config/levels/divs_nops.txt: 33 aligned rows (48 without it). Left: (1) t.x / t.y get $f1 / $f0 swapped (retail: y loaded and divided first, in $f1); swapping the two statements gives the other order with the same count; (2) the three pointers and the counter of the i loop are a permutation ($a2 / $a1 / $a0 / $v1 in retail); the three statements in any other order are worse (37-45); (3) retail's loop tail reads self[0x21] twice (self is reloaded from 0x110($sp) for the 0xFF test and again for the limit test), here once. No form gives the second read: while with p++ in the body, for (;;) with breaks (61), a group variable assigned in the first or second test (33-57), (self[0x21] & 0xFF) (33), (s8) != -1 (41). */
+/* s2 (2026-11-30): 48 -> 37 aligned differences (difflib over check.py's two columns) from declarations alone: D_L04_001DF214 declared in .sdata. Found by a sweep over each extern's .sdata attribute, .extern size line, callee return type (a value call sets $v0/$f0, which changes the scheduler's dependent counts) and callee parameter order. */
 /* w3c (2026-11-30), 75 (with divs 2 2): D_L04_001E2680 read directly with no g local (86), both loads into block locals first in either order (75), both quotients into locals first and stored y-then-x or x-then-y in all orders (75, identical bytes): the f0/f1 choice does not follow statement order. */
 /* Round 10 (sonnet b18-q3): measured with the divs_nops row `func_L04_003E5940 2 2` it is 75 diff (245 without the row). With `t.x` written first
    retail's order of the two loads and divides (+0x158 then +0x154) and of the two `swc1` is right, but the two registers are swapped (retail: y in $f1,
@@ -57,7 +59,7 @@ extern s32 D_L04_001DF204;
 extern s32 D_L04_001DF208;
 extern s32 D_L04_001DF20C;
 extern f32 D_L04_001DF210;
-extern f32 D_L04_001DF214[];
+extern f32 D_L04_001DF214[] __attribute__((section(".sdata")));
 extern f32 D_L04_001DF230;
 extern long func_00389598(s32);
 extern void func_0038D570(void *, void *);

@@ -171,4 +171,60 @@ s32 func_L39_00519828(N_00519828 *arg0) {
 }
 /* localdecomp:end func_L39_00519828 */
 
-INCLUDE_ASM("asm/levels", func_L39_00519910);
+/* localdecomp:start func_L39_00519910 */
+typedef struct N_00519910 {
+    struct N_00519910 *next;
+    struct N_00519910 *prev;
+    s32 f8;
+    s32 pC[2];
+    s32 f14;
+    s32 p18[0x13];
+    s32 f64;
+    s32 f68;
+    s32 f6C;
+} N_00519910;
+extern N_00519910 *D_L39_0046F550 __attribute__((section(".data")));
+extern N_00519910 *D_L39_0046F554 __attribute__((section(".data")));
+extern N_00519910 *func_L39_00518FE0(s32);
+extern void func_0011D534(void *, s32, s32);
+s32 func_L39_00519910(s32 arg0, s32 arg1) {
+    P_00519600 *p;
+    N_00519910 *n;
+    N_00519910 *t;
+    s32 r;
+
+    p = func_L39_005190E8(0);
+    if (p == 0) return -1;
+    if (arg0 != 2) return func_L39_005192A8(p, 0x60);
+    r = func_L39_00519568();
+    switch (arg1) {
+    case 2:
+        arg1 = 0;
+        break;
+    case 1:
+    case 3:
+        break;
+    default:
+        return func_L39_005192A8(p, 0x6B);
+    }
+    n = func_L39_00518FE0(0x70);
+    if (n == 0) return func_L39_005192A8(p, 0xC);
+    func_0011D534(n, 0, 0x70);
+    n->f14 = arg1;
+    n->f8 = r;
+    n->f64 = -1;
+    n->f68 = -1;
+    n->f6C = -1;
+    t = D_L39_0046F550;
+    n->next = t;
+    if (t != 0) {
+        t->prev = n;
+    } else {
+        D_L39_0046F554 = n;
+    }
+    n->prev = 0;
+    D_L39_0046F550 = n;
+    func_L39_005192A8(p, 0);
+    return r;
+}
+/* localdecomp:end func_L39_00519910 */

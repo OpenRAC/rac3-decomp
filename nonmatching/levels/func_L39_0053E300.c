@@ -1,3 +1,4 @@
+/* s3 (2026-11-30): 39 -> 28 aligned differences (check.py --flags=-mvu0-use-vf0-vf2, eight of the 28 are the four div.s nop pairs of the missing divs row): the colour table as one typed array of known size, `typedef struct { u8 r, g, b; } RGB; extern RGB D_L39_002462A8[1];` read as D_L39_002462A8[c].r / .g / .b, in place of the three byte names. With a known size the three field addresses are formed separately as in retail (sym+0, sym+2, sym+1) and the first lui / addiu pair is adjacent; unsized (`[]`) or [8] shares one base (51). The same declaration is what func_L39_0066ACA8's draft uses for this table. */
 /* w4b (2026-11-30): 161 -> 44, NEEDS A CUT onto '-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as' (checked with --flags=-mvu0-use-vf0-vf2; without the flag the helpers do not compile here). The VU0 asm blocks are include/vu0.h's vec_copy/vec_sub_ab/vec_sub_ba/vec_add_ba (load order as retail's lqc2), and the second packet's colours as `q.c[3] = q.c[2] = ...`. The function is the last of L39_0053DA40.c, so the cut is 0x0053E300 to the file's end (8-aligned). Left: the colour-table address and lbu order, the uv constant registers (1.0f/5.0f in f0/f1 swapped) and the first colour store order, the uv loop counter (a3 for a0), vec_copy's lqc2 after e's first load (retail loads e's a0->pos first; writing e first gives 152). */
 /* PAL near miss (wave 13, r23), first draft of a fresh entry: 161 words differ in its file's context with
  * the file's flags, measured with the divs row `func_L39_0053E300 2 2 2 2` injected (four div.s, two nops
@@ -17,6 +18,8 @@
  */
 #include "common.h"
 #include "vu0.h"
+typedef struct { u8 r, g, b; } RGB_0053E300;
+extern RGB_0053E300 D_L39_002462A8[1];
 
 /* localdecomp:start func_L39_0053E300 */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_0053E300;
@@ -26,9 +29,6 @@ typedef struct { u8 p0[0x18]; f32 f18; s32 f1C; u8 p20[8]; s32 f28; } S_0053E300
 typedef struct { V_0053E300 pos; u8 p10[0x450]; } Cam_0053E300;
 typedef struct { u8 p0[0x88]; s32 f88[24]; s32 fE8[8]; } G_0053E300;
 extern G_0053E300 *D_L39_00352B4C_0053E300[];
-extern u8 D_L39_002462A8[];
-extern u8 D_L39_002462A9[];
-extern u8 D_L39_002462AA[];
 extern Cam_0053E300 D_L39_0024DE80[];
 extern s32 D_L39_00241118;
 __asm__(".extern D_L39_00241118, 16");
@@ -69,9 +69,9 @@ void func_L39_0053E300(O_0053E300 *a0) {
         }
         fl = (f32)lvl;
         base = (100.0f - fl) * 255.0f / 100.0f;
-        r = (s32)((f32)D_L39_002462A8[c * 3] * fl / 100.0f + base) & 0xFF;
-        g = (s32)((f32)D_L39_002462A9[c * 3] * fl / 100.0f + base) & 0xFF;
-        b = (s32)((f32)D_L39_002462AA[c * 3] * fl / 100.0f + base) & 0xFF;
+        r = (s32)((f32)D_L39_002462A8[c].r * fl / 100.0f + base) & 0xFF;
+        g = (s32)((f32)D_L39_002462A8[c].g * fl / 100.0f + base) & 0xFF;
+        b = (s32)((f32)D_L39_002462A8[c].b * fl / 100.0f + base) & 0xFF;
     }
     func_003D93B0(&q, 0x17, 0, 0x80);
     q.c[0] = q.c[1] = 0x40000000 | (b << 16) | (g << 8) | r;

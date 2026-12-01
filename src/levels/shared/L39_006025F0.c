@@ -1,127 +1,128 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/levels", func_L39_006025F0);
+/* localdecomp:start func_L39_006025F0 */
+__asm__(".extern D_L39_00241120, 16");
+extern s32 *D_L39_00241120;
+extern s32 D_L39_00241470;
+extern f32 D_L39_00241150[] __attribute__((section(".sdata")));
 
-/* localdecomp:start func_L39_00602930 */
 typedef struct {
-    s16 f0;
-    s16 f2;
-    s16 f4;
-    s16 f6;
-    s16 f8;
-    s16 fA;
-    s16 fC;
-    s16 fE;
-    s16 f10;
-    s16 f12;
-    s16 f14;
-    s16 f16;
-    s16 f18;
-    s16 f1A;
-} S_00602930;
+    u8 *l[30];
+} Lines_006025F0;
 
-extern s32 D_L39_00240300[2];
-extern char D_L39_002453E8[];
-extern char D_L39_002453F8[];
-extern char D_L39_00245408[];
-extern char D_L39_00245440[];
-extern char D_L39_00245478[];
-extern char D_L39_00245480[];
-extern char D_L39_00245490[];
-extern s32 func_00120048(u8 *, u8 *, ...);
-extern void func_00391130();
-extern void func_L01_00412C28(s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
-extern void func_L39_00593468(void *, f32, f32, s32, char *, s32, unsigned long);
-extern void func_0038C3B0(s32, s32, s32, s32, s32, s32);
-extern void func_L39_00602D90(u8 *, s32, u32, f32, f32, f32, f32);
+typedef struct {
+    f32 *pos;
+    f32 *scale;
+    u8 pad8[0x80];
+    u8 text[0x100];
+    u8 pad188[0x8];
+    s32 n;
+    u8 pad194[0x4];
+    s32 f198;
+    u8 pad19C[0x8];
+    s32 mode;
+    u8 pad1A8[0xC];
+    s32 maxw;
+    Lines_006025F0 lines;
+} S_006025F0;
 
-void func_L39_00602930(void *a0, S_00602930 *s, s32 a2, char *a3, s32 mode, s32 center, s32 a6,
-                       s32 a7, char *a8, char *a9, u8 a10) {
-    char buf[0x200];
-    s32 old = s->f12;
-    s32 l, r, t, b;
-    s32 w, h;
-    s32 x, y;
+void func_L39_006025F0(S_006025F0 *self, s32 mode, f32 x, f32 y, s32 a4) {
+    extern void func_0011D534(void *, s32, s32);
+    extern void func_0038E150(s32);
+    extern s32 func_L01_00412750(u8 *, s32);
+    extern s32 func_L01_00412708(u8 *, s32);
+    extern s32 func_L01_00480A78(u8 *, s32, f32);
+    u8 buf[256];
+    s32 saved;
+    s32 w = 1;
+    s32 idx = 0;
+    s32 i;
+    s32 nobreak = 1;
+    s32 k;
+    s32 c;
+    u8 *p;
+    Lines_006025F0 *lines = &self->lines;
 
-    s->f12 |= 3;
-    if (a8 != 0) {
-        if (a9 != 0) {
-            if (a10 != 0) {
-                if (a7 != 0) {
-                    func_00120048(buf, D_L39_002453E8, a3, 1, a8, 1, a9);
-                } else {
-                    func_00120048(buf, D_L39_002453F8, a3, 1, 1, a8, 1, a9);
+    self->pos[0] = x;
+    self->pos[1] = y;
+    self->f198 = a4;
+    self->mode = mode;
+    self->text[0xFF] = 0;
+    self->n = 1;
+    self->maxw = 0;
+    func_0011D534(buf, 0, 0x100);
+    func_0011D534(lines, 0, 0x78);
+    saved = D_L39_00241470;
+    p = self->text;
+    lines->l[self->n - 1] = p;
+    func_0038E150(1);
+    for (i = 0; i < 0xFF && *p != 0; i++, p++) {
+        c = *p;
+        if ((u8)c == 1) {
+            *p = 0;
+            buf[idx] = 0;
+            nobreak = 0;
+            {
+                Lines_006025F0 *lp = &self->lines;
+                lp->l[self->n] = &self->text[i + 1];
+            }
+            self->n += 1;
+            if (self->mode != 1) {
+                if (self->mode < 2) {
+                    if (self->mode == 0) {
+                        w = func_L01_00412750(buf, -1);
+                    }
                 }
             } else {
-                if (a7 != 0) {
-                    func_00120048(buf, D_L39_00245408, a3, 1, a8, a9);
+                k = *D_L39_00241120;
+                if (k >= 2) {
+                    w = func_L01_00480A78(buf, -1, D_L39_00241150[k - 1] / D_L39_00241150[0]);
                 } else {
-                    func_00120048(buf, D_L39_00245440, a3, 1, 1, a8, a9);
+                    w = func_L01_00412708(buf, -1);
                 }
             }
+            idx = 0;
+            self->maxw = self->maxw < w ? w : self->maxw;
         } else {
-            if (a7 != 0) {
-                func_00120048(buf, D_L39_00245478, a3, 1, a8);
+            buf[idx] = c;
+            idx++;
+        }
+    }
+    if (nobreak != 0) {
+        switch (self->mode) {
+        case 0:
+            self->maxw = func_L01_00412750(buf, -1);
+            break;
+        case 1:
+            k = *D_L39_00241120;
+            if (k >= 2) {
+                self->maxw = func_L01_00480A78(buf, -1, D_L39_00241150[k - 1] / D_L39_00241150[0]);
             } else {
-                func_00120048(buf, D_L39_00245480, a3, 1, 1, a8);
+                self->maxw = func_L01_00412708(buf, -1);
             }
+            break;
+        case 2:
+            break;
         }
     } else {
-        func_00120048(buf, D_L39_00245490, a3);
+        switch (self->mode) {
+        case 0:
+            w = func_L01_00412750(buf, -1);
+            break;
+        case 1:
+            k = *D_L39_00241120;
+            if (k >= 2) {
+                w = func_L01_00480A78(buf, -1, D_L39_00241150[k - 1] / D_L39_00241150[0]);
+            } else {
+                w = func_L01_00412708(buf, -1);
+            }
+            break;
+        case 2:
+            break;
+        }
+        self->maxw = self->maxw < w ? w : self->maxw;
     }
-    s->f12 |= 4;
-    switch (mode) {
-    case 0:
-        func_00391130(s, a2, buf, a6);
-        break;
-    case 1:
-        func_L39_00593468(s, 1.0f, 1.0f, a2, buf, a6, 0x80000000UL);
-        break;
-    case 2:
-        ((void (*)(void *, s32, char *, s32))func_L01_00412C28)(s, a2, buf, a6);
-        break;
-    }
-    if (center) {
-        s->f0 = (D_L39_00240300[1] - s->fE) >> 1;
-        s->f2 = s->f0 + s->fE;
-        s->fA = s->f0 + (s->fE >> 1);
-    }
-    switch (mode) {
-    case 0:
-        func_00391130(s, a2, buf, a6);
-        break;
-    case 1:
-        func_L39_00593468(s, 1.0f, 1.0f, a2, buf, a6, 0x80000000UL);
-        break;
-    case 2:
-        ((void (*)(void *, s32, char *, s32))func_L01_00412C28)(s, a2, buf, a6);
-        break;
-    }
-    h = (s->fC >> 1) + 10;
-    w = (s->fE >> 1) + 5;
-    s->f12 &= ~4;
-    y = s->f8;
-    x = s->fA;
-    l = x - w;
-    r = x + w;
-    t = y - h;
-    b = y + h;
-    func_0038C3B0(l, r, t, b, 0x60, 0x600E5092);
-    func_L39_00602D90(a0, 0x60, 0x332299DE, l, r, t, b);
-    s->f12 |= 0x20;
-    s->f18 = 2;
-    s->f1A = 2;
-    switch (mode) {
-    case 0:
-        func_00391130(s, a2, buf, a6);
-        break;
-    case 1:
-        func_L39_00593468(s, 1.0f, 1.0f, a2, buf, a6, 0x80000000UL);
-        break;
-    case 2:
-        ((void (*)(void *, s32, char *, s32))func_L01_00412C28)(s, a2, buf, a6);
-        break;
-    }
-    s->f12 = old;
+    func_0038E150(saved);
+    self->scale[0] = 1.0f;
 }
-/* localdecomp:end func_L39_00602930 */
+/* localdecomp:end func_L39_006025F0 */

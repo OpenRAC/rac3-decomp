@@ -1,3 +1,5 @@
+/* s8 (2026-12-01, permuter, rejected): MATCH only with `if (v) { D_L01_001E2104 = D_L01_001E2104 + 1; *(s32 *)(v + 0x54) = 0x11; } else { the same two }` (scratch/permuter/func_L01_003A70A8/output-0-42): a dead test with identical arms, steering, not used. What it shows: retail has a basic-block boundary before the increment at sched time (each arm is scheduled alone, then jump2 merges them), so the &D_L01_001E2100 argument load is issued after the stores. A natural C form that ends a block there is the open question. */
+/* s3 (2026-11-30): 79 -> 2 aligned differences (difflib over check.py's two columns, the file's flags). The changes are in the code below (declarations as the owning file has them, block-scoped locals, store and statement order, callee prototypes); found in a pass that was stopped before it wrote its own notes, so the header's older text may describe forms this version no longer has. Left (2 rows): before the func_0038CAD0(&D_L01_001E2100) call retail issues the address load after the D_L01_001E2104 store, here it fills the empty slot after the D_L01_001E2104 load (sched2: `a0 = symbol` is one insn, ready at once). No gain: the two statements swapped (6), ++ / += forms, an s32 * prototype, .sdata on either global (2 each), the two words as one struct (12). */
 /* w6a (2026-11-30): 329 diff (was 339): the aim chain reads the hero through one local h = hero_003A70A8()
  * assigned before it (retail keeps it in $s0 there). Tried without gain: a p10 = v + 0x10 local after the second
  * func_0038D000 (437; only at the calls 414), obj + 0xD0 as a local (440/519), h only in the first arm (340) or
@@ -53,7 +55,7 @@ void func_L01_003A70A8(u8 *obj) {
     extern void func_0038D000(void *, void *, void *);
     extern f32 func_0038CF00(void *, void *);
     extern f32 func_0038DAB8(f32, f32);
-    extern u8 *func_L01_00450BB0(void *, void *, s32, f32, f32, f32, f32, f32);
+    extern u8 *func_L01_00450BB0(void *, void *, f32, f32, f32, f32, f32, s32);
     extern void func_L01_004CB128(void *, void *, s32);
     extern void func_L01_003F6F20(s32, void *, s32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
     extern s32 func_L01_004CB1F0(f32, f32);
@@ -71,14 +73,12 @@ void func_L01_003A70A8(u8 *obj) {
     u128_t a, b, c;
     u8 *v = *(u8 **)(obj + 0x68);
     u8 *target;
-    u8 *h;
+    u8 *p10;
     s32 t;
     f32 d;
     f32 ang;
     f32 w;
     f32 f13;
-    Vec4 *dir;
-    f32 k;
 
     if (obj[0x20] == 0) {
         obj[0x30] = 0xFF;
@@ -104,12 +104,13 @@ void func_L01_003A70A8(u8 *obj) {
     func_0038D000(&b, D_L01_001DE310, obj + 0xC0);
     vec_add_ab(&b, &b, obj + 0x10);
     *(u128_t *)(v + 0x20) = b;
+    p10 = v + 0x10;
     func_0038CF68(v + 0x40, (Vec4 *)(obj + 0xD0), -20.0f);
     func_0038CF68(v + 0x30, (Vec4 *)(*(u8 **)(hero_003A70A8() + 0x25C0) + 0xC0), 1.0f);
     if (D_L01_001DAFF0 != 0) {
-        target = func_L01_00450BB0(v + 0x10, v + 0x30, 0, 0.34906584f, 0.17453292f, 50.0f, 0.78539819f, 0.78539819f);
+        target = func_L01_00450BB0(p10, v + 0x30, 0.34906584f, 0.17453292f, 50.0f, 0.78539819f, 0.78539819f, 0);
     } else {
-        target = func_L01_00450BB0(v + 0x10, v + 0x30, 0, 0.052359879f, 0.10471976f, 35.0f, 0.78539819f, 0.78539819f);
+        target = func_L01_00450BB0(p10, v + 0x30, 0.052359879f, 0.10471976f, 35.0f, 0.78539819f, 0.78539819f, 0);
     }
     if (*(u8 **)(hero_003A70A8() + 0x1430) != 0) {
         *(u8 **)(hero_003A70A8() + 0xBD8) = *(u8 **)(hero_003A70A8() + 0x1430);
@@ -129,37 +130,32 @@ void func_L01_003A70A8(u8 *obj) {
             *(u8 **)(hero_003A70A8() + 0xBD8) = target;
         }
     }
-    h = hero_003A70A8();
-    if (*(s16 *)(h + 0x2874) != 0 && *(s32 *)(h + 0x25C4) != 0x1D &&
-        (*(s32 *)(h + 0x16B0) == 0 || *(s32 *)(h + 0x1430) != 0)) {
-        dir = (Vec4 *)(obj + 0xD0);
-        k = -20.0f;
-    } else if (*(s32 *)(h + 0x25C4) == 0x1D ||
-               (*(s32 *)(h + 0x16B0) != 0 && *(s32 *)(h + 0x1430) == 0)) {
-        s32 h;
+    if (*(s16 *)(hero_003A70A8() + 0x2874) != 0 && *(s32 *)(hero_003A70A8() + 0x25C4) != 0x1D &&
+        (*(s32 *)(hero_003A70A8() + 0x16B0) == 0 || *(s32 *)(hero_003A70A8() + 0x1430) != 0)) {
+        func_0038CF68(v + 0x30, (Vec4 *)(obj + 0xD0), -20.0f);
+        vec_add_ab(v, v + 0x30, &a);
+        *(s32 *)(hero_003A70A8() + 0x16D4) = 0;
+        *(s32 *)(hero_003A70A8() + 0x16D8) = 0;
+    } else if (*(s32 *)(hero_003A70A8() + 0x25C4) == 0x1D ||
+               (*(s32 *)(hero_003A70A8() + 0x16B0) != 0 && *(s32 *)(hero_003A70A8() + 0x1430) == 0)) {
         func_0038CF68(v + 0x30, (Vec4 *)D_L01_001E29E0, 20.0f);
         vec_add_ba(v, v + 0x30, &a);
-        h = func_L01_004CB1F0(0.99f, 150.0f);
-        func_L01_003F6F20(0, obj, h, 0, 0x56, -1, 4, 0.75f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
-        *(u8 **)(h + 0xBD8) = target;
-        goto after_aim;
-    } else if (*(s32 *)(h + 0x25C4) == 0x1D ||
-               (*(s32 *)(h + 0x16B0) != 0 && *(s32 *)(h + 0x1430) != 0)) {
+        func_L01_003F6F20(0, obj, func_L01_004CB1F0(0.99f, 150.0f), 0, 0x56, -1, 4, 0.75f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+        *(u8 **)(hero_003A70A8() + 0xBD8) = target;
+    } else if (*(s32 *)(hero_003A70A8() + 0x25C4) == 0x1D ||
+               (*(s32 *)(hero_003A70A8() + 0x16B0) != 0 && *(s32 *)(hero_003A70A8() + 0x1430) != 0)) {
         func_L01_004CB128(&c, target, 0);
         vec_sub_ba(v + 0x30, &c, v + 0x10);
-        dir = (Vec4 *)(v + 0x30);
-        k = 20.0f;
+        func_0038CF68(v + 0x30, (Vec4 *)(v + 0x30), 20.0f);
+        vec_add_ab(v, v + 0x30, &a);
+        *(s32 *)(hero_003A70A8() + 0x16D4) = 0;
+        *(s32 *)(hero_003A70A8() + 0x16D8) = 0;
     } else if (target == 0) {
-        dir = (Vec4 *)(*(u8 **)(h + 0x25C0) + 0xC0);
-        k = 20.0f;
-    } else {
-        goto after_aim;
+        func_0038CF68(v + 0x30, (Vec4 *)(*(u8 **)(hero_003A70A8() + 0x25C0) + 0xC0), 20.0f);
+        vec_add_ab(v, v + 0x30, &a);
+        *(s32 *)(hero_003A70A8() + 0x16D4) = 0;
+        *(s32 *)(hero_003A70A8() + 0x16D8) = 0;
     }
-    func_0038CF68(v + 0x30, dir, k);
-    vec_add_ab(v, v + 0x30, &a);
-    *(s32 *)(h + 0x16D8) = 0;
-    *(s32 *)(h + 0x16D4) = 0;
-after_aim:
     if ((hero_003A70A8()[0x25ED] == 0 && D_L01_001D6694 == 0 && *(s32 *)(hero_003A70A8() + 0x1220) >= 0x13 &&
          (*(s32 *)(D_001D52FC + 0x1A0) & *(s32 *)(hero_003A70A8() + 0x1210)) != 0) ||
         ((*(s32 *)(D_001D52FC + 0x1A0) & 8) != 0 && *(s32 *)(hero_003A70A8() + 0x25C4) == 0x1D)) {
@@ -170,16 +166,15 @@ after_aim:
                 func_L01_004EA7D8(-1);
                 D_L01_001E2120 = 1;
                 *(s32 *)(v + 0x58) = func_L01_003F2058(D_L01_002BAE80, 0);
-                w = func_003824E0(60.0f, 80.0f);
-                func_0038CF68((u8 *)&c, (Vec4 *)(v + 0x30), w * 0.020000001f);
+                func_0038CF68((u8 *)&c, (Vec4 *)(v + 0x30), func_003824E0(60.0f, 80.0f) * 0.020000001f);
                 func_003A52A0(3, 0, obj);
                 f13 = 0.75f;
                 if (target != 0) f13 = 0.0f;
                 if (D_L01_001DE360 != 0) {
-                    func_L01_0035BF48(obj, v + 0x20, &c, 0x10000, D_L01_001DE340, D_L01_002C5600[D_001425C0[0x2F]].f6C, f13);
+                    func_L01_0035BF48(obj, v + 0x20, &c, 0x10000, D_L01_001DE340, (D_L01_002C5600 + D_001425C0[0x2F])->f6C, f13);
                     D_L01_001DE360 = 0;
                 } else {
-                    func_L01_0035BF48(obj, v + 0x10, &c, 0x10000, D_L01_001DE340, D_L01_002C5600[D_001425C0[0x2F]].f6C, f13);
+                    func_L01_0035BF48(obj, v + 0x10, &c, 0x10000, D_L01_001DE340, (D_L01_002C5600 + D_001425C0[0x2F])->f6C, f13);
                     D_L01_001DE360 = 1;
                 }
                 D_L01_001E2100 = 12;
@@ -191,9 +186,11 @@ after_aim:
             }
         }
     } else {
+        s32 n;
         func_L01_004EAA80();
+        n = *(s32 *)(v + 0x54);
         D_L01_001E2100 = 0;
-        if (*(s32 *)(v + 0x54) <= 0) D_L01_001E2104 = 0;
+        if (n <= 0) D_L01_001E2104 = 0;
     }
     if (!((*(s32 *)(D_001D52FC + 0x1A0) & *(s32 *)(hero_003A70A8() + 0x1210)) != 0 && func_L01_005119E0(-1) != 0 &&
           hero_003A70A8()[0x25E9] != 0)) {

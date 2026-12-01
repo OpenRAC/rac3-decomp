@@ -1,3 +1,4 @@
+/* s1 (2026-11-30, nobetter): height/width lives stay 284/283 (need 283/282 or 285/284 for the 30000/len tie). Coalescable float copies of l0/l1/len (cse removes them), pts[i] in place of p, i + 2 == n, uv constants, col/a store order: 5-15, lives unchanged; s2.d or s2.c as its own constant gives 283/282 but 109-111 diff (the constant is rebuilt). */
 /* r2b (2026-11-30): -dl dump: height (reg 122) 284 insns, width (123) 283, refs 3 each; a match needs both in the same 30000/len bucket, i.e. width live 281, 282 or 284. Tried: one l0 for l0/l1 (5, same lengths), the first loop as a while (5), split col stores (5), s2.d/s2.c/s2.a as constants (86-349), s2.a = s1.a = 0 (lengths 283/282 but 86 diff: the zero store moves). */
 /* w6a (2026-11-30): 5 diff (was 360): ported from its matched level 39 twin func_L39_00527460
  * (src/levels/shared/L39_00524E00.c) with the level 1 globals for its constants (318), the .extern hints for

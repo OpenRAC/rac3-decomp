@@ -1,3 +1,4 @@
+/* s3 (2026-11-30): 69 -> 60 aligned differences (difflib over check.py's two columns, the file's flags). The changes are in the code below (declarations as the owning file has them, block-scoped locals, store and statement order, callee prototypes); found in a pass that was stopped before it wrote its own notes, so the header's older text may describe forms this version no longer has. */
 /* Wave 13 (r26, 2026-11-28) replaces the earlier draft of this function (NTSC-U draft of `func_L14_00361C00` (Claude wave K)). */
 /* w4c (2026-11-30): 182 -> 101 diff (divs row 'func_L14_00362D30 2 2 2 2 2 0' in config/levels/divs_nops.txt;
  * check.py no longer takes --divs). The last loop is `while (c < dist - 0.1f)` instead of lim + if/do-while:
@@ -92,7 +93,7 @@ void func_L14_00362D30(u8 *self) {
     extern void func_L01_00466588(void *, void *, s32, s32, s32, s32, f32);
     extern unsigned long func_00389598(s32);
     extern void func_0038C750(void);
-    extern void func_L14_00362A50(f32 a, f32 b, s32 u0, s32 u1, f32 *p6, f32 *p7, f32 *p8, f32 *p9);
+    extern void func_L14_00362A50(s32 u0, s32 u1, f32 *p6, f32 *p7, f32 *p8, f32 *p9, f32 a, f32 b);
     extern void func_L14_00362BF8(int a, int b, int v);
     extern void func_L14_00362C28(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, f32 t);
     vu0_v4 v0;
@@ -156,10 +157,9 @@ void func_L14_00362D30(u8 *self) {
             func_0038CE20((f32 *)&v70, &v70, 1.0f / (f32)(D_L14_001DD9C0 + 1));
             func_0038CE20((f32 *)&v60, &v70, t);
             vec_add_ab(&v60, &v60, &v0);
-            t = 1.0f;
             for (i = 0; i < n; i++) {
                 {
-                    func_0038CE20((f32 *)&v80, &v10, func_003824E0(t - D_L14_001DD9C8, D_L14_001DD9C8 + t));
+                    func_0038CE20((f32 *)&v80, &v10, func_003824E0(1.0f - D_L14_001DD9C8, D_L14_001DD9C8 + 1.0f));
                     vec_add_ab(&v80, &v80, &v60);
                     func_0038CE20((f32 *)&v90, &v10, func_003824E0(D_L14_001DD9CC, D_L14_001DD9D0) * 0.020000001f);
                     func_L01_00466588(&v80, &v90, D_L14_001DD9D4, D_L14_001DD9D8,
@@ -198,12 +198,12 @@ void func_L14_00362D30(u8 *self) {
     vec_add_ab(&v50, &v50, &v0);
     t = D_L14_001DD984;
     func_L14_00362BF8((s32)self, (s32)o, D_L14_001DD9A0);
-    func_L14_00362A50(b, a, (s32)self, (s32)o, (f32 *)&v30, (f32 *)&v40, (f32 *)&v50, &D_L14_001DD938);
+    func_L14_00362A50((s32)self, (s32)o, (f32 *)&v30, (f32 *)&v40, (f32 *)&v50, &D_L14_001DD938, b, a);
     func_L14_00362C28((s32)self, (s32)o, (s32)&u0, (s32)&u1, (s32)&D_L14_001DD918, (s32)&D_L14_001DD938, t);
     func_L14_00362BF8((s32)self, (s32)o, D_L14_001DD9A4);
-    func_L14_00362A50(b, a, (s32)self, (s32)o, (f32 *)&v30, (f32 *)&v40, (f32 *)&v50, &D_L14_001DD958);
+    func_L14_00362A50((s32)self, (s32)o, (f32 *)&v30, (f32 *)&v40, (f32 *)&v50, &D_L14_001DD958, b, a);
     func_L14_00362C28((s32)self, (s32)o, (s32)&u2, (s32)&u3, (s32)&D_L14_001DD918, (s32)&D_L14_001DD958, t);
-    func_L14_00362A50(-b, -a, (s32)self, (s32)o, (f32 *)&v30, (f32 *)&v40, (f32 *)&v50, &D_L14_001DD958);
+    func_L14_00362A50((s32)self, (s32)o, (f32 *)&v30, (f32 *)&v40, (f32 *)&v50, &D_L14_001DD958, -b, -a);
     func_L14_00362C28((s32)self, (s32)o, (s32)&u4, (s32)&u5, (s32)&D_L14_001DD918, (s32)&D_L14_001DD958, t);
     c = c + D_L14_001DD984;
 
@@ -219,12 +219,12 @@ void func_L14_00362D30(u8 *self) {
             func_0038CE20((f32 *)&v50, &v10, c);
             vec_add_ab(&v50, &v50, &v0);
             func_L14_00362BF8((s32)self, (s32)o, D_L14_001DD9A0);
-            func_L14_00362A50(a, a, (s32)self, (s32)o, (f32 *)&v30, (f32 *)&v40, (f32 *)&v50, &D_L14_001DD938);
+            func_L14_00362A50((s32)self, (s32)o, (f32 *)&v30, (f32 *)&v40, (f32 *)&v50, &D_L14_001DD938, a, a);
             func_L14_00362C28((s32)self, (s32)o, (s32)&u0, (s32)&u1, (s32)&D_L14_001DD918, (s32)&D_L14_001DD938, step);
             func_L14_00362BF8((s32)self, (s32)o, D_L14_001DD9A4);
-            func_L14_00362A50(a, a, (s32)self, (s32)o, (f32 *)&v30, (f32 *)&v40, (f32 *)&v50, &D_L14_001DD958);
+            func_L14_00362A50((s32)self, (s32)o, (f32 *)&v30, (f32 *)&v40, (f32 *)&v50, &D_L14_001DD958, a, a);
             func_L14_00362C28((s32)self, (s32)o, (s32)&u2, (s32)&u3, (s32)&D_L14_001DD918, (s32)&D_L14_001DD958, step);
-            func_L14_00362A50(-a, -a, (s32)self, (s32)o, (f32 *)&v30, (f32 *)&v40, (f32 *)&v50, &D_L14_001DD958);
+            func_L14_00362A50((s32)self, (s32)o, (f32 *)&v30, (f32 *)&v40, (f32 *)&v50, &D_L14_001DD958, -a, -a);
             func_L14_00362C28((s32)self, (s32)o, (s32)&u4, (s32)&u5, (s32)&D_L14_001DD918, (s32)&D_L14_001DD958, step);
         }
     }

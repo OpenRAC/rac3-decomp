@@ -1,3 +1,4 @@
+/* s5 (2026-11-30): 83 -> 65 aligned differences by switching vec_add / vec_sub helper variants (_ab against _ba, which decides the vf1 / vf2 roles and the lqc2 order), one call at a time, keeping each switch that lowers the aligned count. */
 /* w5b (2026-11-30): retail's 0x1F0/0x200/0x210/0x260 'temporaries' lie above the reload spill slots 0x1E0-0x1E8, so they are reload spills of j-class VU0 pseudos, not locals: under the candidate line (no -fopt-stack, sq_ra and divs '2 2 2' rows injected) this draft already makes the 0x1F0 spill of points[first]; retail also spills two loads of points[first] at 0x260/0x200 around the div.s of unit (sched1 hoisted them in retail), and that gap is the 0x20 frame difference (0x330 vs 0x350). vec_copy temporaries as real locals: 117 under the file's line but 275 under the candidate line (wrong frame); vec_add/sub ab/ba variants for outer.point[0]/[1] and moving `unit = 1.0f / steps` before/between/after them give the same object (80 aligned rows). */
 /* func_L01_003430E8 (Claude wave 14 r66, 2026-11-28). Replaces the earlier draft of this function (Codex wave 8 near miss). */
 /* PAL near miss (wave 14 r66, 2026-11-28): 263 instruction diffs at level 01 under the file's own line
@@ -80,7 +81,7 @@ void func_L01_003430E8(void *pts, s32 count, s32 tex0, s32 tex1,
     vec_sub_ba(&outer.point[1], &points[first], &normal);
     old = first;
     for (i = next; i != last; i = (i + 1) % count) {
-        vec_sub_ba(&radial, &points[i], &D_L01_001E29C0);
+        vec_sub_ab(&radial, &points[i], &D_L01_001E29C0);
         vec_sub_ba(&edge, &points[i], &points[old]);
         func_0038CE90(&normal, &edge, &radial);
         func_0038CF68(&normal, &normal, outer_width);
@@ -111,7 +112,7 @@ void func_L01_003430E8(void *pts, s32 count, s32 tex0, s32 tex1,
             vec_add_ab(&a, &D_L01_001E29C0, &scaled_current);
             vec_add_ab(&b, &D_L01_001E29C0, &previous);
         }
-        vec_sub_ba(&edge, &b, &a);
+        vec_sub_ab(&edge, &b, &a);
         func_0038CE20(&extension, &edge, extend);
         previous_length = length;
         vec_sub_ab(&a, &a, &extension);
@@ -122,7 +123,7 @@ void func_L01_003430E8(void *pts, s32 count, s32 tex0, s32 tex1,
         vec_add_ab(&inner.point[0], &a, &width);
         vec_sub_ab(&inner.point[1], &a, &width);
         vec_add_ab(&inner.point[2], &b, &width);
-        vec_sub_ba(&inner.point[3], &b, &width);
+        vec_sub_ab(&inner.point[3], &b, &width);
         inner.color[2] = inner.color[3] = func_0038DBD8(start1, end1, t);
         t += unit;
         func_003D2DA0(&inner, 0, 0);

@@ -1,3 +1,4 @@
+/* s1 (2026-11-30): 5 diff (was 41) with the divs row func_L01_00390358 1 (now in config/levels/divs_nops.txt): the two tables passed to func_L01_004006C8 as sized small arrays, extern u8 D_001D60E0[2] / D_001D60D8[2] (retail builds each address with an adjacent lui/addiu in its arm; the sizes are placeholders, the real small size has to be set before landing), D_001BBE90 left unsized (split address), and the scaled value through a block temporary, s32 t = (s32)((f32)r * ...); r = t; (retail's mfc1 $v0 then move $s0, $v0). Left: the case-0 preheader, retail lui $v0 (hero) / lui $a0 (list) / addiu $fp / li.s / lui $v0 (stats) / addiu $s2 / addiu $s5: local-alloc gives the hero high part $v1 here. -dL: loop pass 2 (158 insns) also moves four conditional address pairs (D_00142660, D_001BBE90, D_001426E0 and one more) that pass 1 (173 insns) refused; they are rematerialised in the loop but sit in the preheader when local-alloc runs. Retail's preheader has only hero, 600.0f, list and stats, so its loop was probably above that pass-2 limit (about 160 insns). stats assigned later, declared before the loop, read as a global, a second hero pointer, the w / g pointer locals removed: 5 or worse. */
 /* w4b (2026-11-30): 142 -> 41 (with the divs row). The table test's arms each declare `s32 y = *(s16 *)(t2 + 0xB2);` and call func_L01_004006C8(table, *(u16 *)(t2 + 0xB6), y) (the s16 load leads each arm as retail's lh; 43), and case 1's loop is `for (k = 0; k < 2; k++)` (loop.c reverses it and puts the counter after the hoisted constants as retail: 41). Left: the case-0 preheader order (hero, 600.0f, list, stats in retail), the arms' lhu a1 (retail loads it once at the merged call, ours in each arm), and the scaled r converted into v0 then copied to s0. Tried: a table pointer local or a ?: argument (295), y as s16, x and y locals (43), `r *=` and a float temp for r (43), the three loop-body locals in other orders (43-44). */
 /* func_L01_00390358 (Claude wave 14 r62, 2026-11-28). Replaces the earlier draft of this function (k6 agent 2, from its functional C). */
 /* PAL near miss (wave 14 r62): func_L01_00390358, 142 differences with p10 check --divs 1 (first placement,
@@ -43,8 +44,8 @@ extern u8 D_00142DE0[0x100];
 extern u8 D_00142660[0x80];
 extern u8 D_001426E0[0x80];
 extern u8 D_001BBE90[];
-extern u8 D_001D60E0[];
-extern u8 D_001D60D8[];
+extern u8 D_001D60E0[2];
+extern u8 D_001D60D8[2];
 extern f32 D_L01_002F1600[];
 extern s32 D_L01_001D673C;
 __asm__(".extern D_L01_001D673C, 16");
@@ -138,7 +139,8 @@ void func_L01_00390358(u8 *obj) {
                     if (func_L01_0041A4F0() != 0) {
                         u8 *e;
                         s32 mm = D_001D545C;
-                        r = (s32)((f32)r * ((mm == 7 && (e = D_001426E0, e[0x7B] != 0)) ? D_001DAA34 : D_L01_002F1600[mm]));
+                        s32 t = (s32)((f32)r * ((mm == 7 && (e = D_001426E0, e[0x7B] != 0)) ? D_001DAA34 : D_L01_002F1600[mm]));
+                        r = t;
                     }
                     *(s32 *)(stats + 0xDC) += r + q;
                 }

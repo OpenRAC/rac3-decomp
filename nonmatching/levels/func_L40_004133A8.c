@@ -1,3 +1,5 @@
+/* s4 (2026-11-30): 17 -> 8 aligned differences, same length as retail (367). The inline check returns u8 and ends `if (A && B) { return ((Decode ^ 0x31) == 0) ? r + 1 : r; } return r;`: that gives retail's branch layout after the xori (beql / b / two byte conversions, one per path). Left: retail keeps r in $t3 and converts it on every path (andi $v0, $t3, 0xff three times, addiu $t3, $zero, 1 on the hit path); here r is known to be 0 and the three values are folded (move $v0, $zero / addiu $v0, $zero, 1 / move $v0, $t3), and one lbu further down is in $a0 for $a2. So in retail r is not a known constant at the returns. No gain (16 to 37): r as s32/u32/s8 with u8/s32/u32 return types, one or two returns, r++ against r = 1, pre-increment in the return, an else arm that sets r = 0, the test as a local, == 0x31, !, a switch (115), r += / r = forms of the comparison, while / for with break (24). */
+/* s3 (2026-11-30): 76 -> 17 aligned differences (difflib over check.py's two columns, the file's flags). The changes are in the code below; found in a pass that was stopped before it wrote its own notes, so the header's older text may describe forms this version no longer has. */
 /* w5a (2026-11-30): 230 -> 226 (difflib-aligned rows 61 -> 54). Decode as if (*q == 0) r = 0; else { ...; r = buf.w[1]; } return r; (retail's first decode at 0x19E6 now matches row for row: the zero path falls through to a b with move v1,0 in its slot), and the flag inline as u8 r = 0; if (...) r++; return r; (retail's t3 = 0 before the first test and beql/addiu t3,1 instead of sltiu). Left: retail's andi v0,t3,0xff at each return of the flag inline (ours move v0,t3; s32 or u32 return type, an s32 r: 225-238), the self/own s3/s4 swap, the w1C block load order. Tried: decode as if (*q != 0) { ... return; } return 0; (186 positional but 93 aligned: the second decode loses the layout), n = *q read first (243-267), r = 0 before the test (291). */
 /* Wave 13 (r21, 2026-11-28) replaces the earlier draft of this function (NTSC-U draft of `func_L40_00412B88` (Claude wave K)). */
 /* PAL near miss (wave 13 r21, 2026-11-28): 230 differences (build/codex/wave10/p10/check.py, level 40, the file's flags; positional count, most of it a one-instruction shift). First PAL draft: the NTSC-U draft of func_L40_00412B88 rewritten with PAL names, data and constants (0x2DE < 0xC, 0x15E, 100), one hinted name each for D_L40_00241640 and D_L40_00241120 (Ps2EeAs gives the lui form and the  form in delay slots, as retail), own loaded before the counter increment (retail's delay slot). The obfuscated-value decode is a static inline with its own 8-byte buffer and the moved position is a block-local, which gives retail's 0x70 frame with both at sp+0 and retail's decode code; the flag test is an inline returning u8 (retail's andi 0xff). Left: (1) self/own allocation swap (self s3, own s4; retail the reverse): global-alloc priority, self 16 weighted refs over 305 insns vs own 14 over 257; wrapping the code after the flag test in do { } while (0) flips it (222 diff) but swaps fp/s7 and moves a block, so it is not kept; (2) the flag inline keeps its value in v0 and is one instruction shorter than retail, whose u8 result lives in t3 across the decode (set to 0 before the first test); (3) the D_L40_00241640/D_L40_0035746C load order in the w1C block (register choice a1/a2/v1). */
@@ -46,13 +48,13 @@ typedef struct Own_004133A8 {
 
 extern u8 *D_L40_00241640;
 extern s32 *D_L40_00241120;
-extern s32 *D_L40_0035746C;
+typedef struct Tab_004133A8 { u8 pad0[0x88]; s32 w88[1]; } Tab_004133A8;
+extern Tab_004133A8 *D_L40_0035746C[];
 extern Rec_004133A8 D_L40_003AA6E0[];
 extern u8 D_L40_003BFE20[];
 __asm__(".extern D_L40_00241640, 16");
 __asm__(".extern D_L40_00241120, 16");
 __asm__(".extern D_L40_0024845C, 16");
-__asm__(".extern D_L40_0035746C, 16");
 
 static __inline__ u32 Decode_004133A8(u8 *q) {
     Buf_004133A8 buf;
@@ -79,8 +81,8 @@ static __inline__ u32 Decode_004133A8(u8 *q) {
 
 static __inline__ u8 Check_004133A8(u8 *p) {
     u8 r = 0;
-    if (*(u8 **)(p + 0x2530) != 0 && (*(u8 **)(p + 0x2530))[0x27B] != 0 && (Decode_004133A8(p + 0x19E4) ^ 0x31) == 0) {
-        r++;
+    if (*(u8 **)(p + 0x2530) != 0 && (*(u8 **)(p + 0x2530))[0x27B] != 0) {
+        return (Decode_004133A8(p + 0x19E4) ^ 0x31) == 0 ? r + 1 : r;
     }
     return r;
 }
@@ -100,8 +102,6 @@ void func_L40_004133A8(u8 *self) {
     s32 fp;
     s32 s7;
     s32 s5;
-    s32 *s2;
-    s16 *s1;
     s32 a1;
     u8 *ent;
     s32 j;
@@ -139,7 +139,7 @@ void func_L40_004133A8(u8 *self) {
         ent = D_L40_0024845C + s3->w1C * 256;
         sb = ((Ent_004133A8 *)ent)->p68;
         s7 = sb->w40;
-        fp = *(s32 *)((u8 *)D_L40_0035746C + sb->w1C * 4 + 0x88);
+        fp = D_L40_0035746C[0]->w88[sb->w1C];
         if (*(s32 *)(D_L40_00241640 + 0x180) == 2) {
             s7 = 1;
         } else if (*(s32 *)(D_L40_00241640 + 0x180) == 1) {
@@ -155,7 +155,7 @@ void func_L40_004133A8(u8 *self) {
                 s3->w50[s0[0x24C9]] = 0;
                 if (*(s32 *)(s0 + 0x2CC) == (s32)self) {
                     if ((Decode_004133A8(s0 + 0x19E6) ^ 0x14) != 0) {
-                        if (Check_004133A8(s0)) {
+                        if ((u8)Check_004133A8(s0)) {
                             goto next;
                         }
                         if (*(s16 *)(s0 + 0x2DE) < 0xC && D_L40_003AA6E0[*(s32 *)(s0 + 0x2544)].w0 != 5) {
@@ -164,7 +164,6 @@ void func_L40_004133A8(u8 *self) {
                             if ((s7 != 0 || fp == *(s32 *)(s0 + 0x2548)) && a1 == 0) {
                                 D_L40_003AA6E0[*(s32 *)(s0 + 0x2544)].w0 = 4;
                                 D_L40_003AA6E0[*(s32 *)(s0 + 0x2544)].w8 = 10;
-                                s2 = s3->w60;
                                 if (ent != 0) {
                                     s3->w60[s0[0x24C9]] = 0xA40;
                                 } else {
@@ -174,7 +173,7 @@ void func_L40_004133A8(u8 *self) {
                                     if (func_L39_006626C8(self, *(s32 *)(s0 + 0x2544)) != 0) {
                                         return;
                                     }
-                                    if (Decode_004133A8(s0 + 0x19E4) == 0x66) {
+                                    if ((Decode_004133A8(s0 + 0x19E4) ^ 0x66) == 0) {
                                         return;
                                     }
                                     {
@@ -187,30 +186,28 @@ void func_L40_004133A8(u8 *self) {
                                     return;
                                 }
                             } else {
-                                s2 = s3->w60;
                                 s3->w60[s0[0x24C9]] = -1;
                                 if (a1 != 0) {
                                     if (*(s32 *)(s0 + 0x2548) == fp) {
-                                        s2[s0[0x24C9]] = 0x1701;
+                                        s3->w60[s0[0x24C9]] = 0x1701;
                                     } else if (*(s32 *)(D_L40_00241640 + 0x180) == 0) {
-                                        s2[s0[0x24C9]] = 0xA3F;
+                                        s3->w60[s0[0x24C9]] = 0xA3F;
                                     }
                                 } else if (*(s32 *)(D_L40_00241640 + 0x180) == 0) {
-                                    s2[s0[0x24C9]] = 0xA3F;
+                                    s3->w60[s0[0x24C9]] = 0xA3F;
                                 }
                             }
-                            s1 = s3->h40;
                             a1 = func_L01_00436620(s0[0x24C9]);
                             if (a1 == 0) {
-                                if (s1[s0[0x24C9]] == 0 && s2[s0[0x24C9]] != -1) {
-                                    func_L01_00451F60(s2[s0[0x24C9]], -1);
-                                    s1[s0[0x24C9]] = 0x15E;
+                                if (s3->h40[s0[0x24C9]] == 0 && s3->w60[s0[0x24C9]] != -1) {
+                                    func_L01_00451F60(s3->w60[s0[0x24C9]], -1);
+                                    s3->h40[s0[0x24C9]] = 0x15E;
                                     goto next;
                                 }
                             }
                             if (a1 != 0) {
-                                if (s1[s0[0x24C9]] < 100) {
-                                    s1[s0[0x24C9]] = 100;
+                                if (s3->h40[s0[0x24C9]] < 100) {
+                                    s3->h40[s0[0x24C9]] = 100;
                                 }
                             }
                         }

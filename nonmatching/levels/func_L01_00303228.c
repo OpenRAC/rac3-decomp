@@ -1,3 +1,4 @@
+/* s6 (2026-12-01): 7 -> 4 aligned rows under --mode S (the function is split-address code; its file line is not, so it needs the cut noted below). The two UV destinations are pointer variables set in the loop's init, `for (i = 0, dst0 = &s.uv[0][0], dst1 = &s.uv[0][1]; i < 4; i++)`, written dst0[j * 2] / dst1[j * 2]: the pointer that ends up spilled is then a user variable with a lower pseudo number than the spilled vector, which gives retail's spill slot order (0x100 for the pointer, 0x110 for the vector), and the for-init position gives retail's store place. Left, 4 rows, all in the first VU0 block: reload takes vf1 for the spilled D_L01_001E29C0 load where retail has vf2. In the first scheduling pass (-dS) the load is issued after the store of s.f, when no vector register is live; retail needs it issued while q is still live (before that store) or after the s.c load. Moving the load or the s.c.w store to any position in the block does not change that. */
 /* r2c (2026-11-30, nobetter): 8 stays. greg (-da): the D29C0 pseudo (165) gets no hard reg and its output reload at insn 169 takes vf1 because no pseudo in vf1 or vf2 is live there (both spill costs 0, lowest regno wins). Retail's vf2 means vf1 was live at that load in its sched1 order (the c load before the D29C0 load, sched2 swapped them after). Tried: the D29C0 asm after the c load in source (8: sched1 reorders), the c load typed vu0_q (201: frame 0x190 and an extra spill). */
 /* w2a (2026-11-30), tried without gain: the loop's vec_sub_ab written in place as its own VU0 block, every TI/BLK typing of its three operands: 8 (the same) or 192 (no vf spill, frame 0x170 vs retail 0x180). */
 /* c51 (wave 14c): re-measured unchanged under the cut line "-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
@@ -101,6 +102,8 @@ extern void func_003D2DA0(void *, s32, s32);
 void func_L01_00303228(u8 *m)
 {
     S_00303228 s;
+    f32 *dst0;
+    f32 *dst1;
     u8 *info;
     u8 *owner;
     u8 *o2;
@@ -171,18 +174,18 @@ void func_L01_00303228(u8 *m)
             } else {
                 tbl = D_L01_002A7CA0;
             }
-            for (i = 0; i < 4; i++) {
+            for (i = 0, dst0 = &s.uv[0][0], dst1 = &s.uv[0][1]; i < 4; i++) {
                 for (j = 0; j < 4; j++) {
                     func_0038D028(&s.m[j], &tbl[D_L01_001DC560[i * 4 + j]], &s.b0);
                     vec_sub_ab(&s.d, &s.m[j], &D_L01_001E29C0);
                     s.d.y = s.d.z;
                     func_0038CFB8(&s.d, &s.d, D_L01_001DC5B0);
                     u = s.d.x * 0.5f + 0.5f;
-                    s.uv[j][0] = u;
-                    s.uv[j][0] = func_L01_0040F518(u, 8.0f);
+                    dst0[j * 2] = u;
+                    dst0[j * 2] = func_L01_0040F518(u, 8.0f);
                     v = s.d.y * 0.5f + 0.5f;
-                    s.uv[j][1] = v;
-                    s.uv[j][1] = func_L01_0040F518(v, 8.0f);
+                    dst1[j * 2] = v;
+                    dst1[j * 2] = func_L01_0040F518(v, 8.0f);
                 }
                 func_003D2DA0(&s, 0, 0);
             }

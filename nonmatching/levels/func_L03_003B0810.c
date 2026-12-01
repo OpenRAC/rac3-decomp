@@ -1,3 +1,4 @@
+/* s2 (2026-11-30): 40 -> 38 aligned differences (difflib over check.py's two columns) from declarations alone: D_L03_001DE8A0 declared in .sdata. Found by a sweep over each extern's .sdata attribute, .extern size line, callee return type (a value call sets $v0/$f0, which changes the scheduler's dependent counts) and callee parameter order. */
 /* w3c (2026-11-30), 78 (was 80): o = h * 8 moved above if (sel[0] == -1) goto fail: the sll fills that beq's delay slot as in retail (78); left the gcse copy of h*8 into s4 (here the sll writes s4 directly); o-offset or [h][0] for 860/864 with o first (78/80), h * 8 + (char *)D spelled out everywhere (84). */
 /* Wave 13 (r24, 2026-11-28) replaces the earlier draft of this function (Regional matching study (2026-11-24)). */
 /* func_L03_003B0810 near (wave 13 r24): 80 differences under the file's line (the draft: 123). Changed
@@ -31,7 +32,7 @@ extern s32 D_L03_001DE860[][2];
 extern s32 D_L03_001DE864[][2];
 extern s32 D_L03_001DE890[][2];
 extern s32 D_L03_001DE894[][2];
-extern s32 D_L03_001DE8A0[][2];
+extern s32 D_L03_001DE8A0[][2] __attribute__((section(".sdata")));
 extern s32 D_L03_001DE8A4[][2];
 extern s32 D_L03_001DE8D0[][2];
 extern s32 D_L03_001DE8D4[][2];

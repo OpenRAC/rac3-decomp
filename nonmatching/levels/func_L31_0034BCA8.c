@@ -1,3 +1,5 @@
+/* s7 (2026-12-01, rejected): a form that MATCHES exists but is steering, so it is not used: `t = cvtws_asm(pos); d = t; d = cvtsw_asm(d); if (pos - d != 0.0f) { t = cvtsw_asm(t); frac = pos - t; ...}` with the same t reused later as the loop divisor (`t = D_L31_001DD1FC;` before the loop, `/ t` inside). The reuse only serves to make t outlive the then-block, so cse keeps the then-block copy as the register that the second conversion converts in place (retail cvt.s.w $f1,$f1). Without the reuse (the divisor read from the global): 2 rows. The game's double-macro spelling `pos - cvtsw_asm(cvtws_asm(pos))` in the test and in frac: 125 positional. */
+/* s1 (2026-11-30): 2 diff (was 125) with the divs row func_L31_0034BCA8 2 2 2 (now in config/levels/divs_nops.txt). The two cvt.s.w no longer merge when each site converts in place in a variable that lives beyond the block: d = cvtws_asm(pos); d = cvtsw_asm(d); if (pos - d != 0.0f) { p = cvtws_asm(pos); p = cvtsw_asm(p); frac = pos - p; (cse makes d the canonical register, so overwriting d drops the first conversion from its table; with a block-local first variable the inline temporary stays canonical and the conversions merge). Left: retail converts the copy in place (cvt.s.w $f1, $f1; sub.s $f20, $f21, $f1), here the second conversion writes $f0: after cse the copy p = x is folded into the asm input, and the output takes the lowest free register. Second variable d, t, p or frac: the same 2. */
 /* r2i (2026-11-30): the then-block frac in do-while(0) (cuts cse): 125; the FRAC idiom pos - cvtsw_asm(cvtws_asm(pos)) at both sites, with and without do-while(0): 125, the two cvt.s.w still merge. */
 /* w4a (2026-11-30): evidence for what the two cvt.s.w need, not usable C: a file-local copy of cvtsw_asm
  * declared __volatile__ (so cse cannot merge the two) gives 15 diff / 9 aligned (with the divs row), the
@@ -86,9 +88,12 @@ void func_L31_0034BCA8(Moby_0034BCA8 *m) {
         seg = pos;
         func_003C2F58(m, seg, &a);
         func_003C2F58(m, seg + 1, &b);
-        t = cvtws_asm(pos);
-        if (pos - cvtsw_asm(t) != 0.0f) {
-            frac = pos - cvtsw_asm(t);
+        d = cvtws_asm(pos);
+        d = cvtsw_asm(d);
+        if (pos - d != 0.0f) {
+            p = cvtws_asm(pos);
+            p = cvtsw_asm(p);
+            frac = pos - p;
             func_0038CE20(&b, &b, frac);
             func_0038CE20(&a, &a, 1.0f - frac);
             vec_add_ab(&a, &a, &b);

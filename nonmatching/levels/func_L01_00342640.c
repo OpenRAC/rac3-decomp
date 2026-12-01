@@ -1,3 +1,4 @@
+/* s2 (2026-11-30): 59 -> 53 aligned differences (difflib over check.py's two columns) from declarations alone: func_L01_00409658 with parameter order ifffiiiiii. Found by a sweep over each extern's .sdata attribute, .extern size line, callee return type (a value call sets $v0/$f0, which changes the scheduler's dependent counts) and callee parameter order. */
 /* w4b (2026-11-30): 140 -> 38 (same line, --flags=-fsched-interblock). The .w store of D[i][0] written as `((f32 *)D_L01_00279480[i])[3] = 0.04f;` (the same with `*(f32 *)((u8 *)D[i] + 0xC)`): the multiplies and the whole first loop now line up. Left: gcc folds D + 0xC into a constant that loop.c hoists into $s0 (retail keeps the high half in $s0 and copies the row address, move a1,a2), and the alpha mul.s operands. Tried: a row pointer p (184), struct copy of origin (184/140), (u32)i (184), ((f32 *)D[next - 1])[3] (162), (*(vu0_v4 *)D[i]).w (184), the alpha product with its operands swapped (no change). */
 /* c53 cut pass (wave 14c, 2026-11-28), from r74's near. Needs the existing line of L01_003405B8.c,
  * '-O2 -G8 -fopt-stack -mno-check-zero-division -mvu0-use-vf0-vf2 @ps2as' (the file's line without
@@ -27,7 +28,7 @@ extern f32 D_L01_001E19D4;
 extern u8 D_001425C0[];
 extern S_00341C10 D_L01_002C5600[];
 void func_L01_00342640(u8 *self) {
-    extern void func_L01_00409658(void *, s32, s32, s32, f32, f32, f32, s32, s32, s32);
+    extern void func_L01_00409658(void *, f32, f32, f32, s32, s32, s32, s32, s32, s32);
     vu0_v4 origin;
     vu0_v4 delta[10];
     s32 i, j, k, level, kind, next;
@@ -69,7 +70,7 @@ void func_L01_00342640(u8 *self) {
                     if (level != 2) color = level == 1 ? 0x2040DF : 0x205080;
                 }
             }
-            func_L01_00409658(D_L01_00279480[k], kind, 14, 10, 0.0f, 4.0f, 0.0f, alpha | 0x7F7F7F, alpha | color, 1);
+            func_L01_00409658(D_L01_00279480[k], 0.0f, 4.0f, 0.0f, kind, 14, 10, alpha | 0x7F7F7F, alpha | color, 1);
         }
     }
 }

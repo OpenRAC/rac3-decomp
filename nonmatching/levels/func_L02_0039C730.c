@@ -1,3 +1,4 @@
+/* s2 (2026-11-30): 50 -> 49 aligned differences (difflib over check.py's two columns) from declarations alone: func_L01_00446780 with parameter order iififfiii. Found by a sweep over each extern's .sdata attribute, .extern size line, callee return type (a value call sets $v0/$f0, which changes the scheduler's dependent counts) and callee parameter order. */
 /* w4b (2026-11-30, no gain): the scale test as `if (g != 0) { if (g == st->x10) goto moved; scale = 1.5f; } else scale = 3.0f;` gives retail's branch layout (beql g==0 to the 3.0f arm, 1.5f arm first) at the same 167 (the &dir address stays at the join, retail sets s0 in each arm); `g == 0` first (169), `scale = 3.0f; if (g) scale = 1.5f;` (168), if/else (167), a pointer local for self + 0x10 before or after st (253). */
 /* func_L02_0039C730 (Claude wave 14 r74, 2026-11-28). First draft kept here. */
 /* r74 wave 14 (2026-11-28), first draft (fresh entry), from the functional C. 167 diff / 52 aligned rows at level 02 under
@@ -22,7 +23,7 @@ extern u8 *D_L02_001E8058[];
 void func_L02_0039C730(u8 *self) {
     extern void func_L01_004450F0(void *, s32, s32);
     extern void func_L01_00446760(void *, void *, s32, void *, f32);
-    extern void func_L01_00446780(void *, void *, s32, f32, f32, f32, s32, s32, s32);
+    extern void func_L01_00446780(void *, void *, f32, s32, f32, f32, s32, s32, s32);
     extern void func_L01_004CB320(void);
     extern void func_L01_004CB358(void);
     extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
@@ -51,7 +52,7 @@ void func_L02_0039C730(u8 *self) {
 
     *(s32 *)(st + 0x24) += 1;
     if (*(s32 *)(st + 0x24) > 0xF0) {
-        func_L01_00446780(self, self + 0x10, 0x10001, 0.6f, *(f32 *)(st + 0x14), 0.0f, 0, 1, 0);
+        func_L01_00446780(self, self + 0x10, 0.6f, 0x10001, *(f32 *)(st + 0x14), 0.0f, 0, 1, 0);
         func_L01_004450F0(self, 1, -1);
     }
     switch (self[0x20]) {

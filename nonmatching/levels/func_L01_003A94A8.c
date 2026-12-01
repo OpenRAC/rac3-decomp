@@ -1,3 +1,5 @@
+/* s5 (2026-11-30): 30 -> 27 aligned differences by switching vec_add / vec_sub helper variants (_ab against _ba, which decides the vf1 / vf2 roles and the lqc2 order), one call at a time, keeping each switch that lowers the aligned count. */
+/* s3 (2026-11-30): 78 -> 30 aligned differences (difflib over check.py's two columns, the file's flags). The changes are in the code below (declarations as the owning file has them, block-scoped locals, store and statement order, callee prototypes); found in a pass that was stopped before it wrote its own notes, so the header's older text may describe forms this version no longer has. */
 /* func_L01_003A94A8 (Claude wave 14 r73, 2026-11-28). Replaces the earlier draft of this function (Codex wave 8 near miss). */
 /* w4c (2026-11-30): 204 -> 186 diff. scale is no longer bumped in place: both func_0038CF68 calls take
  * `scale + 0.75f`; cse turns the two adds into one pseudo, so combine no longer folds the call result's copy into
@@ -26,8 +28,8 @@ typedef struct {
     long state[4];
 } Packet_003A94A8;
 extern Vec4 D_L01_001E29C0;
-extern f32 D_L01_001DE378[];
-extern f32 D_L01_001DE37C[];
+extern f32 D_L01_001DE378[2];
+extern f32 D_L01_001DE37C[2];
 void func_L01_003A94A8(u8 *obj) {
     extern void func_0038CE90(u8 *, u8 *, u8 *);
     extern f32 func_L01_00443A18(f32, f32);
@@ -39,6 +41,7 @@ void func_L01_003A94A8(u8 *obj) {
     u8 *vars;
     f32 scale;
     s32 i;
+    f32 *dst0, *dst1;
 
     pos = *(Vec4 *)(obj + 0x10);
     vars = *(u8 **)(obj + 0x68);
@@ -50,7 +53,7 @@ void func_L01_003A94A8(u8 *obj) {
     vec_copy(&cam2, &D_L01_001E29C0);
     vec_copy(&cam0, &D_L01_001E29C0);
     vec_sub_ab(&a, &pos, &cam2);
-    vec_sub_ab(&b, &offset, &cam0);
+    vec_sub_ba(&b, &offset, &cam0);
     func_0038CE90((u8 *)&a, (u8 *)&a, (u8 *)&diff);
     func_0038CF68((u8 *)&a, &a, scale + 0.75f);
     func_0038CE90((u8 *)&b, (u8 *)&b, (u8 *)&diff);
@@ -59,21 +62,16 @@ void func_L01_003A94A8(u8 *obj) {
     packet.state[2] = 0xFF9000000260L;
     packet.state[3] = 0x8000000048L;
     packet.state[0] = 0;
-    packet.color[0] = 0x50206080;
     packet.color[3] = 0x50206080;
     packet.color[2] = 0x50206080;
     packet.color[1] = 0x50206080;
+    packet.color[0] = 0x50206080;
     {
-        f32 *src0 = D_L01_001DE378, *dst0 = &packet.uv[0], *src1 = D_L01_001DE37C, *dst1 = &packet.uv[1];
+        dst0 = &packet.uv[0];
+        dst1 = &packet.uv[1];
         for (i = 0; i < 4; i++) {
-            f32 u = *src0;
-            f32 v = *src1;
-            *dst0 = u;
-            *dst1 = v;
-            src0 += 2;
-            src1 += 2;
-            dst0 += 2;
-            dst1 += 2;
+            dst0[i * 2] = D_L01_001DE378[i * 2];
+            dst1[i * 2] = D_L01_001DE37C[i * 2];
         }
     }
     vec_sub_ab(&tmp, &offset, &a);
@@ -94,7 +92,7 @@ void func_L01_003A94A8(u8 *obj) {
         *(f32 *)(vars + 0x1C) -= 4.0f;
     vec_sub_ba(&diff, &pos, &offset);
     vec_copy(&cam1, &D_L01_001E29C0);
-    vec_sub_ab(&a, &pos, &D_L01_001E29C0);
+    vec_sub_ba(&a, &pos, &D_L01_001E29C0);
     vec_sub_ab(&b, &offset, &cam1);
     func_0038CE90((u8 *)&a, (u8 *)&a, (u8 *)&diff);
     func_0038CF68((u8 *)&a, &a, 0.15f);
@@ -104,22 +102,15 @@ void func_L01_003A94A8(u8 *obj) {
     packet.state[2] = 0xFF9000000260L;
     packet.state[3] = 0x8000000048L;
     packet.state[0] = 0;
-    packet.color[0] = 0x80202080;
     packet.color[3] = 0x80202080;
     packet.color[2] = 0x80202080;
     packet.color[1] = 0x80202080;
+    packet.color[0] = 0x80202080;
     {
-        f32 *src0 = D_L01_001DE378, *dst0 = &packet.uv[0], *src1 = D_L01_001DE37C, *dst1 = &packet.uv[1];
         for (i = 0; i < 4; i++) {
             f32 scroll = *(f32 *)(vars + 0x1C);
-            f32 u = *src0;
-            f32 v = *src1;
-            *dst0 = u + scroll;
-            *dst1 = v;
-            src0 += 2;
-            src1 += 2;
-            dst0 += 2;
-            dst1 += 2;
+            dst0[i * 2] = D_L01_001DE378[i * 2] + scroll;
+            dst1[i * 2] = D_L01_001DE37C[i * 2];
         }
     }
     vec_sub_ab(&tmp, &offset, &a);

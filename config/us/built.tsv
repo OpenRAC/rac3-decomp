@@ -3978,6 +3978,7 @@ levels	func_L01_00348168	34	-
 levels	func_L01_003481F8	34	-
 levels	func_L01_00348380	34	-
 levels	func_L01_00348500	34	-
+levels	func_L01_00348620	34	-
 levels	func_L01_00349538	34	-
 levels	func_L01_003495F0	34	-
 levels	func_L01_0034B8A8	51	-
@@ -4948,6 +4949,7 @@ levels	func_L01_00409E70	34	-
 levels	func_L01_0040A2D0	13	-
 levels	func_L01_0040A4A0	34	-
 levels	func_L01_0040A8C0	46	-
+levels	func_L01_0040AAC8	34	-
 levels	func_L01_0040AF60	11	-
 levels	func_L01_0040AF70	34	-
 levels	func_L01_0040B040	1	-
@@ -6277,6 +6279,7 @@ levels	func_L01_004BF900	34	-
 levels	func_L01_004BF948	51	-
 levels	func_L01_004BF950	34	-
 levels	func_L01_004BF980	34	-
+levels	func_L01_004C0888	34	-
 levels	func_L01_004C0ED0	34	-
 levels	func_L01_004C0F28	34	-
 levels	func_L01_004C0F78	34	-
@@ -8599,6 +8602,7 @@ levels	func_L07_003D7350	1	-
 levels	func_L07_003D74A0	1	-
 levels	func_L07_003D7520	1	-
 levels	func_L07_003D7628	1	-
+levels	func_L07_003D7680	1	-
 levels	func_L07_003D7790	1	-
 levels	func_L07_003D78E8	1	-
 levels	func_L07_003D89A8	4	-
@@ -9612,6 +9616,7 @@ levels	func_L19_00501FE0	1	-
 levels	func_L20_00336310	1	-
 levels	func_L20_003364B8	1	-
 levels	func_L20_00337140	1	-
+levels	func_L20_003372C8	0	level_20: D_L20_001DCAF0 is 0x001DCB30 here, 0x001DCAF0 for func_L20_003364B8
 levels	func_L20_0035BE20	1	-
 levels	func_L20_00388080	1	-
 levels	func_L20_003AE0E8	0	level_20: no object of the block alone checks MATCH
@@ -11757,6 +11762,7 @@ levels	func_L39_004E38F0	1	-
 levels	func_L39_004E3B68	1	-
 levels	func_L39_004E3CB8	1	-
 levels	func_L39_004E3EB8	1	-
+levels	func_L39_004E3FC0	1	-
 levels	func_L39_004E4160	1	-
 levels	func_L39_004E4218	1	-
 levels	func_L39_004E42D8	1	-
@@ -12627,6 +12633,7 @@ levels	func_L39_00519568	1	-
 levels	func_L39_00519600	1	-
 levels	func_L39_005197A8	1	-
 levels	func_L39_00519828	1	-
+levels	func_L39_00519910	1	-
 levels	func_L39_00519A60	1	-
 levels	func_L39_00519C48	1	-
 levels	func_L39_00519D08	1	-
@@ -15489,6 +15496,7 @@ levels	func_L40_0053DAE8	16	-
 levels	func_L40_0053DC18	16	-
 levels	func_L40_0053DE38	16	-
 levels	func_L40_0053E000	16	-
+levels	func_L40_0053E1A8	16	-
 levels	func_L40_0053E760	16	-
 levels	func_L40_0053F018	16	-
 levels	func_L40_0053F068	16	-

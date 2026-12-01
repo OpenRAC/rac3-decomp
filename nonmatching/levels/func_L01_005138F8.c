@@ -1,3 +1,4 @@
+/* s2 (2026-11-30): 54 -> 46 aligned differences (difflib over check.py's two columns) from declarations alone: D_001D4C40 declared in .sdata. Found by a sweep over each extern's .sdata attribute, .extern size line, callee return type (a value call sets $v0/$f0, which changes the scheduler's dependent counts) and callee parameter order. */
 /* r2h (2026-11-30): 115 (was 178): the Nano-pak block reads D_001426E0[0xD3] in place at every use (no nano local)
  * and the else arm adds it to health before storing 0: the whole nano block and the bgez shift now match retail.
  * Also found: `(s8)row.is_weapon == 0` in the level >= 2 value keeps retail's second is_weapon test and join (cse1 no
@@ -73,7 +74,7 @@ extern s32 D_001A7498[];
 extern u8 D_001426B0[];
 extern u8 D_001426E0[];
 extern u16 D_001A7E18[];
-extern s32 D_001D4C40[];
+extern s32 D_001D4C40[] __attribute__((section(".sdata")));
 extern s32 D_00142DE0[];
 extern Vec4 D_001A4CC0;
 extern s32 func_L01_00418D48(s32 item);

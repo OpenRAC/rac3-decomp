@@ -1,3 +1,5 @@
+/* s5 (2026-11-30): 77 -> 74 aligned differences by switching vec_add / vec_sub helper variants (_ab against _ba, which decides the vf1 / vf2 roles and the lqc2 order), one call at a time, keeping each switch that lowers the aligned count. */
+/* s3 (2026-11-30, no closer, 77 aligned): retail has no madd at all (three plain mult by 0xA0, the first one after the vadd, just before the j loop) and spills i + 1 to 0xD4 in the then-arm. The store written in place (D_L01_002A1BF0[i][j] = temp, strength-reduced as in retail's addiu $s0, 0x10) gives the plain mult and the spilled i + 1, but the mult is then emitted before the div at the arm top and i itself is incremented early (99 aligned, seven instructions short); target[j] = temp 76. The t argument as != , as a local with if or if/else: no change on the in-place form. -fno-gcse, -fno-rerun-loop-opt, -fno-force-mem, -fno-sched-interblock on either form: worse or the same. */
 /* w5a (2026-11-30): 261 -> 254. The outer loop as a plain for (i = 0; i < 4; i++) (the next variable made no difference: 261 either way, so it is gone), and t passed as j == 9 ? 1.0f : j * 0.1f (254; an if/else 260). Tried: D_L01_002A1BF0[i][j] = temp in place of the target pointer (281). Still left: retail computes i + 1 early in the then-arm and spills it to 0xD4 while i stays in s4 for the mult/addu after the vadd; ours merges target into mtlo/madd before the calls. */
 /* func_L01_00399E80 (Claude wave 14 r56, 2026-11-28). Replaces the earlier draft of this function (Codex wave 8 near miss). */
 /* func_L01_00399E80: near miss, 261 positional diffs under the file's own line (the Codex wave 8 draft no
@@ -66,7 +68,7 @@ void func_L01_00399E80(u8 *obj) {
             }
         } else {
             for (j = 1; j < 10; j++) {
-                vec_sub_ba(&local.delta[j], &D_L01_002A1BF0[i][j], &D_L01_002A1BF0[i][j - 1]);
+                vec_sub_ab(&local.delta[j], &D_L01_002A1BF0[i][j], &D_L01_002A1BF0[i][j - 1]);
                 deltas[j].x += func_L01_00443A18(0.0f, 0.05f);
                 deltas[j].y += func_L01_00443A18(0.0f, 0.05f);
                 deltas[j].z += func_L01_00443A18(0.0f, 0.05f);

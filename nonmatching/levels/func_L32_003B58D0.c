@@ -1,3 +1,4 @@
+/* s3 (2026-11-30): 15 -> 12 aligned differences (check.py --flags='-mvu0-use-vf0-vf2 @ps2as'): the life argument of func_L03_0034B440 converted into a block-scoped local before the call and the age converted in the argument (`f32 life = (f32)*(s16 *)(a1 + 8); vol = f(1, 0, 0, (f32)*(s16 *)(a0 + 0xA), life, 1.0f);`): the two conversions are then in retail's order (age into $f12 first). Left: age / life in $v1 / $v0 (retail $v0 / $v1), addiu $a0, 1 issued early, and the D_L32_001DEE90 / D_L32_001DEEAC loads later than retail's. No gain: age and life both as s32 locals, age alone as a local, cur and life both float locals, the (f32, f32, f32, s32, s32, s32) prototype, D_L32_001DEE90 read into a local after the call (15 each); a sweep of every extern's .sdata attribute, .extern size, return type and parameter order (15). */
 /* Wave 13 (r29, 2026-11-28) replaces the earlier draft of this function (shared-2 worker draft (2026-11-16); round 12 (s4) notes). */
 /* w4c (2026-11-30): 27 diff (24 aligned) under '-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
  * @ps2as' (tools/check.py --flags "-mvu0-use-vf0-vf2 @ps2as"; the divs row 'func_L32_003B58D0 2' is now in
@@ -130,8 +131,10 @@ void func_L32_003B58D0(u8 *a0, u8 *a1) {
                     a0[3] = 0x44;
                 }
             }
-            cur = (f32)*(s16 *)(a0 + 0xA);
-            vol = func_L03_0034B440(1, 0, 0, cur, (f32)*(s16 *)(a1 + 8), 1.0f);
+            {
+            f32 life = (f32)*(s16 *)(a1 + 8);
+            vol = func_L03_0034B440(1, 0, 0, (f32)*(s16 *)(a0 + 0xA), life, 1.0f);
+            }
             *(f32 *)(a0 + 0x10) = *(f32 *)(a0 + 0x10) + *(f32 *)(a1 + 0x10);
             *(f32 *)(a0 + 0x18) = *(f32 *)(a0 + 0x18) + *(f32 *)(a1 + 0x14);
             *(s32 *)(a0 + 4) = func_0038DBD8(vol, *(s32 *)(a1 + 0x18), D_L32_001DEE90);

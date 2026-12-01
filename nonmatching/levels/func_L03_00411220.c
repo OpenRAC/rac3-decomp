@@ -1,3 +1,4 @@
+/* s7 (2026-12-01): 2 positional / 1 aligned row on the file's own line (the jump-table %hi/%lo pair is masked by check.py): only the order of `move $t0, $zero` (d) and `move $t7, $zero` (e). Searched without change: declaration-init or statement for each of a..e (32 subsets x 5 orders), the types of d and e (64 combinations), and 552 chained-assignment forms (`a = c = b = 0;` etc.): best 2 everywhere. @ps2as is wrong for this file (the $gp globals then go absolute). */
 /* r2a (2026-11-30, nobetter): declaration order of a..e and t (six orders, with both a,c,b,e,d and a,c,b,d,e): no effect (2 / 8); with a,c,b,d,e, e = 1 moved before the f30 store or before the loop: 8, after the loop or after c = ...: 123. */
 /* Wave 15 (2026-11-29): 2 words differ (tools/check.py, level 03, the file's flags; the r23 draft below: 4).
  * Changes: the case 2 loop indexes the $gp scalars directly ((&D_L03_001D6C68)[i], (&D_L03_001D6C78)[i]), which

@@ -1,3 +1,4 @@
+/* s1 (2026-11-30): with the matched siblings' helper form (D_init_0068FFD8(D *t) storing h.x = 0; h.y = 0;, no zero argument) and the items in natural order the only real difference is the reload of self, lw $a0, 0x1160($sp): first in the store run here, after sw $s2, 0x1018($sp) in retail (28 positional, one instruction shifted). A statement-move search reaches 6 positional only with unnatural orders (items[9] after items[11], the helper's fields shuffled), so it is not saved. */
 /* r2g (2026-11-30, no closer): the twenty list item stores through a `void **it = list.items;` walker `*it++ = &x;` (28, same bytes), as it[i] through that pointer (71: the store base becomes a register and the s6/s7 roles swap), and in reverse order (498). */
 /* func_L39_0068FFD8 (level 39, L39_0068FA80.c): first draft (fresh entry), wave 13 r22.
  * check.py 28 diff at level 39; aligned, only 2 rows differ (one instruction placed elsewhere).

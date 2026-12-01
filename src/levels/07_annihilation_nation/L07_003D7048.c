@@ -201,4 +201,83 @@ void func_L07_003D7628(void *arg0) {
 }
 /* localdecomp:end func_L07_003D7628 */
 
-INCLUDE_ASM("asm/levels", func_L07_003D7680);
+/* localdecomp:start func_L07_003D7680 */
+#include "vu0.h"
+extern vu0_v4 D_L07_002A2DC0[];
+extern vu0_v4 D_L07_001E1EC0[];
+extern f32 D_L07_002A2E40[][3];
+extern f32 D_L07_002A32C0[][3];
+extern s32 D_L07_002A3740[], D_L07_002A38C0[];
+extern f32 D_L07_002A3A40[][2];
+void func_L07_003D7680(void *arg0, f32 radius, f32 offset, s32 count)
+{
+    extern f32 func_0038DAB8(f32,f32);
+    extern f32 func_0038D098(f32);
+    extern f32 func_0038D0B0(f32);
+    extern void func_0038CE20(void *,void *,f32);
+    extern void func_0038CE90(void *,void *,void *);
+    extern void func_0038CF68(void *,void *,f32);
+    extern void func_003C4C18(void *,f32);
+    extern long func_00389598(s32);
+    extern void func_003A9440(s32,long);
+    extern void func_0038C750(void);
+    extern void func_003D3A24(s32,void *,void *,void *,s32);
+    vu0_v4 origin, previous, next, step, view, normal, temp;
+
+    s32 face = 0;
+    s32 i, j, k;
+    s32 total=0;
+    f32 angle, inv;
+    u8 *obj=arg0;
+    *(vu0_q *)&origin=*(vu0_q *)(obj+0x10);
+    origin.z+=0.45f;
+    angle=func_0038DAB8(*(f32 *)(obj+0xF8),offset);
+    inv=1.0f/(count-1);
+    previous.x=func_0038D098(angle)*radius;
+    previous.y=func_0038D0B0(angle)*radius;
+    previous.z=0.0f;
+    vec_add_ab(&previous,&origin,&previous);
+    do {
+        angle=func_0038DAB8(angle,1.0471976f);
+        next.x=func_0038D098(angle)*radius;
+        next.y=func_0038D0B0(angle)*radius;
+        next.z=0.0f;
+        vec_add_ba(&next,&origin,&next);
+        vec_sub_ab(&step,&next,&previous);
+        func_0038CE20(&step,&step,inv);
+        *(vu0_q *)&D_L07_002A2DC0[0]=*(vu0_q *)&previous;
+        for(j=1;j<count;j++) {
+            if(j==(count-1)) *(vu0_q *)&D_L07_002A2DC0[j]=*(vu0_q *)&next;
+            else vec_add_ab(&D_L07_002A2DC0[j],&D_L07_002A2DC0[j-1],&step);
+        }
+        for(k=1;k<(count-1);k++) func_003C4C18(&D_L07_002A2DC0[k],0.11f);
+        for(i=0;i<count;i++) {
+            if(i!=0 || total==0) {
+                vec_sub_ab(&view,D_L07_001E1EC0,&D_L07_002A2DC0[i]);
+                func_0038CE90(&normal,&step,&view);
+                func_0038CF68(&normal,&normal,0.02f);
+                vec_add_ba(&temp,&D_L07_002A2DC0[i],&normal);
+                D_L07_002A2E40[total][0]=temp.x; D_L07_002A2E40[total][1]=temp.y; D_L07_002A2E40[total][2]=temp.z;
+                vec_sub_ab(&temp,&D_L07_002A2DC0[i],&normal);
+                D_L07_002A2E40[total+1][0]=temp.x; D_L07_002A2E40[total+1][1]=temp.y; D_L07_002A2E40[total+1][2]=temp.z;
+                func_0038CE20(&normal,&normal,8.0f);
+                vec_add_ba(&temp,&D_L07_002A2DC0[i],&normal);
+                D_L07_002A32C0[total][0]=temp.x; D_L07_002A32C0[total][1]=temp.y; D_L07_002A32C0[total][2]=temp.z;
+                vec_sub_ab(&temp,&D_L07_002A2DC0[i],&normal);
+                D_L07_002A32C0[total+1][0]=temp.x; D_L07_002A32C0[total+1][1]=temp.y; D_L07_002A32C0[total+1][2]=temp.z;
+                total+=2;
+            }
+        }
+        *(vu0_q *)&previous=*(vu0_q *)&next;
+        face++;
+    } while(face<6);
+    func_003A9440(6,func_00389598(0x2B));
+    func_003A9440(8,0);
+    func_003A9440(0x42,0x8000000048L);
+    func_0038C750();
+    func_003D3A24(total,D_L07_002A2E40,D_L07_002A3740,D_L07_002A3A40,1);
+    func_003A9440(6,func_00389598(0x2B));
+    func_0038C750();
+    func_003D3A24(total,D_L07_002A32C0,D_L07_002A38C0,D_L07_002A3A40,1);
+}
+/* localdecomp:end func_L07_003D7680 */

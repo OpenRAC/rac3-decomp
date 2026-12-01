@@ -1,3 +1,4 @@
+/* s6 (2026-12-01): the case 3 subtract is the header helper again (vec_sub_ba(&vel, &p0, &tmp)); the raw block is not needed for the count (2 aligned rows either way; func_L23_003B9B88 with its divs row, func_L23_003BA670 needs 'func_L23_003BA670 0 2'). What decides the last two sqc2: at the choice both stores have the same priority and weight, and the p0 store wins on its number of dependents (it also has the p0.z store). Written as one block with four registers and TImode p0 / tmp stores in retail's order (tmp first), plus a subtract whose tmp load is TImode and whose p0 load is the struct type, the two counts are equal and the stores come out in retail's order, but vf1 / vf2 then swap for the sum and the copy (4 rows); the sum written back into the first operand spills. These registers are assigned after reload's spills, so the order is not the plain priority order. Copy before the add: 6. The copy into the add's second operand as func_L05_0035AFB8 has it: 7 (all four roles swapped). -fstrict-aliasing: 23. */
 /* w2b (2026-11-30): 4 -> 2 diff (tools/check.py level 23, divs row 'func_L23_003B9B88 0 2' added): the same TImode tmp operand in the vsub block as func_L23_003BA670; the same two sqc2 left. */
 /* func_L23_003B9B88 (Claude wave 13 second pass r41, 2026-11-28). Replaces the earlier draft of this function (Claude wave 13 r21 near miss (2026-11-28); replaces the draft from k6 Opus near miss (2026-11-26)). */
 /* PAL near miss (wave 13 opus r41, 2026-11-28): 4 differences (build/codex/wave10/p10/check.py, level 23, the
@@ -164,13 +165,7 @@ void func_L23_003B9B88(Moby_003B9B88 *self)
             vec_add_ab(&p0, &p0, &self->pos);
             vec_copy(&tmp, &self->pos);
             p0.z = v->x4;
-            {
-                vu0_q qa, qb, qr;
-                __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_q *)&tmp));
-                __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(p0));
-                __asm__("vsub.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
-                __asm__("sqc2 %1, %0" : "=m"(vel) : "j"(qr));
-            }
+            vec_sub_ba(&vel, &p0, &tmp);
             vel.x = func_L01_00443A18(0.0f, 10.0f);
             vel.y = func_L01_00443A18(0.0f, 10.0f);
             vel.z = func_003824E0(1.0f, r3 * 4.0f);

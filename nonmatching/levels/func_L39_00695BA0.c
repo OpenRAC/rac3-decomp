@@ -1,3 +1,4 @@
+/* s7 (2026-12-01): 24 -> 2 aligned rows, measured under the line of the file before it ('-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as': split addresses and the SN assembler; this file's own line is non-split, so the function needs a cut). The message chain is one if / else-if with a single `return 1` after it and a single `return 0` after the two draw calls; the paths that leave early jump to those (written here with goto handled / idle / other / done, which is what retail's branch targets show: every early-out of message 6, 7 and 8 lands on the one `li 1` after message 8's body). The three-way pointer choice in message 7 is `if (r == 1) { ...; t = A; } else { t = A; if (r == 2) { ...; t = B; } }`. Left: func_L39_006CEA18(t->f38, 0) loads $a0 before `move $a1, $zero`; retail has the move first and the load in the jal's slot. Writing the call (and the f2AC store) out in each of the three arms gives retail's order, since the load then waits for the pointer in the same block, but the constant 1 of the store is then shared with the r == 1 compare and takes a saved register (a 0xa0 frame). */
 /* r2c (2026-11-30, nobetter): 201 stays; msg 8 tail as `if (r != 1) return 1;` 207. jump2 dumps (-da): cross-jumping redirects every `v0 = 1; jump` block to the earliest one that follows a conditional branch (FC0's merges into 0068AEF8's; with FC0 returning 2, msg 7's idx<0 block is kept instead); blocks that start with a label (msg 6's end, msg 8's final) are never the kept one here, but retail keeps msg 8's final block (L_EBC). */
 /* w2a (2026-11-30), tried without gain: the msg tests as a `switch (msg)` (case 6/7/8, default for the f290 branch): 218, the 0068AEF8 return-1 block stays the shared one. Retail's two 0068A2D0 calls end `jal; b epilogue; li v0,0` / `jal; li v0,0` with nothing merged: no cross-jumping at all there. */
 #include "common.h"
@@ -102,62 +103,67 @@ s32 func_L39_00695BA0(O_00695BA0 *self, s32 msg)
                 func_L39_006CEA18(m, 0);
             }
         }
-        return 1;
-    }
-    if (msg == 7) {
-        st = self->f290;
-        if (st == 2) {
-            s32 r;
-            G_00695BA0 *t;
+    } else if (msg == 7) {
+        s32 r;
+        G_00695BA0 *t;
 
-            idx = self->f110[2]->f60->f8C(self->f110[2]);
-            if (idx < 0) {
-                return 1;
-            }
-            v = self->f308[idx];
-            if (v < 0) {
-                return 1;
-            }
-            fmt = func_00381FF0(0x149E);
-            func_00120048(buf, fmt, self->f110[2]->f60->f98(self->f110[2]));
-            g = D_L39_00247914;
-            r = func_L39_006872E8(g, buf, func_00381FF0(0x1031), 3, 0.6f, 0);
-            if (r == 1) {
-                func_L39_006D03B8(m, v, 1, D_L39_00247FC0);
-                t = D_001E2050_sda;
-            } else if (r == 2) {
+        st = self->f290;
+        if (st != 2) {
+            goto idle;
+        }
+        idx = self->f110[2]->f60->f8C(self->f110[2]);
+        if (idx < 0) {
+            goto handled;
+        }
+        v = self->f308[idx];
+        if (v < 0) {
+            goto handled;
+        }
+        fmt = func_00381FF0(0x149E);
+        func_00120048(buf, fmt, self->f110[2]->f60->f98(self->f110[2]));
+        g = D_L39_00247914;
+        r = func_L39_006872E8(g, buf, func_00381FF0(0x1031), 3, 0.6f, 0);
+        if (r == 1) {
+            func_L39_006D03B8(m, v, 1, D_L39_00247FC0);
+            t = D_001E2050_sda;
+        } else {
+            t = D_001E2050_sda;
+            if (r == 2) {
                 func_L39_006D03B8(m, v, 2, D_L39_00247FC0);
                 t = D_L39_0024D760;
-            } else {
-                t = D_001E2050_sda;
             }
-            func_L39_006CEA18(t->f38, 0);
-            self->f2AC = 1;
-            return 1;
         }
+        func_L39_006CEA18(t->f38, 0);
+        self->f2AC = 1;
     } else if (msg == 8) {
-        if (self->f290 == 2) {
-            s32 r;
+        s32 r;
 
-            idx = self->f110[2]->f60->f8C(self->f110[2]);
-            if (idx < 0) {
-                return 1;
-            }
-            v = self->f308[idx];
-            if (v < 0) {
-                return 1;
-            }
-            fmt = func_00381FF0(0x1039);
-            func_00120048(buf, fmt, self->f110[2]->f60->f98(self->f110[2]));
-            g = D_L39_00247914;
-            r = func_L39_006872E8(g, buf, func_00381FF0(0x1031), 3, 0.6f, 0);
-            if (r == 1) {
-                func_L39_006D03B8(((G_00695BA0 *)D_L39_0024D760)->f38, v, 2, D_L39_00247FC0);
-                self->f2AC = r;
-            }
-            return 1;
+        if (self->f290 != 2) {
+            goto idle;
         }
-    } else if (self->f290 == 2) {
+        idx = self->f110[2]->f60->f8C(self->f110[2]);
+        if (idx < 0) {
+            goto handled;
+        }
+        v = self->f308[idx];
+        if (v < 0) {
+            goto handled;
+        }
+        fmt = func_00381FF0(0x1039);
+        func_00120048(buf, fmt, self->f110[2]->f60->f98(self->f110[2]));
+        g = D_L39_00247914;
+        r = func_L39_006872E8(g, buf, func_00381FF0(0x1031), 3, 0.6f, 0);
+        if (r == 1) {
+            func_L39_006D03B8(((G_00695BA0 *)D_L39_0024D760)->f38, v, 2, D_L39_00247FC0);
+            self->f2AC = r;
+        }
+    } else {
+        goto other;
+    }
+handled:
+    return 1;
+other:
+    if (self->f290 == 2) {
         s32 r;
         s32 n;
         s32 flags;
@@ -173,9 +179,11 @@ s32 func_L39_00695BA0(O_00695BA0 *self, s32 msg)
             flags |= 2;
         }
         func_L39_0068A2D0(self, flags, 3, 3, 0.274f, y + -0.0015f);
-        return 0;
+        goto done;
     }
+idle:
     func_L39_0068A2D0(self, 0, 3, 3, 2.0f, 2.0f);
+done:
     return 0;
 }
 /* localdecomp:end func_L39_00695BA0 */

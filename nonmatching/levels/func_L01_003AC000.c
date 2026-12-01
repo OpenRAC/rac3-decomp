@@ -1,3 +1,4 @@
+/* s3 (2026-11-30): 30 -> 24 aligned differences: the s[] arrays read through a struct (((State_003AC000 *)s)->xC80[...]), which gives retail's addu $v0, $s0, $v0 operand order. A variant without the op variable (o + 0x10 everywhere, `if (C58 == 0) goto check; goto mode1;`) is structurally closer (every row a register rename or one of five float rows) but counts higher: two priority near-ties (path 3022 against pts 3000; the o + 0x10 temporary 1852 against o 1834; retail has the other order in both) and sp in $f5 against $f4. */
 /* func_L01_003AC000 (Claude wave 14 r60, 2026-11-28). First draft kept here. */
 /* w6b (2026-11-30): 203 diff (tools/check.py, level 01, from 428). Needs the file's func_L01_003ABE88 to take
  * the fifth f32 (`void func_L01_003ABE88(u8 *, Points_003ABE88 *, s32, void *out, f32 t)`, passed on as
@@ -78,6 +79,14 @@ extern f32 func_L01_003ABD60(u8 *object, Path_003ABD60 *path, s32 *index, f32 po
 extern void func_L01_003ABE88(u8 *object, Points_003ABE88 *points, s32 index, void *out, f32 t);
 extern void func_L01_003ABF48(u8 *obj, s32 unused, Vec4 *a2, f32 *out1, f32 *out2);
 
+typedef struct {
+    u8 pad0[0xC80];
+    s32 xC80[4];
+    u8 padC90[0x10];
+    s32 xCA0[4];
+    u8 padCB0[0xD0C - 0xCB0];
+    s32 xD0C;
+} State_003AC000;
 s32 func_L01_003AC000(u8 *o, u8 *s) {
     extern f32 func_0038CED8(void *);
     extern f32 func_0038CF00(void *, void *);
@@ -104,7 +113,7 @@ s32 func_L01_003AC000(u8 *o, u8 *s) {
     u8 *op;
 
     path = (Path_003ABD60 *)D_L01_0021F6C0[*(s32 *)(s + 0xD10)];
-    t = D_L01_001E0100 + (*(s32 *)(s + 0xC80 + *(s32 *)(s + 0xD0C) * 4) << 7);
+    t = D_L01_001E0100 + (((State_003AC000 *)s)->xC80[((State_003AC000 *)s)->xD0C] << 7);
     pos.q = *(u128_t *)(o + 0x10);
     f = func_L01_003ABD10(o, s, D_L01_001DE3C8 * *(f32 *)(s + 0xC6C));
     if (*(f32 *)(s + 0xD14) < 0.0f) {
@@ -168,7 +177,7 @@ s32 func_L01_003AC000(u8 *o, u8 *s) {
     }
     func_L01_003ABE88(s, (Points_003ABE88 *)path, seg, op, u);
     if (*(s32 *)(s + 0xC4C) != 0 && *(s16 *)(s + 0x44) == 1) {
-        vec_sub_ba(&dir, s + 0x30, op);
+        vec_sub_ba(&dir, s + 0x30, o + 0x10);
         func_L01_003ABF48(o, (s32)s, &pos, &rot.f[0], &rot.f[1]);
         rot.f[1] = func_0038DAB8(rot.f[1], -func_0038D160(func_0038CED8(&dir), dir.f[2]));
         if (D_L01_001DE3F0 * 0.017453292f < rot.f[1]) {
@@ -184,7 +193,7 @@ s32 func_L01_003AC000(u8 *o, u8 *s) {
             }
             goto check;
         }
-        if (seg >= path->count - *(s32 *)(s + 0xCA0 + *(s32 *)(s + 0xD0C) * 4)) {
+        if (seg >= path->count - ((State_003AC000 *)s)->xCA0[((State_003AC000 *)s)->xD0C]) {
             func_L01_003ABF48(o, (s32)s, &pos, &rot.f[0], &rot.f[1]);
             rot.f[0] = -rot.f[0];
             rot.f[1] = -rot.f[1];
@@ -220,7 +229,7 @@ mode1:
                 h = func_L01_003ABD60(s, path, &seg, *(f32 *)(s + 0xD14), lim);
                 seg = h;
                 func_L01_003ABE88(s, (Points_003ABE88 *)path, seg, &tgt, h - seg);
-                vec_sub_ab(&d2, &tgt, op);
+                vec_sub_ab(&d2, &tgt, o + 0x10);
                 rot.f[0] = 0.0f;
                 rot.f[1] = -func_0038D160(func_0038CED8(&d2), d2.f[2]);
                 if (D_L01_001DE3F0 * 0.017453292f < rot.f[1]) {

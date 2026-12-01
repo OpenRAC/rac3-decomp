@@ -1,3 +1,4 @@
+/* s6 (2026-12-01): 19 -> 5 aligned rows. Divs row 'func_L39_0061ED80 0 2 2 2' added to config/levels/divs_nops.txt; the tail writes through &k->vA0 (vec_sub_ab(&k->vA0, ...) and vec_sub_ba(&k->vB0, &oldA0, &k->vA0)) and only func_0038CE20 takes pv; func_003C4360 declared with the pointer after the first float (f32, f32 *, f32, f32, f32: same registers, gives mov.s $f12 before addiu $a0). Left: the a2 / s2 copy at the func_0038CF00 call. A third argument there (func_0038CF00_0061ED80(&k->v80, &k->v90, pv)) gives 3 rows; not used, the callee has two parameters (undecided). */
 /* w5c (2026-11-30): pv forms, all 319-321: no pv (&k->vA0 everywhere) 321; pv set before the old90/oldA0 copies with oldA0 = *pv, pv after the func_0038CF00 call, the fEC condition through &k->vA0: 319. pv is always computed straight into $s2, never into $a2 with retail's delay-slot copy. */
 /* PAL near miss (wave 13, r23), first draft of a fresh entry: 319 words differ in its file's context with
  * the file's flags (measured with the divs row `func_L39_0061ED80 0 2 2 2` injected; four div.s, the row
@@ -72,7 +73,7 @@ void func_L39_0061ED80(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
     extern void func_0038CFB8(void *, void *, f32);
     extern void func_0038CF68(void *, void *, f32);
     extern void func_0038CE20(void *, void *, f32);
-    extern void func_003C4360(f32 *, f32, f32, f32, f32);
+    extern void func_003C4360(f32, f32 *, f32, f32, f32);
     vu0_v4 old90;
     vu0_v4 oldA0;
     vu0_v4 p20;
@@ -144,7 +145,7 @@ void func_L39_0061ED80(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
         if (c70 < l70) {
             s70 = c70;
         }
-        func_003C4360(&s70, 0.0f, 0.0f, k->pF0[9] * 1.44f, c70);
+        func_003C4360(0.0f, &s70, 0.0f, k->pF0[9] * 1.44f, c70);
         if (s70 < 0.0f) {
             s70 = 0.0f;
         }
@@ -170,7 +171,7 @@ void func_L39_0061ED80(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
         }
         vec_sub_ba(&p60, &p50, &k->v90);
         dist = func_0038CEA8(&p60);
-        func_003C4360(&s74, dist, fa * 1.44f, fb * 1.44f, cap);
+        func_003C4360(dist, &s74, fa * 1.44f, fb * 1.44f, cap);
         func_0038CF68(&p60, &p60, s74);
         vec_add_ab(&k->v90, &k->v90, &p60);
         dist = dist - s74;
@@ -199,7 +200,7 @@ void func_L39_0061ED80(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
         }
         vec_sub_ba(&p60, &p50, &k->v90);
         dist = func_0038CEA8(&p60);
-        func_003C4360(&s78, dist, fa * 1.44f, fb * 1.44f, cap);
+        func_003C4360(dist, &s78, fa * 1.44f, fb * 1.44f, cap);
         func_0038CF68(&p60, &p60, s78);
         vec_add_ab(&k->v90, &k->v90, &p60);
         dist = dist - s78;
@@ -212,9 +213,9 @@ void func_L39_0061ED80(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
     if (now != k->iFC) {
         f32 inv;
         inv = 1.0f / ((f32)(now - k->iFC) / (D_L39_0024118C * 1000.0f));
-        vec_sub_ab(pv, &old90, &k->v90);
+        vec_sub_ab(&k->vA0, &old90, &k->v90);
         func_0038CE20(pv, pv, inv);
-        vec_sub_ba(&k->vB0, &oldA0, pv);
+        vec_sub_ba(&k->vB0, &oldA0, &k->vA0);
         func_0038CE20(&k->vB0, &k->vB0, inv);
         k->iFC = now;
     }

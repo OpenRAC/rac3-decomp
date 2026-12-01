@@ -1,3 +1,4 @@
+/* s5 (2026-11-30): 92 -> 76 aligned differences by switching vec_add / vec_sub helper variants (_ab against _ba, which decides the vf1 / vf2 roles and the lqc2 order), one call at a time, keeping each switch that lowers the aligned count. */
 /* w5c (2026-11-30): 332 -> 323 (divs row 1 injected): the count loop as for (i = 0; i < count; i++) (loop.c reverses it to retail's blez/bnez, $s3 set after the first constant) 326; scale * 400000.0f written in the call (0.02 and 400000.0f now hoisted in retail's order) 323. Left: retail multiplies scale * 400000.0f at the loop top into $f21 and keeps it across the calls, here combine puts the product into $f12 at the call (a size local after f20: 522). */
 /* func_L01_002FA1F8 (Claude wave 14 r66, 2026-11-28). First draft kept here. */
 /* PAL near miss (wave 14 r66, 2026-11-28), first draft of a fresh entry: 332 instruction diffs at level 01 under the
@@ -66,9 +67,9 @@ void func_L01_002FA1F8(u8 *self, f32 *dir, f32 *axis) {
         v90.y = func_003824E0(-1.0f, 1.0f);
         *(Q_002FA1F8 *)&v80 = *(Q_002FA1F8 *)&v90;
         func_0038CF68(&v70, axis, func_0038CE68((f32 *)&v80, axis));
-        vec_sub_ba(&v80, &v80, &v70);
+        vec_sub_ab(&v80, &v80, &v70);
         func_0038CF68(&v70, axis, func_003824E0(0.0f, 1.0f));
-        vec_add_ba(&v80, &v80, &v70);
+        vec_add_ab(&v80, &v80, &v70);
         func_0038CF68(&v80, &v80, scale * func_003824E0(3.5f, 6.5f) * 0.020000001f);
         vec_add_ab(&v80, &v80, dir);
         func_L01_002FB660((Q_002FA1F8 *)(self + 0x10), (Q_002FA1F8 *)&v80, func_00382498(50, 100), 0, 1, 0);
@@ -80,9 +81,9 @@ void func_L01_002FA1F8(u8 *self, f32 *dir, f32 *axis) {
         v90.y = func_003824E0(-1.0f, 1.0f);
         *(Q_002FA1F8 *)&v80 = *(Q_002FA1F8 *)&v90;
         func_0038CF68(&v70, axis, func_0038CE68((f32 *)&v80, axis));
-        vec_sub_ba(&v80, &v80, &v70);
+        vec_sub_ab(&v80, &v80, &v70);
         func_0038CF68(&v70, axis, func_003824E0(0.0f, 1.0f));
-        vec_add_ba(&v80, &v80, &v70);
+        vec_add_ab(&v80, &v80, &v70);
         func_0038CF68(&v80, &v80, scale * func_003824E0(6.5f, 10.0f) * 0.020000001f);
         vec_add_ab(&v80, &v80, dir);
         func_L01_002FB660((Q_002FA1F8 *)(self + 0x10), (Q_002FA1F8 *)&v80, func_00382498(50, 75), 1, 1, 0);

@@ -1,3 +1,5 @@
+/* s2 (2026-11-30): 23 -> 18 aligned differences (difflib over check.py's two columns) from declarations alone: func_L09_003DF890 returning s32. Found by a sweep over each extern's .sdata attribute, .extern size line, callee return type (a value call sets $v0/$f0, which changes the scheduler's dependent counts) and callee parameter order. */
+/* s1 (2026-11-30, nobetter): -dl: m is 9 refs / 246 insns (3*9/246 = 0.110), po 6 / 176 (0.068). A second pointer for block 2 (po2, set before the call or in its argument) does put m in $s4, but block 1 then folds the &origin temporary into po (addiu $s3, $sp, 0x20; move $a2, $s3) because po is single-set there: 295. Block 2 with &origin written out and po assigned once more at its start: 126; po initialised at its declaration: 206. A local copy of the parameter (u8 *m = arg, at the top or after the early return): 22, the copy is merged. Retail needs either m at 7 refs or fewer, or a two-set po that is not block 2's pointer. */
 /* r2g (2026-11-30): 25 -> 22. The shot scale as one ?: operand, `shot = (c ? D_L09_001DA9F0 : D_L09_002F1D50[i]) * shot;`, gives retail's mul.s $f20, $f0, $f20 (an if/else scale temp, `*=` or `sc * shot` stay 25); the 0.019f product stored in `turn` first (`turn = func_0038D098(..) * 0.019f; p[0x764] += turn;`) gives retail's $f13 (turn is the func_0038DAB8 argument, so it prefers $f13). Tried without gain: the 0x762 toggle as s16 ^=, u16 = x ^ 1, == 0 (22), 1 - x (142); po block-scoped in each block (295: block 1 loses the move to $s3). regalloc: m 9 refs/246 (0.110) beats po 6/176 (0.068); retail needs po allocated first (two short pseudos), but a single-set po in block 1 is propagated away. */
 /* func_L09_003C6388: near miss (k6, 2026-11-26), 16 aligned differences in its file with the file's flags. From the
    functional C with the two xyz subtractions through vec_sub_ab (retail has lqc2/lqc2/vsub/sqc2) and the origin pointer
@@ -35,7 +37,7 @@ extern s32 func_00382498(s32, s32);
 extern void func_0038CF68(void *, void *, f32);
 extern s32 func_L01_0041A4F0(void);
 extern void func_003A52A0(s32, s32, void *);
-extern void func_L09_003DF890(void *, void *, void *, f32, s32);
+extern s32 func_L09_003DF890(void *, void *, void *, f32, s32);
 extern void func_L01_00448728(void *, f32, void *, f32, f32, f32, s32);
 extern void func_0038D750(void *, s32, f32);
 
