@@ -1076,6 +1076,7 @@ void func_L01_00474F38(Particle_00474F38 *p) {
 }
 /* localdecomp:end func_L01_00474F38 */
 
+
 /* localdecomp:start func_L01_00475128 */
 typedef int Quad_00475128 __attribute__((mode(TI)));
 typedef struct {
@@ -1093,7 +1094,7 @@ typedef struct {
     Quad_00475128 position;
     Sub_00475128 sub;
 } Part_00475128;
-extern u8 *D_L01_00221288[];
+extern u8 *D_L01_00221288_00475128[];
 Part_00475128 *func_L01_00475128(s32 owner, Quad_00475128 *pos, Quad_00475128 *vel,
                                 s32 color, s32 life, u8 flag, u8 mode, u8 texture,
                                 f32 width, f32 age, f32 speed)
@@ -1109,7 +1110,7 @@ Part_00475128 *func_L01_00475128(s32 owner, Quad_00475128 *pos, Quad_00475128 *v
         p->render=0x48;
         p->spin=func_00382468(0x100);
         p->age=age;
-        p->texture=D_L01_00221288[0][texture];
+        p->texture=D_L01_00221288_00475128[0][texture];
         p->rgba=color;
         p->life=life;
         p->position=*pos;

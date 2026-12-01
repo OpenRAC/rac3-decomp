@@ -1,9 +1,10 @@
 #include "common.h"
 #include "vu0.h"
+
 /* localdecomp:start func_L01_00470150 */
 extern s32 func_00382468(s32);
 extern void func_0038D000(void *, void *, void *);
-extern const u8 *D_L01_002211FC[];
+extern const u8 *D_L01_002211FC_00470150[];
 typedef struct {
     u8 b0, b1, b2, b3;
     s32 w4;
@@ -32,7 +33,7 @@ P_470150 *func_L01_00470150(vu0_v4 *a0, u8 *a1, s32 a2, s32 a3, s32 a4, f32 f12,
         p->b3 = 0x48;
         p->b8 = func_00382468(0xFF);
         {
-            const u8 *t = D_L01_002211FC[0];
+            const u8 *t = D_L01_002211FC_00470150[0];
             u8 c = t[a4];
             p->hA = a5;
             p->b2 = c;

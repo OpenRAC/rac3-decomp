@@ -50,6 +50,8 @@ void func_L05_00362EE0(u8 *a0) {
 }
 /* localdecomp:end func_L05_00362EE0 */
 
+
+
 /* localdecomp:start func_L05_00362F30 */
 #include "vu0.h"
 typedef struct { f32 a; f32 b; } P_00362F30;
@@ -66,12 +68,12 @@ extern vu0_v4 D_L05_001E2680_00362F30;
 __asm__(".extern D_L05_001E2680_00362F30, 16");
 extern f32 D_L05_001DDA80[2];
 extern f32 D_L05_001DDA84[2];
-extern f32 D_L05_001DDA64;
-__asm__(".extern D_L05_001DDA64, 4");
-extern s32 D_L05_001DDA6C;
-__asm__(".extern D_L05_001DDA6C, 4");
-extern s32 D_L05_001DDA74;
-__asm__(".extern D_L05_001DDA74, 4");
+extern f32 D_L05_001DDA64_00362F30;
+__asm__(".extern D_L05_001DDA64_00362F30, 4");
+extern s32 D_L05_001DDA6C_00362F30;
+__asm__(".extern D_L05_001DDA6C_00362F30, 4");
+extern s32 D_L05_001DDA74_00362F30;
+__asm__(".extern D_L05_001DDA74_00362F30, 4");
 extern void func_0038CE90(void *, void *, void *);
 extern void func_0038CF68(void *, void *, f32);
 extern long func_00389598(s32);
@@ -114,14 +116,14 @@ void func_L05_00362F30(u8 *a0, u128_361BA8 *a1) {
     __asm__("vsub.xyz %0, %1, %2" : "=j"(M) : "j"(M), "j"(T));
     __asm__("sqc2 %1, %0" : "=m"(b) : "j"(M));
     func_0038CE90(&a, &a, &c);
-    func_0038CF68(&a, &a, D_L05_001DDA64);
+    func_0038CF68(&a, &a, D_L05_001DDA64_00362F30);
     func_0038CE90(&b, &b, &c);
-    func_0038CF68(&b, &b, D_L05_001DDA64);
+    func_0038CF68(&b, &b, D_L05_001DDA64_00362F30);
     s.r = func_00389598(0xE);
     s.k = 0x0000FF9000000260;
-    s.m = ((long)D_L05_001DDA6C << 32) | 0x48;
+    s.m = ((long)D_L05_001DDA6C_00362F30 << 32) | 0x48;
     s.z = 0;
-    s.c[0] = s.c[1] = s.c[2] = s.c[3] = D_L05_001DDA74;
+    s.c[0] = s.c[1] = s.c[2] = s.c[3] = D_L05_001DDA74_00362F30;
     pu = &s.p[0].a;
     pv = &s.p[0].b;
     for (i = 0; i < 4; i++) {
@@ -144,6 +146,8 @@ void func_L05_00362F30(u8 *a0, u128_361BA8 *a1) {
 }
 /* localdecomp:end func_L05_00362F30 */
 
+
+
 /* localdecomp:start func_L05_00363110 */
 #include "vu0.h"
 typedef struct { f32 a; f32 b; } P_00363110;
@@ -160,10 +164,10 @@ extern vu0_v4 D_L05_001E2680;
 __asm__(".extern D_L05_001E2680, 16");
 extern f32 D_L05_001DDA80[2];
 extern f32 D_L05_001DDA84[2];
-extern f32 D_L05_001DDA68;
-__asm__(".extern D_L05_001DDA68, 4");
-extern s32 D_L05_001DDA70;
-__asm__(".extern D_L05_001DDA70, 4");
+extern f32 D_L05_001DDA68_00363110;
+__asm__(".extern D_L05_001DDA68_00363110, 4");
+extern s32 D_L05_001DDA70_00363110;
+__asm__(".extern D_L05_001DDA70_00363110, 4");
 extern s32 D_L05_001DDA78;
 __asm__(".extern D_L05_001DDA78, 4");
 extern void func_0038CE90(void *, void *, void *);
@@ -208,12 +212,12 @@ void func_L05_00363110(u8 *a0, u128_361BA8 *a1) {
     __asm__("vsub.xyz %0, %1, %2" : "=j"(M) : "j"(M), "j"(T));
     __asm__("sqc2 %1, %0" : "=m"(b) : "j"(M));
     func_0038CE90(&a, &a, &c);
-    func_0038CF68(&a, &a, D_L05_001DDA68);
+    func_0038CF68(&a, &a, D_L05_001DDA68_00363110);
     func_0038CE90(&b, &b, &c);
-    func_0038CF68(&b, &b, D_L05_001DDA68);
+    func_0038CF68(&b, &b, D_L05_001DDA68_00363110);
     s.r = func_00389598(0x13);
     s.k = 0x0000FF9000000260;
-    s.m = ((long)D_L05_001DDA70 << 32) | 0x48;
+    s.m = ((long)D_L05_001DDA70_00363110 << 32) | 0x48;
     s.z = 0;
     s.c[0] = s.c[1] = s.c[2] = s.c[3] = D_L05_001DDA78;
     pu = &s.p[0].a;
