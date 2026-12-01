@@ -12,18 +12,18 @@ typedef struct { u8 p0[0xAA]; s16 hAA; } H_37DC70;
 typedef struct { u8 p0[0x18]; H_37DC70 *w18; u8 p1C[4]; vu0_v4 v20; } T_37DC70;
 typedef struct { vu0_v4 v; u8 p10[8]; u8 b18; u8 b19; u16 h1A; u8 p1C[0x14]; } S_37DC70;
 typedef struct { u8 p0; u8 b1; u8 p2[0xEE]; } Row_37DC70;
-extern T_37DC70 D_U_001EAA80;
-extern vu0_v4 D_U_001EAAA0;
+extern T_37DC70 D_L01_001EAA80;
+extern vu0_v4 D_L01_001EAAA0;
 extern vu0_v4 D_001A52D0;
 extern u8 D_001425C0[];
-extern Row_37DC70 D_U_002C5640[];
-extern s32 D_U_001E1E20;
-extern f32 D_U_001E1E38;
-extern f32 D_U_001E1E3C;
+extern Row_37DC70 D_L01_002C5640[];
+extern s32 D_L01_001E1E20;
+extern f32 D_L01_001E1E38;
+extern f32 D_L01_001E1E3C;
 typedef struct { s32 a; s32 b; } G_37DC70;
-extern G_37DC70 D_U_001E1E10;
-extern s32 D_U_001DFBC0;
-extern s32 D_U_002B3B40[];
+extern G_37DC70 D_L01_001E1E10_0037CB68;
+extern s32 D_L01_001DFBC0_0037CB68;
+extern s32 D_L01_002B3B40[];
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern void func_0038CE20(void *, void *, f32);
 extern void func_0038CF68(void *, void *, f32);
@@ -58,13 +58,13 @@ void func_L01_0037CB68(M_37DC70 *m) {
         vec_add_ab(&m->pos, &m->pos, p);
     }
     p[13]++;
-    if (((Row_37DC70 *)((u8 *)D_U_002C5640 + D_001425C0[0x6F] * 0xF0))->b1 == 0) {
+    if (((Row_37DC70 *)((u8 *)D_L01_002C5640 + D_001425C0[0x6F] * 0xF0))->b1 == 0) {
         if (p[19] == 0) {
             if (!(m->pos.x < 2.0f || 1021.0f < m->pos.x || m->pos.y < 2.0f || 1021.0f < m->pos.y ||
                   m->pos.z < 2.0f || 1021.0f < m->pos.z)) {
                 if (func_003D3CB0(&old, &m->pos, 0, m, 0)) {
                     p[19] = 1;
-                    v10 = D_U_001EAAA0;
+                    v10 = D_L01_001EAAA0;
                     vA0 = D_001A52D0;
                     func_0038CE20(&vA0, &vA0, 1.0f);
                     vA0.w = 5627.925f;
@@ -91,7 +91,7 @@ void func_L01_0037CB68(M_37DC70 *m) {
                 continue;
             }
             if (func_003D3CB0(&old, &m->pos, 0, hit, 0)) {
-                T_37DC70 *t = &D_U_001EAA80;
+                T_37DC70 *t = &D_L01_001EAA80;
                 if (t->w18 != 0 && t->w18->hAA == 0x1CF7) {
                     break;
                 }
@@ -105,7 +105,7 @@ void func_L01_0037CB68(M_37DC70 *m) {
                 sB0.h1A = m->hAA;
                 sB0.b19 = 1;
                 off = D_001425C0[0x6F] * 0xF0;
-                if (((Row_37DC70 *)((u8 *)D_U_002C5640 + off))->b1 >= 3) {
+                if (((Row_37DC70 *)((u8 *)D_L01_002C5640 + off))->b1 >= 3) {
                     func_003D4D00_0037DC70(&v10, 0, m, &sB0, 2.5f);
                 } else {
                     func_003D4D00_0037DC70(&v10, 0, m, &sB0, 0.8f);
@@ -120,13 +120,13 @@ void func_L01_0037CB68(M_37DC70 *m) {
             }
         }
     }
-    if (func_0038CAD0(&D_U_001E1E20) == 0 && ((Row_37DC70 *)((u8 *)D_U_002C5640 + D_001425C0[0x6F] * 0xF0))->b1 >= 3) {
-        if (D_U_001E1E20 >= 6) {
-            D_U_001E1E38 += 0.05f;
-            D_U_001E1E3C += 0.05f;
+    if (func_0038CAD0(&D_L01_001E1E20) == 0 && ((Row_37DC70 *)((u8 *)D_L01_002C5640 + D_001425C0[0x6F] * 0xF0))->b1 >= 3) {
+        if (D_L01_001E1E20 >= 6) {
+            D_L01_001E1E38 += 0.05f;
+            D_L01_001E1E3C += 0.05f;
         } else {
-            D_U_001E1E38 -= 0.05f;
-            D_U_001E1E3C -= 0.05f;
+            D_L01_001E1E38 -= 0.05f;
+            D_L01_001E1E3C -= 0.05f;
         }
         func_L01_004026A0_0037CB68(func_L01_0037D1E0, m);
     }
@@ -140,8 +140,8 @@ void func_L01_0037CB68(M_37DC70 *m) {
             func_L01_004026A0_0037CB68(func_L01_0037D568, m);
         }
         if (p[13] == 10) {
-            D_U_001E1E10.a = 2;
-            D_U_001E1E10.b = D_U_001DFBC0;
+            D_L01_001E1E10_0037CB68.a = 2;
+            D_L01_001E1E10_0037CB68.b = D_L01_001DFBC0_0037CB68;
         }
     } else {
         if (p[13] < 10) {
@@ -149,10 +149,10 @@ void func_L01_0037CB68(M_37DC70 *m) {
             func_L01_004026A0_0037CB68(func_L01_0037D568, m);
         }
         if (p[13] == 4) {
-            D_U_001E1E10.a = 2;
-            D_U_001E1E10.b = D_U_001DFBC0;
+            D_L01_001E1E10_0037CB68.a = 2;
+            D_L01_001E1E10_0037CB68.b = D_L01_001DFBC0_0037CB68;
         }
-        D_U_002B3B40[3] = ((0xBF - p[13] * 15) << 24) | 0x808080;
-        D_U_002B3B40[4] = ((0xBF - p[13] * 15) << 24) | 0x8080B4;
+        D_L01_002B3B40[3] = ((0xBF - p[13] * 15) << 24) | 0x808080;
+        D_L01_002B3B40[4] = ((0xBF - p[13] * 15) << 24) | 0x8080B4;
     }
 }
