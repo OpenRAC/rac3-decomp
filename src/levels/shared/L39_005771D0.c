@@ -1,5 +1,7 @@
 #include "common.h"
 
+
+
 /* localdecomp:start func_L39_005771D0 */
 typedef struct {
     s32 w;
@@ -7,8 +9,8 @@ typedef struct {
 } Screen_005771D0;
 extern s32 D_L39_00242914;
 extern s32 D_L39_0024C9F4;
-extern s32 D_L39_0024CA58[];
-extern s32 D_L39_0024CA20;
+extern s32 D_L39_0024CA58_005771D0[];
+extern s32 D_L39_0024CA20_005771D0;
 extern void (*D_L39_0024BA40[])(void);
 extern void (*D_L39_0024BA50[])(void);
 extern s32 D_L39_00241128;
@@ -20,7 +22,7 @@ extern s32 D_L39_0024BB44;
 extern Screen_005771D0 D_L39_00240300;
 extern unsigned long D_L39_00240200;
 extern s32 *D_L39_00241120;
-extern s32 D_001A5810[];
+extern s32 D_L39_001A5810[];
 extern void func_L01_00514380(void);
 extern void func_L01_003F1760(void);
 extern void func_L01_003F1780(void);
@@ -40,7 +42,7 @@ extern void func_L39_005BF490(void);
 extern void func_L39_00597E70(void);
 extern void func_003A92F0(s32);
 extern void func_003A9108(void);
-extern void func_00193590(void);
+extern void func_L39_00193590(void);
 extern void func_0038E138(void);
 extern void func_003A9440(s32, unsigned long);
 extern void func_0038AF30(s32, s32, s32, s32, unsigned long);
@@ -59,13 +61,13 @@ void func_L39_005771D0(void) {
     /* Both arms set the same layout in this build: gcc cross-jumps them after reload and the
      * compare's two operand loads stay behind as dead instructions, as in retail's prologue. */
     if (D_L39_00242914 == 1) {
-        D_L39_0024CA20 = 0x8000;
-        D_L39_0024CA58[0] = D_L39_0024C9F4;
-        D_L39_0024CA58[1] = D_L39_0024C9F4 + 0x80000;
+        D_L39_0024CA20_005771D0 = 0x8000;
+        D_L39_0024CA58_005771D0[0] = D_L39_0024C9F4;
+        D_L39_0024CA58_005771D0[1] = D_L39_0024C9F4 + 0x80000;
     } else {
-        D_L39_0024CA20 = 0x8000;
-        D_L39_0024CA58[0] = D_L39_0024C9F4;
-        D_L39_0024CA58[1] = D_L39_0024C9F4 + 0x80000;
+        D_L39_0024CA20_005771D0 = 0x8000;
+        D_L39_0024CA58_005771D0[0] = D_L39_0024C9F4;
+        D_L39_0024CA58_005771D0[1] = D_L39_0024C9F4 + 0x80000;
     }
     D_L39_0024BA40[0] = func_L01_00514380;
     D_L39_0024BA40[1] = func_L01_003F1760;
@@ -82,7 +84,7 @@ void func_L39_005771D0(void) {
         D_L39_00240200 += *(volatile u32 *)0x10000800;
         *(volatile u32 *)0x10000800 = 0;
         D_L39_0024111C = 1;
-        func_00193590();
+        func_L39_00193590();
         func_L39_0058CC68();
         D_L39_0024B9C4 = 0xBF;
         switch (D_L39_00242914) {
@@ -146,7 +148,7 @@ void func_L39_005771D0(void) {
         func_L01_003F6F10(0);
         {
             s32 limit = 0x2580;
-            s32 c = D_001A5810[0];
+            s32 c = D_L39_001A5810[0];
             t = *(volatile s32 *)0x10000800;
             if (c != 0) {
                 limit = 0x2D00;
@@ -164,7 +166,7 @@ void func_L39_005771D0(void) {
         }
         {
             s32 limit = 0x4B00;
-            s32 c = D_001A5810[0];
+            s32 c = D_L39_001A5810[0];
             t = *(volatile s32 *)0x10000800;
             if (c != 0) {
                 limit = 0x5A00;

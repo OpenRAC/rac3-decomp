@@ -46,7 +46,7 @@ extern s32 func_L01_00453210(void *, s32);
 extern void func_L23_003A1250(u8 *);
 extern void func_L23_003A2850(u8 *);
 extern void func_L23_0039A1F8(u8 *, V4);
-extern void func_L01_003EF800(void *);
+extern void func_L01_005122D8(void *);
 extern void func_L23_003B2BE0(void *);
 extern void func_L23_003B5430(s32);
 extern void func_L01_003F32F0(s32, f32);
@@ -271,7 +271,7 @@ void func_L23_003A08B0(u8 *o)
         break;
     case 8:
         if (func_L01_00452EC8(o))
-            func_L01_003EF800(o);
+            func_L01_005122D8(o);
         if (*(u16 *)(o + 0x96) > 360) {
             if (!(D_00142C60[0] & 1) && func_0038E2E8(D_L23_001E85C0, 0xC0)) {
                 func_0038E2E8(D_L23_001E85C0, 0xC1);

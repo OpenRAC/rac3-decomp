@@ -140,15 +140,16 @@ void func_L01_0048FBF0(void) {
 }
 /* localdecomp:end func_L01_0048FBF0 */
 
+
 /* localdecomp:start func_L01_00490050 */
-extern s32 D_L01_001D8D98;
-__asm__(".extern D_L01_001D8D98, 4");
+extern s32 D_L01_001D8D98_00490050;
+__asm__(".extern D_L01_001D8D98_00490050, 4");
 extern s32 D_L01_001D8D70;
 __asm__(".extern D_L01_001D8D70, 4");
 extern s32 D_L01_001D8D6C;
 __asm__(".extern D_L01_001D8D6C, 4");
-extern s32 D_L01_001D8D9C;
-__asm__(".extern D_L01_001D8D9C, 4");
+extern s32 D_L01_001D8D9C_00490050;
+__asm__(".extern D_L01_001D8D9C_00490050, 4");
 extern s32 D_L01_001D8DA0;
 __asm__(".extern D_L01_001D8DA0, 4");
 extern s32 D_L01_001D8D64;
@@ -196,7 +197,7 @@ void func_L01_00490050(u8 *a0) {
     s32 a;
     s32 b;
 
-    switch (D_L01_001D8D98) {
+    switch (D_L01_001D8D98_00490050) {
     case 1:
         if (func_003B97B0() == 0) {
             r = func_L01_00498110_00490050();
@@ -204,7 +205,7 @@ void func_L01_00490050(u8 *a0) {
             case 1:
 
                 D_L01_001D8DA0 = D_L01_001D8D6C;
-                D_L01_001D8D9C = D_L01_001D8D70;
+                D_L01_001D8D9C_00490050 = D_L01_001D8D70;
                 bf = D_L01_002EAF38;
                 fm = D_L01_001D8DA8;
                 s3 = func_00381FF0(0x511);
@@ -213,10 +214,10 @@ void func_L01_00490050(u8 *a0) {
                 func_0011B2E8(bf, fm, s3, s2, D_L01_001D8DA0, s1);
                 func_003B9700(0, (s32)func_00381FF0(0x8E3), (s32)func_00381FF0(0x8DF), (s32)bf, 0);
                 func_003B96D8(0x20, 0x10);
-                D_L01_001D8D98 = 2;
+                D_L01_001D8D98_00490050 = 2;
                 break;
             case 2:
-                D_L01_001D8D98 = 0;
+                D_L01_001D8D98_00490050 = 0;
                 break;
             }
         }
@@ -224,7 +225,7 @@ void func_L01_00490050(u8 *a0) {
     case 2:
         D_001D5520_00490050 = D_001D5520 == 0;
         func_003B6438();
-        D_L01_001D8D98 = 3;
+        D_L01_001D8D98_00490050 = 3;
         break;
     case 3:
         {
@@ -238,31 +239,31 @@ void func_L01_00490050(u8 *a0) {
         if (func_003B97B0() == 0) {
             r = func_L01_00498110_00490050();
             if (r == 1) {
-                D_L01_001D8D98 = 0;
+                D_L01_001D8D98_00490050 = 0;
             } else if (r == 2) {
-                D_L01_001D8D98 = 4;
+                D_L01_001D8D98_00490050 = 4;
             }
         } else {
-            D_L01_001D8D9C = D_L01_001D8D9C - 1;
-            if (D_L01_001D8D9C <= 0) {
+            D_L01_001D8D9C_00490050 = D_L01_001D8D9C_00490050 - 1;
+            if (D_L01_001D8D9C_00490050 <= 0) {
                 D_L01_001D8DA0 = D_L01_001D8DA0 - 1;
                 if (D_L01_001D8DA0 <= 0) {
                     func_003B9890();
                     r = 4;
-                    D_L01_001D8D98 = r;
+                    D_L01_001D8D98_00490050 = r;
                 }
-                D_L01_001D8D9C = D_L01_001D8D70;
+                D_L01_001D8D9C_00490050 = D_L01_001D8D70;
             }
         }
         break;
     case 4:
         D_001D5520_00490050 = D_001D5520 == 0;
         func_003B6438();
-        D_L01_001D8D98 = 0;
+        D_L01_001D8D98_00490050 = 0;
         break;
     case 5:
         if (func_003B97B0() == 0) {
-            D_L01_001D8D98 = 0;
+            D_L01_001D8D98_00490050 = 0;
         } else {
             a = pad_axis(D_001D52FC_00490050, 0x8000, 0x2000);
             b = pad_axis(D_001D52FC_00490050, 0x1000, 0x4000);

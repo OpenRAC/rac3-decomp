@@ -1429,7 +1429,7 @@ typedef struct {
     u8 *w64;
     u8 p68[4];
 } S_0032F1B8;
-extern Params_0032F1B8 D_L01_001DCED8;
+extern Params_0032F1B8 D_L01_001DCED8_0032F1B8;
 extern u8 D_L01_001DAFF0;
 __asm__(".extern D_L01_001DAFF0, 16");
 extern f32 D_L01_001DCEC4;
@@ -1460,7 +1460,7 @@ void func_L01_0032F1B8(u8 *self) {
     func_L01_004C7D98(self + 0x10, &v20);
     func_003C2F58(self, 0, &pos);
     if (s->w64 == 0) {
-        p = D_L01_001DCED8;
+        p = D_L01_001DCED8_0032F1B8;
         if (D_L01_001DAFF0 != 0) {
             s->w64 = func_L01_004501E8(&pos, self + 0xC0, 6.2831855f, 6.2831855f, 35.0f, &at, 0, 0, 0, 0.0f, 0.0f, 0, &p, 1, -1, 0);
         } else {

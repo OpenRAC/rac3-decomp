@@ -24,10 +24,10 @@ typedef struct GunRow_00335558 {
     u8 pad1[0xF0 - 0x3A];
 } GunRow_00335558;
 
-extern Row_00335558 D_L07_002B0EB0_00334E18[];
+extern Row_00335558 D_L07_002B0EB0[];
 extern GunRow_00335558 D_L07_002C7280[];
 extern u8 D_001425C0[];
-extern void func_L01_0047A230(void);
+extern void func_L01_0047C800_00334E18(void);
 extern void func_L01_00477F48(s32, s32);
 extern void func_L01_00477FD0(s32, s32);
 extern void func_L01_00478168(s32);
@@ -38,15 +38,15 @@ void func_L07_00334E18(Obj_00335558 *arg0) {
     Row_00335558 *row;
     GunRow_00335558 *gun;
 
-    func_L01_0047A230();
-    row = &D_L07_002B0EB0_00334E18[s->bB0];
+    func_L01_0047C800_00334E18();
+    row = &D_L07_002B0EB0[s->bB0];
     gun = &D_L07_002C7280[D_001425C0[row->w0]];
     func_L01_00477F48(gun->icon, 0);
     func_L01_00477FD0(s->hB4, 0);
     func_L01_00478168(row->w0);
     func_L01_004789D0(10);
     s = (St_00335558 *)((u8 *)s + s->bB1);
-    row = &D_L07_002B0EB0_00334E18[s->f80[0]];
+    row = &D_L07_002B0EB0[s->f80[0]];
     gun = &D_L07_002C7280[D_001425C0[row->w0]];
     func_L01_00477F48(gun->icon, 1);
 }

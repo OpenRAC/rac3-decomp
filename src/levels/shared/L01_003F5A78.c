@@ -76,7 +76,7 @@ extern u8 D_L01_001DF890[] __attribute__((section(".sdata")));
 extern u8 D_L01_001E2FD0[];
 extern s32 D_L01_001DF808;
 extern u8 *D_L01_001DF804;
-extern s32 D_L01_001DF800[] __attribute__((section(".sdata")));
+extern s32 D_L01_001DF800_003F5BE0[] __attribute__((section(".sdata")));
 __asm__(".extern D_001D5FE8_sda, 8");
 extern f32 D_001D5FE8_sda[2];
 void func_L01_003F5BE0(void) {
@@ -161,7 +161,7 @@ void func_L01_003F5BE0(void) {
             *(s32 *)(camera + 0x3F0) = 0;
             *(s32 *)(tail + 0x10) = 0;
         }
-        D_L01_001DF800[player] = 0;
+        D_L01_001DF800_003F5BE0[player] = 0;
         player++;
     } while (player <= 0);
 }

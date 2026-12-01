@@ -138,6 +138,7 @@ s32 func_L39_006B2450(s32 arg0, s32 arg1, s32 arg2) {
 }
 /* localdecomp:end func_L39_006B2450 */
 
+
 /* localdecomp:start func_L39_006B2498 */
 typedef struct {
     u8 pad0[0x2A8];
@@ -191,7 +192,7 @@ typedef struct {
 
 extern Hub_006B2498 *D_L39_0024D760;
 __asm__(".extern D_L39_0024D760, 16");
-extern Game_006B2498 D_001A5CD0;
+extern Game_006B2498 D_L39_001A5CD0;
 extern u8 D_L39_00248EA0[];
 __asm__(".extern D_L39_00247914, 16");
 extern s32 *D_L39_00247914;
@@ -240,7 +241,7 @@ s32 func_L39_006B2498(UI_006B2498 *ui) {
                 func_L39_006CC8F0(ui->query, 17, 2, 2);
                 ui->mode = 1;
             }
-            func_L39_006CC8F0(ui->query, 3, 0, func_L39_006DF598(D_001A5CD0.first[ui->mode], D_001A5CD0.second[ui->mode]) + 2);
+            func_L39_006CC8F0(ui->query, 3, 0, func_L39_006DF598(D_L39_001A5CD0.first[ui->mode], D_L39_001A5CD0.second[ui->mode]) + 2);
             func_L39_006CC930(ui->query);
             func_L39_006D5AB8(browser);
             ui->time = (s32)func_00130760(func_0012DCB0(), 0x24000);
@@ -272,7 +273,7 @@ s32 func_L39_006B2498(UI_006B2498 *ui) {
                 s32 skill;
 
                 ui->state = 0;
-                skill = func_L39_006DF598(D_001A5CD0.first[ui->mode], D_001A5CD0.second[ui->mode]);
+                skill = func_L39_006DF598(D_L39_001A5CD0.first[ui->mode], D_L39_001A5CD0.second[ui->mode]);
                 for (; i < group->count; i++) {
                     E_006B2498 *entry = group->entries[i];
                     s32 id = entry->id;
@@ -281,7 +282,7 @@ s32 func_L39_006B2498(UI_006B2498 *ui) {
                     u16 max = entry->max;
                     s32 type = entry->type;
 
-                    if (id >= 0 && flags == 0 && max >= min + D_001A5CD0.clients && type == 1 &&
+                    if (id >= 0 && flags == 0 && max >= min + D_L39_001A5CD0.clients && type == 1 &&
                         func_L39_006CCA88(ui->query, entry, 0)) {
                         s32 delta = abs_asm(func_L39_006CC238(3, entry->version) - skill);
 
