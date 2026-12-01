@@ -2,7 +2,7 @@
 
 /* NTSC-U counterpart of func_L39_005DD3C0 (src/levels/shared/L39_005DD3C0.c) */
 extern u8 *D_L39_0024C05C;
-extern void func_L01_0044E108(u8 *, s32 *, s32 *);
+extern void func_L01_0044E068(u8 *, s32 *, s32 *);
 typedef struct {
     u8 pad[136];
     s32 f88[2];
@@ -36,7 +36,7 @@ typedef struct V4_005DD3C0 {
 
 __asm__(".extern D_L39_0024C500_005DAE18, 16");
 extern s32 D_L39_0024C500_005DAE18[2];
-extern s32 func_L08_004EA298_005DAE18(s32);
+extern s32 func_L08_004EA298(s32);
 extern f32 func_00388730(void *, void *);
 extern f32 func_00388990(f32);
 extern f32 func_L01_0040C018(void *, void *);
@@ -77,7 +77,7 @@ void func_L39_005DAE18(u8 *p)
     if (flag) {
         D_L39_0024C500_005DAE18[p[0x24C9]] = 12;
     }
-    if (!flag && func_L08_004EA298_005DAE18((*(S_005DD290_g **)(p + 0x2558))->fC64) == 0) {
+    if (!flag && func_L08_004EA298((*(S_005DD290_g **)(p + 0x2558))->fC64) == 0) {
         return;
     }
     if (flag) {
@@ -102,11 +102,11 @@ void func_L39_005DAE18(u8 *p)
             continue;
         }
         m = D_L39_0024C05C + (k << 8);
-        if (func_L08_004EA298_005DAE18(i) != 0) {
+        if (func_L08_004EA298(i) != 0) {
             continue;
         }
         qzero(&tgt);
-        func_L01_0044E108(m, (s32 *)&tgt.x, (s32 *)&tgt.y);
+        func_L01_0044E068(m, (s32 *)&tgt.x, (s32 *)&tgt.y);
         vec_sub_ab(&d, &tgt, &pos);
         func_00388830(&d, &d, 1.0f);
         {
@@ -129,7 +129,7 @@ void func_L39_005DAE18(u8 *p)
         s32 j = ((s32 (*)(u8 *))func_L39_005DACB0)(p);
         u8 *m = D_L39_0024C05C + (((S_005DD290_e *)D_L39_00352C4C[0])->f40[j] << 8);
         qzero(&tgt);
-        func_L01_0044E108(m, (s32 *)&tgt.x, (s32 *)&tgt.y);
+        func_L01_0044E068(m, (s32 *)&tgt.x, (s32 *)&tgt.y);
         vec_sub_ab(&d, &tgt, &pos);
         func_00388830(&d, &d, 1.0f);
         {
@@ -148,7 +148,7 @@ void func_L39_005DAE18(u8 *p)
             }
         }
     }
-    if (func_L08_004EA298_005DAE18((*(S_005DD290_g **)(p + 0x2558))->fC64) != 0) {
+    if (func_L08_004EA298((*(S_005DD290_g **)(p + 0x2558))->fC64) != 0) {
         (*(S_005DD290_g **)(p + 0x2558))->fC64 = -1;
         (*(S_005DD290_g **)(p + 0x2558))->fC60 = alt;
     }

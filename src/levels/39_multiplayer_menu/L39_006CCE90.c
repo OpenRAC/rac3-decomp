@@ -1993,6 +1993,7 @@ void func_L39_006CF080(char *arg0) {
 }
 /* localdecomp:end func_L39_006CF080 */
 
+
 /* localdecomp:start func_L39_006CF0A0 */
 typedef struct {
     s32 f0;
@@ -2015,18 +2016,18 @@ typedef struct {
     void *f50;
 } S_006CF0A0_G;
 extern u16 D_L39_00249C18[];
-extern u8 D_001977B8[];
+extern u8 D_L39_001977B8[];
 typedef struct { u8 pad[0x2DC]; s32 f2DC; } S_006CF0A0_D;
-extern u8 D_001A5CD0[];
+extern u8 D_L39_001A5CD0[];
 __asm__(".extern D_L39_0024D760, 16");
 extern void *D_L39_0024D760;
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern void *func_001206F4(void *, void *);
 extern s32 func_0017CDF8(void *, u8 *, s32);
-extern void func_001961E8(s32);
-extern s32 func_001961F8(void);
-extern void func_00195410(void);
+extern void func_L39_001961E8(s32);
+extern s32 func_L39_001961F8(void);
+extern void func_L39_00195410(void);
 extern s32 func_L39_006D8AD8(u8 *);
 extern s32 func_L39_006CEA18(A_006CEA18 *, s32);
 
@@ -2041,10 +2042,10 @@ s32 func_L39_006CF0A0(S_006CF0A0 *arg0) {
     l.a = arg0->f0;
     g->f1 = arg0->f6C = 1;
     g->f8 = (s32) func_00130760(func_0012DCB0(), 0x24000);
-    func_001961E8(func_0017CDF8(&l, D_001977B8, 0));
+    func_L39_001961E8(func_0017CDF8(&l, D_L39_001977B8, 0));
     r = 1;
     while (arg0->f6C != 0) {
-        if (func_001961F8() != 0 || ((S_006CF0A0_D *)D_001A5CD0)->f2DC != 0) {
+        if (func_L39_001961F8() != 0 || ((S_006CF0A0_D *)D_L39_001A5CD0)->f2DC != 0) {
             g->f10 = 0x16;
             if (g->f14 == 0) {
                 g->f14 = 0x16;
@@ -2053,7 +2054,7 @@ s32 func_L39_006CF0A0(S_006CF0A0 *arg0) {
             break;
         }
         g->f1C = 1;
-        func_00195410();
+        func_L39_00195410();
         g->f1C = 0;
         if (func_L39_006D8AD8((u8 *)g) == 0) {
             r = 0;
@@ -3362,6 +3363,7 @@ void func_L39_006D0398(S_006D0398_C *arg0) {
     p->fD0 = arg0->f18;
 }
 /* localdecomp:end func_L39_006D0398 */
+extern u8 D_L39_001A5CD0[];
 
 /* localdecomp:start func_L39_006D03B8 */
 __asm__(".extern D_L39_0024D760, 16");
@@ -3397,14 +3399,14 @@ typedef struct {
     s32 f2DC;
 } D_006D03B8;
 extern u16 D_L39_00249C18[];
-extern u8 D_00197998[];
+extern u8 D_L39_00197998[];
 extern void *func_001206F4(void *, void *);
 extern long func_0012DCB0(void);
 extern long func_00130760(long, long);
 extern s32 func_0017D1F8(void *, u8 *, s32);
-extern void func_001961E8(s32);
-extern s32 func_001961F8(void);
-extern void func_00195410(void);
+extern void func_L39_001961E8(s32);
+extern s32 func_L39_001961F8(void);
+extern void func_L39_00195410(void);
 extern s32 func_L39_006D8AD8(u8 *);
 extern s32 func_L39_006CEA18(A_006CEA18 *, s32);
 extern void func_L39_005958A0(s32, s32, s32);
@@ -3428,10 +3430,10 @@ s32 func_L39_006D03B8(S_006D03B8 *p, s32 a, s32 b, void *c) {
     g->f1 = 1;
     r = 1;
     g->f8 = (s32) func_00130760(func_0012DCB0(), 0x24000);
-    func_001961E8(func_0017D1F8(&x, D_00197998, 0));
-    d = (D_006D03B8 *)D_001A5CD0;
+    func_L39_001961E8(func_0017D1F8(&x, D_L39_00197998, 0));
+    d = (D_006D03B8 *)D_L39_001A5CD0;
     while (p->fBC) {
-        if (func_001961F8() != 0 || d->f2DC != 0) {
+        if (func_L39_001961F8() != 0 || d->f2DC != 0) {
             g->f10 = 0x1B;
             if (g->f14 == 0) {
                 g->f14 = 0x1B;
@@ -3440,7 +3442,7 @@ s32 func_L39_006D03B8(S_006D03B8 *p, s32 a, s32 b, void *c) {
             break;
         }
         g->f1C = 1;
-        func_00195410();
+        func_L39_00195410();
         g->f1C = 0;
         if (!func_L39_006D8AD8((u8 *)g)) {
             r = 0;

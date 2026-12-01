@@ -389,13 +389,13 @@ __asm__(".extern D_L01_001DD22C, 4");
 __asm__(".extern D_L01_001DD230, 4");
 __asm__(".extern D_L01_001DD220, 4");
 __asm__(".extern D_L01_001DD1B4, 4");
-__asm__(".extern D_L01_001DD1B8, 4");
+__asm__(".extern D_L01_001DD1B8_003411A8, 4");
 __asm__(".extern D_L01_001DD1C0, 4");
 __asm__(".extern D_L01_001DD1E0, 4");
 extern f32 D_L01_001DD1C0[] __attribute__((section(".sdata")));
 extern f32 D_L01_001DD1C4[2];
 extern vu0_q D_L01_001DD1E0[] __attribute__((section(".sdata")));
-extern s32 D_L01_001DD1B0, D_L01_001DD1B4, D_L01_001DD1B8;
+extern s32 D_L01_001DD1B0, D_L01_001DD1B4, D_L01_001DD1B8_003411A8;
 /* DrawEffectQuad: the shield charger's glow quad, scaled by its charge (vars+8) and pulse (vars+12),
    drawn twice. The colour pair is D_L01_001DD220[0..1] while charging and [1..2] when full: the
    [1] and [2] accesses are symbol+offset loads, which gcc never puts in a delay slot.
@@ -443,7 +443,7 @@ void func_L01_003411A8_003411A8(u8 *obj)
         packet.vertex[i] = D_L01_001DD1E0[i];
     }
     packet.texture = func_00389598(D_L01_001DD1B0);
-    packet.bits = ((long)D_L01_001DD1B4 << 2) | ((long)D_L01_001DD1B8 << 6) | 0x8000000000L;
+    packet.bits = ((long)D_L01_001DD1B4 << 2) | ((long)D_L01_001DD1B8_003411A8 << 6) | 0x8000000000L;
     packet.alpha = 0xFF9000000260L;
     packet.mode = 5;
     func_003D2DA0(&packet,matrix,1);

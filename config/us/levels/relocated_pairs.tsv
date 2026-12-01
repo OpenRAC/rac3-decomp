@@ -1,6 +1,16 @@
 # PAL function	NTSC-U function	Relocation evidence
+func_L01_0049DE10	func_L01_0049A5B0	Level 01 differs at seven D_L01_002EC758 low halves, three D_001D94D8_sda accesses and the jump-table low half at +0x38. The PAL C has a relocation at every changed word.
 func_L03_00372D20	func_L03_00371BD0	The low half of D_L03_001E9218 at +0x558 becomes 0x9298
 func_L09_003861F8	func_L09_00385020	The low half of D_L09_001E98D8 at +0x558 becomes 0x9958
 func_L23_00374F78	func_L23_00373D68	The low half of D_L23_001E8798 at +0x558 becomes 0x8818
 func_L33_0037FD50	func_L33_0037EAB0	The low half of D_L33_001E9618 at +0x558 becomes 0x9698
 func_L40_003D59B0	func_L40_003D5818	D_L40_001A5CD0 moves to 0x001A5E50 in NTSC-U at the three low halves at +0x74, +0x644 and +0x658
+func_L39_005771D0	func_L39_00576490	func_L39_00193590 has US value 0x00193680 in level 39, D_L39_001A5810 has US value 0x001A5990 in level 39. PAL and NTSC-U relocations checked at every place.
+func_L39_006A6290	func_L39_006A3A80	func_L39_0019B5C8 has US value 0x0019B708 in level 39, D_L39_001A5DCE has US value 0x001A5F4E in level 39. PAL and NTSC-U relocations checked at every place.
+func_L39_006CF0A0	func_L39_006CC918	D_L39_001977B8 has US value 0x001978F8 in level 39, func_L39_001961E8 has US value 0x001962D8 in level 39, D_L39_001A5CD0 has US value 0x001A5E50 in level 39, func_L39_001961F8 has US value 0x001962E8 in level 39, func_L39_00195410 has US value 0x00195500 in level 39. PAL and NTSC-U relocations checked at every place.
+func_L39_00666160	func_L39_00663888	D_L39_001A58D0 has US value 0x001A5A50 in level 39, D_L39_001A5930 has US value 0x001A5AB0 in level 39, D_L39_001A5990 has US value 0x001A5B10 in level 39, D_L39_001A5DF8 has US value 0x001A5F78 in level 39. PAL and NTSC-U relocations checked at every place.
+func_L40_0041D5A8	func_L40_0041CD40	D_L40_001A5CD8 has US value 0x001A5E58 in level 40. PAL and NTSC-U relocations checked at every place.
+func_L39_006B2498	func_L39_006AFB30	D_L39_001A5CD0 has US value 0x001A5E50 in level 39. PAL and NTSC-U relocations checked at every place.
+func_L39_0067CAC0	func_L39_0067A008	D_L39_001A5810 has US value 0x001A5990 in level 39, func_L39_001959F8 has US value 0x00195AE8 in level 39. PAL and NTSC-U relocations checked at every place.
+func_L39_006D03B8	func_L39_006CDC30	D_L39_00197998 has US value 0x00197AD8 in level 39, func_L39_001961E8 has US value 0x001962D8 in level 39, D_L39_001A5CD0 has US value 0x001A5E50 in level 39, func_L39_001961F8 has US value 0x001962E8 in level 39, func_L39_00195410 has US value 0x00195500 in level 39. PAL and NTSC-U relocations checked at every place.
+func_L39_0060BCC0	func_L39_006095C0	func_L39_001959F8 has US value 0x00195AE8 in level 39, D_L39_001A43E0 has US value 0x001A4560 in level 39, func_L39_00193B80 has US value 0x00193C70 in level 39, func_L39_00193590 has US value 0x00193680 in level 39, func_L39_00193B50 has US value 0x00193C40 in level 39, func_L39_00194B88 has US value 0x00194C78 in level 39, func_L39_00194A38 has US value 0x00194B28 in level 39. PAL and NTSC-U relocations checked at every place.

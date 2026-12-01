@@ -7,6 +7,7 @@ void func_L39_0067EC30(void);
 void func_L39_005F1718(void);
 void func_L39_0067C9C0(void);
 
+
 /* localdecomp:start func_L39_0067CAC0 */
 __asm__(".extern D_L39_002467DC, 4");
 extern s32 D_L39_002467DC;
@@ -20,7 +21,7 @@ extern unsigned long D_L39_00240200_0067CAC0;
 __asm__(".extern D_L39_00240200_0067CAC0, 16");
 __asm__(".extern D_L39_0024D760, 16");
 extern void *D_L39_0024D760;
-extern s32 D_001A5810[];
+extern s32 D_L39_001A5810[];
 __asm__(".extern D_L39_0024680C, 4");
 extern s32 D_L39_0024680C;
 extern u8 D_L39_00247A1A;
@@ -37,7 +38,7 @@ void func_003923D0(void);
 void func_00392748(s32);
 void func_L39_00597E70(void);
 void func_L01_00461818(void);
-void func_001959F8(void);
+void func_L39_001959F8(void);
 void func_L39_0067EC30(void);
 void func_L39_005F1718(void);
 void func_L39_006D8B88(void *);
@@ -52,7 +53,7 @@ void func_L39_0067CAC0(void) {
     D_L39_0024BB44++;
     func_L39_005A61D8();
     func_003A92F0(1);
-    D_L39_0024BB48_0067CAC0 = (f32)*(volatile u32 *)0x10000800 / (D_001A5810[0] != 0 ? 11520.0f : 9600.0f); /* T0_COUNT */
+    D_L39_0024BB48_0067CAC0 = (f32)*(volatile u32 *)0x10000800 / (D_L39_001A5810[0] != 0 ? 11520.0f : 9600.0f); /* T0_COUNT */
     func_00139E08(0);
     D_L39_002429AE_0067CAC0 = 0;
     D_L39_0024B9C8++;
@@ -66,7 +67,7 @@ void func_L39_0067CAC0(void) {
     func_00392748(1);
     func_L39_00597E70();
     func_L01_00461818();
-    func_001959F8();
+    func_L39_001959F8();
     func_L39_0067EC30();
     func_L39_005F1718();
     if (D_L39_0024D760 != 0) {

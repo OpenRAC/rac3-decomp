@@ -1,5 +1,6 @@
 #include "common.h"
 
+
 /* localdecomp:start func_L40_0041D5A8 */
 typedef struct { u8 pad[0xA8]; s32 a[8]; } T_0041D5A8;
 typedef struct { u8 pad0[0x38]; u8 b38[8]; u8 pad40[0x1F4 - 0x40]; s32 n1F4; f32 f1F8[2]; u8 pad200[0xC]; T_0041D5A8 *p20C; } S_0041D5A8;
@@ -13,7 +14,7 @@ extern u8 *D_L40_0024845C;
 __asm__(".extern D_L40_0024845C, 16");
 extern M_0041D5A8 *D_L40_0024845C_0041D5A8;
 extern s32 *D_00241120;
-extern s32 D_001A5CD8[];
+extern s32 D_L40_001A5CD8[];
 typedef struct { s32 a; s32 b; } W_0041D5A8;
 typedef struct { u8 pad0[0x20]; W_0041D5A8 w; s32 f28; s32 f2C; s32 f30; s32 f34; s32 f38; s32 f3C; u8 f40[1]; } V_0041D5A8;
 extern void func_L39_00662B18(void *, void *, s32);
@@ -92,7 +93,7 @@ void func_L40_0041D5A8(u8 *moby, u32 *a1) {
             }
         }
         func_L39_0055D948(v->f34, buf[0]);
-        if (v->f38 >= 0 && ((*a1 >> 10) & 7) == D_001A5CD8[0]) {
+        if (v->f38 >= 0 && ((*a1 >> 10) & 7) == D_L40_001A5CD8[0]) {
             func_L40_00422358(D_L40_0024845C + (v->f38 << 8), buf[0]);
         }
         func_L40_0041D4B8(moby, buf[0], 0);

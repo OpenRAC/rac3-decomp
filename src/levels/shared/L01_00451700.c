@@ -19,12 +19,14 @@ f32 func_L01_00451700(s32 a0, Vec4 *a1, s32 a2) {
 /* func_L01_00451738: from the staged near miss. Retail's abs.s comes after the ld $ra, where
    __builtin_fabsf put it before; include/vu0.h's fabs_asm, the game's fabs, is scheduled as
    retail's. */
+extern f32 func_L01_00451700_00451738(s32, Vec4 *, s32);
+
 f32 func_L01_00451738(s32 a0, Vec4 *a1, s32 a2) {
     Vec4 t;
     f32 r;
 
     t = *a1;
-    r = func_L01_00451700(a0, &t, a2);
+    r = func_L01_00451700_00451738(a0, &t, a2);
     return fabs_asm(r);
 }
 /* localdecomp:end func_L01_00451738 */
