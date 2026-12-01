@@ -84,6 +84,12 @@ class TextAlignmentTest(unittest.TestCase):
             self.assertEqual({i for i, (before, after) in enumerate(zip(original, changed)) if before != after},
                              {text_header + 20, text_header + 32})
 
+            source = path.with_name("shared.o")
+            source.write_bytes(original)
+            trim_four_aligned_function(source, NAME, 36, destination=path)
+            self.assertEqual(path.read_bytes(), changed)
+            self.assertEqual(source.read_bytes(), original)
+
     def test_rejects_nonzero_padding_without_mutating_object(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "candidate.o"
