@@ -1,17 +1,17 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 90.105656,
+  "fuzzy_match_percent": 90.270717,
   "total_code": "7482384",
-  "matched_code": "6585500",
-  "matched_code_percent": 88.013393,
+  "matched_code": "6601656",
+  "matched_code_percent": 88.229313,
   "total_functions": 16588,
-  "matched_functions": 16145,
-  "matched_functions_percent": 97.329395,
-  "complete_code": "862828",
-  "complete_code_percent": 11.531458,
+  "matched_functions": 16154,
+  "matched_functions_percent": 97.383651,
+  "complete_code": "872700",
+  "complete_code_percent": 11.663395,
   "total_units": 596,
-  "complete_units": 558
+  "complete_units": 560
  },
  "categories": [
   {
@@ -154,30 +154,30 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 89.420258,
+    "fuzzy_match_percent": 89.600729,
     "total_code": "6843508",
-    "matched_code": "5967064",
-    "matched_code_percent": 87.193059,
+    "matched_code": "5983220",
+    "matched_code_percent": 87.429137,
     "total_functions": 13676,
-    "matched_functions": 13250,
-    "matched_functions_percent": 96.885054,
-    "complete_code": "345676",
-    "complete_code_percent": 5.051152,
+    "matched_functions": 13259,
+    "matched_functions_percent": 96.950863,
+    "complete_code": "355548",
+    "complete_code_percent": 5.195406,
     "total_units": 37,
-    "complete_units": 15
+    "complete_units": 17
    }
   },
   {
    "id": "common",
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 86.101476,
+    "fuzzy_match_percent": 86.210633,
     "total_code": "3883096",
-    "matched_code": "3226864",
-    "matched_code_percent": 83.100289,
+    "matched_code": "3232732",
+    "matched_code_percent": 83.251406,
     "total_functions": 7765,
-    "matched_functions": 7439,
-    "matched_functions_percent": 95.801674,
+    "matched_functions": 7444,
+    "matched_functions_percent": 95.866066,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -188,17 +188,17 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 93.773418,
+    "fuzzy_match_percent": 94.047429,
     "total_code": "2960412",
-    "matched_code": "2740200",
-    "matched_code_percent": 92.561441,
+    "matched_code": "2750488",
+    "matched_code_percent": 92.90896,
     "total_functions": 5911,
-    "matched_functions": 5811,
-    "matched_functions_percent": 98.308239,
-    "complete_code": "345676",
-    "complete_code_percent": 11.676618,
+    "matched_functions": 5815,
+    "matched_functions_percent": 98.375909,
+    "complete_code": "355548",
+    "complete_code_percent": 12.010085,
     "total_units": 36,
-    "complete_units": 15
+    "complete_units": 17
    }
   },
   {
@@ -256,13 +256,13 @@
    "id": "level_04",
    "name": "Level 04: Marcadia",
    "measures": {
-    "fuzzy_match_percent": 93.689335,
+    "fuzzy_match_percent": 95.796487,
     "total_code": "109528",
-    "matched_code": "99224",
-    "matched_code_percent": 90.59236,
+    "matched_code": "102620",
+    "matched_code_percent": 93.692937,
     "total_functions": 56,
-    "matched_functions": 51,
-    "matched_functions_percent": 91.071429,
+    "matched_functions": 52,
+    "matched_functions_percent": 92.857143,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -392,17 +392,17 @@
    "id": "level_12",
    "name": "Level 12: Rilgar",
    "measures": {
-    "fuzzy_match_percent": 66.254826,
+    "fuzzy_match_percent": 100.0,
     "total_code": "5180",
-    "matched_code": "3432",
-    "matched_code_percent": 66.254826,
+    "matched_code": "5180",
+    "matched_code_percent": 100.0,
     "total_functions": 8,
-    "matched_functions": 7,
-    "matched_functions_percent": 87.5,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 8,
+    "matched_functions_percent": 100.0,
+    "complete_code": "5180",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -477,30 +477,30 @@
    "id": "level_18",
    "name": "Level 18: Aridia",
    "measures": {
-    "fuzzy_match_percent": 62.745098,
+    "fuzzy_match_percent": 100.0,
     "total_code": "4692",
-    "matched_code": "2944",
-    "matched_code_percent": 62.745098,
+    "matched_code": "4692",
+    "matched_code_percent": 100.0,
     "total_functions": 11,
-    "matched_functions": 10,
-    "matched_functions_percent": 90.909091,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 11,
+    "matched_functions_percent": 100.0,
+    "complete_code": "4692",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
    "id": "level_19",
    "name": "Level 19: Thran Asteroid Belt",
    "measures": {
-    "fuzzy_match_percent": 92.076143,
+    "fuzzy_match_percent": 93.495913,
     "total_code": "162556",
-    "matched_code": "139864",
-    "matched_code_percent": 86.040503,
+    "matched_code": "143260",
+    "matched_code_percent": 88.129629,
     "total_functions": 123,
-    "matched_functions": 114,
-    "matched_functions_percent": 92.682927,
+    "matched_functions": 115,
+    "matched_functions_percent": 93.495935,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -42119,13 +42119,13 @@
   {
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 86.101476,
+    "fuzzy_match_percent": 86.210633,
     "total_code": "3883096",
-    "matched_code": "3226864",
-    "matched_code_percent": 83.100289,
+    "matched_code": "3232732",
+    "matched_code_percent": 83.251406,
     "total_functions": 7765,
-    "matched_functions": 7439,
-    "matched_functions_percent": 95.801674,
+    "matched_functions": 7444,
+    "matched_functions_percent": 95.866066,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -48246,7 +48246,7 @@
     {
      "name": "func_L01_0033DBD8",
      "size": "1156",
-     "fuzzy_match_percent": 99.31,
+     "fuzzy_match_percent": 100.0,
      "address": "287576",
      "metadata": {
       "virtual_address": "3398616"
@@ -48561,7 +48561,7 @@
     {
      "name": "func_L01_00342848",
      "size": "1380",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "307144",
      "metadata": {
       "virtual_address": "3418184"
@@ -57696,7 +57696,7 @@
     {
      "name": "func_L01_00392F48",
      "size": "784",
-     "fuzzy_match_percent": 61.39,
+     "fuzzy_match_percent": 100.0,
      "address": "636616",
      "metadata": {
       "virtual_address": "3747656"
@@ -103569,7 +103569,7 @@
     {
      "name": "func_L39_005C5838",
      "size": "320",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "2940856",
      "metadata": {
       "virtual_address": "6051896"
@@ -105288,7 +105288,7 @@
     {
      "name": "func_L39_005EFFE8",
      "size": "2228",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "3114856",
      "metadata": {
       "virtual_address": "6225896"
@@ -116044,13 +116044,13 @@
   {
    "name": "Level 04: Marcadia",
    "measures": {
-    "fuzzy_match_percent": 93.689335,
+    "fuzzy_match_percent": 95.796487,
     "total_code": "109528",
-    "matched_code": "99224",
-    "matched_code_percent": 90.59236,
+    "matched_code": "102620",
+    "matched_code_percent": 93.692937,
     "total_functions": 56,
-    "matched_functions": 51,
-    "matched_functions_percent": 91.071429,
+    "matched_functions": 52,
+    "matched_functions_percent": 92.857143,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -116087,7 +116087,7 @@
     {
      "name": "func_L04_00359740",
      "size": "3396",
-     "fuzzy_match_percent": 32.04,
+     "fuzzy_match_percent": 100.0,
      "address": "271784",
      "metadata": {
       "virtual_address": "3512128"
@@ -125458,23 +125458,23 @@
   {
    "name": "Level 12: Rilgar",
    "measures": {
-    "fuzzy_match_percent": 66.254826,
+    "fuzzy_match_percent": 100.0,
     "total_code": "5180",
-    "matched_code": "3432",
-    "matched_code_percent": 66.254826,
+    "matched_code": "5180",
+    "matched_code_percent": 100.0,
     "total_functions": 8,
-    "matched_functions": 7,
-    "matched_functions_percent": 87.5,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 8,
+    "matched_functions_percent": 100.0,
+    "complete_code": "5180",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
      "name": "func_L12_00380250",
      "size": "1748",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "0",
      "metadata": {
       "virtual_address": "3670608"
@@ -125545,7 +125545,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/12_rilgar",
     "progress_categories": [
      "level_code",
@@ -127501,23 +127501,23 @@
   {
    "name": "Level 18: Aridia",
    "measures": {
-    "fuzzy_match_percent": 62.745098,
+    "fuzzy_match_percent": 100.0,
     "total_code": "4692",
-    "matched_code": "2944",
-    "matched_code_percent": 62.745098,
+    "matched_code": "4692",
+    "matched_code_percent": 100.0,
     "total_functions": 11,
-    "matched_functions": 10,
-    "matched_functions_percent": 90.909091,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 11,
+    "matched_functions_percent": 100.0,
+    "complete_code": "4692",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
      "name": "func_L18_0038B980",
      "size": "1748",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "0",
      "metadata": {
       "virtual_address": "3717504"
@@ -127615,7 +127615,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/18_aridia",
     "progress_categories": [
      "level_code",
@@ -127627,13 +127627,13 @@
   {
    "name": "Level 19: Thran Asteroid Belt",
    "measures": {
-    "fuzzy_match_percent": 92.076143,
+    "fuzzy_match_percent": 93.495913,
     "total_code": "162556",
-    "matched_code": "139864",
-    "matched_code_percent": 86.040503,
+    "matched_code": "143260",
+    "matched_code_percent": 88.129629,
     "total_functions": 123,
-    "matched_functions": 114,
-    "matched_functions_percent": 92.682927,
+    "matched_functions": 115,
+    "matched_functions_percent": 93.495935,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -127733,7 +127733,7 @@
     {
      "name": "func_L19_003590F8",
      "size": "3396",
-     "fuzzy_match_percent": 32.04,
+     "fuzzy_match_percent": 100.0,
      "address": "355024",
      "metadata": {
       "virtual_address": "3510520"
