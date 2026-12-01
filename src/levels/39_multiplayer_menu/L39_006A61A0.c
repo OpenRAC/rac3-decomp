@@ -65,6 +65,7 @@ void func_L39_006A61A0(void *arg0) {
 }
 /* localdecomp:end func_L39_006A61A0 */
 
+
 /* localdecomp:start func_L39_006A6290 */
 /* best: 38 diff with the file's flags; 10 diff with --mode S --as ps2as (scheduling only:
  * li 0x56 in $v1 vs $v0, and the order of the last call's argument loads). Under the file's mode,
@@ -88,9 +89,9 @@ extern u8 D_L39_00248838[];
 extern u8 D_L39_00248840[];
 extern u8 D_L39_00248848[];
 extern u8 D_L39_00248858[];
-extern u8 D_001A5DCE[];
+extern u8 D_L39_001A5DCE[];
 extern s32 D_L39_00247914_6290;
-extern s32 func_0019B5C8(void);
+extern s32 func_L39_0019B5C8(void);
 extern void *func_0011D534(void *, s32, s32);
 extern Q_006A6290 *func_L39_006D98C8(void *, s32);
 extern Q_006A6290 *func_L39_006D9328(void *, s32);
@@ -109,11 +110,11 @@ void func_L39_006A6290(void *arg0, s32 arg1, s32 arg2) {
     s32 flag;
 
     state = 0;
-    r = func_0019B5C8();
+    r = func_L39_0019B5C8();
     func_0011D534(buf, 0x20, 0x40);
     buf[0] = 0x56;
     func_00120048(buf + 1, (s32)D_L39_00248840, r);
-    func_00120048(buf + 9, (s32)D_L39_00248848, (s32)D_001A5DCE);
+    func_00120048(buf + 9, (s32)D_L39_00248848, (s32)D_L39_001A5DCE);
     func_00120048(buf + 0x19, (s32)D_L39_00248858, (s32)(D_L39_0024D760->f30 + 4));
     o = D_L39_0024D760->f48;
     q = func_L39_006D98C8(o, arg1);

@@ -1002,6 +1002,7 @@ struct Moby *func_L06_00358938(struct Moby *a0, f32 *a1, f32 *a2, s32 a3, f32 f1
 }
 /* localdecomp:end func_L06_00358938 */
 
+
 /* localdecomp:start func_L06_00358A70 */
 
 extern f32 D_L06_001DD378;
@@ -1013,9 +1014,9 @@ __asm__(".extern D_L06_001DD380, 4");
 extern f32 D_L06_001DD388[] __attribute__((section(".sdata")));
 __asm__(".extern D_L06_001DD388, 8");
 extern f32 D_L06_001DD38C[] __attribute__((section(".sdata")));
-extern f32 D_L06_001DD3A8[] __attribute__((section(".sdata")));
-__asm__(".extern D_L06_001DD3A8, 8");
-extern f32 D_L06_001DD3AC[] __attribute__((section(".sdata")));
+extern f32 D_L06_001DD3A8_00358A70[] __attribute__((section(".sdata")));
+__asm__(".extern D_L06_001DD3A8_00358A70, 8");
+extern f32 D_L06_001DD3AC_00358A70[] __attribute__((section(".sdata")));
 extern vu0_v4 D_L06_001E1680;
 typedef struct { f32 x, y, z; } V3_00358A70;
 extern V3_00358A70 D_L06_001E0820[] __attribute__((section(".sdata")));
@@ -1067,8 +1068,8 @@ void func_L06_00358A70(u8 *a0) {
         D_L06_001E0820[i].y = acc.y;
         D_L06_001E0820[i].z = acc.z;
         D_L06_001E0850[i] = 0xF0808080;
-        D_L06_001E0860[i * 2] = D_L06_001DD3A8[i * 2];
-        D_L06_001E0864[i * 2] = D_L06_001DD3AC[i * 2];
+        D_L06_001E0860[i * 2] = D_L06_001DD3A8_00358A70[i * 2];
+        D_L06_001E0864[i * 2] = D_L06_001DD3AC_00358A70[i * 2];
     }
     func_003A9440(6, func_00389598(*(s32 *)(v + 0x20) + 0x64));
     func_003A9440(0x42, 0x800000006AUL);
@@ -1090,8 +1091,8 @@ void func_L06_00358A70(u8 *a0) {
             D_L06_001E0820[n].x = acc.x;
             D_L06_001E0820[n].y = acc.y;
             D_L06_001E0820[n].z = acc.z;
-            D_L06_001E0860[n * 2] = D_L06_001DD3A8[n * 2];
-            D_L06_001E0864[n * 2] = D_L06_001DD3AC[n * 2];
+            D_L06_001E0860[n * 2] = D_L06_001DD3A8_00358A70[n * 2];
+            D_L06_001E0864[n * 2] = D_L06_001DD3AC_00358A70[n * 2];
         }
         func_003A9440(0x42, 0x800000006AUL);
         func_003D3A24(4, D_L06_001E0820, D_L06_001E0850, D_L06_001E0860, 1);

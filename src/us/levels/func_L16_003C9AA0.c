@@ -1,15 +1,84 @@
+/* NTSC-U counterpart of func_L16_003CB420 (src/levels/16_kerwan/L16_003C9768.c). */
 #include "common.h"
 #include "vu0.h"
 
 typedef struct { u8 pad0[0x80]; vu0_v4 pos; } H_003C9768;
+
+#include "vu0.h"
+extern f32 fe_func_003824E0(f32, f32);
+extern f32 fe_func_00382538(void);
+extern f32 fe_func_0038CEA8(void *);
+extern f32 fe_func_0038CF38(void *, void *);
+extern f32 fe_func_0038D098(f32);
+extern f32 fe_func_0038D0B0(f32);
+extern f32 fe_func_0038D160(f32, f32);
+extern f32 fe_func_0038DBA0(f32, f32);
+extern f32 func_L01_0040C040(void *, void *);
+extern s32 func_L01_004561B8(u8 *);
+extern s32 func_L01_004561E0(void *);
+extern s32 fe_func_00382468(s32);
+extern s32 fe_func_00382498(s32, s32);
+extern s32 fe_func_003A52A0(s32, s32, void *);
+extern s32 func_L01_0044C108(void *);
+extern s32 func_L01_00456250(void *);
+extern void fe_func_0038CE20(void *, void *, f32);
+extern void fe_func_0038CF68(void *, void *, f32);
+extern void func_003888C8(void *, void *, void *);
+extern void fe_func_003C2F58(u8 *, s32, void *);
+extern void fe_func_003C3A10(void *, s32, s32, s32);
+extern void func_L01_00456230(u8 *, s32);
+extern s32 func_L03_00507030(void *);
+extern f32 func_L01_004395E0(void *);
+extern s32 func_L01_00441FB8(void *, s32, s32);
+extern s32 func_L01_0044E1B8(void *, f32);
+extern s32 func_L16_003C9AA0(void *);
+extern void func_L16_003CBBF0(u8 *a0);
+extern s32  func_L16_003CBC88(void *, void *, f32, s32);
+extern void func_L16_003CBF50(void *, f32 *, void *, f32 *, f32);
+extern s32 func_L16_003CC0A8(void *);
+extern s32 func_L16_003CC150(void *, f32 *);
+extern s32 func_L16_003CC1A8(void *);
+extern void *func_L16_003E6C48(void *, f32 *, f32, f32);
+extern s32 func_L16_003E7280(void *, f32 *, void *, s32);
+extern s32  func_L16_003E7300(void *, f32, f32 *, void *);
+extern s32 func_L16_003E8580(void *, f32 *, f32 *, void *, f32, f32);
 extern H_003C9768 D_001A4BE0;
+extern s32 D_001A7430[];
+extern s32 D_001A73E8[];
+extern s16 D_001A4DBC[];
+extern u8 D_1A4C60[];
 extern s32 D_L16_001DFC40;
 extern u8 *D_L16_001E015C;
-extern void func_003888C8(void *, void *, void *);
-extern f32 func_L01_0040C040(void *, void *);
+extern f32 D_L16_001DE91C;
+extern f32 D_L16_001DE92C;
+extern f32 D_L16_001DE930;
+extern f32 D_L16_001DE934;
+extern f32 D_L16_001DE938;
+extern f32 D_L16_001DE93C;
+extern f32 D_L16_001DE940;
+extern f32 D_L16_001DE944;
+extern f32 D_L16_001DE948;
+extern f32 D_L16_001DE94C;
+extern s32 D_L16_001DE950;
+extern s32 D_L16_001DE954;
+extern s32 D_L16_001DE958;
+extern s32 D_L16_001DE95C;
+extern f32 D_L16_001DE960;
+#define U8(p, o) (((struct { u8 _p[o]; u8 v; } *)(p))->v)
+#define U16(p, o) (((struct { u8 _p[o]; u16 v; } *)(p))->v)
+#define S16(p, o) (((struct { u8 _p[o]; s16 v; } *)(p))->v)
+#define S32(p, o) (((struct { u8 _p[o]; s32 v; } *)(p))->v)
+#define U32(p, o) (((struct { u8 _p[o]; u32 v; } *)(p))->v)
+#define F32(p, o) (((struct { u8 _p[o]; f32 v; } *)(p))->v)
+#define P8(p, o) (((struct { u8 _p[o]; u8 *v; } *)(p))->v)
+#define HX D_001A4BE0.pos.x
+#define HY D_001A4BE0.pos.y
+#define NODE(st, s, i) (S16(st, s) != 0 ? D_L16_001E015C + (*ent((st) + 0x1FC, S16(st, i)) << 8) \
+                                        : D_L16_001E015C + (*ent((st) + 0x1F0, S16(st, i)) << 8))
 
-/* NTSC-U counterpart of func_L16_003CB420 (src/levels/16_kerwan/L16_003C9768.c). */
+
 /* localdecomp:start func_L16_003C9AA0 */
+#include "vu0.h"
 extern u8 D_001DE9B0_sda;
 __asm__(".extern D_001DE9B0_sda, 1");
 extern s32 D_001DE9AC_sda;
@@ -72,7 +141,7 @@ s32 func_L16_003C9AA0(void *arg) {
     extern void func_L02_003F84F0(s32, s32, f32);
     extern void func_L01_004479A8(void *, void *);
     extern void func_L01_0044B598(void *, s32);
-    extern void func_L01_004026A0(void *, s32);
+    extern void func_L01_004538E0(void *, s32);
     extern u8 *func_003BF7E8(void *);
     u8 *a = arg;
     State_003CB420 *st = *(State_003CB420 **)(a+0x68);
@@ -130,7 +199,7 @@ s32 func_L16_003C9AA0(void *arg) {
     } else if(D_L16_001E2B80.owner==a) D_L16_001E2B80.owner=0;
     func_L01_004479A8(a,(u8 *)st+0x30);
     if(!st->f30) func_L01_0044B598(a,st->f20c);
-    func_L01_004026A0(a,3);
+    func_L01_004538E0(a,3);
     qzero((u8 *)st+0x2D0);qzero((u8 *)st+0x350);
     st->f180=((Hero_003CB420 *)&D_001A4BE0)->clock;
     st->f184=1;

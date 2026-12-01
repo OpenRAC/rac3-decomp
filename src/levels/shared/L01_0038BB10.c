@@ -706,8 +706,8 @@ __asm__(".extern D_L01_001DDF90, 4");
 extern f32 D_L01_001E1F38;
 extern f32 D_L01_001E1F3C;
 extern f32 D_L01_001E1F4C;
-extern s32 D_L01_001DDF8C;
-__asm__(".extern D_L01_001DDF8C, 4");
+extern s32 D_L01_001DDF8C_0038D5C0;
+__asm__(".extern D_L01_001DDF8C_0038D5C0, 4");
 typedef struct { u8 pad[40]; f32 size; s32 id; } State_38D5C0;
 void func_L01_0038D5C0(u8 *object) {
     extern f32 func_003824E0(f32, f32);
@@ -752,17 +752,17 @@ void func_L01_0038D5C0(u8 *object) {
     func_0038D328(matrix, &rotation);
     color = ((state->id * 6) << 24) | 0x204080;
     D_L01_001E1F20 = func_0038DAB8(D_L01_001E1F20, 0.296705961227417f);
-    func_L01_0038D498(position, matrix, D_L01_001E1F20, state->size * 1.5f, 25.0f, 35.0f, D_L01_001DDF8C, color, D_L01_001E1F18, 180.0f);
+    func_L01_0038D498(position, matrix, D_L01_001E1F20, state->size * 1.5f, 25.0f, 35.0f, D_L01_001DDF8C_0038D5C0, color, D_L01_001E1F18, 180.0f);
     D_L01_001E1F24_0038D5C0 = func_0038DAB8(D_L01_001E1F24_0038D5C0, 0.3839724361896515f);
-    func_L01_0038D498(position, matrix, D_L01_001E1F24_0038D5C0, state->size * 1.7f, 10.0f, 20.0f, D_L01_001DDF8C, color, D_L01_001E1F18, 180.0f);
+    func_L01_0038D498(position, matrix, D_L01_001E1F24_0038D5C0, state->size * 1.7f, 10.0f, 20.0f, D_L01_001DDF8C_0038D5C0, color, D_L01_001E1F18, 180.0f);
     D_L01_001E1F28 = func_0038DAB8(D_L01_001E1F28, 0.4712388813495636f);
-    func_L01_0038D498(position, matrix, D_L01_001E1F28, state->size + state->size, -2.0f, 7.0f, D_L01_001DDF8C, color, D_L01_001E1F18, 180.0f);
+    func_L01_0038D498(position, matrix, D_L01_001E1F28, state->size + state->size, -2.0f, 7.0f, D_L01_001DDF8C_0038D5C0, color, D_L01_001E1F18, 180.0f);
     D_L01_001E1F2C = func_0038DAB8(D_L01_001E1F2C, 0.5061454772949219f);
-    func_L01_0038D498(position, matrix, D_L01_001E1F2C, state->size * 1.8f, -5.0f, -10.0f, D_L01_001DDF8C, color, D_L01_001E1F18, 180.0f);
+    func_L01_0038D498(position, matrix, D_L01_001E1F2C, state->size * 1.8f, -5.0f, -10.0f, D_L01_001DDF8C_0038D5C0, color, D_L01_001E1F18, 180.0f);
     D_L01_001E1F30 = func_0038DAB8(D_L01_001E1F30, 0.45378559827804565f);
-    func_L01_0038D498(position, matrix, D_L01_001E1F30, state->size * 1.7f, -12.0f, -18.0f, D_L01_001DDF8C, color, D_L01_001E1F18, 180.0f);
+    func_L01_0038D498(position, matrix, D_L01_001E1F30, state->size * 1.7f, -12.0f, -18.0f, D_L01_001DDF8C_0038D5C0, color, D_L01_001E1F18, 180.0f);
     D_L01_001E1F34_0038D5C0 = func_0038DAB8(D_L01_001E1F34_0038D5C0, 0.3839724361896515f);
-    func_L01_0038D498(position, matrix, D_L01_001E1F34_0038D5C0, state->size * 1.5f, 5.0f, 15.0f, D_L01_001DDF8C, color, D_L01_001E1F18, 180.0f);
+    func_L01_0038D498(position, matrix, D_L01_001E1F34_0038D5C0, state->size * 1.5f, 5.0f, 15.0f, D_L01_001DDF8C_0038D5C0, color, D_L01_001E1F18, 180.0f);
     color2 = ((state->id * 7) << 24) | 0x108080;
     D_L01_001E1F38 = func_0038DAB8(D_L01_001E1F38, 0.12217304855585098f);
     func_L01_0038D498(position, matrix, D_L01_001E1F38, state->size * 1.5f, 25.0f, 35.0f, D_L01_001DDF90, color2, D_L01_001E1F18, 90.0f);
@@ -805,8 +805,8 @@ extern f32 D_L01_001E1F2C;
 __asm__(".extern D_L01_001E1F2C, 4");
 extern f32 D_L01_001E1F30;
 __asm__(".extern D_L01_001E1F30, 4");
-extern s32 D_L01_001DDF8C;
-__asm__(".extern D_L01_001DDF8C, 4");
+extern s32 D_L01_001DDF8C_0038D5C0;
+__asm__(".extern D_L01_001DDF8C_0038D5C0, 4");
 typedef struct { u8 pad[40]; f32 size; s32 id; } State_38DF00;
 void func_L01_0038DF00(u8 *object) {
     extern f32 func_003824E0(f32, f32);
@@ -842,17 +842,17 @@ void func_L01_0038DF00(u8 *object) {
     func_0038D328(matrix, &rotation);
     color = ((state->id * 6) << 24) | 0x204080;
     D_L01_001E1F20 = func_0038DAB8(D_L01_001E1F20, 0.296705961227417f);
-    func_L01_0038D498_0038DF00(position, matrix, D_L01_001E1F20, (D_L01_001DDF38 * 1.5f) * 0.4f, 25.0f, 35.0f, D_L01_001DDF8C, color, D_L01_001E1F18, 180.0f);
+    func_L01_0038D498_0038DF00(position, matrix, D_L01_001E1F20, (D_L01_001DDF38 * 1.5f) * 0.4f, 25.0f, 35.0f, D_L01_001DDF8C_0038D5C0, color, D_L01_001E1F18, 180.0f);
     D_L01_001E1F24 = func_0038DAB8(D_L01_001E1F24, 0.3839724361896515f);
-    func_L01_0038D498_0038DF00(position, matrix, D_L01_001E1F24, (D_L01_001DDF38 * 1.7f) * 0.4f, 10.0f, 20.0f, D_L01_001DDF8C, color, D_L01_001E1F18, 180.0f);
+    func_L01_0038D498_0038DF00(position, matrix, D_L01_001E1F24, (D_L01_001DDF38 * 1.7f) * 0.4f, 10.0f, 20.0f, D_L01_001DDF8C_0038D5C0, color, D_L01_001E1F18, 180.0f);
     D_L01_001E1F28 = func_0038DAB8(D_L01_001E1F28, 0.4712388813495636f);
-    func_L01_0038D498_0038DF00(position, matrix, D_L01_001E1F28, (D_L01_001DDF38 + D_L01_001DDF38) * 0.4f, -2.0f, 7.0f, D_L01_001DDF8C, color, D_L01_001E1F18, 180.0f);
+    func_L01_0038D498_0038DF00(position, matrix, D_L01_001E1F28, (D_L01_001DDF38 + D_L01_001DDF38) * 0.4f, -2.0f, 7.0f, D_L01_001DDF8C_0038D5C0, color, D_L01_001E1F18, 180.0f);
     D_L01_001E1F2C = func_0038DAB8(D_L01_001E1F2C, 0.5061454772949219f);
-    func_L01_0038D498_0038DF00(position, matrix, D_L01_001E1F2C, (D_L01_001DDF38 * 1.8f) * 0.4f, -5.0f, -10.0f, D_L01_001DDF8C, color, D_L01_001E1F18, 180.0f);
+    func_L01_0038D498_0038DF00(position, matrix, D_L01_001E1F2C, (D_L01_001DDF38 * 1.8f) * 0.4f, -5.0f, -10.0f, D_L01_001DDF8C_0038D5C0, color, D_L01_001E1F18, 180.0f);
     D_L01_001E1F30 = func_0038DAB8(D_L01_001E1F30, 0.45378559827804565f);
-    func_L01_0038D498_0038DF00(position, matrix, D_L01_001E1F30, (D_L01_001DDF38 * 1.7f) * 0.4f, -12.0f, -18.0f, D_L01_001DDF8C, color, D_L01_001E1F18, 180.0f);
+    func_L01_0038D498_0038DF00(position, matrix, D_L01_001E1F30, (D_L01_001DDF38 * 1.7f) * 0.4f, -12.0f, -18.0f, D_L01_001DDF8C_0038D5C0, color, D_L01_001E1F18, 180.0f);
     D_L01_001E1F34 = func_0038DAB8(D_L01_001E1F34, 0.3839724361896515f);
-    func_L01_0038D498_0038DF00(position, matrix, D_L01_001E1F34, (D_L01_001DDF38 * 1.5f) * 0.4f, 5.0f, 15.0f, D_L01_001DDF8C, color, D_L01_001E1F18, 180.0f);
+    func_L01_0038D498_0038DF00(position, matrix, D_L01_001E1F34, (D_L01_001DDF38 * 1.5f) * 0.4f, 5.0f, 15.0f, D_L01_001DDF8C_0038D5C0, color, D_L01_001E1F18, 180.0f);
 }
 /* localdecomp:end func_L01_0038DF00 */
 

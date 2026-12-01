@@ -88,7 +88,7 @@ extern s32 func_L21_003383A8_00336538(void *arg0, u8 *arg1);
 extern void func_L21_003386D0(void *arg0);
 extern s32 func_L21_003A8618(void *arg0);
 extern s32 func_L21_003A8640(void *arg0);
-extern void func_L01_0035FC40(void *);
+extern void func_L01_003AF748(void *);
 extern s32 func_003883C8(void *);
 extern void func_00399F90(void);
 extern VT_00336538 *func_L01_00438488(s32, s32, s32);
@@ -463,7 +463,7 @@ void func_L21_00336538(u8 *arg0) {
         break;
     }
 
-    func_L01_0035FC40(arg0);
+    func_L01_003AF748(arg0);
     if (D_L21_001E06D4 == 0) {
         D_L21_001E06D4 = 1;
         D_L21_001E06D0 = D_L21_001DEA30;

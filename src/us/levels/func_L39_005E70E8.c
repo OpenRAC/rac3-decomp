@@ -1,7 +1,10 @@
 #include "common.h"
 
-/* NTSC-U counterpart of func_L39_005E9658 (src/levels/shared/L39_005E9658.c) */
+typedef struct { u8 b[16]; } V16_48DCD8;
+
+/* declared by functions of L39_005E94F8.c, which this file was cut from */
 extern void func_L39_005E70E8(void);
+
 
 /* localdecomp:start func_L39_005E70E8 */
 typedef struct { u8 pad[0xA4]; u8 bA4[10]; } T_005E9658;
@@ -14,21 +17,21 @@ extern u8 D_L39_0049A498_005E70E8[];
 __asm__(".extern D_001D8574_sda, 4");
 __asm__(".extern D_001D8578_sda, 4");
 __asm__(".extern D_001D857C_sda, 4");
-__asm__(".extern D_001D8580_sda_005E70E8, 4");
-__asm__(".extern D_001D8584_sda_005E70E8, 4");
-__asm__(".extern D_001D8588_sda_005E70E8, 4");
+__asm__(".extern D_L39_00243E10, 4");
+__asm__(".extern D_L39_00243E14, 4");
+__asm__(".extern D_L39_00243E18, 4");
 extern f32 D_001D8574_sda;
 extern f32 D_001D8578_sda;
 extern f32 D_001D857C_sda;
-extern f32 D_001D8580_sda_005E70E8;
-extern f32 D_001D8584_sda_005E70E8;
-extern f32 D_001D8588_sda_005E70E8;
+extern f32 D_L39_00243E10;
+extern f32 D_L39_00243E14;
+extern f32 D_L39_00243E18;
 
 extern s32 func_L01_00513698(void);
 extern u8 *func_L39_006197C0(s32);
 extern void func_L39_005E8DC0(void);
 extern void func_L39_005E87E0(void);
-extern void func_L01_0047B550_005E70E8(void);
+extern void func_L01_0047B550(void);
 extern s32 func_0037DF98(s32);
 extern s32 func_L39_005E5028(s32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void func_L01_0048F508(void *);
@@ -38,10 +41,10 @@ extern s32 func_003E29B8(s32, s32);
 extern s32 func_003AED40(s32);
 extern s32 func_003E31A8(s32, s32);
 extern void func_L39_005E7CD0(void);
-extern void func_L01_00481220(s32);
+extern void func_L01_00514D50(s32);
 extern s32 func_003E3D08(s32, s32, f32, f32, f32, f32, f32, f32);
 extern s32 func_003E3BD0(s32, s32, s32, f32, f32, f32, f32);
-extern s32 func_L01_00512C88_005E70E8(s32, s32, s32);
+extern s32 func_L39_0060EAD0_005E70E8(s32, s32, s32);
 extern s32 func_L01_00514120(s32, s32, s32, s32);
 extern s32 func_003E30C8(s32, s32);
 extern s32 func_L01_005130C8(s32, s32);
@@ -74,7 +77,7 @@ void func_L39_005E70E8(void) {
     fi = (f32)i;
     func_L39_005E8DC0();
     func_L39_005E87E0();
-    func_L01_0047B550_005E70E8();
+    func_L01_0047B550();
     func_L39_005E5028(0x10, 0.0f, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, 0xD0008, func_0037DF98(0x112), 0xD0006, 0xFF, 0xD0007, 0xCD5);
     func_L01_0048F508(D_L39_0049A498_005E70E8);
     func_003E2DE0(0x11, 0x540000);
@@ -93,11 +96,11 @@ void func_L39_005E70E8(void) {
     func_003E29B8(0x540036, 1);
     func_003E31A8(0x540003, func_003AED40(0));
     func_L39_005E7CD0();
-    func_L01_00481220(0x54003A);
-    func_003E3D08(0x54003D, 0x706EC8FF, D_001D857C_sda + D_001D8584_sda_005E70E8, D_001D8574_sda + D_001D8578_sda * fi, 0.01953f, 0.040868f, 0.0035f, 0.006f);
-    func_003E3D08(0x54003C, 0x332299DE, (D_001D857C_sda + D_001D8584_sda_005E70E8 + D_001D8580_sda_005E70E8) * 0.5f, D_001D8574_sda + D_001D8578_sda * fi, D_001D8580_sda_005E70E8 - (D_001D857C_sda + D_001D8584_sda_005E70E8), D_001D8588_sda_005E70E8, 0.0035f, 0.006f);
-    func_003E3BD0(0x54003B, 0x332299DE, 0, D_001D857C_sda + D_001D8584_sda_005E70E8 + tw, D_001D8574_sda + D_001D8578_sda * fi, D_001D8580_sda_005E70E8 - (D_001D857C_sda + D_001D8584_sda_005E70E8) - tw * 2, D_001D8588_sda_005E70E8 - th * 2);
-    func_L01_00512C88_005E70E8(0x54003B, 1, 3);
+    func_L01_00514D50(0x54003A);
+    func_003E3D08(0x54003D, 0x706EC8FF, D_001D857C_sda + D_L39_00243E14, D_001D8574_sda + D_001D8578_sda * fi, 0.01953f, 0.040868f, 0.0035f, 0.006f);
+    func_003E3D08(0x54003C, 0x332299DE, (D_001D857C_sda + D_L39_00243E14 + D_L39_00243E10) * 0.5f, D_001D8574_sda + D_001D8578_sda * fi, D_L39_00243E10 - (D_001D857C_sda + D_L39_00243E14), D_L39_00243E18, 0.0035f, 0.006f);
+    func_003E3BD0(0x54003B, 0x332299DE, 0, D_001D857C_sda + D_L39_00243E14 + tw, D_001D8574_sda + D_001D8578_sda * fi, D_L39_00243E10 - (D_001D857C_sda + D_L39_00243E14) - tw * 2, D_L39_00243E18 - th * 2);
+    func_L39_0060EAD0_005E70E8(0x54003B, 1, 3);
     func_L01_00514120(0x54003A, 0x54003B, 0x54003C, 0x54003D);
     func_003E30C8(0x540000, 0x54003A);
     func_L01_005130C8(0x54003C, 0x331465B7);

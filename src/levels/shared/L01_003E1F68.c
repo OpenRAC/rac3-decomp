@@ -3,8 +3,8 @@
 /* localdecomp:start func_L01_003E1F68 */
 #include "common.h"
 
-extern f32 D_L01_001DF590;
-__asm__(".extern D_L01_001DF590, 4");
+extern f32 D_L01_001DF590_003E1F68;
+__asm__(".extern D_L01_001DF590_003E1F68, 4");
 extern f32 D_L01_001DF594;
 __asm__(".extern D_L01_001DF594, 4");
 extern f32 D_L01_001DF598;
@@ -53,7 +53,7 @@ void func_L01_003E1F68(M_003E1F68 *m) {
 
     switch (m->x20) {
     case 1:
-        v->x8 += D_L01_001DF590;
+        v->x8 += D_L01_001DF590_003E1F68;
         if (!(v->x8 >= 1.0f)) {
             func_L01_003E2418(m, v);
             func_L01_004048D0(func_L01_003E2DB8, m);

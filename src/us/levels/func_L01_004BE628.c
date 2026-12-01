@@ -40,10 +40,10 @@ typedef struct {
     s32 w168;
 } Pads_004C21D0;
 extern G_004BF8A0 D_L01_00244740;
-extern Pads_004C21D0 D_00142430_004BE628;
+extern Pads_004C21D0 D_00142430;
 extern s32 D_00142660[];
 extern u8 D_001426E0[];
-extern u32 D_L01_001E0FE0;
+extern u32 D_L01_001E0FE0_004BE628;
 extern s32 func_L01_004BE2D0(void);
 extern s32 func_L01_004BE190(s32);
 extern s32 func_L01_004BBAB8(void);
@@ -51,7 +51,7 @@ extern void func_L01_004B75A8(void);
 extern void func_L01_004B6E88(s32);
 extern s32 func_00399F90(void);
 extern s32 func_L01_004B7558(s32);
-extern void func_L01_004B7588_004BE628(u32);
+extern void func_L01_004B7588(u32);
 
 void func_L01_004BE628(void) {
     switch (((Vendor_004C21D0 *)&D_L01_00244740)->state) {
@@ -59,7 +59,7 @@ void func_L01_004BE628(void) {
     case 1: {
         Pads_004C21D0 *p;
         if (((Vendor_004C21D0 *)&D_L01_00244740)->active) { ((Vendor_004C21D0 *)&D_L01_00244740)->state = 6; break; }
-        p = &D_00142430_004BE628;
+        p = &D_00142430;
         if (p->w15C < 3 && p->w164 < 0 && p->pad[0].type == 2 && p->pad[0].val && func_L01_004BE2D0()) {
             if (p->w164 < 0) {
                 p->w168 = 0;
@@ -76,7 +76,7 @@ void func_L01_004BE628(void) {
     case 2:
     case 3: {
         Vendor_004C21D0 *v;
-        Pads_004C21D0 *p = &D_00142430_004BE628;
+        Pads_004C21D0 *p = &D_00142430;
         if (p->w15C >= 3 || p->w164 >= 0 || !func_L01_004BE2D0()) return;
         if (func_L01_004BBAB8()) {
             if (((Vendor_004C21D0 *)&D_L01_00244740)->mode == 5) func_L01_004B75A8();
@@ -109,7 +109,7 @@ void func_L01_004BE628(void) {
         break;
     }
     case 4: {
-        Pads_004C21D0 *p = &D_00142430_004BE628;
+        Pads_004C21D0 *p = &D_00142430;
         if (p->w15C >= 3 || p->w164 >= 0) return;
         if (p->pad[1].type == 2 && p->pad[1].val) {
             p->w164 = 24;
@@ -122,7 +122,7 @@ void func_L01_004BE628(void) {
         break;
     }
     case 5: {
-        Pads_004C21D0 *p = &D_00142430_004BE628;
+        Pads_004C21D0 *p = &D_00142430;
         Vendor_004C21D0 *v;
         if (p->w15C >= 3 || p->w164 >= 0 || !func_L01_004BE2D0()) return;
         if (func_L01_004BBAB8()) func_L01_004B6E88(0);
@@ -140,8 +140,8 @@ void func_L01_004BE628(void) {
     case 6: break;
     case 7:
         if (func_L01_004B7558(5)) goto state_six;
-        else if (D_L01_001E0FE0 < 2 && func_L01_004BE190(0x17F9)) {
-            func_L01_004B7588_004BE628(5);
+        else if (D_L01_001E0FE0_004BE628 < 2 && func_L01_004BE190(0x17F9)) {
+            func_L01_004B7588(5);
             goto state_six;
         }
         break;

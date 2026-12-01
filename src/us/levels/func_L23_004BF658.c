@@ -1,3 +1,4 @@
+/* NTSC-U counterpart of func_L23_004C3330 (src/levels/23_holostar_studios_clank/L23_004C2CE8.c). */
 #include "common.h"
 #include "vu0.h"
 typedef struct { f32 v[4]; } __attribute__((aligned(16))) V4_4C2CE8;
@@ -102,12 +103,12 @@ typedef struct {
 extern G_4C2CE8 D_001A4BE0;
 extern s32 D_001D545C;
 extern u8 D_L23_00254D40[];
-extern void func_003C2EC0(void *, s32, Mtx_4C2CE8 *);
-extern void func_0038D590(void *, void *);
-extern void func_003C48A8(void *, void *);
+extern void fe_func_003C2EC0(void *, s32, Mtx_4C2CE8 *);
+extern void fe_func_0038D590(void *, void *);
+extern void fe_func_003C48A8(void *, void *);
 extern s32 func_L01_004DFCC8(M_4C2CE8 *, s32, s32, void *);
-extern void func_0038CC88(void *, void *, s32);
-extern void func_003C7C38(void *);
+extern void fe_func_0038CC88(void *, void *, s32);
+extern void fe_func_003C7C38(void *);
 extern u8 *D_001D52FC;
 extern s32 D_L23_001DBD6C;
 extern f32 D_L23_001DBD0C;
@@ -116,7 +117,7 @@ extern s32 func_L01_0045D358(s32, s32, s32, s32);
 extern s32 func_L23_003099A8(void *);
 extern void func_L01_005110E8(void *, s32, f32, f32, f32);
 extern void func_L23_00309888(void *, V4_4C2CE8, s32);
-extern f32 func_003C4138(f32 *, f32, f32);
+extern f32 fe_func_003C4138(f32 *, f32, f32);
 extern void func_L01_00439D70(void *, void *);
 extern u8 *func_L01_00439CB8(void *, s32, s32, s32);
 extern void func_L01_0043A1E8(void *, u8 *, s32, s32, s32, s32);
@@ -124,12 +125,13 @@ extern void func_L01_00439E10(void *, void *);
 extern s32 func_00388398(void *);
 extern void func_003BDA38(void *, s32, void *);
 extern void func_L01_0044DBC8(void *, void *, f32, f32, f32);
-extern f32 func_0038D160(f32, f32);
-extern f32 func_0038DBA0(f32, f32);
-extern f32 func_0038CF38(void *, void *);
+extern f32 fe_func_0038D160(f32, f32);
+extern f32 fe_func_0038DBA0(f32, f32);
+extern f32 fe_func_0038CF38(void *, void *);
 extern u8 *func_L23_00432D60(void *, V4_4C2CE8 *, V4_4C2CE8 *, f32, f32, void *, void *, void *);
 extern s32 func_L01_004F4E70(s32, s32);
 extern u8 *func_L23_003373D0(void *src, V4_4C2CE8 *pos, s32 arg);
+
 
 /* localdecomp:start func_L23_004BF658 */
 extern G_4C2CE8 D_001A4BE0;
@@ -159,7 +161,7 @@ extern f32 func_003893C8(f32, f32);
 extern void func_L01_004DCF08(void);
 extern void func_L01_004DCFA0(void);
 extern void func_L23_004E6F00(void);
-extern void func_L01_004C8A20(void);
+extern void func_L01_004E5688(void);
 extern void func_L01_004F1208(void);
 extern void func_L01_004DC790(void);
 extern void func_L01_004E09A8(void);
@@ -198,10 +200,10 @@ void func_L23_004BF658(void)
         }
         if (D_001A4BE0.h1434 != 0 || (D_001A4BE0.w16B0 == 1 && func_L01_0045D358(0x28, 2, 0, 0) != 0)) {
             if (0.15f < D_001A4BE0.f2838 && D_001A4BE0.b1436 == 0) {
-                D_L23_002F55C0.f1498 = 0.27f;
-                D_L23_002F55C0.f1494 = 0.037f;
-                D_L23_002F55C0.f1334 = 0.025f;
-                D_L23_002F55C0.f1338 = 0.27f;
+                D_L23_002F55C0.f1498 = 0.270000011f;
+                D_L23_002F55C0.f1494 = 0.0370000005f;
+                D_L23_002F55C0.f1334 = 0.0250000004f;
+                D_L23_002F55C0.f1338 = 0.270000011f;
                 if (D_L23_001D673C != 0) {
                     f = func_L01_004F1018(&D_001A4BE0.v1420, 0);
                 } else {
@@ -218,7 +220,7 @@ void func_L23_004BF658(void)
     }
     D_001A4BE0.w238 = 4;
     func_L23_004E6F00();
-    func_L01_004C8A20();
+    func_L01_004E5688();
     if (D_001A4BE0.b25E4 == 0) {
         return;
     }

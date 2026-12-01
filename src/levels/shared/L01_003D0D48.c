@@ -652,6 +652,8 @@ void func_L01_003D22A8(void *obj) {
 }
 /* localdecomp:end func_L01_003D22A8 */
 
+
+
 /* localdecomp:start func_L01_003D2300 */
 typedef struct Node_003D2300 {
     f32 x, y, z, padC;
@@ -664,14 +666,14 @@ typedef struct Node_003D2300 {
     struct Node_003D2300 *next;
 } Node_003D2300;
 typedef struct { u8 pad[0x10]; u8 *texture; u8 pad14[0x128]; Node_003D2300 *head; } Vars_003D2300;
-extern f32 D_L01_001DF2FC;
-__asm__(".extern D_L01_001DF2FC, 4");
-extern f32 D_L01_001DF340[] __attribute__((section(".sdata")));
-__asm__(".extern D_L01_001DF340, 4");
-extern f32 D_L01_001DF360[] __attribute__((section(".sdata")));
-__asm__(".extern D_L01_001DF360, 4");
-extern f32 D_L01_001DF344[] __attribute__((section(".sdata")));
-extern f32 D_L01_001DF364[] __attribute__((section(".sdata")));
+extern f32 D_L01_001DF2FC_003D2300;
+__asm__(".extern D_L01_001DF2FC_003D2300, 4");
+extern f32 D_L01_001DF340_003D2300[] __attribute__((section(".sdata")));
+__asm__(".extern D_L01_001DF340_003D2300, 4");
+extern f32 D_L01_001DF360_003D2300[] __attribute__((section(".sdata")));
+__asm__(".extern D_L01_001DF360_003D2300, 4");
+extern f32 D_L01_001DF344_003D2300[] __attribute__((section(".sdata")));
+extern f32 D_L01_001DF364_003D2300[] __attribute__((section(".sdata")));
 extern f32 D_L01_001E2300[] __attribute__((section(".sdata")));
 extern f32 D_L01_001E2304[] __attribute__((section(".sdata")));
 extern f32 D_L01_001E2308[] __attribute__((section(".sdata")));
@@ -681,7 +683,7 @@ extern f32 D_L01_001E2344[] __attribute__((section(".sdata")));
 extern f32 D_L01_001E2A40[];
 /* Draws each node of the list as a quad: radius-scaled cos/sin axes at the node's angle and a
    quarter turn later, its alpha faded out when D_L01_001E2A40[2] (the camera's z) is less than
-   D_L01_001DF2FC u above the node. */
+   D_L01_001DF2FC_003D2300 u above the node. */
 void func_L01_003D2300(void *moby) {
     extern void func_003A9440(long, unsigned long);
     extern long func_00389598(void *);
@@ -703,13 +705,13 @@ void func_L01_003D2300(void *moby) {
     func_003A9440(66, 0x8000000044UL);
     func_0038C750();
     for (i = 0; i < 4; i++) {
-        D_L01_001E2340[i * 2] = D_L01_001DF340[i * 2];
-        D_L01_001E2344[i * 2] = D_L01_001DF344[i * 2];
+        D_L01_001E2340[i * 2] = D_L01_001DF340_003D2300[i * 2];
+        D_L01_001E2344[i * 2] = D_L01_001DF344_003D2300[i * 2];
     }
     for (node = vars->head; node != 0; node = node->next) {
         dz = D_L01_001E2A40[2] - node->z;
-        if (dz < D_L01_001DF2FC) {
-            fade = dz / D_L01_001DF2FC;
+        if (dz < D_L01_001DF2FC_003D2300) {
+            fade = dz / D_L01_001DF2FC_003D2300;
             if (fade < 0.01f) continue;
         } else {
             fade = 1.0f;
@@ -724,8 +726,8 @@ void func_L01_003D2300(void *moby) {
         b[2] = 0.0f;
         for (i = 0; i < 4; i++) {
             D_L01_001E2330[i] = color;
-            D_L01_001E2300[i * 3] = node->x + a[0] * D_L01_001DF360[i * 2] + b[0] * D_L01_001DF364[i * 2];
-            D_L01_001E2304[i * 3] = node->y + a[1] * D_L01_001DF360[i * 2] + b[1] * D_L01_001DF364[i * 2];
+            D_L01_001E2300[i * 3] = node->x + a[0] * D_L01_001DF360_003D2300[i * 2] + b[0] * D_L01_001DF364_003D2300[i * 2];
+            D_L01_001E2304[i * 3] = node->y + a[1] * D_L01_001DF360_003D2300[i * 2] + b[1] * D_L01_001DF364_003D2300[i * 2];
             D_L01_001E2308[i * 3] = node->z;
         }
         func_003D3A24(4, D_L01_001E2300, D_L01_001E2330, D_L01_001E2340, 1);
