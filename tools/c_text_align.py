@@ -19,7 +19,7 @@ def _name(strings, offset):
     return strings[offset:end].decode("ascii")
 
 
-def trim_four_aligned_function(path, name, size):
+def trim_four_aligned_function(path, name, size, *, destination=None):
     """Keep exactly SIZE C bytes; reject anything except one zero compiler alignment word.
 
     The stock checker must report MATCH first. Only the ELF section header changes: no C
@@ -27,7 +27,7 @@ def trim_four_aligned_function(path, name, size):
     """
     if size % 8 != 4:
         raise ValueError("requires little-endian ELF32 and a 4-mod-8 function size")
-    _align_four_function(path, path, name, size, padding=4)
+    _align_four_function(path, path if destination is None else destination, name, size, padding=4)
 
 
 def copy_four_aligned_function(source, destination, name, size):

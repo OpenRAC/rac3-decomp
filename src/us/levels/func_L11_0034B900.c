@@ -82,7 +82,7 @@ extern void func_003886E8(void *, void *, f32);
 extern void func_L01_00443628(void *, void *, s32, f32, void *);
 extern s32 func_L04_003596C0(u8 **, s32 *, u8 *);
 extern void func_L04_00359700(u8 **, s32 *);
-extern s32 func_L01_00366240(void);
+extern s32 func_L01_00366240_0034B900(void);
 extern void func_L01_003F15C8(s32);
 extern void func_L01_003F15F0(s32);
 extern void func_L04_00359588(s32 *, s32 *);
@@ -152,7 +152,7 @@ void func_L11_0034B900(u8 *mob, S_0034B900 *s, s32 idx, s32 flag) {
             *(u16 *)(m + 0x34) &= 0xBFFF;
         }
     }
-    if (func_L01_00366240()) {
+    if (func_L01_00366240_0034B900()) {
         func_L04_003596C0(D_L11_001E0808, &D_L11_001DD350, D_001A71A0);
     }
     hit = 0;
@@ -381,7 +381,7 @@ void func_L11_0034B900(u8 *mob, S_0034B900 *s, s32 idx, s32 flag) {
             break;
         }
         if (o == D_001A4BE0.moby) {
-            if (func_L01_00366240() == 0) {
+            if (func_L01_00366240_0034B900() == 0) {
                 if (p->moby == D_001A4BE0.moby && func_L01_004C5828() != 0.0f) {
                     if (idx == 0 || idx == 2) {
                         stop = 1;

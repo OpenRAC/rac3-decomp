@@ -3703,6 +3703,7 @@ levels	func_L01_003185E8	34	-
 levels	func_L01_003185F0	34	-
 levels	func_L01_00318818	34	-
 levels	func_L01_003189B0	34	-
+levels	func_L01_00318A10	34	-
 levels	func_L01_00318C30	34	-
 levels	func_L01_00318D80	34	-
 levels	func_L01_00318E00	34	-
@@ -3936,6 +3937,7 @@ levels	func_L01_00335418	10	-
 levels	func_L01_003354A8	10	-
 levels	func_L01_003355B8	10	-
 levels	func_L01_00335630	10	-
+levels	func_L01_00335720	10	-
 levels	func_L01_00335EC0	10	-
 levels	func_L01_00335EF8	10	-
 levels	func_L01_00335F28	10	-
@@ -3981,6 +3983,7 @@ levels	func_L01_0033DBE8	34	-
 levels	func_L01_0033DED0	34	-
 levels	func_L01_0033E040	34	-
 levels	func_L01_0033E290	34	-
+levels	func_L01_0033E2D0	34	-
 levels	func_L01_0033EA68	34	-
 levels	func_L01_0033EC00	34	-
 levels	func_L01_0033ED30	34	-
@@ -4001,6 +4004,7 @@ levels	func_L01_00342938	34	-
 levels	func_L01_00342D18	34	-
 levels	func_L01_00342DB8	51	-
 levels	func_L01_00343088	34	-
+levels	func_L01_003430E8	34	-
 levels	func_L01_00343650	34	-
 levels	func_L01_00343850	34	-
 levels	func_L01_003438C0	34	-
@@ -4168,7 +4172,7 @@ levels	func_L01_00366058	34	-
 levels	func_L01_003660B0	34	-
 levels	func_L01_00366120	34	-
 levels	func_L01_003661D8	34	-
-levels	func_L01_00366240	30	level_06: func_L01_00366240 is defined at 0x00367FF8 but used as 0x00368D80;level_11: func_L01_00366240 is defined at 0x0035F170 but used as 0x0035FEF8;level_16: func_L01_00366240 is defined at 0x0037F388 but used as 0x00380110;level_22: func_L01_00366240 is defined at 0x00369F10 but used as 0x0036AC98
+levels	func_L01_00366240	34	-
 levels	func_L01_003666A8	13	-
 levels	func_L01_003669F8	34	-
 levels	func_L01_00366BE0	34	-
@@ -4252,7 +4256,7 @@ levels	func_L01_0037C7D8	34	-
 levels	func_L01_0037C818	34	-
 levels	func_L01_0037C860	34	-
 levels	func_L01_0037C978	34	-
-levels	func_L01_0037CB68	1	level_02: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C3200;level_03: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C4A00;level_04: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C5F80;level_05: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C8000;level_06: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C3800;level_07: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C7280;level_08: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C4EC0;level_09: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C5E80;level_10: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C3880;level_11: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C8580;level_12: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C5680;level_13: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C3F80;level_14: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C72C0;level_16: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002D1040;level_17: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002CCF40;level_18: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C5F40;level_19: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C8000;level_20: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002CF2C0;level_21: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002CE1C0;level_22: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C7080;level_23: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C6780;level_24: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C3580;level_26: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C5540;level_27: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C7EC0;level_28: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C2940;level_29: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C57C0;level_30: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C3E40;level_31: D_U_001EAAA0 should be 0x001EAAA0, the bytes make it 0x001E9220;level_32: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C5E40;level_33: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C53C0;level_34: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C5B40;level_35: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C5C00;level_36: D_U_002C5640 should be 0x002C5640, the bytes make it 0x002C5D40
+levels	func_L01_0037CB68	34	-
 levels	func_L01_0037D210	34	-
 levels	func_L01_0037D358	34	-
 levels	func_L01_0037D568	34	-
@@ -4322,6 +4326,7 @@ levels	func_L01_003900F8	34	-
 levels	func_L01_003902E0	34	-
 levels	func_L01_00390508	34	-
 levels	func_L01_003907A0	34	-
+levels	func_L01_00390B50	34	-
 levels	func_L01_00390EE0	34	-
 levels	func_L01_00391610	34	-
 levels	func_L01_003916E0	34	-
@@ -4339,8 +4344,10 @@ levels	func_L01_00392AB0	34	-
 levels	func_L01_00392D80	34	-
 levels	func_L01_00392E28	34	-
 levels	func_L01_00392F08	34	-
+levels	func_L01_00392F48	34	-
 levels	func_L01_00393150	34	-
 levels	func_L01_00393390	34	-
+levels	func_L01_00393690	34	-
 levels	func_L01_003937E8	34	-
 levels	func_L01_00393BC0	34	-
 levels	func_L01_00393C80	34	-
@@ -4741,6 +4748,7 @@ levels	func_L01_003CB7E0	9	-
 levels	func_L01_003CB840	9	-
 levels	func_L01_003CB8A0	9	-
 levels	func_L01_003CB8B0	9	-
+levels	func_L01_003CB998	8	-
 levels	func_L01_003CBA70	9	-
 levels	func_L01_003CBB10	10	-
 levels	func_L01_003CBB18	10	-
@@ -4997,7 +5005,7 @@ levels	func_L01_003F1188	51	-
 levels	func_L01_003F1478	34	-
 levels	func_L01_003F1600	34	-
 levels	func_L01_003F1680	34	-
-levels	func_L01_003F1740	50	level_39: +0x1C: the instruction differs
+levels	func_L01_003F1740	51	-
 levels	func_L01_003F1760	51	-
 levels	func_L01_003F1780	51	-
 levels	func_L01_003F17A0	51	-
@@ -5238,7 +5246,7 @@ levels	func_L01_004226C8	34	-
 levels	func_L01_004227D8	34	-
 levels	func_L01_004228B0	34	-
 levels	func_L01_00422FE0	35	-
-levels	func_L01_00423000	46	level_39: +0x1C: the instruction differs
+levels	func_L01_00423000	47	-
 levels	func_L01_00423020	51	-
 levels	func_L01_00423040	51	-
 levels	func_L01_004234E8	16	-
@@ -6620,11 +6628,11 @@ levels	func_L01_004D2110	51	-
 levels	func_L01_004D2118	51	-
 levels	func_L01_004D21E0	34	-
 levels	func_L01_004D23E8	34	-
-levels	func_L01_004D2470	34	level_39: +0x10: the instruction differs;level_40: +0x10: the instruction differs;level_41: +0x10: the instruction differs;level_42: +0x10: the instruction differs;level_43: +0x10: the instruction differs;level_44: +0x10: the instruction differs;level_45: +0x10: the instruction differs;level_46: +0x10: the instruction differs;level_47: +0x10: the instruction differs;level_48: +0x10: the instruction differs;level_49: +0x10: the instruction differs;level_50: +0x10: the instruction differs;level_51: +0x10: the instruction differs;level_52: +0x10: the instruction differs;level_53: +0x10: the instruction differs;level_54: +0x10: the instruction differs;level_55: +0x10: the instruction differs
-levels	func_L01_004D2498	34	level_39: +0x10: the instruction differs;level_40: +0x10: the instruction differs;level_41: +0x10: the instruction differs;level_42: +0x10: the instruction differs;level_43: +0x10: the instruction differs;level_44: +0x10: the instruction differs;level_45: +0x10: the instruction differs;level_46: +0x10: the instruction differs;level_47: +0x10: the instruction differs;level_48: +0x10: the instruction differs;level_49: +0x10: the instruction differs;level_50: +0x10: the instruction differs;level_51: +0x10: the instruction differs;level_52: +0x10: the instruction differs;level_53: +0x10: the instruction differs;level_54: +0x10: the instruction differs;level_55: +0x10: the instruction differs
+levels	func_L01_004D2470	34	-
+levels	func_L01_004D2498	34	-
 levels	func_L01_004D24C0	34	-
 levels	func_L01_004D25D0	51	-
-levels	func_L01_004D2DC8	50	level_39: fe_func_003B03A8 should be 0x00605CF8, the bytes make it 0x00599390
+levels	func_L01_004D2DC8	51	-
 levels	func_L01_004D3060	51	-
 levels	func_L01_004D3068	51	-
 levels	func_L01_004D3BD0	51	-
@@ -6655,6 +6663,7 @@ levels	func_L01_004DB2E8	34	-
 levels	func_L01_004DB8A8	34	-
 levels	func_L01_004DC1C0	34	-
 levels	func_L01_004DC870	34	-
+levels	func_L01_004DCC10	34	-
 levels	func_L01_004DCFC8	32	-
 levels	func_L01_004DD310	32	-
 levels	func_L01_004DD470	34	-
@@ -7215,6 +7224,7 @@ levels	func_L02_003AB1F0	1	-
 levels	func_L02_003AB9B0	1	-
 levels	func_L02_003B2960	10	-
 levels	func_L02_003B2C18	9	-
+levels	func_L02_003B35C0	10	-
 levels	func_L02_003B5060	9	-
 levels	func_L02_003B99F8	1	-
 levels	func_L02_003BA9F8	19	-
@@ -7774,6 +7784,7 @@ levels	func_L04_00355678	20	-
 levels	func_L04_00355BF8	23	-
 levels	func_L04_00355C60	23	-
 levels	func_L04_00355DE0	22	-
+levels	func_L04_00359740	1	-
 levels	func_L04_0035A030	6	-
 levels	func_L04_0035A050	6	-
 levels	func_L04_0035A158	6	-
@@ -7916,6 +7927,7 @@ levels	func_L04_003D3EE0	2	-
 levels	func_L04_003D3F00	2	-
 levels	func_L04_003D3F68	2	-
 levels	func_L04_003DFC50	1	-
+levels	func_L04_003E0198	2	-
 levels	func_L04_003E06C0	2	-
 levels	func_L04_003E12F8	1	-
 levels	func_L04_003E1690	2	-
@@ -9314,6 +9326,7 @@ levels	func_L11_00433210	1	-
 levels	func_L11_0046E008	1	-
 levels	func_L11_0046F138	1	-
 levels	func_L11_00470240	1	-
+levels	func_L12_00380250	1	-
 levels	func_L12_00381578	1	-
 levels	func_L12_003CA478	15	-
 levels	func_L12_003D1258	4	-
@@ -9542,7 +9555,7 @@ levels	func_L16_00346010	1	-
 levels	func_L16_00346100	1	-
 levels	func_L16_0035B6C0	1	-
 levels	func_L16_00360D30	1	-
-levels	func_L16_003C7DE8	0	level_16: no object of the block alone checks MATCH
+levels	func_L16_003C7DE8	1	-
 levels	func_L16_003C9AA0	1	-
 levels	func_L16_003CA308	1	-
 levels	func_L16_003CA820	1	-
@@ -9671,6 +9684,7 @@ levels	func_L18_003539B0	4	-
 levels	func_L18_00354198	4	-
 levels	func_L18_00354C60	4	-
 levels	func_L18_00354D88	4	-
+levels	func_L18_0038B980	1	-
 levels	func_L18_0038CDC8	1	-
 levels	func_L18_003E0C08	3	-
 levels	func_L18_003E3B80	3	-
@@ -9750,6 +9764,7 @@ levels	func_L19_00355F40	3	-
 levels	func_L19_00356008	3	-
 levels	func_L19_00356030	3	-
 levels	func_L19_00356088	3	-
+levels	func_L19_003590F8	1	-
 levels	func_L19_0035C9C8	1	-
 levels	func_L19_0035D238	1	-
 levels	func_L19_0035D7D0	1	-
@@ -9888,7 +9903,7 @@ levels	func_L20_00337140	1	-
 levels	func_L20_003372C8	0	level_20: D_L20_001DCAF0 is 0x001DCB30 here, 0x001DCAF0 for func_L20_003364B8
 levels	func_L20_0035BE20	1	-
 levels	func_L20_00388080	1	-
-levels	func_L20_003AE0E8	0	level_20: no object of the block alone checks MATCH
+levels	func_L20_003AE0E8	1	-
 levels	func_L20_003B0A30	1	-
 levels	func_L20_003B1E58	1	-
 levels	func_L20_003B24B0	1	-
@@ -13489,6 +13504,7 @@ levels	func_L39_005C3EA0	17	-
 levels	func_L39_005C4350	1	-
 levels	func_L39_005C4B80	17	-
 levels	func_L39_005C5428	17	-
+levels	func_L39_005C5838	17	-
 levels	func_L39_005C5C20	17	-
 levels	func_L39_005C6678	17	-
 levels	func_L39_005C6980	17	-
@@ -13533,7 +13549,7 @@ levels	func_L39_005D6AE0	17	-
 levels	func_L39_005D6DC8	17	-
 levels	func_L39_005D72E8	17	-
 levels	func_L39_005D7360	1	-
-levels	func_L39_005D7398	0	level_39: no object of the block alone checks MATCH;level_40: no object of the block alone checks MATCH;level_41: no object of the block alone checks MATCH;level_42: no object of the block alone checks MATCH;level_43: no object of the block alone checks MATCH;level_44: no object of the block alone checks MATCH;level_45: no object of the block alone checks MATCH;level_46: no object of the block alone checks MATCH;level_47: no object of the block alone checks MATCH;level_48: no object of the block alone checks MATCH;level_49: no object of the block alone checks MATCH;level_50: no object of the block alone checks MATCH;level_51: no object of the block alone checks MATCH;level_52: no object of the block alone checks MATCH;level_53: no object of the block alone checks MATCH;level_54: no object of the block alone checks MATCH;level_55: no object of the block alone checks MATCH
+levels	func_L39_005D7398	17	-
 levels	func_L39_005D73C8	17	-
 levels	func_L39_005D7670	17	-
 levels	func_L39_005D7C18	17	-
@@ -13673,6 +13689,7 @@ levels	func_L39_005EBDA0	17	-
 levels	func_L39_005EDE28	17	-
 levels	func_L39_005EEF00	17	-
 levels	func_L39_005EEFF0	17	-
+levels	func_L39_005EFFE8	17	-
 levels	func_L39_005F0FA0	17	-
 levels	func_L39_005F1058	17	-
 levels	func_L39_005F1130	17	-
@@ -13703,6 +13720,7 @@ levels	func_L39_005F9038	17	-
 levels	func_L39_005F91C8	17	-
 levels	func_L39_005F9608	17	-
 levels	func_L39_005F9670	17	-
+levels	func_L39_005F9780	17	-
 levels	func_L39_005FABD0	17	-
 levels	func_L39_005FB8A8	17	-
 levels	func_L39_005FBBC0	17	-
@@ -13764,6 +13782,8 @@ levels	func_L39_00606D90	17	-
 levels	func_L39_00606E40	17	-
 levels	func_L39_006070C0	17	-
 levels	func_L39_00607330	17	-
+levels	func_L39_006073C8	17	-
+levels	func_L39_006073F0	17	-
 levels	func_L39_00607418	17	-
 levels	func_L39_00607498	17	-
 levels	func_L39_006077F8	17	-
@@ -14334,6 +14354,7 @@ levels	func_L39_00675320	17	-
 levels	func_L39_00675390	17	-
 levels	func_L39_00675540	17	-
 levels	func_L39_006755F0	17	-
+levels	func_L39_00675DC8	17	-
 levels	func_L39_00675F10	17	-
 levels	func_L39_00676068	17	-
 levels	func_L39_00676910	17	-
@@ -14366,7 +14387,7 @@ levels	func_L39_00677B40	17	-
 levels	func_L39_00677B88	17	-
 levels	func_L39_00677BB8	17	-
 levels	func_L39_00677CB8	17	-
-levels	func_L39_00677D90	0	level_39: no object of the block alone checks MATCH
+levels	func_L39_00677D90	1	-
 levels	func_L39_00677EF0	17	-
 levels	func_L39_00678170	1	-
 levels	func_L39_006793D8	17	-
@@ -15799,6 +15820,7 @@ levels	func_L40_00545BF0	16	-
 levels	func_L41_003ED228	6	-
 levels	func_L41_003EDA60	6	-
 levels	func_L41_00413C98	2	-
+levels	func_L41_00414160	6	-
 levels	func_L41_00414900	6	-
 levels	func_L41_00414980	6	-
 levels	func_L41_004149E0	6	-

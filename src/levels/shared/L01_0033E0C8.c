@@ -70,6 +70,7 @@ void func_L01_0033E290(vu0_v4 *a0, s32 a1) {
 extern f32 D_L01_001E29C0_0033E2D0[];
 void func_L01_0033E2D0(s32 unused, s32 colour, f32 (*pts)[4], s32 count) {
     extern unsigned long func_00389598(s32);
+    extern void func_L01_0033E290(vu0_v4 *, s32);
     extern void func_L01_0033E040_0033E2D0(f32 *);
     extern void func_0038CE20(f32 *, f32 *, f32);
     extern void func_0038CF68(f32 *, f32 *, f32);
@@ -87,7 +88,8 @@ void func_L01_0033E2D0(s32 unused, s32 colour, f32 (*pts)[4], s32 count) {
     s32 i;
     s32 edgeColour = 0x8000FF00;
     unsigned long texture;
-    f32 step, u, v;
+    f32 u, v;
+    f32 k;
     texture = func_00389598(43);
     *(unsigned long *)(a + 28) = 0;
     *(unsigned long *)(a + 32) = 0x0000FF9000000260UL;
@@ -116,7 +118,7 @@ void func_L01_0033E2D0(s32 unused, s32 colour, f32 (*pts)[4], s32 count) {
     b[24]=0.33f; b[25]=0.0f; b[26]=0.33f; b[27]=1.0f;
     vec_sub_ba(axis, pts[1], pts[0]);
     func_0038CF68(axis, axis, 1.0f);
-    vec_sub_ab(eye, D_L01_001E29C0_0033E2D0, pts[0]);
+    vec_sub_ab(eye, (f32 *)&D_L01_001E29C0_0033E2D0, pts[0]);
     func_0038CE90(side, eye, axis);
     func_0038CF68(side, side, 1.0f);
     func_0038CE90(eye, axis, side);
@@ -136,7 +138,7 @@ void func_L01_0033E2D0(s32 unused, s32 colour, f32 (*pts)[4], s32 count) {
         func_0038CE20(b + 12, b + 8, -1.0f);
         vec_sub_ab(axis, pts[i + 1], pts[i]);
         func_0038CF68(axis, axis, 1.0f);
-        vec_sub_ab(eye, D_L01_001E29C0_0033E2D0, pts[i]);
+        vec_sub_ab(eye, (f32 *)&D_L01_001E29C0_0033E2D0, pts[i]);
         func_0038CE90(side, eye, axis);
         func_0038CF68(side, side, 1.0f);
         func_0038CE90(eye, axis, side);
@@ -144,16 +146,16 @@ void func_L01_0033E2D0(s32 unused, s32 colour, f32 (*pts)[4], s32 count) {
         func_0038D028(a + 8, a + 8, axis);
         func_0038D028(a + 12, a + 12, axis);
         func_0038D028(b + 8, b + 8, axis);
+        k = 0.33f;
         func_0038D028(b + 12, b + 12, axis);
-        step = 0.33f;
         *(s32 *)(a + 19) = 0x7F7F7F7F;
         *(s32 *)(a + 18) = 0x7F7F7F7F;
         *(s32 *)(b + 19) = edgeColour;
         *(s32 *)(b + 18) = edgeColour;
         func_003D2DA0(a, 0, 0);
         func_003D2DA0(b, 0, 0);
-        u = i * step;
-        v = u + step;
+        u = i * k;
+        v = u + k;
         if (u >= 1.0f) { u -= 1.0f; v -= 1.0f; }
         b[20] = u; b[24] = v; b[22] = u; b[26] = v;
         *(vu0_q *)a = *(vu0_q *)(a + 8);

@@ -447,6 +447,22 @@ def c_pieces(target, secs):
             dropped.append((addr, name, "not in a code section, or the object does not define it"))
             continue
         base, data = sec
+        if level is not None and not native and addr % 8 == 0:
+            row = m.by_pal.get((program, name))
+            size = row["size"] if row else 0
+            tail = addr - base + size
+            # The standalone object can have one alignment word after the function.
+            # Leave the word to the next piece when this overlay uses it for code.
+            if (size % 8 == 4 and len(o["text"]) == size + 4 and o["text"][-4:] == b"\0" * 4
+                    and data[tail:tail + 4] != b"\0" * 4):
+                aligned = os.path.join(ROOT, build_root(), target, "align4", name + ".o")
+                try:
+                    c_text_align.trim_four_aligned_function(obj, name, size, destination=aligned)
+                except ValueError:
+                    pass  # The normal byte check still reports the original difference.
+                else:
+                    obj = aligned
+                    o = ls.read_object(obj)
         if addr % 8 and native and (o.get("text_align", 8) != 4 or len(o["text"]) % 8 != 4):
             dropped.append((addr, name, "4-mod-8 C needs its compiler padding removed and .text aligned to 4"))
             continue

@@ -8,3 +8,4 @@ func_L39_00678A50	func_L39_00676068	Eight byte loads read offsets 0x6AC through 
 func_L39_0068B2F8	func_L39_00688750	The relocated direct call selects func_L01_0041BE20 on PAL and func_L01_00421DD0 on NTSC-U.
 func_L19_003AFB40	func_L19_003ADEF0	Relocated symbols differ: func_00382468 on PAL and func_0037E1D8 on NTSC-U, func_003A2B68 on PAL and func_0039DAE0 on NTSC-U, D_L19_001DED24 on PAL and D_L19_001DED64 on NTSC-U.
 func_L01_004E0580	func_L01_004DC870	The blink delay and random delay base are 25 and 17 on PAL, 30 and 20 on NTSC-U in all 34 level placements.
+func_L39_006787B0	func_L39_00675DC8	The three switch cases read the record word at 0x6A8 on PAL and 0x6A4 on NTSC-U.

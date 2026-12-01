@@ -859,7 +859,6 @@ void func_L01_00342D18(u8 *self) {
 }
 /* localdecomp:end func_L01_00342D18 */
 
-INCLUDE_ASM("asm/levels", func_L01_003430E8);
 
 /* localdecomp:start func_L01_00343650 */
 extern s32 D_L01_001DD298;

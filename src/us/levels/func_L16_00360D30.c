@@ -78,7 +78,7 @@ extern s32 func_L04_003596C0(void *, void *, void *);
 extern void func_L04_00359700(void *, void *);
 extern void func_L04_00359588(void *, void *);
 extern s32 func_L04_00359618(void *, void *, void *);
-extern s32 func_L01_00366240(void);
+extern s32 func_L01_00366240_00360D30(void);
 extern void func_L01_003F15C8(s32);
 extern void func_L01_003F15F0(s32);
 extern s32 func_L01_003662F8(void *, void *, void *, void *);
@@ -138,7 +138,7 @@ void func_L16_00360D30(Ob_00361998 *obj, S_00361998 *s, s32 k, s32 flag)
             s->f4->f34 &= 0xBFFF;
         }
     }
-    if (func_L01_00366240()) {
+    if (func_L01_00366240_00360D30()) {
         func_L04_003596C0(D_L16_001E1B48_00360D30, &D_L16_001DD788, D_001A71A0[0]);
     }
     want = 0;
@@ -337,7 +337,7 @@ void func_L16_00360D30(Ob_00361998 *obj, S_00361998 *s, s32 k, s32 flag)
             break;
         }
         if (hp == D_001A4BE0.hero) {
-            if (func_L01_00366240()) {
+            if (func_L01_00366240_00360D30()) {
                 vcopy_00361998(&v40, &h->pos);
                 if (func_L04_003596C0(D_L16_001E1B48_00360D30, &D_L16_001DD788, h->tgt) == 0) break;
                 continue;

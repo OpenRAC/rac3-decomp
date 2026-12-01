@@ -66,7 +66,7 @@ extern s32 func_L01_0032FE90_003AE0E8(void *, s32, s32, s32, s32, s32, s32, s32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void func_L01_00356108(void *);
 extern void func_L01_003AFB80(void *);
-extern void func_L01_003B05E8(void *);
+extern void func_L01_003B6CE8(void *);
 extern void func_L01_00402498(void *, void *);
 extern f32 func_L01_00436500(void *);
 extern f32 func_L01_00440918(f32, f32);
@@ -146,7 +146,7 @@ void func_L20_003AE0E8(Mo *m) {
     }
     if ((flag != 0) || ((D_001A4BE0.i[0x2808 / 4] != 0) && (D_001A4BE0.i[0x19E0 / 4] == 0))) {
         if ((func_0037E1D8(10) == 0) && (m->b[0x95] == 2)) {
-            func_L01_003B05E8(m);
+            func_L01_003B6CE8(m);
         }
     }
     switch (m->b[0x95]) {
