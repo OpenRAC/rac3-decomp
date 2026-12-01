@@ -3982,6 +3982,7 @@ levels	func_L01_0033DBE8	34	-
 levels	func_L01_0033DED0	34	-
 levels	func_L01_0033E040	34	-
 levels	func_L01_0033E290	34	-
+levels	func_L01_0033E2D0	34	-
 levels	func_L01_0033EA68	34	-
 levels	func_L01_0033EC00	34	-
 levels	func_L01_0033ED30	34	-
@@ -4002,6 +4003,7 @@ levels	func_L01_00342938	34	-
 levels	func_L01_00342D18	34	-
 levels	func_L01_00342DB8	51	-
 levels	func_L01_00343088	34	-
+levels	func_L01_003430E8	34	-
 levels	func_L01_00343650	34	-
 levels	func_L01_00343850	34	-
 levels	func_L01_003438C0	34	-
@@ -4340,6 +4342,7 @@ levels	func_L01_00392AB0	34	-
 levels	func_L01_00392D80	34	-
 levels	func_L01_00392E28	34	-
 levels	func_L01_00392F08	34	-
+levels	func_L01_00392F48	34	-
 levels	func_L01_00393150	34	-
 levels	func_L01_00393390	34	-
 levels	func_L01_00393690	34	-
@@ -7777,6 +7780,7 @@ levels	func_L04_00355678	20	-
 levels	func_L04_00355BF8	23	-
 levels	func_L04_00355C60	23	-
 levels	func_L04_00355DE0	22	-
+levels	func_L04_00359740	1	-
 levels	func_L04_0035A030	6	-
 levels	func_L04_0035A050	6	-
 levels	func_L04_0035A158	6	-
@@ -9317,6 +9321,7 @@ levels	func_L11_00433210	1	-
 levels	func_L11_0046E008	1	-
 levels	func_L11_0046F138	1	-
 levels	func_L11_00470240	1	-
+levels	func_L12_00380250	1	-
 levels	func_L12_00381578	1	-
 levels	func_L12_003CA478	15	-
 levels	func_L12_003D1258	4	-
@@ -9674,6 +9679,7 @@ levels	func_L18_003539B0	4	-
 levels	func_L18_00354198	4	-
 levels	func_L18_00354C60	4	-
 levels	func_L18_00354D88	4	-
+levels	func_L18_0038B980	1	-
 levels	func_L18_0038CDC8	1	-
 levels	func_L18_003E0C08	3	-
 levels	func_L18_003E3B80	3	-
@@ -9753,6 +9759,7 @@ levels	func_L19_00355F40	3	-
 levels	func_L19_00356008	3	-
 levels	func_L19_00356030	3	-
 levels	func_L19_00356088	3	-
+levels	func_L19_003590F8	1	-
 levels	func_L19_0035C9C8	1	-
 levels	func_L19_0035D238	1	-
 levels	func_L19_0035D7D0	1	-
@@ -13489,6 +13496,7 @@ levels	func_L39_005C3EA0	17	-
 levels	func_L39_005C4350	1	-
 levels	func_L39_005C4B80	17	-
 levels	func_L39_005C5428	17	-
+levels	func_L39_005C5838	17	-
 levels	func_L39_005C5C20	17	-
 levels	func_L39_005C6678	17	-
 levels	func_L39_005C6980	17	-
@@ -13673,6 +13681,7 @@ levels	func_L39_005EBDA0	17	-
 levels	func_L39_005EDE28	17	-
 levels	func_L39_005EEF00	17	-
 levels	func_L39_005EEFF0	17	-
+levels	func_L39_005EFFE8	17	-
 levels	func_L39_005F0FA0	17	-
 levels	func_L39_005F1058	17	-
 levels	func_L39_005F1130	17	-
