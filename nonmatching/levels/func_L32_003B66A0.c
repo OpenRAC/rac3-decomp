@@ -1,3 +1,4 @@
+/* w2 (2026-12-02): 2 diff under `-mvu0-use-vf0-vf2 ... @ps2as` (needs a cut). sched2: retail's order (mov.s $f12,$f20 in the delay slot) needs the mov.s not ready at t=4, but by retail's own order it would be; the cause is an extra dependence on the $f12 copy in retail's RTL, not ranking. */
 /* r2a (2026-11-30, nobetter): the func_L30_003518F0 forms (the first short read before the copy-back sq, the copy-back inside the first argument, a TImode copy-back) give 2 there (not rerun here; the same 2 words as here). */
 /* w2a (2026-11-30), tried without gain: 0.0f literals instead of fz, the first func_L03_0034B148 result as a temp, both shorts in locals after the copy-back, fz/fs/copy-back reordered: the same 2; *(s16 *)(a1 + 8) read into a local before the copy-back sq: 3 (lh $a1 moves above the sq, the sq takes the slot). */
 /* Fix pass (2026-11-28, Claude Opus): the sched2 dump (cc1 -dS -fsched-verbose-5) of the join block: the 0.0f

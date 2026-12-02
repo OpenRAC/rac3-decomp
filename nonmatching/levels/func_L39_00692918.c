@@ -1,3 +1,4 @@
+/* w2 (2026-12-02): 11 diff, prologue schedule only. sched2: the swap comes from sd $s1 (p4) against sd $s0 (p5); sd $s1 gets the anti dependence on lbu $s1. Retail behaves as if sd $s0 were the low one and `li $v0,1` not ready at cycle 2. */
 /* r2d (2026-11-30): sched2 block 0: every sd has p=5 except sd $s1 (p=4, its only successor is the lbu that sets $s1), and li $v0,1 (p=2) is ready at t=1; retail needs sd $s1 ahead and the li late. Tried the net load as a statement after the declarations (11) and unk2AD = unk2AC for the stored 1 (81). */
 /* w2b (2026-11-30, nobetter): 11 stays. Tried net loaded in each path from D_L39_0024D760->f38 (200) and from a local copy of D_L39_0024D760 (78). */
 /* Wave 13 (r21, 2026-11-28) replaces the earlier draft of this function (k6 Opus near miss (2026-11-26)). */

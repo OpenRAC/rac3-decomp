@@ -1,3 +1,4 @@
+/* w2 (2026-12-02): 13 diff. Post-join part as a static inline helper 13 (without the do/while 41); init block as a helper 70. Retail's post-join block is close to source order except a2 moves early; a0/a1 stay after the cvts. */
 /* r2f (2026-11-30): the same blocker as func_L30_00347060 (see its note). Tried do/while statement expressions on fl, one and the 1 argument, an empty do { } while (0) before the call, and `one` set first with a barrier after the reads: all 13, with a0 still early. */
 /* r2d (2026-11-30): an inline wrapper for func_L03_0034B440 taking (s32 age, s32 life) and all 20 int/float prototype orders through an alias: 13 each (see func_L30_00347060's note: the same late a0/a1 in retail). */
 /* w2c (2026-11-30): colour through a (u32) cast, an s32 local, * 0x1000000, one - r in fa, age and life as s32 locals cast in the call: all 13. */

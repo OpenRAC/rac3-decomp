@@ -1,3 +1,4 @@
+/* w2 (2026-12-02): 10 diff only under `-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as` (the file's own line fails: vf17 spilled). The &s->fC argument move issues before the div. */
 /* r2f (2026-11-30): &s->fC through a do/while statement expression, the jitter inside do/while with s->fE read first, and an empty do/while between the remainder and the sum or after the jitter block: all 9, with the same blocker. */
 /* r2d (2026-11-30): sched1 dump: the argument set `$4 = s + 0xC` (luid 8) has no dependence and fills the empty ALU slot at t=1; retail's needs a barrier after the div. Tried &s->fC in a timer pointer local (and fE as timer[1]), the remainder through a temporary, m->f8 = m->f8 + fE % (k * 2) - k (9, same blocker), rem - k as one local: 9-10. */
 /* w2c (2026-11-30): the jitter through an s32 j, k + k, k << 1, -k + rem, an fe local: 10; a u8 b = m->f8 copy first 9 (only the register naming of the sum differs). */

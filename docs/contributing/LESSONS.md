@@ -351,6 +351,7 @@ bytes or after about ten compiles without getting closer: record it in the draft
 | A static inline helper that takes `&local` | Forces the local to memory | Write the sequence in place |
 | `-O3`, `-Os`, `-G0`, other global flags | Do not match (`-O3` equals `-O2`) | The file's line plus `@ps2as` |
 | Expecting the US function's C to check on PAL | Constants (x1.2), offsets and layouts differ | Port, then fix by the diff |
+| Compiling as C++ (`cc1plus`, `-x c++`) because retail has `hud.cpp` | Plain C gives the same code under cc1plus (func_L31_00349E10, 2026-12-02); a C++ vector temporary with an inline operator goes to the stack (5 -> 97 diffs). Other compiler builds were ruled out earlier (docs/research/us/compiler_matrix_findings.md) | Stay with C on SN 2.95.3; a one-slot schedule tie needs a source shape, not a toolchain change |
 | Running `gen_divs_nops.py` bare | Rewrites `config/frontbin/divs_nops.txt` | `gen_divs_nops.counts()` for one function |
 
 ## Order of work, in one paragraph
