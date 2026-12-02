@@ -66,3 +66,11 @@ applied to a separate checkout of it; they are offered under decomp-permuter's o
 splat, spimdisasm, rabbitizer, objdiff, asm-differ, pyelftools, Capstone, NumPy, Wrench and wibo
 are installed or downloaded separately under their own licences (`tools/requirements.txt`,
 docs/wiki/Setup.md). The SN Systems and Sony compilers are proprietary and are never included.
+
+## OpenSSL 0.9.x
+
+The SHA1_Update implementation in level 39 is derived from OpenSSL 0.9.x.
+This product includes software developed by the OpenSSL Project for use in
+the OpenSSL Toolkit (https://www.openssl.org/). This product includes
+cryptographic software written by Eric Young (eay@cryptsoft.com).
+See [the OpenSSL and original SSLeay licenses](docs/licenses/openssl-0.9.6.txt).

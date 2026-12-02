@@ -448,7 +448,7 @@ def global_key(a):
         h.update(("--%s %s\0" % (flag, value)).encode())
         if value:
             stamps.update(h, [os.path.abspath(value)])
-    ee29_runner = os.environ.get("UYA_EE29_RUNNER")
+    ee29_runner = os.environ.get("UYA_EE29_RUNNER") or ("wine" if os.name != "nt" else None)
     if ee29_runner:
         stamps.update(h, [objcache.which(ee29_runner)])
         h.update(("WINEPREFIX=%s\0" % os.environ.get("WINEPREFIX")).encode())
