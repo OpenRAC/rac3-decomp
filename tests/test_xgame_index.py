@@ -212,19 +212,22 @@ class IndexQueries(unittest.TestCase):
             path = os.path.join(d, "ix.sqlite")
             xi.write_index(path, items)
             ix = xi.Index(path)
-            (me,) = ix.find("func_L01_00300000")
-            f = ix.row(me)
-            res = ix.rank(f, list(ix.sig[me]), 5, exclude=me)
-            names = [g["name"] for _, _, g in res]
-            self.assertEqual(names[0], "func_00450000")          # the same code, unmatched
-            self.assertLess(names.index("func_002B2A10"), names.index("func_002B3000")
-                            if "func_002B3000" in names else 99)
-            res = ix.rank(f, list(ix.sig[me]), 5, matched_only=True, exclude=me)
-            self.assertEqual(res[0][2]["name"], "func_002B2A10")
-            self.assertGreater(res[0][0], 0.8)
-            res = ix.rank(f, list(ix.sig[me]), 5, matched_only=True, exclude=me, games=["rac4"])
-            self.assertEqual(res, [])
-            self.assertEqual(ix.find("rac2:func_002B2A10"), [1])
+            try:
+                (me,) = ix.find("func_L01_00300000")
+                f = ix.row(me)
+                res = ix.rank(f, list(ix.sig[me]), 5, exclude=me)
+                names = [g["name"] for _, _, g in res]
+                self.assertEqual(names[0], "func_00450000")          # the same code, unmatched
+                self.assertLess(names.index("func_002B2A10"), names.index("func_002B3000")
+                                if "func_002B3000" in names else 99)
+                res = ix.rank(f, list(ix.sig[me]), 5, matched_only=True, exclude=me)
+                self.assertEqual(res[0][2]["name"], "func_002B2A10")
+                self.assertGreater(res[0][0], 0.8)
+                res = ix.rank(f, list(ix.sig[me]), 5, matched_only=True, exclude=me, games=["rac4"])
+                self.assertEqual(res, [])
+                self.assertEqual(ix.find("rac2:func_002B2A10"), [1])
+            finally:
+                ix.close()
 
 
 if __name__ == "__main__":

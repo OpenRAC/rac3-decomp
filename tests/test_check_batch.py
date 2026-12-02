@@ -27,7 +27,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 HAVE_PACKAGES = bool(importlib.util.find_spec("elftools") and importlib.util.find_spec("capstone"))
-TEMP_NAMES = re.compile(r"/tmp/(?:c_objects|try_func|ee29|ee296|cobj_test|tmp)[A-Za-z0-9_]*/")
+_TMP_PREFIX = "|".join({"/tmp", re.escape(tempfile.gettempdir().rstrip("/\\"))})
+TEMP_NAMES = re.compile(r"(?:%s)[/\\](?:c_objects|try_func|ee29|ee296|cobj_test|tmp)[A-Za-z0-9_]*[/\\]" % _TMP_PREFIX)
 
 
 def process(args, env):
@@ -80,8 +81,12 @@ class WorkerTest(unittest.TestCase):
         self.elf = os.path.join(self.dir, "retail.elf")
         tiny_elf(self.elf)
         # a stand-in compiler run as check.py's --runner: says what it was asked and fails
-        self.fake = os.path.join(self.dir, "fake_cc")
-        write(self.fake, "#!/bin/sh\necho \"stand-in compiler: $# arguments\" >&2\nexit 1\n", 0o755)
+        if os.name == "nt":
+            self.fake = os.path.join(self.dir, "fake_cc.cmd")
+            write(self.fake, "@echo stand-in compiler 1>&2\r\n@exit /b 1\r\n", 0o755)
+        else:
+            self.fake = os.path.join(self.dir, "fake_cc")
+            write(self.fake, "#!/bin/sh\necho \"stand-in compiler: $# arguments\" >&2\nexit 1\n", 0o755)
         self.snippet = os.path.join(self.dir, "f.c")
         write(self.snippet, "void func_00381140(void) { }\n")
         self.level = os.path.join(self.dir, "l.c")
@@ -172,8 +177,13 @@ class WorkerTest(unittest.TestCase):
 
     def test_a_hung_compile_is_killed_and_the_worker_replaced(self):
         pid_file = os.path.join(self.dir, "hung.pid")
-        hang = os.path.join(self.dir, "hang_cc")
-        write(hang, "#!/bin/sh\necho $$ > %s\nexec sleep 300\n" % pid_file, 0o755)
+        if os.name == "nt":
+            hang = os.path.join(self.dir, "hang_cc.cmd")
+            write(hang, '@"%s" -c "import os, time; open(%r, \'w\').write(str(os.getpid())); time.sleep(300)"\r\n'
+                  % (sys.executable, pid_file), 0o755)
+        else:
+            hang = os.path.join(self.dir, "hang_cc")
+            write(hang, "#!/bin/sh\necho $$ > %s\nexec sleep 300\n" % pid_file, 0o755)
         w = self.worker()
         args = self.compile_args()
         args[args.index(self.fake)] = hang
@@ -190,15 +200,21 @@ class WorkerTest(unittest.TestCase):
         self.assertEqual(w.started, 2)
 
     def test_a_worker_that_dies_during_a_check_is_replaced(self):
-        crash = os.path.join(self.dir, "crash_cc")
-        # the compiler's parent is the worker: kill it
-        write(crash, "#!/bin/sh\nkill -9 $PPID\nsleep 1\n", 0o755)
         w = self.worker()
+        if os.name == "nt":
+            self.assertEqual(w.run(["--help"], timeout=60)[0], 0)
+            crash = os.path.join(self.dir, "crash_cc.cmd")
+            write(crash, "@taskkill /F /PID %d >NUL 2>&1\r\n" % w.proc.pid, 0o755)
+        else:
+            crash = os.path.join(self.dir, "crash_cc")
+            # the compiler's parent is the worker: kill it
+            write(crash, "#!/bin/sh\nkill -9 $PPID\nsleep 1\n", 0o755)
         args = self.compile_args()
         args[args.index(self.fake)] = crash
         with self.assertRaises(self.cb.WorkerDied) as e:
             w.run(args, timeout=60)
-        self.assertIn(str(-signal.SIGKILL), str(e.exception))
+        if os.name != "nt":
+            self.assertIn(str(-signal.SIGKILL), str(e.exception))
         got = w.run(["--help"], timeout=60)
         self.assertEqual(got[0], 0)
         self.assertEqual(w.started, 2)
@@ -222,8 +238,12 @@ class WorkerTest(unittest.TestCase):
             level_catalogue.read_catalogue = changing
             runpy.run_path(script, run_name="__main__")
             """))
-        python = os.path.join(self.dir, "python")
-        write(python, "#!/bin/sh\nexec '%s' '%s' \"$@\"\n" % (sys.executable, inject), 0o755)
+        if os.name == "nt":
+            python = os.path.join(self.dir, "python.cmd")
+            write(python, '@"%s" "%s" %%*\r\n' % (sys.executable, inject), 0o755)
+        else:
+            python = os.path.join(self.dir, "python")
+            write(python, "#!/bin/sh\nexec '%s' '%s' \"$@\"\n" % (sys.executable, inject), 0o755)
         name, _ = self.level_name()
         args = [self.level, name, "--quiet", "--toolchain", self.dir, "--runner", self.fake, "--retail", self.elf]
         # without verify mode nothing notices (the reason verify mode exists)
@@ -249,6 +269,17 @@ class WorkerTest(unittest.TestCase):
 
 def alive(pid):
     """True while PID runs (a zombie, killed and not yet reaped, is not running)."""
+    if os.name == "nt":
+        import ctypes
+        k32 = ctypes.windll.kernel32
+        h = k32.OpenProcess(0x1000, False, pid)
+        if not h:
+            return False
+        try:
+            code = ctypes.c_ulong()
+            return bool(k32.GetExitCodeProcess(h, ctypes.byref(code))) and code.value == 259
+        finally:
+            k32.CloseHandle(h)
     try:
         with open("/proc/%d/status" % pid) as f:
             return "\nState:\tZ" not in f.read()

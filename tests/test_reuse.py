@@ -211,7 +211,7 @@ class IncludesTest(unittest.TestCase):
                           "include/sub/three.h": '__asm__(".include \\"include/m.inc\\"");\n',
                           "include/m.inc": '.include "n.inc"\n', "include/n.inc": "", "include/unused.h": ""})
             got = dict(includes.Scanner(d).scan([('#include "one.h"\n', None)]))
-            rel = {os.path.relpath(p, d): e for p, e in got.items()}
+            rel = {os.path.relpath(p, d).replace(os.sep, "/"): e for p, e in got.items()}
             for f in ("include/one.h", "include/two.h", "include/sub/three.h", "include/m.inc", "include/n.inc"):
                 self.assertTrue(rel[f], f)
             self.assertNotIn("include/unused.h", rel)
@@ -347,7 +347,7 @@ class HeaderKeyTest(unittest.TestCase):
             write(os.path.join(tc, "lib/gcc-lib/ee/2.95.3/stddef.h"), '#include <machine/types.h>\n#include "sub.h"\n')
             write(os.path.join(tc, "bin/ee-gcc2953.exe"), "")
             system = includes.toolchain_dirs([tc, None, os.path.join(d, "no such folder")])
-            self.assertIn(os.path.join(tc, "lib/gcc-lib/ee/2.95.3"), system)
+            self.assertIn(os.path.join(tc, "lib", "gcc-lib", "ee", "2.95.3"), system)
             write(os.path.join(d, self.ITEM[3]), '#include "common.h"\n#include <stddef.h>\nvoid f(void) { }\n')
             base = self.keys(d, [self.ITEM], system=system)
             # <machine/types.h> of the toolchain's stddef.h is looked for in include/ (and the root) first

@@ -591,6 +591,9 @@ class Index:
             self.sig = [flat[i:i + NHASH] for i in range(0, len(flat), NHASH)]
         self._rows = {}
 
+    def close(self):
+        self.db.close()
+
     def row(self, i):
         if i not in self._rows:
             r = self.db.execute("SELECT * FROM fn WHERE id=?", (int(i),)).fetchone()
