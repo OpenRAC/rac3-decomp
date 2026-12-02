@@ -1,7 +1,7 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 90.711083,
+  "fuzzy_match_percent": 90.81399,
   "total_code": "7482920",
   "matched_code": "6673228",
   "matched_code_percent": 89.179465,
@@ -154,7 +154,7 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 90.084067,
+    "fuzzy_match_percent": 90.19658,
     "total_code": "6844044",
     "matched_code": "6054792",
     "matched_code_percent": 88.468046,
@@ -171,7 +171,7 @@
    "id": "common",
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 86.923028,
+    "fuzzy_match_percent": 87.113505,
     "total_code": "3883096",
     "matched_code": "3291160",
     "matched_code_percent": 84.756081,
@@ -188,7 +188,7 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 94.22957,
+    "fuzzy_match_percent": 94.239838,
     "total_code": "2960948",
     "matched_code": "2763632",
     "matched_code_percent": 93.336053,
@@ -307,7 +307,7 @@
    "id": "level_07",
    "name": "Level 07: Annihilation Nation",
    "measures": {
-    "fuzzy_match_percent": 98.4349,
+    "fuzzy_match_percent": 98.577632,
     "total_code": "212996",
     "matched_code": "209500",
     "matched_code_percent": 98.358655,
@@ -42119,7 +42119,7 @@
   {
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 86.923028,
+    "fuzzy_match_percent": 87.113505,
     "total_code": "3883096",
     "matched_code": "3291160",
     "matched_code_percent": 84.756081,
@@ -53547,7 +53547,7 @@
     {
      "name": "func_L05_00358B60",
      "size": "1560",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 3.78,
      "address": "398048",
      "metadata": {
       "virtual_address": "3509088"
@@ -55689,7 +55689,7 @@
     {
      "name": "func_L01_00368FE8",
      "size": "2992",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 19.44,
      "address": "464744",
      "metadata": {
       "virtual_address": "3575784"
@@ -55950,7 +55950,7 @@
     {
      "name": "func_L01_0036FA78",
      "size": "4684",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 99.57,
      "address": "492024",
      "metadata": {
       "virtual_address": "3603064"
@@ -59487,7 +59487,7 @@
     {
      "name": "func_L01_003A5928",
      "size": "2112",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 99.05,
      "address": "712872",
      "metadata": {
       "virtual_address": "3823912"
@@ -117448,7 +117448,7 @@
   {
    "name": "Level 07: Annihilation Nation",
    "measures": {
-    "fuzzy_match_percent": 98.4349,
+    "fuzzy_match_percent": 98.577632,
     "total_code": "212996",
     "matched_code": "209500",
     "matched_code_percent": 98.358655,
@@ -119858,7 +119858,7 @@
     {
      "name": "func_L07_003B2388",
      "size": "312",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 97.44,
      "address": "665552",
      "metadata": {
       "virtual_address": "3875720"
