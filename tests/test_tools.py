@@ -138,6 +138,44 @@ class FlagTableTest(unittest.TestCase):
         self.assertTrue(ee29.wanted(["-O2", "@ee29"]))
         self.assertFalse(ee29.wanted(["-O2"]))
 
+    @unittest.skipIf(os.name == "nt", "Windows launches the compiler directly")
+    def test_ee29_runner_override_changes_the_compile_key(self):
+        with tempfile.TemporaryDirectory() as d:
+            sdk = Path(d)
+            (sdk / "lib" / "gcc-lib" / "ee" / "test").mkdir(parents=True)
+            (sdk / "bin").mkdir()
+            native = sdk / "bin" / "ee-gcc"
+            native.touch()
+            source = sdk / "probe.c"
+            source.write_text("int probe(void) { return 7; }\n")
+            with patch.dict(os.environ, {"UYA_EE29_RUNNER": "alternate-runner", "UYA_TARGET": "i5bootn"}):
+                self.assertEqual(ee29.command(d, "regular-runner")[0], str(native))
+            (sdk / "bin" / "ee-gcc.exe").touch()
+            with patch.object(build_text, "EE29", d), patch.object(build_text, "RUNNER", "regular-runner"):
+                with patch.object(build_text.CACHE, "enabled", True):
+                    inputs = ("cc", ["@ee29"], [], [], [], str(source), str(source.with_suffix(".s")))
+                    with patch.dict(os.environ, {"UYA_EE29_RUNNER": "", "UYA_TARGET": "i5bootn"}):
+                        self.assertEqual(ee29.command(d, "regular-runner")[0], "regular-runner")
+                        regular = build_text.compile_key(*inputs).hexdigest()
+                    with patch.dict(os.environ, {"UYA_EE29_RUNNER": "alternate-runner", "UYA_TARGET": "i5bootn"}):
+                        self.assertEqual(ee29.command(d, "regular-runner")[0], "alternate-runner")
+                        self.assertNotEqual(build_text.compile_key(*inputs).hexdigest(), regular)
+
+    @unittest.skipIf(os.name == "nt", "Windows launches the compiler directly")
+    def test_wine_is_selected_for_level_39(self):
+        with tempfile.TemporaryDirectory() as d:
+            sdk = Path(d)
+            (sdk / "lib" / "gcc-lib" / "ee" / "test").mkdir(parents=True)
+            (sdk / "bin").mkdir()
+            (sdk / "bin" / "ee-gcc.exe").touch()
+            for edition in ("pal", "us"):
+                with patch.dict(os.environ, {"UYA_TARGET": "level_39", "UYA_VERSION": edition, "UYA_EE29_RUNNER": ""}):
+                    self.assertEqual(ee29.command(d, "wibo")[0], "wine")
+                    with patch.dict(os.environ, {"UYA_TARGET": "i5bootn"}):
+                        self.assertEqual(ee29.command(d, "wibo")[0], "wibo")
+                    with patch.dict(os.environ, {"UYA_EE29_RUNNER": "wine-wrapper"}):
+                        self.assertEqual(ee29.command(d, "wibo")[0], "wine-wrapper")
+
     def test_ee296_options(self):
         # @ee296 (tools/ee296.py): dropped from the SN driver's options, kept for the assembler choice;
         # cpp0 gets -I/-D and __OPTIMIZE__, cc1 the rest, nobody -B or -Wa
@@ -211,6 +249,13 @@ class FlagTableTest(unittest.TestCase):
                          ["@ee29", "-O2", "@newas"])
         self.assertEqual(check.apply_overrides(["@ee29", "@eeas", "-O2"], None, "default"), ["@ee29", "-O2"])
         self.assertNotIn("@eeas", " ".join(check.expand(["@ee29", "@eeas", "-O2"], "tc")))
+
+    @unittest.skipUnless(importlib.util.find_spec("elftools") and importlib.util.find_spec("capstone"),
+                         "tools/check.py needs pyelftools and capstone")
+    def test_check_disassembles_vu0_load_and_store(self):
+        import check
+        self.assertEqual(check.dis(0xD8BFFFF0), "lqc2 $vf31, -0x10($a1)")
+        self.assertEqual(check.dis(0xF8A30020), "sqc2 $vf3, 0x20($a1)")
 
     def test_every_flag_table_parses(self):
         for t in targets.TARGETS.values():

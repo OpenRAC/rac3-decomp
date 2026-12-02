@@ -1,3 +1,4 @@
+/* w2 (2026-12-02): 12 diff. rac2 twin: sheep_shot_spawn_hit_sparks (rac2-decomp src/levels/shared/L00_003FFA70.c), two full calls in an if/else: 125. Dropping the dead `j = 0` initializer: 211, so 12 depends on it (may count as steering). Still 12: u32 color, color through a pointer, &at[0], vec_add_ab. */
 /* s1 (2026-11-30, nobetter): -dl numbers: &smoke (reg 244, refs 3, life 165) against %hi(D_001A4EC0) (242, refs 3, life 144), and color (127, 5/188) against the &at copy (204, 5/174): retail needs 244 before 242 and 127 before 204. one/color order, color as ?:, one set in the for init or in the body: 12; no one variable 127; j without the dead initializer 211. */
 /* r2d (2026-11-30): smoke declared in loop 2's body, or in a block around loop 2 (its address pseudo hoisted to the function entry either way): 12, the same s5/s6 swap. */
 /* l01a pass (2026-11-29): 12 diff (tools/check.py, level 01, file flags), from 15. func_L01_004669B0 is called through

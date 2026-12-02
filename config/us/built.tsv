@@ -302,7 +302,7 @@ boot_elf	func_0012C570	1	-
 boot_elf	func_0012C638	1	-
 boot_elf	func_0012C820	1	-
 boot_elf	func_0012C908	1	-
-boot_elf	func_0012C99C	1	boot_elf: starts on a 4-mod-8 address here; C starts 8-aligned
+boot_elf	func_0012C99C	1	-
 boot_elf	func_0012CB88	1	-
 boot_elf	func_0012CCC8	1	-
 boot_elf	func_0012CE48	1	-
@@ -5248,6 +5248,7 @@ levels	func_L01_004210F0	1	-
 levels	func_L01_004214C0	1	-
 levels	func_L01_00421738	34	-
 levels	func_L01_00421988	34	-
+levels	func_L01_00421A30	34	-
 levels	func_L01_00422338	34	-
 levels	func_L01_00422388	51	-
 levels	func_L01_00422430	34	-
@@ -5718,6 +5719,7 @@ levels	func_L01_00460EA8	51	-
 levels	func_L01_00460FF0	51	-
 levels	func_L01_004613A8	51	-
 levels	func_L01_00461818	51	-
+levels	func_L01_00461BB8	51	-
 levels	func_L01_00461E08	50	-
 levels	func_L01_00461F70	51	-
 levels	func_L01_004620A8	51	-
@@ -5875,6 +5877,7 @@ levels	func_L01_00474328	51	-
 levels	func_L01_00474390	34	-
 levels	func_L01_00474680	34	-
 levels	func_L01_00474968	51	-
+levels	func_L01_00474DB0	34	-
 levels	func_L01_00474DE0	51	-
 levels	func_L01_00474F38	51	-
 levels	func_L01_00475078	34	-
@@ -6395,7 +6398,9 @@ levels	func_L01_004A2840	51	-
 levels	func_L01_004A2848	34	-
 levels	func_L01_004A2878	34	-
 levels	func_L01_004A28C8	34	-
+levels	func_L01_004A2BE0	34	-
 levels	func_L01_004A2E88	34	-
+levels	func_L01_004A2FC0	34	-
 levels	func_L01_004A32E0	34	-
 levels	func_L01_004A34A8	51	-
 levels	func_L01_004A3548	51	-
@@ -6648,7 +6653,7 @@ levels	func_L01_004D2470	34	-
 levels	func_L01_004D2498	34	-
 levels	func_L01_004D24C0	34	-
 levels	func_L01_004D25D0	51	-
-levels	func_L01_004D2DC8	51	-
+levels	func_L01_004D2DC8	50	level_39: fe_func_003B03A8 should be 0x00605CF8, the bytes make it 0x00599390
 levels	func_L01_004D3060	51	-
 levels	func_L01_004D3068	51	-
 levels	func_L01_004D3BD0	51	-
@@ -7536,6 +7541,7 @@ levels	func_L03_003A48D0	8	-
 levels	func_L03_003A4900	6	-
 levels	func_L03_003A51E0	9	-
 levels	func_L03_003A5388	9	-
+levels	func_L03_003A9438	6	-
 levels	func_L03_003AB770	6	-
 levels	func_L03_003AC560	6	-
 levels	func_L03_003AC868	6	-
@@ -11361,7 +11367,7 @@ levels	func_L39_004B80A0	1	-
 levels	func_L39_004B80D8	1	-
 levels	func_L39_004B8150	1	-
 levels	func_L39_004B8190	1	-
-levels	func_L39_004B8208	1	-
+levels	func_L39_004B8208	0	level_39: no object of the block alone checks MATCH
 levels	func_L39_004B87B0	1	-
 levels	func_L39_004B9078	1	-
 levels	func_L39_004B9160	1	-
@@ -11377,7 +11383,7 @@ levels	func_L39_004B9C78	1	-
 levels	func_L39_004B9C88	1	-
 levels	func_L39_004BA208	1	-
 levels	func_L39_004BA560	1	-
-levels	func_L39_004BAA78	1	-
+levels	func_L39_004BAA78	0	level_39: no object of the block alone checks MATCH
 levels	func_L39_004BB1E8	1	-
 levels	func_L39_004BB368	1	-
 levels	func_L39_004BB3F0	1	-
@@ -12185,6 +12191,7 @@ levels	func_L39_004ED578	1	-
 levels	func_L39_004ED6A8	1	-
 levels	func_L39_004ED810	1	-
 levels	func_L39_004ED820	1	-
+levels	func_L39_004ED888	1	-
 levels	func_L39_004EDE58	1	-
 levels	func_L39_004EE378	1	-
 levels	func_L39_004EE670	1	-

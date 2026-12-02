@@ -1,3 +1,4 @@
+/* w2 (2026-12-02): 4 diff. The two identical move/collide arms as one static __inline__ helper: 280 (frame 0xb0 to 0xc0, two more saved registers), so retail has both copies written out. */
 /* r2b (2026-11-30): retail's move $a1,$s3 also reads the PRE copy (daddu $19,$16 set after the distance call), and s3 is not used after the call, so retail's 590 also had a death; the tie must have come from 588 having one too (a dying pointer to retreat that cse cannot fold back) or 590 not ready. Nothing new compiled to fewer than 4. */
 /* w2c (2026-11-30): the retreat scale through the damage local, point = &p->dir for the call, a (f32)-cast scale: all 4. */
 /* func_L05_003629B8 (PAL): 4 differences, all one scheduling tie. The PAL port of the NTSC-U draft of

@@ -154,6 +154,7 @@ void func_L01_004A28C8(void) {
 /* localdecomp:end func_L01_004A28C8 */
 
 /* localdecomp:start func_L01_004A2BE0 */
+__asm__(".extern D_L01_001D96C0, 4");
 typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; f32 f18; f32 f1C; f32 f20; f32 a24[4]; f32 a34[4]; f32 a44[4]; } S_L01_004A2BE0;
 extern s32 D_L01_001D96EC;
 __asm__(".extern D_L01_001D96EC, 4");
@@ -299,6 +300,8 @@ s32 func_L01_004A2E88(void) {
 /* localdecomp:end func_L01_004A2E88 */
 
 /* localdecomp:start func_L01_004A2FC0 */
+__asm__(".extern D_L01_001D96C0, 4");
+__asm__(".extern D_L01_001D96C4, 4");
 extern f32 D_L01_001DC0EC;
 __asm__(".extern D_L01_001DC0EC, 16");
 extern u8 D_L01_001D96D8_004A2FC0[8];

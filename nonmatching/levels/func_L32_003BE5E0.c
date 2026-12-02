@@ -1,3 +1,4 @@
+/* w2 (2026-12-02): 10 diff, sched2 order only (lwc1 D_198 hoisted right after the 0x14 store). */
 /* r2d (2026-11-30): sched2 dump: retail's lw 4($s0) is ready the cycle after swc1 0x14($s1) and lwc1 D_198 is not ready before t=7, so D_198's load depends on that store (non-const) while the int load does not; f21 = D_198 (non-const) read right after the a1+0x14 store, then f21 *= ... (27/30): the lwc1 lands where retail has it but sched1 fills the freed t4 slot with the 0.00390625 constant, so t2 moves to $f4 and k/lo swap $f20/$f21; the a0+4 read hoisted above the store (19); -fstrict-aliasing (131). */
 /* w2b (2026-11-30, nobetter): 10 stays. Tried six orders of v/f20/f21 against the a1+0x14 and a0 stores, D_198 const and not const (12 forms): 10 at best (f20 before f21), 31-85 otherwise. */
 /* func_L32_003BE5E0 (Claude wave 14 r51, 2026-11-28). Replaces the earlier draft of this function (shared-2 worker draft (2026-11-16), updated round 23 (b37 W8)). */
