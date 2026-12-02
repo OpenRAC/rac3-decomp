@@ -1,5 +1,22 @@
+/* w6a (2026-12-02): best.c = the wave 13c draft with (1) D_L39_0024957C / D_L39_00249580 as `extern const f32`
+ * read directly (no x1/x2 locals): cse keeps the const loads of item 8's (a + b) * 0.5f in $f22/$f23 for rows
+ * 14..54 and drops them at cse's 1000-insn flush, so rows 64/74/84 load from memory again, as retail does
+ * (retail: 6 uses each of $f22/$f23, rows 64+ reload; the locals gave 9 uses); (2) the slot stores in the order
+ * f5C, f48, f58, f50, f54, f4C (best of a scripted search over all 720 orders of the six stores).
+ * Counts: tools/check.py under the file's line 2218 (old draft 2223); under "... @ps2as" 2385 positional (old 2318,
+ * position counts shift with length), 2467 vs 2505 insns, 1574 rows outside a difflib alignment (old 1940).
+ * Left: (a) retail spills the first 0x706EC8FF pseudo (0x23B4, ~42 reloads; that is most of the missing
+ * instructions) and gives $s0 short call-crossing constants (1 for item 4, 0xC for items 17,19,27,29,...);
+ * here that pseudo gets $s3; (b) retail holds 1.0f in two regs ($f20, $f21), here cse2 copies the x columns
+ * into $f24/$f25 (or 1.0f into $f24 with other store orders). Both follow the cse1/cse2 flush points:
+ * here cse1 flushes after call #57 (item 47) and #103, cse2 after #72 (item 62); retail's evidence fits
+ * a cse1 flush between item 54 and 64. Tried (no gain): all D_L39_002495xx const (2468 diff, more cse copies);
+ * a shared typed_ helper with a type param; label as `char[4]` (one fewer insn per item, cse1 flush moves
+ * to #61) with chained `p->f54 = p->f4C = 1.0f` (#62); `const` inline params (no change); columns as an
+ * array indexed inside slot_init (2534 insns, too many).
+ */
 /* func_L39_006BE7E0 (level 39 multiplayer page, 95 items): wave 13c c42 near under the line
-/* w7c (2026-11-30): swapping the two -1 stores (0x2AC before 0x2B0) does not change their scheduled order (retail stores 0x2B0 first); here 1.0f is copied into a fifth saved float ($f24 = $f20 at entry), retail saves only $f20-$f23. */
+ * w7c (2026-11-30): swapping the two -1 stores (0x2AC before 0x2B0) does not change their scheduled order (retail stores 0x2B0 first); here 1.0f is copied into a fifth saved float ($f24 = $f20 at entry), retail saves only $f20-$f23.
  * "-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as" (the neighbours L39_006BE260.c / L39_006C0F38.c):
  * tools/check.py --flags "@ps2as" level 39: 2318 diff by position, 2459 vs 2505 instructions, 1940 rows
  * outside a difflib alignment (k8's draft: 2448 / 2094 aligned with -mno-split-addresses @ps2as, 2453 / 2329 with
@@ -73,8 +90,8 @@ extern u8 D_L39_0047E998[];
 __asm__(".extern D_L39_00249550, 4");
 extern char D_L39_00249550[];
 extern f32 D_L39_00249578;
-extern f32 D_L39_0024957C;
-extern f32 D_L39_00249580;
+extern const f32 D_L39_0024957C;
+extern const f32 D_L39_00249580;
 extern f32 D_L39_00249584;
 extern f32 D_L39_00249588;
 extern f32 D_L39_0024958C;
@@ -113,12 +130,12 @@ static __inline__ void slot_init(Slot_006BE7E0 *p, s32 label, f32 x, f32 y, f32 
 {
     base_006BE7E0(&p->b, label, x, y, w, h);
     p->b.type = 12;
+    p->f5C = 0x706EC8FF;
+    p->f48 = 0;
     p->f58 = id;
     p->f50 = 0;
-    p->f48 = 0;
     p->f54 = 1.0f;
     p->f4C = 1.0f;
-    p->f5C = 0x706EC8FF;
 }
 void *func_L39_006BE7E0(u8 *this)
 {
@@ -218,8 +235,6 @@ void *func_L39_006BE7E0(u8 *this)
     Slot_006BE7E0 i93;
     Slot_006BE7E0 i94;
     Page_006BE7E0 page;
-    f32 x1;
-    f32 x2;
 
     func_L39_00688388(this);
     *(u8 **)(this + 0x60) = D_L39_0047E998;
@@ -237,14 +252,14 @@ void *func_L39_006BE7E0(u8 *this)
     plain_init(&i5, func_0059A970(0x1666), 0.287f, 0.3905f, 0.38f, 0.05f);
     sel_init(&i6, (s32)D_L39_00249550, 0.704f, 0.31f, 0.39999998f, 0.21000001f, 0x25);
     plain_init(&i7, func_0059A970(0x1332), D_L39_00249578, 0.46488887f, D_L39_002495A0, 0.05f);
-    plain_init(&i8, func_0059A970(0x1607), (((x1 = D_L39_0024957C)+(x2 = D_L39_00249580))*0.5f), 0.46488887f, D_L39_002495C0, 0.05f);
+    plain_init(&i8, func_0059A970(0x1607), ((D_L39_0024957C + D_L39_00249580) * 0.5f), 0.46488887f, D_L39_002495C0, 0.05f);
     slot_init(&i9, (s32)D_L39_00249550, D_L39_0024958C, 0.46488887f, 0.03f, 0.04f, 0xED3F);
     plain_init(&i10, func_0059A970(0x1631), D_L39_00249590, 0.46488887f, D_L39_002495B8, 0.05f);
     plain_init(&i11, func_0059A970(0x1632), D_L39_00249594, 0.46488887f, D_L39_002495BC, 0.05f);
     plain_init(&i12, func_0059A970(0x1633), D_L39_00249598, 0.46488887f, D_L39_002495C0, 0.05f);
     plain_init(&i13, (s32)D_L39_00249550, D_L39_00249578, 0.51066667f, D_L39_002495A0, 0.05f);
-    slot_init(&i14, (s32)D_L39_00249550, x1, 0.51066667f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i15, (s32)D_L39_00249550, x2, 0.51066667f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i14, (s32)D_L39_00249550, D_L39_0024957C, 0.51066667f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i15, (s32)D_L39_00249550, D_L39_00249580, 0.51066667f, 0.03f, 0.04f, 0xED26);
     slot_init(&i16, (s32)D_L39_00249550, D_L39_00249584, 0.51066667f, 0.03f, 0.04f, 0xED26);
     slot_init(&i17, (s32)D_L39_00249550, D_L39_00249588, 0.51066667f, 0.03f, 0.04f, 0xED26);
     slot_init(&i18, (s32)D_L39_00249550, D_L39_0024958C, 0.51066667f, 0.03f, 0.04f, 0xED3D);
@@ -253,8 +268,8 @@ void *func_L39_006BE7E0(u8 *this)
     slot_init(&i21, (s32)D_L39_00249550, D_L39_00249598, 0.51066667f, 0.03f, 0.04f, 0xED3D);
     slot_init(&i22, (s32)D_L39_00249550, D_L39_00249590, 0.51066667f, 0.03f, 0.04f, 0xED3D);
     plain_init(&i23, (s32)D_L39_00249550, D_L39_00249578, 0.55644447f, D_L39_002495A0, 0.05f);
-    slot_init(&i24, (s32)D_L39_00249550, x1, 0.55644447f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i25, (s32)D_L39_00249550, x2, 0.55644447f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i24, (s32)D_L39_00249550, D_L39_0024957C, 0.55644447f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i25, (s32)D_L39_00249550, D_L39_00249580, 0.55644447f, 0.03f, 0.04f, 0xED26);
     slot_init(&i26, (s32)D_L39_00249550, D_L39_00249584, 0.55644447f, 0.03f, 0.04f, 0xED26);
     slot_init(&i27, (s32)D_L39_00249550, D_L39_00249588, 0.55644447f, 0.03f, 0.04f, 0xED26);
     slot_init(&i28, (s32)D_L39_00249550, D_L39_0024958C, 0.55644447f, 0.03f, 0.04f, 0xED3D);
@@ -263,8 +278,8 @@ void *func_L39_006BE7E0(u8 *this)
     slot_init(&i31, (s32)D_L39_00249550, D_L39_00249598, 0.55644447f, 0.03f, 0.04f, 0xED3D);
     slot_init(&i32, (s32)D_L39_00249550, D_L39_00249590, 0.55644447f, 0.03f, 0.04f, 0xED3D);
     plain_init(&i33, (s32)D_L39_00249550, D_L39_00249578, 0.6022222f, D_L39_002495A0, 0.05f);
-    slot_init(&i34, (s32)D_L39_00249550, x1, 0.6022222f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i35, (s32)D_L39_00249550, x2, 0.6022222f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i34, (s32)D_L39_00249550, D_L39_0024957C, 0.6022222f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i35, (s32)D_L39_00249550, D_L39_00249580, 0.6022222f, 0.03f, 0.04f, 0xED26);
     slot_init(&i36, (s32)D_L39_00249550, D_L39_00249584, 0.6022222f, 0.03f, 0.04f, 0xED26);
     slot_init(&i37, (s32)D_L39_00249550, D_L39_00249588, 0.6022222f, 0.03f, 0.04f, 0xED26);
     slot_init(&i38, (s32)D_L39_00249550, D_L39_0024958C, 0.6022222f, 0.03f, 0.04f, 0xED3D);
@@ -273,8 +288,8 @@ void *func_L39_006BE7E0(u8 *this)
     slot_init(&i41, (s32)D_L39_00249550, D_L39_00249598, 0.6022222f, 0.03f, 0.04f, 0xED3D);
     slot_init(&i42, (s32)D_L39_00249550, D_L39_00249590, 0.6022222f, 0.03f, 0.04f, 0xED3D);
     plain_init(&i43, (s32)D_L39_00249550, D_L39_00249578, 0.648f, D_L39_002495A0, 0.05f);
-    slot_init(&i44, (s32)D_L39_00249550, x1, 0.648f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i45, (s32)D_L39_00249550, x2, 0.648f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i44, (s32)D_L39_00249550, D_L39_0024957C, 0.648f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i45, (s32)D_L39_00249550, D_L39_00249580, 0.648f, 0.03f, 0.04f, 0xED26);
     slot_init(&i46, (s32)D_L39_00249550, D_L39_00249584, 0.648f, 0.03f, 0.04f, 0xED26);
     slot_init(&i47, (s32)D_L39_00249550, D_L39_00249588, 0.648f, 0.03f, 0.04f, 0xED26);
     slot_init(&i48, (s32)D_L39_00249550, D_L39_0024958C, 0.648f, 0.03f, 0.04f, 0xED3D);
@@ -283,8 +298,8 @@ void *func_L39_006BE7E0(u8 *this)
     slot_init(&i51, (s32)D_L39_00249550, D_L39_00249598, 0.648f, 0.03f, 0.04f, 0xED3D);
     slot_init(&i52, (s32)D_L39_00249550, D_L39_00249590, 0.648f, 0.03f, 0.04f, 0xED3D);
     plain_init(&i53, (s32)D_L39_00249550, D_L39_00249578, 0.6937778f, D_L39_002495A0, 0.05f);
-    slot_init(&i54, (s32)D_L39_00249550, x1, 0.6937778f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i55, (s32)D_L39_00249550, x2, 0.6937778f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i54, (s32)D_L39_00249550, D_L39_0024957C, 0.6937778f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i55, (s32)D_L39_00249550, D_L39_00249580, 0.6937778f, 0.03f, 0.04f, 0xED26);
     slot_init(&i56, (s32)D_L39_00249550, D_L39_00249584, 0.6937778f, 0.03f, 0.04f, 0xED26);
     slot_init(&i57, (s32)D_L39_00249550, D_L39_00249588, 0.6937778f, 0.03f, 0.04f, 0xED26);
     slot_init(&i58, (s32)D_L39_00249550, D_L39_0024958C, 0.6937778f, 0.03f, 0.04f, 0xED3D);
@@ -293,8 +308,8 @@ void *func_L39_006BE7E0(u8 *this)
     slot_init(&i61, (s32)D_L39_00249550, D_L39_00249598, 0.6937778f, 0.03f, 0.04f, 0xED3D);
     slot_init(&i62, (s32)D_L39_00249550, D_L39_00249590, 0.6937778f, 0.03f, 0.04f, 0xED3D);
     plain_init(&i63, (s32)D_L39_00249550, D_L39_00249578, 0.73955554f, D_L39_002495A0, 0.05f);
-    slot_init(&i64, (s32)D_L39_00249550, x1, 0.73955554f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i65, (s32)D_L39_00249550, x2, 0.73955554f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i64, (s32)D_L39_00249550, D_L39_0024957C, 0.73955554f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i65, (s32)D_L39_00249550, D_L39_00249580, 0.73955554f, 0.03f, 0.04f, 0xED26);
     slot_init(&i66, (s32)D_L39_00249550, D_L39_00249584, 0.73955554f, 0.03f, 0.04f, 0xED26);
     slot_init(&i67, (s32)D_L39_00249550, D_L39_00249588, 0.73955554f, 0.03f, 0.04f, 0xED26);
     slot_init(&i68, (s32)D_L39_00249550, D_L39_0024958C, 0.73955554f, 0.03f, 0.04f, 0xED3D);
@@ -303,8 +318,8 @@ void *func_L39_006BE7E0(u8 *this)
     slot_init(&i71, (s32)D_L39_00249550, D_L39_00249598, 0.73955554f, 0.03f, 0.04f, 0xED3D);
     slot_init(&i72, (s32)D_L39_00249550, D_L39_00249590, 0.73955554f, 0.03f, 0.04f, 0xED3D);
     plain_init(&i73, (s32)D_L39_00249550, D_L39_00249578, 0.78533334f, D_L39_002495A0, 0.05f);
-    slot_init(&i74, (s32)D_L39_00249550, x1, 0.78533334f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i75, (s32)D_L39_00249550, x2, 0.78533334f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i74, (s32)D_L39_00249550, D_L39_0024957C, 0.78533334f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i75, (s32)D_L39_00249550, D_L39_00249580, 0.78533334f, 0.03f, 0.04f, 0xED26);
     slot_init(&i76, (s32)D_L39_00249550, D_L39_00249584, 0.78533334f, 0.03f, 0.04f, 0xED26);
     slot_init(&i77, (s32)D_L39_00249550, D_L39_00249588, 0.78533334f, 0.03f, 0.04f, 0xED26);
     slot_init(&i78, (s32)D_L39_00249550, D_L39_0024958C, 0.78533334f, 0.03f, 0.04f, 0xED3D);
@@ -313,8 +328,8 @@ void *func_L39_006BE7E0(u8 *this)
     slot_init(&i81, (s32)D_L39_00249550, D_L39_00249598, 0.78533334f, 0.03f, 0.04f, 0xED3D);
     slot_init(&i82, (s32)D_L39_00249550, D_L39_00249590, 0.78533334f, 0.03f, 0.04f, 0xED3D);
     plain_init(&i83, (s32)D_L39_00249550, D_L39_00249578, 0.83111113f, D_L39_002495A0, 0.05f);
-    slot_init(&i84, (s32)D_L39_00249550, x1, 0.83111113f, 0.03f, 0.04f, 0xED26);
-    slot_init(&i85, (s32)D_L39_00249550, x2, 0.83111113f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i84, (s32)D_L39_00249550, D_L39_0024957C, 0.83111113f, 0.03f, 0.04f, 0xED26);
+    slot_init(&i85, (s32)D_L39_00249550, D_L39_00249580, 0.83111113f, 0.03f, 0.04f, 0xED26);
     slot_init(&i86, (s32)D_L39_00249550, D_L39_00249584, 0.83111113f, 0.03f, 0.04f, 0xED26);
     slot_init(&i87, (s32)D_L39_00249550, D_L39_00249588, 0.83111113f, 0.03f, 0.04f, 0xED26);
     slot_init(&i88, (s32)D_L39_00249550, D_L39_0024958C, 0.83111113f, 0.03f, 0.04f, 0xED3D);

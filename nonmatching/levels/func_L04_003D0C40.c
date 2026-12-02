@@ -1,3 +1,4 @@
+/* w3a (2026-12-02): the 13 below depends on a permuter-found do { } while (0) with no rac2 precedent; without it 20. Left: order of gcse's m[0x21] copies */
 /* r2e (2026-11-30, nobetter): 13 stays. New forms for the m[0x21] copies: the two loop-test conjuncts swapped (`<= D` first, 246), `(s8)m[0x21] != -1` (255), `!= (u8)-1` (13), `(s32)m[0x21] <= D` (13). */
 /* Level 4 (Marcadia), file L04_003D0968.c (its line: -O2 -G8 -fopt-stack -mno-check-zero-division
  * -mvu0-use-vf0-vf2 @ps2as). 20 differences (tools/check.py --no-context, with the file's typedefs) at

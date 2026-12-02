@@ -1971,7 +1971,55 @@ void func_L07_003B3A88(struct Moby *m, f32 arg1) {
 }
 /* localdecomp:end func_L07_003B3A88 */
 
-INCLUDE_ASM("asm/levels", func_L07_003B3C78);
+/* localdecomp:start func_L07_003B3C78 */
+void func_L07_003B3C78(void *self) {
+    extern f32 func_003C3BE8(f32, f32, f32);
+    extern void func_L07_003B3DB0(void *, s32, f32);
+    u8 *p = *(u8 **)((u8 *)self + 0x68);
+    f32 v;
+    f32 r;
+    s32 i;
+    f32 a;
+
+    a = 1.5f;
+    v = *(f32 *)(p + 0x658) + 0.009000001f;
+    *(f32 *)(p + 0x658) = v;
+    if (v > a) {
+        v -= a;
+        *(f32 *)(p + 0x658) = v;
+    }
+
+    for (i = 0; i < 2; i++) {
+        if (i == 0) {
+            a = *(f32 *)(p + 0x658);
+            if (a < 1.0f) {
+                v = a;
+            } else {
+                v = (1.5f - a) * 2.0f;
+            }
+        } else {
+            f32 b;
+
+            /* the group's loop notes make flow count this read of p at loop depth 2 (9 refs),
+               so global alloc gives p $s0 before i, as retail; rac2 precedent for the same effect:
+               src/game/0034CEA0-menu-g8.c (do { } while (0) so a register's refs count deeper) */
+            do { b = *(f32 *)(p + 0x658); } while (0);
+            if (b < 0.5f) {
+                v = b * 2.0f;
+            } else {
+                v = 1.5f - b;
+            }
+        }
+        v = func_003C3BE8(-7.0f, 7.0f, v);
+        if (i == 0) {
+            r = v + -2.0f;
+        } else {
+            r = v + 2.0f;
+        }
+        func_L07_003B3DB0(self, i, r);
+    }
+}
+/* localdecomp:end func_L07_003B3C78 */
 
 INCLUDE_ASM("asm/levels", func_L07_003B3DB0);
 

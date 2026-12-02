@@ -9,9 +9,9 @@ in order (rank_for_schedule in haifa-sched.c):
   1. priority     longest latency path from the insn to the end of the block
   2. reg weight   (sched1 only) registers the insn sets minus REG_DEAD/REG_UNUSED
                   notes on it; lower wins (it frees registers)
-  3. class        relation to the insn scheduled last: independent (or a
-                  1-cycle data dependence) beats an anti/output dependence,
-                  which beats a multi-cycle data dependence
+  3. class        relation to the insn scheduled last: independent, a 1-cycle
+                  data dependence or an anti/output dependence (cost 0 on MIPS,
+                  clamped to 1) beats a multi-cycle data dependence
   4. dependents   more insns depending on it wins
   5. source order the earlier insn (lower LUID) wins
 
@@ -29,6 +29,13 @@ so the deciding key is visible.
 Insns are named by their RTL uid with the scheduler's short text
 (`r126=[r119+0x10]`); uids are the same in both passes. Flags come from
 flags_for() (localdecomp_flags.txt, then text_parts.txt); --mode/--as override.
+
+Level functions (func_LNN_XXXXXXXX) compile as tools/check.py checks them: the owning file's line
+in config/levels/text_parts.txt, that file's context and the level's names, in the function's own
+level or the one --target level_NN names. --line replaces the whole flag line (to try a file cut's
+line before making the cut):
+
+    python3 tools/sched_explain.py draft.c func_L31_00349E10 --line "-mvu0-use-vf0-vf2 -O2 -G8 @ps2as"
 """
 import argparse, os, re, shutil, subprocess, sys, tempfile
 
@@ -43,8 +50,16 @@ CLASS_NAMES = {3: "indep", 2: "anti/out", 1: "data>1"}
 
 def compile_dumps(src_path, func, flags, toolchain, runner, keep):
     src = open(src_path).read()
-    ctx, src = tf.text_c_context(func, src)
-    src = ctx + src
+    if tf.LEVEL["names"] is not None:
+        # as check.py's compile_c: the level's names, then the owning file's context
+        import build_text
+        import level_tree
+        src = level_tree.level_names(src, tf.LEVEL["fe"])
+        ctx = tf.LEVEL["context"]
+        src = ctx + build_text.drop_repeated_typedefs(ctx, src)
+    else:
+        ctx, src = tf.text_c_context(func, src)
+        src = ctx + src
     if "common.h" not in src:
         src = '#include "common.h"\n' + src
     d = keep or tempfile.mkdtemp(prefix="sched_")
@@ -143,7 +158,9 @@ def parse_blocks(text):
 def keys(uid, blk, weights, deps_kind, last, use_weight):
     """rank_for_schedule's keys, larger tuple = scheduled first."""
     tb = blk["table"]
-    prio = tb[uid]["prio"]
+    # a ready insn can be missing from the block's dependency table (sched2 after reload adds
+    # insns); rank it last rather than crash
+    prio = tb.get(uid, {}).get("prio", -1)
     w = weights.get(uid, 0) if use_weight else 0
     if last is None:
         cls = None
@@ -154,8 +171,10 @@ def keys(uid, blk, weights, deps_kind, last, use_weight):
         elif kind == "data":
             cls = 3 if tb.get(last, {}).get("cost", 1) == 1 else 1
         else:
-            cls = 2   # anti/output: cost 0 on MIPS (mips_adjust_cost)
-    ndeps = len(tb[uid]["deps"])
+            # anti/output: mips.h ADJUST_COST makes them 0, insn_cost clamps that to 1, and
+            # rank_for_schedule counts a cost-1 link as class 3 (only data links can be class 1)
+            cls = 3
+    ndeps = len(tb.get(uid, {}).get("deps", []))
     luid = blk["order"].index(uid) if uid in blk["order"] else 0
     return dict(prio=prio, weight=w, cls=cls, deps=ndeps, luid=luid,
                 sort=(prio, -w, cls or 0, ndeps, -luid))
@@ -183,13 +202,20 @@ def main():
     ap.add_argument("--mode", choices=["S", "N"])
     ap.add_argument("--as", dest="asm", choices=["default", "ps2as", "newas"])
     ap.add_argument("--keep", help="write the dumps to this folder")
+    ap.add_argument("--line", help="this flag line instead of the file's (e.g. a planned cut's)")
     ap.add_argument("--toolchain", default=tf.DEFAULT_TOOLCHAIN)
     ap.add_argument("--runner", default=os.environ.get("UYA_RUNNER"))
-    targets.from_argv()
+    t = targets.from_argv()
     a = ap.parse_args()
     src = open(a.file).read()
     func = a.func or next(iter(dict.fromkeys(tf.FUNC_DEF_RE.findall(src))), None)
-    flags = tf.apply_overrides(tf.flags_for(int(func[5:13], 16)), a.mode, a.asm)
+    if tf.LEVEL_FUNC.match(func):
+        _t, flags = tf.level_function([func], t)
+    else:
+        flags = tf.flags_for(int(func[5:13], 16))
+    if a.line:
+        flags = a.line.split()
+    flags = tf.apply_overrides(flags, a.mode, a.asm)
     d = compile_dumps(a.file, func, flags, a.toolchain, a.runner, a.keep)
     dump = open(os.path.join(d, "x.c.sched" if a.pas == 1 else "x.c.sched2")).read()
     # only this function's part of the dump

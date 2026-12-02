@@ -1,3 +1,4 @@
+/* w9a (2026-12-02): 559 honest at all 15 places (was 681) under `-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as` (needs a cut 0x00559A38-0x0055A880) with divs row `func_L39_00559A38 2`. Angle searches as do { ... } while (func_L39_00558D80(..) == 1) (681 -> 433); gp globals as D_L39_<addr> in .sdata with .extern hints (as L39_0051FD90.c). Writing the second k test `if (k > 0)` gives 254 but changes meaning (retail beqz): not used. Left: cse1 drops the second k test on the k==0 path; zero propagated into func_0038DAB8; s7/fp swap; tail layout. */
 /* r2g (2026-11-30): 705 -> 681 (tools/check.py --flags=-mvu0-use-vf0-vf2 --as ps2as, level 39). The 0x109D branch's 1.5f as a local `back = 1.5f;` set with f = 1.0f before the angle search and used for the two func_0038D098/0B0(m->fF8) * back stores after it: retail keeps it in $f24 across the loop (lui 0x3FC0; mtc1 $f24 at the branch top), which gives the seventh float callee-saved register, f20-f26, and retail's 0x130 frame. Left: the 0x109D/0x109F branch bodies are 0x44 bytes shorter and j/0x109D take s1/s3 for retail's s4/s1. */
 /* Wave 13c (c41, 2026-11-28): measured under the line it needs, "-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack
  * -mno-check-zero-division @ps2as" (existing; the file's two C functions give 23/29 diff under it, so it needs
@@ -57,25 +58,28 @@ typedef struct G_00559A38 {
     f32 *x144;
 } G_00559A38;
 
-extern f32 D_001DFC94_sda;
-__asm__(".extern D_001DFC94_sda, 4");
-extern f32 D_001DFC90_sda;
-__asm__(".extern D_001DFC90_sda, 4");
-extern f32 D_001DFC98_sda;
-__asm__(".extern D_001DFC98_sda, 4");
-extern f32 D_001DFC9C_sda;
-__asm__(".extern D_001DFC9C_sda, 4");
-extern f32 D_001DFBEC_sda;
-__asm__(".extern D_001DFBEC_sda, 4");
-extern f32 D_001DFC8C_sda;
-__asm__(".extern D_001DFC8C_sda, 4");
-extern f32 D_001DFBE8_sda;
-__asm__(".extern D_001DFBE8_sda, 4");
-extern f32 D_L39_0024B310[1];
-extern f32 D_L39_0024B330[1];
-extern f32 D_L39_0024B350[1];
-extern f32 *D_001DFBE4_sda;
-__asm__(".extern D_001DFBE4_sda, 4");
+extern f32 D_L39_0024B3A4 __attribute__((section(".sdata")));
+__asm__(".extern D_L39_0024B3A4, 4");
+extern f32 D_L39_0024B3A0 __attribute__((section(".sdata")));
+__asm__(".extern D_L39_0024B3A0, 4");
+extern f32 D_L39_0024B3A8 __attribute__((section(".sdata")));
+__asm__(".extern D_L39_0024B3A8, 4");
+extern f32 D_L39_0024B3AC __attribute__((section(".sdata")));
+__asm__(".extern D_L39_0024B3AC, 4");
+extern f32 D_L39_0024B2FC __attribute__((section(".sdata")));
+__asm__(".extern D_L39_0024B2FC, 4");
+extern f32 D_L39_0024B39C __attribute__((section(".sdata")));
+__asm__(".extern D_L39_0024B39C, 4");
+extern f32 D_L39_0024B2F8 __attribute__((section(".sdata")));
+__asm__(".extern D_L39_0024B2F8, 4");
+__asm__(".extern D_L39_0024B310, 4");
+extern f32 D_L39_0024B310[] __attribute__((section(".sdata")));
+__asm__(".extern D_L39_0024B330, 4");
+extern f32 D_L39_0024B330[] __attribute__((section(".sdata")));
+__asm__(".extern D_L39_0024B350, 4");
+extern f32 D_L39_0024B350[] __attribute__((section(".sdata")));
+extern f32 *D_L39_0024B2F4 __attribute__((section(".sdata")));
+__asm__(".extern D_L39_0024B2F4, 4");
 extern f32 D_L39_0024B2C8[];
 extern s32 D_L39_0024112C;
 
@@ -137,7 +141,7 @@ void func_L39_00559A38(u8 *obj) {
             *(Q_00559A38 *)&v->base = *(Q_00559A38 *)&(*(M_00559A38 **)(v->player + 0x2524))->pos;
             v->state = 1;
         }
-        if (D_001DFC94_sda < func_0038CF38((u8 *)&v->base, (u8 *)&(*(M_00559A38 **)(v->player + 0x2524))->pos)) {
+        if (D_L39_0024B3A4 < func_0038CF38((u8 *)&v->base, (u8 *)&(*(M_00559A38 **)(v->player + 0x2524))->pos)) {
             v->state = 0;
         }
     } else {
@@ -178,26 +182,26 @@ void func_L39_00559A38(u8 *obj) {
     if (v->x144 == 0) {
         v->x144 = D_L39_0024B2C8;
     }
-    D_001DFBE4_sda = v->x144;
+    D_L39_0024B2F4 = v->x144;
     if (func_L39_00558E68(obj) != 0) {
-        for (j = 0; j < v->count; j++) {
-            m = v->mobys[j];
+        for (i = 0; i < v->count; i++) {
+            m = v->mobys[i];
             if (m->hAA == 0x109F) {
                 m->vars[0x2D3] = 1;
             }
         }
     }
     if (v->state == 1) {
-        for (j = 0; j < v->count && v->mobys[j]->hAA == 0x109D; j++) {
-            if (D_001DFC90_sda < func_0038CF38((u8 *)&v->mobys[j]->pos, *(u8 **)(v->player + 0x2558) + 0x180)) {
+        for (i = 0; i < v->count && v->mobys[i]->hAA == 0x109D; i++) {
+            if (D_L39_0024B3A0 < func_0038CF38((u8 *)&v->mobys[i]->pos, *(u8 **)(v->player + 0x2558) + 0x180)) {
                 break;
             }
         }
-        if (j == v->count) {
-            for (j = 0; j < v->count && v->mobys[j]->hAA == 0x109D; j++) {
-                u8 *e = v->mobys[j]->vars;
+        if (i == v->count) {
+            for (i = 0; i < v->count && v->mobys[i]->hAA == 0x109D; i++) {
+                u8 *e = v->mobys[i]->vars;
                 *(s16 *)(e + 0x254) = 1;
-                *(Q_00559A38 *)(e + 0x2E0) = *(Q_00559A38 *)&v->mobys[j]->pos;
+                *(Q_00559A38 *)(e + 0x2E0) = *(Q_00559A38 *)&v->mobys[i]->pos;
                 *(s32 *)(e + 0x354) = 0;
             }
             v->x78 = 0;
@@ -225,11 +229,11 @@ void func_L39_00559A38(u8 *obj) {
                 }
                 *(f32 *)(d8C + 0x350) = func_0038D160(t30.x - t20.x, t30.y - t20.y);
                 if (v->player == 0 || *(s16 *)(v->player + 0x2D8) == 0) {
-                    *(f32 *)(mv + 0x2E8) = v->f7C + D_001DFBEC_sda + func_L39_005B4410(D_001DFC98_sda, D_001DFC9C_sda);
+                    *(f32 *)(mv + 0x2E8) = v->f7C + D_L39_0024B2FC + func_L39_005B4410(D_L39_0024B3A8, D_L39_0024B3AC);
                 } else {
                     *(f32 *)(mv + 0x2E8) = v->f7C;
                     *(Q_00559A38 *)&t40 = *(Q_00559A38 *)(v->player + 0x250);
-                    func_0038CF68((u8 *)&t40, (u8 *)&t40, -(D_001DFBEC_sda + func_L39_005B4410(D_001DFC98_sda, D_001DFC9C_sda)));
+                    func_0038CF68((u8 *)&t40, (u8 *)&t40, -(D_L39_0024B2FC + func_L39_005B4410(D_L39_0024B3A8, D_L39_0024B3AC)));
                     vec_add_ab(mv + 0x2E0, mv + 0x2E0, &t40);
                 }
                 if (*(s32 *)(mv + 0x354) == 0) {
@@ -263,8 +267,8 @@ void func_L39_00559A38(u8 *obj) {
                 f = 1.0f;
                 back = 1.5f;
                 ang = func_0038DAB8(func_0038D160(t0.x, t0.y), D_L39_0024B310[i] * 0.017453292f);
-                tab = D_001DFBE4_sda[i];
-                for (;;) {
+                tab = D_L39_0024B2F4[i];
+                do {
                     r = f * tab;
                     t10.x = func_0038D098(ang) * r;
                     t10.y = func_0038D0B0(ang) * r;
@@ -283,17 +287,17 @@ void func_L39_00559A38(u8 *obj) {
                         if (func_L39_00558D80(&t30, &t40) == 1) {
                             if (func_0038CF38((u8 *)&m->pos, mv + 0x2E0) < zero) {
                                 *(f32 *)(mv + 0x2E0) = func_0038D098(m->fF8) * back;
-                                *(f32 *)(mv + 0x2E8) = 0.0f;
                                 *(f32 *)(mv + 0x2E4) = func_0038D0B0(m->fF8) * back;
+                                *(f32 *)(mv + 0x2E8) = 0.0f;
                                 vec_add_ab(mv + 0x2E0, mv + 0x2E0, &m->pos);
                             }
                         }
                         break;
                     }
-                    if (*(f32 *)(v->player + 0x1A4) < 0.060000002f || func_L39_00558D80(&t30, &t40) != 1) {
+                    if (*(f32 *)(v->player + 0x1A4) < 0.060000002f) {
                         break;
                     }
-                }
+                } while (func_L39_00558D80(&t30, &t40) == 1);
                 *(s32 *)(mv + 0x354) = 1;
                 vec_add_ab(mv + 0x2E0, mv + 0x2E0, &v->offs[i]);
                 *(Q_00559A38 *)&t50 = *(Q_00559A38 *)&m->pos;
@@ -307,7 +311,7 @@ void func_L39_00559A38(u8 *obj) {
                     *(f32 *)(mv + 0x350) = func_0038D160(t60.x - t50.x, t60.y - t50.y);
                 }
                 if (k != 0) {
-                    func_0038CF68((u8 *)&t0, (u8 *)&t0, (f32)i * D_001DFC8C_sda + func_0038CF38(d8C + 0x3A0, (u8 *)&v->base));
+                    func_0038CF68((u8 *)&t0, (u8 *)&t0, (f32)i * D_L39_0024B39C + func_0038CF38(d8C + 0x3A0, (u8 *)&v->base));
                     vec_add_ab(mv + 0x2E0, &t0, &v->base);
                     *(f32 *)(mv + 0x2E8) = v->f7C;
                     *(Q_00559A38 *)&t50 = *(Q_00559A38 *)&m->pos;
@@ -323,11 +327,11 @@ void func_L39_00559A38(u8 *obj) {
                     }
                 }
                 if (v->player == 0 || *(s16 *)(v->player + 0x2D8) == 0) {
-                    *(f32 *)(mv + 0x2E8) = v->f7C + D_001DFBEC_sda + func_L39_005B4410(D_001DFC98_sda, D_001DFC9C_sda);
+                    *(f32 *)(mv + 0x2E8) = v->f7C + D_L39_0024B2FC + func_L39_005B4410(D_L39_0024B3A8, D_L39_0024B3AC);
                 } else {
                     *(f32 *)(mv + 0x2E8) = v->f7C;
                     *(Q_00559A38 *)&t70 = *(Q_00559A38 *)(v->player + 0x250);
-                    func_0038CF68((u8 *)&t70, (u8 *)&t70, -(D_001DFBEC_sda + func_L39_005B4410(D_001DFC98_sda, D_001DFC9C_sda)));
+                    func_0038CF68((u8 *)&t70, (u8 *)&t70, -(D_L39_0024B2FC + func_L39_005B4410(D_L39_0024B3A8, D_L39_0024B3AC)));
                     vec_add_ab(mv + 0x2E0, mv + 0x2E0, &t70);
                 }
                 if (*(s32 *)(mv + 0x354) == 0) {
@@ -346,6 +350,7 @@ void func_L39_00559A38(u8 *obj) {
             f32 f;
             f32 r;
             s32 key;
+            u8 *mv;
 
             mv = m->vars;
             *(u16 *)(mv + 0x264) = v->state;
@@ -373,8 +378,8 @@ void func_L39_00559A38(u8 *obj) {
             f = 1.0f;
             ang = func_0038DAB8(ang, ((D_L39_0024B330[i] - D_L39_0024B350[i]) + t * D_L39_0024B350[i]) * 0.017453292f);
             func_0038CF38((u8 *)&m->pos, (u8 *)&v->base);
-            for (;;) {
-                r = f * D_001DFBE8_sda;
+            do {
+                r = f * D_L39_0024B2F8;
                 t30.x = func_0038D098(ang) * r;
                 t30.y = func_0038D0B0(ang) * r;
                 t30.z = 0.0f;
@@ -392,17 +397,17 @@ void func_L39_00559A38(u8 *obj) {
                     if (func_L39_00558D80(&t40, &t50) == 1) {
                         if (func_0038CF38((u8 *)&m->pos, mv + 0x310) < 1.5f) {
                             *(f32 *)(mv + 0x310) = func_0038D098(m->fF8) * 1.5f;
-                            *(f32 *)(mv + 0x318) = 0.0f;
                             *(f32 *)(mv + 0x314) = func_0038D0B0(m->fF8) * 1.5f;
+                            *(f32 *)(mv + 0x318) = 0.0f;
                             vec_add_ab(mv + 0x310, mv + 0x310, &m->pos);
                         }
                     }
                     break;
                 }
-                if (*(f32 *)(v->player + 0x1A4) < 0.060000002f || func_L39_00558D80(&t40, &t50) != 1) {
+                if (*(f32 *)(v->player + 0x1A4) < 0.060000002f) {
                     break;
                 }
-            }
+            } while (func_L39_00558D80(&t40, &t50) == 1);
             *(s32 *)(mv + 0x2EC) = 1;
             *(f32 *)(mv + 0x2E4) = func_0038D160(*(f32 *)(mv + 0x310) - m->pos.x, *(f32 *)(mv + 0x314) - m->pos.y);
             if (*(s32 *)(mv + 0x374) == 0) {

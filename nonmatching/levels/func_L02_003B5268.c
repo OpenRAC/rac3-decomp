@@ -1,3 +1,4 @@
+/* w3a (2026-12-02): the 7 below depends on a dead third test whose arms both return: banned steering. The honest count is 184 */
 /* r2c (2026-11-30, nobetter): 7 stays. greg (-da): x = pseudo 124 (first zext) conflicts only with v0 (+153 local v0, 271), copy = 271 conflicts with v0/v1; order 174 124 271 so x takes v1. Retail needs x to conflict with a v1 value. Dead-test variants: o[0x42] first 184, o[0x20] == 1 9, extra D_00142790 conjunct 186, D_00142790 in place of o[0x42] 7. */
 /* w2b (2026-11-30, nobetter): 7 stays. Tried: switch (o[0x20]) for chain 1 (280), chain 2 without the dead test (284) and both (284): the switch moves the blocks. */
 /* b39-w10 (2026-11-24): 7 raw differences (was 184) with --mode S --as ps2as: a dead third test at the end of chain 2,

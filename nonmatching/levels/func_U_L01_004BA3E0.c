@@ -1,3 +1,8 @@
+/* NTSC-U near match for func_L01_004BDF78. The VU0 load, add and store
+ * declare their memory operands and clobbers together. With the native
+ * division padding (2 2 0 1 1), four instructions differ because the object
+ * info pointer and the scale flag use the opposite allocation of v0 and v1.
+ */
 /* NTSC-U counterpart of func_L01_004BDF78 (src/levels/shared/L01_004BDF08.c). */
 #include "common.h"
 
@@ -224,8 +229,11 @@ void func_L01_004BA3E0(void) {
             for (i = 0; i < D_L01_00244740.nobjs; i++) {
                 o = &D_L01_00244740.objs[i];
                 func_003888C8(&o->pos, D_L01_00244740.matrix, D_L01_00244740.anchor + 0xC0);
-                __asm__("lqc2 $vf1, %0\n\tlqc2 $vf2, %1" : : "m"(o->pos), "m"(*(V4_004BDF78 *)(D_L01_00244740.anchor + 0x10)) : "vf1", "vf2");
-                __asm__("vadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(o->pos) : : "vf1");
+                __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\t"
+                        "vadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
+                        : "=m"(o->pos)
+                        : "m"(o->pos), "m"(*(V4_004BDF78 *)(D_L01_00244740.anchor + 0x10))
+                        : "vf1", "vf2");
                 s = *(f32 *)(o->info + 0x24) * D_L01_00244740.spin;
                 if (D_00143950[0xAD]) s = s * D_L01_001DAD9C;
                 o->scale = s;

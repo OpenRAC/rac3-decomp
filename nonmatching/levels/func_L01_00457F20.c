@@ -1,3 +1,19 @@
+/* w10a (2026-12-02): 58 diff at all 21 places (NEEDS divs row 'func_L01_00457F20 2'), from 64.
+ * Changes: the angle loop is a `for (var_f29 = 10.0f; var_f29 <= 90.0f; var_f29 += 10.0f)` (gcse PRE table
+ * 429 -> 431 buckets, so &sp20/&sp30 get pseudo numbers in retail's order: spill slots 0x98/0x9c fixed);
+ * the top `goto block_22` and the halves' `goto block_45/76` replaced by plain if/else (same code).
+ * Left: (1) arg3/var_s7 in s7/s6 vs retail s6/s7: priority arg3 15 refs/707 = .0636 < var_s7 12/540 = .0667;
+ * retail needs arg3 > var_s7 > the PRE pointer arg1+0x10 (9/571 = .0473, fp). (2) `sltu s0,zero,s5` for
+ * retail `addiu s0,1` in both not-clear arg2 blocks. (3) last block: lq 0xc0(s3) after div.s (sched1 issues
+ * the 1.25f constant and `$4=&sp30` at t1, lq loses the memory slot; retail has lq first).
+ * Found: retail's addiu s0,1 + movz comes from `ok` being `long` (s32 ok=1 folds into sltu); one `long ok`
+ * for all the loop's ok flags + `if (!arg2 && !arg3) ok = 1;` gives the exact ok code (w10a d10.c, 66),
+ * but arg2 then has 15 refs and arg2/arg3/var_s7 rotate to s6/s7/s5 (retail must have more arg2/arg3
+ * refs or a longer var_s7 life than any plain form found).
+ * Tried (no): split var_s7 per half (frame +16, hits lose to the PRE pointers); var_s7/args long, u8/u16
+ * params (andi); var_s7 = 1 earlier (fixes regs, misplaces addiu: 81); do{}while(0) around the arg2/arg3
+ * blocks or the final ok test (breaks cmov/loop code: 500-700); ternary/if forms of the final ok test
+ * (same code); scale temp / *0.8f / 1.25 double in the last block. */
 /* w3c (2026-11-30), 66 (no divs row): the m2c 'var_s0_2 = (arg2 != 0)' inside if (arg2 != 0) is the sltu retail lacks; writing it as = 1 (627), or ok = (arg2 != 0) before the test with if (arg2) / if (ok) (625/628): retail's addiu s0,1 comes back but arg2 loses a reference and arg2/arg3/var_s7 move to s6/s7/s5, so retail must read arg2 once more somewhere the draft does not. */
 /* func_L01_00457F20 (Claude wave 14 r63, 2026-11-28). Replaces the earlier draft of this function (PAL m2c-style draft (W18), reworked in round 27 (W32)). */
 /* PAL near miss, wave 14 r63 (2026-11-28): func_L01_00457F20 (3444 B, 21 places), from the round-30 W21 draft.
@@ -134,14 +150,14 @@ void func_L01_00457F20(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, f32 fparg0) {
                     var_s0 = (func_003D5630() == 0) ? 0 : var_s0;
                 }
             }
-            if (var_s0 == 0) {
-                goto block_22;
+            if (var_s0 != 0) {
+                return;
             }
-        } else {
-block_22:
+        }
+
             pg = D_L01_001EAA00;
-            var_f29 = 10.0f;
-            do {
+
+            for (var_f29 = 10.0f; var_f29 <= 90.0f; var_f29 += 10.0f) {
 
                 vec_sub_ab(&sp30, &sp10, &sp);
             temp_f22 = func_0038D160(sp30.x, sp30.y);
@@ -218,13 +234,12 @@ block_22:
                     *(vu0_v4 *)arg1 = sp20;
                     return;
                 }
-                goto block_45;
+            } else {
+                temp_v1_3 = *(s32 *)(pg + 0x18);
+                if ((temp_v1_3 != 0) && (temp_v1_3 == (*(s32 *)((u8 *)(arg1) + (0x50))))) {
+                    (*(vu0_v4 *)((u8 *)(arg1) + (0))) = sp20;
+                }
             }
-            temp_v1_3 = *(s32 *)(pg + 0x18);
-            if ((temp_v1_3 != 0) && (temp_v1_3 == (*(s32 *)((u8 *)(arg1) + (0x50))))) {
-                (*(vu0_v4 *)((u8 *)(arg1) + (0))) = sp20;
-            }
-block_45:
             if (var_s7 != 0) {
                 var_s0_3 = 1;
                 vec_sub_ab(&sp40, arg0 + 0x10, (void *)&D_L01_001EAA20);
@@ -338,13 +353,12 @@ block_45:
                     *(vu0_v4 *)arg1 = sp20;
                     return;
                 }
-                goto block_76;
+            } else {
+                temp_v1_5 = *(s32 *)(pg + 0x18);
+                if ((temp_v1_5 != 0) && (temp_v1_5 == (*(s32 *)((u8 *)(arg1) + (0x50))))) {
+                    (*(vu0_v4 *)((u8 *)(arg1) + (0))) = sp20;
+                }
             }
-            temp_v1_5 = *(s32 *)(pg + 0x18);
-            if ((temp_v1_5 != 0) && (temp_v1_5 == (*(s32 *)((u8 *)(arg1) + (0x50))))) {
-                (*(vu0_v4 *)((u8 *)(arg1) + (0))) = sp20;
-            }
-block_76:
             if (var_s7 != 0) {
                 var_s0_5 = 1;
                 vec_sub_ab(&sp40, arg0 + 0x10, (void *)&D_L01_001EAA20);
@@ -390,8 +404,8 @@ block_76:
                     }
                 }
             }
-            var_f29 += 10.0f;
-            } while (var_f29 <= 90.0f);
+
+            }
                 if ((arg2 != 0) || (arg3 != 0)) {
                     (*(vu0_v4 *)((u8 *)(arg1) + (0))) = (*(vu0_v4 *)((u8 *)(arg1) + (0x30)));
                     if (func_0038CF38(arg0 + 0x10, arg1 + 0x30) < 1.0f) {
@@ -402,7 +416,7 @@ block_76:
                         *(vu0_v4 *)arg1 = sp30;
                     }
                 }
-        }
+
     }
 }
 /* localdecomp:end func_L01_00457F20 */
