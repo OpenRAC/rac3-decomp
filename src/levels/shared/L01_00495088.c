@@ -1,24 +1,3 @@
-/* func_L01_00495088 (Claude wave 14 r57, 2026-11-28). First draft kept here. */
-/* PAL first draft (wave 14 r57, 2026-11-28): func_L01_00495088 (2572 B), the menu setup, written from retail
- * over the functional port's C. Needs the existing line "-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as"
- * (the next file, L01_00495A98.c, already has it): retail loads 0.21f, 0.15f, 0.112f, 0.135f, 0.145f, 0.004f,
- * 0.005f, 0.56f, 0.69f, 0.66f and 0.93f with Ps2EeAs's lui/ori/mtc1, the file's GNU as line uses .lit4 lwc1
- * (608 positional words differ under the file's own line). Cut: 0x00495088 is 8-aligned and the function
- * ends at 0x00495A94 + a 4-byte pad, so 0x00495088-0x00495A98 (or moving L01_00495A98.c's start back to
- * 0x00495088) is 8-aligned at every place. Under that line (tools/check.py --flags @ps2as, diagnostic) the
- * unified diff left is: retail's PRE keeps both stack arrays' addresses in $s6/$s7 from before the first
- * loop and computes D_L01_002EB940/D_L01_001D9138 after the second loop (ours hoists other high parts to the
- * entry block instead); the three gp tables are addressed with lui/addiu (retail: $gp, which a 20-byte
- * .extern does not give; 4 breaks more); 0x110011 + i keeps the constant in $v0 instead of the sum's $s0;
- * a1/a2 order before each func_003E8FE8 call; the store of D_L01_001D902C sits in a jal delay slot.
- * w7a (2026-11-30), same line (tools/check.py --flags @ps2as): 36 diff, same length (was 437 / 68 aligned).
- * The three gp tables take .extern size 8 (retail's addiu $gp; 8, 1 or 0 all give it); pon/poff = on/off set
- * just before the first loop and used for the two func_0011A264 calls (retail's $s6/$s7, frame 0xC0);
- * buf/fmt = D_L01_002EB940/D_L01_001D9138 set after the second loop ($s0/$s1); h = 0x110011; h += i (the
- * constant in $s0). Left: ori $a2 (0x8066CCFF) vs move $a1, $v0 order before each of the ten func_003E8FE8
- * calls (the call nested in the argument list compiles the same) and the D_L01_001D902C store, which retail
- * schedules last into the func_003E9138 jal delay slot (storing the call result directly, or i = 0 after the
- * store, change nothing). */
 #include "common.h"
 
 /* localdecomp:start func_L01_00495088 */
@@ -133,20 +112,20 @@ void func_L01_00495088(void) {
     extern s32 func_00381FF0(s32);
     extern void func_003B9298(s32, s32, s32, s32, s32, s32, s32, s32, f32, s32, s32, s32, s32, s32, s32);
     extern void func_L01_00518D40(s32);
-    extern void func_003E8630(s32, s32);
-    extern void func_003E9138(s32, s32, s32, f32, f32, f32, f32);
-    extern void func_003E9270(s32, s32, f32, f32, f32, f32, f32, f32);
-    extern void func_003E8FE8(s32, s32, s32, f32, f32, f32, f32);
+    extern s32 func_003E8630(s32, s32);
+    extern s32 func_003E9138(s32, s32, s32, f32, f32, f32, f32);
+    extern s32 func_003E9270(s32, s32, f32, f32, f32, f32, f32, f32);
+    extern s32 func_003E8FE8(s32, s32, s32, f32, f32, f32, f32);
     extern void func_003E8710(s32, void *);
-    extern void func_003E7F20(s32, s32);
-    extern void func_L01_00516AA0(s32, s32, s32);
+    extern s32 func_003E7F20(s32, s32);
+    extern s32 func_L01_00516AA0(s32, s32, s32);
     extern void func_L01_00516B90(s32, s32, s32);
     extern void func_L01_00517F50(s32, s32, s32);
     extern void func_L01_00517190(s32, s32);
     extern s32 func_003BB3A8(s32);
     extern void func_003B4528(void *, s32, s32, s32, void *);
     extern void func_0011B2E8(char *, char *, s32, s32);
-    extern void func_0011A264(void *, s32, s32);
+    extern s32 func_0011A264(void *, s32, s32);
     s32 (**ops)(s32);
     s32 i;
     s32 h;
