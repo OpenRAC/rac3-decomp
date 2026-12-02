@@ -38,10 +38,12 @@ import contextlib
 import io
 import json
 import os
+import queue
 import select
 import signal
 import subprocess
 import sys
+import threading
 import time
 import traceback
 
@@ -69,13 +71,31 @@ class Worker:
     def _start(self):
         cmd = [self.python, os.path.join(TOOLS, "check_batch.py"), "--serve"]
         err = open(self.log, "ab") if self.log else subprocess.DEVNULL
+        kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
         try:
             self.proc = subprocess.Popen(cmd, cwd=ROOT, env=self.env, stdin=subprocess.PIPE,
-                                         stdout=subprocess.PIPE, stderr=err, start_new_session=True)
+                                         stdout=subprocess.PIPE, stderr=err, **kw)
         finally:
             if self.log:
                 err.close()
         self.buf, self.done = b"", 0
+        self._lines = None
+        if os.name == "nt":
+            q = queue.Queue()
+            stream = self.proc.stdout
+
+            def pump():
+                try:
+                    while True:
+                        line = stream.readline()
+                        q.put(line)
+                        if not line:
+                            break
+                except (OSError, ValueError):
+                    q.put(b"")
+
+            threading.Thread(target=pump, daemon=True).start()
+            self._lines = q
         self.started += 1
 
     def run(self, args, timeout=600):
@@ -115,6 +135,15 @@ class Worker:
 
     def _readline(self, deadline):
         """The next line from the worker; b"" at its end, None when DEADLINE passes first."""
+        if os.name == "nt":
+            left = deadline - time.monotonic()
+            if left <= 0:
+                return None
+            try:
+                line = self._lines.get(timeout=left)
+            except queue.Empty:
+                return None
+            return line.rstrip(b"\r\n") if line else b""
         fd = self.proc.stdout.fileno()
         while b"\n" not in self.buf:
             left = deadline - time.monotonic()
@@ -127,14 +156,22 @@ class Worker:
         line, self.buf = self.buf.split(b"\n", 1)
         return line
 
+    @staticmethod
+    def _kill_tree(pid):
+        if hasattr(os, "killpg"):
+            try:
+                os.killpg(pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                pass
+        else:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
     def _kill(self):
         """End the worker and every process it started (its session)."""
         if self.proc is None:
             return
-        try:
-            os.killpg(self.proc.pid, signal.SIGKILL)
-        except (ProcessLookupError, PermissionError):
-            pass
+        self._kill_tree(self.proc.pid)
         self._lost()
 
     def _lost(self):
@@ -149,10 +186,7 @@ class Worker:
         except subprocess.TimeoutExpired:
             p.kill()
             self.proc_status = p.wait()
-        try:
-            os.killpg(p.pid, signal.SIGKILL)      # what it started and left behind
-        except (ProcessLookupError, PermissionError):
-            pass
+        self._kill_tree(p.pid)                     # what it started and left behind
 
     def close(self):
         """Stop the worker (it ends when its input does)."""

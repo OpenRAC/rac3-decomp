@@ -476,12 +476,13 @@ def lit_region():
     """(address, bytes) of boot_elf's read-only literal pools within $gp's reach: core.lit, .lit."""
     from elftools.elf.elffile import ELFFile
     import targets
-    e = ELFFile(open(targets.ALL["boot_elf"].path("elf"), "rb"))
-    out = []
-    for s in e.iter_sections():
-        if s.name in ("core.lit", ".lit"):
-            out.append((s["sh_addr"], s.data()))
-    return out
+    with open(targets.ALL["boot_elf"].path("elf"), "rb") as fh:
+        e = ELFFile(fh)
+        out = []
+        for s in e.iter_sections():
+            if s.name in ("core.lit", ".lit"):
+                out.append((s["sh_addr"], s.data()))
+        return out
 
 
 @lru_cache(maxsize=None)
@@ -515,136 +516,137 @@ def place(obj, name, program, notes, level=None, g0=False):
     check = use_target("boot_elf" if level is not None else program)
     twin = name
     GP = gpmod.gp_of("boot_elf") if level is None else level_gp(level)
-    e = ELFFile(open(obj, "rb"))
-    sections = list(e.iter_sections())
-    # The object's own $gp (.reginfo's ri_gp_value): a $gp-relative relocation against a local
-    # symbol (a section's, a static's) holds its offset less that value (the MIPS ELF ABI)
-    reginfo = e.get_section_by_name(".reginfo")
-    gp0 = struct.unpack_from("<I", reginfo.data(), 20)[0] if reginfo is not None else 0
-    alloc = [(i, s) for i, s in enumerate(sections) if s["sh_flags"] & 2 and s["sh_size"]]
-    at, where = BASE, {}
-    # code first, then the read-only data, then the writable data (with a note), in the kernel area
-    order = sorted(alloc, key=lambda x: (0 if x[1]["sh_flags"] & 4 else 1 if not x[1]["sh_flags"] & 1 else 2))
-    image = bytearray()
-    for i, s in order:
-        if s.name.startswith((".lit4", ".lit8", ".lit")) and not s["sh_flags"] & 4:
-            continue  # literals: used where retail's pool has the same bytes (below)
-        align = max(s["sh_addralign"], 4)
-        at = (at + align - 1) & ~(align - 1)
-        where[i] = at
-        if s["sh_flags"] & 1:
-            notes.append(f"{s.name} of the candidate placed at {at:08x} in the kernel area, not where retail has it")
-        data = s.data() if s["sh_type"] != "SHT_NOBITS" else bytes(s["sh_size"])
-        image += bytes(at - BASE - len(image)) + data
-        at += s["sh_size"]
-    if at > LIMIT:
-        raise Link(f"LINK {twin}: the candidate is too large for the kernel area")
-    symtab = e.get_section_by_name(".symtab")
-    syms = list(symtab.iter_symbols())
+    with open(obj, "rb") as obj_fh:
+        e = ELFFile(obj_fh)
+        sections = list(e.iter_sections())
+        # The object's own $gp (.reginfo's ri_gp_value): a $gp-relative relocation against a local
+        # symbol (a section's, a static's) holds its offset less that value (the MIPS ELF ABI)
+        reginfo = e.get_section_by_name(".reginfo")
+        gp0 = struct.unpack_from("<I", reginfo.data(), 20)[0] if reginfo is not None else 0
+        alloc = [(i, s) for i, s in enumerate(sections) if s["sh_flags"] & 2 and s["sh_size"]]
+        at, where = BASE, {}
+        # code first, then the read-only data, then the writable data (with a note), in the kernel area
+        order = sorted(alloc, key=lambda x: (0 if x[1]["sh_flags"] & 4 else 1 if not x[1]["sh_flags"] & 1 else 2))
+        image = bytearray()
+        for i, s in order:
+            if s.name.startswith((".lit4", ".lit8", ".lit")) and not s["sh_flags"] & 4:
+                continue  # literals: used where retail's pool has the same bytes (below)
+            align = max(s["sh_addralign"], 4)
+            at = (at + align - 1) & ~(align - 1)
+            where[i] = at
+            if s["sh_flags"] & 1:
+                notes.append(f"{s.name} of the candidate placed at {at:08x} in the kernel area, not where retail has it")
+            data = s.data() if s["sh_type"] != "SHT_NOBITS" else bytes(s["sh_size"])
+            image += bytes(at - BASE - len(image)) + data
+            at += s["sh_size"]
+        if at > LIMIT:
+            raise Link(f"LINK {twin}: the candidate is too large for the kernel area")
+        symtab = e.get_section_by_name(".symtab")
+        syms = list(symtab.iter_symbols())
 
-    entry = None
-    for s in syms:
-        if s.name == twin and s["st_shndx"] not in ("SHN_UNDEF", "SHN_ABS") and s["st_shndx"] in where:
-            entry = where[s["st_shndx"]] + s["st_value"]
-    if entry is None:
-        raise Link(f"LINK {twin}: the candidate does not define it")
+        entry = None
+        for s in syms:
+            if s.name == twin and s["st_shndx"] not in ("SHN_UNDEF", "SHN_ABS") and s["st_shndx"] in where:
+                entry = where[s["st_shndx"]] + s["st_value"]
+        if entry is None:
+            raise Link(f"LINK {twin}: the candidate does not define it")
 
-    def literal(sec_index, offset, size):
-        sec = sections[sec_index]
-        data = sec.data()[offset:offset + size] if sec["sh_type"] != "SHT_NOBITS" else b""
-        if len(data) != size:
-            raise Link(f"LINK {twin}: a $gp-relative reference to {sec.name}+{offset:#x}, which is not a "
-                       f"literal: the candidate's own small data has no place in $gp's reach")
-        a = find_literal(data, level)
-        if a is None:
-            where = "boot_elf's" if level is None else f"level {level:02d}'s and the core's"
-            raise Link(f"LINK {twin}: a literal {data.hex()} of {sec.name} that {where} .lit has not")
-        return a
+        def literal(sec_index, offset, size):
+            sec = sections[sec_index]
+            data = sec.data()[offset:offset + size] if sec["sh_type"] != "SHT_NOBITS" else b""
+            if len(data) != size:
+                raise Link(f"LINK {twin}: a $gp-relative reference to {sec.name}+{offset:#x}, which is not a "
+                           f"literal: the candidate's own small data has no place in $gp's reach")
+            a = find_literal(data, level)
+            if a is None:
+                where = "boot_elf's" if level is None else f"level {level:02d}'s and the core's"
+                raise Link(f"LINK {twin}: a literal {data.hex()} of {sec.name} that {where} .lit has not")
+            return a
 
-    def value(sym):
-        """The address of a relocation's symbol: by name, or a section's placed address."""
-        shndx = sym["st_shndx"]
-        if sym["st_info"]["type"] == "STT_SECTION":
-            if shndx in where:
-                return where[shndx]
-            return None  # a literal section: resolved by its contents
-        if sym.name and shndx not in ("SHN_UNDEF", "SHN_COMMON"):
-            # defined here: the twin itself and static helpers are placed; another global
-            # func_XXXXXXXX the file defines is retail's own function
-            if sym.name != twin and sym["st_info"]["bind"] == "STB_GLOBAL":
-                a = check.symbol_address(sym.name) if level is None else level_value(sym.name, level, twin, True)
-                if a is not None:
-                    return to_boot(a, f"{twin}: {sym.name}") if program == "frontbin" else a
-            if shndx in where:
-                return where[shndx] + sym["st_value"]
-        if level is not None:
-            return level_value(sym.name, level, twin)
-        a = check.symbol_address(sym.name) if sym.name else None
-        if a is None:
-            raise Link(f"LINK {twin}: no address for {sym.name!r} (by name: symbol_addrs_resolved.txt, "
-                       f"D_/func_/jtbl_ names, sda aliases)")
-        return to_boot(a, f"{twin}: {sym.name}") if program == "frontbin" else a
+        def value(sym):
+            """The address of a relocation's symbol: by name, or a section's placed address."""
+            shndx = sym["st_shndx"]
+            if sym["st_info"]["type"] == "STT_SECTION":
+                if shndx in where:
+                    return where[shndx]
+                return None  # a literal section: resolved by its contents
+            if sym.name and shndx not in ("SHN_UNDEF", "SHN_COMMON"):
+                # defined here: the twin itself and static helpers are placed; another global
+                # func_XXXXXXXX the file defines is retail's own function
+                if sym.name != twin and sym["st_info"]["bind"] == "STB_GLOBAL":
+                    a = check.symbol_address(sym.name) if level is None else level_value(sym.name, level, twin, True)
+                    if a is not None:
+                        return to_boot(a, f"{twin}: {sym.name}") if program == "frontbin" else a
+                if shndx in where:
+                    return where[shndx] + sym["st_value"]
+            if level is not None:
+                return level_value(sym.name, level, twin)
+            a = check.symbol_address(sym.name) if sym.name else None
+            if a is None:
+                raise Link(f"LINK {twin}: no address for {sym.name!r} (by name: symbol_addrs_resolved.txt, "
+                           f"D_/func_/jtbl_ names, sda aliases)")
+            return to_boot(a, f"{twin}: {sym.name}") if program == "frontbin" else a
 
-    refs = []
-    for rs in sections:
-        if not isinstance(rs, RelocationSection):
-            continue
-        target = rs["sh_info"]
-        if target not in where:
-            continue
-        base = where[target]
-        # in the table's order: a %hi comes before its %lo there (the MIPS ELF ABI), not
-        # always in the code (the scheduler moves a %hi after a %lo of another use)
-        rel = list(rs.iter_relocations())
-        hi = []
-        for r in rel:
-            off, t = r["r_offset"], r["r_info_type"]
-            sym = syms[r["r_info_sym"]]
-            k = base - BASE + off
-            ins = struct.unpack_from("<I", image, k)[0]
-            if t in (7, 8) and sym["st_info"]["type"] == "STT_SECTION" and sym["st_shndx"] not in where:
-                # $gp-relative literal: retail's pool entry with the same bytes
-                size = 8 if sections[sym["st_shndx"]].name.startswith(".lit8") else 4
-                a = literal(sym["st_shndx"], sext16(ins & 0xFFFF) + gp0, size)
-                d = a - GP
-                if not -0x8000 <= d < 0x8000:
-                    raise Link(f"LINK {twin}: literal out of $gp's reach")
-                struct.pack_into("<I", image, k, (ins & 0xFFFF0000) | (d & 0xFFFF))
+        refs = []
+        for rs in sections:
+            if not isinstance(rs, RelocationSection):
                 continue
-            a = value(sym)
-            if t == 2:  # R_MIPS_32
-                struct.pack_into("<I", image, k, (ins + a) & 0xFFFFFFFF)
-            elif t == 4:  # R_MIPS_26
-                tgt = a + ((ins & 0x3FFFFFF) << 2)
-                struct.pack_into("<I", image, k, (ins & 0xFC000000) | ((tgt >> 2) & 0x3FFFFFF))
-            elif t == 5:  # R_MIPS_HI16: at its LO16
-                hi.append((k, sym.name or r["r_info_sym"], ins, a))
-            elif t == 6:  # R_MIPS_LO16
-                lo = sext16(ins & 0xFFFF)
-                key = sym.name or r["r_info_sym"]
-                full = None
-                for hk, hname, hins, ha in [h for h in hi if h[1] == key]:
-                    full = ha + ((hins & 0xFFFF) << 16) + lo
-                    struct.pack_into("<I", image, hk, (hins & 0xFFFF0000) | (((full + 0x8000) >> 16) & 0xFFFF))
-                hi = [h for h in hi if h[1] != key]
-                if full is None:
-                    full = a + lo
-                struct.pack_into("<I", image, k, (ins & 0xFFFF0000) | (full & 0xFFFF))
-                if not (BASE <= full < LIMIT) and sections[target]["sh_flags"] & 4:
-                    refs.append(full & 0xFFFFFFFF)
-            elif t in (7, 8):  # R_MIPS_GPREL16 / LITERAL
-                full = a + sext16(ins & 0xFFFF) + (gp0 if g0 or sym["st_info"]["bind"] == "STB_LOCAL" else 0)
-                d = full - GP
-                if not -0x8000 <= d < 0x8000:
-                    raise Link(f"LINK {twin}: {sym.name or 'a section'} is out of $gp's reach")
-                struct.pack_into("<I", image, k, (ins & 0xFFFF0000) | (d & 0xFFFF))
-                if sections[target]["sh_flags"] & 4:
-                    refs.append(full & 0xFFFFFFFF)
-            else:
-                raise Link(f"LINK {twin}: relocation type {t} not handled")
-        if hi:
-            raise Link(f"LINK {twin}: a %hi without its %lo")
-    return bytes(image), entry, refs
+            target = rs["sh_info"]
+            if target not in where:
+                continue
+            base = where[target]
+            # in the table's order: a %hi comes before its %lo there (the MIPS ELF ABI), not
+            # always in the code (the scheduler moves a %hi after a %lo of another use)
+            rel = list(rs.iter_relocations())
+            hi = []
+            for r in rel:
+                off, t = r["r_offset"], r["r_info_type"]
+                sym = syms[r["r_info_sym"]]
+                k = base - BASE + off
+                ins = struct.unpack_from("<I", image, k)[0]
+                if t in (7, 8) and sym["st_info"]["type"] == "STT_SECTION" and sym["st_shndx"] not in where:
+                    # $gp-relative literal: retail's pool entry with the same bytes
+                    size = 8 if sections[sym["st_shndx"]].name.startswith(".lit8") else 4
+                    a = literal(sym["st_shndx"], sext16(ins & 0xFFFF) + gp0, size)
+                    d = a - GP
+                    if not -0x8000 <= d < 0x8000:
+                        raise Link(f"LINK {twin}: literal out of $gp's reach")
+                    struct.pack_into("<I", image, k, (ins & 0xFFFF0000) | (d & 0xFFFF))
+                    continue
+                a = value(sym)
+                if t == 2:  # R_MIPS_32
+                    struct.pack_into("<I", image, k, (ins + a) & 0xFFFFFFFF)
+                elif t == 4:  # R_MIPS_26
+                    tgt = a + ((ins & 0x3FFFFFF) << 2)
+                    struct.pack_into("<I", image, k, (ins & 0xFC000000) | ((tgt >> 2) & 0x3FFFFFF))
+                elif t == 5:  # R_MIPS_HI16: at its LO16
+                    hi.append((k, sym.name or r["r_info_sym"], ins, a))
+                elif t == 6:  # R_MIPS_LO16
+                    lo = sext16(ins & 0xFFFF)
+                    key = sym.name or r["r_info_sym"]
+                    full = None
+                    for hk, hname, hins, ha in [h for h in hi if h[1] == key]:
+                        full = ha + ((hins & 0xFFFF) << 16) + lo
+                        struct.pack_into("<I", image, hk, (hins & 0xFFFF0000) | (((full + 0x8000) >> 16) & 0xFFFF))
+                    hi = [h for h in hi if h[1] != key]
+                    if full is None:
+                        full = a + lo
+                    struct.pack_into("<I", image, k, (ins & 0xFFFF0000) | (full & 0xFFFF))
+                    if not (BASE <= full < LIMIT) and sections[target]["sh_flags"] & 4:
+                        refs.append(full & 0xFFFFFFFF)
+                elif t in (7, 8):  # R_MIPS_GPREL16 / LITERAL
+                    full = a + sext16(ins & 0xFFFF) + (gp0 if g0 or sym["st_info"]["bind"] == "STB_LOCAL" else 0)
+                    d = full - GP
+                    if not -0x8000 <= d < 0x8000:
+                        raise Link(f"LINK {twin}: {sym.name or 'a section'} is out of $gp's reach")
+                    struct.pack_into("<I", image, k, (ins & 0xFFFF0000) | (d & 0xFFFF))
+                    if sections[target]["sh_flags"] & 4:
+                        refs.append(full & 0xFFFFFFFF)
+                else:
+                    raise Link(f"LINK {twin}: relocation type {t} not handled")
+            if hi:
+                raise Link(f"LINK {twin}: a %hi without its %lo")
+        return bytes(image), entry, refs
 
 
 # the instructions whose immediate forms an address from a base register: addiu, the loads and
@@ -1772,7 +1774,11 @@ def merge(files):
                 if len(p) == 3 and not (p[2].startswith("no-states") and with_states(verdicts.get((p[0], p[1]), ""))):
                     verdicts[(p[0], p[1])] = p[2]
     write_gates(verdicts)
-    print(f"merge: {len(verdicts)} verdicts into {os.path.relpath(TABLE, ROOT)}")
+    try:
+        table_label = os.path.relpath(TABLE, ROOT)
+    except ValueError:
+        table_label = TABLE
+    print(f"merge: {len(verdicts)} verdicts into {table_label}")
 
 
 # --- capturing -------------------------------------------------------------------------------
