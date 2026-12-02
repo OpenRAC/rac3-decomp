@@ -302,7 +302,7 @@ boot_elf	func_0012C570	1	-
 boot_elf	func_0012C638	1	-
 boot_elf	func_0012C820	1	-
 boot_elf	func_0012C908	1	-
-boot_elf	func_0012C99C	1	-
+boot_elf	func_0012C99C	1	boot_elf: starts on a 4-mod-8 address here; C starts 8-aligned
 boot_elf	func_0012CB88	1	-
 boot_elf	func_0012CCC8	1	-
 boot_elf	func_0012CE48	1	-
@@ -5018,7 +5018,7 @@ levels	func_L01_003F1188	51	-
 levels	func_L01_003F1478	34	-
 levels	func_L01_003F1600	34	-
 levels	func_L01_003F1680	34	-
-levels	func_L01_003F1740	51	-
+levels	func_L01_003F1740	50	level_39: +0x1C: the instruction differs
 levels	func_L01_003F1760	51	-
 levels	func_L01_003F1780	51	-
 levels	func_L01_003F17A0	51	-
@@ -5261,7 +5261,7 @@ levels	func_L01_004226C8	34	-
 levels	func_L01_004227D8	34	-
 levels	func_L01_004228B0	34	-
 levels	func_L01_00422FE0	35	-
-levels	func_L01_00423000	47	-
+levels	func_L01_00423000	46	level_39: +0x1C: the instruction differs
 levels	func_L01_00423020	51	-
 levels	func_L01_00423040	51	-
 levels	func_L01_004234E8	16	-
@@ -5719,7 +5719,7 @@ levels	func_L01_00460EA8	51	-
 levels	func_L01_00460FF0	51	-
 levels	func_L01_004613A8	51	-
 levels	func_L01_00461818	51	-
-levels	func_L01_00461BB8	51	-
+levels	func_L01_00461BB8	34	level_39: not built;level_40: not built;level_41: not built;level_42: not built;level_43: not built;level_44: not built;level_45: not built;level_46: not built;level_47: not built;level_48: not built;level_49: not built;level_50: not built;level_51: not built;level_52: not built;level_53: not built;level_54: not built;level_55: not built
 levels	func_L01_00461E08	50	-
 levels	func_L01_00461F70	51	-
 levels	func_L01_004620A8	51	-
@@ -5757,7 +5757,7 @@ levels	func_L01_004660F8	51	-
 levels	func_L01_004661F0	51	-
 levels	func_L01_00466588	34	-
 levels	func_L01_004665A0	34	-
-levels	func_L01_00466710	51	-
+levels	func_L01_00466710	34	level_39: not built;level_40: not built;level_41: not built;level_42: not built;level_43: not built;level_44: not built;level_45: not built;level_46: not built;level_47: not built;level_48: not built;level_49: not built;level_50: not built;level_51: not built;level_52: not built;level_53: not built;level_54: not built;level_55: not built
 levels	func_L01_00466DB8	51	-
 levels	func_L01_00466E40	51	-
 levels	func_L01_00466F98	51	-
@@ -6240,6 +6240,7 @@ levels	func_L01_00494F98	34	-
 levels	func_L01_00494FF0	35	-
 levels	func_L01_00495010	35	-
 levels	func_L01_00495030	34	-
+levels	func_L01_00495088	34	-
 levels	func_L01_004962F0	34	-
 levels	func_L01_00496338	35	-
 levels	func_L01_00496358	35	-
@@ -6649,8 +6650,8 @@ levels	func_L01_004D2110	51	-
 levels	func_L01_004D2118	51	-
 levels	func_L01_004D21E0	34	-
 levels	func_L01_004D23E8	34	-
-levels	func_L01_004D2470	34	-
-levels	func_L01_004D2498	34	-
+levels	func_L01_004D2470	34	level_39: +0x10: the instruction differs;level_40: +0x10: the instruction differs;level_41: +0x10: the instruction differs;level_42: +0x10: the instruction differs;level_43: +0x10: the instruction differs;level_44: +0x10: the instruction differs;level_45: +0x10: the instruction differs;level_46: +0x10: the instruction differs;level_47: +0x10: the instruction differs;level_48: +0x10: the instruction differs;level_49: +0x10: the instruction differs;level_50: +0x10: the instruction differs;level_51: +0x10: the instruction differs;level_52: +0x10: the instruction differs;level_53: +0x10: the instruction differs;level_54: +0x10: the instruction differs;level_55: +0x10: the instruction differs
+levels	func_L01_004D2498	34	level_39: +0x10: the instruction differs;level_40: +0x10: the instruction differs;level_41: +0x10: the instruction differs;level_42: +0x10: the instruction differs;level_43: +0x10: the instruction differs;level_44: +0x10: the instruction differs;level_45: +0x10: the instruction differs;level_46: +0x10: the instruction differs;level_47: +0x10: the instruction differs;level_48: +0x10: the instruction differs;level_49: +0x10: the instruction differs;level_50: +0x10: the instruction differs;level_51: +0x10: the instruction differs;level_52: +0x10: the instruction differs;level_53: +0x10: the instruction differs;level_54: +0x10: the instruction differs;level_55: +0x10: the instruction differs
 levels	func_L01_004D24C0	34	-
 levels	func_L01_004D25D0	51	-
 levels	func_L01_004D2DC8	50	level_39: fe_func_003B03A8 should be 0x00605CF8, the bytes make it 0x00599390
@@ -9675,6 +9676,7 @@ levels	func_L17_003BED98	1	-
 levels	func_L17_003BEE50	1	-
 levels	func_L17_003BEEE8	1	-
 levels	func_L17_003C6910	1	-
+levels	func_L17_003C6DA0	1	-
 levels	func_L17_003C77C0	1	-
 levels	func_L17_003C7A18	1	-
 levels	func_L17_003F2EB8	1	-
@@ -11367,7 +11369,7 @@ levels	func_L39_004B80A0	1	-
 levels	func_L39_004B80D8	1	-
 levels	func_L39_004B8150	1	-
 levels	func_L39_004B8190	1	-
-levels	func_L39_004B8208	0	level_39: no object of the block alone checks MATCH
+levels	func_L39_004B8208	1	-
 levels	func_L39_004B87B0	1	-
 levels	func_L39_004B9078	1	-
 levels	func_L39_004B9160	1	-
@@ -11383,7 +11385,7 @@ levels	func_L39_004B9C78	1	-
 levels	func_L39_004B9C88	1	-
 levels	func_L39_004BA208	1	-
 levels	func_L39_004BA560	1	-
-levels	func_L39_004BAA78	0	level_39: no object of the block alone checks MATCH
+levels	func_L39_004BAA78	1	-
 levels	func_L39_004BB1E8	1	-
 levels	func_L39_004BB368	1	-
 levels	func_L39_004BB3F0	1	-
@@ -12191,7 +12193,7 @@ levels	func_L39_004ED578	1	-
 levels	func_L39_004ED6A8	1	-
 levels	func_L39_004ED810	1	-
 levels	func_L39_004ED820	1	-
-levels	func_L39_004ED888	1	-
+levels	func_L39_004ED888	0	level_39: no object of the block alone checks MATCH
 levels	func_L39_004EDE58	1	-
 levels	func_L39_004EE378	1	-
 levels	func_L39_004EE670	1	-
@@ -13164,7 +13166,7 @@ levels	func_L39_005517C8	17	-
 levels	func_L39_00551918	17	-
 levels	func_L39_00551A38	17	-
 levels	func_L39_00551E00	17	-
-levels	func_L39_00551FD0	17	-
+levels	func_L39_00551FD0	0	level_39: no object of the block alone checks MATCH;level_40: no object of the block alone checks MATCH;level_41: no object of the block alone checks MATCH;level_42: no object of the block alone checks MATCH;level_43: no object of the block alone checks MATCH;level_44: no object of the block alone checks MATCH;level_45: no object of the block alone checks MATCH;level_46: no object of the block alone checks MATCH;level_47: no object of the block alone checks MATCH;level_48: no object of the block alone checks MATCH;level_49: no object of the block alone checks MATCH;level_50: no object of the block alone checks MATCH;level_51: no object of the block alone checks MATCH;level_52: no object of the block alone checks MATCH;level_53: no object of the block alone checks MATCH;level_54: no object of the block alone checks MATCH;level_55: no object of the block alone checks MATCH
 levels	func_L39_005521F8	17	-
 levels	func_L39_00553148	17	-
 levels	func_L39_005537B8	17	-
@@ -13538,7 +13540,7 @@ levels	func_L39_005C3EA0	17	-
 levels	func_L39_005C4350	1	-
 levels	func_L39_005C4B80	17	-
 levels	func_L39_005C5428	17	-
-levels	func_L39_005C5838	17	-
+levels	func_L39_005C5838	0	level_39: not built;level_40: not built;level_41: not built;level_42: not built;level_43: not built;level_44: not built;level_45: not built;level_46: not built;level_47: not built;level_48: not built;level_49: not built;level_50: not built;level_51: not built;level_52: not built;level_53: not built;level_54: not built;level_55: not built
 levels	func_L39_005C5C20	17	-
 levels	func_L39_005C6678	17	-
 levels	func_L39_005C6980	17	-
@@ -13583,7 +13585,7 @@ levels	func_L39_005D6AE0	17	-
 levels	func_L39_005D6DC8	17	-
 levels	func_L39_005D72E8	17	-
 levels	func_L39_005D7360	1	-
-levels	func_L39_005D7398	17	-
+levels	func_L39_005D7398	0	level_39: not built;level_40: not built;level_41: not built;level_42: not built;level_43: not built;level_44: not built;level_45: not built;level_46: not built;level_47: not built;level_48: not built;level_49: not built;level_50: not built;level_51: not built;level_52: not built;level_53: not built;level_54: not built;level_55: not built
 levels	func_L39_005D73C8	17	-
 levels	func_L39_005D7670	17	-
 levels	func_L39_005D7C18	17	-
@@ -13723,7 +13725,7 @@ levels	func_L39_005EBDA0	17	-
 levels	func_L39_005EDE28	17	-
 levels	func_L39_005EEF00	17	-
 levels	func_L39_005EEFF0	17	-
-levels	func_L39_005EFFE8	17	-
+levels	func_L39_005EFFE8	0	level_39: not built;level_40: not built;level_41: not built;level_42: not built;level_43: not built;level_44: not built;level_45: not built;level_46: not built;level_47: not built;level_48: not built;level_49: not built;level_50: not built;level_51: not built;level_52: not built;level_53: not built;level_54: not built;level_55: not built
 levels	func_L39_005F0FA0	17	-
 levels	func_L39_005F1058	17	-
 levels	func_L39_005F1130	17	-
@@ -13754,7 +13756,7 @@ levels	func_L39_005F9038	17	-
 levels	func_L39_005F91C8	17	-
 levels	func_L39_005F9608	17	-
 levels	func_L39_005F9670	17	-
-levels	func_L39_005F9780	17	-
+levels	func_L39_005F9780	0	level_39: not built;level_40: not built;level_41: not built;level_42: not built;level_43: not built;level_44: not built;level_45: not built;level_46: not built;level_47: not built;level_48: not built;level_49: not built;level_50: not built;level_51: not built;level_52: not built;level_53: not built;level_54: not built;level_55: not built
 levels	func_L39_005FABD0	17	-
 levels	func_L39_005FB8A8	17	-
 levels	func_L39_005FBBC0	17	-
@@ -13816,8 +13818,8 @@ levels	func_L39_00606D90	17	-
 levels	func_L39_00606E40	17	-
 levels	func_L39_006070C0	17	-
 levels	func_L39_00607330	17	-
-levels	func_L39_006073C8	17	-
-levels	func_L39_006073F0	17	-
+levels	func_L39_006073C8	0	level_39: not built;level_40: not built;level_41: not built;level_42: not built;level_43: not built;level_44: not built;level_45: not built;level_46: not built;level_47: not built;level_48: not built;level_49: not built;level_50: not built;level_51: not built;level_52: not built;level_53: not built;level_54: not built;level_55: not built
+levels	func_L39_006073F0	0	level_39: not built;level_40: not built;level_41: not built;level_42: not built;level_43: not built;level_44: not built;level_45: not built;level_46: not built;level_47: not built;level_48: not built;level_49: not built;level_50: not built;level_51: not built;level_52: not built;level_53: not built;level_54: not built;level_55: not built
 levels	func_L39_00607418	17	-
 levels	func_L39_00607498	17	-
 levels	func_L39_006077F8	17	-
@@ -14388,7 +14390,7 @@ levels	func_L39_00675320	17	-
 levels	func_L39_00675390	17	-
 levels	func_L39_00675540	17	-
 levels	func_L39_006755F0	17	-
-levels	func_L39_00675DC8	17	-
+levels	func_L39_00675DC8	0	level_39: not built;level_40: not built;level_41: not built;level_42: not built;level_43: not built;level_44: not built;level_45: not built;level_46: not built;level_47: not built;level_48: not built;level_49: not built;level_50: not built;level_51: not built;level_52: not built;level_53: not built;level_54: not built;level_55: not built
 levels	func_L39_00675F10	17	-
 levels	func_L39_00676068	17	-
 levels	func_L39_00676910	17	-
@@ -14421,7 +14423,7 @@ levels	func_L39_00677B40	17	-
 levels	func_L39_00677B88	17	-
 levels	func_L39_00677BB8	17	-
 levels	func_L39_00677CB8	17	-
-levels	func_L39_00677D90	1	-
+levels	func_L39_00677D90	0	level_39: not built
 levels	func_L39_00677EF0	17	-
 levels	func_L39_00678170	1	-
 levels	func_L39_006793D8	17	-
@@ -15628,7 +15630,7 @@ levels	func_L40_003F4050	12	-
 levels	func_L40_003F42F0	12	-
 levels	func_L40_003F4638	12	-
 levels	func_L40_003F4E20	12	-
-levels	func_L40_003F4FF8	12	-
+levels	func_L40_003F4FF8	0	level_40: no object of the block alone checks MATCH;level_41: no object of the block alone checks MATCH;level_42: no object of the block alone checks MATCH;level_43: no object of the block alone checks MATCH;level_44: no object of the block alone checks MATCH;level_45: no object of the block alone checks MATCH;level_50: no object of the block alone checks MATCH;level_51: no object of the block alone checks MATCH;level_52: no object of the block alone checks MATCH;level_53: no object of the block alone checks MATCH;level_54: no object of the block alone checks MATCH;level_55: no object of the block alone checks MATCH
 levels	func_L40_003F51A0	12	-
 levels	func_L40_003F5248	12	-
 levels	func_L40_003F5880	12	-
@@ -15855,7 +15857,7 @@ levels	func_L40_00545BF0	16	-
 levels	func_L41_003ED228	6	-
 levels	func_L41_003EDA60	6	-
 levels	func_L41_00413C98	2	-
-levels	func_L41_00414160	6	-
+levels	func_L41_00414160	0	level_41: not built;level_42: not built;level_44: not built;level_51: not built;level_52: not built;level_54: not built
 levels	func_L41_00414900	6	-
 levels	func_L41_00414980	6	-
 levels	func_L41_004149E0	6	-
@@ -15887,7 +15889,7 @@ levels	func_L48_003DFAD0	1	-
 levels	func_L48_003E05D0	1	-
 levels	func_U_L01_003186A8	34	-
 levels	func_U_L01_00395480	34	-
-levels	func_U_L01_003E4008	51	-
+levels	func_U_L01_003E4008	34	level_39: not built;level_40: not built;level_41: not built;level_42: not built;level_43: not built;level_44: not built;level_45: not built;level_46: not built;level_47: not built;level_48: not built;level_49: not built;level_50: not built;level_51: not built;level_52: not built;level_53: not built;level_54: not built;level_55: not built
 levels	func_U_L01_004642F0	51	-
 levels	func_U_L01_00471F78	34	-
 levels	func_U_L03_0039FEF0	1	-
