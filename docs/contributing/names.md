@@ -78,3 +78,20 @@ A name is given to one symbol only. Held back as candidates for now:
   column says `matched C`; the evidence says what the function takes and does, names its callees
   by their rows here, and ends with "Read in FILE.c". Tier: descriptive (a front-end function stays
   a candidate, above).
+- **OpenSSL source** (OpenSSL 0.9.x, which the DNAS library in level 39 links): a level 39 function
+  whose matched C follows a function of OpenSSL's public source (`openssl-0.9.6.tar.gz` from
+  openssl.org; 0.9.4 where 0.9.6 builds the function from a macro) gets that function's name, in
+  0.9.6's spelling (`des_encrypt`, not 0.9.7's `DES_encrypt1`). The evidence names the source file,
+  quotes the comment on the matched C that identifies it, gives the library and function code its
+  error call passes to `ERR_put_error` (func_L39_004BC6C8) where that code names the function in
+  0.9.6's `*_F_*` defines, and ends with "Read in FILE.c". Tiers: recovered where the error code
+  names the function; descriptive otherwise (DNAS's numbering differs from 0.9.6's for some codes,
+  such as `SSL_write`'s 209 for 0.9.6's 208, so a code that disagrees does not count against the
+  name); candidate where the name is also an identifier in `src/` (above), or where the function
+  is still assembly here and its draft in `nonmatching/` is what was read.
+- **phkmalloc source** (FreeBSD's phkmalloc, `lib/libc/stdlib/malloc.c` of FreeBSD 4.0): the DNAS
+  library's allocator in level 39 is phkmalloc on a fixed arena, so its functions get phkmalloc's
+  names (descriptive), from the code and the warnings it passes to `wrtwarning`. Its public calls
+  are renamed in this build, and their own strings give the names (recovered): `malloc_func` is
+  `" in _sce_dnas_malloc():"` where phkmalloc has `" in malloc():"`, and `_sce_dnas_malloc`
+  reports `"call _sce_dnas_malloc_init() first."`. The evidence ends with "Read in FILE.c".
