@@ -9,7 +9,8 @@ nothing it reads has changed, --force-setup to run it in full; then tools/resolv
 tools/build.py --target level_NN, which prints MATCH when the built ELF is baserom/levels/'s byte
 for byte. Then the built program is converted back to the disc's format and its SHA-1 checked
 against config/levels/levels.tsv's overlay_sha1: the disc's own bytes. -P levels run at once,
-each compiling -j files at a time. Each level's log is build/levels/<NN_name>/build.log.
+each compiling -j files at a time. Results print in completion order. Each level's log is
+build/levels/<NN_name>/build.log.
 
 The builds reuse unchanged objects (tools/objcache.py; build/objcache/, shared by the levels built
 at once): after a change, a level compiles only the files it reaches. --no-cache builds every
@@ -21,7 +22,7 @@ import hashlib
 import os
 import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -84,7 +85,9 @@ def main():
     numbers = a.levels or sorted(levels.NAMES)
     bad = 0
     with ThreadPoolExecutor(a.parallel) as ex:
-        for n, ok, msg in ex.map(lambda n: one(n, a), numbers):
+        builds = [ex.submit(one, n, a) for n in numbers]
+        for build in as_completed(builds):
+            n, ok, msg = build.result()
             print("%s: %s" % (levels.dirname(n), msg), flush=True)
             bad += not ok
     print("%d of %d levels match" % (len(numbers) - bad, len(numbers)))
