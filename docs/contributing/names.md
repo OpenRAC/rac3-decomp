@@ -78,3 +78,13 @@ A name is given to one symbol only. Held back as candidates for now:
   column says `matched C`; the evidence says what the function takes and does, names its callees
   by their rows here, and ends with "Read in FILE.c". Tier: descriptive (a front-end function stays
   a candidate, above).
+- **OpenSSL source** (OpenSSL 0.9.x, which the DNAS library in level 39 links): a level 39 function
+  whose matched C follows a function of OpenSSL's public source (`openssl-0.9.6.tar.gz` from
+  openssl.org; 0.9.4 where 0.9.6 builds the function from a macro) gets that function's name, in
+  0.9.6's spelling (`des_encrypt`, not 0.9.7's `DES_encrypt1`). The evidence names the source file,
+  quotes the comment on the matched C that identifies it, gives the library and function code its
+  error call passes to `ERR_put_error` (func_L39_004BC6C8) where that code names the function in
+  0.9.6's `*_F_*` defines, and ends with "Read in FILE.c". Tiers: recovered where the error code
+  names the function; descriptive otherwise (DNAS's numbering differs from 0.9.6's for some codes,
+  such as `SSL_write`'s 209 for 0.9.6's 208, so a code that disagrees does not count against the
+  name); candidate where the name is also an identifier in `src/` (above).
