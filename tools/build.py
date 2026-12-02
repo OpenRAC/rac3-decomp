@@ -28,11 +28,10 @@ one-file change compiles and assembles only what that change reaches; linking, f
 check always run. --no-cache (or UYA_NO_CACHE=1) builds everything again; the output is byte for
 byte the same either way (docs/build/incremental.md).
 """
-import argparse, os, re, shutil, stat, subprocess, sys
+import argparse, os, re, stat, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-import ee29  # noqa: E402
 import objcache  # noqa: E402
 import targets  # noqa: E402
 ASFLAGS = ["-I", "include", "-EL", "-mips3", "-mcpu=5900", "-mabi=eabi"]
@@ -86,10 +85,6 @@ def main():
     args = ap.parse_args()
     tc = os.path.abspath(os.path.expanduser(args.toolchain))
     runner = args.runner
-    level_runner = ee29.level_39_runner()
-    if level_runner and (os.path.basename(level_runner).lower() in ("wibo", "wibo.exe")
-                         or not shutil.which(level_runner)):
-        ap.error("Level 39 requires Wine for Sony 2.9. Install wine or set UYA_EE29_RUNNER to a Wine launcher.")
     exe = lambda name: [runner, os.path.join(tc, "bin", name)]
     cache = objcache.Cache(enabled=not args.no_cache)
     as_tools = [tc, objcache.which(runner)]
