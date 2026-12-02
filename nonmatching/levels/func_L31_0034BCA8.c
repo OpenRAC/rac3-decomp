@@ -1,3 +1,13 @@
+/* B (2026-12-02): cause found in the -da dumps; not reachable without a reused variable. After cse the
+ * then-block conversion is `p = 148; p = asm(p)` (148 is cvtws_asm's inline return variable, i.e. the
+ * mov.s copy), and combine folds the copy into the asm input. The output is then a fresh pseudo next to a
+ * global input that local-alloc cannot tie, so it gets $f0. Retail's in-place cvt.s.w $f1,$f1 needs the
+ * target to be cse's canonical register, so that cse's copy swap rewrites the asm into `G = asm(G)`. That
+ * only happens when the variable lives past the cse block or is first used before it. In retail $f1 holds
+ * only 1.0/(1-p) before that point and the loop divisor after it, so this means variable reuse. The
+ * divisor reuse (s7) matches. `t = 1.0f - p; pos = t * 30.0f;` makes the swap happen, but t is then global
+ * and 1.0 can no longer tie with it: 1.0 loses $f1 to the 0.0714 const/div qty, giving 10 rows (f1/f2
+ * swapped). Reusing p as the integer part: 6 (the early p moves to $f4). */
 /* s7 (2026-12-01, rejected): a form that MATCHES exists but is steering, so it is not used: `t = cvtws_asm(pos); d = t; d = cvtsw_asm(d); if (pos - d != 0.0f) { t = cvtsw_asm(t); frac = pos - t; ...}` with the same t reused later as the loop divisor (`t = D_L31_001DD1FC;` before the loop, `/ t` inside). The reuse only serves to make t outlive the then-block, so cse keeps the then-block copy as the register that the second conversion converts in place (retail cvt.s.w $f1,$f1). Without the reuse (the divisor read from the global): 2 rows. The game's double-macro spelling `pos - cvtsw_asm(cvtws_asm(pos))` in the test and in frac: 125 positional. */
 /* s1 (2026-11-30): 2 diff (was 125) with the divs row func_L31_0034BCA8 2 2 2 (now in config/levels/divs_nops.txt). The two cvt.s.w no longer merge when each site converts in place in a variable that lives beyond the block: d = cvtws_asm(pos); d = cvtsw_asm(d); if (pos - d != 0.0f) { p = cvtws_asm(pos); p = cvtsw_asm(p); frac = pos - p; (cse makes d the canonical register, so overwriting d drops the first conversion from its table; with a block-local first variable the inline temporary stays canonical and the conversions merge). Left: retail converts the copy in place (cvt.s.w $f1, $f1; sub.s $f20, $f21, $f1), here the second conversion writes $f0: after cse the copy p = x is folded into the asm input, and the output takes the lowest free register. Second variable d, t, p or frac: the same 2. */
 /* r2i (2026-11-30): the then-block frac in do-while(0) (cuts cse): 125; the FRAC idiom pos - cvtsw_asm(cvtws_asm(pos)) at both sites, with and without do-while(0): 125, the two cvt.s.w still merge. */

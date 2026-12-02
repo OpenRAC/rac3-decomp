@@ -1,3 +1,12 @@
+/* C (2026-12-02): still 4. The sched1 dump (a level-aware copy of tools/sched_explain.py with -da) confirms
+ * the tie: 590 ($a1 = r296, REG_DEAD) weighs 0 against 1 for 588 ($a0 = frame+0x60), so 590 wins whenever
+ * both are ready. Links from sched1 survive into sched2, so only sched1's pick matters. A pointer to retreat
+ * set at the function's top makes $a0's move weigh 0 too, and sched1 then issues it first (by luid), but the
+ * pointer takes $s7 (285). An inline retreat helper (taking p, or &p->origin/&p->dir) and a scoped pointer
+ * used by both the call and the add (cse/combine fold it back) stay at 4. Retail needs one of two things, and
+ * no plain C was found for either: a dying &retreat pseudo that reload turns back into addiu $a0,$sp,0x60 (a
+ * REG_EQUIV, which needs a REG_EQUAL note gcc does not put on a frame address), or $a1's move not ready at
+ * t = 1. */
 /* w2 (2026-12-02): 4 diff. The two identical move/collide arms as one static __inline__ helper: 280 (frame 0xb0 to 0xc0, two more saved registers), so retail has both copies written out. */
 /* r2b (2026-11-30): retail's move $a1,$s3 also reads the PRE copy (daddu $19,$16 set after the distance call), and s3 is not used after the call, so retail's 590 also had a death; the tie must have come from 588 having one too (a dying pointer to retreat that cse cannot fold back) or 590 not ready. Nothing new compiled to fewer than 4. */
 /* w2c (2026-11-30): the retreat scale through the damage local, point = &p->dir for the call, a (f32)-cast scale: all 4. */
