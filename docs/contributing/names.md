@@ -87,4 +87,5 @@ A name is given to one symbol only. Held back as candidates for now:
   0.9.6's `*_F_*` defines, and ends with "Read in FILE.c". Tiers: recovered where the error code
   names the function; descriptive otherwise (DNAS's numbering differs from 0.9.6's for some codes,
   such as `SSL_write`'s 209 for 0.9.6's 208, so a code that disagrees does not count against the
-  name); candidate where the name is also an identifier in `src/` (above).
+  name); candidate where the name is also an identifier in `src/` (above), or where the function
+  is still assembly here and its draft in `nonmatching/` is what was read.

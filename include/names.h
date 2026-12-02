@@ -1339,7 +1339,6 @@
 #define DSA_verify func_L39_004ED228
 #define RSA_sign_ASN1_OCTET_STRING func_L39_004ED578
 #define RSA_verify_ASN1_OCTET_STRING func_L39_004ED6A8
-#define SHA1_Update func_L39_004ED888
 #define sha1_block func_L39_004EDE58
 #define SHA1_Final func_L39_004EE378
 #define DSA_sign func_L39_004EE670
