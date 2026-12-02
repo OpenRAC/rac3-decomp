@@ -1,3 +1,10 @@
+/* B (2026-12-02): confirms r2b. The sched1 and sched2 dumps (-fsched-verbose-5) agree: hi, [10] and [8] all
+ * have prio 5 and 2 dependents, and neither pass adds a hard-register dependence, so sched2 keeps sched1's
+ * order. Retail's [8]-first order must therefore already come out of sched1, which follows source order.
+ * Local-alloc model: with [8] first, retail's registers need [10] ranked last, below hi, with bolts ranked
+ * first. That needs [10] global, or extra insns inside the block. No plain variable does it: [10] global
+ * through a function-scope `rolling` gives 14 (the qtys reshuffle). The inline form `D[8] + D[10] < bolts`
+ * and each order of the locals give 6, or 7 for rolling, shown, bolts. */
 /* r2b (2026-11-30): sched1/sched2 explain: block 9 ties hi, [10], [8] at p=5 / deps=2 and goes by luid; local-alloc model: with [10] first, [10] and hi tie (life 3) and hi wins a0, retail's registers; with [8] first [10] lives 2 and outranks bolts and hi. Retail needs [8] first with [10] living >= 3 insns, which no plain wording gives. Still 4. */
 /* w2a (2026-11-30), tried without gain: the second test's [8]/[10] read through the `tallies` local (one or both) or as tallies[2] fields: 92-154 (tallies stays a live pseudo in $t0). */
 /* PAL near miss (sol-2): 4 words differ with the file's flags; the two tally-word loads appear in reverse order at the gain-start check. */

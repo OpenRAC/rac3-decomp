@@ -33,7 +33,13 @@ TABLES = {
     "pal_pairs": ROOT / "config" / "frontend_pairs.tsv",
     "us_pairs": ROOT / "config" / "us" / "frontend_pairs.tsv",
 }
-NAME = re.compile(r"\bfunc_[0-9A-Za-z_]+\b")
+C_OWNER = re.compile(
+    r"^[ \t]*(?:/\*[ \t]*localdecomp:start[ \t]+|"
+    r'(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT)\([ \t]*"[^"\n]*",[ \t]*)'
+    r"(func_\w+)\b",
+    re.MULTILINE,
+)
+ASM_LABEL = re.compile(r"^[ \t]*(func_\w+):", re.MULTILINE)
 
 
 def rows(path: Path):
@@ -58,11 +64,17 @@ def copies(path: Path) -> dict[str, str]:
 
 
 def source_names() -> set[str]:
-    """Every func_ name src/ mentions: definitions, INCLUDE_ASM and LINKER_REMNANT lines."""
+    """Names owned by a source block, assembly marker, or assembly label."""
     names = set()
-    for f in SRC.rglob("*"):
-        if f.suffix in (".c", ".h", ".s", ".inc") and f.is_file():
-            names.update(NAME.findall(f.read_text(errors="replace")))
+    for path in SRC.rglob("*"):
+        if path.suffix in (".c", ".h"):
+            pattern = C_OWNER
+        elif path.suffix in (".s", ".inc"):
+            pattern = ASM_LABEL
+        else:
+            continue
+        if path.is_file():
+            names.update(pattern.findall(path.read_text(errors="replace")))
     return names
 
 
