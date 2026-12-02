@@ -1,17 +1,17 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 96.215032,
+  "fuzzy_match_percent": 96.386079,
   "total_code": "7530104",
-  "matched_code": "7245092",
-  "matched_code_percent": 96.215032,
+  "matched_code": "7257972",
+  "matched_code_percent": 96.386079,
   "total_functions": 16592,
-  "matched_functions": 16433,
-  "matched_functions_percent": 99.041707,
-  "complete_code": "1241464",
-  "complete_code_percent": 16.486678,
+  "matched_functions": 16438,
+  "matched_functions_percent": 99.071842,
+  "complete_code": "1257888",
+  "complete_code_percent": 16.704789,
   "total_units": 605,
-  "complete_units": 580
+  "complete_units": 581
  },
  "categories": [
   {
@@ -154,30 +154,30 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 96.065577,
+    "fuzzy_match_percent": 96.252497,
     "total_code": "6890668",
-    "matched_code": "6619560",
-    "matched_code_percent": 96.065577,
+    "matched_code": "6632440",
+    "matched_code_percent": 96.252497,
     "total_functions": 13687,
-    "matched_functions": 13537,
-    "matched_functions_percent": 98.90407,
-    "complete_code": "624712",
-    "complete_code_percent": 9.066059,
+    "matched_functions": 13542,
+    "matched_functions_percent": 98.940601,
+    "complete_code": "641136",
+    "complete_code_percent": 9.30441,
     "total_units": 37,
-    "complete_units": 20
+    "complete_units": 21
    }
   },
   {
    "id": "common",
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 95.153819,
+    "fuzzy_match_percent": 95.358821,
     "total_code": "3914092",
-    "matched_code": "3724408",
-    "matched_code_percent": 95.153819,
+    "matched_code": "3732432",
+    "matched_code_percent": 95.358821,
     "total_functions": 7789,
-    "matched_functions": 7682,
-    "matched_functions_percent": 98.626268,
+    "matched_functions": 7685,
+    "matched_functions_percent": 98.664784,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -188,17 +188,17 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 97.264508,
+    "fuzzy_match_percent": 97.427648,
     "total_code": "2976576",
-    "matched_code": "2895152",
-    "matched_code_percent": 97.264508,
+    "matched_code": "2900008",
+    "matched_code_percent": 97.427648,
     "total_functions": 5898,
-    "matched_functions": 5855,
-    "matched_functions_percent": 99.270939,
-    "complete_code": "624712",
-    "complete_code_percent": 20.987605,
+    "matched_functions": 5857,
+    "matched_functions_percent": 99.304849,
+    "complete_code": "641136",
+    "complete_code_percent": 21.539379,
     "total_units": 36,
-    "complete_units": 20
+    "complete_units": 21
    }
   },
   {
@@ -460,17 +460,17 @@
    "id": "level_17",
    "name": "Level 17: Crash Site",
    "measures": {
-    "fuzzy_match_percent": 84.291281,
+    "fuzzy_match_percent": 100.0,
     "total_code": "16424",
-    "matched_code": "13844",
-    "matched_code_percent": 84.291281,
+    "matched_code": "16424",
+    "matched_code_percent": 100.0,
     "total_functions": 32,
-    "matched_functions": 31,
-    "matched_functions_percent": 96.875,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 32,
+    "matched_functions_percent": 100.0,
+    "complete_code": "16424",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -494,13 +494,13 @@
    "id": "level_19",
    "name": "Level 19: Thran Asteroid Belt",
    "measures": {
-    "fuzzy_match_percent": 97.097503,
+    "fuzzy_match_percent": 98.480686,
     "total_code": "164548",
-    "matched_code": "159772",
-    "matched_code_percent": 97.097503,
+    "matched_code": "162048",
+    "matched_code_percent": 98.480686,
     "total_functions": 125,
-    "matched_functions": 122,
-    "matched_functions_percent": 97.6,
+    "matched_functions": 123,
+    "matched_functions_percent": 98.4,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -42299,13 +42299,13 @@
   {
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 95.153819,
+    "fuzzy_match_percent": 95.358821,
     "total_code": "3914092",
-    "matched_code": "3724408",
-    "matched_code_percent": 95.153819,
+    "matched_code": "3732432",
+    "matched_code_percent": 95.358821,
     "total_functions": 7789,
-    "matched_functions": 7682,
-    "matched_functions_percent": 98.626268,
+    "matched_functions": 7685,
+    "matched_functions_percent": 98.664784,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -54708,7 +54708,7 @@
     {
      "name": "func_L01_0035F480",
      "size": "2616",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "425088",
      "metadata": {
       "virtual_address": "3536000"
@@ -60198,7 +60198,7 @@
     {
      "name": "func_L19_003ABBD8",
      "size": "2836",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "738264",
      "metadata": {
       "virtual_address": "3849176"
@@ -87801,7 +87801,7 @@
     {
      "name": "func_L01_00495088",
      "size": "2572",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "1693832",
      "metadata": {
       "virtual_address": "4804744"
@@ -127474,17 +127474,17 @@
   {
    "name": "Level 17: Crash Site",
    "measures": {
-    "fuzzy_match_percent": 84.291281,
+    "fuzzy_match_percent": 100.0,
     "total_code": "16424",
-    "matched_code": "13844",
-    "matched_code_percent": 84.291281,
+    "matched_code": "16424",
+    "matched_code_percent": 100.0,
     "total_functions": 32,
-    "matched_functions": 31,
-    "matched_functions_percent": 96.875,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 32,
+    "matched_functions_percent": 100.0,
+    "complete_code": "16424",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -127670,7 +127670,7 @@
     {
      "name": "func_L17_003C6DA0",
      "size": "2580",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "694696",
      "metadata": {
       "virtual_address": "3960224"
@@ -127777,7 +127777,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/17_crash_site",
     "progress_categories": [
      "level_code",
@@ -127915,13 +127915,13 @@
   {
    "name": "Level 19: Thran Asteroid Belt",
    "measures": {
-    "fuzzy_match_percent": 97.097503,
+    "fuzzy_match_percent": 98.480686,
     "total_code": "164548",
-    "matched_code": "159772",
-    "matched_code_percent": 97.097503,
+    "matched_code": "162048",
+    "matched_code_percent": 98.480686,
     "total_functions": 125,
-    "matched_functions": 122,
-    "matched_functions_percent": 97.6,
+    "matched_functions": 123,
+    "matched_functions_percent": 98.4,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -127967,7 +127967,7 @@
     {
      "name": "func_L19_00307548",
      "size": "2276",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "20040",
      "metadata": {
       "virtual_address": "3175752"

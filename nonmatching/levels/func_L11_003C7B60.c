@@ -1,22 +1,16 @@
-/* w6a (2026-11-30): 308 diff with --flags=@ps2as (was 346): D_L11_001DE604 and D_L11_001D673C are scalar externs
- * (retail's lui/lw), and D_001D52FC is one plain scalar extern read in place at the stick checks (Ps2EeAs gives its
- * $gp form inside the bc1tl delay slot and lui/lw outside, as retail) instead of a pad local fed from the _sda and
- * [] spellings. Tried without gain: index * 0x20 + table and &tab[index] forms, nested early returns, D_001A71A4
- * scalar (334), if/else and goto shapes for the func_0038CAD0 test. Left: the beqz slot fill (slti) at the
- * b46E / n >= 0x11 test, $s0/$s2 for the hero base, and the 0x10 constant's register. Still reads $s3 uninitialised. */
-/* near miss (level 11, Obani Moons): 345-word diff with --as ps2as and the temporary
-   divs_nops row `func_L11_003C7B60 2 2` (472 without the row; 477 with the default
-   assembler). The owning file src/levels/11_obani_moons/L11_003C7B60.c needs @ps2as: retail
-   builds every float constant inline (lui/ori/mtc1). Left: the prologue's table-pointer load
-   order, the hero-base register ($s2 hi / $s0 base in retail), func_0038CAD0's bc1tl versus
-   bc1fl+b (+1 word), and a few float load/mul.s schedules; 60 of the diffs are
-   register/immediate only.
-
-   WARNING: the function reads $s3 before ever writing it (retail does the same; the sole
-   caller does not set it). This C reproduces that with an uninitialized local, which is
-   undefined behaviour and AGENTS.md's "reads registers it never sets" stop signal, so it stays
-   a near miss. A K&R definition is required: a later block of the file calls it with no
-   arguments. The function never sets $2, so it is effectively void. */
+/* w12a: 5 diff (honest). Only diff: func_L01_003E8D48(u2->player, D_001DE4DC_sda * 0.017453292f)
+ * allocates the constant to $f12 and the load to $f0; retail has the constant set first. gcc expand
+ * always emits the load first for `x * const` (fold puts the constant 2nd; force_mem loads op0 first).
+ * Flag line: -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as (file line + @ps2as; the file's other
+ * function func_L11_003C84F0 still MATCHes with it, tested as one file: w12a/full.c).
+ * Fixes from the 308 draft: D_001A4BE0 as one global struct (extern H_3C7B60 D_001A4BE0, direct field
+ * access, no h pointer) -> retail's base recompute from the kept %hi; D_001D545C one plain scalar extern
+ * (Ps2EeAs picks $gp in delay slots, lui/lw elsewhere, as retail); 31/29/17 chain is else-if;
+ * D_001FE990 = 3 / = 0 as if/else; the (0.04, 0.0) calls are func_L11_003C3650 (func_L01_003E8E10 is
+ * 003C36A8 in level 11).
+ * $s3 read before set: `u2 = GC[u2->player].p50` reads its own uninitialised value; same matched
+ * pattern in src/levels/shared/L02_003C5310.c (hero8 = ...(hero8 + 0x94)...).
+ */
 #include "common.h"
 
 
@@ -49,7 +43,11 @@ typedef struct {
 } R_3C7B60;
 
 typedef struct {
-    u8 pad_0[0x170];
+    u8 pad_0[0x80];
+    f32 pos[4];              /* 0x80 */
+    u8 pad_90[0xB0 - 0x90];
+    f32 posB0[4];            /* 0xB0 */
+    u8 pad_C0[0x170 - 0xC0];
     f32 f170;                /* 0x170 */
     u8 pad_174[0x46E - 0x174];
     u8 b46E;                 /* 0x46E */
@@ -66,21 +64,20 @@ typedef struct {
     u8 vehicle_mode;         /* 0x25E4 */
 } H_3C7B60;
 
+extern H_3C7B60 D_001A4BE0;
 typedef struct { u8 pad_100[0x100]; f32 right_x; f32 right_y; } P_3C7B60;
 
 extern u8 *D_L11_001DE604;
 extern u8 D_L11_001E1780[];
 extern s32 D_L11_001D673C;
-extern s32 D_001D545C[];
-__asm__(".extern D_001D545C_sda, 4");
-extern s32 D_001D545C_sda;
+extern s32 D_001D545C;
 extern s32 D_001A71A4[];
 extern P_3C7B60 *D_001D52FC;
 __asm__(".extern D_001FE990_sda, 4");
 extern s32 D_001FE990_sda;
 extern u8 D_001A4C60[];
 extern u8 D_001A4C90[];
-extern u8 D_001A4BE0[];
+
 
 extern f32 D_001DE4B4_sda;
 __asm__(".extern D_001DE4B4_sda, 4");
@@ -120,7 +117,7 @@ extern void func_L01_003E8DB8(s32, f32, f32);
 extern void func_L01_003E9250(s32, f32 *, f32, f32);
 extern f32 func_L01_00510478(f32, f32, f32);
 extern void func_L11_003C36A8(s32, f32, f32);
-extern void func_L01_003E8E10(s32, f32, f32);
+extern void func_L11_003C3650(s32, f32, f32);
 extern void func_L01_003E8C70(s32, s32, f32, f32);
 extern void func_L01_003E8BD0(s32, s32, f32, f32);
 extern void func_L01_003E8C28(s32, f32, f32);
@@ -144,7 +141,7 @@ CU_3C7B60 *cam;
     m = r->m;
     if (m->state == 0) {
         if (!D_L11_001D673C &&
-            (D_001D545C[0] != 0x10 || D_001A71A4[0] != 0x86))
+            (D_001D545C != 0x10 || D_001A71A4[0] != 0x86))
             return;
         v[0] = r->x;
         v[1] = r->y;
@@ -159,12 +156,12 @@ CU_3C7B60 *cam;
     u = *(u8 **)(gc + 0x50);
     if (*(s16 *)(u + 0x86) != 0 ||
         !(D_L11_001D673C ||
-          (D_001D545C_sda == 0x10 && D_001A71A4[0] == 0x86))) {
+          (D_001D545C == 0x10 && D_001A71A4[0] == 0x86))) {
         if (func_L01_00451580((u8 *)D_L11_001E1780 + cam->player * 0x460) >
             D_001DE4E0_sda) {
-            if (D_001D545C_sda != 0xB)
+            if (D_001D545C != 0xB)
                 D_001FE990_sda = 3;
-        } else if (D_001D545C_sda != 0xB) {
+        } else if (D_001D545C != 0xB) {
             D_001FE990_sda = 0;
         }
         func_L01_003E8AD8((u8 *)cam);
@@ -187,8 +184,8 @@ CU_3C7B60 *cam;
         i++;
     } while (i < 6);
 
-    if (((H_3C7B60 *)D_001A4BE0)->vehicle_mode == 2) {
-        if (((H_3C7B60 *)D_001A4BE0)->h1434 != 0 || ((H_3C7B60 *)D_001A4BE0)->f25C4 == 0x5F ||
+    if (D_001A4BE0.vehicle_mode == 2) {
+        if (D_001A4BE0.h1434 != 0 || D_001A4BE0.f25C4 == 0x5F ||
             __builtin_fabsf(D_001D52FC->right_x) >= 0.3f ||
             __builtin_fabsf(D_001D52FC->right_y) >= 0.3f) {
             func_L01_003E8E70(cam->player);
@@ -200,8 +197,8 @@ CU_3C7B60 *cam;
     }
     func_L01_003E8EA8(cam->player);
     func_L01_003E8DB8(cam->player, D_001DE4B8_sda, 0.2f);
-    if (func_0038CAD0(&m->timer) != 0 && !(0.005f < ((H_3C7B60 *)D_001A4BE0)->f170)) {
-        func_L01_003E9250(cam->player, (f32 *)((u8 *)((H_3C7B60 *)D_001A4BE0)->f25C0 + 0xC0),
+    if (func_0038CAD0(&m->timer) != 0 && !(0.005f < D_001A4BE0.f170)) {
+        func_L01_003E9250(cam->player, (f32 *)((u8 *)D_001A4BE0.f25C0 + 0xC0),
                           0.0052359877f, 0.0f);
     }
     if (__builtin_fabsf(D_001D52FC->right_x) >= 0.3f ||
@@ -209,19 +206,19 @@ CU_3C7B60 *cam;
         m->timer = 0xFA;
 
     {
-        H_3C7B60 *h = (H_3C7B60 *)D_001A4BE0;
-        if (h->vehicle_mode == 2) {
+        
+        if (D_001A4BE0.vehicle_mode == 2) {
             u8 *gc2 = (u8 *)D_L11_001E1780 + u2->player * 0x460;
             u2 = *(CU_3C7B60 **)(gc2 + 0x50);
             *(s32 *)(u2->follow + 0x270) = 2;
             n = 0;
-            if (h->b46E)
-                n = (s32)func_L01_00510478(90.0f, h->f4F0, -1.0f);
-            if (h->f25C4 == 0x5F &&
-                (!h->b46E || n >= 0x11)) {
+            if (D_001A4BE0.b46E)
+                n = (s32)func_L01_00510478(90.0f, D_001A4BE0.f4F0, -1.0f);
+            if (D_001A4BE0.f25C4 == 0x5F &&
+                (!D_001A4BE0.b46E || n >= 0x11)) {
                 func_L01_003E8DB8(u2->player, 0.5f, 1.0f);
                 func_L11_003C36A8(u2->player, 0.05f, 0.2f);
-                func_L01_003E8E10(u2->player, 0.04f, 0.0f);
+                func_L11_003C3650(u2->player, 0.04f, 0.0f);
                 func_L01_003E8C70(u2->player, 0, D_001DE4D8_sda, 0.005f);
                 func_L01_003E8BD0(u2->player, 1, D_001DE4CC_sda, 0.01f);
                 func_L01_003E8C28(u2->player, D_001DE4D0_sda, 0.01f);
@@ -232,7 +229,7 @@ CU_3C7B60 *cam;
                 f32 b;
                 f32 t;
                 func_L01_003E8C70(u2->player, 0, D_001DE4D4_sda, 0.03f);
-                if (h->f25CC == 2)
+                if (D_001A4BE0.f25CC == 2)
                     func_L11_003C36A8(u2->player, 0.04f, 0.2f);
                 else
                     func_L11_003C36A8(u2->player, 0.015f, 0.2f);
@@ -251,15 +248,18 @@ CU_3C7B60 *cam;
             {
                 f32 f;
                 f = func_L01_00451580((u8 *)D_L11_001E1780 + u2->player * 0x460);
-                D_001FE990_sda = D_001DE4E0_sda < f ? 3 : 0;
+                if (D_001DE4E0_sda < f)
+                    D_001FE990_sda = 3;
+                else
+                    D_001FE990_sda = 0;
             }
             return;
         }
 
-        if (h->f25C4 == 0x86) {
+        if (D_001A4BE0.f25C4 == 0x86) {
             func_L11_003C36A8(cam->player, 0.05f, 0.2f);
-            func_L01_003E8E10(cam->player, 0.04f, 0.0f);
-            if (D_001D545C[0] == 0x10) {
+            func_L11_003C3650(cam->player, 0.04f, 0.0f);
+            if (D_001D545C == 0x10) {
                 func_L01_003E8C70(cam->player, 0, 0.5f, 0.04f);
                 func_L01_003E8BD0(cam->player, 0, 4.0f, 0.002f);
                 func_L01_003E8C28(cam->player, 2.0f, 0.04f);
@@ -271,8 +271,8 @@ CU_3C7B60 *cam;
             return;
         }
 
-        if (h->f25CC == 2) {
-            if (D_001D545C_sda == 0xB) {
+        if (D_001A4BE0.f25CC == 2) {
+            if (D_001D545C == 0xB) {
                 func_L01_003E8BD0(cam->player, 0, 4.0f, 0.003f);
                 func_L01_003E8C28(cam->player, 7.5f, 0.003f);
             }
@@ -281,10 +281,10 @@ CU_3C7B60 *cam;
             func_L11_003C36A8(cam->player, 0.015f, 0.2f);
         }
 
-        if (h->f25CC == 5) {
+        if (D_001A4BE0.f25CC == 5) {
             func_L01_003E8BD0(cam->player, 0, 4.0f, 0.003f);
             func_L01_003E8C28(cam->player, 6.0f, 0.003f);
-            if (D_001D545C[0] == 0xB) {
+            if (D_001D545C == 0xB) {
                 func_L01_003E8BD0(cam->player, 0, 4.0f, 0.003f);
                 func_L01_003E8C28(cam->player, 7.5f, 0.003f);
             }
@@ -297,14 +297,14 @@ CU_3C7B60 *cam;
         f32 a;
         f32 b;
         f32 t;
-        f = func_0038CF00((u8 *)D_001A4BE0 + 0x80, (u8 *)D_001A4BE0 + 0xB0);
+        f = func_0038CF00(D_001A4BE0.pos, D_001A4BE0.posB0);
         f = f - m->f24;
-        if (D_001D545C[0] == 0xB) {
+        if (D_001D545C == 0xB) {
             if (f > 31.0f)
                 f -= 31.0f;
-            if (f > 29.0f)
+            else if (f > 29.0f)
                 f -= 29.0f;
-            if (f > 17.0f)
+            else if (f > 17.0f)
                 f -= 17.0f;
         }
         if (f > D_001DE4B4_sda)
@@ -312,7 +312,7 @@ CU_3C7B60 *cam;
         else if (f < 0.0f)
             f = 0.0f;
         t = f / D_001DE4B4_sda;
-        if (D_001D545C[0] == 0xB) {
+        if (D_001D545C == 0xB) {
             m->f40 = 7.0f;
             m->f44 = 4.0f;
         }

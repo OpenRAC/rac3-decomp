@@ -1,15 +1,15 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 92.143972,
+  "fuzzy_match_percent": 92.255669,
   "total_code": "7482920",
-  "matched_code": "6825420",
-  "matched_code_percent": 91.213323,
+  "matched_code": "6818028",
+  "matched_code_percent": 91.114538,
   "total_functions": 16589,
-  "matched_functions": 16259,
-  "matched_functions_percent": 98.01073,
-  "complete_code": "917828",
-  "complete_code_percent": 12.26564,
+  "matched_functions": 16243,
+  "matched_functions_percent": 97.914281,
+  "complete_code": "932348",
+  "complete_code_percent": 12.459682,
   "total_units": 594,
   "complete_units": 561
  },
@@ -20,15 +20,15 @@
    "measures": {
     "fuzzy_match_percent": 97.836972,
     "total_code": "638876",
-    "matched_code": "622520",
-    "matched_code_percent": 97.439879,
+    "matched_code": "622032",
+    "matched_code_percent": 97.363495,
     "total_functions": 2912,
-    "matched_functions": 2897,
-    "matched_functions_percent": 99.48489,
-    "complete_code": "517636",
-    "complete_code_percent": 81.022922,
+    "matched_functions": 2896,
+    "matched_functions_percent": 99.450549,
+    "complete_code": "515896",
+    "complete_code_percent": 80.750568,
     "total_units": 557,
-    "complete_units": 543
+    "complete_units": 542
    }
   },
   {
@@ -71,15 +71,15 @@
    "measures": {
     "fuzzy_match_percent": 98.63571,
     "total_code": "164628",
-    "matched_code": "161008",
-    "matched_code_percent": 97.801103,
+    "matched_code": "160520",
+    "matched_code_percent": 97.504677,
     "total_functions": 855,
-    "matched_functions": 849,
-    "matched_functions_percent": 99.298246,
-    "complete_code": "159972",
-    "complete_code_percent": 97.171806,
+    "matched_functions": 848,
+    "matched_functions_percent": 99.181287,
+    "complete_code": "158232",
+    "complete_code_percent": 96.114877,
     "total_units": 238,
-    "complete_units": 232
+    "complete_units": 231
    }
   },
   {
@@ -88,15 +88,15 @@
    "measures": {
     "fuzzy_match_percent": 99.198983,
     "total_code": "155304",
-    "matched_code": "152836",
-    "matched_code_percent": 98.410859,
+    "matched_code": "152348",
+    "matched_code_percent": 98.096636,
     "total_functions": 829,
-    "matched_functions": 825,
-    "matched_functions_percent": 99.517491,
-    "complete_code": "152104",
-    "complete_code_percent": 97.939525,
+    "matched_functions": 824,
+    "matched_functions_percent": 99.396864,
+    "complete_code": "150364",
+    "complete_code_percent": 96.819142,
     "total_units": 222,
-    "complete_units": 218
+    "complete_units": 217
    }
   },
   {
@@ -154,30 +154,30 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 91.612544,
+    "fuzzy_match_percent": 91.734667,
     "total_code": "6844044",
-    "matched_code": "6202900",
-    "matched_code_percent": 90.632088,
+    "matched_code": "6195996",
+    "matched_code_percent": 90.531212,
     "total_functions": 13677,
-    "matched_functions": 13362,
-    "matched_functions_percent": 97.696863,
-    "complete_code": "400192",
-    "complete_code_percent": 5.847303,
+    "matched_functions": 13347,
+    "matched_functions_percent": 97.58719,
+    "complete_code": "416452",
+    "complete_code_percent": 6.084882,
     "total_units": 37,
-    "complete_units": 18
+    "complete_units": 19
    }
   },
   {
    "id": "common",
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 89.342068,
+    "fuzzy_match_percent": 89.433085,
     "total_code": "3883096",
-    "matched_code": "3421068",
-    "matched_code_percent": 88.101556,
+    "matched_code": "3409868",
+    "matched_code_percent": 87.813126,
     "total_functions": 7765,
-    "matched_functions": 7533,
-    "matched_functions_percent": 97.012234,
+    "matched_functions": 7517,
+    "matched_functions_percent": 96.806182,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -188,17 +188,17 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 94.590129,
+    "fuzzy_match_percent": 94.753047,
     "total_code": "2960948",
-    "matched_code": "2781832",
-    "matched_code_percent": 93.950721,
+    "matched_code": "2786128",
+    "matched_code_percent": 94.09581,
     "total_functions": 5912,
-    "matched_functions": 5829,
-    "matched_functions_percent": 98.596076,
-    "complete_code": "400192",
-    "complete_code_percent": 13.515671,
+    "matched_functions": 5830,
+    "matched_functions_percent": 98.612991,
+    "complete_code": "416452",
+    "complete_code_percent": 14.06482,
     "total_units": 36,
-    "complete_units": 18
+    "complete_units": 19
    }
   },
   {
@@ -460,17 +460,17 @@
    "id": "level_17",
    "name": "Level 17: Crash Site",
    "measures": {
-    "fuzzy_match_percent": 84.132841,
+    "fuzzy_match_percent": 100.0,
     "total_code": "16260",
-    "matched_code": "13680",
-    "matched_code_percent": 84.132841,
+    "matched_code": "16260",
+    "matched_code_percent": 100.0,
     "total_functions": 32,
-    "matched_functions": 31,
-    "matched_functions_percent": 96.875,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 32,
+    "matched_functions_percent": 100.0,
+    "complete_code": "16260",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -494,7 +494,7 @@
    "id": "level_19",
    "name": "Level 19: Thran Asteroid Belt",
    "measures": {
-    "fuzzy_match_percent": 93.92545,
+    "fuzzy_match_percent": 95.305841,
     "total_code": "162556",
     "matched_code": "150712",
     "matched_code_percent": 92.713896,
@@ -785,8 +785,8 @@
    "measures": {
     "fuzzy_match_percent": 94.041177,
     "total_code": "840944",
-    "matched_code": "778416",
-    "matched_code_percent": 92.564547,
+    "matched_code": "780132",
+    "matched_code_percent": 92.768603,
     "total_functions": 3039,
     "matched_functions": 3003,
     "matched_functions_percent": 98.8154,
@@ -32905,15 +32905,15 @@
    "measures": {
     "fuzzy_match_percent": 100.0,
     "total_code": "1740",
-    "matched_code": "1740",
-    "matched_code_percent": 100.0,
+    "matched_code": "1252",
+    "matched_code_percent": 71.954023,
     "total_functions": 6,
-    "matched_functions": 6,
-    "matched_functions_percent": 100.0,
-    "complete_code": "1740",
-    "complete_code_percent": 100.0,
+    "matched_functions": 5,
+    "matched_functions_percent": 83.333333,
+    "complete_code": "0",
+    "complete_code_percent": 0.0,
     "total_units": 1,
-    "complete_units": 1
+    "complete_units": 0
    },
    "functions": [
     {
@@ -32972,7 +32972,7 @@
     }
    ],
    "metadata": {
-    "complete": true,
+    "complete": false,
     "source_path": "src/boot_elf/core/12C4B0.c",
     "progress_categories": [
      "core",
@@ -42065,13 +42065,13 @@
   {
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 89.342068,
+    "fuzzy_match_percent": 89.433085,
     "total_code": "3883096",
-    "matched_code": "3421068",
-    "matched_code_percent": 88.101556,
+    "matched_code": "3409868",
+    "matched_code_percent": 87.813126,
     "total_functions": 7765,
-    "matched_functions": 7533,
-    "matched_functions_percent": 97.012234,
+    "matched_functions": 7517,
+    "matched_functions_percent": 96.806182,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -54501,7 +54501,7 @@
     {
      "name": "func_L01_0035E718",
      "size": "2576",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 21.25,
      "address": "421528",
      "metadata": {
       "virtual_address": "3532568"
@@ -59946,7 +59946,7 @@
     {
      "name": "func_L19_003AA000",
      "size": "2828",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 14.67,
      "address": "731008",
      "metadata": {
       "virtual_address": "3842048"
@@ -87495,7 +87495,7 @@
     {
      "name": "func_L01_00491890",
      "size": "2572",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "1679376",
      "metadata": {
       "virtual_address": "4790416"
@@ -127141,17 +127141,17 @@
   {
    "name": "Level 17: Crash Site",
    "measures": {
-    "fuzzy_match_percent": 84.132841,
+    "fuzzy_match_percent": 100.0,
     "total_code": "16260",
-    "matched_code": "13680",
-    "matched_code_percent": 84.132841,
+    "matched_code": "16260",
+    "matched_code_percent": 100.0,
     "total_functions": 32,
-    "matched_functions": 31,
-    "matched_functions_percent": 96.875,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 32,
+    "matched_functions_percent": 100.0,
+    "complete_code": "16260",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -127337,7 +127337,7 @@
     {
      "name": "func_L17_003C4F98",
      "size": "2580",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "688040",
      "metadata": {
       "virtual_address": "3952536"
@@ -127444,7 +127444,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/17_crash_site",
     "progress_categories": [
      "level_code",
@@ -127582,7 +127582,7 @@
   {
    "name": "Level 19: Thran Asteroid Belt",
    "measures": {
-    "fuzzy_match_percent": 93.92545,
+    "fuzzy_match_percent": 95.305841,
     "total_code": "162556",
     "matched_code": "150712",
     "matched_code_percent": 92.713896,
@@ -127634,7 +127634,7 @@
     {
      "name": "func_L19_00307270",
      "size": "2276",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 98.59,
      "address": "19528",
      "metadata": {
       "virtual_address": "3175024"
@@ -138726,8 +138726,8 @@
    "measures": {
     "fuzzy_match_percent": 94.041177,
     "total_code": "840944",
-    "matched_code": "778416",
-    "matched_code_percent": 92.564547,
+    "matched_code": "780132",
+    "matched_code_percent": 92.768603,
     "total_functions": 3039,
     "matched_functions": 3003,
     "matched_functions_percent": 98.8154,

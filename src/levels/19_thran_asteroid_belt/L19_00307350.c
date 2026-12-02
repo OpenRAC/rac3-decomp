@@ -74,5 +74,3 @@ f32 func_L19_003074D8(V_3074D8 *p) {
     return 90.0f;
 }
 /* localdecomp:end func_L19_003074D8 */
-
-INCLUDE_ASM("asm/levels", func_L19_00307548);
