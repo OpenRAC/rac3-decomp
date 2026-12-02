@@ -89,3 +89,9 @@ A name is given to one symbol only. Held back as candidates for now:
   such as `SSL_write`'s 209 for 0.9.6's 208, so a code that disagrees does not count against the
   name); candidate where the name is also an identifier in `src/` (above), or where the function
   is still assembly here and its draft in `nonmatching/` is what was read.
+- **phkmalloc source** (FreeBSD's phkmalloc, `lib/libc/stdlib/malloc.c` of FreeBSD 4.0): the DNAS
+  library's allocator in level 39 is phkmalloc on a fixed arena, so its functions get phkmalloc's
+  names (descriptive), from the code and the warnings it passes to `wrtwarning`. Its public calls
+  are renamed in this build, and their own strings give the names (recovered): `malloc_func` is
+  `" in _sce_dnas_malloc():"` where phkmalloc has `" in malloc():"`, and `_sce_dnas_malloc`
+  reports `"call _sce_dnas_malloc_init() first."`. The evidence ends with "Read in FILE.c".

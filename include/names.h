@@ -1229,6 +1229,17 @@
 #define vidcomic_point_in_view func_L30_0034D8D8
 #define hero_change_state_vidcomic func_L30_004CF4B0
 #define aim_cone_target_search func_L36_00384358
+#define wrterror func_L39_004B5950
+#define wrtwarning func_L39_004B5958
+#define map_pages func_L39_004B5960
+#define malloc_pages func_L39_004B59D8
+#define malloc_bytes func_L39_004B5BE8
+#define imalloc func_L39_004B5F68
+#define irealloc func_L39_004B6108
+#define _sce_dnas_malloc_init func_L39_004B7418
+#define _sce_dnas_malloc func_L39_004B7748
+#define _sce_dnas_free func_L39_004B7A80
+#define _sce_dnas_realloc func_L39_004B7C20
 #define ERR_put_error func_L39_004BC6C8
 #define ERR_get_state func_L39_004BC8B0
 #define lh_new func_L39_004BCA88
@@ -1238,6 +1249,7 @@
 #define lh_doall_arg func_L39_004BCE40
 #define CRYPTO_mem_ctrl func_L39_004BEDE8
 #define CRYPTO_set_mem_functions func_L39_004BEE70
+#define CRYPTO_malloc func_L39_004BEED8
 #define CRYPTO_free func_L39_004BEF28
 #define ssl23_get_client_method func_L39_004BEF58
 #define SSLv23_client_method func_L39_004BEFB8
@@ -1309,6 +1321,7 @@
 #define MD2_Update func_L39_004DF720
 #define md2_block func_L39_004DF820
 #define MD2_Final func_L39_004DFA48
+#define MD5_Init func_L39_004DFB38
 #define OBJ_NAME_init func_L39_004E0280
 #define obj_name_cmp func_L39_004E02C8
 #define obj_name_hash func_L39_004E0340
@@ -1328,6 +1341,7 @@
 #define EVP_VerifyFinal func_L39_004E1478
 #define PEM_do_header func_L39_004E18B8
 #define PEM_read_bio func_L39_004E1DC8
+#define RC2_set_key func_L39_004E9A68
 #define ssl_cert_type func_L39_004EB798
 #define ssl3_generate_key_block func_L39_004EB8B0
 #define ssl3_change_cipher_state func_L39_004EBB10
