@@ -419,6 +419,7 @@ def dump_paths():
 
 def global_key(a):
     """The part of every function's key that is no one function's (see the docstring)."""
+    import objcache
     import progress
     import stamps
     import targets
@@ -447,6 +448,10 @@ def global_key(a):
         h.update(("--%s %s\0" % (flag, value)).encode())
         if value:
             stamps.update(h, [os.path.abspath(value)])
+    ee29_runner = os.environ.get("UYA_EE29_RUNNER")
+    if ee29_runner:
+        stamps.update(h, [objcache.which(ee29_runner)])
+        h.update(("WINEPREFIX=%s\0" % os.environ.get("WINEPREFIX")).encode())
     for k in sorted(os.environ):
         if k.startswith("UYA_"):
             h.update(("env %s=%s\0" % (k, os.environ[k])).encode())

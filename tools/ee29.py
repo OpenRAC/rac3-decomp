@@ -26,7 +26,8 @@ Where the compiler is:
 The folder must have bin/ee-gcc.exe (the Windows build: committed matches
 must use it, since the maintainer builds on Windows) or bin/ee-gcc (a Linux
 build, e.g. 2.9-ee-991111-01, for experiments only). A Windows build runs
-through UYA_RUNNER (wibo) on Linux and macOS. Its cc1/cpp folder
+through UYA_RUNNER (wibo) on Linux and macOS. Set UYA_EE29_RUNNER to
+select a runner for this compiler alone. Its cc1/cpp folder
 (lib/gcc-lib/ee/<version>/) is passed with -B, and its include folder (if it
 has one) with -I, explicitly: under wibo the driver can't always find them
 from its own location.
@@ -82,7 +83,7 @@ def command(path=None, runner=None):
     cmd = []
     if os.path.exists(exe) or not os.path.exists(native):
         if os.name != "nt":
-            cmd.append(runner or os.environ.get("UYA_RUNNER") or "wibo")
+            cmd.append(os.environ.get("UYA_EE29_RUNNER") or runner or os.environ.get("UYA_RUNNER") or "wibo")
         cmd.append(exe)
     else:
         cmd.append(native)

@@ -310,10 +310,11 @@ def compile_key(cc, flags, pcflags, pflags, asflags, cpath, spath):
         return None
     key = objcache.Key('compile').common([SCRIPT])
     if ee29.wanted(flags):
-        key.text('compiler', ('ee29', ee29.root(EE29), RUNNER))
+        command = ee29.command(EE29, RUNNER)
+        key.text('compiler', ('ee29', command))
         key.tree('ee29', ee29.root(EE29))
-        if RUNNER or os.name != 'nt':
-            key.tree('runner', objcache.which(RUNNER or os.environ.get('UYA_RUNNER') or 'wibo'))
+        key.tree('compiler launcher', objcache.which(command[0]))
+        key.text('wine prefix', os.environ.get('WINEPREFIX'))
         key.text('command', (list(flags), list(pcflags), cpath, spath))
     elif ee296.wanted(flags):
         key.text('compiler', ('ee296', ee296.root(EE296)))

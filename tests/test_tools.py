@@ -138,6 +138,29 @@ class FlagTableTest(unittest.TestCase):
         self.assertTrue(ee29.wanted(["-O2", "@ee29"]))
         self.assertFalse(ee29.wanted(["-O2"]))
 
+    @unittest.skipIf(os.name == "nt", "Windows launches the compiler directly")
+    def test_ee29_runner_override_changes_the_compile_key(self):
+        with tempfile.TemporaryDirectory() as d:
+            sdk = Path(d)
+            (sdk / "lib" / "gcc-lib" / "ee" / "test").mkdir(parents=True)
+            (sdk / "bin").mkdir()
+            native = sdk / "bin" / "ee-gcc"
+            native.touch()
+            source = sdk / "probe.c"
+            source.write_text("int probe(void) { return 7; }\n")
+            with patch.dict(os.environ, {"UYA_EE29_RUNNER": "alternate-runner"}):
+                self.assertEqual(ee29.command(d, "regular-runner")[0], str(native))
+            (sdk / "bin" / "ee-gcc.exe").touch()
+            with patch.object(build_text, "EE29", d), patch.object(build_text, "RUNNER", "regular-runner"):
+                with patch.object(build_text.CACHE, "enabled", True):
+                    inputs = ("cc", ["@ee29"], [], [], [], str(source), str(source.with_suffix(".s")))
+                    with patch.dict(os.environ, {"UYA_EE29_RUNNER": ""}):
+                        self.assertEqual(ee29.command(d, "regular-runner")[0], "regular-runner")
+                        regular = build_text.compile_key(*inputs).hexdigest()
+                    with patch.dict(os.environ, {"UYA_EE29_RUNNER": "alternate-runner"}):
+                        self.assertEqual(ee29.command(d, "regular-runner")[0], "alternate-runner")
+                        self.assertNotEqual(build_text.compile_key(*inputs).hexdigest(), regular)
+
     def test_ee296_options(self):
         # @ee296 (tools/ee296.py): dropped from the SN driver's options, kept for the assembler choice;
         # cpp0 gets -I/-D and __OPTIMIZE__, cc1 the rest, nobody -B or -Wa
