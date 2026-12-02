@@ -239,7 +239,213 @@ void func_L23_003B9AC0(void *arg0) {
 }
 /* localdecomp:end func_L23_003B9AC0 */
 
-INCLUDE_ASM("asm/levels", func_L23_003B9B88);
+/* localdecomp:start func_L23_003B9B88 */
+#include "vu0.h"
+#include "structs/hero.h"
+typedef struct { u8 pad0[0x28]; u8 *x28; } Fx_003B9B88;
+typedef struct { u8 pad0[0x20]; f32 x20; u8 pad24[4]; s32 x28; s32 x2C; } Snd_003B9B88;
+typedef struct {
+    u8 pad0[0x10];
+    u128_t pos;
+    u8 state;
+    u8 pad21[3];
+    u8 *x24;
+    u8 pad28[4];
+    f32 scale;
+    u8 pad30[4];
+    u16 x34;
+    u8 pad36[0x32];
+    Vars_3BA3E8 *vars;
+    u8 pad6C[0x2A];
+    u16 x96;
+    s32 x98;
+    u8 pad9C[0xC];
+    u8 xA8;
+    u8 padA9[0x17];
+    V4 m[3];
+} Moby_003B9B88;
+/* vu0_s_003B9B88: a 128-bit struct with TImode, so its "m" operand is a TImode MEM (per-offset stack dependences) */
+typedef struct { vu0_q q; } vu0_s_003B9B88;
+/* vec_add_copy_003B9B88(): d = a + b, then cd = *cs through the register b was loaded into */
+static __inline__ void vec_add_copy_003B9B88(void *d, void *a, void *b, void *cd, void *cs) {
+    vu0_q x, y;
+    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(vu0_v4 *)a));
+    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(vu0_v4 *)b));
+    __asm__("vadd.xyz %0, %0, %1" : "+j"(y) : "j"(x));
+    __asm__("lqc2 %0, %1" : "+j"(x) : "m"(*(vu0_v4 *)cs));
+    __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)cd) : "j"(x));
+    __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)d) : "j"(y));
+}
+/* vec_sub_bq_003B9B88(): d = a - b, b loaded first through a TImode operand */
+static __inline__ void vec_sub_bq_003B9B88(void *d, void *a, void *b) {
+    vu0_q qa, qb, qr;
+    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_s_003B9B88 *)b));
+    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)a));
+    __asm__("vsub.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
+    __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)d) : "j"(qr));
+}
+extern struct Hero D_001A4BE0;
+extern s32 D_L23_001DEC40;
+extern s32 D_L23_001DE134;
+__asm__(".extern D_L23_001DE134, 16");
+extern u8 D_L23_001FDA3C[];
+__asm__(".extern D_L23_001FDA3C, 16");
+extern Fx_003B9B88 *D_L23_001FB440[];
+extern Snd_003B9B88 D_L23_001E1A40;
+extern u16 **D_L23_001D6764;
+__asm__(".extern D_L23_001D6764, 16");
+extern u8 *D_L23_001E0014;
+__asm__(".extern D_L23_001E0014, 16");
+extern void func_L23_003BA3E8(Moby_3BA3E8 *);
+extern s32 func_L01_00447490(void *, s32, s32);
+extern s32 func_003A4FF8(u8 *, s32, s32, s32, s32);
+extern void func_0038CF68(void *, void *, f32);
+extern void func_L01_004450F0(void *, s32, s32);
+extern s32 func_L01_004561B8(void *);
+extern s32 func_003A52A0(s32, s32, void *);
+extern void func_L01_0044F450(void *, void *);
+extern f32 func_003824E0(f32, f32);
+extern void func_0038D000(void *, void *, void *);
+extern f32 func_L01_00443A18(f32, f32);
+extern s32 func_0013D3E0(void);
+extern s32 func_0038DBD8(s32, s32, f32);
+extern s32 func_00382468(s32);
+extern s32 func_L01_00463378(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern void func_003A4F28(s32);
+extern s32 func_00382498(s32, s32);
+extern u8 *func_L23_00453470(void *, void *, s32, s32, float, float, s32, float);
+
+void func_L23_003B9B88(Moby_003B9B88 *self)
+{
+    vu0_v4 p0;
+    vu0_v4 vel;
+    vu0_v4 c;
+    vu0_v4 d;
+    vu0_v4 tmp;
+    vu0_v4 *pp;
+    vu0_v4 *pq;
+    Vars_3BA3E8 *v = self->vars;
+    u8 *t;
+    s32 i2;
+    s32 i3;
+    f32 r2;
+    f32 r3;
+
+    if (v->id < 0) {
+        return;
+    }
+    switch (self->state) {
+    case 0:
+        func_L23_003BA3E8((Moby_3BA3E8 *)self);
+        break;
+    case 1:
+        t = (u8 *)func_L01_00447490(self, -1, 0);
+        if (t != 0) {
+            if (D_L23_001DEC40 >= D_L23_001DE134 && *(f32 *)(t + 0x2C) > 3.0f) {
+                func_003A4FF8(D_L23_001FB440[D_L23_001FDA3C[0]]->x28 + 0x20, 0x10, (s32)self, 0, 0x400);
+                D_L23_001DE134 = D_L23_001DEC40 + 0x19;
+                self->x34 &= ~0x10;
+                vec_sub_ba(v->pad10, &self->pos, &D_001A4BE0.pos);
+                func_0038CF68(v->pad10, v->pad10, 0.120000005f);
+                ((V4 *)v->pad10)->z = -0.080000006f;
+                func_L01_004450F0(self, 2, -1);
+            }
+            self->xA8 = 0xFF;
+        }
+        break;
+    case 2:
+        if (func_L01_004561B8(self) != 0) {
+            v->x8 = func_003A4FF8(D_L23_001FB440[D_L23_001FDA3C[0]]->x28, 0x14, (s32)self, 0, 0x400);
+            D_L23_001E1A40.x2C = 0;
+            D_L23_001E1A40.x20 = 0.1f;
+            D_L23_001E1A40.x28 = 0xFA;
+        }
+        func_003A52A0(0, 0, self);
+        ((V4 *)v->pad10)->z += -0.004f;
+        vec_add_ab(&self->pos, &self->pos, v->pad10);
+        func_L01_0044F450(self, v->x20);
+        r2 = self->scale * 3.5f / *(f32 *)(self->x24 + 0x24);
+        for (i2 = 0; i2 < 8; i2++) {
+            pp = &p0;
+            qzero(&p0);
+            p0.x = func_003824E0(-r2, r2);
+            p0.y = -p0.x;
+            func_0038D000(pp, pp, self->m);
+            vec_add_ab(&p0, &p0, &self->pos);
+            qzero(&vel);
+            vel.x = func_L01_00443A18(0.0f, 0.020000001f);
+            vel.y = func_L01_00443A18(0.0f, 0.020000001f);
+            vel.z = func_003824E0(0.0f, 0.020000001f);
+            vel.w = 1.5f;
+            qzero(&c);
+            c.w = func_003824E0(1.5f, 3.0f);
+            func_L01_00463378(pp, &vel, &c, func_0038DBD8(0x80202020, 0x80707070, (f32)(func_0013D3E0() * func_0013D3E0())), 0x40606060, 1, ((func_00382468(0x14) + 0x1E) * 5 + 2) / 6, ((func_00382468(0xA) + 0x1E) * 5 + 2) / 6, -1);
+        }
+        if (((V4 *)&self->pos)->z <= v->x4) {
+            func_L01_004450F0(self, 3, -1);
+        }
+        break;
+    case 3:
+        if (func_L01_004561B8(self) != 0) {
+            D_L23_001E1A40.x28 = 0x32;
+            D_L23_001E1A40.x20 = 0.5f;
+            ((V4 *)&self->pos)->z = v->x4;
+            if (v->x8 >= 0) {
+                func_003A4F28(v->x8);
+                v->x8 = -1;
+            }
+        }
+        r3 = self->scale * 3.5f / *(f32 *)(self->x24 + 0x24);
+        pq = &p0;
+        for (i3 = 0; i3 < 8; i3++) {
+            qzero(&p0);
+            p0.x = func_003824E0(-r3, r3);
+            p0.y = -p0.x;
+            p0.x += func_L01_00443A18(0.0f, 2.0f);
+            p0.y += func_L01_00443A18(0.0f, 2.0f);
+            func_0038D000(&p0, &p0, self->m);
+            vec_add_copy_003B9B88(&p0, &p0, &self->pos, &tmp, &self->pos);
+            p0.z = v->x4;
+            vec_sub_bq_003B9B88(&vel, &p0, &tmp);
+            vel.x = func_L01_00443A18(0.0f, 10.0f);
+            vel.y = func_L01_00443A18(0.0f, 10.0f);
+            vel.z = func_003824E0(1.0f, r3 * 4.0f);
+            func_0038CF68(&vel, &vel, func_003824E0(0.020000001f, 0.080000006f) * 2.0f);
+            qzero(&c);
+            vel.w = 0.5f;
+            c.w = func_003824E0(1.5f, 3.0f);
+            func_L01_00463378(&p0, &vel, &c, func_0038DBD8(0x80202020, 0x80707070, (f32)(func_0013D3E0() * func_0013D3E0())), 0x40606060, 0x11, ((func_00382468(0xA) + 0x14) * 5 + 2) / 6, ((func_00382468(0xA) + 0x1E) * 5 + 2) / 6, -1);
+            if (self->x96 < 4) {
+                f32 z;
+
+                d.x = func_L01_00443A18(0.020000001f, 0.080000006f) * 2.0f;
+                d.y = func_L01_00443A18(0.020000001f, 0.080000006f) * 2.0f;
+                d.z = func_003824E0(0.020000001f, 0.080000006f) * 2.0f;
+                d.w = func_003824E0(1.5f, 3.0f) * 0.125f;
+                z = v->x4 - 1.0f;
+                func_L23_00453470(pq, &d, 0, 0x80606060, d.w, z, func_00382498(1, 2), 0.004f);
+            }
+        }
+        if (self->x96 >= 0x22) {
+            u16 *p;
+            u8 *e;
+
+            self->x98 = 0;
+            self->x34 |= 0x43;
+            p = D_L23_001D6764[v->id];
+            while (p != 0 && ((s16)p[-1] >= 0 || p == D_L23_001D6764[v->id])) {
+                e = D_L23_001E0014 + ((*p & 0x7FFF) << 5);
+                if (e == 0)
+                    break;
+                e[0x1E] |= 4;
+                p++;
+            }
+        }
+        break;
+    }
+    self->x96++;
+}
+/* localdecomp:end func_L23_003B9B88 */
 
 /* localdecomp:start func_L23_003BA3E8 */
 extern s32 D_L23_001DE134;
@@ -310,7 +516,189 @@ s32 func_L23_003BA5D8(s32 index) {
 }
 /* localdecomp:end func_L23_003BA5D8 */
 
-INCLUDE_ASM("asm/levels", func_L23_003BA670);
+/* localdecomp:start func_L23_003BA670 */
+#include "vu0.h"
+typedef struct { vu0_q q; } vu0_s_003BA670;
+static __inline__ void vec_add_copy_003BA670(void *d, void *a, void *b, void *cd, void *cs) {
+    vu0_q x, y;
+    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(vu0_v4 *)a));
+    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(vu0_v4 *)b));
+    __asm__("vadd.xyz %0, %0, %1" : "+j"(y) : "j"(x));
+    __asm__("lqc2 %0, %1" : "+j"(x) : "m"(*(vu0_v4 *)cs));
+    __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)cd) : "j"(x));
+    __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)d) : "j"(y));
+}
+static __inline__ void vec_sub_bq_003BA670(void *d, void *a, void *b) {
+    vu0_q qa, qb, qr;
+    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_s_003BA670 *)b));
+    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)a));
+    __asm__("vsub.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
+    __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)d) : "j"(qr));
+}
+extern s32 D_L23_001DEC40_003BA670;
+__asm__(".extern D_L23_001DEC40_003BA670, 4");
+extern s32 D_L23_001DEC40;
+extern s32 D_L23_001DE134;
+__asm__(".extern D_L23_001DE134, 16");
+extern u8 D_L23_001FDA3C[];
+__asm__(".extern D_L23_001FDA3C, 16");
+extern u8 D_001A4BE0_003BA670[];
+extern u16 **D_L23_001D6764;
+__asm__(".extern D_L23_001D6764, 16");
+extern u8 *D_L23_001E0014;
+__asm__(".extern D_L23_001E0014, 16");
+extern void func_L23_003BAEC8(); /* defined later in this file with its own Moby_3BA3E8 type: declared without a prototype */
+extern s32 func_L01_00447490(void *, s32, s32);
+extern s32 func_003A4FF8(u8 *, s32, s32, s32, s32);
+extern void func_0038CF68(void *, void *, f32);
+extern void func_L01_004450F0(void *, s32, s32);
+extern s32 func_L01_004561B8(void *);
+extern s32 func_003A52A0(s32, s32, void *);
+extern void func_L01_0044F450(void *, void *);
+extern f32 func_003824E0(f32, f32);
+extern void func_0038D000(void *, void *, void *);
+extern f32 func_L01_00443A18(f32, f32);
+extern s32 func_0013D3E0(void);
+extern s32 func_0038DBD8(s32, s32, f32);
+extern s32 func_00382468(s32);
+extern s32 func_L01_00463378(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern void func_003A4F28(s32);
+extern s32 func_00382498(s32, s32);
+extern u8 *func_L23_00453470(void *, void *, s32, s32, float, float, s32, float);
+
+void func_L23_003BA670(u8 *self)
+{
+    vu0_v4 p0;
+    vu0_v4 vel;
+    vu0_v4 c;
+    vu0_v4 d;
+    vu0_v4 tmp;
+    vu0_v4 *pp;
+    vu0_v4 *pq;
+    u8 *v = *(u8 **)(self + 0x68);
+    u8 *t;
+    s32 i2;
+    s32 i3;
+    f32 r2;
+    f32 r3;
+
+    if (*(s32 *)v < 0) {
+        return;
+    }
+    switch (self[0x20]) {
+    case 0:
+        func_L23_003BAEC8(self);
+        break;
+    case 1:
+        t = (u8 *)func_L01_00447490(self, -1, 0);
+        if (t != 0) {
+            if (D_L23_001DEC40_003BA670 >= D_L23_001DE134 && *(f32 *)(t + 0x2C) > 3.0f) {
+                func_003A4FF8(D_L23_001FB440[D_L23_001FDA3C[0]]->x28 + 0x20, 0x10, (s32)self, 0, 0x400);
+                {
+                    u16 fl = *(u16 *)(self + 0x34);
+                    D_L23_001DE134 = D_L23_001DEC40 + 0x19;
+                    *(u16 *)(self + 0x34) = fl & ~0x10;
+                }
+                vec_sub_ba(v + 0x10, self + 0x10, D_001A4BE0_003BA670 + 0x80);
+                func_0038CF68(v + 0x10, v + 0x10, 0.120000005f);
+                *(f32 *)(v + 0x18) = -0.080000006f;
+                func_L01_004450F0(self, 2, -1);
+            }
+            self[0xA8] = 0xFF;
+        }
+        break;
+    case 2:
+        if (func_L01_004561B8(self) != 0) {
+            *(s32 *)(v + 8) = func_003A4FF8(D_L23_001FB440[D_L23_001FDA3C[0]]->x28, 0x14, (s32)self, 0, 0x400);
+            D_L23_001E1A40.x2C = 0;
+            D_L23_001E1A40.x20 = 0.1f;
+            D_L23_001E1A40.x28 = 0xFA;
+        }
+        func_003A52A0(0, 0, self);
+        *(f32 *)(v + 0x18) += -0.004f;
+        vec_add_ab(self + 0x10, self + 0x10, v + 0x10);
+        func_L01_0044F450(self, v + 0x20);
+        r2 = *(f32 *)(self + 0x2C) * 3.5f / *(f32 *)(*(u8 **)(self + 0x24) + 0x24);
+        for (i2 = 0; i2 < 8; i2++) {
+            pp = &p0;
+            qzero(&p0);
+            p0.y += func_003824E0(-r2, r2);
+            func_0038D000(pp, pp, self + 0xC0);
+            vec_add_ab(&p0, &p0, self + 0x10);
+            qzero(&vel);
+            vel.x = func_L01_00443A18(0.0f, 0.020000001f);
+            vel.y = func_L01_00443A18(0.0f, 0.020000001f);
+            vel.z = func_003824E0(0.0f, 0.020000001f);
+            vel.w = 1.5f;
+            qzero(&c);
+            c.w = func_003824E0(1.5f, 3.0f);
+            func_L01_00463378(pp, &vel, &c, func_0038DBD8(0x80202020, 0x80707070, (f32)(func_0013D3E0() * func_0013D3E0())), 0x40606060, 1, ((func_00382468(0x14) + 0x1E) * 5 + 2) / 6, ((func_00382468(0xA) + 0x1E) * 5 + 2) / 6, -1);
+        }
+        if (*(f32 *)(self + 0x18) <= *(f32 *)(v + 4)) {
+            func_L01_004450F0(self, 3, -1);
+        }
+        break;
+    case 3:
+        if (func_L01_004561B8(self) != 0) {
+            D_L23_001E1A40.x28 = 0x32;
+            D_L23_001E1A40.x20 = 0.5f;
+            *(f32 *)(self + 0x18) = *(f32 *)(v + 4);
+            if (*(s32 *)(v + 8) >= 0) {
+                func_003A4F28(*(s32 *)(v + 8));
+                *(s32 *)(v + 8) = -1;
+            }
+        }
+        r3 = *(f32 *)(self + 0x2C) * 3.5f / *(f32 *)(*(u8 **)(self + 0x24) + 0x24);
+        pq = &p0;
+        for (i3 = 0; i3 < 8; i3++) {
+            qzero(&p0);
+            p0.y = func_003824E0(-r3, r3);
+            p0.x += func_L01_00443A18(0.0f, 2.0f);
+            p0.y += func_L01_00443A18(0.0f, 2.0f);
+            func_0038D000(&p0, &p0, self + 0xC0);
+            vec_add_copy_003BA670(&p0, &p0, self + 0x10, &tmp, self + 0x10);
+            p0.z = *(f32 *)(v + 4);
+            vec_sub_bq_003BA670(&vel, &p0, &tmp);
+            vel.x = func_L01_00443A18(0.0f, 10.0f);
+            vel.y = func_L01_00443A18(0.0f, 10.0f);
+            vel.z = func_003824E0(1.0f, r3 * 4.0f);
+            func_0038CF68(&vel, &vel, func_003824E0(0.020000001f, 0.080000006f) * 2.0f);
+            qzero(&c);
+            vel.w = 0.5f;
+            c.w = func_003824E0(1.5f, 3.0f);
+            func_L01_00463378(&p0, &vel, &c, func_0038DBD8(0x80202020, 0x80707070, (f32)(func_0013D3E0() * func_0013D3E0())), 0x40606060, 0x11, ((func_00382468(0xA) + 0x14) * 5 + 2) / 6, ((func_00382468(0xA) + 0x1E) * 5 + 2) / 6, -1);
+            if (*(u16 *)(self + 0x96) < 4) {
+                f32 z;
+
+                d.x = func_L01_00443A18(0.020000001f, 0.080000006f) * 2.0f;
+                d.y = func_L01_00443A18(0.020000001f, 0.080000006f) * 2.0f;
+                d.z = func_003824E0(0.020000001f, 0.080000006f) * 2.0f;
+                d.w = func_003824E0(1.5f, 3.0f) * 0.125f;
+                z = *(f32 *)(v + 4) - 1.0f;
+                func_L23_00453470(pq, &d, 0, 0x80606060, d.w, z, func_00382498(1, 2), 0.004f);
+            }
+        }
+        if (*(u16 *)(self + 0x96) >= 0x22) {
+            u16 *p;
+            u8 *e;
+            u16 **list = D_L23_001D6764;
+
+            *(s32 *)(self + 0x98) = 0;
+            *(u16 *)(self + 0x34) |= 0x43;
+            p = list[*(s32 *)v];
+            while (p != 0 && ((s16)p[-1] >= 0 || p == D_L23_001D6764[*(s32 *)v])) {
+                e = D_L23_001E0014 + ((*p & 0x7FFF) << 5);
+                if (e == 0)
+                    break;
+                e[0x1E] |= 4;
+                p++;
+            }
+        }
+        break;
+    }
+    (*(u16 *)(self + 0x96))++;
+}
+/* localdecomp:end func_L23_003BA670 */
 
 /* localdecomp:start func_L23_003BAEC8 */
 void func_L23_003BAEC8(Moby_3BA3E8 *self)

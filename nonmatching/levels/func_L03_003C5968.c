@@ -1,3 +1,12 @@
+/* F (2026-12-02): 9 -> 7 diff (7 aligned) with no change to the body, by declaring the two callees the file defines
+ * earlier, void func_L03_003C5460(u8 *) and void func_L03_003C5760(O_003C5760 *): check.py's context has the file's
+ * typedefs and externs but not its earlier function definitions, so both calls were implicit int (call_value), and
+ * sched2 put the sh 0x1DC store in the jal delay slot. The 7 left are the registers of x and the raw copy ($v1/$a0
+ * against $a0/$a1). NB: the dead third test has identical if/else arms, which AGENTS.md forbids; without it the count
+ * is 184 (17 aligned). greg: x can only get $a0 if it conflicts with $v1, which means the join zext is live in the
+ * chain-1 `== 1` block before its bne. thread_jumps runs before cse1, and gcse's single pass cannot PRE a zext of its
+ * own reaching reg, so no plain-C source was found for that. Tried: hoisted `state == 0 && D_00142796` early return
+ * (same 9), state locals in chain 1 or 2 (112), `else if (state != 2) return;` (277). */
 /* r2c (2026-11-30, nobetter): no new count; same wall as func_L02_003B5268 (its r2c note): the only zext pseudos left at lreg are x and the block-12 join zext (x2), which is defined only at the == 2 test block (the andi in the chain-1 bne delay slot is reorg's steal from that target), so x and x2 never overlap. */
 /* func_L03_003C5968 (Claude wave 14 r74, 2026-11-28). Replaces the earlier draft of this function (PAL port of the NTSC-U draft of `func_L03_003C3B00` (Claude wave K)). */
 /* r74 wave 14 (2026-11-28): the b39-w10 draft made file-ready again: it declared func_L03_003C5460 and

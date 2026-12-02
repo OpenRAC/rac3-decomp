@@ -1,3 +1,11 @@
+/* E (2026-12-02, nobetter): honest best stays 184 raw / 17 aligned (the draft without the dead third test). Probe, not
+ * legit: the dead-test draft plus a $v1 clobber in chain 1's == 1 test, `({ __asm__ volatile("" ::: "$3"); o[0x20]; }) == 1`,
+ * gives MATCH. So retail needs exactly two things: the join zext kept alive past combine, and a $v1 value live across
+ * chain 1's == 1 bne while x lives (then x = $a0, copy = $a1). Without the dead test the same probe gives 179 / 12.
+ * Likely the slot andi $v1,$a1 in that bne was the block's own insn (the join value computed there), not reorg's steal
+ * from the join. Combine drops the join andi because both sets of gcse's QI copy are QI loads (reg_nonzero_bits 0xFF).
+ * Tried: s32 state local for chain 2 (280: user variables stop thread_jumps). The same applies to the family stuck at 7
+ * (func_L03_003C0DD8, 003C1CF8, 003C2C18, 003C5968, 003C6888). */
 /* w3a (2026-12-02): the 7 below depends on a dead third test whose arms both return: banned steering. The honest count is 184 */
 /* r2c (2026-11-30, nobetter): 7 stays. greg (-da): x = pseudo 124 (first zext) conflicts only with v0 (+153 local v0, 271), copy = 271 conflicts with v0/v1; order 174 124 271 so x takes v1. Retail needs x to conflict with a v1 value. Dead-test variants: o[0x42] first 184, o[0x20] == 1 9, extra D_00142790 conjunct 186, D_00142790 in place of o[0x42] 7. */
 /* w2b (2026-11-30, nobetter): 7 stays. Tried: switch (o[0x20]) for chain 1 (280), chain 2 without the dead test (284) and both (284): the switch moves the blocks. */

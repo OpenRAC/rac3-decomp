@@ -1,3 +1,12 @@
+/* A (2026-12-02, nobetter): sched2 picks the a1 load (insn 54) over the a2 load (56) at t=3 on luid alone;
+ * priority, class against the last insn and dependent count are equal. That luid is sched1's output order,
+ * which is argument order, since a1's move is always emitted before a2's.
+ * a1's load can only come last if its argument is a plain register move at sched1 that local-alloc later
+ * turns into the load (a single-use pseudo with a REG_EQUIV to the memory, via update_equiv_regs).
+ * combine merges such a pseudo back into the move unless a store or call separates them, and retail's
+ * block has neither.
+ * Tried: `const` on D_001DC30C_sda or D_L01_001DC2E4: 5. A `life` local loaded before the direction
+ * call: 118 (kept in $s1 across the call). */
 /* w5b (2026-12-02): 5; the a1 (life) and a2 (colour) loads tie on every sched key in both passes, so luid (prototype order) wins; retail's a2-first needs a dying source pseudo or a later call using a2. Call per arm 120, const life 118, colors[3] 15, canonical prototype 9 */
 /* w2 (2026-12-02): 5 diff. sched1: the $5 (insn 54) and $6 (insn 56) loads tie for the memory unit at t=3; 54 wins on luid. Tried: direction ternary inline in the call 5, as if/else 5, no `point` local 114, `direction = X; if (...) direction = -direction;` 106. */
 /* r2b (2026-11-30): sched1 explain: the four argument loads tie at p=4, w=+1 and go by luid = argument order (f12, f13, a1, a2); only a precomputed a2 (a REG value before the load loop) or one more dependent on its load would put it first; no plain C found for that. Still 5. */
