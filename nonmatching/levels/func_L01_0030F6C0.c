@@ -1,3 +1,17 @@
+/* w9d (2026-12-02): 84 -> 33 at level_01 (44-48 at the other 33 places: per-level symbol/$gp diffs as in the old draft).
+ * Changes: (1) every counted loop written `for (i = 0; i < N; i++)` (loop.c reverses it; the new counter init lands
+ * after the hoisted invariants, as retail's li s3/lui fp order); (2) `pos = t` moved after the func_L01_004C7D40 call
+ * (regmove no longer rewrites that call's t to pos: retail passes s0 there); (3) the spawn section reuses pos
+ * (pos = self + 0x10) and counts with its own j (retail s6 / s1); (4) state 2: the three 310C38 scales in their own
+ * locals s1/s2/s3 (f20 = rand like retail, 0.75/1.2 in f21/f22); (5) both state-2 lerp loops `for (i = 3, lb = p + 0x30,
+ * t = p + 0x40; ...)` (counter first, as retail's li s3,3 in the bnez slot); (6) case-1 counter `i = 3;` before c0/la/lb
+ * and the loop `for (; i > 0; i--)` (33 vs 34 with for-init la/lb); dropped the `c0 = D_001EAA00; d = c0` reuse (d set directly).
+ * Left (33): pos and d/c0 swap s6/s7. Global-alloc priorities (-dg): d 9 refs / 184 (REG_EQUIV doubled) = 0.147 beats
+ * pos 17 refs / 505 = 0.135, so d is allocated first and takes s6. pos needs >=19 refs or d live length >200; tried d set
+ * before the k test / before the branch, 81 orders of the hit-branch tail stores, d used in the middle branch (511),
+ * spawn with self + 0x10 inline (39), pos = t before the call (18 refs, 71). Also left: the jal 004C8688 slot (ours
+ * lw a0, retail la), likely follows the swap.
+ */
 /* r2i (2026-11-30): 103 -> 84 by reusing variables for the pointers retail keeps in one register (a sweep of 106 renames): state 2 holds self + 0x10 in la and its two lerp pointers in lb (p + 0x30) and t (p + 0x40), as retail's s2/s1/s0 (no p2 local). Left: pos and c0/d swap $s6/$s7 (pos used again for the spawn section's self + 0x10 fixes that, 89-92, but breaks state 2), the t/pos copy (move s6,s0), li/lui order before the burst loops, state-2 float registers, spawn-loop counters. */
 /* w4b (2026-11-30): 138 -> 103. The damage power is read as a field of a 0xF0-byte row array (D_002C5600 typed S_0030F6C0[], `(D_002C5600 + D_001425D1[0])->f6C`: retail's addiu 0x5600 then lwc1 0x6C, 136); the second burst branch copies D_001EAA20 into self+0x10 before the state and flag stores (119); the hit branch copies the target's position into v50 and adds 5.0f before the self+0x10 copy, the state and the flags (103). Left: the s6/s7 roles of pos and c0/d (retail's `move s6,s0` copy; pos/t assignment orders still merge), li/lui order before the spawn loops, state-2 float registers. */
 /* func_L01_0030F6C0 (Claude wave 14 r53, 2026-11-28). Replaces the earlier draft of this function (round 30 W7 near miss (TheBoso, #159)). */
@@ -21,22 +35,30 @@
  * separate spawn counter j (worse, 109), a kp pointer for the s32 table, pos/t/c0 declaration and
  * assignment order, t reassigned to &v20/&v50 (no change).
  */
+/* w9d round 2: 28 at all 34 places. Level-local names D_L01_001DC694 ($gp, .extern hint), D_L01_001EAA00/20/40,
+ * D_L01_001D66B0, D_L01_002C5600_0030F6C0 (alias: the file declares D_L01_002C5600 with another type) and
+ * func_L01_00443A78 fix the per-level split (was 33 at 01, 43-48 elsewhere). The func_L01_004C8688 delay slot is fixed
+ * by setting pt/la/lb after that call (sched hoists them; retail order lw a0 first, la in the slot).
+ * Left: only the pos vs c0/d $s6/$s7 swap (28 rows). -dg: d 9 refs / 184 = 0.147 > pos 17 / 505 = 0.135; c0 2 / 35.
+ * No natural extra loop use of pos found (every retail $s6 use is already pos; pos copied after the case-1 lerp loop
+ * is shorter (476) but keeps t live across the loop: 326). d set before the k test: 37; d in the middle branch: 511.
+ */
 #include "common.h"
 #include "vu0.h"
 /* localdecomp:start func_L01_0030F6C0 */
-__asm__(".extern D_001DC694, 4");
-extern f32 D_001DC694;
-extern u8 D_001EAA00[];
-extern u8 D_001EAA20[];
-extern u8 D_001EAA40[];
-extern u8 D_001D66B0;
+__asm__(".extern D_L01_001DC694, 4");
+extern f32 D_L01_001DC694;
+extern u8 D_L01_001EAA00[];
+extern u8 D_L01_001EAA20[];
+extern u8 D_L01_001EAA40[];
+extern u8 D_L01_001D66B0;
 extern u8 D_001425D1[];
 typedef struct { u8 pad[0x6C]; f32 f6C; u8 rest[0x80]; } S_0030F6C0;
-extern S_0030F6C0 D_002C5600[];
+extern S_0030F6C0 D_L01_002C5600_0030F6C0[];
 extern f32 func_L01_004439C0(f32, f32);
 extern s32 func_L01_00443978(s32, s32);
 extern s32 func_L01_00443948(s32);
-extern f32 func_00443A78(void);
+extern f32 func_L01_00443A78(void);
 extern s32 func_0013D3E0(void);
 extern void func_L01_004CAB30(void *, void *);
 extern void func_L01_004C8688(s32, void *, s32);
@@ -88,10 +110,14 @@ void func_L01_0030F6C0(u8 *self)
     u8 *m;
     u8 *r;
     s32 i;
+    s32 j;
     s32 n;
     s32 k;
     s32 sgn;
     f32 a;
+    f32 s1;
+    f32 s2;
+    f32 s3;
     vu0_v4 v10;
     vu0_v4 v20;
     vu0_v4 v30;
@@ -104,7 +130,7 @@ void func_L01_0030F6C0(u8 *self)
     if (self[0x20] != 0) {
         func_L01_004CAB30(self + 0x10, self + 0x10);
         q = p + 0x10;
-        for (i = 3; i >= 0; i--) {
+        for (i = 0; i < 4; i++) {
             func_L01_004CAB30(q, q);
             q += 0x10;
         }
@@ -112,7 +138,7 @@ void func_L01_0030F6C0(u8 *self)
     switch (self[0x20]) {
     case 0:
         q0 = p + 0x10;
-        for (i = 3; i >= 0; i--) {
+        for (i = 0; i < 4; i++) {
             *(s128 *)q0 = *(s128 *)(self + 0x10);
             q0 += 0x10;
         }
@@ -120,15 +146,16 @@ void func_L01_0030F6C0(u8 *self)
     case 1:
         v10 = *(vu0_v4 *)(self + 0x10);
         t = self + 0x10;
-        pt = p + 0x60;
+        i = 3;
         c0 = self + 0xC0;
-        pos = t;
+        func_L01_004C8688(*(s32 *)(p + 0x78), p, 0);
+        pt = p + 0x60;
         la = p + 0x30;
         lb = p + 0x40;
-        func_L01_004C8688(*(s32 *)(p + 0x78), p, 0);
         vec_add_ab(t, t, p);
-        func_L01_004C7D40(t, p, D_001DC694 * 0.00040000002f);
-        for (i = 3; i > 0; i--) {
+        func_L01_004C7D40(t, p, D_L01_001DC694 * 0.00040000002f);
+        pos = t;
+        for (; i > 0; i--) {
             func_L01_0040E398(lb, lb, la, 0.2f);
             la -= 0x10;
             lb -= 0x10;
@@ -170,8 +197,7 @@ void func_L01_0030F6C0(u8 *self)
             k = func_L01_003FB640(pos, 0, self, 0.05f) != 0;
         }
         if (k != 0) {
-            c0 = D_001EAA00;
-            d = c0;
+            d = D_L01_001EAA00;
             m = *(u8 **)(d + 0x18);
             if (m != 0) {
                 if ((*(unsigned long *)(m + 0x30) & ((unsigned long)0xA000 << 31)) != 0 && m != (u8 *)D_001A71A0[0] && *(s16 *)(m + 0xAA) != 0x5C9) {
@@ -179,7 +205,7 @@ void func_L01_0030F6C0(u8 *self)
                     func_L01_0040E620(&v40, &v40, 1.0f);
                     func_L01_0040E620(v60, v60, 0.14000002f);
                     func_L01_00446760(v60, self, 0x1110000,
-                                      (D_002C5600 + D_001425D1[0])->f6C, &v40);
+                                      (D_L01_002C5600_0030F6C0 + D_001425D1[0])->f6C, &v40);
                     *(s128 *)v60 = *(s128 *)&v40;
                     *(f32 *)((u8 *)v60 + 0xC) = 5627.925f;
                     ((u8 *)v60)[0x18] = 5;
@@ -198,8 +224,8 @@ void func_L01_0030F6C0(u8 *self)
                     v40.z -= 10.0f;
                     *(s128 *)(p + 0x50) = *(s128 *)(d + 0x40);
                     *(s32 *)(p + 0x7C) = 1;
-                    for (i = 2; i >= 0; i--) {
-                        func_L01_0040E620(&v90, D_001EAA40, func_L01_004439C0(0.20000002f, 0.40000004f));
+                    for (i = 0; i < 3; i++) {
+                        func_L01_0040E620(&v90, D_L01_001EAA40, func_L01_004439C0(0.20000002f, 0.40000004f));
                         v90.x += func_L01_004439C0(-0.15f, 0.15f);
                         v90.y += func_L01_004439C0(-0.15f, 0.15f);
                         v90.z += func_L01_004439C0(-0.15f, 0.15f);
@@ -207,12 +233,12 @@ void func_L01_0030F6C0(u8 *self)
                         func_L01_00466F50(pos, &v90, 0, -1.0f, 0.0f);
                     }
                 } else {
-                    *(s128 *)(self + 0x10) = *(s128 *)D_001EAA20;
+                    *(s128 *)(self + 0x10) = *(s128 *)D_L01_001EAA20;
                     self[0x20] = 2;
                     *(u16 *)(self + 0x34) |= 0x41;
-                    *(s128 *)(p + 0x50) = *(s128 *)(D_001EAA20 + 0x20);
-                    for (i = 5; i >= 0; i--) {
-                        func_L01_0040E620(&v40, D_001EAA40, func_L01_004439C0(0.20000002f, 0.40000004f));
+                    *(s128 *)(p + 0x50) = *(s128 *)(D_L01_001EAA20 + 0x20);
+                    for (i = 0; i < 6; i++) {
+                        func_L01_0040E620(&v40, D_L01_001EAA40, func_L01_004439C0(0.20000002f, 0.40000004f));
                         v40.x += func_L01_004439C0(-0.15f, 0.15f);
                         v40.y += func_L01_004439C0(-0.15f, 0.15f);
                         v40.z += func_L01_004439C0(-0.15f, 0.15f);
@@ -225,8 +251,8 @@ void func_L01_0030F6C0(u8 *self)
                 *(u16 *)(self + 0x34) |= 0x41;
                 self[0x20] = 2;
                 *(s128 *)(p + 0x50) = *(s128 *)(d + 0x40);
-                for (i = 5; i >= 0; i--) {
-                    func_L01_0040E620(&v40, D_001EAA40, func_L01_004439C0(0.20000002f, 0.40000004f));
+                for (i = 0; i < 6; i++) {
+                    func_L01_0040E620(&v40, D_L01_001EAA40, func_L01_004439C0(0.20000002f, 0.40000004f));
                     v40.x += func_L01_004439C0(-0.15f, 0.15f);
                     v40.y += func_L01_004439C0(-0.15f, 0.15f);
                     v40.z += func_L01_004439C0(-0.15f, 0.15f);
@@ -235,7 +261,7 @@ void func_L01_0030F6C0(u8 *self)
                 }
             }
             *(s32 *)(p + 0x60) = 0xC;
-            func_L01_00310538(self, 0xC, pos, D_001EAA40, 0.10000001f);
+            func_L01_00310538(self, 0xC, pos, D_L01_001EAA40, 0.10000001f);
         }
         break;
     case 2:
@@ -247,35 +273,31 @@ void func_L01_0030F6C0(u8 *self)
         vec_add_ab(&v50, &v50, la);
         func_L01_0040E450(v60, la, &v50);
         func_L01_0040E620(v60, v60, 1.0f);
-        func_L01_0040F1D0(v60, v60, p, func_00443A78());
+        func_L01_0040F1D0(v60, v60, p, func_L01_00443A78());
         a = func_L01_004439C0(0.010000001f, 0.060000002f);
         kp = (s32 *)&v40 + func_0013D3E0() % 2;
         n = func_L01_00443978(0x19, 0x2A);
         func_L01_004729D8(la, p, v60, *kp, n, 0, 0, 0, a, 0, 0);
-        a = func_L01_004439C0(0.75f, 1.2f);
+        s1 = func_L01_004439C0(0.75f, 1.2f);
         n = func_L01_00443978(0x3F, 0x5F);
-        func_L01_00310C38(la, a, 0x103080, n, func_00443A78(), 0xB, 2, p);
-        a = func_L01_004439C0(0.75f, 1.2f) * 0.75f;
+        func_L01_00310C38(la, s1, 0x103080, n, func_L01_00443A78(), 0xB, 2, p);
+        s2 = func_L01_004439C0(0.75f, 1.2f) * 0.75f;
         n = func_L01_00443978(0x4F, 0x6F);
-        func_L01_00310C38(la, a, 0x103080, n, func_00443A78(), 0xB, 2, p);
-        a = func_L01_004439C0(0.75f, 1.2f) * 0.5f;
+        func_L01_00310C38(la, s2, 0x103080, n, func_L01_00443A78(), 0xB, 2, p);
+        s3 = func_L01_004439C0(0.75f, 1.2f) * 0.5f;
         n = func_L01_00443978(0x5F, 0x7F);
-        func_L01_00310C38(la, a, 0x103080, n, func_00443A78(), 0xB, 2, p);
+        func_L01_00310C38(la, s3, 0x103080, n, func_L01_00443A78(), 0xB, 2, p);
         if (func_L01_0040DFC0(p + 0x60) != 0) {
             goto kill;
         }
         if (*(s32 *)(p + 0x7C) == 0) {
-            lb = p + 0x30;
-            t = p + 0x40;
-            for (i = 3; i > 0; i--) {
+            for (i = 3, lb = p + 0x30, t = p + 0x40; i > 0; i--) {
                 func_L01_0040E398(t, t, lb, 0.2f);
                 lb -= 0x10;
                 t -= 0x10;
             }
         } else {
-            lb = p + 0x30;
-            t = p + 0x40;
-            for (i = 3; i > 0; i--) {
+            for (i = 3, lb = p + 0x30, t = p + 0x40; i > 0; i--) {
                 func_L01_0040E398(t, t, lb, 0.5f);
                 lb -= 0x10;
                 t -= 0x10;
@@ -286,11 +308,11 @@ void func_L01_0030F6C0(u8 *self)
         break;
     }
     if (self[0x20] == 1) {
-        pp = self + 0x10;
-        for (i = 3; i >= 0; i--) {
+        pos = self + 0x10;
+        for (j = 0; j < 4; j++) {
             n = func_L01_00443948(5);
             sgn = func_L01_00443948(2);
-            r = func_L01_004669B0(pp, 0.2f, 1.0f, 0.9f, 210000.0f, sgn ? -n : n, &D_001D66B0, 0x7F204080, 1);
+            r = func_L01_004669B0(pos, 0.2f, 1.0f, 0.9f, 210000.0f, sgn ? -n : n, &D_L01_001D66B0, 0x7F204080, 1);
             if (r != 0) {
                 *(s16 *)(r + 0xA) = 4;
                 r[9] = 0x44;
@@ -300,10 +322,10 @@ void func_L01_0030F6C0(u8 *self)
                 q2[0xB] = r[0xA];
             }
         }
-        for (i = 2; i >= 0; i--) {
+        for (j = 0; j < 3; j++) {
             n = func_L01_00443948(3);
             sgn = func_L01_00443948(2);
-            r = func_L01_004669B0(pp, 0.05f, 1.0f, 0.9f, 157500.0f, sgn ? -n : n, &D_001D66B0, 0x7F4080FF, 1);
+            r = func_L01_004669B0(pos, 0.05f, 1.0f, 0.9f, 157500.0f, sgn ? -n : n, &D_L01_001D66B0, 0x7F4080FF, 1);
             if (r != 0) {
                 *(s16 *)(r + 0xA) = 2;
                 r[9] = 0x44;
@@ -313,10 +335,10 @@ void func_L01_0030F6C0(u8 *self)
                 q2[0xB] = r[0xA];
             }
         }
-        for (i = 1; i >= 0; i--) {
+        for (j = 0; j < 2; j++) {
             n = func_L01_00443948(3);
             sgn = func_L01_00443948(2);
-            r = func_L01_004669B0(pp, 0.05f, 1.0f, 0.9f, 105000.0f, sgn ? -n : n, &D_001D66B0, 0x7FFFFFFF, 1);
+            r = func_L01_004669B0(pos, 0.05f, 1.0f, 0.9f, 105000.0f, sgn ? -n : n, &D_L01_001D66B0, 0x7FFFFFFF, 1);
             if (r != 0) {
                 *(s16 *)(r + 0xA) = 2;
                 r[9] = 0x44;

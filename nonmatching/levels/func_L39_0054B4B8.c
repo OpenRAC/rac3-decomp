@@ -1,3 +1,14 @@
+/* w9b (2026-12-02, nobetter, still 870): correction to w7b: retail DOES touch 0xE0/0xF0. They are reload
+ * spill slots of two VU0 pseudos in the v60 = v50 + ex->v40 / v70 = v60 - o->pos pair: v50's load -> 0xF0,
+ * o->pos's load -> 0xE0 (retail: lqc2 v50; sqc2 F0; lqc2 pos; lqc2 ex->v40; sqc2 E0; lqc2 F0; vadd ...).
+ * With all-asm loads (vu0.h helpers) sched1 can't hoist the pos load (priority 6 vs 9; asm insns are unit
+ * "none", cost 1). Plain-C TImode loads (`x = *(vu0_q *)&v50;`) become lqc2 movti on the memory unit (cost 2):
+ * two of them serialize and the asm lqc2 of o->pos fills the gap, so sched1 order becomes retail's
+ * (v50, pos, v40, vadd) and ONE spill appears (pos -> 0xE0; cv/110000.c, 878 positional). Retail's second
+ * spill needs local-alloc to give vf2 to pos instead of v50 (then reload kicks pos out for the vadd's v50
+ * reload); C loads also carry REG_EQUIV, which would rematerialize instead of spilling to F0, so retail's
+ * v50/pos loads look like asm. 224 j-form variants (load kind x/y/p/u, store kind, load order) never gave
+ * both spills. */
 /* r2h (2026-11-30, nobetter): two unused V4 locals after vD0 make the frame 0x190 (865) but move flagA's slot from 0xD4
  * to 0xF4: the 0x20 unused bytes come after retail's s32 spill slots, so they are reload slots (two pseudos spilled
  * and then given registers again), not locals. */
