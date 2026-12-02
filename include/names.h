@@ -819,6 +819,9 @@
 #define moby_killed func_L01_004443E8
 #define moby_anim_blend_flags func_L01_00444F38
 #define moby_set_state func_L01_004450F0
+#define moby_change_state func_L01_00445130
+#define moby_set_substate func_L01_00445170
+#define moby_set_phase func_L01_00445188
 #define quad_ease_out func_L01_004451A8
 #define cubic func_L01_004451D0
 #define vec_cubic func_L01_00445208
@@ -873,6 +876,9 @@
 #define message_show func_L01_00451F60
 #define enemy_infection_update func_L01_00452860
 #define moby_follow_parent func_L01_00456160
+#define moby_state_entered func_L01_004561B8
+#define moby_substate_entered func_L01_004561E0
+#define moby_phase_entered func_L01_00456208
 #define enemy_target_score func_L01_004566F8
 #define enemy_find_target_in_zone func_L01_00456910
 #define enemy_target_in_range func_L01_00456B40

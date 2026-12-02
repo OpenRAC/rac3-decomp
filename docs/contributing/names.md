@@ -73,3 +73,8 @@ A name is given to one symbol only. Held back as candidates for now:
   - candidate: everything else down to a ratio of 0.90 (64 bytes or more when not identical), and
     every name held back above. Shapes that more than three functions of either game share are
     left out.
+- **matched C** (this repository's own matched C): a level function named from reading its matched
+  C, the names of its callees and its call sites, without a test in the running game. The source
+  column says `matched C`; the evidence says what the function takes and does, names its callees
+  by their rows here, and ends with "Read in FILE.c". Tier: descriptive (a front-end function stays
+  a candidate, above).
