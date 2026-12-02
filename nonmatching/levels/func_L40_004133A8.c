@@ -1,3 +1,4 @@
+/* H (2026-12-02): 8 -> 3 positional / 3 aligned. The flag inline is now the matched siblings' idiom (IsState_00667700 in src/levels/shared/L39_00667700.c, ignored_00430608 in L40_00430068.c): s32 return, `u8 r; if (p2530) { r = 0; if (b27B && (Decode ^ st) == 0) r |= 1; } else r = 0;`, called as (u8)IsState_004133A8(s0, 0x31); that gives retail's t3 flag, both andi and the beql/b layout row for row. The loop is a plain for with continue (same code as the do/while + goto). Left: the index byte after func_L01_00436620 is in a0, retail a2 (global alloc: a1 conflicts with the a1 variable, a0 is free here; no conflicting pseudo prefers a0). No gain (3): the call result in its own variable, the 0x251C flag in its own variable, the three tests merged into one &&, a nested if for the w60 test, `a1 != 0 && h40 < 100`; else-if forms 79. */
 /* s4 (2026-11-30): 17 -> 8 aligned differences, same length as retail (367). The inline check returns u8 and ends `if (A && B) { return ((Decode ^ 0x31) == 0) ? r + 1 : r; } return r;`: that gives retail's branch layout after the xori (beql / b / two byte conversions, one per path). Left: retail keeps r in $t3 and converts it on every path (andi $v0, $t3, 0xff three times, addiu $t3, $zero, 1 on the hit path); here r is known to be 0 and the three values are folded (move $v0, $zero / addiu $v0, $zero, 1 / move $v0, $t3), and one lbu further down is in $a0 for $a2. So in retail r is not a known constant at the returns. No gain (16 to 37): r as s32/u32/s8 with u8/s32/u32 return types, one or two returns, r++ against r = 1, pre-increment in the return, an else arm that sets r = 0, the test as a local, == 0x31, !, a switch (115), r += / r = forms of the comparison, while / for with break (24). */
 /* s3 (2026-11-30): 76 -> 17 aligned differences (difflib over check.py's two columns, the file's flags). The changes are in the code below; found in a pass that was stopped before it wrote its own notes, so the header's older text may describe forms this version no longer has. */
 /* w5a (2026-11-30): 230 -> 226 (difflib-aligned rows 61 -> 54). Decode as if (*q == 0) r = 0; else { ...; r = buf.w[1]; } return r; (retail's first decode at 0x19E6 now matches row for row: the zero path falls through to a b with move v1,0 in its slot), and the flag inline as u8 r = 0; if (...) r++; return r; (retail's t3 = 0 before the first test and beql/addiu t3,1 instead of sltiu). Left: retail's andi v0,t3,0xff at each return of the flag inline (ours move v0,t3; s32 or u32 return type, an s32 r: 225-238), the self/own s3/s4 swap, the w1C block load order. Tried: decode as if (*q != 0) { ... return; } return 0; (186 positional but 93 aligned: the second decode loses the layout), n = *q read first (243-267), r = 0 before the test (291). */
@@ -79,10 +80,16 @@ static __inline__ u32 Decode_004133A8(u8 *q) {
     return r;
 }
 
-static __inline__ u8 Check_004133A8(u8 *p) {
-    u8 r = 0;
-    if (*(u8 **)(p + 0x2530) != 0 && (*(u8 **)(p + 0x2530))[0x27B] != 0) {
-        return (Decode_004133A8(p + 0x19E4) ^ 0x31) == 0 ? r + 1 : r;
+static __inline__ s32 IsState_004133A8(u8 *o, u32 st) {
+    u8 r;
+
+    if (*(u8 **)(o + 0x2530) != 0) {
+        r = 0;
+        if ((*(u8 **)(o + 0x2530))[0x27B] != 0 && (Decode_004133A8(o + 0x19E4) ^ st) == 0) {
+            r |= 1;
+        }
+    } else {
+        r = 0;
     }
     return r;
 }
@@ -146,77 +153,72 @@ void func_L40_004133A8(u8 *self) {
             s7 = 0;
         }
     }
-    s5 = 0;
-    if (*D_L40_00241120 > 0) {
-        do {
-            s0 = func_L39_0061BF38(s5);
-            func_0038CB00((u8 *)s3 + 0x40 + s0[0x24C9] * 2);
-            if (s0 != 0) {
-                s3->w50[s0[0x24C9]] = 0;
-                if (*(s32 *)(s0 + 0x2CC) == (s32)self) {
-                    if ((Decode_004133A8(s0 + 0x19E6) ^ 0x14) != 0) {
-                        if ((u8)Check_004133A8(s0)) {
-                            goto next;
-                        }
-                        if (*(s16 *)(s0 + 0x2DE) < 0xC && D_L40_003AA6E0[*(s32 *)(s0 + 0x2544)].w0 != 5) {
-                            a1 = *(s32 *)(s0 + 0x251C) != 0;
-                            s3->w50[s0[0x24C9]] = (s32)s0;
-                            if ((s7 != 0 || fp == *(s32 *)(s0 + 0x2548)) && a1 == 0) {
-                                D_L40_003AA6E0[*(s32 *)(s0 + 0x2544)].w0 = 4;
-                                D_L40_003AA6E0[*(s32 *)(s0 + 0x2544)].w8 = 10;
-                                if (ent != 0) {
-                                    s3->w60[s0[0x24C9]] = 0xA40;
-                                } else {
-                                    s3->w60[s0[0x24C9]] = 0xA41;
-                                }
-                                if ((*(s32 *)(*(u8 **)(s0 + 0x2534) + 0x1A4) & 0x10) != 0) {
-                                    if (func_L39_006626C8(self, *(s32 *)(s0 + 0x2544)) != 0) {
-                                        return;
-                                    }
-                                    if ((Decode_004133A8(s0 + 0x19E4) ^ 0x66) == 0) {
-                                        return;
-                                    }
-                                    {
-                                        Buf_004133A8 pos;
-
-                                        pos.q = *(Q_004133A8 *)(self + 0x10);
-                                        pos.f[2] = pos.f[2] + 0.2f;
-                                        func_L40_00413200(self, *(s32 *)(s0 + 0x2544), &pos, ent != 0, *(f32 *)(*(u8 **)(s0 + 0x2524) + 0xF8));
-                                    }
+    for (s5 = 0; s5 < *D_L40_00241120; s5++) {
+        s0 = func_L39_0061BF38(s5);
+        func_0038CB00((u8 *)s3 + 0x40 + s0[0x24C9] * 2);
+        if (s0 != 0) {
+            s3->w50[s0[0x24C9]] = 0;
+            if (*(s32 *)(s0 + 0x2CC) == (s32)self) {
+                if ((Decode_004133A8(s0 + 0x19E6) ^ 0x14) != 0) {
+                    if ((u8)IsState_004133A8(s0, 0x31)) {
+                        continue;
+                    }
+                    if (*(s16 *)(s0 + 0x2DE) < 0xC && D_L40_003AA6E0[*(s32 *)(s0 + 0x2544)].w0 != 5) {
+                        a1 = *(s32 *)(s0 + 0x251C) != 0;
+                        s3->w50[s0[0x24C9]] = (s32)s0;
+                        if ((s7 != 0 || fp == *(s32 *)(s0 + 0x2548)) && a1 == 0) {
+                            D_L40_003AA6E0[*(s32 *)(s0 + 0x2544)].w0 = 4;
+                            D_L40_003AA6E0[*(s32 *)(s0 + 0x2544)].w8 = 10;
+                            if (ent != 0) {
+                                s3->w60[s0[0x24C9]] = 0xA40;
+                            } else {
+                                s3->w60[s0[0x24C9]] = 0xA41;
+                            }
+                            if ((*(s32 *)(*(u8 **)(s0 + 0x2534) + 0x1A4) & 0x10) != 0) {
+                                if (func_L39_006626C8(self, *(s32 *)(s0 + 0x2544)) != 0) {
                                     return;
                                 }
-                            } else {
-                                s3->w60[s0[0x24C9]] = -1;
-                                if (a1 != 0) {
-                                    if (*(s32 *)(s0 + 0x2548) == fp) {
-                                        s3->w60[s0[0x24C9]] = 0x1701;
-                                    } else if (*(s32 *)(D_L40_00241640 + 0x180) == 0) {
-                                        s3->w60[s0[0x24C9]] = 0xA3F;
-                                    }
+                                if ((Decode_004133A8(s0 + 0x19E4) ^ 0x66) == 0) {
+                                    return;
+                                }
+                                {
+                                    Buf_004133A8 pos;
+
+                                    pos.q = *(Q_004133A8 *)(self + 0x10);
+                                    pos.f[2] = pos.f[2] + 0.2f;
+                                    func_L40_00413200(self, *(s32 *)(s0 + 0x2544), &pos, ent != 0, *(f32 *)(*(u8 **)(s0 + 0x2524) + 0xF8));
+                                }
+                                return;
+                            }
+                        } else {
+                            s3->w60[s0[0x24C9]] = -1;
+                            if (a1 != 0) {
+                                if (*(s32 *)(s0 + 0x2548) == fp) {
+                                    s3->w60[s0[0x24C9]] = 0x1701;
                                 } else if (*(s32 *)(D_L40_00241640 + 0x180) == 0) {
                                     s3->w60[s0[0x24C9]] = 0xA3F;
                                 }
+                            } else if (*(s32 *)(D_L40_00241640 + 0x180) == 0) {
+                                s3->w60[s0[0x24C9]] = 0xA3F;
                             }
-                            a1 = func_L01_00436620(s0[0x24C9]);
-                            if (a1 == 0) {
-                                if (s3->h40[s0[0x24C9]] == 0 && s3->w60[s0[0x24C9]] != -1) {
-                                    func_L01_00451F60(s3->w60[s0[0x24C9]], -1);
-                                    s3->h40[s0[0x24C9]] = 0x15E;
-                                    goto next;
-                                }
+                        }
+                        a1 = func_L01_00436620(s0[0x24C9]);
+                        if (a1 == 0) {
+                            if (s3->h40[s0[0x24C9]] == 0 && s3->w60[s0[0x24C9]] != -1) {
+                                func_L01_00451F60(s3->w60[s0[0x24C9]], -1);
+                                s3->h40[s0[0x24C9]] = 0x15E;
+                                continue;
                             }
-                            if (a1 != 0) {
-                                if (s3->h40[s0[0x24C9]] < 100) {
-                                    s3->h40[s0[0x24C9]] = 100;
-                                }
+                        }
+                        if (a1 != 0) {
+                            if (s3->h40[s0[0x24C9]] < 100) {
+                                s3->h40[s0[0x24C9]] = 100;
                             }
                         }
                     }
                 }
             }
-          next:
-            s5 = s5 + 1;
-        } while (s5 < *D_L40_00241120);
+        }
     }
 }
 /* localdecomp:end func_L40_004133A8 */
