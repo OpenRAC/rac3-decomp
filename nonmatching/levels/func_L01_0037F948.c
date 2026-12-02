@@ -1,26 +1,30 @@
-/* func_L01_0037F948 (Claude wave 14 r54, 2026-11-28). First draft kept here. */
-/* PAL near miss (r54, wave 14): first draft of a fresh entry (no earlier draft), under the file's own line
- * (-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as) with the existing divs row
- * 'func_L01_0037F948 0 2 2 2 2'. The beam update called by func_L01_0037EFC8: the end point (locked target via
- * func_00382348 or a yaw/pitch ray), the 7-try func_003D3CB0 hit loop collecting 0x1BC3/0x189B mobys, the 12-point
- * bending chain in D_L01_0028F5A0 with its 20-point rings (D_L01_0028F7E0) and the two ribbon edges (0028F660/0028F720),
- * the func_L01_00404A10 render callback, the level-tinted sparks (func_L01_0046B458) and arc (func_L01_0046E5A8), the
- * spawn and update of the three travellers (D_L01_001E1E40..E1E80, E1DE0, E1E10). Same length as retail (978 vs 974
- * instructions), same frame (0x370) and stack layout: block-local b/mat in the point loop and cols/d/e in the arc block
- * reuse one area (the extra blocks around the loop bodies are what lets cc1 free those slots), a separate counter
- * per loop, 'i = next' (i not a biv, no strength reduction, like retail), pointer arithmetic for [i - 1]/[at + 1],
- * vars->pos read through a plain pointer (keeps it behind the E1DD0 store), E1DD0/E1DD4/DDC33 as gp-typed
- * symbols with .extern 16 (retail's $at/macro forms), D_L01_001D66B0[8] (rematerialised per call).
- * Still differs (240 of 974 rows after alignment, 63 by mnemonic): register choice and sched order in many small
- * places (reload registers for the spilled vars, the spawn body's statement order, the start of the point loop),
- * and the update loop's b sits at 0x2B0 (retail reuses 0x270 and its hoisted address pseudo).
- * w7b (2026-11-30): retail's end-point if/else shares one `sqc2 vf1, &end` (the target arm ends with b to the
- * yaw arm's sqc2), but the arms need different helpers (vec_add_ba in the first, vec_add_ab in the second, by
- * their lqc2 orders). Cross-jumping compares ASM_OPERANDS with their source file and line, so two asm
- * statements on different lines of vu0.h never merge. With local copies of the two helpers whose sqc2 is one
- * shared inline (vst_0037F948, below) the tail cross-jumps exactly as retail: 876 diff, 293 / 128 rows (was
- * 912, 299 / 134). Suggests vu0.h's vec_add_ab/_ba/vec_sub_ab/_ba could share one store helper; that would
- * need every matched user rechecked, so it is only proposed here. */
+/* w8b (2026-12-02): 55 diff at level 01 (was 876), 973 insns as retail, the file's line and its divs row.
+ * Store order of the spawn body (E1E80, E1E40, E1E60, E1E70, E1E50, E1DE0), all seven traveller arrays in .sdata,
+ * prototypes from matched callers, PAL spark-copy offsets. The remaining spill-slot order needs gcse's table at
+ * 435 buckets (433 here): three named-constant locals for the spark/arc arguments (life = 25, white = 0x7F7F7F7F,
+ * count = 1) give exactly that and 10 diff (scratch w8b/best2.c), but their only job is the table size, so they
+ * count as steering and are left out. Then left: arc colours (the first-stored k gets $a0; retail none) and the
+ * update-loop b slot (0x2B0 vs retail's 0x270). */
+/* func_L01_0037F948 (Claude wave 14 r54, 2026-11-28; w8b 2026-12-02). */
+/* PAL near miss, file line (-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as), existing divs
+ * row 'func_L01_0037F948 0 2 2 2 2'. w8b: 876 -> 74 diff (973 vs 973 insns, 102 changed lines aligned, was 472).
+ * What fixed it (all plain C, no flags):
+ *  - spawn body store order (E1E70, E1E40, E1E50, E1E80, E1E60, E1DE0 = *vars): retail's reload regs come from
+ *    the round-robin spill set; the old order made reload spill $a2 for `*vars` there, which shifted reload
+ *    registers ($a2 vs $v0/$v1) all over the function (876 -> 263 alone).
+ *  - `next = i + 1` after the j loop (j = 0 lands in the func_0038CE90 delay slot like retail).
+ *  - c0/c1: global-alloc priority c1 2*7/73 just beat sgn 3*14/221; writing c1 before c0 in the level>=4 branch
+ *    makes c1 live 74 so sgn gets $s1 (retail). Side effect: that branch's lui/ori order is c1-first (8 rows).
+ *  - arc colours declared k0, k2, k1, k3, k4 (k2/k1 regs as retail).
+ *  - E1E40 and E1E60 with section(".sdata") (la form): loop.c no longer hoists E1E40's base, so no E1E40 giv
+ *    in the update loop (retail recomputes it). E1E50/E1E70 should also be la form (their update-loop rows say
+ *    so), but with all four the gcse expression table drops 435 -> 433 buckets and the hoisted sp+N spill slots
+ *    0x2d4..0x2e8 rotate (needs 434..436); not solved.
+ *  - prototypes of func_L01_0046B458 / func_L01_0046E5A8 from matched callers (floats 3rd/4th): arg-move order.
+ *  - spark copies as *(D_L01_0028F660 + 11) / *(D_L01_0028F720 + 11) (retail loads F7D0 direct, not F720+0xB0).
+ * Still differs: spawn body local-alloc (k in $t1 vs $t2, E1E40/E1E70 address regs; 720 store orders tried),
+ * arc k0 in $a0 (retail $t2), update-loop b at 0x2B0 (retail 0x270 via the 0x2E4 hoisted pseudo; scope moves
+ * no help, function-scope b worse), the E1E50/E1E70 la form above. */
 #include "common.h"
 
 /* localdecomp:start func_L01_0037F948 */
@@ -62,9 +66,9 @@ extern f32 D_L01_001E1E50[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E1E50, 12");
 extern Q_0037F860 D_L01_001E1DE0[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E1DE0, 48");
-extern s32 D_L01_001E1E40[];
+extern s32 D_L01_001E1E40[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E1E40, 12");
-extern f32 D_L01_001E1E60[];
+extern f32 D_L01_001E1E60[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001E1E60, 12");
 extern f32 D_L01_001E1DD4_0037F948;
 __asm__(".extern D_L01_001E1DD4_0037F948, 16");
@@ -122,6 +126,23 @@ static __inline__ void vadd_ba_0037F948(void *d, void *a, void *b) {
     __asm__("vadd.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
     vst_0037F948(d, qr);
 }
+static __inline__ void vsubst_0037F948(void *d, vu0_q qa, vu0_q qb) {
+    vu0_q qr;
+    __asm__("vsub.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
+    vst_0037F948(d, qr);
+}
+static __inline__ void vsub_ab_0037F948(void *d, void *a, void *b) {
+    vu0_q qa, qb;
+    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)a));
+    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)b));
+    vsubst_0037F948(d, qa, qb);
+}
+static __inline__ void vsub_ba_0037F948(void *d, void *a, void *b) {
+    vu0_q qa, qb;
+    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)b));
+    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)a));
+    vsubst_0037F948(d, qa, qb);
+}
 void func_L01_0037F948(void *obj) {
     extern void func_L01_0037F860(u8 *);
     extern void func_L01_00380880(u8 *);
@@ -144,8 +165,8 @@ void func_L01_0037F948(void *obj) {
     extern f32 func_003824E0(f32, f32);
     extern s32 func_00382468(s32);
     extern f32 func_L01_00443A18(f32, f32);
-    extern u8 *func_L01_0046B458(void *, s32, s32, s32, s32, void *, s32, f32, f32, f32);
-    extern u8 *func_L01_0046E5A8(void *, s32, s32, s32, s32, void *, u8 *, f32, f32);
+    extern u8 *func_L01_0046B458(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
+    extern u8 *func_L01_0046E5A8(void *, s32, f32, f32, s32, s32, s32, void *, u8 *);
     extern s32 func_0038CAD0(void *);
     V_0037F860 bend;
     V_0037F860 seg;
@@ -258,12 +279,12 @@ void func_L01_0037F948(void *obj) {
         vec_sub_ab(&dir, &D_L01_0028F5A0[i], D_L01_0028F5A0 + i - 1);
         func_0038CE90(&a, &dir, D_001A4EC0);
         func_0038CF68(&a, &a, D_L01_001DDBD8 + (D_L01_001DDBDC - D_L01_001DDBD8) * t);
-        next = i + 1;
         for (j = 0; j < 20; j++) {
             func_0038D890(&b, &a, &dir, (f32)j * D_L01_001DDBD4);
             vec_add_ab(&D_L01_0028F7E0[i][j], &b, &D_L01_0028F5A0[i]);
         }
         *(Q_0037F860 *)&mat[3] = D_L01_0028F5A0[i];
+        next = i + 1;
         func_0038CF68(&mat[0], &dir, 1.0f);
         func_0038CF68(&mat[1], &a, 1.0f);
         func_0038CE90(&mat[2], &mat[1], &mat[0]);
@@ -289,25 +310,25 @@ void func_L01_0037F948(void *obj) {
         c1 = 0x7F104FFF;
     }
     if (func_00382468(2) == 0) {
-        *(Q_0037F860 *)&tmp = D_L01_0028F660[11];
-        p = func_L01_0046B458(&tmp, 25, c0, 0, sgn, D_L01_001D66B0, 1, size * 0.1f, size, 0.003f);
+        *(Q_0037F860 *)&tmp = *(D_L01_0028F660 + 11);
+        p = func_L01_0046B458(&tmp, 25, size * 0.1f, size, c0, 0, sgn, D_L01_001D66B0, 0.003f, 1);
         if (p != 0) {
             p[2] = D_L01_00221098[97][7];
         }
         sgn = -sgn;
-        p = func_L01_0046B458(&tmp, 25, 0x7F7F7F7F, 1, sgn, D_L01_001D66B0, 1, size * 0.07f, size * 0.7f, 0.003f);
+        p = func_L01_0046B458(&tmp, 25, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, sgn, D_L01_001D66B0, 0.003f, 1);
         if (p != 0) {
             p[2] = D_L01_00221098[97][7];
         }
     }
     if (func_00382468(2) == 0) {
-        *(Q_0037F860 *)&tmp = D_L01_0028F720[11];
-        p = func_L01_0046B458(&tmp, 25, c1, 0, sgn, D_L01_001D66B0, 1, size * 0.1f, size, 0.003f);
+        *(Q_0037F860 *)&tmp = *(D_L01_0028F720 + 11);
+        p = func_L01_0046B458(&tmp, 25, size * 0.1f, size, c1, 0, sgn, D_L01_001D66B0, 0.003f, 1);
         if (p != 0) {
             p[2] = D_L01_00221098[97][7];
         }
         sgn = -sgn;
-        p = func_L01_0046B458(&tmp, 25, 0x7F7F7F7F, 1, sgn, D_L01_001D66B0, 1, size * 0.07f, size * 0.7f, 0.003f);
+        p = func_L01_0046B458(&tmp, 25, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, sgn, D_L01_001D66B0, 0.003f, 1);
         if (p != 0) {
             p[2] = D_L01_00221098[97][7];
         }
@@ -341,8 +362,8 @@ void func_L01_0037F948(void *obj) {
             k3 = 0x7F4080FF;
             k4 = 0x7F204080;
         }
-        cols[0] = k0;
         cols[1] = k1;
+        cols[0] = k0;
         cols[2] = k2;
         cols[3] = k3;
         cols[4] = k4;
@@ -355,11 +376,11 @@ void func_L01_0037F948(void *obj) {
         if (vars->target != 0) {
             cnt *= 3;
         }
-        p = func_L01_0046E5A8(&tmp, cnt, sel, 0, sgn, &d, vars->target, size * 0.1f, size);
+        p = func_L01_0046E5A8(&tmp, cnt, size * 0.1f, size, sel, 0, sgn, &d, vars->target);
         if (p != 0) {
             p[2] = D_L01_00221098[97][6];
         }
-        p = func_L01_0046E5A8(&tmp, cnt, 0x7F7F7F7F, 1, -sgn, &d, vars->target, size * 0.07f, size * 0.7f);
+        p = func_L01_0046E5A8(&tmp, cnt, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sgn, &d, vars->target);
         if (p != 0) {
             p[2] = D_L01_00221098[97][6];
         }
@@ -368,11 +389,11 @@ void func_L01_0037F948(void *obj) {
         D_L01_001E1E84 = (D_L01_001DDC14 * 5 + 2) / 6;
         for (k = 0; k < 3; k++) {
             if (D_L01_001E1E80[k] == 0) {
-                D_L01_001E1E70[k] = D_L01_001DDC2C;
                 D_L01_001E1E80[k] = 1;
-                D_L01_001E1E50[k] = (f32)D_L01_001DDC33;
-                D_L01_001E1E60[k] = 0.0f;
                 D_L01_001E1E40[k] = (D_L01_001DDC1C * 5 + 2) / 6;
+                D_L01_001E1E60[k] = 0.0f;
+                D_L01_001E1E70[k] = D_L01_001DDC2C;
+                D_L01_001E1E50[k] = (f32)D_L01_001DDC33;
                 D_L01_001E1DE0[k] = *(Q_0037F860 *)vars;
                 vec_sub_ba(&a, &D_L01_0028F5A0[1], &D_L01_0028F5A0[0]);
                 func_0038CF68(&D_L01_001E1E10[k], &a, 1.0f);
@@ -410,9 +431,9 @@ void func_L01_0037F948(void *obj) {
                     rem = D_L01_001E1E60[q] - (f32)at * D_L01_001E1DD0_0037F948;
                     D_L01_001E1DE0[q] = D_L01_0028F5A0[at];
                     if (at == 11) {
-                        vec_sub_ba(&a, &D_L01_0028F5A0[11], &D_L01_0028F5A0[10]);
+                        vsub_ab_0037F948(&a, &D_L01_0028F5A0[11], &D_L01_0028F5A0[10]);
                     } else {
-                        vec_sub_ba(&a, D_L01_0028F5A0 + at + 1, &D_L01_0028F5A0[at]);
+                        vsub_ba_0037F948(&a, D_L01_0028F5A0 + at + 1, &D_L01_0028F5A0[at]);
                     }
                     len = func_0038CEA8(&a);
                     if (len != 0.0f) {
