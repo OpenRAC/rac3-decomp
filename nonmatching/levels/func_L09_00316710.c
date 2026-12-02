@@ -1,3 +1,17 @@
+/* w8c (2026-12-02): 24 masked rows / 119 exact rows (aligned, under '-O2 -G8 -fopt-stack -mno-check-zero-division
+ * @ps2as', level 09; was 65 / 126). Changes: (1) bottom && chain is a flag: `act = 1; if (F2EC0 != 2 || f3D || A71A4 ==
+ * 0x74 || !(flags & 0x400000) || func_L01_004BA800()) act = 0; if (act) ...` -> retail's s0 materialization exactly
+ * (a plain `act = a && b && ...` gives sltiu; an inline helper with returns is worse). (2) case 2 arm A stores in order
+ * f6C, f70, f74 (f74 = last use of -1, issued first by sched1); arm B tail f1, f6C, f70. (3) arm B indexes through
+ * `fl = (u8 *)&D_001426E0; fl[z->f74]` (lui before the f74 load, like retail).
+ * Left: 2 jump-table reloc rows (jtcheck); case 2 (flags & 0x800000) boolean: retail keeps and+sltu and tests it twice
+ * (bnez, then beql at the else arm) -- every C form tried (bool var, ?:, if/else set, switch, two ifs, ==1) gets
+ * extracted to sra/andi by combine or the second test folded; arm A's bnel slot (sw f74) not reproduced by any store
+ * order (720 perms); case 5 PRE lui placement (retail sets D_001BBC40's high in the bc1f slot, others after the calls).
+ * Hoisted-high rotation: the 4 gcse-PRE pseudos (D_00142BA0, D_00143D70, D_001BBC40, D_L09_001F2EC0) have overflowed
+ * live lengths (priority 0) and are numbered in gcse hash-bucket order; the SYMBOL_REF hash is name-based
+ * (h = h + (h<<7) + c over the name, + C, C = 334 mod 447), not pointer-based: extern declaration order has no effect.
+ * Table size N = 447 now; probes that grow the RTL (N 459..509) rotate the regs, N = 479 gave retail's s5/s7/fp. */
 /* func_L09_00316710 (Claude wave 14 r51, 2026-11-28). Replaces the earlier draft of this function (Level 09 state machine (3704 bytes), round 27 W23 on top of the 371/298-difference drafts). */
 /* func_L09_00316710: 873 diff with the file's flags (wave 14 r51; the round 27 draft measured 876 under the same
  * line). Only change against the draft: the seven 16-byte vector arguments of func_003C6680 are plain
@@ -152,6 +166,7 @@ void func_L09_00316710(u8 *obj) {
     u8 *r;
     s32 s0;
     s32 i;
+    s32 act;
     u8 *fl;
     u8 sv20[16] __attribute__((aligned(16)));
     u8 sv30[16] __attribute__((aligned(16)));
@@ -255,9 +270,9 @@ void func_L09_00316710(u8 *obj) {
                     *(u8 *)((u8 *)&D_001426E0 + z->f74) = 1;
                     func_0039EF28();
                 }
-                z->f74 = -1;
                 z->f6C = -1;
                 z->f70 = -1;
+                z->f74 = -1;
                 z->f1 = 0;
                 z->f0 = 0;
                 D_001426E0.f19 = 1;
@@ -268,8 +283,9 @@ void func_L09_00316710(u8 *obj) {
         } else if (z->f1 != 0 && D_001A4BE0.f2850 > 0 && D_001A4BE0.f25C4 != 0x6A && D_001A4BE0.f25C4 != 0x7D) {
             if (z->f6C != -1)
                 func_L01_0043B510(z->f6C);
-            if (*(u8 *)((u8 *)&D_001426E0 + z->f74) == 0) {
-                *(u8 *)((u8 *)&D_001426E0 + z->f74) = 1;
+            fl = (u8 *)&D_001426E0;
+            if (fl[z->f74] == 0) {
+                fl[z->f74] = 1;
                 func_0039EF28();
             }
             if (z->f70 != -1) {
@@ -279,8 +295,8 @@ void func_L09_00316710(u8 *obj) {
                 func_L01_004A3610(D_001A4BE0.f80, D_001A4BE0.f90);
             }
             z->f1 = 0;
-            z->f70 = -1;
             z->f6C = -1;
+            z->f70 = -1;
         }
         break;
     case 3:
@@ -365,8 +381,8 @@ void func_L09_00316710(u8 *obj) {
         D_001426E0.fD2 = D_001426E0.fD2 | 2;
         func_0039EF28();
     }
-    if (D_L09_001F2EC0[0] == 2 && D_001426E0.f3D == 0 && D_001A71A4[0] != 0x74 && (D_00142BA0.flags & 0x400000) != 0 &&
-         func_L01_004BA800() == 0) {
+act = 1; if (D_L09_001F2EC0[0] != 2 || D_001426E0.f3D != 0 || D_001A71A4[0] == 0x74 || (D_00142BA0.flags & 0x400000) == 0 || func_L01_004BA800() != 0) act = 0;
+    if (act) {
         if (z->f3 == 0) {
             func_L09_003175C8();
             z->f3 = 1;

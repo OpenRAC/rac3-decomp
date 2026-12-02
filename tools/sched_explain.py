@@ -9,9 +9,9 @@ in order (rank_for_schedule in haifa-sched.c):
   1. priority     longest latency path from the insn to the end of the block
   2. reg weight   (sched1 only) registers the insn sets minus REG_DEAD/REG_UNUSED
                   notes on it; lower wins (it frees registers)
-  3. class        relation to the insn scheduled last: independent (or a
-                  1-cycle data dependence) beats an anti/output dependence,
-                  which beats a multi-cycle data dependence
+  3. class        relation to the insn scheduled last: independent, a 1-cycle
+                  data dependence or an anti/output dependence (cost 0 on MIPS,
+                  clamped to 1) beats a multi-cycle data dependence
   4. dependents   more insns depending on it wins
   5. source order the earlier insn (lower LUID) wins
 
@@ -171,7 +171,9 @@ def keys(uid, blk, weights, deps_kind, last, use_weight):
         elif kind == "data":
             cls = 3 if tb.get(last, {}).get("cost", 1) == 1 else 1
         else:
-            cls = 2   # anti/output: cost 0 on MIPS (mips_adjust_cost)
+            # anti/output: mips.h ADJUST_COST makes them 0, insn_cost clamps that to 1, and
+            # rank_for_schedule counts a cost-1 link as class 3 (only data links can be class 1)
+            cls = 3
     ndeps = len(tb.get(uid, {}).get("deps", []))
     luid = blk["order"].index(uid) if uid in blk["order"] else 0
     return dict(prio=prio, weight=w, cls=cls, deps=ndeps, luid=luid,

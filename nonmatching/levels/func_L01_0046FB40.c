@@ -1,3 +1,4 @@
+/* w4d (2026-12-02): 33. The note below that abs_asm forces an sq save is wrong. SN -fopt-stack marks each GPR save DImode (sd) and switches it to TImode (sq) only when an insn writes that hard reg in a mode wider than DImode (cc1.exe ~0x4095c6, table 0x5bbf60). Retail's $s3 only holds life; (u128_t) asm operands give sq but add move/por (70+). Same blocker in func_L01_004C48D0 and func_L01_004BED50 */
 /* r2h (2026-11-30, nobetter, 33): probe on the file's flags: SN cc1 saves an $s register with sq exactly when a TImode
  * pseudo is allocated to it by global alloc (a 128-bit value live across a call: sq; a TImode asm output tied to an int
  * "0" input, local-alloc'd into the same $s: still sd). retail's s3 only ever holds life with daddu moves, so the sq

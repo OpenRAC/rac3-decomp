@@ -316,6 +316,67 @@ bytes or after about ten compiles without getting closer: record it in the draft
   are worth as much as its statements: rac2 declares one global `section(".sdata")` in a split
   function, which gives one non-split address beside split ones (16 -> 6 rows).
 
+## The compiler rules behind the last diffs
+
+Measured on GCC 2.95.3's source and on SN cc1's dumps (2026-12-02); each one decided matches or near
+misses of that round.
+
+- **Global allocation priority** (`global.c` `allocno_compare`):
+  - The formula is `floor_log2(refs) * refs / live_length`. The higher value takes the lowest free
+    register (`$s0` first for values live across calls). On a tie, the lower pseudo number wins
+    (declaration order).
+  - `flow.c` adds the loop depth for every use and set: 1 outside loops, 2 in one loop, 3 nested. Only
+    structured loops count; `goto` loops get no weight.
+  - The live length has no loop weighting.
+  - The strongest lever is a reference count crossing a power of 2 (8 -> x3, 16 -> x4).
+  - `register` does nothing at -O2.
+  - `func_L01_00370A48` and `func_L07_003B3C78` matched on these numbers.
+- **Local allocation** (`local-alloc.c`): the same priority, but the length is death minus birth in
+  half-insns. Quantities with a register suggestion go first.
+- **Doubled live lengths** (`update_equiv_regs`): a pseudo whose first set carries a REG_EQUIV or
+  REG_EQUAL note (`i = 0`, or a cse copy of a known address) gets its live length doubled. Moving the
+  set can drop the note (`func_L09_003C92E0`, `func_L09_003C6388`).
+- **Spill-slot order of hoisted stack addresses** (gcse PRE pseudos):
+  - They are numbered in hash-bucket order, `(13258 + regno + offset) % N`. `N` is the gcse table size,
+    set by the function's insn count at gcse time.
+  - A wrong slot order means a different `N`. Natural shapes that add early RTL which jump2 later merges
+    can move it: an if/else-if chain of failure tests that each do the same clear, or early-out gotos.
+    This is how `func_L01_00370A48` was matched.
+  - Measure `N` from a `-dG` dump.
+  - `-g` doesn't change it (tested).
+  - SYMBOL_REF hashes come from the name, so symbol names decide some register rotations
+    (`func_L09_00316710`).
+- **cse** flushes its table about every 1000 RTL insns. In long straight-line functions, which constants
+  are reloaded depends on how many RTL insns each source item makes (`func_L39_006BE7E0`).
+- **Argument registers:**
+  - The moves are always emitted in prototype order (`calls.c`; `PUSH_ARGS_REVERSED` is off on MIPS).
+  - A higher register goes first only on sched weight (its source pseudo dies at the move) or on
+    dependents (a later call in the same block still uses that register). On 2,023 matched functions,
+    a higher register never won on luid.
+  - Examples: `func_L01_0038B280`, `func_L01_0048F490`, `func_L23_00325868`.
+  - Writing shared code into each arm, so that cross-jumping merges it, gives the "later call" case
+    (`func_L05_00359C78`).
+- **sched1 store order:** stores that are the last use of their value issue first, then the rest; each
+  group keeps source order. So the statement order of plain field stores sets retail's store order and
+  the life lengths of constants (`func_L05_00359C78`).
+- **Stack slots:**
+  - A then-arm's block-local slots are freed only at the end of the whole `if`, so a temporary scoped
+    in its own block can share a slot (`func_L01_00370A48`). Some files instead need an inline helper's
+    locals to share one (`func_L01_00343BD8`).
+- **Struct types:** struct fields in place of raw `*(T *)(p + off)` don't alias stack locals, so values
+  stay in registers. This took `func_L09_003C92E0` from 1137 to 683 diffs.
+- **`sq` against `sd` saves** under `-fopt-stack`:
+  - Every GPR save is DImode (`sd`), except a register that some insn writes in a mode wider than
+    DImode (TImode), which is saved with `sq` (SN cc1.exe, about 0x4095c6).
+  - `abs_asm` does not cause it.
+- **Ruled out for the scheduling near misses:**
+  - other compiler builds (compiler matrix);
+  - compiling as C++ (same code);
+  - 42 extra single flags, `-fargument-noalias` included;
+  - `-g`.
+- **Possible toolchain difference:** in the vidcomic join blocks (`func_L32_003B66A0` and siblings),
+  retail issues one insn a cycle later than SN cc1's unit model allows.
+
 ## The honesty rules
 
 [AGENTS.md](../../AGENTS.md) is the authority; these are the ways the rules most often bite.
