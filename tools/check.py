@@ -174,7 +174,9 @@ MD = Cs(CS_ARCH_MIPS, CS_MODE_MIPS64 + CS_MODE_LITTLE_ENDIAN)
 
 _REGN = ("zero at v0 v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 t6 t7 "
          "s0 s1 s2 s3 s4 s5 s6 s7 t8 t9 k0 k1 gp sp fp ra").split()
-# R5900 (EE) instructions capstone doesn't know: MMI (opcode 0x1C), lq/sq.
+# Capstone's generic MIPS64 mode can decode these as another CPU's instructions.
+_QUAD_MEMORY = {0x1E: "lq", 0x1F: "sq", 0x36: "lqc2", 0x3E: "sqc2"}
+# R5900 (EE) multimedia instructions (opcode 0x1C).
 # MMI0/1/2/3 are selected by the function field, the operation by bits 6-10.
 _MMI = {
     0x08: {0: "paddw", 1: "psubw", 2: "pcgtw", 3: "pmaxw", 4: "paddh", 5: "psubh", 6: "pcgth", 7: "pmaxh",
@@ -201,10 +203,11 @@ def ee_dis(word):
     """Text for an R5900-only instruction, or None."""
     op, rs, rt, rd = word >> 26, (word >> 21) & 31, (word >> 16) & 31, (word >> 11) & 31
     r = lambda n: "$" + _REGN[n]
-    if op in (0x1E, 0x1F):
+    if op in _QUAD_MEMORY:
         imm = word & 0xFFFF
         imm = imm - 0x10000 if imm & 0x8000 else imm
-        return "%s %s, %s(%s)" % ("lq" if op == 0x1E else "sq", r(rt), hex(imm), r(rs))
+        reg = f"$vf{rt}" if op in (0x36, 0x3E) else r(rt)
+        return f"{_QUAD_MEMORY[op]} {reg}, {hex(imm)}({r(rs)})"
     if op != 0x1C:
         return None
     fn, sa = word & 0x3F, (word >> 6) & 31
@@ -222,7 +225,8 @@ def ee_dis(word):
 def dis(word):
     if word is None:
         return "-"
-    if word >> 26 in (0x1C, 0x1E, 0x1F):  # MMI, lq, sq: capstone reads these as other ISAs' opcodes
+    op = word >> 26
+    if op == 0x1C or op in _QUAD_MEMORY:
         ee = ee_dis(word)
         if ee:
             return ee

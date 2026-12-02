@@ -212,6 +212,13 @@ class FlagTableTest(unittest.TestCase):
         self.assertEqual(check.apply_overrides(["@ee29", "@eeas", "-O2"], None, "default"), ["@ee29", "-O2"])
         self.assertNotIn("@eeas", " ".join(check.expand(["@ee29", "@eeas", "-O2"], "tc")))
 
+    @unittest.skipUnless(importlib.util.find_spec("elftools") and importlib.util.find_spec("capstone"),
+                         "tools/check.py needs pyelftools and capstone")
+    def test_check_disassembles_vu0_load_and_store(self):
+        import check
+        self.assertEqual(check.dis(0xD8BFFFF0), "lqc2 $vf31, -0x10($a1)")
+        self.assertEqual(check.dis(0xF8A30020), "sqc2 $vf3, 0x20($a1)")
+
     def test_every_flag_table_parses(self):
         for t in targets.TARGETS.values():
             parts = build_text.read_parts(t.path("parts"))
