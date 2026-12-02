@@ -1,14 +1,30 @@
-/* func_L01_00304C48 (2900 B, 34 places): unlinked draft, round 30 W8 (from sonnet-b33-h2d's 565-raw draft).
-/* w7c (2026-11-30): tried one increment of i at the loop end (every path increments once; `} while (++i < s->w44)` or a trailing i++): idx still takes $s7 and i the 0xE4 slot, 727 words, 608 -> 679 positional; the per-arm i++ stays. */
- * Measured: check.py FILE func_L01_00304C48 --no-context --mode S --as ps2as --flags=-mvu0-use-vf0-vf2: 608 raw, 155 aligned (difflib on the listing), 92 aligned with
- * registers normalised; 733 vs 725 insns. The file's own flags (no @ps2as, no -mvu0-use-vf0-vf2) do not match: it needs a cut at 0x304C48 with
- * "-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2" (S mode).
- * What still differs: ONE allocation: retail keeps the loop counter i in $s7 and spills idx (0xE4($sp)); ours keeps idx in $s7 and spills i. Every other hunk of the
- * diff (the lw/sw 0xE4 traffic, the addiu $s7,1 / addiu $s0,$v1,-1 pairs, the hoisted address slots) follows from it. global.c priorities (tools/regalloc.py):
- * idx refs 23 live 453 -> 0.20, i refs 29 live 1144 -> 0.10, retail needs i first. Gcse PRE copies idx - 1 into the six arms (as retail's per-arm lw/addiu).
- * Tried (this round): nx = idx - 1 once at the join (this file; self lands in $s3 like retail, aligned 180 -> 155) instead of in every arm; idx--; if (idx < 0) idx = 34
- * (same bytes); idx = (idx - 1 >= 0) ? ... (same as the per-arm form); the -pi/4 / +pi/4 constants as two locals in either order (no change; retail has -pi/4 in $f21).
- * Earlier levers (h2d): idx = (nx >= 0) ? nx : 0x22 (slt vs register + movn), nested if (w34 == 0) layout, pm = m40 pointer local before the loop. */
+/* func_L01_00304C48 (2900 B, 34 places): NOT matched. w11b (2026-12-02): 31 diff at all 34 places (was 608), 725 vs 725 insns.
+ * Line: needs a FILE CUT at 0x304C48..0x3057A0 with "-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2"
+ * (S mode; N mode with vf0-vf2 is 652). func_L01_003057A0 is 49 diff under that line: keep it on the N line in its own
+ * file (0x3057A0 is 8-aligned).
+ * What fixed what (608 -> 31):
+ *  - for (i = 0; i < s->w44; ) instead of i = 0 + early return + do/while: combine folds the pre-test and drops the REG_EQUAL
+ *    note on i = 0, so update_equiv_regs no longer doubles i's live length (1144 -> 572).
+ *  - join: nx = idx - 1; if (nx < 0) nx = 0x22; idx = nx;  (idx refs 23 -> 21; retail slt -1/movn/sw 0xE4). idx spilled like retail.
+ *  - k loop reads D_L01_001EEA80[k] directly and uses `if (... != x25C0) {}` like func_L01_003041A0.
+ *  - db0 stores in func_L01_003041A0's order (w20 before b18/b19): one shared constant 1 like retail.
+ *  - matrix pointer as a scoped local declared after &v10's first use: m40's address is loop-hoisted and its spill slot
+ *    lands between &v10 and &d80 (0xE8/0xEC/0xF0 like retail).
+ *  - e typed as Ent_00304C48 (pos/vel/q20/w34/w38): same code, kept for readability.
+ * Left (31): i (refs 29, live 572 -> 0.2028) loses to the &db0 PRE pseudo (refs 19, live 179 doubled to 358 by its
+ *  REG_EQUIV -> 0.2123), so &db0 takes $s7 and i $fp; retail has i in $s7, &db0 and the 0x1A hi pseudo in $fp.
+ *  A diagnostic empty asm use of i (refs 31 -> 0.2164) gives 19 diff (not honest, not kept). i needs refs >= 31, or ~26
+ *  fewer RTL insns in the loop outside bbs where &db0 lives (big arm + k loop), or ~13 more inside them.
+ *  Also left: preheader order of the hoisted sp+0x80/sp+0x40 (retail RTL order 0x10, 0x80, 0x40), one k-loop jal delay slot
+ *  (mov.s vs move $a0,$s4), and `lui $a0, 0` vs 0x1a in the k-loop bne slot (an unpaired %hi(D_001A4BE0) copied by reorg;
+ *  our .s has the same insn there).
+ * Tried, no better: helper with pointer params for the per-target code (716 insns); i++ after the k loop (i+1 hoisted);
+ *  pm before the loop (slot order); no pointer at all (m40 not hoisted); alert as inline helper (same RTL); other join forms;
+ *  4006C8 as one call with a ?: table arg (i live -4, arg order differs: 47); scale inline written out (435); &db0 as a
+ *  pd pointer in the big arm (715 insns); i++ at other places in the big arm (66-283); loop header forms (while, comma
+ *  init, if + do/while: same or doubled i); do { } while (0) around one i++ arm DOES flip i above &db0 (refs 31) but breaks
+ *  that arm's branch delay slot (142-512), so retail has no such loop there; -fno-gcse (721).
+ */
 #include "common.h"
 #include "vu0.h"
 
@@ -67,7 +83,16 @@ typedef struct {
     s32 w44;
 } Xp_00304C48;
 
-extern u8 *D_L01_001DC5C4;
+typedef struct {
+    vu0_q pos;
+    vu0_q vel;
+    vu0_q q20;
+    u8 p30[4];
+    s32 w34;
+    s32 w38;
+    u8 p3C[4];
+} Ent_00304C48;
+extern Ent_00304C48 *D_L01_001DC5C4;
 __asm__(".extern D_L01_001DC5C4, 4");
 extern Hit_00304C48 D_L01_001EAA00;
 extern u8 *D_L01_001EEA80[];
@@ -120,7 +145,7 @@ void func_L01_00304C48(u8 *self) {
     State_00304C48 *s;
     s32 idx;
     s32 i;
-    u8 *e;
+    Ent_00304C48 *e;
     vu0_v4 v0;
     vu0_v4 v10;
     vu0_v4 v20;
@@ -134,46 +159,43 @@ void func_L01_00304C48(u8 *self) {
     s32 n;
     s32 k;
     s32 nx;
-    vu0_v4 *pm;
 
     if (D_L01_001DC5C4 == 0) {
         return;
     }
     s = *(State_00304C48 **)(self + 0x68);
-    i = 0;
     idx = s->w48;
-    if (s->w44 <= 0) {
-        return;
-    }
-    pm = m40;
-    do {
-        e = D_L01_001DC5C4 + (idx << 6);
+    for (i = 0; i < s->w44; ) {
+        e = &D_L01_001DC5C4[idx];
         if (i != 0) {
             func_L01_004CAB30(e, e);
         }
-        if (*(s32 *)(e + 0x38) >= 0) {
-            func_L01_004C8688(*(s32 *)(e + 0x38), e + 0x10, e);
+        if (e->w38 >= 0) {
+            func_L01_004C8688(e->w38, &e->vel, e);
         }
-        vec_add_ab(&v0, e, e + 0x10);
-        if (*(s32 *)(e + 0x34) == 0) {
+        vec_add_ab(&v0, e, &e->vel);
+        if (e->w34 == 0) {
             if (func_003D3CB0(e, &v0, 0x10, self, 0) != 0) {
-                *(s128 *)e = *(s128 *)&D_L01_001EAA00.v20;
-                qzero(e + 0x10);
+                e->pos = *(vu0_q *)&D_L01_001EAA00.v20;
+                qzero(&e->vel);
                 func_0038CF68(&v10, &D_L01_001EAA00.v40, 0.1f);
                 vec_add_ba(e, e, &v10);
-                *(s32 *)(e + 0x34) = 1;
-                func_L01_004C8668(*(s32 *)(e + 0x38));
-                *(s32 *)(e + 0x38) = -1;
-                *(s128 *)(e + 0x20) = *(s128 *)&v10;
+                e->w34 = 1;
+                func_L01_004C8668(e->w38);
+                e->w38 = -1;
+                e->q20 = *(vu0_q *)&v10;
                 func_0038CF68(&v20, &v10, 0.01f);
-                v30.x = func_003824E0(-0.7853982f, 0.7853982f);
-                v30.y = func_003824E0(-0.7853982f, 0.7853982f);
-                v30.z = func_003824E0(-0.7853982f, 0.7853982f);
-                func_0038D328(pm, &v30);
-                m40[3].x = 0;
-                m40[3].y = 0;
-                m40[3].z = 0;
-                func_0038D028(&v20, &v20, pm);
+                {
+                    vu0_v4 *mat = m40;
+                    v30.x = func_003824E0(-0.7853982f, 0.7853982f);
+                    v30.y = func_003824E0(-0.7853982f, 0.7853982f);
+                    v30.z = func_003824E0(-0.7853982f, 0.7853982f);
+                    func_0038D328(mat, &v30);
+                    m40[3].x = 0;
+                    m40[3].y = 0;
+                    m40[3].z = 0;
+                    func_0038D028(&v20, &v20, mat);
+                }
                 if ((D_L01_002C5600 + D_001425C0[0x11])->b1 >= 4) {
                     if ((func_0013D3E0() & 1) != 0) {
                         func_L01_004739D8(e, &v20, (func_00382498(0x40, 0x64) << 16) | 0x64004040, func_003824E0(0.1f, 0.2f) * 210000.0f, 0xFF0A0A, (func_00382498(0x14, 0x50) * 5 + 2) / 6, 0);
@@ -226,10 +248,10 @@ void func_L01_00304C48(u8 *self) {
                         }
                         db0.v0 = d80.v0;
                         ((f32 *)&db0.v0)[3] = 5627.925f;
+                        db0.w20 = 1;
                         db0.b18 = 9;
                         db0.b19 = 1;
                         db0.h1A = *(u16 *)(D_L01_001EAA00.w18 + 0xAA);
-                        db0.w20 = 1;
                         func_L01_00446978(D_L01_001EAA00.w18, &db0);
                         if (s->w68 == 0) {
                             if ((D_L01_002C5600 + D_001425C0[0x11])->b1 >= 4) {
@@ -251,38 +273,34 @@ void func_L01_00304C48(u8 *self) {
                             }
                         }
                         i++;
-                            if (n > 0) {
                             for (k = 0; k < n; k++) {
-                                m = D_L01_001EEA80[k];
-                                if (m == D_001A4BE0.x25C0) {
-                                    continue;
-                                }
-                                vec_sub_ab(&d80, m + 0x10, self + 0x10);
-                                func_0038CF68(&d80, &d80, 1.0f);
-                                func_0038CF68(&db0, &db0, 1.0f);
-                                if ((D_L01_002C5600 + D_001425C0[0x11])->b1 >= 4) {
-                                    func_L01_00446760(&db0, self, 0x11010000, &d80, (D_L01_002C5600 + D_001425C0[0x11])->f70);
-                                } else {
-                                    func_L01_00446760(&db0, self, 0x1110000, &d80, (D_L01_002C5600 + D_001425C0[0x11])->f70);
-                                }
-                                db0.v0 = d80.v0;
-                                ((f32 *)&db0.v0)[3] = 5627.925f;
-                                db0.b18 = 9;
-                                db0.b19 = 1;
-                                db0.h1A = *(u16 *)(D_L01_001EEA80[k] + 0xAA);
-                                db0.w20 = 1;
-                                func_L01_00446978(D_L01_001EEA80[k], &db0);
-                                if (s->w68 == 0) {
+                                if (D_L01_001EEA80[k] != D_001A4BE0.x25C0) {
+                                    vec_sub_ab(&d80, D_L01_001EEA80[k] + 0x10, self + 0x10);
+                                    func_0038CF68(&d80, &d80, 1.0f);
+                                    func_0038CF68(&db0, &db0, 1.0f);
                                     if ((D_L01_002C5600 + D_001425C0[0x11])->b1 >= 4) {
-                                        s->w68 = 7;
-                                        func_L01_004AAC98(1, 0, self, 0xC59);
+                                        func_L01_00446760(&db0, self, 0x11010000, &d80, (D_L01_002C5600 + D_001425C0[0x11])->f70);
                                     } else {
-                                        s->w68 = 7;
-                                        func_L01_004AAC98(1, 0, self, 0x5C9);
+                                        func_L01_00446760(&db0, self, 0x1110000, &d80, (D_L01_002C5600 + D_001425C0[0x11])->f70);
+                                    }
+                                    db0.v0 = d80.v0;
+                                    ((f32 *)&db0.v0)[3] = 5627.925f;
+                                    db0.w20 = 1;
+                                    db0.b18 = 9;
+                                    db0.b19 = 1;
+                                    db0.h1A = *(u16 *)(D_L01_001EEA80[k] + 0xAA);
+                                    func_L01_00446978(D_L01_001EEA80[k], &db0);
+                                    if (s->w68 == 0) {
+                                        if ((D_L01_002C5600 + D_001425C0[0x11])->b1 >= 4) {
+                                            s->w68 = 7;
+                                            func_L01_004AAC98(1, 0, self, 0xC59);
+                                        } else {
+                                            s->w68 = 7;
+                                            func_L01_004AAC98(1, 0, self, 0x5C9);
+                                        }
                                     }
                                 }
                             }
-                        }
                     }
                 } else {
                     i++;
@@ -291,21 +309,22 @@ void func_L01_00304C48(u8 *self) {
                     }
                 }
             } else {
-                func_L01_004C7D40(e, e + 0x10, 0.006f);
+                func_L01_004C7D40(e, &e->vel, 0.006f);
                 i++;
             }
         } else {
             i++;
         }
         nx = idx - 1;
-        idx = (nx >= 0) ? nx : 0x22;
-        vec_add_ab(e, e, e + 0x10);
+        if (nx < 0) nx = 0x22;
+        idx = nx;
+        vec_add_ab(e, e, &e->vel);
         if (func_0013D3E0() % 7 == 0) {
-            func_0038CF68(&v10, e + 0x10, 0.05f);
-            func_L01_00305970(self, e, e + 0x10);
+            func_0038CF68(&v10, &e->vel, 0.05f);
+            func_L01_00305970(self, e, &e->vel);
         }
         if (func_0013D3E0() % 22 == 0) {
-            func_0038CF68(&v10, e + 0x10, 0.05f);
+            func_0038CF68(&v10, &e->vel, 0.05f);
             if ((D_L01_002C5600 + D_001425C0[0x11])->b1 >= 4) {
                 if ((func_0013D3E0() & 1) != 0) {
                     func_L01_004739D8(e, &v10, (func_00382498(0x40, 0x64) << 16) | 0x64004040, func_003824E0(0.1f, 0.2f) * 210000.0f, 0xFF0A0A, (func_00382498(0x14, 0x50) * 5 + 2) / 6, 0);
@@ -314,5 +333,5 @@ void func_L01_00304C48(u8 *self) {
                 func_L01_00466F50(e, &v10, 0, -1.0f, 0.0f);
             }
         }
-    } while (i < s->w44);
+    }
 }
