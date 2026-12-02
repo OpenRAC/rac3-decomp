@@ -1,5 +1,18 @@
 /* func_L01_00452FB0 (Claude wave 14 r60, 2026-11-28). First draft kept here. */
 /* w7c (2026-11-30): retail materialises the shared 1 ($s6) before the func_L01_00452E60 call (it is scheduled into the slot after func_L01_0044ABD0). `ok = 1` moved up between those two calls gives retail's shape there (addiu 1 before the call, movn $a1 from it) but keeps the pseudo alive to the end (retail sets ok's 1 afresh) and turns `mode` into movz: 23 -> 37 LCS rows; a separate `one = 1` there folds mode into sltiu again (25). Not kept. */
+/* w12o (2026-12-02): 423 -> 6 once func_L01_00452F78's block declares
+ *   extern s32 func_L01_00452FB0(u8 *, u8 *, s32, s32, s32);
+ * (u8 *, not void *: void * conflicts with this u8 * definition). 00452F78 still MATCHes at all 17 places with it
+ * (its call passes *(char **)(...+16) as arg 2). Measured with check.py's context patched that way (w12o/chk.py).
+ * Two fixes: `if (obj[0x28] == 0xA) mode = 1;` (mode=0 before) makes jump emit ite(ne c 0)(0)(1-reg), so cse puts
+ * the ternary's 1 there (move s0,s6; movn); `flag ? 1 : 0x10000` (not `flag == 0 ? 0x10000 : 1`) stops cse from
+ * swapping the ternary's 1 for the leftover `t = 1` pseudo, so one pseudo (s6) serves both and sched1 hoists it
+ * above the 452E60 call. Left (6 rows): (a) D_001425C0 / D_L01_002C5600 high halves in s6/fp swapped: gcse PRE
+ * reaching regs are numbered in hash-bucket order; at N=211 buckets D_001425C0 (135) < D_L01_002C5600 (162);
+ * N=213 (2-5 more insns at gcse) flips it -> 2 rows. Only shape found: `||` split into if / else-if with identical
+ * bodies (dmg = cfg hp; obj = 0) = banned. (b) a0/a2 argument order for func_L01_00447490: sched1 tie broken by
+ * LUID (a0 first); retail a2 first. Tried: ~60 statement/shape variants, ternary/if forms, types of st/mode/thr/d/ok,
+ * order of st/hit/mode inits (294 combos), early returns merged, tail without goto (same 6). */
 #include "common.h"
 
 /* func_L01_00452FB0 (fresh entry, first draft). Blocked in its file: func_L01_00452F78's block declares
@@ -83,7 +96,7 @@ s32 func_L01_00452FB0(u8 *self, u8 *ai, s32 o, s32 flag, s32 flag2) {
     func_L01_0044ABD0(self, ai);
     func_L01_00452E60(self, ai);
     hit = 0.0f;
-    obj = func_L01_00447490(self, flag == 0 ? 0x10000 : 1, 0);
+    obj = func_L01_00447490(self, flag ? 1 : 0x10000, 0);
     mode = 0;
     if (func_0038CB00(cfg + 6) == 0) {
         obj = 0;
@@ -91,9 +104,8 @@ s32 func_L01_00452FB0(u8 *self, u8 *ai, s32 o, s32 flag, s32 flag2) {
     func_0038CAD0(ai + 0xBC);
     if (obj != 0) {
         hit = *(f32 *)(obj + 0x2C);
-        mode = 1;
-        if (obj[0x28] != 0xA) {
-            mode = 0;
+        if (obj[0x28] == 0xA) {
+            mode = 1;
         }
         if (mode && *(s16 *)(self + 0xAA) == 0x1B39 && *(f32 *)cfg <= 0.0f) {
             mode = 0;
