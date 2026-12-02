@@ -184,4 +184,41 @@ void func_L39_0066AA50(Slf_0066AA50 *self, Obj_0066AA50 *obj, s32 arg2, s32 *arg
 }
 /* localdecomp:end func_L39_0066AA50 */
 
-INCLUDE_ASM("asm/levels", func_L39_0066ACA8);
+/* localdecomp:start func_L39_0066ACA8 */
+typedef struct { u8 r, g, b; } RGB_0066ACA8;
+typedef struct {
+    u8 pad0[0x2D0];
+    u8 *w2D0;
+    u8 pad2D4[0x2FC - 0x2D4];
+    s16 h2FC;
+} S_0066ACA8;
+extern RGB_0066ACA8 D_L39_002462A8[1];
+extern void func_L01_0043B9E8(void *, s32, s32, s32);
+void func_L39_0066ACA8(S_0066ACA8 *self, s32 idx) {
+    s32 r, g, b;
+    if (idx == 0) {
+        if (self->h2FC == 0) {
+            r = 10; g = 10; b = 250;
+        } else {
+            r = 60; g = 60; b = 100;
+        }
+    } else if (idx == 1) {
+        if (self->h2FC == idx) {
+            r = 120; g = 15; b = 0;
+        } else if (self->h2FC == 0) {
+            r = 250; g = 10; b = 10;
+        } else {
+            r = 100; g = 60; b = 60;
+        }
+    } else {
+        r = D_L39_002462A8[idx].r;
+        g = D_L39_002462A8[idx].g;
+        b = D_L39_002462A8[idx].b;
+    }
+    if (self->h2FC == 0) {
+        *(s32 *)(self->w2D0 + 0x78) = (b << 16) | (g << 8) | r;
+    } else {
+        func_L01_0043B9E8(self->w2D0, r, g, b);
+    }
+}
+/* localdecomp:end func_L39_0066ACA8 */
