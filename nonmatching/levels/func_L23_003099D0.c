@@ -1,3 +1,18 @@
+/* w10b (2026-12-02): 73 -> 49 words, and all 49 are one register swap: self ($s4) against the x40 k loop's
+ * copy of &vA0 ($s5). Everything else matches under the cut's line. Changes:
+ *  - the x40 and non-x40 branches each get their own `hit` (func_003D4D00 result): retail keeps them in
+ *    different registers ($s1 / $s0), so they are two variables. The colour parts cr/cg/cb are locals of
+ *    the x40 block, and the loop colour is its own `c`. With these, slot gets $s1 and pos $s2, as retail.
+ *  - colour as 0x4F000000 | (cr << 16) | (cg << 8) | cb: new pseudos born after the third call, so the
+ *    sll/or run after it, as retail (in-place `cr <<= 16` crosses calls and sched1 hoists it).
+ *  - n (42 - x14, clamp) before sz: fixes the movz/mul.s order around the first func_00382498 call.
+ * Left: copy of &vA0 (refs 7, live 60, priority 2333) beats self (refs 27, live 472, 2288), so the copy
+ * takes $s4. Self wins if its live drops to <= 462 or it gets one more ref: moving self[0x20] = 1 up in
+ * the off path does it (self then matches everywhere) but moves the sb before the calls (17 diff).
+ * Tried without effect on the copy's live (stays 60, issued with p=1 just before the third call): loop
+ * shapes (do-while, k <= 7, if (e == 0) continue, typed pointer for e, if/else for c), colour spellings.
+ * Down-counting k or k != 8 change the loop asm. 39 by raw count (in-place shifts, n before sz) but
+ * with the shifts in the wrong place; this one is closer. */
 /* r2i (2026-11-30): 91 -> 73: the x40 branch's colour as in-place updates, g <<= 8; g |= 0x4F000000; r <<= 16; r |= g; (one pseudo each, the shifts in g's and r's registers as retail): self now gets $s4 as retail. Left: slot ($s1) against state 1's self + 0x10 ($s2) swapped, and g's in-place sll is scheduled before the third func_00382498 call (retail after it), which moves n/g/r/k registers in that branch. Same 73: r |= b before the call, r <<= 16 first; worse: the shifts/ORs as one expression or with the b call inside it (93), (g << 8) | 0x4F000000 with r in place (104). */
 /* w4a (2026-11-30): 104 -> 91 words (99 aligned rows) under the cut's line. The x40 branch's k loop counts
  * up (for (k = 0; k < 8; k++); loop.c still reverses it to retail's 7..0 counter) instead of k = 7..0 in
@@ -247,7 +262,7 @@ void func_L23_003099D0(u8 *self) {
     case 1:
     {
         f32 f21, f22, sz;
-        s32 r, g, b, n;
+        s32 n;
         Fx_99D0 *e;
         f21 = v->x14 * 1.0000001f * 0.5f + 1.3f;
         v->x14 = v->x14 + 1;
@@ -276,33 +291,31 @@ void func_L23_003099D0(u8 *self) {
         goto end;
     ok:
                 if (v->x40) {
-                    r = func_003D4D00(((V4_99D0 *)(self + 0x10)), 0x10, D_001A4BE0.hero_moby, 0, f21);
+                    s32 hit, cr, cg, cb;
+                    hit = func_003D4D00(((V4_99D0 *)(self + 0x10)), 0x10, D_001A4BE0.hero_moby, 0, f21);
                     *(u128_t *)&vA0 = *(u128_t *)(self + 0x10);
-                    func_L01_00447718(self, &vA0, D_L23_001EC800, r, 0, 0x10B0000, 2, 1, -1, D_L23_001DC5EC, 1.0f, 1.0f);
-                    if (r != 0 && (D_L23_001DEC40 & 1)) {
+                    func_L01_00447718(self, &vA0, D_L23_001EC800, hit, 0, 0x10B0000, 2, 1, -1, D_L23_001DC5EC, 1.0f, 1.0f);
+                    if (hit != 0 && (D_L23_001DEC40 & 1)) {
                         func_L01_003303B8(self + 0x10, 0, 2, 2, 2, 5, 5, 0, 1.0f, 0.0f, 0.0f, 2.0f,
                                           0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
                     }
-                    sz = f22 * 0.3f * 210000.0f;
                     n = 42 - v->x14;
                     if (!(n < 5)) {
                         n = 4;
                     }
-                    r = func_00382498(63, 127);
-                    g = func_00382498(47, 63);
-                    b = func_00382498(15, 47);
-                    g <<= 8;
-                    g |= 0x4F000000;
-                    r <<= 16;
-                    r |= g;
-                    func_L23_00448CD8(self, r | b, n, -1, sz);
+                    sz = f22 * 0.3f * 210000.0f;
+                    cr = func_00382498(63, 127);
+                    cg = func_00382498(47, 63);
+                    cb = func_00382498(15, 47);
+                    func_L23_00448CD8(self, 0x4F000000 | (cr << 16) | (cg << 8) | cb, n, -1, sz);
                     func_00382580(&v90, f22 * 0.020000001f, f22 * 2 * 0.020000001f);
                     for (k = 0; k < 8; k++) {
+                        s32 c;
                         func_0038CE20(&vA0, v, -0.120000005f);
                         func_003C4C18(&vA0, 0.3f);
                         vA0.z += 0.120000005f;
-                        g = func_00382468(2) ? 0x7FFF7F40 : 0x7FFFDF80;
-                        e = (Fx_99D0 *)func_L01_00465738(((V4_99D0 *)(self + 0x10)), &vA0, g, 0xFF0000, func_00382498(8, 17), 0, -1, -1, 0, 315000.0f);
+                        c = func_00382468(2) ? 0x7FFF7F40 : 0x7FFFDF80;
+                        e = (Fx_99D0 *)func_L01_00465738(((V4_99D0 *)(self + 0x10)), &vA0, c, 0xFF0000, func_00382498(8, 17), 0, -1, -1, 0, 315000.0f);
                         if (e) {
                             *(f32 *)((u8 *)e + 0x2C) = 0.0024000001f;
                             ((u8 *)e)[2] = *D_L23_0021ED58[53];
@@ -310,14 +323,17 @@ void func_L23_003099D0(u8 *self) {
                     }
                     goto clear;
                 }
-                r = func_003D4D00(((V4_99D0 *)(self + 0x10)), 0x10, *(void **)(self + 0xB8), 0, f21);
+                {
+                s32 hit;
+                hit = func_003D4D00(((V4_99D0 *)(self + 0x10)), 0x10, *(void **)(self + 0xB8), 0, f21);
                 *(u128_t *)&vA0 = *(u128_t *)(self + 0x10);
-                func_L01_00447718(self, &vA0, D_L23_001EC800, r, 0, 0x10B0007, 2, 1, -1, D_L23_001DC5EC, 1.0f, 1.0f);
-                if (r != 0 && (D_L23_001DEC40 & 1)) {
+                func_L01_00447718(self, &vA0, D_L23_001EC800, hit, 0, 0x10B0007, 2, 1, -1, D_L23_001DC5EC, 1.0f, 1.0f);
+                if (hit != 0 && (D_L23_001DEC40 & 1)) {
                     func_L01_003303B8(self + 0x10, 0, 2, 2, 2, 5, 5, 0, 1.0f, 0.0f, 0.0f, 2.0f,
                                       0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
                 }
                 func_00382580(&v90, f22 * 0.020000001f, f22 * 2 * 0.020000001f);
+                }
                 goto clear;
     }
     default:
