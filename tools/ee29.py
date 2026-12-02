@@ -26,8 +26,9 @@ Where the compiler is:
 The folder must have bin/ee-gcc.exe (the Windows build: committed matches
 must use it, since the maintainer builds on Windows) or bin/ee-gcc (a Linux
 build, e.g. 2.9-ee-991111-01, for experiments only). A Windows build runs
-through UYA_RUNNER (wibo) on Linux and macOS. Set UYA_EE29_RUNNER to
-select a runner for this compiler alone. Its cc1/cpp folder
+through UYA_RUNNER (wibo) on Linux and macOS. Level 39 uses Wine for
+the Windows compiler. Set UYA_EE29_RUNNER to select a runner for this
+compiler alone, such as a Wine wrapper. Its cc1/cpp folder
 (lib/gcc-lib/ee/<version>/) is passed with -B, and its include folder (if it
 has one) with -I, explicitly: under wibo the driver can't always find them
 from its own location.
@@ -74,6 +75,13 @@ def gcc_lib(path=None):
     return os.path.join(base, vers[0])
 
 
+def level_39_runner():
+    """The Sony 2.9 launcher for level 39 on non-Windows hosts."""
+    if os.name != "nt" and os.environ.get("UYA_TARGET") == "level_39":
+        return os.environ.get("UYA_EE29_RUNNER") or "wine"
+    return None
+
+
 def command(path=None, runner=None):
     """The driver command as a list, with its -B and -I options:
     [runner,] ee-gcc(.exe), -B<gcc-lib>/, [-I <gcc-lib>/include]."""
@@ -81,9 +89,12 @@ def command(path=None, runner=None):
     exe = os.path.join(r, "bin", "ee-gcc.exe")
     native = os.path.join(r, "bin", "ee-gcc")
     cmd = []
+    level_runner = level_39_runner()
+    if level_runner and not os.path.isfile(exe):
+        raise FileNotFoundError("Level 39 requires the Windows Sony 2.9 compiler (bin/ee-gcc.exe)")
     if os.path.exists(exe) or not os.path.exists(native):
         if os.name != "nt":
-            cmd.append(os.environ.get("UYA_EE29_RUNNER") or runner or os.environ.get("UYA_RUNNER") or "wibo")
+            cmd.append(level_runner or os.environ.get("UYA_EE29_RUNNER") or runner or os.environ.get("UYA_RUNNER") or "wibo")
         cmd.append(exe)
     else:
         cmd.append(native)
