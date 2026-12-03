@@ -209,7 +209,9 @@ the branch's delay slot, as retail does.
 3. **Counterparts.** A PAL function with no twin (`differs`) is paired by position with the
    NTSC-U function between the same twinned neighbours: that is where NTSC-U's own C goes. Most
    are the 60 Hz constants of NTSC against PAL's 50 Hz (30 frames against 25, 60 against 50,
-   a float 60.0 against 50.0), counts and offsets. Its PAL C is checked there too: the diff count
+   a float 60.0 against 50.0), counts and offsets. A pair documented in
+   `config/us/levels/distinct_pairs.tsv` can also span an unpaired linker remnant. Its position
+   between matched neighbours must then agree in every level that contains the pair. Its PAL C is checked there too: the diff count
    gives a fuzzy figure.
    `config/us/distinct_core_pairs.tsv` and `config/us/levels/distinct_pairs.tsv` record
    proven scalar differences that the fingerprints mask. The generator checks that
