@@ -5,7 +5,15 @@
 #include "vu0.h"
 
 typedef int Q_003B2158 __attribute__((mode(TI)));
-extern u8 D_001A4C60[];
+typedef struct {
+    u8 pad0[0x80];
+    vu0_v4 position;
+    u8 pad90[0x50];
+    vu0_v4 direction;
+    u8 padF0[0x20];
+    vu0_v4 velocity;
+} HeroAim_003B06A0;
+extern HeroAim_003B06A0 D_001A4BE0;
 extern u8 D_001A4CC0[];
 extern f32 func_00388800(void *, void *);
 extern f32 func_00388A28(f32, f32);
@@ -35,7 +43,6 @@ void func_L03_003B06A0(void *arg) {
     f32 dir[4];
     f32 tgt[4];
     f32 pos[4];
-    u8 *h;
     f32 ang;
     f32 yaw;
     f32 pitch;
@@ -51,11 +58,10 @@ void func_L03_003B06A0(void *arg) {
         if (*(s32 *)(t + 0x128) != 0) {
             aim_load_target_003B2158(&x, &y, t + 0x100, s + 0x10);
         } else {
-            if (func_00388800(s + 0x10, D_001A4C60) < 8.0f) {
-                h = D_001A4C60 - 0x80;
-                ang = func_00388A28(*(f32 *)(h + 0xE0) - *(f32 *)(s + 0x10), *(f32 *)(h + 0xE4) - *(f32 *)(s + 0x14));
+            if (func_00388800(s + 0x10, &D_001A4BE0.position) < 8.0f) {
+                ang = func_00388A28(D_001A4BE0.direction.x - *(f32 *)(s + 0x10), D_001A4BE0.direction.y - *(f32 *)(s + 0x14));
                 if (func_00389468(*(f32 *)(s + 0xF8), ang) < 1.5707964f) {
-                    if (func_00388770(D_001A4C60 + 0x90) > 0.01f) {
+                    if (func_00388770(&D_001A4BE0.velocity) > 0.01f) {
                         *(s32 *)(t + 0x114) = 120;
                     } else {
                         func_00388398(t + 0x114);

@@ -5,11 +5,11 @@
 #include "vu0.h"
 extern vu0_v4 D_L01_001E2A40_00301A90;
 extern u8 *D_L01_00221118[];
-extern f32 D_L01_001DC570[2];
+extern f32 D_L01_001DC570[4] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001DC570, 4");
-extern f32 D_L01_001DC580[2];
+extern f32 D_L01_001DC580[4] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001DC580, 4");
-extern f32 D_L01_001DC590[2];
+extern f32 D_L01_001DC590[4] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001DC590, 4");
 extern s32 D_L01_001DC558;
 __asm__(".extern D_L01_001DC558, 4");
@@ -88,7 +88,7 @@ s32 func_L01_00301A90(u8 *obj) {
         va.z = z + D_L01_001DC590[i];
         t = 1.0f - d;
         al = (s32)((f32)al * t);
-        ah = al << 24;
+        ah = (u32)al << 24;
         r = func_L01_00468C38(&va, ah | (col & 0xFFFFFF),
                               (u8)(s32)st->fa[i], x, 0, 2, 1, 0,
                               D_L01_001DC580[i] * d);

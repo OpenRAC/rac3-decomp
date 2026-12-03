@@ -288,6 +288,8 @@ void func_L01_0038A7B8(u8 *self) {
                     if (*(s16 *)(*list + 0xAA) == 0xA5A) continue;
                     vec_sub_ba(&b, *list + 0x10, self + 0x10);
                     func_00388830(&b, &b, 1.5f);
+                    /* Retail scales the unset stack vector on the first accepted target. See RAC2's
+                       part_update_fading_split_spark_pal in src/pal/game/002C19C0-flags.c. */
                     func_00388830(&hit, &hit, 2.0f);
                     idx = D_001425C0.f77;
                     func_L01_00443628(&hit, self, 0x1030000, &b, D_L01_002C5640[idx].f6C);

@@ -84,7 +84,7 @@ s32 func_L01_0039C798(u8 *obj) {
         va.v[2] = z + D_L01_001DE238[i];
         t = 1.0f - d;
         al = (s32)((f32)al * t);
-        ah = al << 24;
+        ah = (u32)al << 24;
         r = func_L01_00468C38(&va, ah | (col & 0xFFFFFF),
                               (u8)(s32)st->angle[i], x, 0, 2, 1, 0,
                               D_L01_001DE228[i] * d);

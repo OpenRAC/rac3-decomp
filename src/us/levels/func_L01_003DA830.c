@@ -11,7 +11,7 @@ void func_L01_003DA830(u8 *obj, u8 *hit, void *point) {
     extern f32 func_00388770(void *);
     extern s32 func_0037E208(s32, s32);
     extern f32 func_0037E250(f32, f32);
-    extern void func_L01_004633E8(void *, s32, void *, s32, s32, f32, f32, f32, f32);
+    extern u8 *func_L01_004633E8(void *, s32, void *, u32, s32, f32, f32, f32, f32);
     extern void func_L01_004632D8(void *, void *, s32, s32, f32, s32);
     vu0_v4 old, velocity, pos, delta;
     s32 shade, color, choice, rgb, blue, low, high;

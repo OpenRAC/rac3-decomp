@@ -153,6 +153,8 @@ void func_L01_0038EF90(u8 *obj) {
             if (p != 0) p[3] = func_0037E1D8(3) ? 0x48 : 0x44;
         }
         if (D_L01_001D673C == 0 && func_L01_004C7670() == 0) {
+            /* The original branches back on i >= 0 after decrementing from zero.
+               RAC2 uses the same one-pass particle loop in src/pal/levels/shared/L00_00390F48.c. */
             i = 0;
             do {
                 f32 angle = func_0037E2A8();
