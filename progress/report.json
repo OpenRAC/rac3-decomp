@@ -1,17 +1,17 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 96.386079,
+  "fuzzy_match_percent": 96.650245,
   "total_code": "7530104",
-  "matched_code": "7257972",
-  "matched_code_percent": 96.386079,
+  "matched_code": "7277864",
+  "matched_code_percent": 96.650245,
   "total_functions": 16592,
-  "matched_functions": 16438,
-  "matched_functions_percent": 99.071842,
-  "complete_code": "1257888",
-  "complete_code_percent": 16.704789,
+  "matched_functions": 16448,
+  "matched_functions_percent": 99.132112,
+  "complete_code": "1334988",
+  "complete_code_percent": 17.728679,
   "total_units": 605,
-  "complete_units": 581
+  "complete_units": 583
  },
  "categories": [
   {
@@ -154,30 +154,30 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 96.252497,
+    "fuzzy_match_percent": 96.541177,
     "total_code": "6890668",
-    "matched_code": "6632440",
-    "matched_code_percent": 96.252497,
+    "matched_code": "6652332",
+    "matched_code_percent": 96.541177,
     "total_functions": 13687,
-    "matched_functions": 13542,
-    "matched_functions_percent": 98.940601,
-    "complete_code": "641136",
-    "complete_code_percent": 9.30441,
+    "matched_functions": 13552,
+    "matched_functions_percent": 99.013663,
+    "complete_code": "718236",
+    "complete_code_percent": 10.423315,
     "total_units": 37,
-    "complete_units": 21
+    "complete_units": 23
    }
   },
   {
    "id": "common",
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 95.358821,
+    "fuzzy_match_percent": 95.601432,
     "total_code": "3914092",
-    "matched_code": "3732432",
-    "matched_code_percent": 95.358821,
+    "matched_code": "3741928",
+    "matched_code_percent": 95.601432,
     "total_functions": 7789,
-    "matched_functions": 7685,
-    "matched_functions_percent": 98.664784,
+    "matched_functions": 7690,
+    "matched_functions_percent": 98.728977,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -188,17 +188,17 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 97.427648,
+    "fuzzy_match_percent": 97.776909,
     "total_code": "2976576",
-    "matched_code": "2900008",
-    "matched_code_percent": 97.427648,
+    "matched_code": "2910404",
+    "matched_code_percent": 97.776909,
     "total_functions": 5898,
-    "matched_functions": 5857,
-    "matched_functions_percent": 99.304849,
-    "complete_code": "641136",
-    "complete_code_percent": 21.539379,
+    "matched_functions": 5862,
+    "matched_functions_percent": 99.389624,
+    "complete_code": "718236",
+    "complete_code_percent": 24.129604,
     "total_units": 36,
-    "complete_units": 21
+    "complete_units": 23
    }
   },
   {
@@ -256,13 +256,13 @@
    "id": "level_04",
    "name": "Level 04: Marcadia",
    "measures": {
-    "fuzzy_match_percent": 97.610686,
+    "fuzzy_match_percent": 99.060112,
     "total_code": "116184",
-    "matched_code": "113408",
-    "matched_code_percent": 97.610686,
+    "matched_code": "115092",
+    "matched_code_percent": 99.060112,
     "total_functions": 57,
-    "matched_functions": 55,
-    "matched_functions_percent": 96.491228,
+    "matched_functions": 56,
+    "matched_functions_percent": 98.245614,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -358,17 +358,17 @@
    "id": "level_10",
    "name": "Level 10: Zeldrin Starport",
    "measures": {
-    "fuzzy_match_percent": 94.755456,
+    "fuzzy_match_percent": 100.0,
     "total_code": "46372",
-    "matched_code": "43940",
-    "matched_code_percent": 94.755456,
+    "matched_code": "46372",
+    "matched_code_percent": 100.0,
     "total_functions": 59,
-    "matched_functions": 58,
-    "matched_functions_percent": 98.305085,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 59,
+    "matched_functions_percent": 100.0,
+    "complete_code": "46372",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -426,17 +426,17 @@
    "id": "level_14",
    "name": "Level 14: Koros",
    "measures": {
-    "fuzzy_match_percent": 93.465243,
+    "fuzzy_match_percent": 100.0,
     "total_code": "30728",
-    "matched_code": "28720",
-    "matched_code_percent": 93.465243,
+    "matched_code": "30728",
+    "matched_code_percent": 100.0,
     "total_functions": 83,
-    "matched_functions": 82,
-    "matched_functions_percent": 98.795181,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 83,
+    "matched_functions_percent": 100.0,
+    "complete_code": "30728",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -562,13 +562,13 @@
    "id": "level_23",
    "name": "Level 23: Holostar Studios (Clank)",
    "measures": {
-    "fuzzy_match_percent": 96.268146,
+    "fuzzy_match_percent": 98.354858,
     "total_code": "204724",
-    "matched_code": "197084",
-    "matched_code_percent": 96.268146,
+    "matched_code": "201356",
+    "matched_code_percent": 98.354858,
     "total_functions": 171,
-    "matched_functions": 168,
-    "matched_functions_percent": 98.245614,
+    "matched_functions": 170,
+    "matched_functions_percent": 99.415205,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -42299,13 +42299,13 @@
   {
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 95.358821,
+    "fuzzy_match_percent": 95.601432,
     "total_code": "3914092",
-    "matched_code": "3732432",
-    "matched_code_percent": 95.358821,
+    "matched_code": "3741928",
+    "matched_code_percent": 95.601432,
     "total_functions": 7789,
-    "matched_functions": 7685,
-    "matched_functions_percent": 98.664784,
+    "matched_functions": 7690,
+    "matched_functions_percent": 98.728977,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -42477,7 +42477,7 @@
     {
      "name": "func_L01_002FA1F8",
      "size": "2212",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "10744",
      "metadata": {
       "virtual_address": "3121656"
@@ -43125,7 +43125,7 @@
     {
      "name": "func_L01_00305F00",
      "size": "1828",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "59136",
      "metadata": {
       "virtual_address": "3170048"
@@ -48048,7 +48048,7 @@
     {
      "name": "func_L01_003365C0",
      "size": "1996",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "257472",
      "metadata": {
       "virtual_address": "3368384"
@@ -57579,7 +57579,7 @@
     {
      "name": "func_L01_00390358",
      "size": "1768",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "625496",
      "metadata": {
       "virtual_address": "3736408"
@@ -59919,7 +59919,7 @@
     {
      "name": "func_L01_003A9978",
      "size": "1692",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "729464",
      "metadata": {
       "virtual_address": "3840376"
@@ -116395,13 +116395,13 @@
   {
    "name": "Level 04: Marcadia",
    "measures": {
-    "fuzzy_match_percent": 97.610686,
+    "fuzzy_match_percent": 99.060112,
     "total_code": "116184",
-    "matched_code": "113408",
-    "matched_code_percent": 97.610686,
+    "matched_code": "115092",
+    "matched_code_percent": 99.060112,
     "total_functions": 57,
-    "matched_functions": 55,
-    "matched_functions_percent": 96.491228,
+    "matched_functions": 56,
+    "matched_functions_percent": 98.245614,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -116429,7 +116429,7 @@
     {
      "name": "func_L04_00356690",
      "size": "1684",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "258520",
      "metadata": {
       "virtual_address": "3499664"
@@ -124621,17 +124621,17 @@
   {
    "name": "Level 10: Zeldrin Starport",
    "measures": {
-    "fuzzy_match_percent": 94.755456,
+    "fuzzy_match_percent": 100.0,
     "total_code": "46372",
-    "matched_code": "43940",
-    "matched_code_percent": 94.755456,
+    "matched_code": "46372",
+    "matched_code_percent": 100.0,
     "total_functions": 59,
-    "matched_functions": 58,
-    "matched_functions_percent": 98.305085,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 59,
+    "matched_functions_percent": 100.0,
+    "complete_code": "46372",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -124799,7 +124799,7 @@
     {
      "name": "func_L10_003B5B48",
      "size": "2432",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "383808",
      "metadata": {
       "virtual_address": "3889992"
@@ -125167,7 +125167,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/10_zeldrin_starport",
     "progress_categories": [
      "level_code",
@@ -126034,17 +126034,17 @@
   {
    "name": "Level 14: Koros",
    "measures": {
-    "fuzzy_match_percent": 93.465243,
+    "fuzzy_match_percent": 100.0,
     "total_code": "30728",
-    "matched_code": "28720",
-    "matched_code_percent": 93.465243,
+    "matched_code": "30728",
+    "matched_code_percent": 100.0,
     "total_functions": 83,
-    "matched_functions": 82,
-    "matched_functions_percent": 98.795181,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 83,
+    "matched_functions_percent": 100.0,
+    "complete_code": "30728",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -126554,7 +126554,7 @@
     {
      "name": "func_L14_00362D30",
      "size": "2008",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "85912",
      "metadata": {
       "virtual_address": "3550512"
@@ -126796,7 +126796,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/14_koros",
     "progress_categories": [
      "level_code",
@@ -131578,13 +131578,13 @@
   {
    "name": "Level 23: Holostar Studios (Clank)",
    "measures": {
-    "fuzzy_match_percent": 96.268146,
+    "fuzzy_match_percent": 98.354858,
     "total_code": "204724",
-    "matched_code": "197084",
-    "matched_code_percent": 96.268146,
+    "matched_code": "201356",
+    "matched_code_percent": 98.354858,
     "total_functions": 171,
-    "matched_functions": 168,
-    "matched_functions_percent": 98.245614,
+    "matched_functions": 170,
+    "matched_functions_percent": 99.415205,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -132701,7 +132701,7 @@
     {
      "name": "func_L23_003B9B88",
      "size": "2140",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "721904",
      "metadata": {
       "virtual_address": "3906440"
@@ -132728,7 +132728,7 @@
     {
      "name": "func_L23_003BA670",
      "size": "2132",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "724696",
      "metadata": {
       "virtual_address": "3909232"
