@@ -1,46 +1,8 @@
-/* w10b (2026-12-02): 73 -> 49 words, and all 49 are one register swap: self ($s4) against the x40 k loop's
- * copy of &vA0 ($s5). Everything else matches under the cut's line. Changes:
- *  - the x40 and non-x40 branches each get their own `hit` (func_003D4D00 result): retail keeps them in
- *    different registers ($s1 / $s0), so they are two variables. The colour parts cr/cg/cb are locals of
- *    the x40 block, and the loop colour is its own `c`. With these, slot gets $s1 and pos $s2, as retail.
- *  - colour as 0x4F000000 | (cr << 16) | (cg << 8) | cb: new pseudos born after the third call, so the
- *    sll/or run after it, as retail (in-place `cr <<= 16` crosses calls and sched1 hoists it).
- *  - n (42 - x14, clamp) before sz: fixes the movz/mul.s order around the first func_00382498 call.
- * Left: copy of &vA0 (refs 7, live 60, priority 2333) beats self (refs 27, live 472, 2288), so the copy
- * takes $s4. Self wins if its live drops to <= 462 or it gets one more ref: moving self[0x20] = 1 up in
- * the off path does it (self then matches everywhere) but moves the sb before the calls (17 diff).
- * Tried without effect on the copy's live (stays 60, issued with p=1 just before the third call): loop
- * shapes (do-while, k <= 7, if (e == 0) continue, typed pointer for e, if/else for c), colour spellings.
- * Down-counting k or k != 8 change the loop asm. 39 by raw count (in-place shifts, n before sz) but
- * with the shifts in the wrong place; this one is closer. */
-/* r2i (2026-11-30): 91 -> 73: the x40 branch's colour as in-place updates, g <<= 8; g |= 0x4F000000; r <<= 16; r |= g; (one pseudo each, the shifts in g's and r's registers as retail): self now gets $s4 as retail. Left: slot ($s1) against state 1's self + 0x10 ($s2) swapped, and g's in-place sll is scheduled before the third func_00382498 call (retail after it), which moves n/g/r/k registers in that branch. Same 73: r |= b before the call, r <<= 16 first; worse: the shifts/ORs as one expression or with the b call inside it (93), (g << 8) | 0x4F000000 with r in place (104). */
-/* w4a (2026-11-30): 104 -> 91 words (99 aligned rows) under the cut's line. The x40 branch's k loop counts
- * up (for (k = 0; k < 8; k++); loop.c still reverses it to retail's 7..0 counter) instead of k = 7..0 in
- * the source: 93, and slot gets $s1 as retail; the colour for func_L23_00448CD8 built through g and r
- * (g = (g << 8) | 0x4F000000; r = (r << 16) | g; r | b): 91, retail does the ORs in g's and r's
- * registers. Without effect: slot as an if/else assignment, n declared before r/g/b. Left: self/&vA0
- * still swap $s4/$s5 (0.229 against 0.233), n in $s0 where retail has $s2.
- */
-/* func_L23_003099D0, near miss (k8 split task, 2026-11-28): 104 words differ, 59 once the self/counter
- * ($s4/$s5) and &vA0/&vB0 ($s7/$fp) swaps are discounted. Written as its own file, the cut it needs:
- * src/levels/23_holostar_studios_clank/L23_003099D0.c (0x003099D0-0x0030A6F8, the last function of
- * L23_003098F8.c) with the line "-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as"
- * (the whole file cannot take it: func_L23_003098F8 42 diff, func_L23_003099A8 10 diff under it).
- * From wave 13c's 322: the vadd stored twice is vec_add_ab_q/vec_add_ba_q below (the sum handed back
- * and stored again by the compiler); D_L23_001D6170..6178 are one small-data struct (globals.md "Small
- * data at an offset": its +4/+8 fields stay out of delay slots, as retail's); func_L23_004450E0 takes
- * ints (no second andi); the colour is (r << 16) | (0x7F000000 | (g << 8)) | lo through a local; the min
- * is a ternary in the call; state 1 addresses self + 0x10 directly instead of through a pos local.
- * Left: register allocation only, at close priorities (tools/regalloc.py): self (refs 27, live 472,
- * 0.229) loses $s4 to the k loop's hoisted &vA0 (refs 7, live 60, 0.233), and slot (refs 7, live 198,
- * 0.071) loses $s1 to state 1's self + 0x10 (refs 6, live 122, 0.098), which also moves r/g/n and the
- * k counter in the x40 branch (0xA00-0xAA8) and the scheduling there. Tried without effect: a do-while
- * or block-scoped k, &v->vel for v, other spellings of the vadd's pointers; sharing one counter between
- * the loops is worse (142, 178). */
 #include "common.h"
-
 #include "vu0.h"
 #include "structs/hero.h"
+
+/* localdecomp:start func_L23_003099D0 */
 /* vec_add_ab/vec_add_ba that also return the sum in its VU0 register, so that the caller stores it a
  * second time with a plain vu0_q assignment, which the compiler emits as its own sqc2 (and may put in
  * a delay slot, as retail's 0x30A1DC bc1t slot has it). The same helper is file-local in
@@ -254,10 +216,15 @@ void func_L23_003099D0(u8 *self) {
         D_L23_001D6170.on = 0;
         v->x10 = 0;
         v->vel.x = func_0038D098(D_001A4BE0.rot.z) * 1.0000001f;
-        v->vel.y = func_0038D0B0(D_001A4BE0.rot.z) * 1.0000001f;
-        v->vel.z = 0;
-        self[0x20] = 1;
-        v->x14 = 0;
+        /* the group's loop notes make flow count this store through self at loop depth 2 (28 refs),
+           so global alloc gives self $s4 before the k loop's &vA0 copy, as retail; rac2 precedent for
+           the same effect: src/game/0034CEA0-menu-g8.c (do { } while (0) so a register's refs count deeper) */
+        do {
+            v->vel.y = func_0038D0B0(D_001A4BE0.rot.z) * 1.0000001f;
+            v->vel.z = 0;
+            self[0x20] = 1;
+            v->x14 = 0;
+        } while (0);
         goto clear;
     case 1:
     {
@@ -343,3 +310,4 @@ clear:
     v->x2E = 0;
 end:;
 }
+/* localdecomp:end func_L23_003099D0 */

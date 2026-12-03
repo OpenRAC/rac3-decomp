@@ -81,7 +81,3 @@ void func_L01_003B7C98(s32 a0) {
     func_L01_004450F0(a0, 1, -1);
 }
 /* localdecomp:end func_L01_003B7C98 */
-
-INCLUDE_ASM("asm/levels", func_L01_003B7CB8);
-
-LINKER_REMNANT("asm/levels", func_L01_003B8188);
