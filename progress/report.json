@@ -1,17 +1,17 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 96.770616,
+  "fuzzy_match_percent": 96.79367,
   "total_code": "7530104",
-  "matched_code": "7286928",
-  "matched_code_percent": 96.770616,
+  "matched_code": "7288664",
+  "matched_code_percent": 96.79367,
   "total_functions": 16592,
-  "matched_functions": 16454,
-  "matched_functions_percent": 99.168274,
-  "complete_code": "1470308",
-  "complete_code_percent": 19.525733,
+  "matched_functions": 16455,
+  "matched_functions_percent": 99.174301,
+  "complete_code": "1578744",
+  "complete_code_percent": 20.965766,
   "total_units": 605,
-  "complete_units": 584
+  "complete_units": 585
  },
  "categories": [
   {
@@ -154,17 +154,17 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 96.672717,
+    "fuzzy_match_percent": 96.697911,
     "total_code": "6890668",
-    "matched_code": "6661396",
-    "matched_code_percent": 96.672717,
+    "matched_code": "6663132",
+    "matched_code_percent": 96.697911,
     "total_functions": 13687,
-    "matched_functions": 13558,
-    "matched_functions_percent": 99.0575,
-    "complete_code": "853556",
-    "complete_code_percent": 12.38713,
+    "matched_functions": 13559,
+    "matched_functions_percent": 99.064806,
+    "complete_code": "961992",
+    "complete_code_percent": 13.960795,
     "total_units": 37,
-    "complete_units": 24
+    "complete_units": 25
    }
   },
   {
@@ -188,17 +188,17 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 97.827571,
+    "fuzzy_match_percent": 97.885893,
     "total_code": "2976576",
-    "matched_code": "2911912",
-    "matched_code_percent": 97.827571,
+    "matched_code": "2913648",
+    "matched_code_percent": 97.885893,
     "total_functions": 5898,
-    "matched_functions": 5863,
-    "matched_functions_percent": 99.406579,
-    "complete_code": "853556",
-    "complete_code_percent": 28.675767,
+    "matched_functions": 5864,
+    "matched_functions_percent": 99.423533,
+    "complete_code": "961992",
+    "complete_code_percent": 32.318745,
     "total_units": 36,
-    "complete_units": 24
+    "complete_units": 25
    }
   },
   {
@@ -239,17 +239,17 @@
    "id": "level_03",
    "name": "Level 03: Starship Phoenix",
    "measures": {
-    "fuzzy_match_percent": 98.399056,
+    "fuzzy_match_percent": 100.0,
     "total_code": "108436",
-    "matched_code": "106700",
-    "matched_code_percent": 98.399056,
+    "matched_code": "108436",
+    "matched_code_percent": 100.0,
     "total_functions": 292,
-    "matched_functions": 291,
-    "matched_functions_percent": 99.657534,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 292,
+    "matched_functions_percent": 100.0,
+    "complete_code": "108436",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -113740,17 +113740,17 @@
   {
    "name": "Level 03: Starship Phoenix",
    "measures": {
-    "fuzzy_match_percent": 98.399056,
+    "fuzzy_match_percent": 100.0,
     "total_code": "108436",
-    "matched_code": "106700",
-    "matched_code_percent": 98.399056,
+    "matched_code": "108436",
+    "matched_code_percent": 100.0,
     "total_functions": 292,
-    "matched_functions": 291,
-    "matched_functions_percent": 99.657534,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 292,
+    "matched_functions_percent": 100.0,
+    "complete_code": "108436",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -115493,7 +115493,7 @@
     {
      "name": "func_L03_003B0810",
      "size": "1736",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "584256",
      "metadata": {
       "virtual_address": "3868688"
@@ -116383,7 +116383,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/03_starship_phoenix",
     "progress_categories": [
      "level_code",
