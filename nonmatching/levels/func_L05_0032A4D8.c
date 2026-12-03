@@ -1,3 +1,15 @@
+/* w13b (2026-12-03): cause of the $f20 found. Retail k (20.0 for the call, then 1.0 for the normalise/clamp) is
+ * ONE pseudo, and combine did not fold `k = 20.0` into the $f14 move because at combine time the set and the
+ * move were in DIFFERENT basic blocks (flow only makes LOG_LINKs inside a block). That boundary was gone by
+ * final: jump2 (after reload) cross-jumped identical code and deleted the branch and its compare.
+ * Probe (STEERING, identical arms, not acceptable): `k = 20.0f; if (o == 0) { path; t; pos; f = call(k); }
+ * else { same }` plus `k = 1.0f` for the normalise and clamp gives 25 diff at 05/16/19 (only block-0
+ * scheduling left: retail has the D_L05_0021ED80 address in the prologue block before mtc1 $f20). With a
+ * real branch (`if (s->i160 < 0) return 0;`) it is also k in $f20 with mov.s $f14,$f20. Needed: an honest
+ * source shape that puts a block boundary between `k = 20.0f` and the call which jump2 later removes
+ * (an inline helper/macro whose two paths compile the same). Checks need the divs row `func_L05_0032A4D8 2`
+ * (one count; "2 0" is ignored because retail has one div.s). Not found: do{}while(0) around the call (394,
+ * loop note is only a sched barrier), unused label (deleted), the sibling L01_003AC000 statement order. */
 /* w6b (2026-11-30): also tried `f = 20.0f; f = func_L01_00477ED0(..., f);` (the 20.0 in the call's
  * result variable): 408, the same bytes. */
 /* func_L05_0032A4D8: Promises (2026-11-21), written from the PAL asm (upstream also has a

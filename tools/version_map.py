@@ -661,7 +661,45 @@ def gap_pairs(pal_order, us_order, twin):
     return out
 
 
-def counterparts(states, ct, lt):
+def documented_remnant_pairs(pal_rows, us_rows, twin, requested):
+    """Confirm named counterparts across a gap containing an unpaired linker remnant."""
+    if not requested:
+        return {}
+    pal_by = {r[0]: r for r in pal_rows}
+    us_by = {r[0]: r for r in us_rows}
+    us_anchors = set(twin.values())
+
+    def ordered_functions(rows, anchors):
+        by_level = collections.defaultdict(list)
+        for name, _, _, _, remnant, places in rows:
+            if not remnant or name in anchors:
+                for level, address in places:
+                    by_level[level].append((address, name))
+        return {level: [name for _, name in sorted(items)] for level, items in by_level.items()}
+
+    pal_order = ordered_functions(pal_rows, twin)
+    us_order = ordered_functions(us_rows, us_anchors)
+    per_level = {}
+    confirmed = {}
+    for pal, us in requested:
+        left, right = pal_by.get(pal), us_by.get(us)
+        if not left or not right or left[4] or right[4] or pal in twin or us in us_anchors:
+            continue
+        sites = dict(right[5])
+        if not sites or sites.keys() != dict(left[5]).keys():
+            continue
+        for level in sites:
+            if level not in per_level:
+                per_level[level] = gap_pairs(pal_order[level], us_order[level], twin)
+            if per_level[level].get(pal) != us:
+                break
+        else:
+            level = left[5][0][0]
+            confirmed["levels", pal] = us, "%02d:%08X" % (level, sites[level]), right[2]
+    return confirmed
+
+
+def counterparts(states, ct, lt, documented=()):
     """{(program, PAL name): (NTSC-U name, place, size)} for PAL functions with no twin: the NTSC-U
     function in the same place between twinned neighbours (its code differs: 50 Hz against 60 Hz
     constants, a moved field, other code). Its NTSC-U C goes in src/us/."""
@@ -697,6 +735,9 @@ def counterparts(states, ct, lt):
             if canon.get(pn) == n and ("levels", pn) not in out and us_by[un][1] in ("shared", "level"):
                 place = dict(us_by[un][5])[n]
                 out[("levels", pn)] = (un, "%02d:%08X" % (n, place), us_by[un][2])
+    assigned = {row[0] for (program, _), row in out.items() if program == "levels"}
+    missing = [(p, u) for p, u in documented if ("levels", p) not in out and u not in assigned]
+    out.update(documented_remnant_pairs(pal_rows, us_rows, twin, missing))
     return out
 
 
@@ -718,7 +759,7 @@ def read_level_pairs(filename):
 
 
 def distinct_level_pairs():
-    """Pairs whose catalogue fingerprints mask a scalar difference between discs."""
+    """Documented regional differences, including pairs separated by linker remnants."""
     return read_level_pairs("distinct_pairs.tsv")
 
 
@@ -765,7 +806,7 @@ def pair_versions(states):
     for pal, us in distinct:
         if levels.get(pal, (None,))[0] == us:
             del levels[pal]
-    different = counterparts(states, cores, levels)
+    different = counterparts(states, cores, levels, distinct)
     for key, us in distinct_core.items():
         if different.get(key, (None,))[0] != us:
             sys.exit("%s %s and %s are named in distinct_core_pairs.tsv but do not pair by position" % (*key, us))

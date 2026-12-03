@@ -115,6 +115,28 @@ class DistinctCorePairTest(unittest.TestCase):
 
 
 class DistinctLevelPairTest(unittest.TestCase):
+    def test_documented_gap_ignores_only_unpaired_linker_remnants(self):
+        import version_map
+
+        def row(name, offset, remnant=False):
+            return (name, "shared", 4 if remnant else 16, name, remnant,
+                    [(1, offset), (2, offset + 0x100)])
+
+        pal = [row("p0", 0), row("p1", 16), row("p2", 32), row("padding", 48, True), row("p3", 52)]
+        us = [row("u0", 0), row("u1", 16), row("u2", 32), row("u3", 48)]
+        anchors = {"p0": "u0", "p3": "u3"}
+        pairs = version_map.documented_remnant_pairs
+        self.assertEqual(pairs(pal, us, anchors, [("p2", "u2")]),
+                         {("levels", "p2"): ("u2", "01:00000020", 16)})
+        self.assertFalse(pairs(pal, us, anchors, [("p2", "u1")]))
+        self.assertFalse(pairs(pal, us, anchors, []))
+        self.assertFalse(pairs(pal, us + [row("extra_function", 40)], anchors, [("p2", "u2")]))
+        # The second level has the same functions in a different order.
+        swapped = list(us)
+        swapped[1] = (*us[1][:5], [(1, 16), (2, 0x120)])
+        swapped[2] = (*us[2][:5], [(1, 32), (2, 0x110)])
+        self.assertFalse(pairs(pal, swapped, anchors, [("p2", "u2")]))
+
     def test_equal_fingerprints_can_be_distinct_regional_counterparts(self):
         import inventory
         import level_catalogue

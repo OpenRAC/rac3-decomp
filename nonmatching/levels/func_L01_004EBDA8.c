@@ -1,3 +1,16 @@
+/* w12s (2026-12-02): 386 -> 379 (levels 01/02/18/36 checked). Changes vs the w6a draft: joint matrix as rac2's
+ * joint_mtx local set in the outer loop and added as (mslot * 0x40 + (s32)joint_mtx) (rac2 port, SCR rac2
+ * src/pal/levels/shared/L00_002B0860-cc-g8.c); glow block written as rac2 does (hero-moby copy first, one sin call,
+ * blue = ((blue + 20) << 16) | 0x80000000, w78 = blue | ((green + 50) << 8) | red).
+ * What is left is reload register choice (round-robin over spill regs v0/v1/a0) from the inner-loop preheader on:
+ * retail's preheader has the 0x50 constant reloaded after mtlo (as when the slot pointer is computed INSIDE the inner
+ * loop and loop.c hoists it with the body's 0x50, d3/d4 shape: first body block then matches exactly) AND sp+0x10
+ * stored at 0x58 in the INNER preheader. With the slot pointer inside, loop.c makes 14 moves before sp+16 (0x50, mult,
+ * hero, slot, const 1, const 3, 4 pose-buffer hi/lo pairs) and drops sp+16 as "not desirable" (threshold starts at
+ * 66..70 here, -3 per move; needs <= 12 moves at N~342), so it goes to the function start. No natural form found that
+ * removes two moves. Tried without gain: loop condition form of the break test, != spelling, rac1 slot_off, joint_mtx
+ * at function level, raw-offset rac2 port (412), 360 glow-tail orders (best 384), no `hundred` local (417: retail
+ * keeps 100.0f in $f20 for the whole function; `hundred` is still a named-constant local, s32 random_range 413). */
 /* w6a (2026-11-30): the three func_L01_004E9270/9298/92C0 calls now go through per-function aliases
  * (func_L01_004E9270_004EBDA8(s32) ...) instead of function-pointer casts, so the file's definitions can stay
  * f(void); same 386 positional (101 aligned rows, 26 ignoring registers; retail is one insn longer at the inner
@@ -122,6 +135,7 @@ void func_L01_004EBDA8(s32 moby_arg)
     H_4EBDA8_moby *moby;
     s32 mslot;
     s32 a, b, c;
+    u8 *joint_mtx;
     u8 *pack;
 
     hero_moby = (u8 *)moby_arg;
@@ -137,6 +151,7 @@ void func_L01_004EBDA8(s32 moby_arg)
             }
         }
         slot = (u8 *)&D_001A4BE0 + k * 0x50;
+        joint_mtx = (u8 *)D_001A5810;
         for (fp = 0; fp < 3; fp++) {
             if (fp > 0 && !(k == 1 || k == 3 || k == 4)) {
                 break;
@@ -155,7 +170,7 @@ void func_L01_004EBDA8(s32 moby_arg)
                 }
                 if ((*(H_4EBDA8_hero *)&D_001A4BE0).slot[k].thrown != 0) {
                     (*(H_4EBDA8_hero *)&D_001A4BE0).slot[k].pos = (*(H_4EBDA8_hero *)&D_001A4BE0).joint[mslot].row[3];
-                    func_003C48A8((Vec4 *)&D_001A5810[mslot], (Vec4 *)&(*(H_4EBDA8_hero *)&D_001A4BE0).slot[k].rot);
+                    func_003C48A8((Vec4 *)(H_4EBDA8_mtx *)(mslot * 0x40 + (s32)joint_mtx), (Vec4 *)&(*(H_4EBDA8_hero *)&D_001A4BE0).slot[k].rot);
                     func_003C6FE0((u8 *)moby);
                     func_003C7C38((u8 *)moby);
                     moby->h34 &= ~4;
@@ -163,7 +178,7 @@ void func_L01_004EBDA8(s32 moby_arg)
                     *(s128 *)((u8 *)moby + 0x10) = (*(H_4EBDA8_hero *)&D_001A4BE0).joint[mslot].row[3];
                     if (D_001DBD30_sda == 0 || ((H_4EBDA8_row *)&D_L01_002C5600[D_001425C0[(*(H_4EBDA8_hero *)&D_001A4BE0).slot[k].item]])->hold == 0) {
                         if (k == 0) {
-                            func_L01_004EB978((u8 *)moby, &D_001A5810[mslot], 0);
+                            func_L01_004EB978((u8 *)moby, (H_4EBDA8_mtx *)(mslot * 0x40 + (s32)joint_mtx), 0);
                         }
                         a = func_L01_004E9270_004EBDA8(k);
                         b = func_L01_004E9298_004EBDA8(k);
@@ -172,7 +187,7 @@ void func_L01_004EBDA8(s32 moby_arg)
                             func_003C6FE0((u8 *)moby);
                         }
                         func_003C7C38((u8 *)moby);
-                        func_0038D590((u8 *)moby + 0xC0, &D_001A5810[mslot]);
+                        func_0038D590((u8 *)moby + 0xC0, (H_4EBDA8_mtx *)(mslot * 0x40 + (s32)joint_mtx));
                         if (!a && !b && !c) {
                             func_L01_00448E10((u8 *)moby + 0xC0);
                         }
@@ -213,9 +228,9 @@ void func_L01_004EBDA8(s32 moby_arg)
                     } else {
                         func_003C6FE0((u8 *)moby);
                         if (D_001DBD30_sda == 0 || k != 0) {
-                            func_003C48A8((Vec4 *)&D_001A5810[mslot], (Vec4 *)((u8 *)moby + 0xF0));
+                            func_003C48A8((Vec4 *)(H_4EBDA8_mtx *)(mslot * 0x40 + (s32)joint_mtx), (Vec4 *)((u8 *)moby + 0xF0));
                         } else {
-                            func_L01_004EB978((u8 *)moby, &D_001A5810[mslot], 1);
+                            func_L01_004EB978((u8 *)moby, (H_4EBDA8_mtx *)(mslot * 0x40 + (s32)joint_mtx), 1);
                         }
                         func_003C7C38((u8 *)moby);
                         func_003C7DD8((u8 *)moby);
@@ -250,27 +265,21 @@ void func_L01_004EBDA8(s32 moby_arg)
                     *(s128 *)(pack + 0x10) = scratch[3];
                     func_0038D590(pack + 0xC0, scratch);
                     func_003C7C38(pack);
+                    *(s64_X *)(pack + 0x38) = *(s64_X *)((*(H_4EBDA8_hero *)&D_001A4BE0).moby + 0x38);
                     {
-                        s32 r = D_L01_001DFB40 % 100;
-                        f32 arg = (f32)r / hundred;
                         f32 s;
                         s32 sa, sb, sc;
-                        *(s64_X *)(pack + 0x38) = *(s64_X *)((*(H_4EBDA8_hero *)&D_001A4BE0).moby + 0x38);
-                        arg = arg + arg;
-                        arg = arg * 3.14159274f;
-                        arg = arg + (-3.14159274f);
-                        s = func_0038D0B0(arg);
-                        *(u16 *)(pack + 0x34) |= 0x10;
+                        s = func_0038D0B0((((f32)(D_L01_001DFB40 % 100) / hundred) * 2.0f) * 3.14159274f + (-3.14159274f));
                         sa = (s32)(s * 10.0f);
                         sb = (s32)(s * 90.0f);
                         sc = (s32)(s * 50.0f);
-                        sa = sa + 0x14;
+                        sa = ((sa + 0x14) << 16) | 0x80000000;
                         sb = sb + 0xD7;
-                        sc = sc + 0x32;
-                        if (sb >= 0x100) {
+                        if (sb > 0xFF) {
                             sb = 0xFF;
                         }
-                        ((H_4EBDA8_moby *)pack)->w78 = 0x80000000 | (sc << 8) | (sa << 16) | sb;
+                        *(u16 *)(pack + 0x34) |= 0x10;
+                        ((H_4EBDA8_moby *)pack)->w78 = sa | ((sc + 0x32) << 8) | sb;
                     }
                 }
             }

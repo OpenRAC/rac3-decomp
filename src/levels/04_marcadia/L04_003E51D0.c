@@ -315,9 +315,9 @@ __asm__(".extern D_L04_001DF204, 16");
 extern s32 D_L04_001DF204;
 extern s32 D_L04_001DF208;
 extern s32 D_L04_001DF20C;
-extern f32 D_L04_001DF210;
+extern f32 D_L04_001DF210[8] __attribute__((section(".sdata")));
 extern f32 D_L04_001DF214[] __attribute__((section(".sdata")));
-extern f32 D_L04_001DF230;
+extern vu0_v4 D_L04_001DF230[4] __attribute__((section(".sdata")));
 extern long func_00389598(s32);
 extern void func_0038D570(void *, void *);
 extern s32 func_0038DBD8(s32, s32, f32);
@@ -350,8 +350,8 @@ void func_L04_003E5940(u8 *self) {
     q.gif[3] = ((long)D_L04_001DF208 << 2) | ((long)D_L04_001DF20C << 6) | 0x8000000000L;
     off = (UV_3E5940){ *(f32 *)(g + 0x154) / 3.14159f, *(f32 *)(g + 0x158) / 3.14159f };
     for (i = 0; i < 4; i++) {
-        *(u128_t_3E5940 *)&q.v[i] = ((u128_t_3E5940 *)&D_L04_001DF230)[i];
-        q.uv[i][0] = (&D_L04_001DF210)[i * 2] + off.x;
+        *(u128_t_3E5940 *)&q.v[i] = *(u128_t_3E5940 *)&D_L04_001DF230[i];
+        q.uv[i][0] = D_L04_001DF210[i * 2] + off.x;
         q.uv[i][1] = D_L04_001DF214[i * 2] + off.y;
     }
     for (p = D_L04_0021C9A0[self[0x21]];

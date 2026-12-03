@@ -534,7 +534,173 @@ void func_L01_00380880(u8 *m) {
 }
 /* localdecomp:end func_L01_00380880 */
 
-INCLUDE_ASM("asm/levels", func_L01_00380CE0);
+/* localdecomp:start func_L01_00380CE0 */
+#include "vu0.h"
+typedef struct {
+    vu0_v4 pos[4];
+    u32 col[4];
+    f32 uv[4][2];
+    long a;
+    long tex;
+    long c;
+    long d;
+} S_00380CE0;
+__asm__(".extern D_L01_001DDC6C, 4");
+__asm__(".extern D_L01_001DDC70, 4");
+__asm__(".extern D_L01_001DDC50, 4");
+__asm__(".extern D_L01_001DDC54, 4");
+__asm__(".extern D_L01_001DDC44, 4");
+extern s32 D_L01_001DDC6C;
+extern s32 D_L01_001DDC70;
+extern u32 D_L01_001DDC50;
+extern vu0_v4 D_L01_001E29C0_00380CE0;
+
+void func_L01_00380CE0(vu0_v4 *pts, s32 a1, s32 a2, s32 n, s32 color, f32 unused, f32 height, f32 width) {
+    extern long func_00389598(s32);
+    extern void func_0038CE90(void *, void *, void *);
+    extern f32 func_0038CEA8(void *);
+    extern void func_0038CE20(Q_0037F860 *, Q_0037F860 *, f32);
+    extern void func_003D2DA0(void *, s32, s32);
+    extern void func_003A9440(s32 reg, long value);
+    S_00380CE0 s1;
+    S_00380CE0 s2;
+    vu0_v4 nrm;
+    vu0_v4 h;
+    vu0_v4 d0;
+    vu0_v4 d1;
+    vu0_v4 e;
+    vu0_v4 f;
+    vu0_v4 a;
+    vu0_v4 b;
+    vu0_v4 d2;
+    vu0_v4 g;
+    vu0_v4 *p;
+    s32 c1;
+    s32 c2;
+    s32 i;
+    f32 len;
+    f32 l0;
+    f32 l1;
+    f32 la;
+    f32 lb;
+
+    s1.tex = func_00389598(D_L01_001DDC6C);
+    c1 = D_L01_001DDC50 | (a1 << 24);
+    s1.d = 0x8000000048L;
+    s1.c = 0xFF9000000260L;
+    s1.a = 0;
+    s1.col[0] = s1.col[1] = s1.col[2] = s1.col[3] = c1;
+    s2.tex = func_00389598(D_L01_001DDC70);
+    s2.d = s1.d;
+    s2.c = s1.c;
+    s2.a = s1.a;
+    c2 = color | (a2 << 24);
+    s2.col[0] = s2.col[1] = s2.col[2] = s2.col[3] = c2;
+    s2.uv[0][0] = 0.0f;
+    s2.uv[0][1] = 0.0f;
+    s2.uv[1][0] = 0.0f;
+    s2.uv[1][1] = 1.0f;
+    s2.uv[2][0] = 1.0f;
+    s2.uv[2][1] = 0.0f;
+    s2.uv[3][0] = 1.0f;
+    s2.uv[3][1] = 1.0f;
+    s1.uv[0][0] = D_L01_001DDC54 + s2.uv[0][0];
+    s1.uv[0][1] = s2.uv[0][1];
+    s1.uv[1][0] = D_L01_001DDC54 + s2.uv[1][0];
+    s1.uv[1][1] = s2.uv[1][1];
+    s1.uv[2][0] = D_L01_001DDC54 + s2.uv[2][0];
+    s1.uv[2][1] = s2.uv[2][1];
+    s1.uv[3][0] = D_L01_001DDC54 + s2.uv[3][0];
+    s1.uv[3][1] = s2.uv[3][1];
+
+    vec_sub_ab(&d0, &pts[0], &D_L01_001E29C0_00380CE0);
+    vec_sub_ab(&d1, &pts[1], &pts[0]);
+    func_0038CE90(&nrm, &d1, &d0);
+    l0 = func_0038CEA8(&nrm);
+    if (l0 != 0.0f) {
+        l0 = 1.0f / l0;
+    }
+    func_0038CE20((Q_0037F860 *)&nrm, (Q_0037F860 *)&nrm, D_L01_001DDC44 * l0);
+    vec_add_ba(&s1.pos[0], &pts[0], &nrm);
+    vec_sub_ab(&s1.pos[1], &pts[0], &nrm);
+
+    for (i = 1; i < n - 1; i++) {
+        p = &pts[i];
+        vec_sub_ab(&d0, p, &D_L01_001E29C0_00380CE0);
+        vec_sub_ab(&d1, p + 1, p);
+        func_0038CE90(&nrm, &d1, &d0);
+        l1 = func_0038CEA8(&nrm);
+        if (l1 != 0.0f) {
+            l1 = 1.0f / l1;
+        }
+        func_0038CE20((Q_0037F860 *)&nrm, (Q_0037F860 *)&nrm, D_L01_001DDC44 * l1);
+        vec_add_ba(&s1.pos[2], p, &nrm);
+        vec_sub_ab(&s1.pos[3], p, &nrm);
+        if (i == 1) {
+            s1.col[0] = s1.col[1] = D_L01_001DDC50;
+        } else if (i == n - 2) {
+            s1.col[2] = s1.col[3] = D_L01_001DDC50;
+        } else if (i == 2) {
+            s1.col[0] = s1.col[1] = c1;
+        }
+        func_003D2DA0(&s1, 0, 0);
+        s1.pos[0] = s1.pos[2];
+        s1.pos[1] = s1.pos[3];
+    }
+
+    for (i = 0; i < n - 1; i++) {
+        p = &pts[i];
+        vec_sub_ab(&a, p, &D_L01_001E29C0_00380CE0);
+        vec_sub_ab(&b, p + 1, &D_L01_001E29C0_00380CE0);
+        la = func_0038CEA8(&a);
+        lb = func_0038CEA8(&b);
+        if (lb < la) {
+            if (lb == 0.0f) {
+                b = a;
+            } else {
+                func_0038CE20((Q_0037F860 *)&b, (Q_0037F860 *)&b, la / lb);
+            }
+        } else {
+            if (la == 0.0f) {
+                a = b;
+            } else {
+                func_0038CE20((Q_0037F860 *)&a, (Q_0037F860 *)&a, lb / la);
+            }
+        }
+        vec_add_ba(&e, &D_L01_001E29C0_00380CE0, &a);
+        vec_add_ab(&f, &D_L01_001E29C0_00380CE0, &b);
+        vec_sub_ba(&d1, &f, &e);
+        func_0038CE20((Q_0037F860 *)&g, (Q_0037F860 *)&d1, width);
+        vec_sub_ab(&e, &e, &g);
+        vec_add_ab(&f, &f, &g);
+        vec_sub_ba(&d2, &D_L01_001E29C0_00380CE0, &e);
+        func_0038CE90(&nrm, &d2, &d1);
+        len = func_0038CEA8(&nrm);
+        if (len != 0.0f) {
+            len = 1.0f / len;
+        }
+        /* the group's loop notes make flow count height at loop depth 3 (4 refs), so global
+           alloc gives height $f22 before width, as retail; rac2 precedent for the same effect:
+           src/game/0034CEA0-menu-g8.c (do { } while (0) so a register's refs count deeper) */
+        do {
+            func_0038CE20((Q_0037F860 *)&h, (Q_0037F860 *)&nrm, height * len);
+        } while (0);
+        vec_add_ba(&s2.pos[0], &e, &h);
+        vec_sub_ab(&s2.pos[1], &e, &h);
+        vec_add_ba(&s2.pos[2], &f, &h);
+        vec_sub_ab(&s2.pos[3], &f, &h);
+        if (i == 0) {
+            s2.col[0] = s2.col[1] = color;
+        } else if (i == n - 2) {
+            s2.col[2] = s2.col[3] = color;
+        } else if (i == 1) {
+            s2.col[0] = s2.col[1] = c2;
+        }
+        func_003D2DA0(&s2, 0, 0);
+    }
+    func_003A9440(0x47, 0x5360B);
+}
+/* localdecomp:end func_L01_00380CE0 */
 
 /* localdecomp:start func_L01_003812B0 */
 #include "structs/weapon.h"

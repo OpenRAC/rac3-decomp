@@ -1,4 +1,4 @@
-# PAL function	NTSC-U function	Evidence for treating equal fingerprints as regional counterparts
+# PAL function	NTSC-U function	Evidence for the regional correspondence and the differing code
 func_L16_003CB420	func_L16_003C9AA0	Timer increment at +0x100 is 8 on PAL and 10 on NTSC-U
 func_L23_003B0978	func_L23_003AF078	Timeout at +0x78 is 150 on PAL and 180 on NTSC-U
 func_L23_003BB7C8	func_L23_003B9CE8	Timeout at +0x90 is 300 on PAL and 360 on NTSC-U
@@ -9,3 +9,4 @@ func_L39_0068B2F8	func_L39_00688750	The relocated direct call selects func_L01_0
 func_L19_003AFB40	func_L19_003ADEF0	Relocated symbols differ: func_00382468 on PAL and func_0037E1D8 on NTSC-U, func_003A2B68 on PAL and func_0039DAE0 on NTSC-U, D_L19_001DED24 on PAL and D_L19_001DED64 on NTSC-U.
 func_L01_004E0580	func_L01_004DC870	The blink delay and random delay base are 25 and 17 on PAL, 30 and 20 on NTSC-U in all 34 level placements.
 func_L39_006787B0	func_L39_00675DC8	The three switch cases read the record word at 0x6A8 on PAL and 0x6A4 on NTSC-U.
+func_L01_003DCAA0	func_L01_003DAEA8	The PAL-only four-byte linker remnant func_L01_003DD0F0 follows the RY3NO V2 projectile constructor. The two regional C implementations reproduce 1616 and 1576 bytes in all 34 placements. PAL scales both randomized lifetimes from 60 to 50 Hz.
