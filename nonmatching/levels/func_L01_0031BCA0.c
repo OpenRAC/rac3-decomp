@@ -1,3 +1,16 @@
+/* w15q (2026-12-03): 14 diff at all 7 places (was 26; the 26 does not depend on a steering form: the
+ * j counter and the [2] UV arrays are the s1 draft's own shapes, no do/while or dummy locals).
+ * Cause of the first-block diff: vu0.h helpers make every stack operand a BLKmode MEM, and BLK MEMs
+ * always conflict, so the sqc2 of q and of camera1 keep source order and the camera1 lqc2 gets the
+ * longer chain (hoisted above the vadd -> VU spill, 260). Retail's order needs sized MEMs. With the
+ * add and both copies as j-form asm statements (LESSONS VU0 row, func_L05_0035AFB8 precedent) and
+ * every stack operand as *(vu0_q *)& (TImode), D_L01_001E29C0 left as declared: 14. Left: the camera1
+ * lqc2 still goes above the p/q loads (no spill; vf1/vf2 swapped in the add), and the second block's
+ * camera3/left loads (the left vsub reads its own D load in vf2 in retail). Tried: copy into the
+ * add's used-up operand x/y (30-40; GPR alloc of the D high part shifts), the copy before the add's
+ * sqc2 (same 14), TI/BLK per operand (one mixed form, p BLK, gives 13: mixed access, not kept), the
+ * second block in j-form with TI/BLK, order and temp choices (14 best). No rac2 twin found (searched by
+ * 0x60DDDDDD, 0xFF9000000260, 0.1f/0.2f and 0.05f/0.15f random ranges). */
 /* s1 (2026-11-30): 26 diff (was 71): the UV tables as sized small arrays, extern f32 D_L01_001DC838[2] / D_L01_001DC83C[2] (retail's adjacent lui/addiu per loop; unsized gave split addresses), and a counter of its own (j) for the second UV loop. Left: the first VU block, where retail loads and stores the camera1 copy before the sqc2 of q (and has move a2/move s5 early), and one vsub operand order in the second block. vec_copy(camera1) before the add: 261 (a VU spill, frame 0x1B0); both copies before it: 26; the add written as four asm statements with the copy before its sqc2: 260 (spill). */
 /* w3c (2026-11-30), 71: direction computed before the camera copies (243), camera2 copied after direction (249), left from D_L01_001E29C0 directly with no camera1 (88). Reading of the retail order: sched2 cannot move retail's lqc2 of D_L01_001E29C0 (s0-based) above the sqc2 of q (sp-based, may alias), so retail's sched1 already had the camera1 load first; ours ranks the sqc2 of q at least as high. */
 /* func_L01_0031BCA0 (Claude wave 14 r66, 2026-11-28). Replaces the earlier draft of this function (Codex wave 6 near miss). */
@@ -50,9 +63,17 @@ void func_L01_0031BCA0(u8 *moby, u128_t *position) {
     vars = *(u8 **)(moby + 0x68);
     p = *(vu0_v4 *)(vars + 0x10);
     func_0038CF68((f32 *)&q, (f32 *)(vars + 0x20), -8.0f);
-    vec_add_ba(&q, &q, &p);
-    vec_copy(&camera1, &D_L01_001E29C0);
-    vec_copy(&camera2, &D_L01_001E29C0);
+    {
+        vu0_q x, y, a, c;
+        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(vu0_q *)&p));
+        __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(vu0_q *)&q));
+        __asm__("vadd.xyz %0, %1, %2" : "=j"(a) : "j"(y), "j"(x));
+        __asm__("sqc2 %1, %0" : "=m"(*(vu0_q *)&q) : "j"(a));
+        __asm__("lqc2 %0, %1" : "=j"(c) : "m"(D_L01_001E29C0));
+        __asm__("sqc2 %1, %0" : "=m"(*(vu0_q *)&camera1) : "j"(c));
+        __asm__("lqc2 %0, %1" : "=j"(c) : "m"(D_L01_001E29C0));
+        __asm__("sqc2 %1, %0" : "=m"(*(vu0_q *)&camera2) : "j"(c));
+    }
     vec_sub_ba(&direction, &q, &p);
     vec_sub_ba(&left, &q, &camera1);
     vec_sub_ab(&right, &p, &camera2);

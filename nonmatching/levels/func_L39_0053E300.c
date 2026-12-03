@@ -1,21 +1,21 @@
-/* s3 (2026-11-30): 39 -> 28 aligned differences (check.py --flags=-mvu0-use-vf0-vf2, eight of the 28 are the four div.s nop pairs of the missing divs row): the colour table as one typed array of known size, `typedef struct { u8 r, g, b; } RGB; extern RGB D_L39_002462A8[1];` read as D_L39_002462A8[c].r / .g / .b, in place of the three byte names. With a known size the three field addresses are formed separately as in retail (sym+0, sym+2, sym+1) and the first lui / addiu pair is adjacent; unsized (`[]`) or [8] shares one base (51). The same declaration is what func_L39_0066ACA8's draft uses for this table. */
-/* w4b (2026-11-30): 161 -> 44, NEEDS A CUT onto '-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as' (checked with --flags=-mvu0-use-vf0-vf2; without the flag the helpers do not compile here). The VU0 asm blocks are include/vu0.h's vec_copy/vec_sub_ab/vec_sub_ba/vec_add_ba (load order as retail's lqc2), and the second packet's colours as `q.c[3] = q.c[2] = ...`. The function is the last of L39_0053DA40.c, so the cut is 0x0053E300 to the file's end (8-aligned). Left: the colour-table address and lbu order, the uv constant registers (1.0f/5.0f in f0/f1 swapped) and the first colour store order, the uv loop counter (a3 for a0), vec_copy's lqc2 after e's first load (retail loads e's a0->pos first; writing e first gives 152). */
-/* PAL near miss (wave 13, r23), first draft of a fresh entry: 161 words differ in its file's context with
- * the file's flags, measured with the divs row `func_L39_0053E300 2 2 2 2` injected (four div.s, two nops
- * each; the row is not in config/levels/divs_nops.txt yet).
- * Blocker: retail's VU0 sequences (0x294-0x408: lqc2/vsub.xyz/vadd.xyz/sqc2) have GPR insns scheduled
- * between their instructions, i.e. one compiler insn per VU0 op as include/vu0.h's "j" helpers give, which
- * needs -mvu0-use-vf0-vf2; this file's line lacks it, so each sequence is one asm block here (the
- * func_L01_0040E408 / mat_scale form) and that region cannot match under this line.
- * Data views: D_L39_00352B4C_0053E300 is the same word as the file's D_L39_00352B4C with a type that has the
- * second per-player array at 0xE8 (the file's S_352C4C_0053DA40 only has f88[1]; reading it as
- * f88[idx + 24] computes the index twice and gives 241); the colour table is read as three byte names
- * D_L39_002462A8/A9/AA (one 3-byte record per colour): retail forms the three addresses sym+0, sym+2,
- * sym+1 separately, which a u8 [][3] or a {u8 r, g, b} array does not give (one shared base, 4 words
- * shorter, 243).
- * Left besides the VU0 region: g and &c0 swap s3/s4, the uv loop gets t0/a3 where retail keeps &e and &f
- * in a3/a2 across it, and the colour/uv store order (c[] chain orders tried: no better).
- */
+/* w17c (2026-12-03): 22 -> 2 at all 15 places (39-53), checked with CHKLINE '-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack
+ * -mno-check-zero-division @ps2as' and CHKDIVS 'func_L39_0053E300 2 2 2 2' (gen_divs_nops.counts on the retail words:
+ * [2, 2, 2, 2]). NEEDS: a file cut 0x0053E300 to the end of L39_0053DA40.c (0x0053E740, where L39_0053E740.c starts;
+ * every place's address is 8-aligned) onto that vu0 line, and the divs row.
+ * What changed: (1) uv stores in the order 0,1,2,3,5,6,7,4 (sched1 issues last-use stores first: retail's 1.0f/5.0f
+ * last uses are uv[7] then uv[4]; fixes the f0/f1 swap and store order; 0,1,2,3,7,5,6,4 also works). (2) The uv loop as
+ * `for (uv = q.uv, i = 3; i >= 0; i--, uv += 2) { *uv -= s->f18; ... *uv += 7.0f; }` (compound ops; the old
+ * `*uv = *uv - ...` with `uv += 2` in the body gave the t0/a3 counter). (3) i and uv declared in a block around the loop:
+ * i's alloc priority (7 refs / 42, REG_EQUAL doubled) ties pseudo 198 (the c[2]/c[3] colour, 3/9, prefers a0); declared
+ * at the top, i has the lower pseudo number, wins the tie and skips a0 (global.c regs_someone_prefers) -> a3; declared
+ * in the block, its number is above 198 and it takes a0 as retail. Writing i = 3 first instead also gives a0 but puts
+ * `addiu a0,3` before `addiu a1,sp,0x50` (4).
+ * Left (2): the first two lqc2 0x10($s2): retail loads e's a0->pos (vf2) before vec_copy's (vf1). sched1 ties them
+ * (priority 44 both: copy load -> copy sqc2 -> e's sqc2 (BLKmode "=m" stores conflict) vs e.a -> vsub -> e's sqc2),
+ * weight/class/dependents equal, so luid puts the copy first. e before the copy in source makes the copy sqc2 follow
+ * e's sqc2 (BLK output dep) and the copy's vf value spills (112-135). Tried: every order of d / d.z / copy / e
+ * (spill or worse), vec_sub_ba for e and f, a cam pointer / index local (removes the cam load's alias dep on the copy,
+ * still 2/4), pos as a C or vu0_q copy (lq/sq, 115). */
 #include "common.h"
 #include "vu0.h"
 typedef struct { u8 r, g, b; } RGB_0053E300;
@@ -51,8 +51,6 @@ void func_L39_0053E300(O_0053E300 *a0) {
     s32 g;
     s32 b;
     s32 r2;
-    s32 i;
-    f32 *uv;
 
     s = (S_0053E300 *)a0->f68;
     c = D_L39_00352B4C_0053E300[0]->f88[s->f1C];
@@ -75,22 +73,25 @@ void func_L39_0053E300(O_0053E300 *a0) {
     }
     func_003D93B0(&q, 0x17, 0, 0x80);
     q.c[0] = q.c[1] = 0x40000000 | (b << 16) | (g << 8) | r;
-    q.c[2] = q.c[3] = (b << 16) | (g << 8) | r;
+    q.c[3] = q.c[2] = (b << 16) | (g << 8) | r;
     q.uv[0] = 0.0f;
     q.uv[1] = 0.0f;
     q.uv[2] = 0.0f;
     q.uv[3] = 1.0f;
-    q.uv[4] = 5.0f;
     q.uv[5] = 0.0f;
     q.uv[6] = 5.0f;
     q.uv[7] = 1.0f;
-    uv = q.uv;
-    for (i = 3; i >= 0; i--) {
-        *uv = *uv - s->f18;
-        if (*uv <= 7.0f) {
-            *uv = *uv + 7.0f;
+    q.uv[4] = 5.0f;
+    {
+        s32 i;
+        f32 *uv;
+
+        for (uv = q.uv, i = 3; i >= 0; i--, uv += 2) {
+            *uv -= s->f18;
+            if (*uv <= 7.0f) {
+                *uv += 7.0f;
+            }
         }
-        uv += 2;
     }
     s->f18 = s->f18 + 0.1f;
     if (s->f18 >= 4.0f) {

@@ -1,3 +1,16 @@
+/* w18d (2026-12-03): 13 differences at levels 04 and 18 with the do { } while (0) now cited (rac2
+ * src/game/0034CEA0-menu-g8.c, accepted form): it lifts reg 302 (the lui copy of D_L04_0021C9A0) to 12 refs, so it
+ * gets $t1 before the +0x90 copy, as retail. All 13 left are the m[0x21] copies. Mechanism (dumps -dG -dt): gcse PRE
+ * inserts its copies at the end of each search's setup block in expression-index order, ze(m[0x21]) (index 3, first
+ * seen in the setup's `D[m[0x21]]`), hi(D) (4), then the QImode load (18, first seen in the loop's `!= 0xFF` test).
+ * cse2 then makes the ze copy (reg 304) canonical (it outlives the setup's lbu, make_regs_eqv) and the QImode insert
+ * becomes subreg:QI 304: `move $t0, $a3`. Retail's copy order QI, hi, ze (all three arms) means its QI load was the
+ * first occurrence, i.e. retail's setup loaded m[0x21] in QImode then extended the register, so the setup had no
+ * ze(mem) and hi came before ze. No plain C found that does that: u8 inline parameter (promoted, same bytes),
+ * bitfield `u32 group : 8` (same bytes), `(m[0x21] & 0xFF)`, `0xFF != m[0x21]`, `!(m[0x21] == 0xFF)`, `(u8)-1`,
+ * `D >= m[0x21]`, rac2's `(p != 0 && p[-1] >= 0)` inner test (13 each); an inline `u8 grp_of(m)` getter does give a
+ * QImode setup load but adds a copy and breaks the block (224-273); `(s8)m[0x21] & 0xFF` index 236; an s32 k for the
+ * setup and `p == D[k]` 33. */
 /* w3a (2026-12-02): the 13 below depends on a permuter-found do { } while (0) with no rac2 precedent; without it 20. Left: order of gcse's m[0x21] copies */
 /* r2e (2026-11-30, nobetter): 13 stays. New forms for the m[0x21] copies: the two loop-test conjuncts swapped (`<= D` first, 246), `(s8)m[0x21] != -1` (255), `!= (u8)-1` (13), `(s32)m[0x21] <= D` (13). */
 /* Level 4 (Marcadia), file L04_003D0968.c (its line: -O2 -G8 -fopt-stack -mno-check-zero-division
@@ -154,6 +167,10 @@ s32 func_L04_003D0C40(M_003D0968 *mm, V_003D0968 *vv) {
     }
     *(u8 **)(v + 0x94) = 0;
     if (*(s32 *)(v + 0x90) == -1) {
+        /* the group's loop notes make flow count arm 1's uses of the D_L04_0021C9A0 high-part copy one
+           level deeper (reg 302: 12 refs, not 10), so global alloc takes it before the +0x90 copy and gives
+           it $t1, as retail; rac2 precedent for the same effect: src/game/0034CEA0-menu-g8.c
+           (do { } while (0) so a register's refs count deeper) */
         do {
         p = *(D_L04_0021C9A0 + m[0x21]);
         goto test1;
