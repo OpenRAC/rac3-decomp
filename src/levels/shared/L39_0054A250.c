@@ -114,7 +114,7 @@ extern void func_003C2F58(void *, s32, void *);
 extern void func_L01_00444F38(void *, s32, s32, s32, s32);
 extern f32 *func_00382348(void *);
 extern s32 func_L39_00647430(void *);
-extern void *func_L39_005BAFA8(void *, void *, void *, s32, s32, f32, f32, f32, f32, f32, s32, s32, void *, s32, s32, s32);
+extern void *func_L39_005BAFA8(f32 *, f32 *, f32, f32, f32, s32 *, void **, s32, f32, f32, void **, s32, s32 *, s16, s16, s16);
 extern void func_L39_005FE6A0(f32, f32, f32, f32, void *, void *, void *, void *, s32);
 extern s32 func_L39_005FED60(void *, void *, void *, void *, void *, void *, s32, s32, s32, s32, f32);
 extern void func_L39_0061C4D0(void *, void *);
@@ -219,7 +219,7 @@ void func_L39_0054A250(O_0054A250 *obj) {
                 *(V20_0054A250 *)&loc = D_L39_0024B020;
 
                 r = func_L39_00647430(e);
-                m->p44 = func_L39_005BAFA8(vec, &e->v3B0, sx.big, 0, 0, 0.3926991f, 0.7853982f, 11.1f, 0.0f, 0.0f, r, 0, &loc, 1, e->h2D8, 0);
+                m->p44 = func_L39_005BAFA8((f32 *)vec, (f32 *)&e->v3B0, 0.3926991f, 0.7853982f, 11.1f, (s32 *)sx.big, 0, 0, 0.0f, 0.0f, (void **)r, 0, (s32 *)&loc, 1, e->h2D8, 0);
             }
         }
     }
