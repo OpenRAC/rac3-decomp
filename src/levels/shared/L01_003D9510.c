@@ -1284,6 +1284,7 @@ void func_L01_003DC690(u8 *m, u8 *out, vu0_q *target, f32 rate) {
 INCLUDE_ASM("asm/levels", func_L01_003DC780);
 
 /* localdecomp:start func_L01_003DCAA0 */
+/* The camera position and axes have the same layout as in func_L01_00383FB8. */
 typedef struct {
     f32 pos[3];
     u8 *owner;
@@ -1318,15 +1319,20 @@ typedef struct {
     s16 h2874;
 } Hero_003DCAA0;
 
-typedef struct { u8 b0; u8 b1; u8 p2[0x4A]; f32 f4C; u8 p50[0xA0]; } Lv_003DCAA0;
+#include "structs/weapon.h"
 
-extern Hero_003DCAA0
- D_001A4BE0_003DCAA0;
-extern vu0_v4 D_L01_001E29E0;
-extern vu0_v4 D_L01_001E29C0_003DCAA0 __attribute__((section(".sdata")));
-extern u128_t D_L01_001EAA20;
+extern Hero_003DCAA0 D_001A4BE0_003DCAA0;
+typedef struct {
+    vu0_v4 pos;
+    vu0_v4 v10;
+    vu0_v4 right;
+    vu0_v4 up;
+    vu0_v4 forward;
+} Camera_003DCAA0;
+extern Camera_003DCAA0 D_L01_001E29C0_003DCAA0;
+extern vu0_v4 D_L01_001EAA20;
 extern s16 D_L01_001E0140[] __attribute__((section(".sdata")));
-extern Lv_003DCAA0 D_L01_002C5600_003DCAA0[];
+extern struct WeaponRow D_L01_002C5600_003DCAA0[];
 extern u8 D_001425C0[];
 extern f32 func_003824E0(f32, f32);
 extern void func_0038CE20(void *, void *, f32);
@@ -1344,147 +1350,136 @@ u8 *func_L01_003DCAA0(u8 *owner, u8 *origin, u8 *source, u8 *dir, u8 *vel, s32 e
     extern void func_L01_0044BE50(u8 *, void *, s32);
     extern s32 func_L01_004C85C8(u8 *, s32, f32, f32, f32);
     extern void func_L01_004AA7E8(u8 *, s32);
-    vu0_v4 base;
-    vu0_v4 t;
-    vu0_v4 s20;
-    vu0_v4 s30;
-    vu0_v4 s40;
-    vu0_v4 s50;
-    vu0_v4 *tbl;
-    vu0_v4 *t1;
-    vu0_v4 *pos;
+    vu0_v4 target_pos;
+    vu0_v4 start;
+    vu0_v4 up_offset;
+    vu0_v4 right_offset;
+    vu0_v4 trace_end;
+    vu0_v4 direction_to_end;
     u8 *m;
     Fx_003DCAA0 *v;
     s32 r;
     s32 i;
     f32 *src;
-    f32 one;
-    u8 *c0;
-    u8 *d0;
-    u8 *e0;
+    u8 *right;
+    u8 *up;
+    u8 *forward;
 
     m = func_003C24B0(0x1DCE, 0xC0);
     if (m != 0) {
-    v = *(Fx_003DCAA0 **)(m + 0x68);
-    *(u128_t *)(m + 0x10) = *(u128_t *)origin;
-    m[0x30] = 0xFF;
-    *(u16 *)(m + 0x32) = 0xFF;
-    m[0x31] = 1;
-    *(u16 *)(m + 0x34) |= 0x100;
-    m[0x20] = 0;
-    v->mark = -1;
-    r = func_00382498(0, 30);
-    v->life1 = (r * 5 + 2) / 6;
-    r = func_00382498(10, 60);
-    v->extra = extra;
-    v->life2 = (r * 5 + 2) / 6;
-    if (source != 0) {
-        func_L01_004CB128(&base, source, 0);
-        v->source = source;
-    } else {
-        qzero(&base);
-    }
-    v->velocity = *(u128_t *)vel;
-    if (D_001A4BE0_003DCAA0.state == 0x1D) {
-        tbl = &D_L01_001E29E0;
-        t1 = &tbl[1];
-        pos = &D_L01_001E29C0_003DCAA0;
-        c0 = m + 0xC0;
-        d0 = m + 0xD0;
-        e0 = m + 0xE0;
-        *(vu0_v4 *)(m + 0xC0) = tbl[0];
-        *(vu0_v4 *)(m + 0xD0) = tbl[1];
-        *(vu0_v4 *)(m + 0xE0) = tbl[2];
-        *(vu0_v4 *)(m + 0x10) = tbl[-2];
-        func_0038CE20(&t, &tbl[2], -0.2f);
-        vec_add_ba(m + 0x10, m + 0x10, &t);
-        func_0038CE20(&s20, t1, -0.25f);
-        vec_add_ba(m + 0x10, m + 0x10, &s20);
-        func_0038CE20(&s30, tbl, 0.0f);
-        vec_add_ab(m + 0x10, m + 0x10, &s30);
+        v = *(Fx_003DCAA0 **)(m + 0x68);
+        *(u128_t *)(m + 0x10) = *(u128_t *)origin;
+        m[0x30] = 0xFF;
+        *(u16 *)(m + 0x32) = 0xFF;
+        m[0x31] = 1;
+        *(u16 *)(m + 0x34) |= 0x100;
+        m[0x20] = 0;
+        v->mark = -1;
+        r = func_00382498(0, 30);
+        v->life1 = (r * 5 + 2) / 6;
+        r = func_00382498(10, 60);
+        v->extra = extra;
+        v->life2 = (r * 5 + 2) / 6;
         if (source != 0) {
-            one = 1.0f;
-            vec_sub_ab(c0, &base, m + 0x10);
-            func_0038CF68(c0, c0, one);
-            func_0038CE90(d0, c0, D_001A4BE0_003DCAA0.cam + 0xE0);
-            func_0038CF68(d0, d0, one);
-            func_0038CE90(e0, d0, c0);
+            func_L01_004CB128(&target_pos, source, 0);
+            v->source = source;
         } else {
-            func_0038CE20(&s40, tbl, 30.0f);
-            vec_add_ab(&s40, &tbl[-2], &s40);
-            if (func_003D3CB0(pos, &s40, 0, D_001A4BE0_003DCAA0.cam, 0) != 0) {
-                *(u128_t *)&s40 = D_L01_001EAA20;
-            }
-            one = 1.0f;
-            vec_sub_ab(&s50, &s40, m + 0x10);
-            func_0038CF68(c0, &s50, one);
-            func_0038CE90(d0, c0, D_001A4BE0_003DCAA0.cam + 0xE0);
-            func_0038CF68(d0, d0, one);
-            func_0038CE90(e0, d0, c0);
+            qzero(&target_pos);
         }
-    } else if (D_001A4BE0_003DCAA0.h2874 == 1) {
-        one = -1.0f;
-        func_0038CF68(m + 0xC0, owner + 0xD0, one);
-        func_0038CE20(m + 0xD0, owner + 0xC0, one);
-        *(u128_t *)(m + 0xE0) = *(u128_t *)(owner + 0xE0);
-    } else if (D_001A4BE0_003DCAA0.w16B0 == 1 && source == 0) {
-        *(vu0_v4 *)(m + 0xC0) = (&D_L01_001E29E0)[0];
-        *(vu0_v4 *)(m + 0xD0) = (&D_L01_001E29E0)[1];
-        *(vu0_v4 *)(m + 0xE0) = (&D_L01_001E29E0)[2];
-    } else if (source != 0) {
-        u8 *x = m + 0xC0;
-        u8 *y = m + 0xD0;
-        one = 1.0f;
-        vec_sub_ab(x, &base, m + 0x10);
-        func_0038CF68(x, x, one);
-        func_0038CE90(y, x, D_001A4BE0_003DCAA0.cam + 0xE0);
-        func_0038CF68(y, y, one);
-        func_0038CE90(m + 0xE0, y, x);
-    } else {
-        *(vu0_v4 *)(m + 0xC0) = D_001A4BE0_003DCAA0.v6F0;
-        func_0038CE90(m + 0xD0, m + 0xC0, &D_001A4BE0_003DCAA0.v6E0);
-        func_0038CF68(m + 0xD0, m + 0xD0, 1.0f);
-        func_0038CE90(m + 0xE0, m + 0xD0, m + 0xC0);
-    }
-    *(f32 *)(m + 0xCC) = *(f32 *)(m + 0xDC) = *(f32 *)(m + 0xEC) = 0.0f;
+        v->velocity = *(u128_t *)vel;
+        if (D_001A4BE0_003DCAA0.state == 0x1D) {
+            right = m + 0xC0;
+            up = m + 0xD0;
+            forward = m + 0xE0;
+            *(vu0_q *)right = *(vu0_q *)&D_L01_001E29C0_003DCAA0.right;
+            *(vu0_q *)up = *(vu0_q *)&D_L01_001E29C0_003DCAA0.up;
+            *(vu0_q *)forward = *(vu0_q *)&D_L01_001E29C0_003DCAA0.forward;
+            *(vu0_q *)(m + 0x10) = *(vu0_q *)&D_L01_001E29C0_003DCAA0.pos;
+            func_0038CE20((vu0_q *)&start, (vu0_q *)&D_L01_001E29C0_003DCAA0.forward, -0.2f);
+            vec_add_ba(m + 0x10, m + 0x10, &start);
+            func_0038CE20((vu0_q *)&up_offset, (vu0_q *)&D_L01_001E29C0_003DCAA0.up, -0.25f);
+            vec_add_ba(m + 0x10, m + 0x10, &up_offset);
+            func_0038CE20((vu0_q *)&right_offset, (vu0_q *)&D_L01_001E29C0_003DCAA0.right, 0.0f);
+            vec_add_ab(m + 0x10, m + 0x10, &right_offset);
+            if (source) {
+                vec_sub_ab(right, &target_pos, m + 0x10);
+                func_0038CF68(right, right, 1.0f);
+                func_0038CE90(up, right, D_001A4BE0_003DCAA0.cam + 0xE0);
+                func_0038CF68(up, up, 1.0f);
+                func_0038CE90(forward, up, right);
+            } else {
+                func_0038CE20((vu0_q *)&trace_end, (vu0_q *)&D_L01_001E29C0_003DCAA0.right, 30.0f);
+                vec_add_ab(&trace_end, &D_L01_001E29C0_003DCAA0.pos, &trace_end);
+                if (func_003D3CB0(&D_L01_001E29C0_003DCAA0.pos, &trace_end, 0, D_001A4BE0_003DCAA0.cam, 0)) {
+                    trace_end = D_L01_001EAA20;
+                }
+                vec_sub_ab(&direction_to_end, &trace_end, m + 0x10);
+                func_0038CF68(right, &direction_to_end, 1.0f);
+                func_0038CE90(up, right, D_001A4BE0_003DCAA0.cam + 0xE0);
+                func_0038CF68(up, up, 1.0f);
+                func_0038CE90(forward, up, right);
+            }
+        } else if (D_001A4BE0_003DCAA0.h2874 == 1) {
+            func_0038CF68(m + 0xC0, owner + 0xD0, -1.0f);
+            func_0038CE20(m + 0xD0, owner + 0xC0, -1.0f);
+            *(u128_t *)(m + 0xE0) = *(u128_t *)(owner + 0xE0);
+        } else if (D_001A4BE0_003DCAA0.w16B0 == 1 && source == 0) {
+            *(vu0_q *)(m + 0xC0) = *(vu0_q *)&D_L01_001E29C0_003DCAA0.right;
+            *(vu0_q *)(m + 0xD0) = *(vu0_q *)&D_L01_001E29C0_003DCAA0.up;
+            *(vu0_q *)(m + 0xE0) = *(vu0_q *)&D_L01_001E29C0_003DCAA0.forward;
+        } else if (source != 0) {
+            u8 *x = m + 0xC0;
+            u8 *y = m + 0xD0;
+            vec_sub_ab(x, &target_pos, m + 0x10);
+            func_0038CF68(x, x, 1.0f);
+            func_0038CE90(y, x, D_001A4BE0_003DCAA0.cam + 0xE0);
+            func_0038CF68(y, y, 1.0f);
+            func_0038CE90(m + 0xE0, y, x);
+        } else {
+            *(vu0_v4 *)(m + 0xC0) = D_001A4BE0_003DCAA0.v6F0;
+            func_0038CE90(m + 0xD0, m + 0xC0, &D_001A4BE0_003DCAA0.v6E0);
+            func_0038CF68(m + 0xD0, m + 0xD0, 1.0f);
+            func_0038CE90(m + 0xE0, m + 0xD0, m + 0xC0);
+        }
+        *(f32 *)(m + 0xCC) = *(f32 *)(m + 0xDC) = *(f32 *)(m + 0xEC) = 0.0f;
 
-    v->owner = owner;
-    v->f6C = func_003824E0(4.0f, 10.0f);
-    v->s74 = 0xFA;
-    if (D_L01_002C5600_003DCAA0[D_001425C0[0x97]].b1 >= 4) {
-        v->s74 = 100;
-        v->f6C = func_003824E0(50.0f, 70.0f);
-    }
-    v->f70 = func_L01_00443A18(6.0f, 10.0f);
-    v->f68 = D_L01_002C5600_003DCAA0[D_001425C0[0x97]].f4C * 0.020000001f * 0.8f;
-    v->f78 = func_00382538();
-    v->b77 = 1;
-    v->b76 = 1;
-    v->basis = *(u128_t *)(m + 0xC0);
-    v->dir = *(u128_t *)dir;
-    for (i = 0; i < 4; i++) {
-        v->trail[i] = *(u128_t *)(m + 0x10);
-    }
-    if (source != 0) {
-        src = (f32 *)(source + 0x10);
-        v->pos[0] = src[0];
-        v->pos[1] = src[1];
-        v->pos[2] = src[2] + zoff;
-        v->zoff = zoff;
-    }
-    *(u128_t *)&t = *(u128_t *)(owner + 0x10);
-    t.z = *(f32 *)(origin + 8);
-    if (func_003D3CB0(&t, origin, 0, D_001A4BE0_003DCAA0.cam, 0) != 0) {
-        m[0xBC] = 1;
-        *(u128_t *)(m + 0x10) = D_L01_001EAA20;
-    }
-    func_003C7C38(m);
-    func_L01_0044BE50(m, D_L01_001E0140, 0x1F);
-    v->handle = func_L01_004C85C8(m, 0, 1.0f, 1.0f, 1.0f);
-    *(f32 *)(m + 0x2C) = *(f32 *)(m + 0x2C) * 2.5f;
-    *(s32 *)(m + 0x98) = 0;
-    *(u16 *)(m + 0x34) = (*(u16 *)(m + 0x34) | 0x41) & 0xEFFF;
-    func_L01_004AA7E8(m, 1);
+        v->owner = owner;
+        v->f6C = func_003824E0(4.0f, 10.0f);
+        v->s74 = 0xFA;
+        if (D_L01_002C5600_003DCAA0[D_001425C0[0x97]].level >= 4) {
+            v->s74 = 100;
+            v->f6C = func_003824E0(50.0f, 70.0f);
+        }
+        v->f70 = func_L01_00443A18(6.0f, 10.0f);
+        v->f68 = D_L01_002C5600_003DCAA0[D_001425C0[0x97]].shot_speed * 0.020000001f * 0.8f;
+        v->f78 = func_00382538();
+        v->b77 = 1;
+        v->b76 = 1;
+        v->basis = *(u128_t *)(m + 0xC0);
+        v->dir = *(u128_t *)dir;
+        for (i = 0; i < 4; i++) {
+            v->trail[i] = *(u128_t *)(m + 0x10);
+        }
+        if (source != 0) {
+            src = (f32 *)(source + 0x10);
+            v->pos[0] = src[0];
+            v->pos[1] = src[1];
+            v->pos[2] = src[2] + zoff;
+            v->zoff = zoff;
+        }
+        *(u128_t *)&start = *(u128_t *)(owner + 0x10);
+        start.z = *(f32 *)(origin + 8);
+        if (func_003D3CB0(&start, origin, 0, D_001A4BE0_003DCAA0.cam, 0) != 0) {
+            m[0xBC] = 1;
+            *(vu0_v4 *)(m + 0x10) = D_L01_001EAA20;
+        }
+        func_003C7C38(m);
+        func_L01_0044BE50(m, D_L01_001E0140, 0x1F);
+        v->handle = func_L01_004C85C8(m, 0, 1.0f, 1.0f, 1.0f);
+        *(f32 *)(m + 0x2C) = *(f32 *)(m + 0x2C) * 2.5f;
+        *(s32 *)(m + 0x98) = 0;
+        *(u16 *)(m + 0x34) = (*(u16 *)(m + 0x34) | 0x41) & 0xEFFF;
+        func_L01_004AA7E8(m, 1);
     }
     return m;
 }

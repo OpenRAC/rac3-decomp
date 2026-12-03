@@ -124,6 +124,8 @@ void func_L01_0033B7C0(M_0033B7C0 *moby) {
         if (func_003C4D58(D_L01_001EAA00.moby) != 0) {
             if (moby != 0)
                 moby->occlusion = 0x7F80;
+            /* RAC2's GroundAttachedUpdate in src/game/0030F7B0.c passes the same unset member slot
+               on the ungrouped path. The RAC3 pose helper ignores this first argument. */
             func_L01_0044CB18(member, D_L01_001EAA00.moby, &moby->pos, &moby->rot_x, &vars->link_pos,
                               &vars->link_rot);
             vars->stack_level = 0;
