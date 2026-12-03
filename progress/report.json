@@ -1,17 +1,17 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 96.650245,
+  "fuzzy_match_percent": 96.754202,
   "total_code": "7530104",
-  "matched_code": "7277864",
-  "matched_code_percent": 96.650245,
+  "matched_code": "7285692",
+  "matched_code_percent": 96.754202,
   "total_functions": 16592,
-  "matched_functions": 16448,
-  "matched_functions_percent": 99.132112,
-  "complete_code": "1334988",
-  "complete_code_percent": 17.728679,
+  "matched_functions": 16453,
+  "matched_functions_percent": 99.162247,
+  "complete_code": "1470308",
+  "complete_code_percent": 19.525733,
   "total_units": 605,
-  "complete_units": 583
+  "complete_units": 584
  },
  "categories": [
   {
@@ -154,30 +154,30 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 96.541177,
+    "fuzzy_match_percent": 96.65478,
     "total_code": "6890668",
-    "matched_code": "6652332",
-    "matched_code_percent": 96.541177,
+    "matched_code": "6660160",
+    "matched_code_percent": 96.65478,
     "total_functions": 13687,
-    "matched_functions": 13552,
-    "matched_functions_percent": 99.013663,
-    "complete_code": "718236",
-    "complete_code_percent": 10.423315,
+    "matched_functions": 13557,
+    "matched_functions_percent": 99.050194,
+    "complete_code": "853556",
+    "complete_code_percent": 12.38713,
     "total_units": 37,
-    "complete_units": 23
+    "complete_units": 24
    }
   },
   {
    "id": "common",
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 95.601432,
+    "fuzzy_match_percent": 95.7629,
     "total_code": "3914092",
-    "matched_code": "3741928",
-    "matched_code_percent": 95.601432,
+    "matched_code": "3748248",
+    "matched_code_percent": 95.7629,
     "total_functions": 7789,
-    "matched_functions": 7690,
-    "matched_functions_percent": 98.728977,
+    "matched_functions": 7694,
+    "matched_functions_percent": 98.780331,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -188,17 +188,17 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 97.776909,
+    "fuzzy_match_percent": 97.827571,
     "total_code": "2976576",
-    "matched_code": "2910404",
-    "matched_code_percent": 97.776909,
+    "matched_code": "2911912",
+    "matched_code_percent": 97.827571,
     "total_functions": 5898,
-    "matched_functions": 5862,
-    "matched_functions_percent": 99.389624,
-    "complete_code": "718236",
-    "complete_code_percent": 24.129604,
+    "matched_functions": 5863,
+    "matched_functions_percent": 99.406579,
+    "complete_code": "853556",
+    "complete_code_percent": 28.675767,
     "total_units": 36,
-    "complete_units": 23
+    "complete_units": 24
    }
   },
   {
@@ -222,17 +222,17 @@
    "id": "level_02",
    "name": "Level 02: Florana",
    "measures": {
-    "fuzzy_match_percent": 98.885604,
+    "fuzzy_match_percent": 100.0,
     "total_code": "135320",
-    "matched_code": "133812",
-    "matched_code_percent": 98.885604,
+    "matched_code": "135320",
+    "matched_code_percent": 100.0,
     "total_functions": 68,
-    "matched_functions": 67,
-    "matched_functions_percent": 98.529412,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 68,
+    "matched_functions_percent": 100.0,
+    "complete_code": "135320",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -42299,13 +42299,13 @@
   {
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 95.601432,
+    "fuzzy_match_percent": 95.7629,
     "total_code": "3914092",
-    "matched_code": "3741928",
-    "matched_code_percent": 95.601432,
+    "matched_code": "3748248",
+    "matched_code_percent": 95.7629,
     "total_functions": 7789,
-    "matched_functions": 7690,
-    "matched_functions_percent": 98.728977,
+    "matched_functions": 7694,
+    "matched_functions_percent": 98.780331,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -48219,7 +48219,7 @@
     {
      "name": "func_L01_0033C520",
      "size": "1684",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "281888",
      "metadata": {
       "virtual_address": "3392800"
@@ -53124,7 +53124,7 @@
     {
      "name": "func_L30_00357570",
      "size": "1560",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "392560",
      "metadata": {
       "virtual_address": "3503472"
@@ -54780,7 +54780,7 @@
     {
      "name": "func_L01_00360398",
      "size": "1592",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "428952",
      "metadata": {
       "virtual_address": "3539864"
@@ -56904,7 +56904,7 @@
     {
      "name": "func_L01_00380CE0",
      "size": "1484",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "562400",
      "metadata": {
       "virtual_address": "3673312"
@@ -113101,17 +113101,17 @@
   {
    "name": "Level 02: Florana",
    "measures": {
-    "fuzzy_match_percent": 98.885604,
+    "fuzzy_match_percent": 100.0,
     "total_code": "135320",
-    "matched_code": "133812",
-    "matched_code_percent": 98.885604,
+    "matched_code": "135320",
+    "matched_code_percent": 100.0,
     "total_functions": 68,
-    "matched_functions": 67,
-    "matched_functions_percent": 98.529412,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 68,
+    "matched_functions_percent": 100.0,
+    "complete_code": "135320",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -113369,7 +113369,7 @@
     {
      "name": "func_L02_0039C730",
      "size": "1508",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "560120",
      "metadata": {
       "virtual_address": "3786544"
@@ -113728,7 +113728,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/02_florana",
     "progress_categories": [
      "level_code",
