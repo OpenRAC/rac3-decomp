@@ -3585,7 +3585,7 @@ src/levels/shared/L39_005B9F40.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L39_005BA0F8.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/L39_005BA3A0.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/L39_005BA488.c	-O2 -G8 -fopt-stack -mno-check-zero-division
-src/levels/shared/L39_005BAF38.c	-O2 -G8 -fopt-stack -mno-check-zero-division
+src/levels/shared/L39_005BAF38.c	-O2 -G8 -mno-check-zero-division -mvu0-use-vf0-vf2 @ps2as
 src/levels/shared/L39_005BC330.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/levels/shared/L39_005BC798.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/levels/shared/L39_005BCD38.c	-O2 -G8 -fopt-stack -mno-check-zero-division
