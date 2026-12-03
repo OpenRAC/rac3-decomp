@@ -378,7 +378,159 @@ void func_L01_00360170(u8 *obj) {
 }
 /* localdecomp:end func_L01_00360170 */
 
-INCLUDE_ASM("asm/levels", func_L01_00360398);
+/* localdecomp:start func_L01_00360398 */
+typedef struct {
+    vu0_v4 p[4];
+    s32 color[4];
+    f32 uv[8];
+    long zero, texture, state, mode;
+} Packet_00360398;
+typedef struct { u8 first; u8 kind; u8 pad[238]; } Weapon_00360398;
+extern u8 D_00142637[];
+extern Weapon_00360398 D_L01_002C5600_00360398[];
+extern u8 D_L01_001E2A40[];
+extern f32 D_L01_001DD714;
+__asm__(".extern D_L01_001DD714, 4");
+void func_L01_00360398(vu0_v4 *points, s32 alpha0, s32 alpha1, s32 count, f32 width0, f32 width1, f32 stretch) {
+    extern long func_00389598(s32);
+    extern void func_0038CE90(void *, void *, void *);
+    extern f32 func_0038CEA8(void *);
+    extern void func_0038CE20(void *, void *, f32);
+    extern void func_003D2DA0(void *, s32, s32);
+    extern void func_003A9440(s32, unsigned long);
+    Packet_00360398 inner;
+    Packet_00360398 outer;
+    vu0_v4 cross;
+    vu0_v4 offset;
+    vu0_v4 view;
+    vu0_v4 tangent;
+    vu0_v4 p0, p1;
+    vu0_v4 r0, r1;
+    vu0_v4 toward;
+    vu0_v4 extend;
+    f32 length;
+    f32 length0;
+    f32 length1;
+    f32 scale;
+    s32 color0, color1;
+    s32 kind;
+    s32 i;
+
+    inner.texture = func_00389598(14);
+    color0 = (alpha0 << 24) | 0x7F7F7F;
+    inner.mode = 0x8000000048L;
+    inner.state = 0xFF9000000260L;
+    inner.zero = 0;
+    inner.color[3] = color0;
+    inner.color[2] = color0;
+    inner.color[1] = color0;
+    inner.color[0] = color0;
+    outer.texture = func_00389598(16);
+    color1 = (alpha1 << 24) | 0x7F2020;
+    kind = ((Weapon_00360398 *)(D_00142637[0] * sizeof(Weapon_00360398) + (s32)D_L01_002C5600_00360398))->kind;
+    if (kind == 2) color1 = (alpha1 << 24) | 0x204080;
+    else if (kind == 3) color1 = (alpha1 << 24) | 0x10107F;
+    outer.mode = inner.mode;
+    outer.state = inner.state;
+    outer.zero = inner.zero;
+    outer.color[3] = color1;
+    outer.color[2] = color1;
+    outer.color[1] = color1;
+    outer.color[0] = color1;
+    outer.uv[0] = 0.0f;
+    outer.uv[1] = 0.0f;
+    outer.uv[2] = 0.0f;
+    outer.uv[3] = 1.0f;
+    outer.uv[4] = 1.0f;
+    outer.uv[5] = 0.0f;
+    outer.uv[6] = 1.0f;
+    outer.uv[7] = 1.0f;
+    inner.uv[0] = D_L01_001DD714 + 0.0f;
+    inner.uv[1] = 0.0f;
+    inner.uv[2] = D_L01_001DD714 + 0.0f;
+    inner.uv[3] = 1.0f;
+    inner.uv[4] = D_L01_001DD714 + 1.0f;
+    inner.uv[5] = 0.0f;
+    inner.uv[6] = D_L01_001DD714 + 1.0f;
+    inner.uv[7] = 1.0f;
+    vec_sub_ab(&view, &points[0], D_L01_001E2A40);
+    vec_sub_ab(&tangent, &points[1], &points[0]);
+    func_0038CE90(&cross, &tangent, &view);
+    length = func_0038CEA8(&cross);
+    if (length != 0.0f) length = 1.0f / length;
+    func_0038CE20(&cross, &cross, width0 * length);
+    vec_add_ba(&inner.p[0], &points[0], &cross);
+    vec_sub_ab(&inner.p[1], &points[0], &cross);
+    for (i = 1; i < count - 1; i++) {
+        vec_sub_ab(&view, &points[i], D_L01_001E2A40);
+        vec_sub_ab(&tangent, &points[i + 1], &points[i]);
+        func_0038CE90(&cross, &tangent, &view);
+        length = func_0038CEA8(&cross);
+        if (length != 0.0f) length = 1.0f / length;
+        func_0038CE20(&cross, &cross, width0 * length);
+        vec_add_ba(&inner.p[2], &points[i], &cross);
+        vec_sub_ab(&inner.p[3], &points[i], &cross);
+        if (i == 1) {
+            inner.color[1] = 0x7F7F7F;
+            inner.color[0] = 0x7F7F7F;
+        } else if (i == count - 2) {
+            inner.color[3] = 0x7F7F7F;
+            inner.color[2] = 0x7F7F7F;
+        } else if (i == 2) {
+            inner.color[1] = color0;
+            inner.color[0] = color0;
+        }
+        func_003D2DA0(&inner, 0, 0);
+        inner.p[0] = inner.p[2];
+        inner.p[1] = inner.p[3];
+    }
+    for (i = 0; i < count - 1; i++) {
+        vec_sub_ab(&r0, &points[i], D_L01_001E2A40);
+        vec_sub_ab(&r1, &points[i + 1], D_L01_001E2A40);
+        length0 = func_0038CEA8(&r0);
+        length1 = func_0038CEA8(&r1);
+        if (length1 < length0) {
+            if (length1 == 0.0f) r1 = r0;
+            else func_0038CE20(&r1, &r1, length0 / length1);
+        } else {
+            if (length0 == 0.0f) r0 = r1;
+            else func_0038CE20(&r0, &r0, length1 / length0);
+        }
+        vec_add_ba(&p0, D_L01_001E2A40, &r0);
+        vec_add_ab(&p1, D_L01_001E2A40, &r1);
+        vec_sub_ba(&tangent, &p1, &p0);
+        func_0038CE20(&extend, &tangent, stretch);
+        vec_sub_ab(&p0, &p0, &extend);
+        vec_add_ab(&p1, &p1, &extend);
+        vec_sub_ba(&toward, D_L01_001E2A40, &p0);
+        func_0038CE90(&cross, &toward, &tangent);
+        scale = func_0038CEA8(&cross);
+        if (scale != 0.0f) scale = 1.0f / scale;
+        /* the group's loop notes make flow count width1 at loop depth 3 (4 refs), so global
+           alloc gives width1 $f23 before stretch, as retail; rac2 precedent for the same effect:
+           src/game/0034CEA0-menu-g8.c (do { } while (0) so a register's refs count deeper) */
+        do {
+            func_0038CE20(&offset, &cross, width1 * scale);
+            vec_add_ba(&outer.p[0], &p0, &offset);
+            vec_sub_ab(&outer.p[1], &p0, &offset);
+            vec_add_ba(&outer.p[2], &p1, &offset);
+            vec_sub_ab(&outer.p[3], &p1, &offset);
+        } while (0);
+        if (i == 0) {
+            outer.color[1] = 0x7F2020;
+            outer.color[0] = 0x7F2020;
+        } else if (i == count - 2) {
+            outer.color[3] = 0x7F2020;
+            outer.color[2] = 0x7F2020;
+        } else if (i == 1) {
+            outer.color[1] = color1;
+            outer.color[0] = color1;
+        }
+        func_003D2DA0(&outer, 0, 0);
+    }
+    func_003A9440(0x47, 0x5360B);
+}
+/* localdecomp:end func_L01_00360398 */
 
 /* localdecomp:start func_L01_003609D0 */
 extern void func_L01_00361D60_003609D0(void *);
