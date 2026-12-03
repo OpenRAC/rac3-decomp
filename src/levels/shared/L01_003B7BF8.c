@@ -82,6 +82,154 @@ void func_L01_003B7C98(s32 a0) {
 }
 /* localdecomp:end func_L01_003B7C98 */
 
-INCLUDE_ASM("asm/levels", func_L01_003B7CB8);
+/* localdecomp:start func_L01_003B7CB8 */
+#include "vu0.h"
+/* Another user of the projectile trail and impact record from func_L01_003036D8. */
+
+typedef struct {
+    vu0_v4 pos;
+    union {
+        vu0_v4 v;
+        struct {
+            s32 pad10[2];
+            u8 type;
+            u8 pad19;
+            u16 class_id;
+            s32 pad1C;
+        } record;
+    } u10;
+    union {
+        vu0_v4 v;
+        struct {
+            s32 flags;
+            s32 pad24[3];
+        } record;
+    } u20;
+} Hit_003B7CB8;
+
+typedef struct {
+    u8 pad00[0xF0];
+    f32 rotation;
+} Moby_003B7CB8;
+
+extern f32 D_L01_001DFB4C;
+extern f32 D_L01_001DFB50;
+extern s32 D_L01_001DFB40;
+__asm__(".extern D_L01_001DFB40, 4");
+extern u8 *D_L01_001EAA18[];
+extern u8 D_L01_001D66B0[] __attribute__((section(".sdata")));
+
+void func_L01_003B7CB8(u8 *self)
+{
+    extern f32 func_0038DAB8(f32, f32);
+    extern f32 func_0038CEA8(void *);
+    extern f32 func_003824E0(f32, f32);
+    extern f32 func_00382538(void);
+    extern void func_0038CF68(void *, void *, f32);
+    extern void func_0038CE20(void *, void *, f32);
+    extern void func_0038D000(void *, void *, void *);
+    extern void func_0038D890(void *, void *, void *, f32);
+    extern s32 func_0013D3E0(void);
+    extern s32 func_0038CAD0(void *);
+    extern void func_003C2880(void *);
+    extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
+    extern void func_003D4D00(void *, s32, void *, void *, f32);
+    extern s32 func_L01_003FB640(f32, void *, s32, void *);
+    extern u8 *func_L01_0046A610(void *, void *, s32, s32, s32, s32,
+                                f32, f32, f32, f32, f32);
+    extern void func_L01_00466588(void *, void *, s32, s32, s32, s32, f32);
+    extern void func_L01_00446760(void *, void *, s32, void *, f32);
+    extern void func_L01_0044AF78(u8 *, void *, f32 *, f32, f32,
+                                s32, s32, s32, f32, f32, f32, f32,
+                                s32, f32, s32, s32, s32, u8, s32);
+    struct {
+        vu0_v4 predicted;
+        Hit_003B7CB8 hit;
+    } frame;
+    Moby_003B7CB8 *moby;
+    u8 *vars;
+    f32 rotation;
+    f32 distance;
+    f32 len;
+    s32 flag;
+    s32 hit;
+
+    vars = *(u8 **)(self + 0x68);
+    if (self[0x20] != 1) {
+        return;
+    }
+
+    moby = (Moby_003B7CB8 *)self;
+    rotation = func_0038DAB8(moby->rotation, 0.12566371f);
+    distance = D_L01_001DFB4C;
+    moby->rotation = rotation;
+    vec_add_ba(&frame.predicted, self + 0x10, vars);
+    flag = distance > 0.9f || D_L01_001DFB50 > 0.9f;
+    if (flag == 0 || (D_L01_001DFB40 & 1) == 0) {
+        len = func_0038CEA8(vars);
+        *(vu0_q *)&frame.hit.u20.v = 0;
+        frame.hit.u20.v.x = func_003824E0(-1.0f, 1.0f);
+        frame.hit.u20.v.y = func_003824E0(-1.0f, 1.0f);
+        frame.hit.u20.v.z = func_003824E0(-1.0f, 1.0f);
+        frame.hit.u10.v = frame.hit.u20.v;
+        func_0038CF68(&frame.hit.u10.v, &frame.hit.u10.v,
+                      func_003824E0(0.04f, 0.08f) * 0.020000001f);
+        func_0038CE20(&frame.hit.pos, vars, func_003824E0(0.2f, 0.99f));
+        vec_add_ba(&frame.hit.u10.v, &frame.hit.u10.v, &frame.hit.pos);
+        func_0038CF68(&frame.hit.pos, vars, func_003824E0(0.0f, 1.0f) * len);
+        vec_add_ab(&frame.hit.pos, &frame.hit.pos, self + 0x10);
+        func_L01_0046A610(self + 0x10, &frame.hit.u10.v, 6, 0x7F,
+                         0xB0B0B0, 3, 40000.0f, 1000.0f, 1.0f, -0.0004f, 0.0f);
+        *(vu0_q *)&frame.hit.u20.v = 0;
+        frame.hit.u20.v.z = 0.01f;
+        func_0038D000(&frame.hit.u20.v, &frame.hit.u20.v, self + 0xC0);
+        func_0038D890(&frame.hit.u20.v, &frame.hit.u20.v, self + 0xC0,
+                      func_00382538());
+        if (func_0013D3E0() & 1) {
+            func_L01_00466588(&frame.hit.pos, &frame.hit.u20.v,
+                             0x4F007FFF, 0x1FFFFFFF, 0xB, 1, 25000.0f);
+        }
+    }
+
+    func_L01_00446760(&frame.hit.pos, *(u8 **)(self + 0xB8), 0x10001,
+                     vars, *(f32 *)(vars + 0x14));
+    frame.hit.u10.record.class_id = *(u16 *)(self + 0xAA);
+    vec_sub_ab(&frame.hit.pos, self + 0x10, *(u8 **)(self + 0xB8) + 0x10);
+    frame.hit.pos.z = 0.0f;
+    func_0038CF68(&frame.hit.pos, &frame.hit.pos, 2.0000002f);
+    frame.hit.pos.w = 5627.9248f;
+    frame.hit.u10.record.type = 4;
+    frame.hit.u20.record.flags |= 1;
+
+    hit = func_003D3CB0(self + 0x10, &frame.predicted, 0,
+                       *(u8 **)(self + 0xB8), &frame.hit);
+    if (hit != 0
+        || func_L01_003FB640(0.3f, self + 0x10, 1, *(u8 **)(self + 0xB8)) != 0
+        || func_0038CAD0(vars + 0x10) != 0) {
+        u8 *target = D_L01_001EAA18[0];
+
+        if (target != 0) {
+            if (target == *(u8 **)(self + 0xB8)) {
+                *(vu0_v4 *)(self + 0x10) = frame.predicted;
+                return;
+            }
+            if (*(s16 *)(target + 0xAA) != 0x4E) {
+                func_003D4D00(self + 0x10, 0, *(u8 **)(self + 0xB8), &frame.hit, 0.5f);
+            }
+            func_L01_0044AF78(self, D_L01_001D66B0, 0, 0.0f, 0.0f,
+                             0, 2, 10, 0.0f, 0.0f, 9.0f, 0.666f,
+                             -1, 0.0f, 0, 1, -1, 0, 0x1010001);
+            func_003C2880(self);
+        } else {
+            func_L01_0044AF78(self, D_L01_001D66B0, 0, 0.0f, 0.0f,
+                             0, 2, 8, 0.0f, 0.0f, 9.0f, 0.5f,
+                             -1, 0.0f, 0, 1, -1, 0, 0x1010001);
+            func_003C2880(self);
+        }
+    } else {
+        *(vu0_v4 *)(self + 0x10) = frame.predicted;
+    }
+}
+/* localdecomp:end func_L01_003B7CB8 */
 
 LINKER_REMNANT("asm/levels", func_L01_003B8188);
