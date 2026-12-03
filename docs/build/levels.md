@@ -168,6 +168,14 @@ other in every level that has them, so a file whose C tables have an assembly fu
 table or other data between them in some level fails there (split the file, or match the
 function between).
 
+When a cut file ends with a single Ps2EeAs switch table, Ps2EeAs rounds its section size up
+to 16 bytes. For example, the six entries in Starship Phoenix's `func_L03_003B0810` occupy 24
+bytes. The same function reads a separate level global immediately after them. The build marks
+the end of the compiler's `.word` directives with a local label. At link time it can use a copy
+of the object whose section size ends at that label when every entry relocates into its own
+code and the following global begins at that address. The copy preserves the section alignment,
+instructions and relocations. Both versions still compare the linked level with the disc.
+
 **Read-only data of a level file.** A file's object can hold `const` data of its own among its
 tables. In retail, func_L01_002F78B0's 5-entry table (0x2BE6F0 in Veldin) is followed, 8-aligned,
 by the bolt kinds' table D_L01_002BE708 (10 entries of 28 bytes) and the 0x50-byte block

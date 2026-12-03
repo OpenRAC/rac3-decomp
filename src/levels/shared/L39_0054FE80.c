@@ -1,6 +1,83 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/levels", func_L39_0054FE80);
+/* localdecomp:start func_L39_0054FE80 */
+extern s32 *D_L39_00241120;
+extern s32 D_L39_00240300;
+extern s32 D_L39_00240304;
+__asm__(".extern D_L39_00240300, 16");
+__asm__(".extern D_L39_00240304, 16");
+extern s32 D_001FC450[];
+extern s32 D_L39_0024B0E8;
+extern s32 D_L39_0024B0EC;
+/* These PAL address names also occur in a native NTSC-U file for different data.
+   The caller suffix distinguishes their relocations in that edition. */
+extern s32 D_L39_0024B0F0_0054FE80;
+extern s32 D_L39_0024B0F4_0054FE80;
+extern s32 D_L39_0024B0F8_0054FE80;
+extern s32 D_L39_0024B0FC_0054FE80;
+extern s32 D_L39_0024B100_0054FE80;
+extern s32 D_L39_0024B104_0054FE80;
+extern s32 D_L39_0024B108_0054FE80;
+extern s32 D_L39_0024B10C_0054FE80;
+extern s32 D_L39_0024B110_0054FE80;
+extern s32 D_L39_0024B114_0054FE80;
+extern s32 D_L39_0024B118_0054FE80;
+__asm__(".extern D_L39_0024B0E8, 4");
+__asm__(".extern D_L39_0024B0EC, 4");
+__asm__(".extern D_L39_0024B0F0_0054FE80, 4");
+__asm__(".extern D_L39_0024B0F4_0054FE80, 4");
+__asm__(".extern D_L39_0024B0F8_0054FE80, 4");
+__asm__(".extern D_L39_0024B0FC_0054FE80, 4");
+__asm__(".extern D_L39_0024B100_0054FE80, 4");
+__asm__(".extern D_L39_0024B104_0054FE80, 4");
+__asm__(".extern D_L39_0024B108_0054FE80, 4");
+__asm__(".extern D_L39_0024B10C_0054FE80, 4");
+__asm__(".extern D_L39_0024B110_0054FE80, 4");
+__asm__(".extern D_L39_0024B114_0054FE80, 4");
+__asm__(".extern D_L39_0024B118_0054FE80, 4");
+extern void func_L01_00346668(f32 *, f32, f32, f32, f32);
+extern void func_L01_004C5E28(void);
+extern void func_003A9440(s32, unsigned long);
+extern void func_003D1030(void);
+extern long func_L39_00589890(s32);
+extern void func_0038B4D0(s32, s32, s32, s32, s32, s32, s32, s32, long, long);
+
+typedef struct {
+    f32 v[4];
+} __attribute__((aligned(16))) Vec4;
+
+void func_L39_0054FE80(Vec4 *pos, s32 unused, f32 x, f32 y, f32 z, f32 w) {
+    long tex;
+
+    if (*D_L39_00241120 == 1) {
+        func_L01_00346668(pos->v, x, y, z, w);
+        return;
+    }
+    func_L01_004C5E28();
+    func_003A9440(0x4E, (long)(D_001FC450[2] >> 13) | 0x1000000L | 0x100000000L);
+    func_0038B4D0(0, 0, (s32)(D_L39_00240300 * 0.5f), (s32)(D_L39_00240304 * 0.5f), 0, 0, 0x7F, 0x7F, 0x2F202020, func_L39_00589890(0x46));
+    func_0038B4D0(D_L39_00240300, 0, -(s32)(D_L39_00240300 * 0.5f), (s32)(D_L39_00240304 * 0.5f), 0, 0, 0x7F, 0x7F, 0x2F202020, func_L39_00589890(0x46));
+    func_0038B4D0(0, D_L39_00240304, (s32)(D_L39_00240300 * 0.5f), -(s32)(D_L39_00240304 * 0.5f), 0, 0, 0x7F, 0x7F, 0x2F202020, func_L39_00589890(0x46));
+    func_0038B4D0(D_L39_00240300, D_L39_00240304, -(s32)(D_L39_00240300 * 0.5f), -(s32)(D_L39_00240304 * 0.5f), 0, 0, 0x7F, 0x7F, 0x2F202020, func_L39_00589890(0x46));
+    if (*D_L39_00241120 == 1) {
+        func_003A9440(0x42, (long)D_L39_0024B0F4_0054FE80 | ((long)D_L39_0024B0F8_0054FE80 << 2) | ((long)D_L39_0024B0FC_0054FE80 << 4) |
+                                ((long)D_L39_0024B100_0054FE80 << 6) | 0x8000000000L);
+        func_003D1030();
+        tex = func_L39_00589890(D_L39_0024B0E8);
+        func_0038B4D0(0, 0, (s32)(D_L39_00240300 * 0.5f), (s32)(D_L39_00240304 * 0.5f), 0, 0, 0xFF, 0xFF, D_L39_0024B0EC, tex);
+        func_0038B4D0(D_L39_00240300, 0, -(s32)(D_L39_00240300 * 0.5f), (s32)(D_L39_00240304 * 0.5f), 0, 0, 0xFF, 0xFF, D_L39_0024B0EC, tex);
+        func_0038B4D0(0, D_L39_00240304, (s32)(D_L39_00240300 * 0.5f), -(s32)(D_L39_00240304 * 0.5f), 0, 0, 0xFF, 0xFF, D_L39_0024B0EC, tex);
+        func_0038B4D0(D_L39_00240300, D_L39_00240304, -(s32)(D_L39_00240300 * 0.5f), -(s32)(D_L39_00240304 * 0.5f), 0, 0, 0xFF, 0xFF, D_L39_0024B0EC, tex);
+        func_003A9440(0x42, (long)D_L39_0024B0F4_0054FE80 | ((long)D_L39_0024B0F8_0054FE80 << 2) | ((long)D_L39_0024B0FC_0054FE80 << 4) |
+                                ((long)D_L39_0024B100_0054FE80 << 6) | 0x8000000000L);
+        func_003A9440(0x42, (long)D_L39_0024B104_0054FE80 | ((long)D_L39_0024B108_0054FE80 << 2) | ((long)D_L39_0024B10C_0054FE80 << 4) |
+                                ((long)D_L39_0024B110_0054FE80 << 6) | 0x8000000000L);
+        func_0038B4D0(0, 0, D_L39_00240300, D_L39_00240304, D_L39_0024B114_0054FE80, D_L39_0024B118_0054FE80,
+                      D_L39_00240300 - 20, D_L39_00240304 - 20, D_L39_0024B0F0_0054FE80, func_L39_00589890(-7));
+    }
+    func_003A9440(0x4E, (long)(D_001FC450[2] >> 13) | 0x1000000L);
+}
+/* localdecomp:end func_L39_0054FE80 */
 
 /* localdecomp:start func_L39_00550358 */
 #include "vu0.h"

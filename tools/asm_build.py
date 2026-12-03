@@ -507,6 +507,13 @@ def c_pieces(target, secs):
                 dropped.append((addr, name, "starts on a 4-mod-8 address here; " + str(error)))
                 continue
             obj = aligned
+        if level is not None and len(datas) == 1:
+            import jump_table_padding
+            section = o["rodata"][0]
+            size = jump_table_padding.link_size(o, section, datas[0][1], v)
+            if size < len(section["data"]):
+                dest = os.path.join(ROOT, build_root(), target, "table_fragments", name + ".o")
+                obj = jump_table_padding.link_copy(obj, dest, section["name"], size)
         for k, x in mine.items():
             values.setdefault(k, x)
             where.setdefault(k, name)
