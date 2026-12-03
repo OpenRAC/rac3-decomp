@@ -1,17 +1,17 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 92.652998,
+  "fuzzy_match_percent": 92.787862,
   "total_code": "7482920",
-  "matched_code": "6605556",
-  "matched_code_percent": 88.275112,
+  "matched_code": "6878276",
+  "matched_code_percent": 91.919678,
   "total_functions": 16589,
-  "matched_functions": 15389,
-  "matched_functions_percent": 92.766291,
-  "complete_code": "932348",
-  "complete_code_percent": 12.459682,
+  "matched_functions": 16290,
+  "matched_functions_percent": 98.197601,
+  "complete_code": "962724",
+  "complete_code_percent": 12.865619,
   "total_units": 594,
-  "complete_units": 561
+  "complete_units": 562
  },
  "categories": [
   {
@@ -154,30 +154,30 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 92.169086,
+    "fuzzy_match_percent": 92.316539,
     "total_code": "6844044",
-    "matched_code": "5983524",
-    "matched_code_percent": 87.426732,
+    "matched_code": "6256244",
+    "matched_code_percent": 91.411511,
     "total_functions": 13677,
-    "matched_functions": 12493,
-    "matched_functions_percent": 91.343131,
-    "complete_code": "416452",
-    "complete_code_percent": 6.084882,
+    "matched_functions": 13394,
+    "matched_functions_percent": 97.930833,
+    "complete_code": "446828",
+    "complete_code_percent": 6.528713,
     "total_units": 37,
-    "complete_units": 19
+    "complete_units": 20
    }
   },
   {
    "id": "common",
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 90.00191,
+    "fuzzy_match_percent": 90.260765,
     "total_code": "3883096",
-    "matched_code": "3435464",
-    "matched_code_percent": 88.472291,
+    "matched_code": "3461372",
+    "matched_code_percent": 89.139491,
     "total_functions": 7765,
-    "matched_functions": 7541,
-    "matched_functions_percent": 97.115261,
+    "matched_functions": 7558,
+    "matched_functions_percent": 97.334192,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -188,17 +188,17 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 95.011201,
+    "fuzzy_match_percent": 95.012556,
     "total_code": "2960948",
-    "matched_code": "2548060",
-    "matched_code_percent": 86.055547,
+    "matched_code": "2794872",
+    "matched_code_percent": 94.391121,
     "total_functions": 5912,
-    "matched_functions": 4952,
-    "matched_functions_percent": 83.76184,
-    "complete_code": "416452",
-    "complete_code_percent": 14.06482,
+    "matched_functions": 5836,
+    "matched_functions_percent": 98.714479,
+    "complete_code": "446828",
+    "complete_code_percent": 15.090707,
     "total_units": 36,
-    "complete_units": 19
+    "complete_units": 20
    }
   },
   {
@@ -426,17 +426,17 @@
    "id": "level_14",
    "name": "Level 14: Koros",
    "measures": {
-    "fuzzy_match_percent": 99.973558,
+    "fuzzy_match_percent": 100.0,
     "total_code": "30376",
-    "matched_code": "28368",
-    "matched_code_percent": 93.389518,
+    "matched_code": "30376",
+    "matched_code_percent": 100.0,
     "total_functions": 84,
-    "matched_functions": 83,
-    "matched_functions_percent": 98.809524,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 84,
+    "matched_functions_percent": 100.0,
+    "complete_code": "30376",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -494,13 +494,13 @@
    "id": "level_19",
    "name": "Level 19: Thran Asteroid Belt",
    "measures": {
-    "fuzzy_match_percent": 95.305841,
+    "fuzzy_match_percent": 95.325583,
     "total_code": "162556",
-    "matched_code": "150712",
-    "matched_code_percent": 92.713896,
+    "matched_code": "152988",
+    "matched_code_percent": 94.114028,
     "total_functions": 123,
-    "matched_functions": 117,
-    "matched_functions_percent": 95.121951,
+    "matched_functions": 118,
+    "matched_functions_percent": 95.934959,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -785,11 +785,11 @@
    "measures": {
     "fuzzy_match_percent": 94.041177,
     "total_code": "840944",
-    "matched_code": "539236",
-    "matched_code_percent": 64.1227,
+    "matched_code": "781764",
+    "matched_code_percent": 92.962671,
     "total_functions": 3039,
-    "matched_functions": 2123,
-    "matched_functions_percent": 69.858506,
+    "matched_functions": 3005,
+    "matched_functions_percent": 98.881211,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -42065,13 +42065,13 @@
   {
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 90.00191,
+    "fuzzy_match_percent": 90.260765,
     "total_code": "3883096",
-    "matched_code": "3435464",
-    "matched_code_percent": 88.472291,
+    "matched_code": "3461372",
+    "matched_code_percent": 89.139491,
     "total_functions": 7765,
-    "matched_functions": 7541,
-    "matched_functions_percent": 97.115261,
+    "matched_functions": 7558,
+    "matched_functions_percent": 97.334192,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -42243,7 +42243,7 @@
     {
      "name": "func_L01_002FA220",
      "size": "2212",
-     "fuzzy_match_percent": 95.3,
+     "fuzzy_match_percent": 100.0,
      "address": "10656",
      "metadata": {
       "virtual_address": "3121696"
@@ -42675,7 +42675,7 @@
     {
      "name": "func_L01_00301A90",
      "size": "836",
-     "fuzzy_match_percent": 47.91,
+     "fuzzy_match_percent": 100.0,
      "address": "41488",
      "metadata": {
       "virtual_address": "3152528"
@@ -46221,7 +46221,7 @@
     {
      "name": "func_L05_00328AA0",
      "size": "596",
-     "fuzzy_match_percent": 79.22,
+     "fuzzy_match_percent": 100.0,
      "address": "201248",
      "metadata": {
       "virtual_address": "3312288"
@@ -48246,7 +48246,7 @@
     {
      "name": "func_L01_0033E828",
      "size": "572",
-     "fuzzy_match_percent": 29.8,
+     "fuzzy_match_percent": 100.0,
      "address": "290728",
      "metadata": {
       "virtual_address": "3401768"
@@ -55896,7 +55896,7 @@
     {
      "name": "func_L01_0036FA78",
      "size": "4684",
-     "fuzzy_match_percent": 99.57,
+     "fuzzy_match_percent": 100.0,
      "address": "492024",
      "metadata": {
       "virtual_address": "3603064"
@@ -57129,7 +57129,7 @@
     {
      "name": "func_L01_0038A7B8",
      "size": "3680",
-     "fuzzy_match_percent": 15.02,
+     "fuzzy_match_percent": 100.0,
      "address": "601912",
      "metadata": {
       "virtual_address": "3712952"
@@ -57345,7 +57345,7 @@
     {
      "name": "func_L01_0038EF90",
      "size": "1768",
-     "fuzzy_match_percent": 97.96,
+     "fuzzy_match_percent": 100.0,
      "address": "620304",
      "metadata": {
       "virtual_address": "3731344"
@@ -58299,7 +58299,7 @@
     {
      "name": "func_L01_0039C798",
      "size": "836",
-     "fuzzy_match_percent": 47.91,
+     "fuzzy_match_percent": 100.0,
      "address": "675608",
      "metadata": {
       "virtual_address": "3786648"
@@ -59433,7 +59433,7 @@
     {
      "name": "func_L01_003A5928",
      "size": "2112",
-     "fuzzy_match_percent": 99.05,
+     "fuzzy_match_percent": 100.0,
      "address": "712872",
      "metadata": {
       "virtual_address": "3823912"
@@ -59730,7 +59730,7 @@
     {
      "name": "func_L01_003A81F0",
      "size": "1692",
-     "fuzzy_match_percent": 97.64,
+     "fuzzy_match_percent": 100.0,
      "address": "723312",
      "metadata": {
       "virtual_address": "3834352"
@@ -61296,7 +61296,7 @@
     {
      "name": "func_L03_003B06A0",
      "size": "748",
-     "fuzzy_match_percent": 8.08,
+     "fuzzy_match_percent": 100.0,
      "address": "757280",
      "metadata": {
       "virtual_address": "3868320"
@@ -62673,7 +62673,7 @@
     {
      "name": "func_L01_003B7640",
      "size": "3376",
-     "fuzzy_match_percent": 24.82,
+     "fuzzy_match_percent": 100.0,
      "address": "785856",
      "metadata": {
       "virtual_address": "3896896"
@@ -66174,7 +66174,7 @@
     {
      "name": "func_L04_003D1920",
      "size": "548",
-     "fuzzy_match_percent": 77.46,
+     "fuzzy_match_percent": 100.0,
      "address": "893088",
      "metadata": {
       "virtual_address": "4004128"
@@ -67371,7 +67371,7 @@
     {
      "name": "func_L01_003DA830",
      "size": "612",
-     "fuzzy_match_percent": 9.76,
+     "fuzzy_match_percent": 100.0,
      "address": "929712",
      "metadata": {
       "virtual_address": "4040752"
@@ -81897,7 +81897,7 @@
     {
      "name": "func_L01_00461960",
      "size": "596",
-     "fuzzy_match_percent": 20.36,
+     "fuzzy_match_percent": 100.0,
      "address": "1482976",
      "metadata": {
       "virtual_address": "4594016"
@@ -83002,9 +83002,9 @@
      }
     },
     {
-     "name": "func_L01_0046ACD0",
+     "name": "func_U_L01_0046ACD0",
      "size": "256",
-     "fuzzy_match_percent": 31.94,
+     "fuzzy_match_percent": 100.0,
      "address": "1520720",
      "metadata": {
       "virtual_address": "4631760"
@@ -92778,7 +92778,7 @@
     {
      "name": "func_L01_004DC480",
      "size": "784",
-     "fuzzy_match_percent": 3.38,
+     "fuzzy_match_percent": 100.0,
      "address": "1985536",
      "metadata": {
       "virtual_address": "5096576"
@@ -125683,17 +125683,17 @@
   {
    "name": "Level 14: Koros",
    "measures": {
-    "fuzzy_match_percent": 99.973558,
+    "fuzzy_match_percent": 100.0,
     "total_code": "30376",
-    "matched_code": "28368",
-    "matched_code_percent": 93.389518,
+    "matched_code": "30376",
+    "matched_code_percent": 100.0,
     "total_functions": 84,
-    "matched_functions": 83,
-    "matched_functions_percent": 98.809524,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 84,
+    "matched_functions_percent": 100.0,
+    "complete_code": "30376",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -126203,7 +126203,7 @@
     {
      "name": "func_L14_00361C00",
      "size": "2008",
-     "fuzzy_match_percent": 99.6,
+     "fuzzy_match_percent": 100.0,
      "address": "85376",
      "metadata": {
       "virtual_address": "3546112"
@@ -126454,7 +126454,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/14_koros",
     "progress_categories": [
      "level_code",
@@ -127582,13 +127582,13 @@
   {
    "name": "Level 19: Thran Asteroid Belt",
    "measures": {
-    "fuzzy_match_percent": 95.305841,
+    "fuzzy_match_percent": 95.325583,
     "total_code": "162556",
-    "matched_code": "150712",
-    "matched_code_percent": 92.713896,
+    "matched_code": "152988",
+    "matched_code_percent": 94.114028,
     "total_functions": 123,
-    "matched_functions": 117,
-    "matched_functions_percent": 95.121951,
+    "matched_functions": 118,
+    "matched_functions_percent": 95.934959,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -127634,7 +127634,7 @@
     {
      "name": "func_L19_00307270",
      "size": "2276",
-     "fuzzy_match_percent": 98.59,
+     "fuzzy_match_percent": 100.0,
      "address": "19528",
      "metadata": {
       "virtual_address": "3175024"
@@ -138726,11 +138726,11 @@
    "measures": {
     "fuzzy_match_percent": 94.041177,
     "total_code": "840944",
-    "matched_code": "539236",
-    "matched_code_percent": 64.1227,
+    "matched_code": "781764",
+    "matched_code_percent": 92.962671,
     "total_functions": 3039,
-    "matched_functions": 2123,
-    "matched_functions_percent": 69.858506,
+    "matched_functions": 3005,
+    "matched_functions_percent": 98.881211,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
