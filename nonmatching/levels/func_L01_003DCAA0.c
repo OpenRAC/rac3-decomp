@@ -1,21 +1,18 @@
-/* w5c (2026-11-30): 316 -> 193: the 0x1D path's first normalize is one call after the source if/else, through a pointer (p = c0 / p = &s50; func_0038CF68(c0, p, one)). The whole 0x1D tail through basis_003DCAA0 instead: 314. Left: gcse cprop still turns `one` into the constant (retail keeps 1.0f in $f20), m/vars/vel in $s3/$s4/$s2 against retail's $s2/$s3/$s4. */
-/* func_L01_003DCAA0 (Claude wave 14 r69, 2026-11-28). First draft kept here. */
-/* func_L01_003DCAA0 (1616 B, 34 places): first PAL draft, wave 14 worker r69 (2026-11-28), written from
- * the retail assembly with the functional draft (nonmatching/functional/) for the fields. 316 diff at level 01
- * under the file's line; the instruction stream is the same apart from a few spots, most rows are a permuted
- * callee-saved allocation (retail: m s2, vars s3, vel s4 then m+0xD0, m+0xC0 s5, hero s6, source s7,
- * owner fp, origin/dir/&t/m+0xE0 spilled at 0x60/0x64/0x6C/0x68; here m and vars take s3/s4).
- * What was found: D_001A4BE0 through a hero struct alias (base + offset loads as retail; the file types
- * D_001A4BE0 in a later block, so an alias as the file's other blocks use), a single return of m (retail's
- * early exit returns the 0 in $s2), qzero for the zeroed base, the VU0 operand orders (vec_add_ba for the
- * first two adds, vec_add_ab for the third), c0/d0/e0 pointers in the 0x1D path (retail keeps m+0xC0/0xD0
- * and spills m+0xE0), a pointer to the second table row (retail keeps it in $s0 across the first call),
- * the chained 0.0f store (retail stores one $f0 three times) and the shared normalize/cross tail of the
- * two 0x1D sub-paths (retail cross-jumps it).
- * Still different: retail keeps 1.0f (-1.0f in the 0x2874 path) in $f20 across the normalize calls (here
- * it is rematerialized; a per-path variable passed through an inline helper gave $f20 but lost the shared
- * tail), the order of the three 0.0f stores (retail CC, EC, DC), and the hero base is reloaded in two
- * places in retail ([!0x1D, source] path and the final probe) where this uses $s6. */
+/* w13c round 2 (2026-12-03, still 3): sched_explain --why: the move to $a1 carries REG_DEAD of the &s40 pseudo (weight 0 vs 1 for la $a0, both priority 3), so sched1 takes it first; retail needs that pseudo live past the call, but cse turns every later s40 read into $sp+0x40. Tried (all 3): static inline accessor for the probe, `if (call)` test, u128 copy into s40, s40 inside pt[2]/struct/one array in retail slot order, q pointer, block-scoped s40/s50. */
+/* func_L01_003DCAA0 (1616 B, 34 places): 3 diff at every place (w13c, 2026-12-03; was 193).
+ * What closed it: the [!0x1D, source] path written in place with block-scoped x/y pointers (the inline
+ * helper hoisted cam + 0xE0 and took a third saved register, pushing m from $s2 to $s3); the whole
+ * normalize/cross sequence written into BOTH arms of the 0x1D source test (jump2 cross-jumps them back
+ * into retail's single tail; `one` set per arm stays in $f20, cam stays in $s6); a level-row struct
+ * (lbu 1 / lwc1 0x4C off the row base); stores in source order b77, b76 / pos0, pos1, pos2, zoff /
+ * chained 0.0f as CC = DC = EC; the w16B0 path indexes D_L01_001E29E0 directly (no shared tbl);
+ * D_L01_001E29C0 through a per-function .sdata alias (precedent D_L01_001E1C40_00367780 in
+ * L01_00363E68.c): gcc then emits one `la` (lui/addiu from the assembler) instead of a split lui that
+ * outranked the sqc2 in sched1 (7 -> 3).
+ * Left (3 rows, one insn): before the jal func_003D3CB0 in the 0x1D !source arm retail has
+ * `la $a0, D_001E29C0` then `move $a1, $s0`; here the move comes first. sched1 ties them on priority
+ * (3) and the move wins on reg weight (it carries the REG_DEAD of the &s40 pseudo). Tried: a q = &s40
+ * pointer, block-scoped s40/s50, struct copy of D_L01_001EAA20, an inline probe wrapper: same. */
 #include "common.h"
 
 /* localdecomp:start func_L01_003DCAA0 */
@@ -53,25 +50,21 @@ typedef struct {
     s16 h2874;
 } Hero_003DCAA0;
 
-extern Hero_003DCAA0 D_001A4BE0_003DCAA0;
+typedef struct { u8 b0; u8 b1; u8 p2[0x4A]; f32 f4C; u8 p50[0xA0]; } Lv_003DCAA0;
+
+extern Hero_003DCAA0
+ D_001A4BE0_003DCAA0;
 extern vu0_v4 D_L01_001E29E0;
-extern vu0_v4 D_L01_001E29C0;
+extern vu0_v4 D_L01_001E29C0_003DCAA0 __attribute__((section(".sdata")));
 extern u128_t D_L01_001EAA20;
 extern s16 D_L01_001E0140[] __attribute__((section(".sdata")));
-extern Row_003DD9C8 D_L01_002C5600[];
+extern Lv_003DCAA0 D_L01_002C5600_003DCAA0[];
 extern u8 D_001425C0[];
 extern f32 func_003824E0(f32, f32);
 extern void func_0038CE20(void *, void *, f32);
 extern void func_0038CF68(void *, void *, f32);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern void func_0038CE90(void *, void *, void *);
-
-static __inline__ void basis_003DCAA0(u8 *x, u8 *y, u8 *z, void *fwd, void *up, f32 k) {
-    func_0038CF68(x, fwd, k);
-    func_0038CE90(y, x, up);
-    func_0038CF68(y, y, k);
-    func_0038CE90(z, y, x);
-}
 
 u8 *func_L01_003DCAA0(u8 *owner, u8 *origin, u8 *source, u8 *dir, u8 *vel, s32 extra, f32 zoff) {
     extern u8 *func_003C24B0(s32, s32);
@@ -100,7 +93,6 @@ u8 *func_L01_003DCAA0(u8 *owner, u8 *origin, u8 *source, u8 *dir, u8 *vel, s32 e
     u8 *c0;
     u8 *d0;
     u8 *e0;
-    u8 *p;
 
     m = func_003C24B0(0x1DCE, 0xC0);
     if (m != 0) {
@@ -143,54 +135,61 @@ u8 *func_L01_003DCAA0(u8 *owner, u8 *origin, u8 *source, u8 *dir, u8 *vel, s32 e
         if (source != 0) {
             one = 1.0f;
             vec_sub_ab(c0, &base, m + 0x10);
-            p = c0;
+            func_0038CF68(c0, c0, one);
+            func_0038CE90(d0, c0, D_001A4BE0_003DCAA0.cam + 0xE0);
+            func_0038CF68(d0, d0, one);
+            func_0038CE90(e0, d0, c0);
         } else {
             func_0038CE20(&s40, tbl, 30.0f);
             vec_add_ab(&s40, &tbl[-2], &s40);
-            if (func_003D3CB0(&D_L01_001E29C0, &s40, 0, D_001A4BE0_003DCAA0.cam, 0) != 0) {
+            if (func_003D3CB0(&D_L01_001E29C0_003DCAA0, &s40, 0, D_001A4BE0_003DCAA0.cam, 0) != 0) {
                 *(u128_t *)&s40 = D_L01_001EAA20;
             }
             one = 1.0f;
             vec_sub_ab(&s50, &s40, m + 0x10);
-            p = (u8 *)&s50;
+            func_0038CF68(c0, &s50, one);
+            func_0038CE90(d0, c0, D_001A4BE0_003DCAA0.cam + 0xE0);
+            func_0038CF68(d0, d0, one);
+            func_0038CE90(e0, d0, c0);
         }
-        func_0038CF68(c0, p, one);
-        func_0038CE90(d0, c0, D_001A4BE0_003DCAA0.cam + 0xE0);
-        func_0038CF68(d0, d0, one);
-        func_0038CE90(e0, d0, c0);
     } else if (D_001A4BE0_003DCAA0.h2874 == 1) {
         one = -1.0f;
         func_0038CF68(m + 0xC0, owner + 0xD0, one);
         func_0038CE20(m + 0xD0, owner + 0xC0, one);
         *(u128_t *)(m + 0xE0) = *(u128_t *)(owner + 0xE0);
     } else if (D_001A4BE0_003DCAA0.w16B0 == 1 && source == 0) {
-        tbl = &D_L01_001E29E0;
-        *(vu0_v4 *)(m + 0xC0) = tbl[0];
-        *(vu0_v4 *)(m + 0xD0) = tbl[1];
-        *(vu0_v4 *)(m + 0xE0) = tbl[2];
+        *(vu0_v4 *)(m + 0xC0) = (&D_L01_001E29E0)[0];
+        *(vu0_v4 *)(m + 0xD0) = (&D_L01_001E29E0)[1];
+        *(vu0_v4 *)(m + 0xE0) = (&D_L01_001E29E0)[2];
     } else if (source != 0) {
+        u8 *x = m + 0xC0;
+        u8 *y = m + 0xD0;
         one = 1.0f;
-        vec_sub_ab(m + 0xC0, &base, m + 0x10);
-        basis_003DCAA0(m + 0xC0, m + 0xD0, m + 0xE0, m + 0xC0, D_001A4BE0_003DCAA0.cam + 0xE0, one);
+        vec_sub_ab(x, &base, m + 0x10);
+        func_0038CF68(x, x, one);
+        func_0038CE90(y, x, D_001A4BE0_003DCAA0.cam + 0xE0);
+        func_0038CF68(y, y, one);
+        func_0038CE90(m + 0xE0, y, x);
     } else {
         *(vu0_v4 *)(m + 0xC0) = D_001A4BE0_003DCAA0.v6F0;
         func_0038CE90(m + 0xD0, m + 0xC0, &D_001A4BE0_003DCAA0.v6E0);
         func_0038CF68(m + 0xD0, m + 0xD0, 1.0f);
         func_0038CE90(m + 0xE0, m + 0xD0, m + 0xC0);
     }
-    *(f32 *)(m + 0xDC) = *(f32 *)(m + 0xEC) = *(f32 *)(m + 0xCC) = 0.0f;
+    *(f32 *)(m + 0xCC) = *(f32 *)(m + 0xDC) = *(f32 *)(m + 0xEC) = 0.0f;
+
     v->owner = owner;
     v->f6C = func_003824E0(4.0f, 10.0f);
     v->s74 = 0xFA;
-    if (((u8 *)&D_L01_002C5600[D_001425C0[0x97]])[1] >= 4) {
+    if (D_L01_002C5600_003DCAA0[D_001425C0[0x97]].b1 >= 4) {
         v->s74 = 100;
         v->f6C = func_003824E0(50.0f, 70.0f);
     }
     v->f70 = func_L01_00443A18(6.0f, 10.0f);
-    v->f68 = *(f32 *)((u8 *)&D_L01_002C5600[D_001425C0[0x97]] + 0x4C) * 0.020000001f * 0.8f;
+    v->f68 = D_L01_002C5600_003DCAA0[D_001425C0[0x97]].f4C * 0.020000001f * 0.8f;
     v->f78 = func_00382538();
-    v->b76 = 1;
     v->b77 = 1;
+    v->b76 = 1;
     v->basis = *(u128_t *)(m + 0xC0);
     v->dir = *(u128_t *)dir;
     for (i = 0; i < 4; i++) {
@@ -200,8 +199,8 @@ u8 *func_L01_003DCAA0(u8 *owner, u8 *origin, u8 *source, u8 *dir, u8 *vel, s32 e
         src = (f32 *)(source + 0x10);
         v->pos[0] = src[0];
         v->pos[1] = src[1];
-        v->zoff = zoff;
         v->pos[2] = src[2] + zoff;
+        v->zoff = zoff;
     }
     *(u128_t *)&t = *(u128_t *)(owner + 0x10);
     t.z = *(f32 *)(origin + 8);

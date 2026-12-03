@@ -1,3 +1,20 @@
+/* w12w (2026-12-02): 220 -> 63 positional (37 aligned rows each side, adiffl). Changes, all checked under
+ * '-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as' (the cut line, as before):
+ *  - row fields read as D_L01_002EA230[i].x (loop.c makes one giv, retail s2); only the check call stays on the
+ *    row pointer (row++), so the check is loaded twice like retail (test via base+i*24, call via the pointer).
+ *    With this the else arm's arg address is retail's i*24 + (D+8), recomputed in the loop.
+ *  - prints written as func_0011B2E8((char *)func_003B9E30(...), ...) (no shared dst local): fixes s0/s1 and,
+ *    with the 0x24/0x28 stores written before 0x1C/0x20, the whole init block (li.s order and store order).
+ *  - D_001D5468 declared section(".sdata") (as L01_00480800.c does) for the in-loop lookup, and the final copy
+ *    reads it through a second spelling D_001D5468_00480170 (also .sdata): with one name gcse PRE hoists the
+ *    address out of the loop (shared with the copy). Two spellings of one global in one function: precedent
+ *    func_L05_003C0EA8 (LESSONS.md); review.
+ * Left (63): loop regs: retail keeps the check-call pointer and the field giv in one reg (s2) and the true arm's
+ *  arg in its own giv s5 (init lui/addiu D+8); here the true arm's arg folds into the field giv (lw 8(s2)) and the
+ *  row pointer is an extra biv, so s4..fp are permuted and a loop-align nop appears. Also retail loads 1 for
+ *  row->on at the end of each inner arm (li in the b slot); here after the join. Tried: all 128 row->/D[i] mixes
+ *  of the field sites (none better), arg spellings (all fold the same), inverted && (worse), init order hill climb.
+ */
 /* w4c (2026-11-30): the final 19-byte copy is now retail's loop instruction for instruction: pointer walk with
  * `for (n = 18; n != -1; n--) *d++ = *p++;` (v1 = 18, bne v1, -1 in a2), and D_001D5480 declared
  * section(".sdata") (as L01_00480800.c declares D_001D5468) so its address is an adjacent lui/addiu like retail's.
@@ -40,7 +57,8 @@ extern u8 D_L01_00233A00[];
 extern OptRow_00480170 D_L01_002EA230[];
 typedef struct { u8 pad0[0x694]; s32 f694; u8 pad698[0x10E0 - 0x698]; u8 f10E0[1]; } S_160C40_00480170;
 extern S_160C40_00480170 D_00160C40;
-extern u8 D_001D5468[];
+extern u8 D_001D5468[] __attribute__((section(".sdata")));
+extern u8 D_001D5468_00480170[] __attribute__((section(".sdata")));
 extern u8 D_001D5480[] __attribute__((section(".sdata")));
 extern s32 D_L01_001E06A8;
 extern s32 D_L01_001D8318;
@@ -101,13 +119,11 @@ extern s32 func_003E9270(s32, s32, f32, f32, f32, f32, f32, f32);
 extern s32 func_003E8A08(s32, s32, s32);
 
 void func_L01_00480170(void) {
-    char *dst;
     u8 *s;
     u32 i;
     s32 on;
     s32 sub;
     s32 n;
-    s32 off;
     OptRow_00480170 *row;
 
     func_003B9298(0x10, 0xD000B, 0xD0002, 0xD0003, 0xD0004, 0xD0000, 0xD0001, 0xD0005, 0xD0008,
@@ -131,10 +147,10 @@ void func_L01_00480170(void) {
         *(s32 *)(s + 0x10) = 7;
         *(s32 *)(s + 0x14) = 2;
         *(f32 *)(s + 0x18) = 1.0f;
-        *(f32 *)(s + 0x1C) = 0.45f;
-        *(f32 *)(s + 0x20) = 0.053f;
         *(f32 *)(s + 0x24) = 0.11f;
         *(f32 *)(s + 0x28) = 0.89f;
+        *(f32 *)(s + 0x1C) = 0.45f;
+        *(f32 *)(s + 0x20) = 0.053f;
         *(f32 *)(s + 0x34) = 0.35f;
         *(f32 *)(s + 0x38) = 0.35f;
         D_L01_001E06A8 = 1;
@@ -150,38 +166,32 @@ void func_L01_00480170(void) {
     row = D_L01_002EA230;
     for (i = 0; i < 7; i++, row++) {
         if (D_L01_002EA230[i].check != 0 && row->check(row->arg) != 0) {
-            dst = (char *)func_003B9E30(func_003B9BD0(0), 0, i);
-            func_0011B2E8(dst, D_L01_001D8350, func_00381FF0(row->strId));
-            if (row->type == 0x11) {
-                dst = (char *)func_003B9E30(func_003B9BD0(0), 1, i);
-                func_0011B2E8(dst, (char *)func_00381FF0(0x16FB));
+            func_0011B2E8((char *)func_003B9E30(func_003B9BD0(0), 0, i), D_L01_001D8350, func_00381FF0(D_L01_002EA230[i].strId));
+            if (D_L01_002EA230[i].type == 0x11) {
+                func_0011B2E8((char *)func_003B9E30(func_003B9BD0(0), 1, i), (char *)func_00381FF0(0x16FB));
             } else {
-                dst = (char *)func_003B9E30(func_003B9BD0(0), 1, i);
-                func_0011B2E8(dst, D_L01_001D8358, D_L01_002EA230[i].arg);
+                func_0011B2E8((char *)func_003B9E30(func_003B9BD0(0), 1, i), D_L01_001D8358, D_L01_002EA230[i].arg);
             }
-            row->on = 1;
-            on = D_001D5468[row->type] != 0;
+            D_L01_002EA230[i].on = 1;
+            on = D_001D5468[D_L01_002EA230[i].type] != 0;
             sub = 3;
             if (!on) {
                 sub = 0;
             }
-            row->on2 = on;
+            D_L01_002EA230[i].on2 = on;
             func_L01_00498948(func_003B9BD0(0), i, sub);
         } else {
-            dst = (char *)func_003B9E30(func_003B9BD0(0), 0, i);
-            func_0011B2E8(dst, D_L01_001D8350, func_00381FF0(0x16CE));
-            if (row->type == 0x11) {
-                dst = (char *)func_003B9E30(func_003B9BD0(0), 1, i);
-                func_0011B2E8(dst, (char *)func_00381FF0(0x16CE));
+            func_0011B2E8((char *)func_003B9E30(func_003B9BD0(0), 0, i), D_L01_001D8350, func_00381FF0(0x16CE));
+            if (D_L01_002EA230[i].type == 0x11) {
+                func_0011B2E8((char *)func_003B9E30(func_003B9BD0(0), 1, i), (char *)func_00381FF0(0x16CE));
             } else {
-                dst = (char *)func_003B9E30(func_003B9BD0(0), 1, i);
-                func_0011B2E8(dst, D_L01_001D8360, D_L01_002EA230[i].arg, func_00381FF0(0x1BF));
+                func_0011B2E8((char *)func_003B9E30(func_003B9BD0(0), 1, i), D_L01_001D8360, D_L01_002EA230[i].arg, func_00381FF0(0x1BF));
             }
-            row->on = 0;
-            row->on2 = 0;
+            D_L01_002EA230[i].on = 0;
+            D_L01_002EA230[i].on2 = 0;
             func_L01_00498948(func_003B9BD0(0), i, 1);
         }
-        }
+    }
     func_003BA358(func_003B9BD0(0), 0, 1, 3);
     func_003BA358(func_003B9BD0(0), 1, 3, 3);
     func_003E9270(0x520001, 0x332299DE, D_L01_001D8334, D_L01_001D8338, D_L01_001D833C, D_L01_001D8340, 0.0035f, 0.006f);
@@ -189,7 +199,7 @@ void func_L01_00480170(void) {
     func_003E8A08(0x520000, 0x520001, 0x520002);
     {
         u8 *d = D_001D5480;
-        u8 *p = D_001D5468;
+        u8 *p = D_001D5468_00480170;
         for (n = 18; n != -1; n--) {
             *d++ = *p++;
         }
