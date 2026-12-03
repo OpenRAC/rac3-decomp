@@ -38,6 +38,7 @@ import os
 import re
 import struct
 import sys
+import jump_table_padding
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -96,8 +97,12 @@ def read_object(path):
                 for r in secs:
                     if isinstance(r, RelocationSection) and r["sh_info"] == k:
                         rel += [(x["r_offset"], x["r_info_type"], name_of(x["r_info_sym"])) for x in r.iter_relocations()]
-                rodata.append({"name": s.name, "data": s.data(), "relocs": sorted(rel),
-                               "align": s["sh_addralign"] or 1})
+                section = {"name": s.name, "data": s.data(), "relocs": sorted(rel),
+                           "align": s["sh_addralign"] or 1}
+                end = jump_table_padding.marked_size(syms, k)
+                if end is not None:
+                    section["switch_end"] = end
+                rodata.append(section)
         return {"text": secs[idx].data(), "text_align": secs[idx]["sh_addralign"] or 1,
                 "relocs": relocs, "defined": defined, "exported": exported,
                 "extra": extra, "rodata": rodata}
@@ -237,8 +242,9 @@ def object_values(path, start, base, text, gp, c_starts=None, data_sections=None
         at = values.get("\u00a7" + sec["name"])
         if at is None:
             raise ValueError("has a %s its C does not read" % sec["name"])
-        jump_table(sec, at, start, len(data), data_sections or [])
-        tables.append((sec["name"], at, len(sec["data"])))
+        size = jump_table_padding.link_size(obj, sec, at, values)
+        jump_table(dict(sec, data=sec["data"][:size]), at, start, len(data), data_sections or [])
+        tables.append((sec["name"], at, size))
     return values, {n: start + v for n, v in obj["defined"].items()}, obj["exported"], tables
 
 
@@ -530,7 +536,14 @@ def derived_script(t, tables):
     stems = [os.path.splitext(os.path.basename(rel))[0] for rel, start in sf.read_file_list(t.path("files"))
              if unit.contains(start)]
     workdir = t.workdir(unit).replace(os.sep, "/")
-    script = script.replace(whole, "\n        ".join("%s/%s.o(.text);" % (workdir, s) for s in stems))
+    fragments = {}
+    for _, obj, sec, _, size in tables:
+        if size < section_size(obj, sec):
+            dest = os.path.join(build, "table_fragments", os.path.basename(obj))
+            jump_table_padding.link_copy(obj, dest, sec, size)
+            fragments[os.path.relpath(obj, ROOT).replace(os.sep, "/")] = os.path.relpath(dest, ROOT).replace(os.sep, "/")
+    paths = ["%s/%s.o" % (workdir, stem) for stem in stems]
+    script = script.replace(whole, "\n        ".join("%s(.text);" % fragments.get(p, p) for p in paths))
     sections = [(int(m.group(2), 16), m.group(1), m.group(3)) for m in re.finditer(
         r"(\.\w+) 0x([0-9A-Fa-f]+) : AT\([^)]*\)\s*\{\s*(\S+?\.s\.o)\(\.data\);", script)]
     by_section = {}
@@ -538,7 +551,8 @@ def derived_script(t, tables):
         owner = max((s for s in sections if s[0] <= at), default=None)
         if owner is None:
             raise ValueError("0x%08X: no data section of %s holds it" % (at, t.ld))
-        by_section.setdefault(owner, {})[at] = (size, "%s(%s);" % (os.path.relpath(obj, ROOT).replace(os.sep, "/"), sec))
+        path = os.path.relpath(obj, ROOT).replace(os.sep, "/")
+        by_section.setdefault(owner, {})[at] = (size, "%s(%s);" % (fragments.get(path, path), sec))
     pdir = os.path.join(build, "pieces")
     os.makedirs(pdir, exist_ok=True)
     prefix = t.build_dir.replace(os.sep, "/").rstrip("/") + "/"
