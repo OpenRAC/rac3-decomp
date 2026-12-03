@@ -14,7 +14,7 @@ extern s32 D_001D52FC;
 extern s32 D_L01_001D9058;
 extern s32 D_L01_001D9170;
 extern u8 D_L01_001D9104;
-extern s32 D_L01_001D90F0[2];
+extern s32 D_L01_001D90F0_004922A0[2];
 extern char D_L01_001E0BB0_004922A0[8];
 extern char D_L01_001E0BC0[8];
 extern u8 D_L01_001D9178[];
@@ -28,7 +28,7 @@ extern char D_L01_001D91B0_004922A0[];
 __asm__(".extern D_L01_001D9058, 4");
 __asm__(".extern D_L01_001D9170, 4");
 __asm__(".extern D_L01_001D9104, 4");
-__asm__(".extern D_L01_001D90F0, 4");
+__asm__(".extern D_L01_001D90F0_004922A0, 4");
 __asm__(".extern D_L01_001E0BB0_004922A0, 8");
 __asm__(".extern D_L01_001E0BC0, 8");
 extern Ops_495A98 *func_L01_00438468(s32, s32);
@@ -119,7 +119,7 @@ void func_L01_004922A0(s32 a0) {
         t = func_0037E368(0x332299DE, 0x8066CCFF, 0x28, 0, 0, 1);
         s5 = 1;
         func_L01_005130C8(D_L01_001D9058 + 0x11000C, t);
-        func_L01_00512FE8(0x110023, func_0037DF98(D_L01_001D90F0[D_L01_001D9058]));
+        func_L01_00512FE8(0x110023, func_0037DF98(D_L01_001D90F0_004922A0[D_L01_001D9058]));
         k = buf.b[D_L01_001D9058] - 0x1E;
         if (buf.b[D_L01_001D9058] != 0x1F
             && ((u8)(buf.b[D_L01_001D9058 - 1] - 0x1E) >= 8 || (((D_001426E0[0x54] >> (buf.b[D_L01_001D9058 - 1] - 0x1E)) ^ 1) & 1))) {
