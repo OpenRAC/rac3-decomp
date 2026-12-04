@@ -43,7 +43,9 @@ void func_L01_004792F8(void) {
 /* localdecomp:start func_L01_00479390 */
 typedef struct {
     s32 amount;      /* 0x0: the +N/-N tally */
-    u8 pad4[0xE - 0x4];
+    s32 timer;
+    s32 fade;
+    s16 reserved;
     s16 shown;       /* 0xE */
 } Tally_00479390;
 /* Ps2EeAs only uses $gp for these if it knows they are small before the use. */
@@ -192,7 +194,105 @@ void func_L01_004796B8(void) {
 }
 /* localdecomp:end func_L01_004796B8 */
 
-INCLUDE_ASM("asm/levels", func_L01_00479738);
+/* localdecomp:start func_L01_00479738 */
+/* Adapted from OpenRAC/rac2-decomp, UpdateBoltCounter_pal in src/pal/game/0028ACC0.c (GPL-3.0). */
+typedef struct {
+    Tally_00479390 rows[2];
+    s32 shown;
+    s32 base;
+    s32 pending;
+    s32 active;
+    s32 falling;
+} HudBoltCounter;
+extern HudBoltCounter bolt_counter __asm__("D_L01_001E03C0") __attribute__((section(".sdata")));
+extern s32 D_L01_001D6694;
+extern u8 D_00142660[];
+extern void func_003E54E0(s32);
+
+/* Steps the two bolt tallies as the displayed count catches up with Ratchet's balance. */
+void func_L01_00479738(void)
+{
+    Tally_00479390 *row;
+    s32 index;
+    s32 falling;
+    s32 previous;
+    s32 delta;
+
+    func_L01_004792D8((s32)&bolt_counter.shown);
+    if (D_L01_001D6694 == 5 && *(s32 *)D_00142660 < bolt_counter.shown) {
+        func_L01_004796B8();
+    } else {
+        falling = bolt_counter.falling;
+        if (!falling && bolt_counter.active == -1 && *(s32 *)D_00142660 < bolt_counter.shown) {
+            index = bolt_counter.rows[0].shown != 0;
+            row = &bolt_counter.rows[index];
+            falling = 1;
+            row->shown = falling;
+            row->timer = 0;
+            row->fade = 0;
+            row->amount = bolt_counter.shown - *(s32 *)D_00142660;
+            bolt_counter.active = index;
+            bolt_counter.falling = falling;
+        } else if (!falling && bolt_counter.active == -1 && bolt_counter.shown + bolt_counter.pending < *(s32 *)D_00142660) {
+            index = bolt_counter.rows[0].shown != 0;
+            row = &bolt_counter.rows[index];
+            row->shown = 1;
+            row->timer = 0;
+            row->fade = 0;
+            row->amount = 0;
+            bolt_counter.active = index;
+            bolt_counter.falling = 0;
+        }
+    }
+    index = bolt_counter.active;
+    if (index != -1) {
+        row = &bolt_counter.rows[index];
+        if (row->shown != 3) {
+            previous = row->amount;
+            if (previous >= 0) {
+                row->amount = *(s32 *)D_00142660 - bolt_counter.shown + bolt_counter.pending;
+                if (row->amount != previous)
+                    row->timer = 0;
+            }
+            row->timer++;
+            row->fade++;
+            if (row->timer >= 51) {
+                bolt_counter.pending = row->amount;
+                bolt_counter.base = bolt_counter.shown;
+                row->timer = -1;
+                row->shown = 3;
+            }
+        }
+    }
+    if (index != -1 || bolt_counter.rows[0].shown == 3 || bolt_counter.rows[1].shown == 3)
+        func_003E54E0(150);
+    for (index = 0; index < 2; index++) {
+        row = &bolt_counter.rows[index];
+        switch (row->shown) {
+        case 1:
+            if (row->fade >= 13)
+                row->shown = 2;
+            break;
+        case 3:
+            row->timer++;
+            delta = (s32)((f32)bolt_counter.pending / 14.0f);
+            bolt_counter.shown += delta;
+            row->amount -= delta;
+            if (bolt_counter.falling ? row->amount > 0 : row->amount < 0)
+                row->amount = 0;
+            if (row->timer >= 13) {
+                if (bolt_counter.shown != bolt_counter.base + bolt_counter.pending)
+                    bolt_counter.shown = bolt_counter.base + bolt_counter.pending;
+                bolt_counter.pending = 0;
+                bolt_counter.active = -1;
+                row->shown = 0;
+                bolt_counter.falling = 0;
+            }
+            break;
+        }
+    }
+}
+/* localdecomp:end func_L01_00479738 */
 
 LINKER_REMNANT("asm/levels", func_L01_00479AA8);
 
