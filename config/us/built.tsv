@@ -3,6 +3,7 @@
 # whose build has it from C, and where it stays assembly and why. The NTSC-U report counts a C
 # function as final only when every program that has it builds it from C.
 boot_elf	func_00116F80	1	-
+boot_elf	func_00116F98	1	-
 boot_elf	func_00116FD0	1	-
 boot_elf	func_00117070	1	-
 boot_elf	func_00117098	1	-
@@ -303,7 +304,7 @@ boot_elf	func_0012C570	1	-
 boot_elf	func_0012C638	1	-
 boot_elf	func_0012C820	1	-
 boot_elf	func_0012C908	1	-
-boot_elf	func_0012C99C	1	boot_elf: starts on a 4-mod-8 address here; C starts 8-aligned
+boot_elf	func_0012C9A0	1	-
 boot_elf	func_0012CB88	1	-
 boot_elf	func_0012CCC8	1	-
 boot_elf	func_0012CE48	1	-
@@ -419,7 +420,7 @@ boot_elf	func_00135C10	1	-
 boot_elf	func_00135C60	1	-
 boot_elf	func_00135CE0	1	-
 boot_elf	func_00135CF0	1	-
-boot_elf	func_00135D00	1	-
+boot_elf	func_00135D08	1	-
 boot_elf	func_00135D50	1	-
 boot_elf	func_00135DC8	1	-
 boot_elf	func_00135E40	1	-
