@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/tyhrranosis_path.h"
 #include "vu0.h"
 
 typedef int u128_t __attribute__((mode(TI)));
@@ -1740,33 +1741,22 @@ void func_L09_003BC288(u8 *a0) {
 /* localdecomp:end func_L09_003BC288 */
 
 /* localdecomp:start func_L09_003BC450 */
-typedef struct {
-    s8 id;
-    s8 node;
-    s8 b2;
-    s8 sub;
-    s8 parent;
-    u8 f;
-    u8 g;
-    u8 h;
-} E_003BC450;
-
-extern E_003BC450 D_L09_002A29E0[];
+extern PathSearchEntry D_L09_002A29E0[];
 extern s32 *D_L09_0021E640[];
 __asm__(".extern D_L09_0021E640, 16");
 extern u8 D_001A4C60[];
 extern f32 func_0038CF38(void *, void *);
 extern s32 func_00382468(s32);
-extern void func_L09_003BC7F0(u8 *, E_003BC450 *, E_003BC450 *, s32 *, s32, s32 *, s32 *, vu0_v4 *);
+extern void func_L09_003BC7F0(u8 *, PathSearchEntry *, PathSearchEntry *, s32 *, s32, s32 *, s32 *, vu0_v4 *);
 extern s32 func_L09_003BCE10(void *, void *, void *, s32 *, void *, s32 *);
-extern void func_L09_003BD3E8(E_003BC450 *, E_003BC450 *, E_003BC450 *, s32 *);
+extern void func_L09_003BD3E8(PathSearchEntry *, PathSearchEntry *, PathSearchEntry *, s32 *);
 extern void func_L09_003BD560(u8 *, s32 *, s32, s32 *, s32);
 
 void func_L09_003BC450(u8 *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
-    E_003BC450 open[10];
-    E_003BC450 closed[10];
+    PathSearchEntry open[10];
+    PathSearchEntry closed[10];
     vu0_v4 vec;
-    E_003BC450 goal;
+    PathSearchEntry goal;
     s32 counter;
     s32 i;
     s32 j;
@@ -1780,21 +1770,21 @@ void func_L09_003BC450(u8 *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
 
     counter = 0;
     for (k = 0; k < 10; k++) {
-        closed[k].id = -1;
-        open[k].id = -1;
+        closed[k].id.index = -1;
+        open[k].id.index = -1;
         closed[k].node = -1;
-        D_L09_002A29E0[k].id = -1;
+        D_L09_002A29E0[k].id.index = -1;
         D_L09_002A29E0[k].node = -1;
         open[k].node = -1;
-        closed[k].b2 = -1;
-        D_L09_002A29E0[k].b2 = -1;
-        open[k].b2 = -1;
-        closed[k].sub = -1;
-        D_L09_002A29E0[k].sub = -1;
-        open[k].sub = -1;
-        closed[k].parent = -1;
-        D_L09_002A29E0[k].parent = -1;
-        open[k].parent = -1;
+        closed[k].entry = -1;
+        D_L09_002A29E0[k].entry = -1;
+        open[k].entry = -1;
+        closed[k].exit = -1;
+        D_L09_002A29E0[k].exit = -1;
+        open[k].exit = -1;
+        closed[k].parent.index = -1;
+        D_L09_002A29E0[k].parent.index = -1;
+        open[k].parent.index = -1;
         open[k].h = 0;
         open[k].g = 0;
         open[k].f = 0;
@@ -1846,20 +1836,150 @@ void func_L09_003BC790(u8 *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
 }
 /* localdecomp:end func_L09_003BC790 */
 
-INCLUDE_ASM("asm/levels", func_L09_003BC7F0);
+/* localdecomp:start func_L09_003BC7F0 */
+typedef struct {
+    s8 start_neighbors[4];
+    u8 start_flags[4];
+    s8 end_neighbors[4];
+    u8 end_flags[4];
+} PathExits;
+
+/* Seed the route search from nearby path endpoints, or from both directions of the current path. */
+void func_L09_003BC7F0(u8 *m, PathSearchEntry *goal, PathSearchEntry *out,
+                       s32 *indices, s32 count, s32 *nodes, s32 *counter, vu0_v4 *target)
+{
+    extern s32 func_L06_004591F8(void *, void *, u8);
+    extern s32 func_L09_003BD360(s32, s32, s8 *, s32 *);
+    vu0_v4 temp;
+    u8 *pv = *(u8 **)(m + 0x68);
+    s32 *path, *testpath, *edgepath;
+    s32 i, n, node, step;
+    s32 near_node;
+    s32 *near_path;
+    f32 best, distance, dot;
+    s8 *neighbors;
+    u8 *flags;
+
+    best = 99999997952.0f;
+    for (i = 0; i < count; i++) {
+        near_path = D_L09_0021E640[indices[i]];
+        *(vu0_q *)&temp = *(vu0_q *)(m + 0x10);
+        near_node = func_L06_004591F8(&temp, near_path, 0);
+        distance = func_0038CF38(m + 0x10, (u8 *)near_path + 0x10 + near_node * 16);
+        if (distance < best) {
+            goal->node = near_node;
+            best = distance;
+            goal->id.index = i;
+        }
+    }
+    best = 99999997952.0f;
+    for (i = 0; i < count; i++) {
+        near_path = D_L09_0021E640[indices[i]];
+        *(vu0_q *)&temp = *(vu0_q *)target;
+        near_node = func_L06_004591F8(&temp, near_path, 0);
+        distance = func_0038CF38(target, (u8 *)near_path + 0x10 + near_node * 16);
+        if (distance < best) {
+            goal->exit = near_node;
+            best = distance;
+            goal->entry = i;
+        }
+    }
+
+    testpath = D_L09_0021E640[indices[goal->id.index]];
+    if ((goal->node == 0 || goal->node == testpath[0] - 1) &&
+        *(s16 *)(pv + 0x258) == goal->node && *(f32 *)(pv + 0x25C) <= *(f32 *)(pv + 0x1C4)) {
+        if (goal->node == 0) {
+            neighbors = ((PathExits *)nodes)[goal->id.index].start_neighbors;
+            flags = ((PathExits *)nodes)[goal->id.index].start_flags;
+        } else {
+            neighbors = ((PathExits *)nodes)[goal->id.index].end_neighbors;
+            flags = ((PathExits *)nodes)[goal->id.index].end_flags;
+        }
+        n = 0;
+        for (i = 0; i < 4; i++) {
+            if (neighbors[i] == -1) {
+                continue;
+            }
+            edgepath = D_L09_0021E640[neighbors[i]];
+            out[n].id.index = (*counter)++;
+            out[n].node = neighbors[i];
+            out[n].entry = flags[i] ? 0 : *edgepath - 1;
+            out[n].exit = (out[n].node == goal->entry) ? goal->exit : (flags[i] ? *edgepath - 1 : 0);
+            out[n].parent = (PathSearchId){ .index = -1 };
+            out[n].g = (out[n].node == goal->entry) ? (flags[i] ? goal->exit : *edgepath - goal->exit - 1) : *edgepath;
+            out[n].h = func_L09_003BD360(out[n].node, out[n].exit, (s8 *)goal, indices);
+            out[n].f = out[n].g + out[n].h;
+            n++;
+        }
+        return;
+    }
+
+    path = D_L09_0021E640[indices[goal->id.index]];
+    vec_sub_ab(&temp, m + 0x10, (u8 *)path + 0x10 + goal->node * 16);
+    temp.z = 0.0f;
+    best = func_0038CE68(m + 0xC0, &temp);
+    step = -1;
+    if (goal->node < path[0] - 1) {
+        step = 1;
+    }
+    *(vu0_q *)&temp = *(vu0_q *)&D_L09_001D66B0;
+    vec_sub_ab(&temp, m + 0x10, (u8 *)path + 0x10 + (goal->node + step) * 16);
+    dot = func_0038CE68(m + 0xC0, &temp);
+    {
+        PathSearchEntry *second = &out[1];
+        out[0].node = second->node = goal->id.index;
+        out[0].parent = second->parent = (PathSearchId){ .index = -1 };
+    }
+    out[0].id.index = (*counter)++;
+    out[1].id.index = (*counter)++;
+    if (step > 0) {
+        out[0].exit = *(u8 *)path - 1;
+    } else {
+        out[0].exit = 0;
+    }
+    if (step <= 0) {
+        out[1].exit = *(u8 *)path - 1;
+    } else {
+        out[1].exit = 0;
+    }
+    if (best < 0.0f) {
+        out[0].entry = goal->node;
+        if (dot < 0.0f) {
+            out[1].entry = goal->node + step;
+        } else {
+            out[1].entry = goal->node;
+        }
+    } else {
+        out[0].entry = goal->node + step;
+        if (dot < 0.0f) {
+            out[1].entry = goal->node + step;
+        } else {
+            out[1].entry = goal->node;
+        }
+    }
+    if (goal->id.index == goal->entry) {
+        if (step > 0 ? (out[0].entry <= goal->exit && goal->exit <= out[0].exit)
+                     : (out[0].entry >= goal->exit && goal->exit >= out[0].exit))
+            out[0].exit = goal->exit;
+        else if (step < 0 ? (out[1].entry <= goal->exit && goal->exit <= out[1].exit)
+                          : (out[1].entry >= goal->exit && goal->exit >= out[1].exit))
+            out[1].exit = goal->exit;
+    }
+    out[0].g = abs_asm(out[0].exit - out[0].entry);
+    {
+        s32 cost = func_L09_003BD360(out[0].node, out[0].exit, (s8 *)goal, indices);
+        out[0].f = out[0].g + cost;
+        out[1].g = abs_asm(out[1].exit - out[1].entry);
+        out[0].h = cost;
+    }
+    node = func_L09_003BD360(out[1].node, out[1].exit, (s8 *)goal, indices);
+    node++;
+    out[1].h = node;
+    out[1].f = out[1].g + node;
+}
+/* localdecomp:end func_L09_003BC7F0 */
 
 /* localdecomp:start func_L09_003BCE10 */
-typedef struct {
-    s8 id;
-    s8 node;
-    s8 b2;
-    s8 sub;
-    s8 parent;
-    u8 f;
-    u8 g;
-    u8 h;
-} E_003BCE10;
-
 typedef struct {
     s8 n0[4];
     u8 fl0[4];
@@ -1873,10 +1993,10 @@ extern s32 func_L09_003BD360(s32, s32, s8 *, s32 *);
 
 s32 func_L09_003BCE10(void *goal, void *openv, void *closedv, s32 *a3, void *nodes, s32 *counter) {
     s8 *a0 = goal;
-    E_003BCE10 *open = openv;
-    E_003BCE10 *closed = closedv;
+    PathSearchEntry *open = openv;
+    PathSearchEntry *closed = closedv;
     N_003BCE10 *a4 = nodes;
-    E_003BCE10 cur;
+    PathSearchEntry cur;
     s8 *list;
     u8 *flags;
     s32 *cnt;
@@ -1908,7 +2028,7 @@ s32 func_L09_003BCE10(void *goal, void *openv, void *closedv, s32 *a3, void *nod
         return -1;
     }
     for (n = 0; n < 10; n++) {
-        if (open[n].node == a0[2] && open[n].sub == a0[3]) {
+        if (open[n].node == a0[2] && open[n].exit == a0[3]) {
             return 1;
         }
     }
@@ -1916,12 +2036,12 @@ s32 func_L09_003BCE10(void *goal, void *openv, void *closedv, s32 *a3, void *nod
         if (closed[j].node == -1) {
             fail = 0;
             closed[j] = cur;
-            open[idx].id = -1;
+            open[idx].id.index = -1;
             open[idx].node = -1;
-            open[idx].b2 = -1;
-            open[idx].sub = -1;
+            open[idx].entry = -1;
+            open[idx].exit = -1;
             open[idx].h = 0;
-            open[idx].parent = -1;
+            open[idx].parent.index = -1;
             open[idx].g = 0;
             open[idx].f = 0;
             break;
@@ -1930,7 +2050,7 @@ s32 func_L09_003BCE10(void *goal, void *openv, void *closedv, s32 *a3, void *nod
     if (fail) {
         return -1;
     }
-    if (cur.sub == 0) {
+    if (cur.exit == 0) {
         list = a4[cur.node].n0;
         flags = a4[cur.node].fl0;
     } else {
@@ -1945,7 +2065,7 @@ s32 func_L09_003BCE10(void *goal, void *openv, void *closedv, s32 *a3, void *nod
         found = 0;
         for (j = 0; j < 10; j++) {
             if (list[k] == closed[j].node
-                && closed[j].sub == (list[k] == a0[2] ? a0[3] : (flags[k] ? *cnt - 1 : 0))) {
+                && closed[j].exit == (list[k] == a0[2] ? a0[3] : (flags[k] ? *cnt - 1 : 0))) {
                 found = 1;
                 break;
             }
@@ -1957,7 +2077,7 @@ s32 func_L09_003BCE10(void *goal, void *openv, void *closedv, s32 *a3, void *nod
         slot = -1;
         for (n = 0; n < 10; n++) {
             if (list[k] == open[n].node
-                && open[n].sub == (list[k] == a0[2] ? a0[3] : (flags[k] ? *cnt - 1 : 0))) {
+                && open[n].exit == (list[k] == a0[2] ? a0[3] : (flags[k] ? *cnt - 1 : 0))) {
                 slot = n;
                 inOpen = 1;
                 break;
@@ -1967,24 +2087,24 @@ s32 func_L09_003BCE10(void *goal, void *openv, void *closedv, s32 *a3, void *nod
             }
         }
         if (!inOpen) {
-            open[slot].id = (*counter)++;
+            open[slot].id.index = (*counter)++;
             open[slot].node = list[k];
-            open[slot].b2 = flags[k] ? 0 : *cnt - 1;
-            open[slot].sub = (open[slot].node == a0[2]) ? a0[3] : (flags[k] ? *cnt - 1 : 0);
-            open[slot].parent = cur.id;
+            open[slot].entry = flags[k] ? 0 : *cnt - 1;
+            open[slot].exit = (open[slot].node == a0[2]) ? a0[3] : (flags[k] ? *cnt - 1 : 0);
+            open[slot].parent.encoded = cur.id.encoded;
             open[slot].g = (open[slot].node == a0[2]) ? cur.g + (flags[k] ? a0[3] : *cnt - a0[3] - 1) : cur.g + *cnt;
-            open[slot].h = func_L09_003BD360(open[slot].node, open[slot].sub, a0, a3);
+            open[slot].h = func_L09_003BD360(open[slot].node, open[slot].exit, a0, a3);
             open[slot].f = open[slot].g + open[slot].h;
         } else if (((open[slot].node == a0[2]) ? cur.g + (flags[k] ? a0[3] : *cnt - a0[3] - 1) : cur.g + *cnt) < open[slot].g) {
-            open[slot].b2 = flags[k] ? 0 : *cnt - 1;
-            open[slot].parent = cur.id;
+            open[slot].entry = flags[k] ? 0 : *cnt - 1;
+            open[slot].parent.encoded = cur.id.encoded;
             open[slot].g = (open[slot].node == a0[2]) ? cur.g + (flags[k] ? a0[3] : *cnt - a0[3] - 1) : cur.g + *cnt;
-            open[slot].h = func_L09_003BD360(open[slot].node, open[slot].sub, a0, a3);
+            open[slot].h = func_L09_003BD360(open[slot].node, open[slot].exit, a0, a3);
             open[slot].f = open[slot].g + open[slot].h;
         }
     }
     for (i = 0; i < 10; i++) {
-        if (open[i].node == a0[2] && open[i].sub == a0[3]) {
+        if (open[i].node == a0[2] && open[i].exit == a0[3]) {
             return 1;
         }
     }
