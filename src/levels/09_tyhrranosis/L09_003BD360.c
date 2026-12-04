@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/tyhrranosis_path.h"
 #include "vu0.h"
 
 typedef int u128_t __attribute__((mode(TI)));
@@ -20,37 +21,33 @@ s32 func_L09_003BD360(s32 a0, s32 a1, s8 *a2, s32 *a3) {
 /* localdecomp:end func_L09_003BD360 */
 
 /* localdecomp:start func_L09_003BD3E8 */
-typedef struct {
-    s8 b[8];
-} S_003BD3E8;
+extern PathSearchEntry D_L09_002A29E0[];
 
-extern S_003BD3E8 D_L09_002A29E0[];
-
-void func_L09_003BD3E8(s8 *a0, S_003BD3E8 *a1, S_003BD3E8 *a2) {
-    S_003BD3E8 tmp;
+void func_L09_003BD3E8(PathSearchEntry *goal, PathSearchEntry *a1, PathSearchEntry *a2, s32 *nodes) {
+    PathSearchEntry tmp;
     s32 i;
     s32 j;
 
     for (i = 0; i < 10; i++) {
-        if (a1[i].b[1] == a0[2] && a1[i].b[3] == a0[3]) {
+        if (a1[i].node == goal->entry && a1[i].exit == goal->exit) {
             tmp = a1[i];
             break;
         }
     }
     for (j = 0; j < 10; j++) {
-        if (tmp.b[2] == -1 && tmp.b[4] != -1) {
+        if (tmp.entry == -1 && tmp.parent.index != -1) {
             break;
         }
         D_L09_002A29E0[j] = tmp;
-        if (tmp.b[4] == -1) {
+        if (tmp.parent.index == -1) {
             break;
         }
         for (i = 0; i < 10; i++) {
-            if (a1[i].b[0] == tmp.b[4]) {
+            if (a1[i].id.index == tmp.parent.index) {
                 tmp = a1[i];
                 break;
             }
-            if (a2[i].b[0] == tmp.b[4]) {
+            if (a2[i].id.index == tmp.parent.index) {
                 tmp = a2[i];
                 break;
             }

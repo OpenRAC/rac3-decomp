@@ -1,14 +1,12 @@
 #include "common.h"
+#include "structs/tyhrranosis_path.h"
 #include "vu0.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 
 /* declared by functions of L09_003BD360.c, which this file was cut from */
 extern u8 *D_L09_0021E640[];
-typedef struct {
-    s8 b[8];
-} S_003BD3E8;
-extern S_003BD3E8 D_L09_002A29E0[];
+extern PathSearchEntry D_L09_002A29E0[];
 
 /* localdecomp:start func_L09_003BD560 */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003BD560;
@@ -43,7 +41,7 @@ s32 func_L09_003BD560(u8 *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
                 best = i;
             }
         }
-        if (D_L09_002A29E0[0].b[1] != best) {
+        if (D_L09_002A29E0[0].node != best) {
             func_L09_003BC450(a0, a1, a2, a3, a4);
             return 0;
         }
@@ -71,21 +69,21 @@ s32 func_L09_003BD560(u8 *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
                 bd = m;
             }
         }
-        if (D_L09_002A29E0[0].b[1] != best) {
+        if (D_L09_002A29E0[0].node != best) {
             func_L09_003BC450(a0, a1, a2, a3, a4);
             return 0;
         }
     }
     {
-        S_003BD3E8 tmp;
+        PathSearchEntry tmp;
         s32 k;
 
         for (k = 0; k < 10; k++) {
-            if (D_L09_002A29E0[k].b[1] == -1) {
+            if (D_L09_002A29E0[k].node == -1) {
                 if (k != 0) {
-                    S_003BD3E8 *prev = &D_L09_002A29E0[k - 1];
+                    PathSearchEntry *prev = &D_L09_002A29E0[k - 1];
                     tmp = *prev;
-                    D_L09_002A29E0[k - 1].b[1] = -1;
+                    D_L09_002A29E0[k - 1].node = -1;
                     break;
                 }
                 if (a4 == 2) {
@@ -95,7 +93,7 @@ s32 func_L09_003BD560(u8 *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
                 return 0;
             }
         }
-        func_L03_00449C30(a0, list[tmp.b[1]], tmp.b[3], tmp.b[2]);
+        func_L03_00449C30(a0, list[tmp.node], tmp.exit, tmp.entry);
         return 0;
     }
 }
