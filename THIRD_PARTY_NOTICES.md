@@ -69,7 +69,7 @@ docs/wiki/Setup.md). The SN Systems and Sony compilers are proprietary and are n
 
 ## OpenSSL 0.9.x
 
-The SHA1_Update implementation in level 39 is derived from OpenSSL 0.9.x.
+The SHA1_Update draft in `nonmatching/levels/func_L39_004ED888.c` is derived from OpenSSL 0.9.x.
 This product includes software developed by the OpenSSL Project for use in
 the OpenSSL Toolkit (https://www.openssl.org/). This product includes
 cryptographic software written by Eric Young (eay@cryptsoft.com).
