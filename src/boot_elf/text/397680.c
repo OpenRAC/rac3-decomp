@@ -460,7 +460,8 @@ extern s32 D_001D4BD4;
 extern Q_392A40 D_001D76F0_00397680[];
 extern f32 func_0038D478(f32);
 extern f32 func_0038D490(f32);
-void func_00397680(s32 tex, s32 *col, f32 x, f32 y, f32 w, f32 h, f32 ang) {
+#include "structs/sprite.h"
+void func_00397680(s32 tex, f32 x, f32 y, f32 w, f32 h, const SpriteVertexColors *col, f32 ang) {
     V4_392A40 a, b, c, p0, p1, p2, p3;
     unsigned long *q;
     P_392108 *k = (P_392108 *)((tex << 2) + (s32)D_001D9EA8_00397680);
@@ -543,16 +544,16 @@ void func_00397680(s32 tex, s32 *col, f32 x, f32 y, f32 w, f32 h, f32 ang) {
     D_001DA050 = (u32 *)q;
     q[0] = func_00396E18_00397680(tex);
     q[1] = 0x15C;
-    q[2] = col[0];
+    q[2] = (s32)col->c0;
     q[3] = 0;
     q[4] = (unsigned long)(((s32)(p0.x) * 16 + D_001D4BD0 - 8) | ((long)((s32)(p0.y) * 16 + D_001D4BD4 - 8) << 16)) | (0xFFFFF0UL << 32);
-    q[5] = col[1];
+    q[5] = (s32)col->c1;
     q[6] = tw << 4;
     q[7] = (unsigned long)(((s32)(p1.x) * 16 + D_001D4BD0 - 8) | ((long)((s32)(p1.y) * 16 + D_001D4BD4 - 8) << 16)) | (0xFFFFF0UL << 32);
-    q[8] = col[2];
+    q[8] = (s32)col->c2;
     q[9] = th << 20;
     q[10] = (unsigned long)(((s32)(p2.x) * 16 + D_001D4BD0 - 8) | ((long)((s32)(p2.y) * 16 + D_001D4BD4 - 8) << 16)) | (0xFFFFF0UL << 32);
-    q[11] = col[3];
+    q[11] = (s32)col->c3;
     q[12] = (th << 20) + (tw << 4);
     q[13] = (unsigned long)(((s32)(p3.x) * 16 + D_001D4BD0 - 8) | ((long)((s32)(p3.y) * 16 + D_001D4BD4 - 8) << 16)) | (0xFFFFF0UL << 32);
     D_001DA050 += 0x1C;

@@ -31,7 +31,7 @@ extern s32 D_L01_001DC598;
 extern s32 D_L01_001DC59C;
 extern s32 D_L01_001DC5AC;
 extern f32 D_L01_001DC5B0;
-extern s16 D_L01_001DC560[4];
+extern s16 D_L01_001DC560[16] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001DC580, 4");
 __asm__(".extern D_L01_001DC584, 4");
 __asm__(".extern D_L01_001DC588, 4");
@@ -43,7 +43,7 @@ __asm__(".extern D_L01_001DC59C, 4");
 __asm__(".extern D_L01_001DC5AC, 4");
 __asm__(".extern D_L01_001DC5B0, 4");
 __asm__(".extern D_L01_001DC560, 8");
-extern u8 D_L01_001E16D0[8];
+extern vu0_v4 D_L01_001E16D0 __attribute__((section(".sdata")));
 extern f32 D_L01_001E16E4;
 extern V_00303228 D_L01_001E29C0;
 extern V_00303228 D_L01_002A7CA0[];
@@ -66,8 +66,6 @@ void func_L01_00303228(u8 *m)
 {
     S_00303228 s;
     vu0_q q;
-    f32 *dst0;
-    f32 *dst1;
     u8 *info;
     u8 *owner;
     u8 *o2;
@@ -100,7 +98,7 @@ void func_L01_00303228(u8 *m)
         func_003C5278(m + 0x10, &s.c, &s.c, -0.5f - *(f32 *)info);
         {
             vu0_q qa, qr, qc, qd, qs;
-            __asm__("lqc2 %0, %1" : "=j"(q) : "m"(*(vu0_v4 *)D_L01_001E16D0));
+            __asm__("lqc2 %0, %1" : "=j"(q) : "m"(D_L01_001E16D0));
             s.c.w = 1.0f;
             __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)&s.c));
             __asm__("vadd.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(q));
@@ -136,18 +134,18 @@ void func_L01_00303228(u8 *m)
             } else {
                 tbl = D_L01_002A7CA0;
             }
-            for (i = 0, dst0 = &s.uv[0][0], dst1 = &s.uv[0][1]; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 for (j = 0; j < 4; j++) {
                     func_0038D028(&s.m[j], &tbl[D_L01_001DC560[i * 4 + j]], &s.b0);
                     vec_sub_ab(&s.d, &s.m[j], &D_L01_001E29C0);
                     s.d.y = s.d.z;
                     func_0038CFB8(&s.d, &s.d, D_L01_001DC5B0);
                     u = s.d.x * 0.5f + 0.5f;
-                    dst0[j * 2] = u;
-                    dst0[j * 2] = func_L01_0040F518(u, 8.0f);
+                    s.uv[j][0] = u;
+                    s.uv[j][0] = func_L01_0040F518(u, 8.0f);
                     v = s.d.y * 0.5f + 0.5f;
-                    dst1[j * 2] = v;
-                    dst1[j * 2] = func_L01_0040F518(v, 8.0f);
+                    s.uv[j][1] = v;
+                    s.uv[j][1] = func_L01_0040F518(v, 8.0f);
                 }
                 func_003D2DA0(&s, 0, 0);
             }

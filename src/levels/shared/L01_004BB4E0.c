@@ -59,6 +59,7 @@ typedef struct {
     u8 pad759[7];
     s32 f760;
     s32 f764;
+    u8 pad768[0x790 - 0x768];
 } T_004BB4E0;
 extern T_004BB4E0 D_L01_002446C0_004BB4E0;
 extern u32 D_001D54D0;
@@ -66,7 +67,7 @@ __asm__(".extern D_001D54D0, 16");
 extern void func_L01_004BB330(void);
 extern u8 D_00143950[];
 extern s16 D_001426A0[];
-extern u8 D_001D5470;
+extern u8 D_001D5470[8];
 extern s32 D_001D4BC0[2];
 extern s16 D_0016C690[];
 extern u8 D_001426E0[];
@@ -116,7 +117,7 @@ __asm__(".extern D_L01_001DAC40, 8");
 extern vu0_v4 D_L01_001E29C0;
 extern u8 D_L01_001E2A40[];
 extern s32 D_L01_001EA940[];
-extern u8 D_L01_001F1AD0[];
+extern u8 D_L01_001F1AC0[0x40];
 extern u8 D_001A4BE0[];
 extern void func_0038CB78(void *, s32, s32);
 extern u8 *func_003C24B0(s32, s32);
@@ -179,10 +180,10 @@ void func_L01_004BB4E0(s32 arg) {
     } else {
         D_L01_001E0FD0 = 1.0f;
     }
-    D_L01_001DABA4 = (&D_001D5470)[7];
+    D_L01_001DABA4 = D_001D5470[7];
     D_L01_001DABD4 = D_001426A0[0];
     D_L01_002446C0_004BB4E0.f60 = 0;
-    (&D_001D5470)[7] = 0;
+    D_001D5470[7] = 0;
     sel = arg;
     if ((u32)arg < 7) {
         D_L01_002446C0_004BB4E0.f60 = 1;
@@ -305,8 +306,8 @@ void func_L01_004BB4E0(s32 arg) {
         func_L01_004BB140();
     }
     cnt = D_L01_002446C0_004BB4E0.count;
-    /* rac2 ancestor OpenVendorMenu (rac2-decomp src/game/002F5220-open-g8.c:187-188) computes the
-       visible row count here; rac3 no longer stores it, but its cnt / 2 is still shared with the arm below */
+    /* RAC2 OpenVendorMenu computes this visible-row limit before selecting the cursor
+       and uses it for scrolling (src/game/002F5220-open-g8.c). RAC3 retains the calculation. */
     vis = cnt / 2;
     if (cnt < 3) vis = 1;
     if (saved != 0) {
@@ -397,10 +398,10 @@ void func_L01_004BB4E0(s32 arg) {
         D_L01_001E2A40[0x27D] = 0;
         func_00384D88();
     }
-    func_0038D000(D_L01_001F1AD0, D_L01_001DAC30, D_L01_002446C0_004BB4E0.obj + 0xC0);
+    func_0038D000((D_L01_001F1AC0 + 0x10), D_L01_001DAC30, D_L01_002446C0_004BB4E0.obj + 0xC0);
     q = *(Q_004BB4E0 *)D_L01_001DAC40;
-    qzero(D_L01_001F1AD0 + 0x10);
-    qzero(D_L01_001F1AD0 + 0x20);
-    *(Q_004BB4E0 *)(D_L01_001F1AD0 - 0x10) = q;
+    qzero((D_L01_001F1AC0 + 0x10) + 0x10);
+    qzero((D_L01_001F1AC0 + 0x10) + 0x20);
+    *(Q_004BB4E0 *)(D_L01_001F1AC0) = q;
 }
 /* localdecomp:end func_L01_004BB4E0 */

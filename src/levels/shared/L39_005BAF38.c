@@ -402,7 +402,7 @@ u8 *func_L39_005BB950(f32 *org, f32 *dir, s32 mode, s32 *count, u8 **out, s32 ma
             }
         }
         if (s19 == 0) {
-            r = func_00382348(obj);
+            r = func_00382348((M_5BAFA8 *)obj);
         } else {
             r = fallback;
         }

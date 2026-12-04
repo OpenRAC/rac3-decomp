@@ -50,7 +50,7 @@ typedef struct {
     struct {
         s32 pad_0[3];
         s32 state;
-    } entries[1];
+    } entries[0]; /* count records follow the header */
 } R_0033B7C0;
 typedef struct {
     u8 p0[0x18];
@@ -135,66 +135,68 @@ void func_L01_0033B7C0(M_0033B7C0 *moby) {
     }
 
     func_L01_00445C48(&moby, group, 0, 0);
-    if (moby != 0) {
-    loop1:
-        /* rac2 precedent for this grouping: src/game/0034CEA0-menu-g8.c (do { } while (0) around real code) */
-        do {
-            vars = moby->vars;
-            if (func_003C4B50(moby) != 0) {
-                if (moby->oclass == 0x1F4 && func_00382468(2) != 0 && moby->rot_x == 0.0f && moby->rot_y == 0.0f) {
-                    moby->rot_z = func_0038DAB8(moby->rot_z, 1.5707964f);
-                }
-                if ((moby->oclass == 0x1F5 || moby->oclass == 0x200) && moby->mission != 0xFF &&
-                    D_001D4CA8[moby->mission] < vars->i128) {
-                    func_L01_0033D188(moby, 1);
+    /* Empty and exhausted groups share the start of the support pass. RAC2's
+       snd_BankLoadByLoc (src/core/00132318-g8.c) likewise enters a real loop
+       at its completion block. SN keeps the mission test inside the aligned loop. */
+    if (moby == 0) goto begin_stacks;
+    for (;;) {
+        vars = moby->vars;
+        if (func_003C4B50(moby) != 0) {
+            if (moby->oclass == 0x1F4 && func_00382468(2) != 0 && moby->rot_x == 0.0f && moby->rot_y == 0.0f) {
+                moby->rot_z = func_0038DAB8(moby->rot_z, 1.5707964f);
+            }
+            if ((moby->oclass == 0x1F5 || moby->oclass == 0x200) && moby->mission != 0xFF &&
+                D_001D4CA8[moby->mission] < vars->i128) {
+                func_L01_0033D188(moby, 1);
+            } else {
+                member_flags = vars->flags;
+                vars->hF4 = moby->hAC;
+                vars->height = 1.0f;
+                vars->flags = member_flags | 1;
+                src2 = &moby->pos;
+                *(Q_0033B7C0 *)&probe_top = *(Q_0033B7C0 *)src2;
+                *(Q_0033B7C0 *)&probe_bottom = *(Q_0033B7C0 *)src2;
+                probe_top.z += vars->height * 0.5f;
+                probe_bottom.z = 0.1f;
+                if (func_003D3CB0(&probe_top, &probe_bottom, 2, 0, 0) == 0) {
+                    vars->below = 0;
                 } else {
-                    member_flags = vars->flags;
-                    vars->hF4 = moby->hAC;
-                    vars->height = 1.0f;
-                    vars->flags = member_flags | 1;
-                    src2 = &moby->pos;
-                    *(Q_0033B7C0 *)&probe_top = *(Q_0033B7C0 *)src2;
-                    *(Q_0033B7C0 *)&probe_bottom = *(Q_0033B7C0 *)src2;
-                    probe_top.z += vars->height * 0.5f;
-                    probe_bottom.z = 0.1f;
-                    if (func_003D3CB0(&probe_top, &probe_bottom, 2, 0, 0) == 0) {
+                    if (D_L01_001EAA00.moby == 0) {
+                        moby->pos.z = D_L01_001EAA00.point_z;
                         vars->below = 0;
-                    } else {
-                        if (D_L01_001EAA00.moby == 0) {
-                            moby->pos.z = D_L01_001EAA00.point_z;
-                            vars->below = 0;
-                        } else if (func_003C4B50(D_L01_001EAA00.moby) == 0 &&
-                                   (u16)(D_L01_001EAA00.moby->oclass - 0x128) >= 2) {
-                            vars->below = 0;
-                            moby->update_dist = 0xFF;
-                            vars->flags |= 8;
-                        } else if (D_L01_001EAA00.moby->vars == 0) {
-                            vars->below = 0;
-                        } else if (D_L01_001EAA00.moby->group != moby->group) {
-                            vars->below = 0;
-                        } else if (func_003C4B50(D_L01_001EAA00.moby) != 0) {
-                            vars->below = D_L01_001EAA00.moby;
-                            *(Q_0033B7C0 *)&moby->pos = *(Q_0033B7C0 *)&D_L01_001EAA00.moby->pos;
-                            vec_add_ba(&moby->pos, &moby->pos, (u8 *)D_L01_001EAA00.moby + 0xE0);
-                            vars = D_L01_001EAA00.moby->vars;
-                            if (func_003C4B50(moby) != 0) {
-                                vars->next_member = moby;
-                            } else {
-                                vars->next_member = 0;
-                            }
+                    } else if (func_003C4B50(D_L01_001EAA00.moby) == 0 &&
+                               (u16)(D_L01_001EAA00.moby->oclass - 0x128) >= 2) {
+                        vars->below = 0;
+                        moby->update_dist = 0xFF;
+                        vars->flags |= 8;
+                    } else if (D_L01_001EAA00.moby->vars == 0) {
+                        vars->below = 0;
+                    } else if (D_L01_001EAA00.moby->group != moby->group) {
+                        vars->below = 0;
+                    } else if (func_003C4B50(D_L01_001EAA00.moby) != 0) {
+                        vars->below = D_L01_001EAA00.moby;
+                        *(Q_0033B7C0 *)&moby->pos = *(Q_0033B7C0 *)&D_L01_001EAA00.moby->pos;
+                        vec_add_ba(&moby->pos, &moby->pos, (u8 *)D_L01_001EAA00.moby + 0xE0);
+                        vars = D_L01_001EAA00.moby->vars;
+                        if (func_003C4B50(moby) != 0) {
+                            vars->next_member = moby;
                         } else {
-                            vars->below = 0;
-                            moby->pos.z = D_L01_001EAA00.point_z;
+                            vars->next_member = 0;
                         }
+                    } else {
+                        vars->below = 0;
+                        moby->pos.z = D_L01_001EAA00.point_z;
                     }
                 }
             }
-            func_L01_00445D30(&moby, moby, 0, 0);
-        } while (0);
-        if (moby != 0) goto loop1;
+        }
+        func_L01_00445D30(&moby, moby, 0, 0);
+        if (moby == 0) {
+        begin_stacks:
+            func_L01_00445C48(&member, group, 0, 0);
+            break;
+        }
     }
-
-    func_L01_00445C48(&member, group, 0, 0);
     while (member != 0) {
         vars = member->vars;
         if (func_003C4B50(member) != 0 && vars->below == 0) {

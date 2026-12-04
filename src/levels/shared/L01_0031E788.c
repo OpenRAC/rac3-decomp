@@ -59,7 +59,7 @@ extern G_31DB28 D_L01_002C5600[];
 extern s32 func_00382468(s32);
 extern s32 func_00382498(s32, s32);
 extern f32 func_003824E0(f32, f32);
-extern void func_0038CF68(f32 *, s32, f32);
+extern void func_0038CF68(void *, void *, f32);
 #include "vu0.h"
 extern u8 D_001425C0[];
 extern G_31DB28 D_L01_002C5600[];
@@ -69,7 +69,7 @@ extern void func_L01_003303B8(float, u8 *,
                               s32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                               float, float, float);
-extern void func_0038CF68(f32 *, s32, f32);
+extern void func_0038CF68(void *, void *, f32);
 extern void func_0038CE90(float *, float *, float *);
 extern float func_00382538(void);
 extern float func_003824E0(float, float);
@@ -78,7 +78,7 @@ extern u8 *func_L01_0031E788(u8 *, float *, s32, s32, s32);
 extern D_31DB28 D_L01_001EAA00[];
 extern G_31DB28 D_L01_002C5600[];
 extern s32 func_003D3CB0(void *, void *, s32, u8 *, s32);
-extern void func_0038CF68(f32 *, s32, f32);
+extern void func_0038CF68(void *, void *, f32);
 extern G_31DB28 D_L01_002C5600[];
 
 /* localdecomp:start func_L01_0031E788 */
@@ -187,7 +187,10 @@ typedef struct {
     s32 pad9C;
 } Move_0031E968;
 typedef struct {
-    f32 dir[4];
+    union {
+        f32 lane[4];
+        Q_0031E968 q;
+    } dir __attribute__((aligned(16)));
     u8 *owner;
     u32 kind;
     u8 type, flag;
@@ -234,7 +237,7 @@ void func_L01_0031E968(u8 *obj) {
     extern void func_0038CE20(void *, void *, f32);
     extern f32 func_0038CE68(void *, void *);
     extern f32 func_0038CEA8(void *);
-    extern void func_0038CF68(f32 *, s32, f32);
+    extern void func_0038CF68(void *, void *, f32);
     extern void func_0038CE90(float *, float *, float *);
     extern f32 func_L01_00443A18(f32, f32);
     extern f32 func_003824E0(f32, f32);
@@ -344,7 +347,7 @@ void func_L01_0031E968(u8 *obj) {
                             func_0038CE20(c, normal, dot);
                             vec_sub_ab(e, b, c);
                             if (speed < 0.080000006f) speed = 0.080000006f;
-                            func_0038CF68(e, (s32)e, speed);
+                            func_0038CF68(e, e, speed);
                             vec_add_ab(&vars->velocity, e, q);
                         }
                     }
@@ -352,7 +355,7 @@ void func_L01_0031E968(u8 *obj) {
                 *(Q_0031E968 *)v = vars->velocity;
                 v[2] = 0.0f;
                 func_0038CE90(v, v, normal);
-                func_0038CF68(v, (s32)v, 1.0f);
+                func_0038CF68(v, v, 1.0f);
                 ang = func_L01_00443A18(0.0f, 0.5235988f);
                 if (fabs_asm(ang) < 0.00001f) {
                     func_003C4840(q, (u8 *)normal, ang);
@@ -372,11 +375,11 @@ void func_L01_0031E968(u8 *obj) {
             }
             hit = 0;
             dmg.enabled = 1;
-            *(Q_0031E968 *)dmg.dir = vars->velocity;
+            dmg.dir.q = vars->velocity;
             range = 2.0f;
-            func_0038CF68(dmg.dir, (s32)dmg.dir, 1.0f);
+            func_0038CF68(dmg.dir.lane, dmg.dir.lane, 1.0f);
             dmg.type = 3;
-            dmg.dir[3] = 5627.9248046875f;
+            dmg.dir.lane[3] = 5627.9248046875f;
             dmg.flag = 1;
             dmg.klass = *(u16 *)(obj + 0xAA);
             if (vars->big != 0) {
@@ -494,7 +497,7 @@ void func_L01_0031F2E8(u8 *object) {
     extern void func_L01_0031F688(u8 *, s32, f32, f32, f32, f32, f32, s32);
     extern void func_003C5180(u8 *, f32 *, s32);
     extern s32 func_003D93B0_0031F2E8(void *, s32, s32, s32);
-    extern void func_0038CF68(f32 *, s32, f32);
+    extern void func_0038CF68(void *, void *, f32);
     extern void func_0038CE90_0031F2E8(f32 *, f32 *, f32 *);
     extern void func_003D2DA0_0031F2E8(void *, s32, s32);
     Packet_0031F2E8 packet;
@@ -531,12 +534,12 @@ void func_L01_0031F2E8(u8 *object) {
         packet.uv[6] = 1.0f;
         packet.uv[7] = 1.0f;
         vec_sub_ba(direction, object + 0x10, &D_L01_001E2A40[D_001D52F0]);
-        func_0038CF68(scaled, (s32)direction, 0.1f);
+        func_0038CF68(scaled, direction, 0.1f);
         vec_add_ba(center, &D_L01_001E2A40[D_001D52F0], scaled);
         func_0038CE90_0031F2E8(side, direction, normal);
-        func_0038CF68(side, (s32)side, 0.075f);
+        func_0038CF68(side, side, 0.075f);
         func_0038CE90_0031F2E8(up, side, direction);
-        func_0038CF68(up, (s32)up, 0.075f);
+        func_0038CF68(up, up, 0.075f);
         vec_add_ab(corner, center, up);
         vec_add_ab(packet.position[0], corner, side);
         vec_sub_ab(packet.position[1], corner, side);
@@ -783,7 +786,7 @@ void func_L01_0031FD50(u8 *obj) {
             func_0038CE20(vars, vars, 0.25000003f);
         } else {
             *(Q_0031FD50 *)(obj + 0x10) = *(Q_0031FD50 *)(collision + 0x20);
-            func_0038CF68(correction.f, (s32)(collision + 0x40), 0.1f);
+            func_0038CF68(correction.f, (collision + 0x40), 0.1f);
             vec_add_ab(obj + 0x10, obj + 0x10, &correction);
             func_L01_0040E790(vars, vars, collision + 0x40);
             *(f32 *)(vars + 8) += *(f32 *)(vars + 8);
@@ -851,7 +854,7 @@ extern f32 D_L01_001DC948;
 __asm__(".extern D_L01_001DC948, 4");
 extern f32 D_L01_001DC978;
 __asm__(".extern D_L01_001DC978, 4");
-extern void func_0038CF68(f32 *, s32, f32);
+extern void func_0038CF68(void *, void *, f32);
 extern void func_L01_00445208(f32 *, void *, void *, void *, void *, f32);
 void func_L01_00321710(u8 *gun) {
     extern u8 D_L01_002762C0[];
@@ -863,7 +866,7 @@ void func_L01_00321710(u8 *gun) {
     f32 k;
     for (i = 0; i < D_L01_001DC940; i++) {
         vec_sub_ba(&t, &D_L01_00276A30[i], vars + 0x10);
-        func_0038CF68((f32 *)&t, (s32)&t, D_L01_001DC948);
+        func_0038CF68(&t, &t, D_L01_001DC948);
         vec_add_ab(&t, &D_L01_00276A30[i], &t);
         r = (f32 *)((u8 *)D_L01_002762C0 + i * 0x100);
         for (j = 0; j < 16; j++) {
@@ -898,7 +901,7 @@ __asm__(".extern D_L01_001DC97C, 4");
 void func_L01_003218A8(u8 *gun) {
     extern f32 func_0038DAB8(f32, f32);
     extern void func_L01_004CB128(void *, u8 *, s32);
-    extern void func_0038CF68(f32 *, s32, f32);
+    extern void func_0038CF68(void *, void *, f32);
     extern f32 func_0038CE68(void *, void *);
     extern f32 func_0038CF00(void *, void *);
     extern void func_L01_003F6F20(s32, u8 *, s32, Vars_003218A8 *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
@@ -912,7 +915,7 @@ void func_L01_003218A8(u8 *gun) {
         if (target == 0 || target[0x20] == 0xFE || target[0x20] == 0xFD || (*(u16 *)(target + 0x34) & 2) || !target[0x31]) continue;
         func_L01_004CB128(vars, target, 0);
         vec_sub_ab(&delta, (vu0_v4 *)vars, &(D_L01_001E29C0_003218A8[0]));
-        func_0038CF68((f32 *)&delta, (s32)&delta, 1.0f);
+        func_0038CF68(&delta, &delta, 1.0f);
         if (func_0038CE68(D_L01_001E29C0_003218A8 + 2, &delta) > 0.5f) {
             ratio = func_0038CF00(D_L01_001E29C0_003218A8, vars) / 150.0f;
             if (i == D_L01_001DC940_003218A8 - 1) D_L01_001DC984 = 0x7F2040FF;
@@ -973,7 +976,7 @@ void func_L01_00321A80(u8 *self) {
         hit.damage = D_L01_002C5600[D_001425C0[0x47]].f6C;
         hit.enabled = 1;
         vec_sub_ba(hit.vector, end, self + 0x10);
-        func_0038CF68(hit.vector, (s32)hit.vector, 0.7f);
+        func_0038CF68(hit.vector, hit.vector, 0.7f);
         hit.class_id = *(u16 *)(self + 0xAA);
         hit.vector[3] = 5627.9248046875f;
         hit.kind = 1;

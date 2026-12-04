@@ -87,7 +87,7 @@ void func_003EF2A0(u8 *p, f32 *a) {
 /* localdecomp:end func_003EF2A0 */
 
 /* localdecomp:start func_003EF2E0 */
-typedef struct { u32 c0, c1, c2, c3; } Col_3EF2E0;
+#include "structs/sprite.h"
 typedef struct {
     u8 pad0[0x20];
     f32 ox, oy;
@@ -99,27 +99,27 @@ typedef struct {
 } Obj_3EF2E0;
 extern f32 D_001D9698;
 extern f32 D_001D969C;
-static __inline__ Col_3EF2E0 fill_3EF2E0(u32 c) {
-    return (Col_3EF2E0){ c, c, c, c };
+static __inline__ SpriteVertexColors fill_3EF2E0(u32 c) {
+    return (SpriteVertexColors){ c, c, c, c };
 }
-static __inline__ void draw_3EF2E0(s32 tex, Col_3EF2E0 c, f32 x0, f32 y0, f32 x1, f32 y1, f32 depth) {
+static __inline__ void draw_3EF2E0(s32 tex, SpriteVertexColors c, f32 x0, f32 y0, f32 x1, f32 y1, f32 depth) {
     extern f32 func_0038DB48(f32);
-    extern void func_003972A0(s32, f32, f32, f32, f32, s32 *, f32);
+    extern void func_003972A0(s32, f32, f32, f32, f32, const SpriteVertexColors *, f32);
     f32 hx = (x1 - x0) * 0.5f;
     f32 hy = (y1 - y0) * 0.5f;
     func_003972A0(tex, (f32)(s32)((x0 + hx) * D_001D9698), (f32)(s32)((y0 + hy) * D_001D969C),
-                  (f32)(s32)(hx * D_001D9698), (f32)(s32)(hy * D_001D969C), (s32 *)&c, func_0038DB48(depth));
+                  (f32)(s32)(hx * D_001D9698), (f32)(s32)(hy * D_001D969C), &c, func_0038DB48(depth));
 }
-static __inline__ void drawp_3EF2E0(s32 tex, Col_3EF2E0 *c, f32 x0, f32 y0, f32 x1, f32 y1, f32 depth) {
-    draw_3EF2E0(tex, (Col_3EF2E0){ c->c0, c->c1, c->c2, c->c3 }, x0, y0, x1, y1, depth);
+static __inline__ void drawp_3EF2E0(s32 tex, SpriteVertexColors *c, f32 x0, f32 y0, f32 x1, f32 y1, f32 depth) {
+    draw_3EF2E0(tex, (SpriteVertexColors){ c->c0, c->c1, c->c2, c->c3 }, x0, y0, x1, y1, depth);
 }
 void func_003EF2E0(Obj_3EF2E0 *o, f32 *r) {
     extern s32 func_00396968(s32, s32);
     extern s32 func_003EDAF8(void *, s32);
     s32 tex = func_00396968(o->tex, o->frame);
-    Col_3EF2E0 col = (Col_3EF2E0){ o->c0, o->c1, o->c2, o->c3 };
+    SpriteVertexColors col = (SpriteVertexColors){ o->c0, o->c1, o->c2, o->c3 };
     if (func_003EDAF8(o, 0x40)) {
-        Col_3EF2E0 b = fill_3EF2E0(o->bg);
+        SpriteVertexColors b = fill_3EF2E0(o->bg);
         {
             drawp_3EF2E0(tex, &b, r[0] + o->ox, r[1] + o->oy, r[2] + o->ox, r[3] + o->oy, o->depth);
         }

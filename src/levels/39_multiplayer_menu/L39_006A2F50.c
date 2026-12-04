@@ -74,10 +74,10 @@ typedef struct M_006A2F50 {
 extern u8 D_L39_0047D858[];
 extern char D_L39_00248698[];
 extern const f32 D_L39_004B0430[];
-extern s32 D_L39_002487C0[2];
+extern s32 D_L39_002487C0[8] __attribute__((section(".sdata")));
 
-static __inline__ void item_006A2F50(void *it, void *name, f32 x, f32 y, f32 w, f32 h) {
-    extern void func_L39_0068CD28(void *, void *, f32, f32, f32, f32);
+static __inline__ void item_006A2F50(void *it, s32 name, f32 x, f32 y, f32 w, f32 h) {
+    extern void func_L39_0068CD28(u8 *, s32, f32, f32, f32, f32);
     ((H_006A2F50 *)it)->type = 0;
     func_L39_0068CD28(it, name, x, y, w, h);
 }
@@ -93,7 +93,7 @@ static __inline__ void cell_006A2F50(S_006A2F50 *it) {
     it->f5C = 0x706EC8FF;
 }
 
-static __inline__ void f8_006A2F50(F_006A2F50 *t, void *text, f32 x, f32 y, f32 w, f32 h, s32 max, u8 c0, u8 c1, u8 c2) {
+static __inline__ void f8_006A2F50(F_006A2F50 *t, s32 text, f32 x, f32 y, f32 w, f32 h, s32 max, u8 c0, u8 c1, u8 c2) {
     item_006A2F50(t, text, x, y, w, h);
     t->h.type = 8;
     t->b48 = 0;
@@ -103,13 +103,13 @@ static __inline__ void f8_006A2F50(F_006A2F50 *t, void *text, f32 x, f32 y, f32 
     t->b116 = c2;
 }
 
-static __inline__ void l1_006A2F50(P_006A2F50 *t, void *text, f32 x, f32 y, f32 w, f32 h) {
+static __inline__ void l1_006A2F50(P_006A2F50 *t, s32 text, f32 x, f32 y, f32 w, f32 h) {
     item_006A2F50(t, text, x, y, w, h);
     t->h.type = 1;
 }
 
 extern void func_00120D28(void *, void *, s32);
-static __inline__ void t7_006A2F50(T_006A2F50 *t, void *text, f32 x, f32 y, f32 w, f32 h, char *label) {
+static __inline__ void t7_006A2F50(T_006A2F50 *t, s32 text, f32 x, f32 y, f32 w, f32 h, char *label) {
     item_006A2F50(t, text, x, y, w, h);
     t->h.type = 7;
     if (label != 0) {
@@ -120,7 +120,7 @@ static __inline__ void t7_006A2F50(T_006A2F50 *t, void *text, f32 x, f32 y, f32 
     }
 }
 
-static __inline__ void n5_006A2F50(N_006A2F50 *t, void *text, f32 x, f32 y, f32 w, f32 h, void *data) {
+static __inline__ void n5_006A2F50(N_006A2F50 *t, s32 text, f32 x, f32 y, f32 w, f32 h, void *data) {
     item_006A2F50(t, text, x, y, w, h);
     t->data = (s32)data;
     t->h.type = 5;
@@ -133,7 +133,7 @@ static __inline__ void n5_006A2F50(N_006A2F50 *t, void *text, f32 x, f32 y, f32 
     t->f64 = 0.0f;
 }
 
-static __inline__ void k6_006A2F50(K_006A2F50 *t, void *text, f32 x, f32 y, f32 w, f32 h, s32 v48, s32 v4C, s32 a, s32 b, s32 c, s32 d, s32 e) {
+static __inline__ void k6_006A2F50(K_006A2F50 *t, s32 text, f32 x, f32 y, f32 w, f32 h, s32 v48, s32 v4C, s32 a, s32 b, s32 c, s32 d, s32 e) {
     item_006A2F50(t, text, x, y, w, h);
     t->h.type = 6;
     t->f48 = v48;
@@ -155,7 +155,7 @@ static __inline__ void m_006A2F50(M_006A2F50 *t) {
     t->h.h = 1.0f;
 }
 
-static __inline__ void p4_006A2F50(P_006A2F50 *t, void *text, f32 x, f32 y, f32 w, f32 h, s32 sel) {
+static __inline__ void p4_006A2F50(P_006A2F50 *t, s32 text, f32 x, f32 y, f32 w, f32 h, s32 sel) {
     item_006A2F50(t, text, x, y, w, h);
     t->f4C = sel;
     t->h.type = 4;
@@ -163,7 +163,7 @@ static __inline__ void p4_006A2F50(P_006A2F50 *t, void *text, f32 x, f32 y, f32 
 }
 
 void *func_L39_006A2F50(u8 *self) {
-    extern void func_L39_00688388(void *);
+    extern void *func_L39_00688388(void *);
     extern void func_L39_00689670(void *, void *);
     P_006A2F50 box;
     S_006A2F50 c0[4];

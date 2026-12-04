@@ -51,6 +51,12 @@ typedef struct {
 } Entry_0034CC80;
 typedef int s128 __attribute__((mode(TI)));
 
+#include "vu0.h"
+
+static __inline__ void qcopy_00348A98(void *dst, void *src) {
+    *(vu0_q *)dst = *(vu0_q *)src;
+}
+
 /* localdecomp:start func_L01_00348620 */
 #include "vu0.h"
 typedef struct {
@@ -186,9 +192,6 @@ extern s32 D_001A71A4[];
 extern s32 D_L01_001D673C;
 extern s32 D_L01_001DD36C;
 __asm__(".extern D_L01_001DD36C, 4");
-static __inline__ void qcopy_00348A98(void *dst, void *src) {
-    *(vu0_q *)dst = *(vu0_q *)src;
-}
 void func_L01_00348A98(u8 *m) {
     extern char *func_L01_00457480(s32, s32);
     extern Info *func_L01_004574B0(s32, s32);
@@ -257,6 +260,7 @@ s32 func_L01_00348C88(u8 *self) {
 /* localdecomp:start func_L01_00348E30 */
 #include "vu0.h"
 typedef struct { f32 v[4]; } __attribute__((aligned(16))) Vec_00348E30;
+typedef struct { Vec_00348E30 a, normal, b, center; } Matrix_00348E30;
 typedef struct { Vec_00348E30 point[3]; Vec_00348E30 a, b; s16 active, life; f32 uv, uv2, fade; } Trail_00348E30;
 typedef struct { Vec_00348E30 point[4]; s32 color[4]; f32 uv[4][2]; u8 rest[32]; } Packet_00348E30;
 __asm__(".extern D_L01_001DD350, 4");
@@ -291,7 +295,8 @@ void func_L01_00348E30(Moby *moby) {
     extern void func_003D2DA0(void *, s32, s32);
     extern void func_0038CF68(void *, void *, f32);
     Packet_00348E30 packet;
-    Vec_00348E30 a, normal, b, center;
+    /* The transform reads four contiguous vectors. Its translation is the current trail point. */
+    Matrix_00348E30 matrix;
     Vec_00348E30 rings[3][20];
     Vec_00348E30 temp, width;
     Vars *vars=moby->vars;
@@ -306,18 +311,18 @@ void func_L01_00348E30(Moby *moby) {
             s32 faded;
             f32 fade;
             f32 u,v,u2;
-            a=trails[i].a;
-            b=trails[i].b;
-            func_0038CE90(&normal,&a,&b);
+            matrix.a=trails[i].a;
+            matrix.b=trails[i].b;
+            func_0038CE90(&matrix.normal,&matrix.a,&matrix.b);
             fade=trails[i].life*trails[i].fade;
             color=D_L01_001DD360;
             faded=((s32)(fade*(f32)D_L01_001DD368)<<24)|color;
             packet.color[3]=faded;packet.color[2]=faded;packet.color[1]=faded;packet.color[0]=faded;
             for(k=0;k<3;k++) {
-                center=trails[i].point[k];
+                matrix.center=trails[i].point[k];
                 for(j=0;j<20;j++) {
                     func_0038CE20(temp.v,D_L01_002B2970[j].v,D_L01_001DD358);
-                    func_0038D028(&rings[k][j],&temp,&a);
+                    func_0038D028(&rings[k][j],&temp,&matrix);
                 }
             }
             color=D_L01_001DD364;
@@ -350,8 +355,8 @@ void func_L01_00348E30(Moby *moby) {
             packet.uv[2][0]=packet.uv[3][0]=0.5f;
             vec_sub_ab(&temp, &D_L01_001E29C0, &trails[i].point[0]);
             color=D_L01_001DD378;
-            func_0038CE90(&normal,&a,&temp);
-            func_0038CF68(&width,&normal,D_L01_001DD374);
+            func_0038CE90(&matrix.normal,&matrix.a,&temp);
+            func_0038CF68(&width,&matrix.normal,D_L01_001DD374);
             for(j=1;j<3;j++) {
                 vec_add_ab(&packet.point[0], &trails[i].point[j], &width);
                 vec_sub_ab(&packet.point[1], &trails[i].point[j], &width);
@@ -374,7 +379,7 @@ void func_L01_00348E30(Moby *moby) {
             u2=trails[i].uv2;
             packet.uv[2][0]=packet.uv[3][0]=u2+0.5f;
             color=D_L01_001DD388;
-            func_0038CF68(&width,&normal,D_L01_001DD384);
+            func_0038CF68(&width,&matrix.normal,D_L01_001DD384);
             for(j=1;j<3;j++) {
                 vec_add_ab(&packet.point[0], &trails[i].point[j], &width);
                 vec_sub_ab(&packet.point[1], &trails[i].point[j], &width);

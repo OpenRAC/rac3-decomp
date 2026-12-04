@@ -1873,6 +1873,7 @@ boot_elf	func_003EF608	1	-
 boot_elf	func_003EF638	1	-
 boot_elf	func_003EF640	1	-
 boot_elf	func_003EF658	1	-
+boot_elf	func_003EF698	1	-
 boot_elf	func_003EF998	1	-
 boot_elf	func_003EFBB0	1	-
 boot_elf	func_003EFF68	1	-
@@ -3584,6 +3585,7 @@ levels	func_L01_00301F58	34	-
 levels	func_L01_00301F98	34	-
 levels	func_L01_00302048	34	-
 levels	func_L01_003020C0	34	-
+levels	func_L01_00303228	34	-
 levels	func_L01_003034C0	12	-
 levels	func_L01_00303658	34	-
 levels	func_L01_003039E8	12	-
@@ -3994,6 +3996,7 @@ levels	func_L01_00338628	34	-
 levels	func_L01_0033A5C0	34	-
 levels	func_L01_0033AC58	34	-
 levels	func_L01_0033B530	34	-
+levels	func_L01_0033B7C0	34	-
 levels	func_L01_0033B940	34	-
 levels	func_L01_0033C4B8	34	-
 levels	func_L01_0033C4D0	34	-
@@ -4063,6 +4066,7 @@ levels	func_L01_003482F8	34	-
 levels	func_L01_00348380	34	-
 levels	func_L01_00348500	34	-
 levels	func_L01_00348620	34	-
+levels	func_L01_00348E30	34	-
 levels	func_L01_00348FF0	51	-
 levels	func_L01_003492A8	51	-
 levels	func_L01_00349538	34	-
@@ -4508,6 +4512,7 @@ levels	func_L01_003A9958	12	-
 levels	func_L01_003A9968	12	-
 levels	func_L01_003A9E48	12	-
 levels	func_L01_003AA018	8	-
+levels	func_L01_003AA120	8	-
 levels	func_L01_003AA618	12	-
 levels	func_L01_003AABB0	12	-
 levels	func_L01_003AADB8	12	-
@@ -6540,6 +6545,7 @@ levels	func_L01_004BB0F0	34	-
 levels	func_L01_004BB120	35	-
 levels	func_L01_004BB140	34	-
 levels	func_L01_004BB330	34	-
+levels	func_L01_004BB4E0	34	-
 levels	func_L01_004BBD90	34	-
 levels	func_L01_004BC0B8	34	-
 levels	func_L01_004BCAE8	34	-
@@ -7889,6 +7895,7 @@ levels	func_L04_00354138	3	-
 levels	func_L04_003544D0	2	-
 levels	func_L04_00355400	1	-
 levels	func_L04_00355678	20	-
+levels	func_L04_00355740	20	-
 levels	func_L04_00355BF8	23	-
 levels	func_L04_00355C60	23	-
 levels	func_L04_00355DE0	22	-
@@ -9475,6 +9482,7 @@ levels	func_L12_003D6AE8	3	-
 levels	func_L12_003D6FC0	4	-
 levels	func_L12_003D72E8	3	-
 levels	func_L12_003D7330	3	-
+levels	func_L12_003D73C0	3	-
 levels	func_L12_003D84A0	3	-
 levels	func_L12_003D8808	3	-
 levels	func_L12_003D89F8	3	-
@@ -13593,6 +13601,7 @@ levels	func_L39_005BA3A0	17	-
 levels	func_L39_005BA418	17	-
 levels	func_L39_005BA488	17	-
 levels	func_L39_005BAFA8	17	-
+levels	func_L39_005BB950	17	-
 levels	func_L39_005BC330	17	-
 levels	func_L39_005BC798	17	-
 levels	func_L39_005BD300	17	-
@@ -14900,12 +14909,14 @@ levels	func_L39_0068DC58	1	-
 levels	func_L39_0068DDC8	1	-
 levels	func_L39_0068E0E8	1	-
 levels	func_L39_0068E110	1	-
+levels	func_L39_0068E160	1	-
 levels	func_L39_0068E9F0	1	-
 levels	func_L39_0068EA18	1	-
 levels	func_L39_0068EFE0	1	-
 levels	func_L39_0068F810	1	-
 levels	func_L39_0068FA28	1	-
 levels	func_L39_0068FA80	1	-
+levels	func_L39_0068FFD8	1	-
 levels	func_L39_00690868	1	-
 levels	func_L39_00690890	1	-
 levels	func_L39_00690DB8	1	-
@@ -15031,6 +15042,7 @@ levels	func_L39_006A21B8	1	-
 levels	func_L39_006A29D0	1	-
 levels	func_L39_006A2A58	1	-
 levels	func_L39_006A2DA0	1	-
+levels	func_L39_006A2F50	1	-
 levels	func_L39_006A34D0	1	-
 levels	func_L39_006A3668	1	-
 levels	func_L39_006A3690	1	-

@@ -72,7 +72,7 @@ extern f32 func_L01_00443A18(f32, f32);
 extern f32 func_0038DAB8(f32, f32);
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, f32, f32, f32, s32, s32, s32);
+extern u8 *func_L01_004713C8(u128_t *, f32 *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern s32 func_L01_00424B88(void *, s32, f32, f32);
 extern void func_L01_00424D88(s32);
 extern void func_003A4F28(s32);
@@ -91,7 +91,13 @@ extern void func_L23_004450E0(void *, s32, s32, s32, s32, f32, f32);
 void func_L23_003099D0(u8 *self) {
     Vars_99D0 *v = *(Vars_99D0 **)(self + 0x68);
     s32 *slot = (*(u8 **)(self + 0xB8) == (u8 *)D_001A4BE0.hero_moby) ? &D_L23_001DC5F4 : &D_L23_001DC5F8;
-    V4_99D0 v90, vA0, vB0;
+    V4_99D0 v90;
+    union {
+        f32 lane[4];
+        u128_t bits;
+        vu0_q q;
+    } vA0 __attribute__((aligned(16)));
+    f32 vB0[4] __attribute__((aligned(16)));
     f32 sc, ang;
     s32 i, j, k;
 
@@ -116,11 +122,11 @@ void func_L23_003099D0(u8 *self) {
             sc = sc * (sc * (v->x40 ? 15.0f : 10.0f));
             for (i = 0; i < (s32)sc; i++) {
                 s32 lo, g, r;
-                *(u128_t *)&vA0 = 0;
-                vA0.x = func_003824E0(-1.0f, 1.0f);
-                vA0.y = func_003824E0(-1.0f, 1.0f);
-                vA0.z = func_003824E0(-1.0f, 1.0f);
-                *(u128_t *)&v90 = *(u128_t *)&vA0;
+                vA0.bits = 0;
+                vA0.lane[0] = func_003824E0(-1.0f, 1.0f);
+                vA0.lane[1] = func_003824E0(-1.0f, 1.0f);
+                vA0.lane[2] = func_003824E0(-1.0f, 1.0f);
+                *(u128_t *)&v90 = vA0.bits;
                 if (v->x40) {
                     lo = 0x4F;
                     g = 0xAF;
@@ -139,7 +145,7 @@ void func_L23_003099D0(u8 *self) {
                     g = 0xFF;
                 }
                 func_0038CF68(&v90, &v90, func_003824E0(15.0f, 30.0f));
-                *(vu0_q *)&vA0 = vec_add_ab_q(&v90, &v90, (V4_99D0 *)(self + 0x10));
+                vA0.q = vec_add_ab_q(&v90, &v90, (V4_99D0 *)(self + 0x10));
                 { u32 c = 0x7F000000 | (g << 8); func_L23_00449BD8((r << 16) | c | lo, &v90, self); }
             }
             *(u128_t *)&v90 = *(u128_t *)(self + 0x10);
@@ -148,15 +154,15 @@ void func_L23_003099D0(u8 *self) {
                 Fx_99D0 *e;
                 ang = func_0038D160(D_001A4BE0.pos.x - D_L23_001E1880.x140, D_001A4BE0.pos.y - D_L23_001E1880.x144);
                 func_L01_00443A18(1.0f, 2.0f);
-                vA0.x = v90.x + func_003824E0(-0.45f, 0.45f);
-                vA0.y = v90.y + func_003824E0(-0.45f, 0.45f);
-                vA0.z = v90.z + func_003824E0(-0.45f, 0.45f);
+                vA0.lane[0] = v90.x + func_003824E0(-0.45f, 0.45f);
+                vA0.lane[1] = v90.y + func_003824E0(-0.45f, 0.45f);
+                vA0.lane[2] = v90.z + func_003824E0(-0.45f, 0.45f);
                 ang = func_0038DAB8(ang, func_L01_00443A18(0.0f, -6.2831855f));
-                vB0.x = func_0038D098(ang) * 0.015000001f;
-                vB0.y = func_0038D0B0(ang) * 0.015000001f;
-                vB0.z = 0.0f;
+                vB0[0] = func_0038D098(ang) * 0.015000001f;
+                vB0[1] = func_0038D0B0(ang) * 0.015000001f;
+                vB0[2] = 0.0f;
                 g = (func_00382498(10, 30) * 5 + 2) / 6;
-                e = (Fx_99D0 *)func_L01_004713C8(&vA0, &vB0, g, 0x804020, func_00382498(-2, -4), 168000.0f, 105000.0f, 0.00080000004f, 0x7F, 0, 0);
+                e = (Fx_99D0 *)func_L01_004713C8(&vA0.bits, vB0, g, 0x804020, func_00382498(-2, -4), 0x7F, 0, 0, 168000.0f, 105000.0f, 0.00080000004f);
                 if (e) {
                     ((u8 *)e)[2] = *D_L23_0021ED58[23];
                 }
@@ -216,9 +222,10 @@ void func_L23_003099D0(u8 *self) {
         D_L23_001D6170.on = 0;
         v->x10 = 0;
         v->vel.x = func_0038D098(D_001A4BE0.rot.z) * 1.0000001f;
-        /* the group's loop notes make flow count this store through self at loop depth 2 (28 refs),
-           so global alloc gives self $s4 before the k loop's &vA0 copy, as retail; rac2 precedent for
-           the same effect: src/game/0034CEA0-menu-g8.c (do { } while (0) so a register's refs count deeper) */
+        /* SN weights the store through self at the deeper loop level and keeps
+           it in the original saved register. RAC2's trigger handler uses the same
+           one-pass group to weight missing above fail in
+           src/levels/00_aranos_tutorial/L00_003D54A8-f7-g8.c. */
         do {
             v->vel.y = func_0038D0B0(D_001A4BE0.rot.z) * 1.0000001f;
             v->vel.z = 0;
@@ -243,7 +250,7 @@ void func_L23_003099D0(u8 *self) {
             }
         }
         if (v->x14 < 43 && D_001A4BE0.body_kind == 2) {
-            *(vu0_q *)&vA0 = vec_add_ba_q(((V4_99D0 *)(self + 0x10)), ((V4_99D0 *)(self + 0x10)), &v->vel);
+            vA0.q = vec_add_ba_q(((V4_99D0 *)(self + 0x10)), ((V4_99D0 *)(self + 0x10)), &v->vel);
             if (!(((V4_99D0 *)(self + 0x10))->x < 2.0f) && !(1021.0f < ((V4_99D0 *)(self + 0x10))->x) && !(((V4_99D0 *)(self + 0x10))->y < 2.0f) && !(1021.0f < ((V4_99D0 *)(self + 0x10))->y) &&
                 !(((V4_99D0 *)(self + 0x10))->z < 2.0f) && !(1021.0f < ((V4_99D0 *)(self + 0x10))->z)) {
                 goto ok;
@@ -260,7 +267,7 @@ void func_L23_003099D0(u8 *self) {
                 if (v->x40) {
                     s32 hit, cr, cg, cb;
                     hit = func_003D4D00(((V4_99D0 *)(self + 0x10)), 0x10, D_001A4BE0.hero_moby, 0, f21);
-                    *(u128_t *)&vA0 = *(u128_t *)(self + 0x10);
+                    vA0.bits = *(u128_t *)(self + 0x10);
                     func_L01_00447718(self, &vA0, D_L23_001EC800, hit, 0, 0x10B0000, 2, 1, -1, D_L23_001DC5EC, 1.0f, 1.0f);
                     if (hit != 0 && (D_L23_001DEC40 & 1)) {
                         func_L01_003303B8(self + 0x10, 0, 2, 2, 2, 5, 5, 0, 1.0f, 0.0f, 0.0f, 2.0f,
@@ -280,7 +287,7 @@ void func_L23_003099D0(u8 *self) {
                         s32 c;
                         func_0038CE20(&vA0, v, -0.120000005f);
                         func_003C4C18(&vA0, 0.3f);
-                        vA0.z += 0.120000005f;
+                        vA0.lane[2] += 0.120000005f;
                         c = func_00382468(2) ? 0x7FFF7F40 : 0x7FFFDF80;
                         e = (Fx_99D0 *)func_L01_00465738(((V4_99D0 *)(self + 0x10)), &vA0, c, 0xFF0000, func_00382498(8, 17), 0, -1, -1, 0, 315000.0f);
                         if (e) {
@@ -293,7 +300,7 @@ void func_L23_003099D0(u8 *self) {
                 {
                 s32 hit;
                 hit = func_003D4D00(((V4_99D0 *)(self + 0x10)), 0x10, *(void **)(self + 0xB8), 0, f21);
-                *(u128_t *)&vA0 = *(u128_t *)(self + 0x10);
+                vA0.bits = *(u128_t *)(self + 0x10);
                 func_L01_00447718(self, &vA0, D_L23_001EC800, hit, 0, 0x10B0007, 2, 1, -1, D_L23_001DC5EC, 1.0f, 1.0f);
                 if (hit != 0 && (D_L23_001DEC40 & 1)) {
                     func_L01_003303B8(self + 0x10, 0, 2, 2, 2, 5, 5, 0, 1.0f, 0.0f, 0.0f, 2.0f,

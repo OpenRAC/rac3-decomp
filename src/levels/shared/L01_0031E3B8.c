@@ -50,7 +50,7 @@ void func_L01_0031E3B8(u8 *position, s32 unused, s32 flag, u8 *owner) {
     extern u8 *func_L01_004669B0_0031E3B8(void *, f32, f32, f32, f32, s32, void *, u32, s32);
     extern f32 func_00382538(void);
     extern void func_00382760(f32 *,f32,f32,f32);
-    extern void func_0038CF68(f32 *,s32,f32);
+    extern void func_0038CF68(void *, void *, f32);
     extern s32 func_00382498(s32,s32);
     extern u8 *func_L01_004708C8(void *,void *,s32,s32,f32,f32,s32,s32,s32,s32,s32);
     f32 velocity[4], at[4], smoke[4];
@@ -87,7 +87,7 @@ void func_L01_0031E3B8(u8 *position, s32 unused, s32 flag, u8 *owner) {
         heading=func_00382538();
         func_00382760(velocity,func_003824E0(0.0f,0.5f)*0.020000001f,heading,angle);
         vec_sub_ab(at, &D_L01_001E29C0, position);
-        func_0038CF68(at,(s32)at,0.3f);
+        func_0038CF68(at,at,0.3f);
         vec_add_ba(position, position, at);
         size=func_003824E0(50000.0f,75000.0f);
         smoke[0]=*(f32 *)(position+0)+func_L01_00443A18(0.0f,0.02f);
