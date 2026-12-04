@@ -19,7 +19,7 @@ extern f32 func_L01_00440918(f32, f32);
 extern f32 func_0037E250(f32, f32);
 extern f32 func_00389380(f32, f32);
 extern s32 func_0037E208(s32, s32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 /* localdecomp:start func_L12_003D46D0 */
 #include "vu0.h"
@@ -61,7 +61,7 @@ extern f32 func_0037E2A8(void);
 extern void func_00388758(void *, void *, void *);
 extern void func_00388830(void *, void *, f32);
 extern void func_00389158(void *, void *, void *, f32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 func_L01_003F9498(void *, f32, s32, void *);
 extern void func_L01_004026A0(void *, void *);
 extern void func_L12_003D4ED0(u8 *);
@@ -127,8 +127,8 @@ void func_L12_003D46D0(u8 *m, u8 *v) {
             func_00389158(&d, &c, &a, ang);
             func_00388830(&d, &d, 0.4375f);
             d.z *= 0.25f;
-            p2 = func_L01_0046DCB8(m + 0x10, &d, func_0037E208(0x14, 0x1B), D_L12_001DF038, k, 0x4F, 0, 1,
-                                  404250.0f, 441000.03f, 0.0f);
+            p2 = func_L01_0046DCB8(m + 0x10, &d, func_0037E208(0x14, 0x1B), D_L12_001DF038, k, 0x4F, 0, 404250.0f,
+                                  441000.03f, 0.0f, 1);
             if (p2 != 0) {
                 p2[2] = *D_L12_00220E58.p170;
             }
@@ -157,8 +157,8 @@ void func_L12_003D46D0(u8 *m, u8 *v) {
                 func_00388830(&g, &g, func_0037E250(5.0f, 9.0f) * 0.016666668f * 1.75f);
                 g.z *= 0.25f;
                 if (i4 % 3 == 0) {
-                    p3 = func_L01_0046DCB8(&b, &g, func_0037E208(0x14, 0x1B), D_L12_001DF038, k, 0x4F, 0, 1,
-                                          404250.0f, 441000.03f, 0.0f);
+                    p3 = func_L01_0046DCB8(&b, &g, func_0037E208(0x14, 0x1B), D_L12_001DF038, k, 0x4F, 0, 404250.0f,
+                                          441000.03f, 0.0f, 1);
                     if (p3 != 0) {
                         p3[2] = *D_L12_00220E58.p170;
                     }
@@ -171,8 +171,8 @@ void func_L12_003D46D0(u8 *m, u8 *v) {
                 func_00389158(&g, &d, &a, ang);
                 func_00388830(&g, &g, 0.4375f);
                 g.z *= 0.25f;
-                p4 = func_L01_0046DCB8(&b, &g, func_0037E208(0x14, 0x1B), D_L12_001DF038, k, 0x4F, 0, 1,
-                                      404250.0f, 441000.03f, 0.0f);
+                p4 = func_L01_0046DCB8(&b, &g, func_0037E208(0x14, 0x1B), D_L12_001DF038, k, 0x4F, 0, 404250.0f,
+                                      441000.03f, 0.0f, 1);
                 if (p4 != 0) {
                     p4[2] = *D_L12_00220E58.p170;
                 }

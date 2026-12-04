@@ -642,7 +642,7 @@ M_3CD878 *func_L01_003CD878(s32 owner, V4_3CD878 *pos, V4_3CD878 *dir, s32 a3, f
 extern M_3CC220 *D_L01_001EAA18[];
 extern G_3CC220 D_L01_001EAA00;
 extern void func_0038CF68(f32 *, void *, f32);
-extern void func_L01_00446760(L_3CC220 *, M_3CC220 *, int, f32 *, f32);
+extern void func_L01_00446760(L_3CC220 *, M_3CC220 *, int, f32, f32 *);
 extern void func_L01_004CB320(void);
 extern void func_L01_004CB358(void);
 extern int func_003D3CB0(int, void *, int, M_3CC220 *, L_3CC220 *);
@@ -658,7 +658,7 @@ void func_L01_003CDB08(M_3CC220 *m, int a1) {
     int r;
 
     func_0038CF68(buf, v->bB0, 1.0f);
-    func_L01_00446760(&l, m, 0x410001, buf, v->fD4);
+    func_L01_00446760(&l, m, 0x410001, v->fD4, buf);
     l.b18 = 5;
     l.h1A = m->hAA;
     l.b19 = 3;
@@ -677,7 +677,7 @@ void func_L01_003CDB08(M_3CC220 *m, int a1) {
     if (D_L01_001EAA00.m18 != 0) {
         if (D_L01_001EAA00.m18 != v->tgt && (D_L01_001EAA00.m18->h34 & 0x4000)) {
             func_0038CF68(buf, v->bB0, 1.0f);
-            func_L01_00446760(&l, m, 0x410001, buf, v->fD4);
+            func_L01_00446760(&l, m, 0x410001, v->fD4, buf);
             l.b18 = 5;
             l.b19 = 3;
             l.h1A = m->hAA;
@@ -941,7 +941,7 @@ extern s32 D_L01_001DFB40_003CE3D0;
 extern s32 D_001D545C;
 __asm__(".extern D_001D545C, 16");
 extern M_3CC220 *D_L01_001EAA18_003CE3D0[];
-extern void func_L01_00446760_003CE3D0(L_3CC220 *, M_3CC220 *, int, f32 *, f32);
+extern void func_L01_00446760_003CE3D0(L_3CC220 *, M_3CC220 *, int, f32, f32 *);
 extern void func_L01_004CB320_003CE3D0(void);
 extern void func_L01_004CB358_003CE3D0(void);
 extern int func_003D3CB0(int, void *, int, M_3CC220 *, L_3CC220 *);
@@ -982,7 +982,7 @@ void func_L01_003CE3D0(M_3CE3D0_003CE3D0 *m) {
             }
         }
         vec_add_ba(&np, m->pos, v);
-        func_L01_00446760_003CE3D0(&l, (M_3CC220 *)m->obj, 1, (f32 *)v, v->f14);
+        func_L01_00446760_003CE3D0(&l, (M_3CC220 *)m->obj, 1, v->f14, (f32 *)v);
         l.b18 = 1;
         l.h1A = m->hAA;
         o = m->obj;
@@ -1240,7 +1240,7 @@ void func_L01_003CEE90(Obj_3CEE90 *a0) {
             rf = row->f70;
         }
         tp = &t;
-        func_L01_00446760(tp, (M_3CC220 *)a0, 0x10000, (f32 *)p3, rf);
+        func_L01_00446760(tp, (M_3CC220 *)a0, 0x10000, rf, (f32 *)p3);
         t.b19 = 1;
         t.h1A = a0->h[0xAA / 2];
         t.b18 = 0;

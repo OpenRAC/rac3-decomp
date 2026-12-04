@@ -17,7 +17,7 @@ extern s32 func_00382498(s32, s32);
 extern s32 func_00382468(s32);
 extern f32 func_003824E0(f32, f32);
 extern void func_0038CDF8(void *, void *, void *, f32);
-extern u8 *func_L01_004713C8_00449BA8(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_004713C8_00449BA8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 func_L01_00447938_00449BA8(void *, s32, void *, void *, f32);
 
 void func_L01_00449BA8(void *obj, vu0_v4 *pos, void *arg2, s32 arg3, s32 lo, s32 hi) {
@@ -44,7 +44,7 @@ void func_L01_00449BA8(void *obj, vu0_v4 *pos, void *arg2, s32 arg3, s32 lo, s32
                 c.z += 0.008f;
                 func_00382580(&b, 0.0f, p->a.w);
                 vec_add_ab(&a, &a, &b);
-                q = func_L01_004713C8_00449BA8(&a, &c, (func_00382498(lo, hi) * 5 + 2) / 6, arg3, func_00382468(10), 0x2F, 0, 1, 63000.00390625f, 105000.0f, 0.0f);
+                q = func_L01_004713C8_00449BA8(&a, &c, (func_00382498(lo, hi) * 5 + 2) / 6, arg3, func_00382468(10), 0x2F, 0, 63000.00390625f, 105000.0f, 0.0f, 1);
             } else {
                 *(vu0_q *)&a = *(vu0_q *)&p->a;
                 *(vu0_q *)&b = *(vu0_q *)&p->b;
@@ -59,7 +59,7 @@ void func_L01_00449BA8(void *obj, vu0_v4 *pos, void *arg2, s32 arg3, s32 lo, s32
                 func_00382760(&d, 0.008f, r1, r2);
                 vec_add_ab(&d, &d, pos);
                 d.z += 0.008f;
-                q = func_L01_004713C8_00449BA8(&c, &d, (func_00382498(lo, hi) * 5 + 2) / 6, arg3, func_00382468(10), 0x2F, 0, 1, 63000.00390625f, 105000.0f, 0.0f);
+                q = func_L01_004713C8_00449BA8(&c, &d, (func_00382498(lo, hi) * 5 + 2) / 6, arg3, func_00382468(10), 0x2F, 0, 63000.00390625f, 105000.0f, 0.0f, 1);
             }
             if (q) {
                 q[3] = 0x48;
@@ -75,7 +75,7 @@ void func_L01_00449BA8(void *obj, vu0_v4 *pos, void *arg2, s32 arg3, s32 lo, s32
                 func_00382760(&a, 0.008f, r1, r2);
                 vec_add_ab(&a, &a, pos);
                 a.z += 0.008f;
-                q = func_L01_004713C8_00449BA8(&pts[i], &a, (func_00382498(lo, hi) * 5 + 2) / 6, arg3, func_00382468(10), 0x2F, 0, 1, 42000.0f, 84000.0f, 0.0f);
+                q = func_L01_004713C8_00449BA8(&pts[i], &a, (func_00382498(lo, hi) * 5 + 2) / 6, arg3, func_00382468(10), 0x2F, 0, 42000.0f, 84000.0f, 0.0f, 1);
                 if (q) {
                     q[3] = 0x48;
                     q[2] = D_L01_00221098_00449BA8.tex[func_00382468(4)];

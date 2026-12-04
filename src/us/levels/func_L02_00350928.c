@@ -18,7 +18,7 @@ extern void func_00389158(void *,void *,void *,f32);
 extern s32 func_0039FE80(s32,s32,void *);
 extern void func_003886E8(void *,void *,f32);
 extern u8 *func_0037E0B8(void *);
-extern void func_L01_00443628(void *,void *,s32,void *,f32);
+extern void func_L01_00443628(void *,void *,s32,f32,void *);
 extern void func_003CF790(void *,s32,void *,void *,f32);
 extern void func_003BEBF8(void *,f32,f32);
 extern f32 func_00388770(void *);
@@ -78,7 +78,7 @@ void func_L02_00350928(u8 *m) {
     func_003886E8(&u.ray.seg[1],&u.ray.seg[1],2.0f);
     u.ray.seg[1].w=5627.925f;
     dmg=func_0037E0B8(*(void **)(m+0xB8))[0x15];
-    func_L01_00443628(u.ray.hit,m,0x10001,&u.ray.seg[1],dmg);
+    func_L01_00443628(u.ray.hit,m,0x10001,dmg,&u.ray.seg[1]);
     u.ray.hit[0x19]=1;
     *(u16 *)(u.ray.hit+0x1A)=*(u16 *)(m+0xAA);
     u.ray.hit[0x18]=0;

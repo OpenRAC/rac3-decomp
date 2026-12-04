@@ -84,7 +84,7 @@ void func_L01_0035C098(u8 *m) {
     extern void func_L01_0035C6B0(char *);
     extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
     extern void func_0038CE20(void *, void *, f32);
-    extern void func_L01_00446760(void *, void *, s32, void *, f32);
+    extern void func_L01_00446760(void *, void *, s32, f32, void *);
     extern s32 func_003C4B50(void *);
     extern void func_L01_0034C9F0(void *, s32, void *);
     extern void func_003D4D00(void *, s32, void *, void *, f32);
@@ -120,7 +120,7 @@ void func_L01_0035C098(u8 *m) {
                 *(s128 *)&temp = v->velocity;
                 func_0038CE20(&temp, &temp, 0.5f);
                 temp.w = 5627.9248046875f;
-                func_L01_00446760(&shared.damage, m, v->life, &temp, v->damage);
+                func_L01_00446760(&shared.damage, m, v->life, v->damage, &temp);
                 shared.damage.gun = v->gun;
                 shared.damage.flag = 1;
                 shared.damage.cls = *(u16 *)(m+0xAA);
@@ -138,7 +138,7 @@ void func_L01_0035C098(u8 *m) {
                 *(s128 *)&temp = v->velocity;
                 func_0038CE20(&temp, &temp, 0.5f);
                 temp.w = 5627.9248046875f;
-                func_L01_00446760(&shared.damage, m, v->life, &temp, v->damage);
+                func_L01_00446760(&shared.damage, m, v->life, v->damage, &temp);
                 shared.damage.gun = v->gun;
                 shared.damage.flag = 1;
                 shared.damage.cls = *(u16 *)(m+0xAA);

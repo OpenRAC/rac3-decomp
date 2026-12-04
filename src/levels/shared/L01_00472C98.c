@@ -1311,7 +1311,7 @@ void func_L01_00475910(u8 *p) {
     extern f32 func_0038D0B0(f32);
     extern u8 func_00382498(s32, s32);
     extern s32 func_00382468(s32);
-    extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern s32 func_0038CB00(void *);
     extern void func_003CD250(u8 *);
     f32 pos[4], vel[4];
@@ -1341,7 +1341,7 @@ void func_L01_00475910(u8 *p) {
             vel[2] = 0.0f;
             life = (func_00382498(10, 30) * 5 + 2) / 6;
             spin = func_00382498(-2, -4);
-            created = func_L01_004713C8(pos, velocity, life, 0x202020, spin, 127, 0, 0, 189000.0f, 84000.0f, 0.0f);
+            created = func_L01_004713C8(pos, velocity, life, 0x202020, spin, 127, 0, 189000.0f, 84000.0f, 0.0f, 0);
             if (created) {
                 created[2] = D_L01_002210F4[0][0];
                 created[3] = func_00382468(6) ? 72 : 68;
@@ -1492,7 +1492,7 @@ void func_L01_004760C8(u8 *particle)
     extern f32 func_0038D098(f32);
     extern f32 func_0038D0B0(f32);
     extern u8 func_00382498(s32, s32);
-    extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern s32 func_0038CB00(void *);
     extern void func_003CD250(u8 *);
     vu0_v4 pos, velocity;
@@ -1522,7 +1522,7 @@ void func_L01_004760C8(u8 *particle)
             velocity.z = 0.0f;
             life = (func_00382498(10, 30) * 5 + 2) / 6;
             spin = func_00382498(-2, -4);
-            created = func_L01_004713C8(&pos, vp, life, 0x303030, spin, 127, 0, 0, 189000.0f, 84000.0f, 0.0f);
+            created = func_L01_004713C8(&pos, vp, life, 0x303030, spin, 127, 0, 189000.0f, 84000.0f, 0.0f, 0);
             if (created) {
                 u8 texture = D_L01_002210F4[0][0];
                 created[3] = 0x48;

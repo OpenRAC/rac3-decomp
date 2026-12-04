@@ -285,14 +285,14 @@ extern void func_0038CF68(void *, void *, f32);
 extern f32 func_0038CF38(void *, void *);
 extern s32 func_L01_0040E020(void *);
 extern void func_003C2880(void *);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_004CB320(void);
 extern void func_L01_004CB358(void);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
 extern f32 func_0038CEA8(void *);
 extern void func_L13_003B3F58(u8 *);
 extern s32 func_00382498(s32, s32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern f32 func_003824E0(f32, f32);
 extern void func_L01_00404808(void *, void *);
 extern void func_L13_003B3DA8(void *);
@@ -335,7 +335,7 @@ void func_L13_003B40A0(u8 *self) {
         }
     }
     func_0038CF68(&c, v, 1.0f);
-    func_L01_00446760(&info, self, *(s32 *)(v + 0x20), &c, (f32)v[0x24]);
+    func_L01_00446760(&info, self, *(s32 *)(v + 0x20), (f32)v[0x24], &c);
     info.x18 = 1;
     info.x19 = 1;
     info.x1A = *(u16 *)(self + 0xAA);
@@ -398,8 +398,8 @@ void func_L13_003B40A0(u8 *self) {
         s32 n;
 
         n = (func_00382498(lo, hi) * 5 + 2) / 6;
-        p = func_L01_004713C8(&a, D_L13_001D66B0, n, 0x96309, func_00382498(-5, 5), 0x4F, 0, 0, 262500.0f, 0.0f,
-                              -0.00040000002f);
+        p = func_L01_004713C8(&a, D_L13_001D66B0, n, 0x96309, func_00382498(-5, 5), 0x4F, 0, 262500.0f, 0.0f, -0.00040000002f,
+                              0);
         if (p != 0) {
             p[2] = D_L13_0021EF18.x1A0[func_00382498(0, 3)];
         }
@@ -413,8 +413,8 @@ void func_L13_003B40A0(u8 *self) {
         d.y += func_003824E0(-0.2f, 0.2f);
         d.z += func_003824E0(-0.2f, 0.2f);
         n = (func_00382498(lo, hi) * 5 + 2) / 6;
-        p = func_L01_004713C8(&d, D_L13_001D66B0, n, 0x509650, func_00382498(-5, 5), 0x4F, 0, 0, 262500.0f, 0.0f,
-                              -0.00040000002f);
+        p = func_L01_004713C8(&d, D_L13_001D66B0, n, 0x509650, func_00382498(-5, 5), 0x4F, 0, 262500.0f, 0.0f, -0.00040000002f,
+                              0);
         if (p != 0) {
             p[2] = D_L13_0021EF18.x184[5];
         }

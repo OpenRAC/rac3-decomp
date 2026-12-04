@@ -492,7 +492,7 @@ void func_L01_003DA6E8(u8 *obj) {
     extern void func_L01_004C7D98(void *,void *);
     extern void func_0038CE20(void *,void *,f32);
     extern void func_0038CF68(void *,void *,f32);
-    extern u8 *func_L01_004713C8(void *,void *,s32,s32,s32,s32,s32,s32,f32,f32,f32);
+    extern u8 *func_L01_004713C8(void *,void *,s32,s32,s32,s32,s32,f32,f32,f32,s32);
     extern u8 *func_L01_004669B0(void *,s32,void *,s32,s32,f32,f32,f32,f32);
     extern void func_L01_003DB200(void *,void *);
     extern s32 func_0013D3E0(void);
@@ -512,7 +512,7 @@ void func_L01_003DA6E8(u8 *obj) {
         func_0038CE20(&vel,&vel,func_003824E0(0.4f,1.0f)*0.020000001415610313f);
         if(func_00382468(4)) color=func_00382498(64,100)|0x5F404000;
         else color=(func_00382498(150,100)<<16)|0x5F002C2C;
-        particle=func_L01_004713C8(&pos,&vel,(func_00382498(10,15)*5+2)/6,color,1,79,0,0,58800.0f,27299.998046875f,0.0f);
+        particle=func_L01_004713C8(&pos,&vel,(func_00382498(10,15)*5+2)/6,color,1,79,0,58800.0f,27299.998046875f,0.0f,0);
         if(particle)particle[2]=D_L01_00221098[0x5B][0];
     }
     func_L01_004C7D98(obj+0x10,&vel);
@@ -585,7 +585,7 @@ void func_L01_003DABC8(u8 *self) {
     extern s32 func_003A52A0(s32, s32, void *);
     extern s32 func_003D4D00(void *, s32, f32, void *, s32);
     extern void func_0038CF68(void *, void *, f32);
-    extern void func_L01_00446760(void *, void *, s32, void *, f32);
+    extern void func_L01_00446760(void *, void *, s32, f32, void *);
     extern void func_L01_00446978(void *, void *);
     extern void func_L01_00424D88(s32);
     extern void func_003C2880(void *);
@@ -654,7 +654,7 @@ void func_L01_003DABC8(u8 *self) {
                 vec_sub_ba(&velocity, moby + 0x10, self + 0x10);
                 func_0038CF68(&velocity, &velocity, 1.0f);
                 func_0038CF68(&damage, &damage, 1.0f);
-                func_L01_00446760(&damage, self, 0x1010000, &velocity, ((Weapon_003DABC8 *)((u32)D_L01_002C5600_003DABC8 + D_001425C0[0x8F] * sizeof(Weapon_003DABC8)))->power * 0.2f);
+                func_L01_00446760(&damage, self, 0x1010000, ((Weapon_003DABC8 *)((u32)D_L01_002C5600_003DABC8 + D_001425C0[0x8F] * sizeof(Weapon_003DABC8)))->power * 0.2f, &velocity);
                 damage.flags = 1;
                 *(vu0_q *)&damage.direction = *(vu0_q *)&velocity;
                 damage.direction.w = 5627.9248046875f;
@@ -1003,7 +1003,7 @@ void func_L01_003DBC80(void *object) {
     extern f32 func_0038DB00(f32, f32);
     extern void func_L01_003DC780(void *, void *);
     extern void func_L01_003DC400(u8 *, u8 *, void *);
-    extern void func_L01_00446760(void *, void *, u32, void *, f32);
+    extern void func_L01_00446760(void *, void *, u32, f32, void *);
     extern void func_L01_00446978(void *, void *);
     extern f32 func_00382538(void);
     extern f32 func_0038D098(f32);
@@ -1054,7 +1054,7 @@ acquire:
     else *(f32 *)(self + 0xF0) = func_0038DB00(*(f32 *)(self + 0xF0), D_L01_001DF51C);
     func_L01_003DC780(self, v);
     vec_add_ba(&w.next, self + 0x10, &v->direction);
-    func_L01_00446760(&w.hit, *(void **)(self + 0xB8), 0x20000001, v, v->life);
+    func_L01_00446760(&w.hit, *(void **)(self + 0xB8), 0x20000001, v->life, v);
     w.hit.kind = 3;
     w.hit.cls = *(u16 *)(self + 0xAA);
     w.hit.position.x = func_0038D098(func_00382538()) * 4.000000476837158f;
@@ -1085,7 +1085,7 @@ acquire:
             other = D_L01_001EEA80[i];
             if (*(s16 *)(other + 0xAA) == 0x1AE6) {
                 if (weak) {
-                    func_L01_00446760(&w.special, *(void **)(self + 0xB8), 1, v, 9999.0f);
+                    func_L01_00446760(&w.special, *(void **)(self + 0xB8), 1, 9999.0f, v);
                     w.special.kind = 3;
                     w.special.cls = *(u16 *)(self + 0xAA);
                     func_L01_00446978(other, &w.special);
@@ -2600,7 +2600,7 @@ void func_L01_003DF8C0(u8 *m) {
     extern f32 func_L01_00443A18(f32, f32);
     extern s32 func_L01_00470668(u8 *, void *, s32, f32);
     extern s32 func_L01_002FB660(u8 *, void *, s32, s32, s32, s32);
-    extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+    extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     extern f32 func_0038DAB8(f32, f32);
     extern void func_0038D890(void *, void *, void *, f32);
     extern void func_0038CE90(void *, void *, void *);
@@ -2656,8 +2656,8 @@ void func_L01_003DF8C0(u8 *m) {
             s32 a = (s32)func_L01_00443A18(2.0f, 5.0f);
             func_0038D890(&q40, &q30, &p, angle);
             func_0038CF68(&q40, &q40, *(f32 *)(vars + 0xC) * 0.30000001f);
-            part = func_L01_004713C8(m + 0x10, &q40, (func_00382498(20, 27) * 5 + 2) / 6, *(u32 *)(vars + 0x60), a, 0x4F, 0, 1,
-                                     *(f32 *)(vars + 0xC) * 231000.0f, *(f32 *)(vars + 0xC) * 252000.02f, 0.0f);
+            part = func_L01_004713C8(m + 0x10, &q40, (func_00382498(20, 27) * 5 + 2) / 6, *(u32 *)(vars + 0x60), a, 0x4F, 0, *(f32 *)(vars + 0xC) * 231000.0f,
+                                     *(f32 *)(vars + 0xC) * 252000.02f, 0.0f, 1);
             if (part != 0) {
                 part[2] = D_L01_00221098[0x5C][0];
             }
@@ -2686,8 +2686,8 @@ void func_L01_003DF8C0(u8 *m) {
                 func_0038D890(&v50, &q40, &p, angle);
                 func_0038CF68(&v50, &v50, func_003824E0(5.0f, 9.0f) * 0.020000001f * *(f32 *)(vars + 0xC));
                 if (i % 3 == 0) {
-                    part = func_L01_004713C8(&q20, &v50, (func_00382498(20, 27) * 5 + 2) / 6, *(u32 *)(vars + 0x60), a, 0x4F, 0, 1,
-                                             *(f32 *)(vars + 0xC) * 231000.0f, *(f32 *)(vars + 0xC) * 252000.02f, 0.0f);
+                    part = func_L01_004713C8(&q20, &v50, (func_00382498(20, 27) * 5 + 2) / 6, *(u32 *)(vars + 0x60), a, 0x4F, 0, *(f32 *)(vars + 0xC) * 231000.0f,
+                                             *(f32 *)(vars + 0xC) * 252000.02f, 0.0f, 1);
                     if (part != 0) {
                         part[2] = D_L01_00221098[0x5C][0];
                     }
@@ -2699,8 +2699,8 @@ void func_L01_003DF8C0(u8 *m) {
                 s32 a = (s32)func_L01_00443A18(2.0f, 5.0f);
                 func_0038D890(&v50, &q40, &p, angle);
                 func_0038CF68(&v50, &v50, *(f32 *)(vars + 0xC) * 0.30000001f);
-                part = func_L01_004713C8(&q20, &v50, (func_00382498(20, 27) * 5 + 2) / 6, *(u32 *)(vars + 0x60), a, 0x4F, 0, 1,
-                                         *(f32 *)(vars + 0xC) * 231000.0f, *(f32 *)(vars + 0xC) * 252000.02f, 0.0f);
+                part = func_L01_004713C8(&q20, &v50, (func_00382498(20, 27) * 5 + 2) / 6, *(u32 *)(vars + 0x60), a, 0x4F, 0, *(f32 *)(vars + 0xC) * 231000.0f,
+                                         *(f32 *)(vars + 0xC) * 252000.02f, 0.0f, 1);
                 if (part != 0) {
                     part[2] = D_L01_00221098[0x5C][0];
                 }

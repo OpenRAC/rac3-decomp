@@ -48,7 +48,7 @@ void func_L01_00472100(u8 *p) {
     extern f32 func_00388978(f32);
     extern u8 func_0037E208(s32, s32);
     extern s32 func_0037E1D8(s32);
-    extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern s32 func_003883C8(void *);
     extern void func_003C7CE0(u8 *);
     f32 pos[4], vel[4];
@@ -78,7 +78,7 @@ void func_L01_00472100(u8 *p) {
             vel[2] = 0.0f;
             life = (func_0037E208(10, 30));
             spin = func_0037E208(-2, -4);
-            created = func_L01_0046DCB8(pos, velocity, life, 0x202020, spin, 127, 0, 0, 189000.0f, 84000.0f, 0.0f);
+            created = func_L01_0046DCB8(pos, velocity, life, 0x202020, spin, 127, 0, 189000.0f, 84000.0f, 0.0f, 0);
             if (created) {
                 created[2] = D_L01_00221174_00472100[0][0];
                 created[3] = func_0037E1D8(6) ? 72 : 68;

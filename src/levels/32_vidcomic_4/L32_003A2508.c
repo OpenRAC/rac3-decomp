@@ -809,7 +809,7 @@ __asm__(".extern D_L32_001DE8A0, 4");
 extern f32 func_00382538(void);
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, f32, f32, s32, s32, s32, f32, s32);
+extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 void func_L32_003A3CA8(void *arg0) {
     u8 *o = *(u8 **)((u8 *)arg0 + 0x68);
@@ -833,8 +833,8 @@ void func_L32_003A3CA8(void *arg0) {
         v.y = fabs_asm(r * func_0038D0B0(ang) * 0.6f) - 0.2f;
         vec_add_ab(&v, &v, o + 0x1C0);
         n = (func_00382498(10, 30) * 5 + 2) / 6;
-        p = func_L01_004713C8(&v, &w, n, 0x804020, 210000.0f, 84000.0f, func_00382498(-2, -4), 0x7F,
-                              0, 0.0f, 0);
+        p = func_L01_004713C8(&v, &w, n, 0x804020, func_00382498(-2, -4), 0x7F, 0, 210000.0f,
+                              84000.0f, 0.0f, 0);
         if (p != 0) {
             p[2] = D_L32_0021F918[23][0];
         }

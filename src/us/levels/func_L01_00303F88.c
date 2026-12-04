@@ -111,7 +111,7 @@ extern void func_L01_0050D8F8(s32, s32);
 extern s32 func_L01_0050DA08(s32);
 extern s32 func_L01_004A6D20(void *, s32);
 extern s32 func_L01_004A72A8(s32, s32, void *, s32);
-extern void func_L01_00443628(void *, void *, s32, void *, f32);
+extern void func_L01_00443628(void *, void *, s32, f32, void *);
 extern void func_L01_00443840(void *, void *);
 extern void func_L01_004FC518_00303F88(s32, s32);
 extern void func_L01_00454298(void *, void *, void *, f32);
@@ -228,9 +228,9 @@ void func_L01_00303F88(u8 *m) {
                 func_00388830(&v, &v, 1.0f);
                 func_00388830(&info, &info, 1.0f);
                 if ((D_L01_002C5640 + D_001425C0[0x11])->b1 >= 4) {
-                    func_L01_00443628(&info, m, 0x11010000, &v, (D_L01_002C5640 + D_001425C0[0x11])->f6C);
+                    func_L01_00443628(&info, m, 0x11010000, (D_L01_002C5640 + D_001425C0[0x11])->f6C, &v);
                 } else {
-                    func_L01_00443628(&info, m, 0x01110000, &v, (D_L01_002C5640 + D_001425C0[0x11])->f6C);
+                    func_L01_00443628(&info, m, 0x01110000, (D_L01_002C5640 + D_001425C0[0x11])->f6C, &v);
                 }
                 info.v = *(vu0_v4 *)&v;
                 info.v.w = 5627.925f;

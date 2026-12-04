@@ -90,7 +90,7 @@ extern void func_003C7C38(void *);
 extern void func_003D4D00(void *, f32, s32, void *, void *);
 extern s32 func_L01_003FB640(void *, s32, void *, f32);
 extern void func_L01_00404808(void (*)(void *), void *);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern f32 func_L01_00447878(void *, void *, s32, f32, f32);
 extern void func_L01_0044C280(void *, void *, void *, s32, f32);
 extern void func_L01_004CB358(void);
@@ -138,7 +138,7 @@ void func_L02_00352418(u8 *self) {
     func_0038CE20(&st.v1, &st.v1, 2.0f);
     st.v1.w = 5627.9248f;
     ub = func_00382348(*(u8 **)(self + 0xB8))[0x15];
-    func_L01_00446760(&st.v2, self, 0x10001, &st.v1, (f32)ub);
+    func_L01_00446760(&st.v2, self, 0x10001, (f32)ub, &st.v1);
     st.b39 = 1;
     st.h3a = *(u16 *)(self + 0xAA);
     st.b38 = 0;

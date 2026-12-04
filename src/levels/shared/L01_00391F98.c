@@ -229,7 +229,7 @@ extern s32 func_003D4D00(void *, s32, void *, void *, f32);
 extern s32 func_0038CAD0(void *);
 extern void *func_00382348(void *);
 extern void func_0038CF68(void *, void *, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_0031B090(void *, s32, s32);
 typedef struct { u8 pad[0x6C]; f32 damage; u8 pad70[0x80]; } Gun_392328;
 extern Gun_392328 D_L01_002C5600_00392328[];
@@ -346,7 +346,7 @@ void func_L01_00392328(Mb_392328 *self) {
                     func_0038CF68(&d30, &d30, 1.0f);
                     ip = (u8 *)&info;
                     func_0038CF68(ip, ip, 2.0f);
-                    func_L01_00446760(ip, self, 0x01030000, &d30, ((Gun_392328 *)((s32)D_L01_002C5600_00392328 + D_001425C0_00392328[0x57] * 240))->damage);
+                    func_L01_00446760(ip, self, 0x01030000, ((Gun_392328 *)((s32)D_L01_002C5600_00392328 + D_001425C0_00392328[0x57] * 240))->damage, &d30);
                     info.v = d30;
                     info.f20 = 1;
                     t = 3;
@@ -1518,7 +1518,7 @@ extern void func_L01_00443B88(V4_395020 *v, f32 a, f32 b);
 extern f32 func_003824E0(f32 a, f32 b);
 extern f32 func_L01_00443A18(f32 a, f32 b);
 extern s32 func_00382468(s32 a);
-extern u8 *func_L01_004713C8(void *pos, V4_395020 *vel, s32 life, s32 col, s32 d, s32 e, s32 f, f32 a, f32 b, s32 g, f32 c);
+extern u8 *func_L01_004713C8(void *pos, V4_395020 *vel, s32 life, s32 col, s32 d, s32 e, s32 f, f32 a, f32 b, f32 c, s32 g);
 
 /* whip_wave_dark_puffs: four casts of black then violet puffs from the V5 shock wave */
 void func_L01_00395020(void *pos) {
@@ -1542,14 +1542,14 @@ void func_L01_00395020(void *pos) {
         scale = 1.25f;
         d = (s32)func_L01_00443A18(2.0f, 3.0f);
         p = func_L01_004713C8(pos, &vel, 0x32, 0, d, 0x7F, 0x7F,
-                              func_003824E0(0.800000011921f, scale) * 210000.0f * size, size * 2100.0f, 6, 0.00624000048f);
+                              func_003824E0(0.800000011921f, scale) * 210000.0f * size, size * 2100.0f, 0.00624000048f, 6);
         if (p != 0) {
             p[3] = 0x44;
             p[2] = D_L01_00221098_00395020.puff_tex[0];
         }
         d = (s32)func_L01_00443A18(2.0f, 3.0f);
         p = func_L01_004713C8(pos, &vel, 0x32, 0x7C0030, d, 0x30, 0x30,
-                              func_003824E0(0.800000011921f, scale) * 210000.0f * scale * size, size * 4200.0f, 0, 0.00624000048f);
+                              func_003824E0(0.800000011921f, scale) * 210000.0f * scale * size, size * 4200.0f, 0.00624000048f, 0);
         if (p != 0) {
             p[3] = 0x44;
             p[2] = D_L01_00221098_00395020.puff_tex[0];
@@ -1595,7 +1595,7 @@ void func_L01_00395288(void *pos, s32 high) {
             col_a = 0x273538; col_b = 0x263438;
         }
         if (pick != 0) col_a = col_b;
-        p = func_L01_004713C8(pos, &vel, (func_00382498(90, 150) * 5 + 2) / 6, col_a, -2, 0x7F, 0x7F, size * 210000.0f, size * 210000.0f, 0, 0.00624000048f);
+        p = func_L01_004713C8(pos, &vel, (func_00382498(90, 150) * 5 + 2) / 6, col_a, -2, 0x7F, 0x7F, size * 210000.0f, size * 210000.0f, 0.00624000048f, 0);
         if (p != 0) {
             u8 tex = D_L01_00221098_00395288.rock_tex[func_00382468(3) + 10];
             p[3] = 0x44;
@@ -1785,7 +1785,7 @@ void func_L01_003954E0(M_3954E0 *self) {
                     vec_sub_ba(&c0.v, obj + 0x10, D_001A71A0[0] + 0x10);
                     func_0038CF68(&c0.v, &c0.v, 1.0f);
                     func_0038CF68(&info, &info, 1.0f);
-                    func_L01_00446760(&info, self, 0x1110000, &c0.v, (D_L01_002C5600 + D_001425C0[0x87])->damage);
+                    func_L01_00446760(&info, self, 0x1110000, (D_L01_002C5600 + D_001425C0[0x87])->damage, &c0.v);
                     *(vu0_q *)&info.dir = *(vu0_q *)&c0.v;
                     info.dir.w = 5627.9248f;
                     info.kind = 5;

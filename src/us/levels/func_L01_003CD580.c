@@ -301,7 +301,7 @@ extern void func_L01_0040C7A0(void *, void *);
 extern M_3CC220 *D_L01_001EAA18[];
 extern G_3CC220 D_L01_001EAA00;
 extern void func_00388830(f32 *, void *, f32);
-extern void func_L01_00443628(L_3CC220 *, M_3CC220 *, int, f32 *, f32);
+extern void func_L01_00443628(L_3CC220 *, M_3CC220 *, int, f32, f32 *);
 extern void func_L01_004CB320(void);
 extern void func_L01_004CB358(void);
 extern int func_003CE740(int, void *, int, M_3CC220 *, L_3CC220 *);
@@ -390,7 +390,7 @@ extern f32 D_L01_001DF208_003CE3D0;
 extern s32 D_L01_001DFB40_003CE3D0;
 extern s32 D_001D545C;
 extern M_3CC220 *D_L01_001EAA18_003CE3D0[];
-extern void func_L01_00446760_003CE3D0(L_3CC220 *, M_3CC220 *, int, f32 *, f32);
+extern void func_L01_00446760_003CE3D0(L_3CC220 *, M_3CC220 *, int, f32, f32 *);
 extern void func_L01_004CB320_003CE3D0(void);
 extern void func_L01_004CB358_003CE3D0(void);
 extern int func_003CE740(int, void *, int, M_3CC220 *, L_3CC220 *);
@@ -584,7 +584,7 @@ void func_L01_003CD580(Obj_3CEE90 *a0) {
             rf = row->f70;
         }
         tp = &t;
-        func_L01_00443628(tp, (M_3CC220 *)a0, 0x10000, (f32 *)p3, rf);
+        func_L01_00443628(tp, (M_3CC220 *)a0, 0x10000, rf, (f32 *)p3);
         t.b19 = 1;
         t.h1A = a0->h[0xAA / 2];
         t.b18 = 0;

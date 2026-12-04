@@ -11,7 +11,7 @@ typedef struct { u8 pad[0x30]; u8 a,b; short c; u16 flags; u16 pad36; U64 data; 
 #include "vu0.h"
 
 extern void func_L01_004450F0(void *, s32, s32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_004CB320(void);
 extern void func_L01_004CB358(void);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
@@ -38,7 +38,7 @@ void func_L09_00350718(u8 *a0) {
     switch (a0[0x20]) {
     case 0:
         vec_add_ba(&v90, a0 + 0x10, st);
-        func_L01_00446760(vA0, a0, 0x10001, st, *(f32 *)(st + 0x14));
+        func_L01_00446760(vA0, a0, 0x10001, *(f32 *)(st + 0x14), st);
         *(u16 *)(vA0 + 0x1A) = *(u16 *)(a0 + 0xAA);
         func_L01_004CB320();
         hit = func_003D3CB0(a0 + 0x10, &v90, 0, a0, vA0);

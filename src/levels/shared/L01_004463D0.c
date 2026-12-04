@@ -146,7 +146,7 @@ void func_L01_00446748(u8 *a, s32 b, s32 c, f32 d) {
 /* localdecomp:start func_L01_00446760 */
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_443;
 typedef struct { V4_443 v; s32 a; s32 b; s32 pad; f32 f; s32 one; } S443;
-void func_L01_00446760(S443 *p, s32 a, s32 b, V4_443 *v, f32 f) {
+void func_L01_00446760(S443 *p, s32 a, s32 b, f32 f, V4_443 *v) {
     p->a = a;
     p->b = b;
     p->f = f;
@@ -176,7 +176,7 @@ typedef struct {
 int func_L01_00446780(void *owner, f32 radius, f32 *start, s32 queryMode, f32 distance, f32 scale,
                       s32 first, s32 second, s32 mode) {
     extern void func_0038CF68(void *, void *, float);
-    extern void func_L01_00446760(S443 *, s32, s32, V4_443 *, f32);
+    extern void func_L01_00446760(S443 *, s32, s32, f32, V4_443 *);
     extern float func_0038D098(float);
     extern float func_0038D0B0(float);
     extern void func_0038CE20(void *, void *, float);
@@ -201,7 +201,7 @@ int func_L01_00446780(void *owner, f32 radius, f32 *start, s32 queryMode, f32 di
     }
     func_0038CE20(&direction, &direction, scale);
     direction.f[3] = 5627.9248046875f;
-    func_L01_00446760((S443 *)&query, (s32)object, queryMode, (V4_443 *)&direction, distance);
+    func_L01_00446760((S443 *)&query, (s32)object, queryMode, distance, (V4_443 *)&direction);
     query.first = first;
     query.second = second;
     query.objectId = *(u16 *)(object + 0xAA);

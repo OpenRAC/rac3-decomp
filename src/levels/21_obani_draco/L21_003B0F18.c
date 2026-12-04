@@ -95,7 +95,7 @@ u8 *func_L21_003B1118(u8 *arg0, s32 arg1, vu0_v4 pos, vu0_v4 dir, f32 unused, f3
 
 /* localdecomp:start func_L21_003B1280 */
 extern s32 func_00382498(s32, s32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern u8 D_001D66B0;
 extern u8 *D_0021E644[];
 
@@ -106,7 +106,7 @@ void func_L21_003B1280(u8 *arg0) {
 
     pos = arg0 + 0x10;
     life = func_00382498(0x14, 0x1E);
-    r = func_L01_004713C8(pos, &D_001D66B0, life, 0x7FFFFFFF, func_00382498(-5, 5), 0x4F, 0, 0, 210000.0f, 0.0f, -0.00040000002f);
+    r = func_L01_004713C8(pos, &D_001D66B0, life, 0x7FFFFFFF, func_00382498(-5, 5), 0x4F, 0, 210000.0f, 0.0f, -0.00040000002f, 0);
     if (r != 0) {
         r[2] = D_0021E644[0][3];
     }

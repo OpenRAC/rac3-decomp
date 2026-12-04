@@ -245,7 +245,7 @@ extern s32 func_L01_004CB2D8(void);
 extern void func_L01_004CAB30(void *, void *);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern void func_0038CF68(void *, void *, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_00446978(void *, void *);
 extern void func_L01_0034C9F0(void *, s32, void *);
 extern void func_L01_0032DED0(u8 *, s32);
@@ -289,9 +289,9 @@ void func_L01_0032CB38(u8 *moby) {
                 weapon = &D_L01_002C5600_0032CB38[D_001425C0[0x15]];
                 dmg = weapon->damage;
                 if (weapon->tier >= 2)
-                    func_L01_00446760(&frame.damage, moby, 0x10010000, &frame.direction, dmg);
+                    func_L01_00446760(&frame.damage, moby, 0x10010000, dmg, &frame.direction);
                 else
-                    func_L01_00446760(&frame.damage, moby, 0x10000, &frame.direction, dmg);
+                    func_L01_00446760(&frame.damage, moby, 0x10000, dmg, &frame.direction);
                 frame.damage.type = 1;
                 frame.damage.mode = 3;
                 frame.damage.source = *(u16 *)(moby + 0xAA);

@@ -93,7 +93,7 @@ void func_L01_0035F480(Moby_0035F480 *m) {
     extern void func_0038CF68(void *, void *, f32);
     extern s32 func_003D4D00(void *, s32, void *, void *, f32);
     extern void *func_00382348(void *);
-    extern void func_L01_00446760(Info_0035F480 *, void *, s32, void *, f32);
+    extern void func_L01_00446760(Info_0035F480 *, void *, s32, f32, void *);
     extern void func_L01_00446978(void *, Info_0035F480 *);
     extern void func_L01_0031B090(void *, s32, s32);
     extern void func_003C2880(void *);
@@ -247,7 +247,7 @@ void func_L01_0035F480(Moby_0035F480 *m) {
                 if (v->big != 0) {
                     dmg = 2000.0f;
                 }
-                func_L01_00446760(&info, m, 0x1030000, &vel, dmg);
+                func_L01_00446760(&info, m, 0x1030000, dmg, &vel);
                 info.vec = vel;
                 info.flag = 1;
                 info.vec.w = 5627.9248f;
@@ -1714,7 +1714,7 @@ extern u8 D_L01_001D66B0[8];
 extern s32 func_L01_003FB640(void *position, s32 mask, u8 *skip, f32 radius);
 extern s32 func_003C4B50(Moby_3631C8 *moby);
 extern DamageRecord_3631C8 *func_00382348(Moby_3631C8 *moby);
-extern void func_L01_00446760(DamageInfo_3631C8 *info, u8 *attacker, s32 flags, void *push, f32 damage);
+extern void func_L01_00446760(DamageInfo_3631C8 *info, u8 *attacker, s32 flags, f32 damage, void *push);
 extern void func_L01_00446978(Moby_3631C8 *moby, DamageInfo_3631C8 *info);
 extern s32 func_L01_00363E10(s32 value);
 
@@ -1756,7 +1756,7 @@ void func_L01_003631C8(u8 *moby)
                     if (class_id != 0x1F7) {
                         record = func_00382348(D_L01_001EAA00.moby);
                         /* a 1-damage hit with flag 0x8000000 */
-                        func_L01_00446760(&info, moby, 0x8000000, D_L01_001D66B0, 1.0f);
+                        func_L01_00446760(&info, moby, 0x8000000, 1.0f, D_L01_001D66B0);
                         info.b19 = 1;
                         info.source_class = *(s16 *)(moby + 0xAA);
                         info.b18 = 0;

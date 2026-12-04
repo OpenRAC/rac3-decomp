@@ -9,7 +9,7 @@ extern f32 func_0038D0B0(f32);
 extern void func_003D4D00(void *, s32, void *, void *, f32);
 
 /* localdecomp:start func_L09_003BE228 */
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 
 void func_L09_003BE228(u8 *obj) {
     vu0_v4 v;
@@ -26,7 +26,7 @@ void func_L09_003BE228(u8 *obj) {
     u.y = func_0038D0B0(*(f32 *)(obj + 0xF8)) * 3.0f;
     u.z = 0.5f;
     u.w = 5627.9248f;
-    func_L01_00446760(buf, obj, 0x10001, &u, p[0x44]);
+    func_L01_00446760(buf, obj, 0x10001, p[0x44], &u);
     func_003D4D00(&v, 0, obj, buf, 3.5f);
 }
 /* localdecomp:end func_L09_003BE228 */

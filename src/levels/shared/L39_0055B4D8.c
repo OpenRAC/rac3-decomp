@@ -45,7 +45,7 @@ extern void func_L39_0055B178(void *, void *);
 extern void func_L01_00446A70(void *, void *, s32, void *, void *, f32);
 extern s32 func_L39_00632C48(void *, f32);
 extern s32 func_L39_00648AE0(u8 *, s32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_0038CFB8(void *, void *, f32);
 extern void func_L01_00450E48(void *, void *, f32, f32, f32);
 extern s32 func_L01_00446BF0(void *, void *, void *, void *, void *, void *, s32);
@@ -363,7 +363,7 @@ void func_L39_0055B4D8(O_0055B4D8 *m) {
             s3.x = func_0038D098(yaw);
             s3.y = func_0038D0B0(yaw);
             s3.z = 0.0f;
-            func_L01_00446760(&s0, m, 0x10001, &s3, dmg);
+            func_L01_00446760(&s0, m, 0x10001, dmg, &s3);
             func_0038CFB8(&s0, &s0, k);
             s0.w = 5627.925f;
             ((u8 *)&s0)[0x19] = 1;
@@ -542,7 +542,7 @@ void func_L39_0055B4D8(O_0055B4D8 *m) {
             V4_0055B4D8 s2, s3, s4, s5, s6, s7;
 
             func_0038CF68(&s4, &pv->q[4], k);
-            func_L01_00446760(&s1, m, 0x10001, &s4, Weap_0055B4D8(H->b, 10)->f[0x30 / 4]);
+            func_L01_00446760(&s1, m, 0x10001, Weap_0055B4D8(H->b, 10)->f[0x30 / 4], &s4);
             s1.z = 1.0f;
             if (H->b[0x1A06] != 0) {
                 qzero(&s1);

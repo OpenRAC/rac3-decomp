@@ -142,7 +142,7 @@ extern f32 func_L39_005B4468(f32, f32);
 extern f32 func_L39_005B4410(f32, f32);
 extern s32 func_L39_005B43C8(s32, s32);
 extern s32 func_L39_005B4398(s32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, f32, f32, f32, s32, s32, s32);
+extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern u8 *func_L39_005C7B40(void *, void *, u32, s32, s32, s32, s32, s32, f32, s32);
 extern u8 D_L39_00296818[];
 extern u8 *D_L39_002968EC[];
@@ -198,7 +198,7 @@ void func_L39_00534530(void *arg0, void *pa, void *pb) {
             c = 0x2020FF;
             alpha = 0x60;
         }
-        r = func_L01_004713C8(&pos, &vel, (n * 5 + 2) / 6, c, life, size, size * 0.05f, 0.0f, alpha, 0, 0);
+        r = func_L01_004713C8(&pos, &vel, (n * 5 + 2) / 6, c, life, alpha, 0, size, size * 0.05f, 0.0f, 0);
         {
             vu0_q qa, qb;
             __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(pos));

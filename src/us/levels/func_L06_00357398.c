@@ -21,7 +21,7 @@ extern void func_L01_00441FB8(u8 *, s32, s32);
 extern void func_00388830(void *, void *, f32);
 extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern f32 func_00389380(f32, f32);
-extern void func_L01_00443628(void *, void *, s32, void *, f32);
+extern void func_L01_00443628(void *, void *, s32, f32, void *);
 extern void func_L01_004C76B8(void);
 extern void func_L01_004C76F0(void);
 extern s32 func_003CE740(void *, void *, s32, void *, void *);
@@ -71,7 +71,7 @@ void func_L06_00357398(u8 *a0) {
         }
         *(f32 *)(a0 + 0xF8) = func_00389380(*(f32 *)(a0 + 0xF8), 0.93084234f);
         vec_add_ba(&np, a0 + 0x10, v);
-        func_L01_00443628(&dd, a0, *(s32 *)(v + 0x2C), v, *(f32 *)(v + 0x14));
+        func_L01_00443628(&dd, a0, *(s32 *)(v + 0x2C), *(f32 *)(v + 0x14), v);
         dd.b18 = v[0x34];
         dd.h1A = *(u16 *)(a0 + 0xAA);
         owner = *(u8 **)(a0 + 0xB8);
@@ -91,7 +91,7 @@ void func_L06_00357398(u8 *a0) {
                     q = *(V_00357398 *)v;
                     func_003886E8(&q, &q, 2.0f);
                     q.w = 5627.925f;
-                    func_L01_00443628(&ee, a0, *(s32 *)(v + 0x2C), &q, *(f32 *)(v + 0x14));
+                    func_L01_00443628(&ee, a0, *(s32 *)(v + 0x2C), *(f32 *)(v + 0x14), &q);
                     ee.b18 = v[0x34];
                     ee.b19 = 1;
                     ee.h1A = *(u16 *)(a0 + 0xAA);
@@ -103,7 +103,7 @@ void func_L06_00357398(u8 *a0) {
                 q = *(V_00357398 *)v;
                 func_003886E8(&q, &q, 3.0f);
                 q.w = 5627.925f;
-                func_L01_00443628(&ee, a0, *(s32 *)(v + 0x2C), &q, *(f32 *)(v + 0x14));
+                func_L01_00443628(&ee, a0, *(s32 *)(v + 0x2C), *(f32 *)(v + 0x14), &q);
                 ee.b18 = v[0x34];
                 ee.b19 = 1;
                 ee.h1A = *(u16 *)(a0 + 0xAA);

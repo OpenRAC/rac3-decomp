@@ -83,7 +83,7 @@ extern f32 func_0038DB48(f32);
 extern void func_003C4098(void *, void *, void *, f32);
 extern void func_0038CE90(void *, void *, void *);
 extern f32 func_0038CEA8(void *);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L39_005FFDF8(s32);
 extern void func_L39_005FFE78(void);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
@@ -170,9 +170,9 @@ void func_L39_005617D8(S_005617D8 *self) {
             v->h12++;
         }
         if (v->f2C > 0.0f) {
-            func_L01_00446760(dir, self, 0x10001, &D_L39_00242930, 0.0f);
+            func_L01_00446760(dir, self, 0x10001, 0.0f, &D_L39_00242930);
         } else {
-            func_L01_00446760(dir, self, 0x10001, &D_L39_00242930, (f32)v->w18);
+            func_L01_00446760(dir, self, 0x10001, (f32)v->w18, &D_L39_00242930);
         }
         {
             s32 team = -1;

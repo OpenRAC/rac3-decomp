@@ -464,7 +464,7 @@ s32 func_L06_00352810(P351B10 *p, O351B10 *o) {
 /* localdecomp:start func_L06_003528B8 */
 extern void func_0038CE20(void *, void *, f32);
 extern s32 func_L01_003FB640(void *, f32, s32, u8 *);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D4D00(void *, f32, s32, void *, void *);
 extern void func_L01_00446978(void *, void *);
 extern G_00352CA0 D_L06_001E8440;
@@ -493,7 +493,7 @@ void func_L06_003528B8(u8 *a0, u8 *a1) {
         if (func_L01_003FB640(&pos, 0.8f, 1, a0)) {
             g = &D_L06_001E8440;
             if (g->target != 0 && g->target != a0) {
-                func_L01_00446760(&d, a0, 0x10001, a1 + 0x110, 5.0f);
+                func_L01_00446760(&d, a0, 0x10001, 5.0f, a1 + 0x110);
                 d.h1A = *(u16 *)(a0 + 0xAA);
                 d.b18 = 0;
                 n = func_003D4D00(&pos, 0.8f, 0, a0, 0);
@@ -521,7 +521,7 @@ void func_L06_003528B8(u8 *a0, u8 *a1) {
 #include "vu0.h"
 extern f32 func_003C3D30_00352AA0(void *, s32, s32, f32);
 extern s32 func_L01_003FB640(void *, f32, s32, u8 *);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D4D00(void *, f32, s32, void *, void *);
 extern void func_0038CF68(void *, void *, f32);
 extern void func_L01_00446978(void *, void *);
@@ -549,7 +549,7 @@ void func_L06_00352AA0(u8 *a0, u8 *a1) {
         if (func_L01_003FB640(&pos, 2.0f, 1, a0)) {
             g = &D_L06_001E8440;
             if (g->target != 0 && g->target != a0) {
-                func_L01_00446760(&d, a0, 0x10001, a1 + 0x110, 5.0f);
+                func_L01_00446760(&d, a0, 0x10001, 5.0f, a1 + 0x110);
                 d.b18 = 5;
                 d.h1A = *(u16 *)(a0 + 0xAA);
                 vec_sub_ba(&d.dir, g->target + 0x10, a0 + 0x10);
@@ -576,7 +576,7 @@ void func_L06_00352AA0(u8 *a0, u8 *a1) {
 /* localdecomp:start func_L06_00352CA0 */
 extern void func_0038CDF8(void *, void *, void *, f32);
 extern s32 func_L01_003FB640(void *, f32, s32, u8 *);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D4D00(void *, f32, s32, void *, void *);
 extern void func_0038CF68(void *, void *, f32);
 extern G_00352CA0 D_L06_001E8440;
@@ -594,7 +594,7 @@ void func_L06_00352CA0(u8 *a0, u8 *a1) {
     if (func_L01_003FB640(&p, 3.0f, 1, a0)) {
         g = &D_L06_001E8440;
         if (g->target != 0 && g->target != a0) {
-            func_L01_00446760(&d, a0, 0x10001, a1 + 0x110, 1.0f);
+            func_L01_00446760(&d, a0, 0x10001, 1.0f, a1 + 0x110);
             d.b18 = 2;
             d.h1A = *(u16 *)(a0 + 0xAA);
             vec_sub_ba(&d.dir, g->target + 0x10, a0 + 0x10);

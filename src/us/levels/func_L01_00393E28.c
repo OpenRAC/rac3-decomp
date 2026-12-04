@@ -20,7 +20,7 @@ extern s32 D_001D545C;
 extern void func_L01_00440A88(V4_395020 *v, f32 a, f32 b);
 extern f32 func_0037E250(f32 a, f32 b);
 extern s32 func_0037E1D8(s32 a);
-extern u8 *func_L01_0046DCB8(void *pos, V4_395020 *vel, s32 life, s32 col, s32 d, s32 e, s32 f, f32 a, f32 b, s32 g, f32 c);
+extern u8 *func_L01_0046DCB8(void *pos, V4_395020 *vel, s32 life, s32 col, s32 d, s32 e, s32 f, f32 a, f32 b, f32 c, s32 g);
 
 
 /* localdecomp:start func_L01_00393E28 */
@@ -60,7 +60,7 @@ void func_L01_00393E28(void *pos, s32 high) {
             col_a = 0x273538; col_b = 0x263438;
         }
         if (pick != 0) col_a = col_b;
-        p = func_L01_0046DCB8(pos, &vel, (func_0037E208(90, 150)), col_a, -2, 0x7F, 0x7F, size * 210000.0f, size * 210000.0f, 0, 0.00433333358f);
+        p = func_L01_0046DCB8(pos, &vel, (func_0037E208(90, 150)), col_a, -2, 0x7F, 0x7F, size * 210000.0f, size * 210000.0f, 0.00433333358f, 0);
         if (p != 0) {
             u8 tex = D_L01_00221118.rock_tex[func_0037E1D8(3) + 10];
             p[3] = 0x44;

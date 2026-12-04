@@ -13,7 +13,7 @@ extern void func_L01_00440A88(V4_395020 *v, f32 a, f32 b);
 extern f32 func_0037E250(f32 a, f32 b);
 extern f32 func_L01_00440918(f32 a, f32 b);
 extern s32 func_0037E1D8(s32 a);
-extern u8 *func_L01_0046DCB8(void *pos, V4_395020 *vel, s32 life, s32 col, s32 d, s32 e, s32 f, f32 a, f32 b, s32 g, f32 c);
+extern u8 *func_L01_0046DCB8(void *pos, V4_395020 *vel, s32 life, s32 col, s32 d, s32 e, s32 f, f32 a, f32 b, f32 c, s32 g);
 
 /* whip_wave_dark_puffs: four casts of black then violet puffs from the V5 shock wave */
 void func_L01_00393BC0(void *pos) {
@@ -37,14 +37,14 @@ void func_L01_00393BC0(void *pos) {
         scale = 1.25f;
         d = (s32)func_L01_00440918(2.0f, 3.0f);
         p = func_L01_0046DCB8(pos, &vel, 0x3C, 0, d, 0x7F, 0x7F,
-                              func_0037E250(0.800000011921f, scale) * 210000.0f * size, size * 2100.0f, 6, 0.00433333358f);
+                              func_0037E250(0.800000011921f, scale) * 210000.0f * size, size * 2100.0f, 0.00433333358f, 6);
         if (p != 0) {
             p[3] = 0x44;
             p[2] = D_L01_00221118.puff_tex[0];
         }
         d = (s32)func_L01_00440918(2.0f, 3.0f);
         p = func_L01_0046DCB8(pos, &vel, 0x3C, 0x7C0030, d, 0x30, 0x30,
-                              func_0037E250(0.800000011921f, scale) * 210000.0f * scale * size, size * 4200.0f, 0, 0.00433333358f);
+                              func_0037E250(0.800000011921f, scale) * 210000.0f * scale * size, size * 4200.0f, 0.00433333358f, 0);
         if (p != 0) {
             p[3] = 0x44;
             p[2] = D_L01_00221118.puff_tex[0];

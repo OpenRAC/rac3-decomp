@@ -27,7 +27,7 @@ extern Flags_0034DAB8 D_L24_001E8F40;
 extern void func_L01_00446780(void *, f32, void *, s32, f32, f32, s32, s32, s32);
 extern void func_L01_004450F0(void *, s32, s32);
 extern void func_L01_00457638(void *, void *, f32, f32, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
 extern s32 func_L01_003FB640(void *, s32, void *, f32);
 extern void func_0038CE20(void *, void *, f32);
@@ -80,7 +80,7 @@ void func_L24_0034DAB8(u8 *a0) {
         func_L01_00457638(a0, &p, 0.174532935f, 0.209439516f, 0.251327425f);
         vec_add_ba(&p, a0 + 0x10, &v->off);
         v->off.z -= v->off.w;
-        func_L01_00446760(&u.h, a0, v->i2C, v, v->f14);
+        func_L01_00446760(&u.h, a0, v->i2C, v->f14, v);
         u.h.h1A = *(u16 *)(a0 + 0xAA);
         if (func_003D3CB0(a0 + 0x10, &p, 0, a0, &u.h) != 0 ||
             func_L01_003FB640(a0 + 0x10, 0, a0, 0.4f) != 0) {
@@ -91,7 +91,7 @@ void func_L24_0034DAB8(u8 *a0) {
                 *(vu0_q *)&d = *(vu0_q *)&v->off;
                 func_0038CE20(&d, &d, 2.0f);
                 d.w = 5627.9248f;
-                func_L01_00446760(&h2, a0, v->i2C, &d, v->f14);
+                func_L01_00446760(&h2, a0, v->i2C, v->f14, &d);
                 h2.b18 = 0;
                 h2.b19 = 1;
                 h2.h1A = *(u16 *)(a0 + 0xAA);
@@ -102,7 +102,7 @@ void func_L24_0034DAB8(u8 *a0) {
                 *(vu0_q *)&d = *(vu0_q *)&v->off;
                 func_0038CE20(&d, &d, 3.0f);
                 d.w = 5627.9248f;
-                func_L01_00446760(&h2, a0, v->i2C, &d, v->f14);
+                func_L01_00446760(&h2, a0, v->i2C, v->f14, &d);
                 h2.b18 = 0;
                 h2.b19 = 1;
                 h2.h1A = *(u16 *)(a0 + 0xAA);

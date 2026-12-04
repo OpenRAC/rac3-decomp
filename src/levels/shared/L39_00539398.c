@@ -266,7 +266,7 @@ extern u8 *func_L01_003016B0(void *, s32, f32, f32);
 extern void func_L01_004C67A0(void *, s32, u32, f32, f32, f32, f32);
 extern s32 func_L01_003FB640(void *, s32, u8 *, f32);
 extern f32 func_L01_004463D0(void *);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_00446978(void *, void *);
 extern void func_L01_004471A8(void *, f32);
 extern void *func_L01_00447490(void *, s32, s32);
@@ -835,7 +835,7 @@ void func_L39_00539398(Moby_00539398 *a0) {
             {
                 f32 w = pl != 0 ? ent_00539398((u8 *)pl, 6)->f30 : ent_00539398(func_L39_0061BF38(0), 6)->f30;
 
-                func_L01_00446760(&out, a0, 0x10001, &d, w);
+                func_L01_00446760(&out, a0, 0x10001, w, &d);
             }
             p = a0->pos;
             func_L39_0053C1E8(a0, &p, 0.35f);

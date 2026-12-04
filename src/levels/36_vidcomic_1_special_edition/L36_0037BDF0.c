@@ -18,7 +18,7 @@ extern void func_L01_0037C758(void *);
 extern void func_003C2880(void *);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern void func_L01_004450F0(void *, s32, s32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_003D4D00(void *, s32, void *, void *, f32);
 extern s32 func_L01_00424CB0(void *, f32, f32, f32, f32, f32);
 extern s32 func_0038DC20(void *, f32);
@@ -70,7 +70,7 @@ void func_L36_0037BDF0(u8 *a0) {
             velocity = *(vu0_v4 *)s;
             func_0038CE20(&velocity, &velocity, 3.0f);
             velocity.w = 5627.925f;
-            func_L01_00446760(&hit, a0, 0x10000, &velocity, 5.0f);
+            func_L01_00446760(&hit, a0, 0x10000, 5.0f, &velocity);
             hit.count = 1;
             hit.id = *(u16 *)(a0 + 0xAA);
             hit.kind = 0;
@@ -291,7 +291,7 @@ extern s32 func_0013D3E0(void);
 extern void func_003C4C18(void *, f32);
 extern u8 *func_L01_0046A610(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern u8 *func_L01_00465738(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, f32, f32, f32, s32, s32, s32);
+extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 void func_L36_0037CA40(u8 *a0, vu0_v4 *a1, vu0_v4 *a2) {
     vu0_v4 from;
     vu0_v4 to;
@@ -369,8 +369,8 @@ void func_L36_0037CA40(u8 *a0, vu0_v4 *a1, vu0_v4 *a2) {
         vec_add_ab(&q, &q, a0 + 0x10);
         vec_sub_ab(&d, &q, a0 + 0x10);
         func_0038CF68(&d, &d, D_L36_001DE1D4 * 0.020000001f);
-        p = func_L01_004713C8(&q, &d, 0xC, 0x204080, (s32)func_L01_00443A18(2.0f, 5.0f), 63000.004f,
-                              func_003824E0(0.119999997f, 0.180000007f) * 210000.0f, 0.0f, 0x6F, 0, 6);
+        p = func_L01_004713C8(&q, &d, 0xC, 0x204080, (s32)func_L01_00443A18(2.0f, 5.0f), 0x6F,
+                              0, 63000.004f, func_003824E0(0.119999997f, 0.180000007f) * 210000.0f, 0.0f, 6);
         if (p != 0) {
             p[3] = func_00382468(4) ? 0x48 : 0x44;
         }

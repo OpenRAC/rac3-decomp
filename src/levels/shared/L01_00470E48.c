@@ -359,8 +359,8 @@ extern u8 *D_L01_0022121C[];
 extern GeSpr *func_L01_004618E0(s32);
 extern s32 func_00382468(s32);
 extern void func_L01_00471530();
-GeSpr *func_L01_004713C8(ge_q *col, f32 *pos, s32 n, s32 c, s32 b35, s32 start, s32 end, s32 k,
-                         f32 f0, f32 f1, f32 f2) {
+GeSpr *func_L01_004713C8(ge_q *col, f32 *pos, s32 n, s32 c, s32 b35, s32 start, s32 end, f32 f0,
+                         f32 f1, f32 f2, s32 k) {
     GeSpr *p = func_L01_004618E0(0x61);
     GeSub *s;
     if (p != 0) {

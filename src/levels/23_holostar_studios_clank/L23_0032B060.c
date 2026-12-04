@@ -49,7 +49,7 @@ __asm__(".extern D_L23_001E8780, 16");
 extern s32 D_001A71A0[];
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern void func_0038CF68(void *, void *, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_00446978(void *, void *);
 void func_L23_0032B570(u8 *a0, s32 a1, s32 a2, f32 scale);
 
@@ -75,7 +75,7 @@ void func_L23_0032B190(u8 *o, void *arg)
     if (50.0f <= *(f32 *)(v + 0x1C))
         *(f32 *)(v + 0x1C) = 50.1f;
     func_0038CF68(&dir, v, 1.0f);
-    func_L01_00446760(&hit, o, 0x10B0003, &dir, *(f32 *)(v + 0x1C));
+    func_L01_00446760(&hit, o, 0x10B0003, *(f32 *)(v + 0x1C), &dir);
     hit.b18 = 5;
     hit.h1A = *(s16 *)(o + 0xAA);
     hit.b19 = 3;

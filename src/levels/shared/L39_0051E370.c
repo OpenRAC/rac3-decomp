@@ -88,7 +88,7 @@ extern u8 *func_00382348(void *);
 extern s32 func_L01_00446720(char *);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern s32 func_L39_00648AE0(u8 *, s32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_00446978(void *, void *);
 extern s32 func_0038CAD0(void *);
 extern void func_L01_00404A10(void *, void *);
@@ -200,7 +200,7 @@ void func_L39_0051E370(M_0051E370 *m) {
                 } else {
                     e = &tab[5];
                 }
-                func_L01_00446760(&hit, m, 0x1030001, &dir, e->f34);
+                func_L01_00446760(&hit, m, 0x1030001, e->f34, &dir);
                 hit.v = dir;
                 hit.f20 = 1;
                 hit.v.w = 5627.9248f;

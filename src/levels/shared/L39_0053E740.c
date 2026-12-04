@@ -48,7 +48,7 @@ extern s32 D_L39_0024AE44;
 
 extern void func_L01_00446780(f32, f32, f32, void *, void *, s32, s32, s32, s32);
 extern void func_L01_004450F0(void *, s32, s32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
 extern s32 func_L01_003FB640(void *, s32, void *, f32);
 extern void func_0038CE20(void *, void *, f32);
@@ -75,7 +75,7 @@ void func_L39_0053E740(O_0053E740 *a0) {
     switch (a0->f20) {
     case 0:
         vec_add_ba(&v0, &a0->f10, &s->f0);
-        func_L01_00446760(&c, a0, 1, s, s->f14);
+        func_L01_00446760(&c, a0, 1, s->f14, s);
         c.f1A = a0->fAA;
         if (func_003D3CB0(&a0->f10, &v0, 0, a0, &c) != 0 || func_L01_003FB640(&a0->f10, 0, a0, 0.3f) != 0) {
             if (D_L39_0025F758 == 0 || D_L39_0025F758 != s->f10) {
