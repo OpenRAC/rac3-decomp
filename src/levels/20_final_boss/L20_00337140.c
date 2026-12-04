@@ -97,8 +97,8 @@ __asm__(".extern D_L20_001DCAD4, 4");
 __asm__(".extern D_L20_001DCAD8, 4");
 __asm__(".extern D_L20_001DCADC, 4");
 __asm__(".extern D_L20_001DCAE0, 4");
-__asm__(".extern D_L20_001DCAF0, 4");
-extern f32 D_L20_001DCAF0[4][2] __attribute__((section(".sdata")));
+__asm__(".extern D_L20_001DCAF0_003372C8, 4");
+extern f32 D_L20_001DCAF0_003372C8[4][2] __attribute__((section(".sdata")));
 extern void func_0038D328(void *, void *);
 extern void func_0038D5B0(void *, void *);
 extern void func_0038D000(void *, void *, void *);
@@ -150,7 +150,7 @@ void func_L20_003372C8(void *self) {
     q[0].u70 = q[1].u70 = q[2].u70 = 0;
     q[0].mode = q[1].mode = q[2].mode = mode;
     for (n = 0; n < 4; n++) {
-        q[0].uv[n][1] = q[1].uv[n][1] = q[2].uv[n][1] = D_L20_001DCAF0[n][1];
+        q[0].uv[n][1] = q[1].uv[n][1] = q[2].uv[n][1] = D_L20_001DCAF0_003372C8[n][1];
         q[0].color[n] = q[1].color[n] = q[2].color[n] = v->color;
     }
     indices = v->idx;
@@ -175,7 +175,7 @@ void func_L20_003372C8(void *self) {
                 if (k & 1) vec_add_ab(&q[0].v[k], &q[0].v[k], &current);
                 else vec_sub_ab(&q[0].v[k], &q[0].v[k], &current);
             }
-            q[0].uv[k][0] = D_L20_001DCAF0[k][0] + (f32)(j % 4) * 0.25f;
+            q[0].uv[k][0] = D_L20_001DCAF0_003372C8[k][0] + (f32)(j % 4) * 0.25f;
         }
         func_003D2DA0(&q[0], matrix, 0);
     }
@@ -208,7 +208,7 @@ void func_L20_003372C8(void *self) {
                             if (k2 & 1) vec_add_ab(&q[0].v[k2], &q[0].v[k2], &current);
                             else vec_sub_ab(&q[0].v[k2], &q[0].v[k2], &current);
                         }
-                        q[0].uv[k2][0] = D_L20_001DCAF0[k2][0] + (f32)(m % 4) * 0.25f;
+                        q[0].uv[k2][0] = D_L20_001DCAF0_003372C8[k2][0] + (f32)(m % 4) * 0.25f;
                     }
                     func_003D2DA0(&q[0], matrix, 0);
                 }

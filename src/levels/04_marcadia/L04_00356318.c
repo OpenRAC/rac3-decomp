@@ -127,7 +127,7 @@ extern u8 D_L04_001E27C0[];
 __asm__(".extern D_L04_001DD370, 4");
 __asm__(".extern D_L04_001DD320, 4");
 __asm__(".extern D_L04_001DD330, 4");
-__asm__(".extern D_L04_001DD350, 4");
+__asm__(".extern D_L04_001DD350_00356690, 4");
 __asm__(".extern D_L04_001DD390, 4");
 __asm__(".extern D_L04_001DD3D0, 4");
 __asm__(".extern D_L04_001DD410, 4");
@@ -142,7 +142,7 @@ extern s32 D_L04_001DD378[2];
 extern s32 D_L04_001DD320;
 extern s32 D_L04_001DD324;
 extern u8 D_L04_001DD330[] __attribute__((section(".sdata")));
-extern u8 D_L04_001DD350[] __attribute__((section(".sdata")));
+extern u8 D_L04_001DD350_00356690[] __attribute__((section(".sdata")));
 extern vu0_v4 D_L04_001DD390[] __attribute__((section(".sdata")));
 extern vu0_v4 D_L04_001DD3D0[] __attribute__((section(".sdata")));
 extern vu0_v4 D_L04_001DD410[] __attribute__((section(".sdata")));
@@ -206,12 +206,12 @@ void func_L04_00356690(void *arg) {
         cc[1] = func_0038DBD8(cc[1] & 0xFFFFFF, cc[1], p->f00);
     }
     func_003D9450(mesh[0], D_L04_001DD320, col0, D_L04_001DD330, D_L04_001DD390, 1);
-    func_003D9450(mesh[1], D_L04_001DD324, col1, D_L04_001DD350, D_L04_001DD3D0, 1);
-    func_003D9450(mesh[2], D_L04_001DD324, col1, D_L04_001DD350, D_L04_001DD410, 1);
-    func_003D9450(mesh[3], D_L04_001DD324, cc[0], D_L04_001DD350, D_L04_001DD3D0, 1);
-    func_003D9450(mesh[4], D_L04_001DD324, cc[0], D_L04_001DD350, D_L04_001DD410, 1);
-    func_003D9450(mesh[5], D_L04_001DD324, cc[1], D_L04_001DD350, D_L04_001DD3D0, 1);
-    func_003D9450(mesh[6], D_L04_001DD324, cc[1], D_L04_001DD350, D_L04_001DD410, 1);
+    func_003D9450(mesh[1], D_L04_001DD324, col1, D_L04_001DD350_00356690, D_L04_001DD3D0, 1);
+    func_003D9450(mesh[2], D_L04_001DD324, col1, D_L04_001DD350_00356690, D_L04_001DD410, 1);
+    func_003D9450(mesh[3], D_L04_001DD324, cc[0], D_L04_001DD350_00356690, D_L04_001DD3D0, 1);
+    func_003D9450(mesh[4], D_L04_001DD324, cc[0], D_L04_001DD350_00356690, D_L04_001DD410, 1);
+    func_003D9450(mesh[5], D_L04_001DD324, cc[1], D_L04_001DD350_00356690, D_L04_001DD3D0, 1);
+    func_003D9450(mesh[6], D_L04_001DD324, cc[1], D_L04_001DD350_00356690, D_L04_001DD410, 1);
     for (k = 0; k < 4; k++) {
         ((f32 *)&mesh[1][5])[2 * k] += p->f0C;
         ((f32 *)&mesh[2][5])[2 * k] -= p->f0C;
