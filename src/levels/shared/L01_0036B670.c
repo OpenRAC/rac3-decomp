@@ -1855,7 +1855,7 @@ void func_L01_00370A48(Moby_00370A48 *m) {
     extern void func_L01_004C81F0(s32, void *, s32);
     extern s32 func_00382468(s32);
     extern void func_0038CE90(void *, void *, void *);
-    extern void func_L01_00446760(void *, void *, s32, void *, f32);
+    extern void func_L01_00446760(void *, void *, s32, f32, void *);
     extern s32 func_0038DC20(void *, f32);
     extern void func_L01_00404A10(void *, void *);
     extern void func_L01_00372240_00370A48(void);
@@ -2082,7 +2082,7 @@ void func_L01_00370A48(Moby_00370A48 *m) {
                 d100 = v->v0;
                 func_0038CE20(&d100, &d100, 3.0f);
                 d100.w = 5627.9248f;
-                func_L01_00446760(&probe, m, v->i17C, &d100, v->f178);
+                func_L01_00446760(&probe, m, v->i17C, v->f178, &d100);
                 probe.b18 = 0;
                 probe.b19 = 1;
                 probe.h1A = m->hAA;
@@ -2093,7 +2093,7 @@ void func_L01_00370A48(Moby_00370A48 *m) {
                 d100 = v->v0;
                 func_0038CE20(&d100, &d100, 3.0f);
                 d100.w = 5627.9248f;
-                func_L01_00446760(&probe, m, v->i17C, &d100, v->f178);
+                func_L01_00446760(&probe, m, v->i17C, v->f178, &d100);
                 probe.b18 = 0;
                 probe.b19 = 1;
                 probe.h1A = m->hAA;
@@ -2664,7 +2664,7 @@ void func_L01_00372F78(u8 *obj) {
     extern u8 *func_L01_0046A610(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     extern void func_0038CF68(void *, void *, f32);
     extern f32 func_0038CF38(void *, void *);
-    extern void func_L01_00446760(void *, void *, s32, void *, f32);
+    extern void func_L01_00446760(void *, void *, s32, f32, void *);
     extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
     extern void func_L01_00404A10_00372F78(void (*)(struct Moby_373368 *), u8 *);
     extern s32 func_L01_00456250(void *);
@@ -2690,7 +2690,7 @@ void func_L01_00372F78(u8 *obj) {
         *(f32 *)(state + 0x34) += 0.50000006f;
         func_0038CF68((f32 *)(state + 0x10), (f32 *)(state + 0x20), *(f32 *)(state + 0x34));
         func_0038CF68((f32 *)&velocity, (f32 *)(state + 0x20), 0.08000000566244125f);
-        func_L01_00446760(info, obj, 0x10000, &velocity, power);
+        func_L01_00446760(info, obj, 0x10000, power, &velocity);
         *(u8 **)(info + 0x10) = obj;
         *(u16 *)(info + 0x1A) = *(u16 *)(obj + 0xAA);
         vec_add_ba(state + 0x10, state, state + 0x10);
@@ -2718,7 +2718,7 @@ void func_L01_00372F78(u8 *obj) {
             *(f32 *)(state + 0x34) += 0.50000006f;
             func_0038CF68((f32 *)(state + 0x10), (f32 *)(state + 0x20), *(f32 *)(state + 0x34));
             func_0038CF68((f32 *)&velocity, (f32 *)(state + 0x20), 0.08000000566244125f);
-            func_L01_00446760(info, obj, 0x10000, &velocity, power);
+            func_L01_00446760(info, obj, 0x10000, power, &velocity);
             *(u16 *)(info + 0x1A) = *(u16 *)(obj + 0xAA);
             vec_add_ba(state + 0x10, state, state + 0x10);
             func_0038CF68((f32 *)&back, (f32 *)(state + 0x20), -0.50000006f);

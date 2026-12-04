@@ -315,7 +315,7 @@ extern s32 fe_func_003D3CB0(void *, void *, s32, void *, s32);
 extern s32 func_L01_0041A4F0_00367780(void);
 extern void fe_func_0038CE90(void *, void *, void *);
 extern f32 func_L01_00443A18_00367780(f32, f32);
-extern void func_L01_00446760_00367780(void *, void *, s32, void *, f32);
+extern void func_L01_00446760_00367780(void *, void *, s32, f32, void *);
 extern s32 fe_func_003D4D00(void *, s32, f32, s32, void *);
 extern s32 fe_func_003C4B50(void *);
 extern Link_367780_00367780 *fe_func_00382348(void *);

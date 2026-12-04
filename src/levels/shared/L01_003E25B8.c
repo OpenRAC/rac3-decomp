@@ -17,7 +17,7 @@ s32 func_L01_003E25B8(u8 *self, u8 *vars, vu0_q *velocity, s32 color1, s32 color
     extern f32 func_L01_00443A18(f32, f32);
     extern f32 func_003824E0(f32, f32);
     extern s32 func_00382498(s32, s32);
-    extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+    extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     extern f32 func_L01_0040E570(void *, void *);
     extern void func_0038CDF8(void *, void *, void *, f32);
     vu0_v4 first, second, position, offset, delta, center;
@@ -57,16 +57,16 @@ s32 func_L01_003E25B8(u8 *self, u8 *vars, vu0_q *velocity, s32 color1, s32 color
             spin = (s32)func_L01_00443A18(2.0f, 5.0f);
             size = func_003824E0(0.7f, 1.0f) * bound->radius;
             if (special) {
-                particle = func_L01_004713C8(&position, velocity, (func_00382498(10, 15) * 5 + 2) / 6, color1, spin, 0x30, 0x30, 0,
-                    size * 6.0f * 210000.0f, 2100.0f, -0.0012000000569969416f);
+                particle = func_L01_004713C8(&position, velocity, (func_00382498(10, 15) * 5 + 2) / 6, color1, spin, 0x30, 0x30, size * 6.0f * 210000.0f,
+                    2100.0f, -0.0012000000569969416f, 0);
                 if (particle) {
                     particle[3] = 0x41;
                     particle[2] = **(u8 **)(pg + 0xD4);
                 }
             } else {
                 spin *= -2;
-                particle = func_L01_004713C8(&position, velocity, (func_00382498(10, 15) * 5 + 2) / 6, color2, spin, 0x30, 0x30, 0,
-                    size * 5.0f * 210000.0f, 4200.0f, 0.0012000000569969416f);
+                particle = func_L01_004713C8(&position, velocity, (func_00382498(10, 15) * 5 + 2) / 6, color2, spin, 0x30, 0x30, size * 5.0f * 210000.0f,
+                    4200.0f, 0.0012000000569969416f, 0);
                 if (particle) particle[2] = **(u8 **)(pg + 0xD4);
             }
             d = func_L01_0040E570(bound, &center);
@@ -89,16 +89,16 @@ s32 func_L01_003E25B8(u8 *self, u8 *vars, vu0_q *velocity, s32 color1, s32 color
             spin = (s32)func_L01_00443A18(2.0f, 5.0f);
             size = func_003824E0(0.7f, 1.0f) * bound->radius;
             if (special) {
-                particle = func_L01_004713C8(&position, velocity, (func_00382498(10, 15) * 5 + 2) / 6, color1, spin, 0x30, 0x30, 0,
-                    size * 6.0f * 210000.0f, 2100.0f, -0.0012000000569969416f);
+                particle = func_L01_004713C8(&position, velocity, (func_00382498(10, 15) * 5 + 2) / 6, color1, spin, 0x30, 0x30, size * 6.0f * 210000.0f,
+                    2100.0f, -0.0012000000569969416f, 0);
                 if (particle) {
                     particle[3] = 0x41;
                     particle[2] = **(u8 **)(pg + 0xD4);
                 }
             } else {
                 spin *= -2;
-                particle = func_L01_004713C8(&position, velocity, (func_00382498(10, 15) * 5 + 2) / 6, color2, spin, 0x30, 0x30, 0,
-                    size * 5.0f * 210000.0f, 4200.0f, 0.0012000000569969416f);
+                particle = func_L01_004713C8(&position, velocity, (func_00382498(10, 15) * 5 + 2) / 6, color2, spin, 0x30, 0x30, size * 5.0f * 210000.0f,
+                    4200.0f, 0.0012000000569969416f, 0);
                 if (particle) particle[2] = **(u8 **)(pg + 0xD4);
             }
             d = func_L01_0040E570(bound, &center);

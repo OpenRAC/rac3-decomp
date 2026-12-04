@@ -10,7 +10,7 @@ extern u8 *D_L02_0021E27C[];
 extern u8 *D_L02_001E8058[];
 void func_L02_0039C730(u8 *self) {
     extern void func_L01_004450F0(void *, s32, s32);
-    extern void func_L01_00446760(void *, void *, s32, void *, f32);
+    extern void func_L01_00446760(void *, void *, s32, f32, void *);
     extern void func_L01_00446780(void *, void *, f32, s32, f32, f32, s32, s32, s32);
     extern void func_L01_004CB320(void);
     extern void func_L01_004CB358(void);
@@ -53,7 +53,7 @@ void func_L02_0039C730(u8 *self) {
             r[2] = *D_L02_0021E27C[0];
         }
         vec_add_ba(&pos, self + 0x10, st);
-        func_L01_00446760(&hit, self, 1, st, *(f32 *)(st + 0x14));
+        func_L01_00446760(&hit, self, 1, *(f32 *)(st + 0x14), st);
         *(u16 *)((u8 *)&hit + 0x1A) = *(u16 *)(self + 0xAA);
         func_L01_004CB320();
         i = func_003D3CB0(self + 0x10, &pos, 0, self, &hit);
@@ -73,7 +73,7 @@ void func_L02_0039C730(u8 *self) {
                 func_0038CE20(&dir, &dir, 1.5f);
                 dir.z = 1.0f;
                 dir.w = 5627.925f;
-                func_L01_00446760(&info, self, 0x10001, &dir, *(f32 *)(st + 0x14));
+                func_L01_00446760(&info, self, 0x10001, *(f32 *)(st + 0x14), &dir);
                 *((u8 *)&info + 0x19) = 1;
                 *(u16 *)((u8 *)&info + 0x1A) = *(u16 *)(self + 0xAA);
                 *((u8 *)&info + 0x18) = 0;
@@ -85,7 +85,7 @@ void func_L02_0039C730(u8 *self) {
                 func_0038CE20(&dir, &dir, 3.0f);
                 dir.z = 1.0f;
                 dir.w = 5627.925f;
-                func_L01_00446760(&info, self, 0x10001, &dir, *(f32 *)(st + 0x14));
+                func_L01_00446760(&info, self, 0x10001, *(f32 *)(st + 0x14), &dir);
                 *((u8 *)&info + 0x19) = 1;
                 *(u16 *)((u8 *)&info + 0x1A) = *(u16 *)(self + 0xAA);
                 *((u8 *)&info + 0x18) = 0;

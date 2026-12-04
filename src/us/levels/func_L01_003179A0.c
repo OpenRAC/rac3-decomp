@@ -46,7 +46,7 @@ extern void func_L01_00318E00(void *, void *, s32);
 extern s32 func_00388398(void *);
 extern s32 func_003CF790(void *, s32, void *, s32, f32);
 extern void func_00388830(f32 *, f32 *, f32);
-extern void func_L01_00443628(void *, void *, s32, void *, f32);
+extern void func_L01_00443628(void *, void *, s32, f32, void *);
 extern void func_L01_00443840(void *, void *);
 extern void func_L01_003181A0(void);
 extern void func_L01_00318428(s32);
@@ -113,7 +113,7 @@ void func_L01_003179A0(u8 *obj)
                         vec_sub_ba(&v, moby + 0x10, (u8 *)&D_001A4BE0 + 0xE0);
                         func_00388830((f32 *)&v, (f32 *)&v, 1.0f);
                         func_00388830((f32 *)&hit, (f32 *)&hit, 1.0f);
-                        func_L01_00443628(&hit, obj, 0x1030000, &v, 30.0f);
+                        func_L01_00443628(&hit, obj, 0x1030000, 30.0f, &v);
                         hit.vector = *(vu0_q *)&v;
                         hit.flags = 1;
                         ((f32 *)&hit.vector)[3] = 5627.9248046875f;

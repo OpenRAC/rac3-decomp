@@ -582,7 +582,7 @@ void func_L01_003D8298(u8 *obj) {
     extern void func_0038CE20(void *, void *, f32);
     extern void func_003C4C18(void *, f32);
     extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-    extern void func_L01_00446760(void *, u8 *, s32, void *, f32);
+    extern void func_L01_00446760(void *, u8 *, s32, f32, void *);
     extern s32 func_003D3CB0(void *, void *, s32, u8 *, void *);
     extern s32 func_003A52A0(s32, s32, u8 *);
     extern void func_003A4F28(s32);
@@ -643,7 +643,7 @@ void func_L01_003D8298(u8 *obj) {
     *(u128_t *)start = *(u128_t *)state;
     func_0038CE20(start, start, 1.75f);
     start[3] = 5627.9248046875f;
-    func_L01_00446760(hit, obj, 0x210000, start, (D_001425C0[0x7F] + D_L01_002C5600)->damage);
+    func_L01_00446760(hit, obj, 0x210000, (D_001425C0[0x7F] + D_L01_002C5600)->damage, start);
     hit[0x19] = 1;
     *(u16 *)(hit + 0x1A) = *(u16 *)(obj + 0xAA);
     hit[0x18] = 0;

@@ -25,7 +25,7 @@ void func_L07_003AB2B0(void *arg) {
     extern void func_003C2F58(u8 *, s32, f32 *);
     extern void func_0038CE20(void *, void *, f32);
     extern void func_0038CF68(void *, void *, f32);
-    extern void func_L01_00446760(void *, void *, s32, void *, f32);
+    extern void func_L01_00446760(void *, void *, s32, f32, void *);
     extern void func_L01_004CB320(void);
     extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
     extern void func_L01_004CB358(void);
@@ -50,7 +50,7 @@ void func_L07_003AB2B0(void *arg) {
     func_0038CF68(&direction, &direction, 1.0f);
     direction.z = 1.0f;
     direction.w = 5627.9248046875f;
-    func_L01_00446760(&hit, obj, 0x10001, &direction, (f32)state[0x44]);
+    func_L01_00446760(&hit, obj, 0x10001, (f32)state[0x44], &direction);
     hit.kind = 5;
     hit.id = *(u16 *)(obj + 0xAA);
     hit.flags = 2;

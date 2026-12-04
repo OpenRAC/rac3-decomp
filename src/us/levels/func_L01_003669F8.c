@@ -100,7 +100,7 @@ extern s32 func_003CE740(void *, void *, s32, void *, s32);
 extern s32 func_L01_00417EA0(void);
 extern void func_00388758(void *, void *, void *);
 extern f32 func_L01_00440918(f32, f32);
-extern void func_L01_00443628(void *, void *, s32, void *, f32);
+extern void func_L01_00443628(void *, void *, s32, f32, void *);
 extern s32 func_003CF790(void *, s32, f32, s32, void *);
 extern s32 func_003BF5E0(void *);
 extern Link_003669F8 *func_0037E0B8(void *);
@@ -189,7 +189,7 @@ void func_L01_003669F8(Moby_003669F8 *a0) {
                         tmp.z = 1.0f;
                         func_00388758(&v10, D_L01_001E1CD0_003669F8, &tmp);
                         func_003886E8((s128 *)&v10, (s128 *)&v10, func_L01_00440918(0.15f, 0.3f));
-                        func_L01_00443628(&h, a0, 0x210000, &v10, k);
+                        func_L01_00443628(&h, a0, 0x210000, k, &v10);
                         h.x18 = 9;
                         h.x1A = a0->oclass;
                         func_003CF790(&v20, 0, D_L01_002B38F0_003669F8[5] * 1.2f, 0, &h);

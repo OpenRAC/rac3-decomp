@@ -37,9 +37,7 @@ extern f32 func_00389380(f32, f32);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern s32 func_0037E208(s32, s32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
-/* the same function with its int argument after the floats (EABI: the same registers) */
-typedef u8 *(*Spawn_003D4058)(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 void func_L12_003D4058(void *o, void *unused) {
     u8 *self = o;
@@ -73,12 +71,12 @@ void func_L12_003D4058(void *o, void *unused) {
         vel.z = 0.0f;
         t = func_0037E250(0.0f, 12.0f) * 1.75f;
         vel.z = t * 0.016666668f * 0.25f;
-        ((Spawn_003D4058)func_L01_0046DCB8)(&pos, &vel, func_0037E208(30, 50), D_L12_001DF024_003D4058, n, 0x7F, 0x7F,
+        func_L01_0046DCB8(&pos, &vel, func_0037E208(30, 50), D_L12_001DF024_003D4058, n, 0x7F, 0x7F,
                           s * 210000.0f, 3675.0f, 0.004055556f, 1);
         n = -(n * 2);
         life = func_0037E208(30, 50);
         s *= 6.0f;
-        q = ((Spawn_003D4058)func_L01_0046DCB8)(&pos, &vel, life, D_L12_001DF028_003D4058, n, 0x30, 0x30,
+        q = func_L01_0046DCB8(&pos, &vel, life, D_L12_001DF028_003D4058, n, 0x30, 0x30,
                               s * 210000.0f, 7350.0f, 0.004055556f, 0);
         if (q != 0) {
             q[2] = (*(u8 **)(g + 0xD4))[0];
@@ -98,7 +96,7 @@ void func_L12_003D4058(void *o, void *unused) {
         vel.z = 0.0f;
         t = func_0037E250(0.0f, 12.0f) * 1.75f;
         vel.z = t * 0.016666668f * 0.25f;
-        ((Spawn_003D4058)func_L01_0046DCB8)(&pos, &vel, func_0037E208(30, 50), D_L12_001DF02C, n, 0x7F, 0x7F,
+        func_L01_0046DCB8(&pos, &vel, func_0037E208(30, 50), D_L12_001DF02C, n, 0x7F, 0x7F,
                           s * 210000.0f, 3675.0f, 0.004055556f, 5);
     }
     for (j = 0; j < D_L12_001DEFFC; j++) {
@@ -115,7 +113,7 @@ void func_L12_003D4058(void *o, void *unused) {
         vel.z = 0.0f;
         t = func_0037E250(0.0f, 12.0f) * 1.75f;
         vel.z = t * 0.016666668f * 0.25f;
-        ((Spawn_003D4058)func_L01_0046DCB8)(&pos, &vel, func_0037E208(30, 50), D_L12_001DF030_003D4058, n, 0x7F, 0x7F,
+        func_L01_0046DCB8(&pos, &vel, func_0037E208(30, 50), D_L12_001DF030_003D4058, n, 0x7F, 0x7F,
                           s * 210000.0f, 3675.0f, 0.004055556f, 3);
     }
 }

@@ -20,7 +20,7 @@ extern f32 func_003824E0(f32, f32);
 extern s32 func_00382498(s32, s32);
 extern void func_0038CE20(Vec4 *, Vec4 *, f32);
 extern s32 func_L30_0034DBA0(s32, s32);
-extern void func_L01_004713C8(Vec4 *, Vec4 *, s32, f32, s32, s32, s32, s32, f32, f32, s32);
+extern void func_L01_004713C8(Vec4 *, Vec4 *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 void func_L32_0034A2D0(u8 *m) {
     Vec4 v;
@@ -40,7 +40,7 @@ void func_L32_0034A2D0(u8 *m) {
         func_0038CE20(&w, &w, D_L32_001DD034);
         c = func_L30_0034DBA0(D_L32_001DD018, D_L32_001DD01C);
         r = func_00382498(-4, 4);
-        func_L01_004713C8(&v, &w, D_L32_001DD024, D_L32_001DD030, c, r, 128, 0, 0.0f, func_003824E0(-D_L32_001DD020, D_L32_001DD020), 0);
+        func_L01_004713C8(&v, &w, D_L32_001DD024, c, r, 128, 0, D_L32_001DD030, 0.0f, func_003824E0(-D_L32_001DD020, D_L32_001DD020), 0);
     }
 }
 /* localdecomp:end func_L32_0034A2D0 */
@@ -74,7 +74,7 @@ __asm__(".extern D_L32_001DD098, 8");
 extern f32 D_L32_001DD098[] __attribute__((section(".sdata")));
 extern Vec4 D_L32_001E99A0;
 extern void func_0038CF68(Vec4 *, Vec4 *, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
 s32 func_L32_0034A460(void *arg) {
     u8 *a0 = arg;
@@ -92,7 +92,7 @@ s32 func_L32_0034A460(void *arg) {
     dir.f[2] = *(f32 *)(s + 8);
     dir.f[0] = *(f32 *)(s + 0);
     func_0038CF68(&dir, &dir, 1.0f);
-    func_L01_00446760(&info, D_001A4BE0.f25C0, 0x10000, &dir, 1.0f);
+    func_L01_00446760(&info, D_001A4BE0.f25C0, 0x10000, 1.0f, &dir);
     info.flags |= 1;
     p1.q = p0.q = *(u128_t *)(a0 + 0x10);
     p1.f[2] += *(f32 *)(s + 8);

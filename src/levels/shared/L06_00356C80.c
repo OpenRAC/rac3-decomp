@@ -723,7 +723,7 @@ extern void func_L01_004450F0(u8 *, s32, s32);
 extern void func_0038CF68(void *, void *, f32);
 extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern f32 func_0038DAB8(f32, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_004CB320(void);
 extern void func_L01_004CB358(void);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
@@ -773,7 +773,7 @@ void func_L06_00358098(u8 *a0) {
         }
         *(f32 *)(a0 + 0xF8) = func_0038DAB8(*(f32 *)(a0 + 0xF8), 1.1170108f);
         vec_add_ba(&np, a0 + 0x10, v);
-        func_L01_00446760(&dd, a0, *(s32 *)(v + 0x2C), v, *(f32 *)(v + 0x14));
+        func_L01_00446760(&dd, a0, *(s32 *)(v + 0x2C), *(f32 *)(v + 0x14), v);
         dd.b18 = v[0x34];
         dd.h1A = *(u16 *)(a0 + 0xAA);
         owner = *(u8 **)(a0 + 0xB8);
@@ -793,7 +793,7 @@ void func_L06_00358098(u8 *a0) {
                     q = *(V_00358630 *)v;
                     func_0038CE20(&q, &q, 2.0f);
                     q.w = 5627.925f;
-                    func_L01_00446760(&ee, a0, *(s32 *)(v + 0x2C), &q, *(f32 *)(v + 0x14));
+                    func_L01_00446760(&ee, a0, *(s32 *)(v + 0x2C), *(f32 *)(v + 0x14), &q);
                     ee.b18 = v[0x34];
                     ee.b19 = 1;
                     ee.h1A = *(u16 *)(a0 + 0xAA);
@@ -805,7 +805,7 @@ void func_L06_00358098(u8 *a0) {
                 q = *(V_00358630 *)v;
                 func_0038CE20(&q, &q, 3.0f);
                 q.w = 5627.925f;
-                func_L01_00446760(&ee, a0, *(s32 *)(v + 0x2C), &q, *(f32 *)(v + 0x14));
+                func_L01_00446760(&ee, a0, *(s32 *)(v + 0x2C), *(f32 *)(v + 0x14), &q);
                 ee.b18 = v[0x34];
                 ee.b19 = 1;
                 ee.h1A = *(u16 *)(a0 + 0xAA);
@@ -873,7 +873,7 @@ u8 *func_L06_003584D0(u8 *a0, void *a1, void *a2, void *a3, s32 t0, s32 t1, f32 
 /* localdecomp:start func_L06_00358630 */
 extern s32 func_0038CAD0(s32 *a0);
 extern void func_0038CF68(void *, void *, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_004CB320(void);
 extern void func_L01_004CB358(void);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
@@ -914,7 +914,7 @@ void func_L06_00358630(u8 *a0) {
         }
     }
     vec_add_ba(&pos, a0 + 0x10, v);
-    func_L01_00446760(&d, *(void **)(v + 0x18), 0x10001, v, *(f32 *)(v + 0x14));
+    func_L01_00446760(&d, *(void **)(v + 0x18), 0x10001, *(f32 *)(v + 0x14), v);
     d.h1A = *(u16 *)(a0 + 0xAA);
     vec_sub_ab(&d.dir, a0 + 0x10, *(u8 **)(v + 0x18) + 0x10);
     d.dir.z = 0.0f;
@@ -1120,7 +1120,7 @@ typedef struct {
 } D_00358FF0;
 extern s32 func_0038CAD0(s32 *a0);
 extern void func_0038CF68(void *, void *, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_004CB320(void);
 extern void func_L01_004CB358(void);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
@@ -1223,7 +1223,7 @@ void func_L06_00358FF0(u8 *a0) {
         *(s16 *)(v + 0x38) = (f32)D_L06_001DD3D8 * f;
         *(s16 *)(v + 0x3A) = (f32)D_L06_001DD3DA * f;
         vec_add_ba(&pos, a0 + 0x10, v + 0x10);
-        func_L01_00446760(&d, *(void **)(a0 + 0xB8), 0x10001, v + 0x10, *(f32 *)(v + 4));
+        func_L01_00446760(&d, *(void **)(a0 + 0xB8), 0x10001, *(f32 *)(v + 4), v + 0x10);
         d.h1A = *(u16 *)(a0 + 0xAA);
         vec_sub_ab(&d.dir, a0 + 0x10, *(u8 **)(a0 + 0xB8) + 0x10);
         d.dir.z = 0.0f;

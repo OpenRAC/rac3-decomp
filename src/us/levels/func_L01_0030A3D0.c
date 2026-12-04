@@ -52,7 +52,7 @@ void func_L01_0030A3D0(u8 *object) {
     extern void func_003886C0(void *, void *, void *, f32);
     extern s32 func_00388398(void *);
     extern void func_00388830(void *, void *, f32);
-    extern void func_L01_00443628(void *, u8 *, s32, void *, f32);
+    extern void func_L01_00443628(void *, u8 *, s32, f32, void *);
     extern void func_L01_00443840(u8 *, void *);
     extern void func_L01_0031AC38(u8 *, s32, s32);
     extern s32 func_0039FE80(s32, s32, void *);
@@ -103,7 +103,7 @@ void func_L01_0030A3D0(u8 *object) {
             if (*(s32 *)(e->target + 0x98) && !e->done) {
                 vec_sub_ab(&delta, &e->end, &e->start);
                 func_00388830(&delta, &delta, 0.0333333351f);
-                func_L01_00443628(&packet, object, 0x410000, &delta, ((Weapon_0030A670 *)(D_001425C0.weapon * sizeof(Weapon_0030A670) + (u32)D_L01_002C5640))->damage);
+                func_L01_00443628(&packet, object, 0x410000, ((Weapon_0030A670 *)(D_001425C0.weapon * sizeof(Weapon_0030A670) + (u32)D_L01_002C5640))->damage, &delta);
                 packet.b18 = 1;
                 packet.b19 = 3;
                 packet.h1A = *(u16 *)(object + 0xAA);

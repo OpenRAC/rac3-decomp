@@ -5,7 +5,7 @@
 /* localdecomp:start func_L06_00351FA0 */
 extern void func_003886C0(void *, void *, void *, f32);
 extern s32 func_L01_003F9498(void *, f32, s32, u8 *);
-extern void func_L01_00443628(void *, void *, s32, void *, f32);
+extern void func_L01_00443628(void *, void *, s32, f32, void *);
 extern s32 func_003CF790(void *, f32, s32, void *, void *);
 extern void func_00388830(void *, void *, f32);
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00351FA0;
@@ -36,7 +36,7 @@ void func_L06_00351FA0(u8 *a0, u8 *a1) {
     if (func_L01_003F9498(&p, 3.0f, 1, a0)) {
         g = &D_L06_001E8440;
         if (g->target != 0 && g->target != a0) {
-            func_L01_00443628(&d, a0, 0x10001, a1 + 0x110, 1.0f);
+            func_L01_00443628(&d, a0, 0x10001, 1.0f, a1 + 0x110);
             d.b18 = 2;
             d.h1A = *(u16 *)(a0 + 0xAA);
             vec_sub_ba(&d.dir, g->target + 0x10, a0 + 0x10);

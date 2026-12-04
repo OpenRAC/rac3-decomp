@@ -15,7 +15,7 @@ typedef struct {
 extern char *D_L30_001E9018 __attribute__((section(".data")));
 extern f32 func_0038DAB8(f32, f32);
 extern void func_L01_004450F0(char *, s32, s32);
-extern void func_L01_00446760(void *, char *, s32, char *, f32);
+extern void func_L01_00446760(void *, char *, s32, f32, char *);
 extern s32 func_003D3CB0(void *, void *, s32, char *, void *);
 extern s32 func_L01_003FB640(void *, s32, char *, f32);
 extern s32 func_0038CAD0(void *);
@@ -38,7 +38,7 @@ void func_L30_0034BE60(char *a0) {
     case 1:
         *(f32 *)(a0 + 0xF0) = func_0038DAB8(*(f32 *)(a0 + 0xF0), 0.12566371f);
         vec_add_ba(&buf.pos, a0 + 0x10, s3);
-        func_L01_00446760(buf.pad10, a0, 1, s3, *(f32 *)(s3 + 0x18));
+        func_L01_00446760(buf.pad10, a0, 1, *(f32 *)(s3 + 0x18), s3);
         buf.h2A = *(u16 *)(a0 + 0xAA);
         if (func_003D3CB0(a0 + 0x10, &buf, 0, a0, buf.pad10) == 0
             && func_L01_003FB640(a0 + 0x10, 0, a0, 0.3f) == 0

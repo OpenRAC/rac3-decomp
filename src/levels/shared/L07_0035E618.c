@@ -34,7 +34,7 @@ extern u8 *func_L01_00465738(void *, void *, s32, s32, s32, s32, s32, s32, s32, 
 extern f32 func_0038DAB8(f32, f32);
 extern void func_0038D308(void *, void *);
 extern void func_0038D000(void *, void *, void *);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 void func_L07_0035E618(void *o, vu0_v4 *pa, vu0_v4 *pb) {
     M_35E618 *m = o;
@@ -122,8 +122,8 @@ void func_L07_0035E618(void *o, vu0_v4 *pa, vu0_v4 *pb) {
         __asm__("sqc2 %1, %0" : "=m"(v60) : "j"(q1));
         func_0038CF68(&v60, &v60, D_L07_001DD724 * 0.020000001f);
         life = (s32)func_L01_00443A18(2.0f, 5.0f);
-        q = func_L01_004713C8(&vA0, &v60, 0xC, 0x802020, life, 0x6F, 0, 6, 126000.01f,
-                              func_003824E0(0.12f, 0.18f) * 210000.0f, 0.0f);
+        q = func_L01_004713C8(&vA0, &v60, 0xC, 0x802020, life, 0x6F, 0, 126000.01f, func_003824E0(0.12f, 0.18f) * 210000.0f,
+                              0.0f, 6);
         if (q != 0) {
             q[3] = func_00382468(4) ? 0x48 : 0x44;
         }

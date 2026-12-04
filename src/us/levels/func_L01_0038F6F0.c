@@ -31,7 +31,7 @@ void func_L01_0038F6F0(u8 *obj, f32 *dir1, f32 *dir2) {
     extern void *func_L01_0040C188(void *, void *, f32);
     extern void *func_L01_003DE3A8(void *, void *, s32);
     extern u8 *func_L01_0039C2F8(void *, void *, void *);
-    extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern u8 *func_L01_00467BD8(void *, u32, u32, f32, f32, s32);
     extern s32 func_L01_004C7670(void);
     Vec_00390AB8 d, e, c, b, ppos, pvel;
@@ -102,8 +102,8 @@ void func_L01_0038F6F0(u8 *obj, f32 *dir1, f32 *dir2) {
         h = func_0037E250(0.0f, 12.0f);
         vz = h * 0.0166666675f;
         pvel.f[2] = vz;
-        p = func_L01_0046DCB8(&ppos, &pvel, (func_0037E208(30, 50)), 0x6C182, kind, 0x30, 0x30, 0,
-                size * 210000.0f, (size * 0.1f) * 210000.0f, 0.00444444455f);
+        p = func_L01_0046DCB8(&ppos, &pvel, (func_0037E208(30, 50)), 0x6C182, kind, 0x30, 0x30, size * 210000.0f,
+                (size * 0.1f) * 210000.0f, 0.00444444455f, 0);
         if (p != 0) p[2] = *D_L01_00221118[0x1A4 / 4];
     }
     for (j = 0; j < 20; j++) {
@@ -123,8 +123,8 @@ void func_L01_0038F6F0(u8 *obj, f32 *dir1, f32 *dir2) {
         h = func_0037E250(0.0f, 12.0f);
         vz = h * 0.0166666675f;
         pvel.f[2] = vz;
-        p = func_L01_0046DCB8(&ppos, &pvel, (func_0037E208(30, 50)), 0x6C182, kind, 0x30, 0x30, 0,
-                size * 210000.0f, (size * 0.05f) * 210000.0f, 0.00444444455f);
+        p = func_L01_0046DCB8(&ppos, &pvel, (func_0037E208(30, 50)), 0x6C182, kind, 0x30, 0x30, size * 210000.0f,
+                (size * 0.05f) * 210000.0f, 0.00444444455f, 0);
         if (p != 0) p[2] = *D_L01_00221118[0x88 / 4];
     }
     if (D_L01_001D673C == 0 && func_L01_004C7670() == 0) {

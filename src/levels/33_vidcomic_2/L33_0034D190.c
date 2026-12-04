@@ -10,7 +10,7 @@ extern void func_0038D890(void *, void *, void *, f32);
 extern void func_0038CF68(void *, void *, f32);
 extern s32 func_00382498(s32, s32);
 extern s32 func_00382468(s32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void func_L01_00466F50(void *, void *, s32, f32, f32);
 typedef struct { u8 pad[0x25C0]; void *f25C0; } S_1A4BE0_0034D190;
 extern S_1A4BE0_0034D190 D_001A4BE0;
@@ -50,7 +50,7 @@ void func_L33_0034D190(u8 *p, vu0_v4 *pos, vu0_v4 *vel) {
         func_0038D890(vel, vel, D_L33_001E2700, func_003824E0(-2.0f, 1.0f) * 0.017453292f);
         func_0038D890(vel, vel, D_L33_001E2700 + 0x20, func_003824E0(-3.0f, 3.0f) * 0.017453292f);
         func_0038CF68(vel, vel, func_003824E0(D_L33_001DD7B8 * 0.25f, D_L33_001DD7B8));
-        r = func_L01_004713C8(pos, vel, (func_00382498(30, 50) * 5 + 2) / 6, 0x5A182, func_00382498(1, 4), 0x30, 0, 0, 63000.004f, 42000.0f, 0.002f);
+        r = func_L01_004713C8(pos, vel, (func_00382498(30, 50) * 5 + 2) / 6, 0x5A182, func_00382498(1, 4), 0x30, 0, 63000.004f, 42000.0f, 0.002f, 0);
         if (r != 0) {
             r[3] = func_00382468(2) ? 0x48 : 0x44;
             r[2] = *D_L33_0021F598[0x1A4 / 4];
@@ -62,7 +62,7 @@ void func_L33_0034D190(u8 *p, vu0_v4 *pos, vu0_v4 *vel) {
         func_0038D890(vel, vel, D_L33_001E2700 + 0x20, func_003824E0(-1.0f, 1.0f) * 0.017453292f);
         f = D_L33_001DD7B8;
         func_0038CF68(vel, vel, func_003824E0(f * 0.25f, f - 0.1f));
-        r = func_L01_004713C8(pos, vel, (func_00382498(30, 50) * 5 + 2) / 6, 0x5A182, func_00382498(-1, -3), 0x20, 0, 0, 84000.0f, 168000.0f, 0.002f);
+        r = func_L01_004713C8(pos, vel, (func_00382498(30, 50) * 5 + 2) / 6, 0x5A182, func_00382498(-1, -3), 0x20, 0, 84000.0f, 168000.0f, 0.002f, 0);
         if (r != 0) {
             r[3] = func_00382468(2) ? 0x48 : 0x44;
             r[2] = *D_L33_0021F598[0x5C / 4];
@@ -73,7 +73,7 @@ void func_L33_0034D190(u8 *p, vu0_v4 *pos, vu0_v4 *vel) {
         func_0038D890(vel, vel, D_L33_001E2700, func_003824E0(-2.0f, 1.0f) * 0.017453292f);
         func_0038D890(vel, vel, D_L33_001E2700 + 0x20, func_003824E0(-3.0f, 3.0f) * 0.017453292f);
         func_0038CF68(vel, vel, func_003824E0(D_L33_001DD7B8 * 0.25f, D_L33_001DD7B8));
-        r = func_L01_004713C8(pos, vel, (func_00382498(30, 50) * 5 + 2) / 6, 0x5A182, -1, 0x30, 0, 0, 63000.004f, 21000.0f, 0.00160000008f);
+        r = func_L01_004713C8(pos, vel, (func_00382498(30, 50) * 5 + 2) / 6, 0x5A182, -1, 0x30, 0, 63000.004f, 21000.0f, 0.00160000008f, 0);
         if (r != 0) {
             r[3] = func_00382468(2) ? 0x48 : 0x44;
             r[2] = *D_L33_0021F598[0x88 / 4];

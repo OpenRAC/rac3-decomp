@@ -12,7 +12,7 @@ extern f32 func_L39_005B2510(f32,f32);
 extern void func_003886E8(void *,void *,f32);
 extern s32 func_L39_005B24C8(s32,s32);
 extern s32 func_0019D650(void);
-extern u8 *func_L01_0046DCB8(void *,void *,s32,s32,s32,s32,s32,s32,f32,f32,f32);
+extern u8 *func_L01_0046DCB8(void *,void *,s32,s32,s32,s32,s32,f32,f32,f32,s32);
 extern s32 func_L39_005B2498(s32);
 extern void func_003BF6A8(void *,f32);
 extern u8 *func_L39_005C5838(void *,void *,s32,s32,s32,s32,s32,s32,s32,f32);
@@ -46,7 +46,7 @@ void func_L39_00533EB0(M_533EB0 *m, vu0_v4 *pa, vu0_v4 *pb) {
             r=func_L39_005B24C8(6,12);
             if(func_0019D650()&2) {size=0x40;color=0x306FFF;}
             else {size=0x60;color=0x2020FF;}
-            p=func_L01_0046DCB8(&c,&v30,r,color,life,size,0,0,63000.004f,scale*0.05f,0.0f);
+            p=func_L01_0046DCB8(&c,&v30,r,color,life,size,0,63000.004f,scale*0.05f,0.0f,0);
             vec_add_ab(&c,&c,&d);
             if(p) {
                 if(func_L39_005B2498(2)) p[2]=D_L39_00296918.texture[4];

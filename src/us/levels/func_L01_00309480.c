@@ -32,7 +32,7 @@ __asm__(".extern D_L01_001DC670, 4");
 void func_L01_00309480(u8 *obj) {
     extern u8 *func_L01_00309AA0(u8 *);
     extern void func_00388830(void *, void *, f32);
-    extern void func_L01_00443628(void *, void *, s32, void *, f32);
+    extern void func_L01_00443628(void *, void *, s32, f32, void *);
     extern void func_L01_00443840(void *, void *);
     extern void func_L01_0031AC38(void *, s32, s32);
     extern u8 *func_L01_0044CF68(void *, void *, f32, f32, f32, f32, void *, void *, s32, void *, f32, s32, void *, s32, s32, s32);
@@ -68,7 +68,7 @@ void func_L01_00309480(u8 *obj) {
         if(target) {
             *(vu0_q *)&direction=*(vu0_q *)state;
             func_00388830(&direction,&direction,0.0333333351f);
-            func_L01_00443628(&query,obj,0x410000,&direction,((Weapon_00309708 *)((s32)D_L01_002C5640+D_001425D0*0xF0))->f6C);
+            func_L01_00443628(&query,obj,0x410000,((Weapon_00309708 *)((s32)D_L01_002C5640+D_001425D0*0xF0))->f6C,&direction);
             query.b18=1;query.b19=3;
             query.h1A=*(u16 *)(obj+0xAA);
             func_L01_00443840(target,&query);

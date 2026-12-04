@@ -670,7 +670,7 @@ extern s32 D_L01_002B3AC0[];
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern void func_0038CE20(void *, void *, f32);
 extern void func_0038CF68(void *, void *, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D4D00_0037DC70(void *, s32, void *, void *, f32);
 extern s32 func_0038CAD0(s32 *);
 extern void func_003C2880(void *);
@@ -711,7 +711,7 @@ void func_L01_0037DC70(M_37DC70 *m) {
                     vA0 = D_001A52D0;
                     func_0038CE20(&vA0, &vA0, 1.0f);
                     vA0.w = 5627.925f;
-                    func_L01_00446760(&sB0, m, p[16], &vA0, ((f32 *)p)[15]);
+                    func_L01_00446760(&sB0, m, p[16], ((f32 *)p)[15], &vA0);
                     sB0.b19 = 1;
                     sB0.h1A = m->hAA;
                     sB0.b18 = 0;
@@ -743,7 +743,7 @@ void func_L01_0037DC70(M_37DC70 *m) {
                 vA0 = D_001A52D0;
                 func_0038CE20(&vA0, &vA0, 1.75f);
                 vA0.w = 5627.925f;
-                func_L01_00446760(&sB0, m, p[16], &vA0, ((f32 *)p)[15]);
+                func_L01_00446760(&sB0, m, p[16], ((f32 *)p)[15], &vA0);
                 sB0.b18 = 0;
                 sB0.h1A = m->hAA;
                 sB0.b19 = 1;

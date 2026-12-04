@@ -199,7 +199,7 @@ extern void *D_001ED080[];
 extern f32 D_L30_001DCF38;
 __asm__(".extern D_L30_001DCF38, 4");
 
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D4D00(void *, s32, void *, void *, f32);
 
 void func_L30_003467C0(void *arg0) {
@@ -212,7 +212,7 @@ void func_L30_003467C0(void *arg0) {
     qzero(v);
     v[2] = -1.0f;
     v[3] = 1.0f;
-    func_L01_00446760(&e, moby, 1, v, 20.0f);
+    func_L01_00446760(&e, moby, 1, 20.0f, v);
     e.flags |= 1;
     n = func_003D4D00(moby + 0x10, 0x10, moby, &e, D_L30_001DCF38);
     if (n != 0) {

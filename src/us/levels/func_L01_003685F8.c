@@ -45,7 +45,7 @@ void func_L01_003685F8(Moby_003691D8 *m) {
     extern f32 func_L01_00440918(f32, f32);
     extern void func_0037E2F0(void *, f32, f32);
     extern void func_00388830(void *, void *, f32);
-    extern void func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+    extern void func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     vu0_v4 point;
     vu0_v4 velocity;
     s128 *position;
@@ -73,7 +73,7 @@ void func_L01_003685F8(Moby_003691D8 *m) {
     func_00388830(&velocity, &velocity, 0.0125000011f);
     color = func_003894A0(0x00FF2020, 0xFF000000, fade);
     life = (func_0037E208(55, 70));
-    func_L01_0046DCB8(&point, &velocity, life, color, count, 0, 95, 6,
-        func_0037E250(0.025f, 0.04f) * 210000.0f, 25200.0f, 0.0f);
+    func_L01_0046DCB8(&point, &velocity, life, color, count, 0, 95, func_0037E250(0.025f, 0.04f) * 210000.0f,
+        25200.0f, 0.0f, 6);
 }
 /* localdecomp:end func_L01_003685F8 */

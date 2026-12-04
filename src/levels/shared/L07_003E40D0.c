@@ -64,7 +64,7 @@ extern void func_L01_004CB320(void);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern void func_L01_004CB358(void);
 extern void func_0038CE20(void *, void *, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D4D00(void *, s32, s32, void *, f32);
 extern s32 func_L01_00424CB0(void *, f32, f32, f32, f32, f32);
 extern void func_L07_003E3DA8(void *, void *);
@@ -124,7 +124,7 @@ void func_L07_003E40D0(u8 *obj) {
                 *(vu0_q *)&v10 = *(vu0_q *)p;
                 func_0038CE20(&v10, &v10, 2.0f);
                 v10.w = 5627.925f;
-                func_L01_00446760(&ev, obj, p->w28, &v10, p->f24);
+                func_L01_00446760(&ev, obj, p->w28, p->f24, &v10);
                 ev.b18 = 0;
                 ev.b19 = 1;
                 ev.h1A = *(u16 *)(obj + 0xAA);

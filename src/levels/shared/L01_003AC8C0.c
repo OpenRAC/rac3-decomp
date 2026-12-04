@@ -1015,7 +1015,7 @@ LINKER_REMNANT("asm/levels", func_L01_003AE6E0);
 
 /* localdecomp:start func_L01_003AE6E8 */
 extern void func_L01_00446780(void *, void *, s32, s32, s32, s32, f32, f32, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_004CB320(void);
 extern void func_L01_004CB358(void);
 extern s32 func_003D3CB0(void *, void *, s32, s32, s32);
@@ -1046,7 +1046,7 @@ void func_L01_003AE6E8(u8 *obj) {
     switch (obj[0x20]) {
     case 0:
         vec_add_ba(&p90, obj + 0x10, pv);
-        func_L01_00446760(q0, obj, (s32)*(f32 *)(pv + 0xC), pv, *(f32 *)(pv + 0x14));
+        func_L01_00446760(q0, obj, (s32)*(f32 *)(pv + 0xC), *(f32 *)(pv + 0x14), pv);
         *(u16 *)(q0 + 0x1A) = *(u16 *)(obj + 0xAA);
         func_L01_004CB320();
         hit = func_003D3CB0(obj + 0x10, &p90, 0x10, (s32)obj, (s32)q0);
@@ -1065,7 +1065,7 @@ void func_L01_003AE6E8(u8 *obj) {
                     func_0038CE20(&d0, &d0, 1.5f);
                     d0.z = 1.0f;
                     d0.w = 5627.9248046875f;
-                    func_L01_00446760(e0, obj, (s32)*(f32 *)(pv + 0xC), &d0, *(f32 *)(pv + 0x14));
+                    func_L01_00446760(e0, obj, (s32)*(f32 *)(pv + 0xC), *(f32 *)(pv + 0x14), &d0);
                     e0[0x19] = 1;
                     *(u16 *)(e0 + 0x1A) = *(u16 *)(obj + 0xAA);
                     e0[0x18] = 0;
@@ -1077,7 +1077,7 @@ void func_L01_003AE6E8(u8 *obj) {
                 func_0038CE20(&d0, &d0, 3.0f);
                 d0.z = 1.0f;
                 d0.w = 5627.9248046875f;
-                func_L01_00446760(e0, obj, (s32)*(f32 *)(pv + 0xC), &d0, *(f32 *)(pv + 0x14));
+                func_L01_00446760(e0, obj, (s32)*(f32 *)(pv + 0xC), *(f32 *)(pv + 0x14), &d0);
                 e0[0x19] = 1;
                 *(u16 *)(e0 + 0x1A) = *(u16 *)(obj + 0xAA);
                 e0[0x18] = 0;

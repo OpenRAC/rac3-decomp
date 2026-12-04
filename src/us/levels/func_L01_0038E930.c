@@ -10,7 +10,7 @@ void func_L01_0038E930(u8 *obj) {
     extern void func_003886E8(f32 *, f32 *, f32);
     extern s32 func_0037E208(s32, s32);
     extern s32 func_0037E1D8(s32);
-    extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void func_L01_004C41E8(void *, void *);
     extern f32 func_0037E250(f32, f32);
     extern void func_00388830(void *, void *, f32);
@@ -23,7 +23,7 @@ void func_L01_0038E930(u8 *obj) {
         func_003886E8(&offset.x, &velocity.x, 10.0f);
         vec_add_ab(&position, &offset, obj + 0x10);
         particle = func_L01_0046DCB8(&position, &velocity, (func_0037E208(10, 30)), 0x5A182,
-                     func_0037E208(-1, -3), 0x20, 0, 0, 94500.0f, 199500.0f, 0.00666666683f);
+                     func_0037E208(-1, -3), 0x20, 0, 94500.0f, 199500.0f, 0.00666666683f, 0);
         if (particle) {
             particle[3] = func_0037E1D8(2) ? 0x48 : 0x44;
             particle[2] = *D_L01_00221118[0x5C / 4];
@@ -34,7 +34,7 @@ void func_L01_0038E930(u8 *obj) {
         func_003886E8(&offset.x, &velocity.x, 10.0f);
         vec_add_ab(&position, &offset, obj + 0x10);
         particle = func_L01_0046DCB8(&position, &velocity, (func_0037E208(10, 30)), 0x5A182,
-                     func_0037E208(-1, -3), 0x20, 0, 0, 73500.0f, 52500.0f, 0.00666666683f);
+                     func_0037E208(-1, -3), 0x20, 0, 73500.0f, 52500.0f, 0.00666666683f, 0);
         if (particle) {
             particle[3] = func_0037E1D8(2) ? 0x48 : 0x44;
             particle[2] = *D_L01_00221118[0x1A4 / 4];
@@ -45,7 +45,7 @@ void func_L01_0038E930(u8 *obj) {
         func_003886E8(&offset.x, &velocity.x, 10.0f);
         vec_add_ab(&position, &offset, obj + 0x10);
         particle = func_L01_0046DCB8(&position, &velocity, (func_0037E208(10, 30)), 0x5A182,
-                     func_0037E208(-1, -3), 0x20, 0, 0, 73500.0f, 31500.001953125f, 0.00666666683f);
+                     func_0037E208(-1, -3), 0x20, 0, 73500.0f, 31500.001953125f, 0.00666666683f, 0);
         if (particle) {
             particle[3] = func_0037E1D8(2) ? 0x48 : 0x44;
             particle[2] = *D_L01_00221118[0x88 / 4];

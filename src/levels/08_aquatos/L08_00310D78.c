@@ -7,7 +7,7 @@ typedef int u128_t __attribute__((mode(TI)));
 
 extern f32 func_0038DAB8(f32, f32);
 extern void func_0038D308(void *, void *);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_004CB320(void);
 extern void func_L01_004CB358(void);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
@@ -57,7 +57,7 @@ void func_L08_00310D78(u8 *a0) {
         v90.z = *(f32 *)(st + 0x18);
         func_0038D308(a0 + 0xC0, &v90);
         vec_add_ba(&vA0, a0 + 0x10, st);
-        func_L01_00446760(vB0, *(void **)(st + 0x10), 1, st, *(f32 *)(st + 0x14));
+        func_L01_00446760(vB0, *(void **)(st + 0x10), 1, *(f32 *)(st + 0x14), st);
         *(u16 *)(vB0 + 0x1A) = *(u16 *)(a0 + 0xAA);
         func_L01_004CB320();
         hit = func_003D3CB0(a0 + 0x10, &vA0, 0, a0, vB0);
