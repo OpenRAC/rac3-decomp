@@ -96,7 +96,12 @@ int func_00124920(void);
 int func_00124970(void);
 extern s32 func_00125A70_00125B68();
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_00125BE8);
+/* localdecomp:start func_00125BE8 */
+/* TimerUSec2BusClock, also present in rac5-sm-decomp. The EE bus clock is 147456000 Hz. */
+u64 func_00125BE8(u32 seconds, u32 microseconds) {
+    return (u64)seconds * 147456000u + (u64)microseconds * 147456000u / 1000000u;
+}
+/* localdecomp:end func_00125BE8 */
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_00125C58);
 

@@ -126,7 +126,7 @@ def expand(flags, toolchain):
     (gcc uses the last -B), after the default bin/ee- assembler."""
     out, bopts = [], ["-B" + os.path.join(toolchain, "bin", "ee-")]
     for f in flags:
-        if f in ("@ee29", "@ee296"):  # the compiler, not the assembler: see compile_c(), tools/ee29.py
+        if f in ("@ee29", "@991111-01", "@ee296"):  # the compiler, not the assembler: see compile_c(), tools/ee29.py
             continue
         if f == "@eeas":  # Sony's ee-as, run by compile_c() itself (tools/eeas.py)
             continue
