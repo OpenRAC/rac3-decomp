@@ -6647,7 +6647,6 @@
 #define func_L11_003BBE30 func_L11_003BDED0
 #define func_L11_003BC060 func_L11_003BE100
 #define func_L11_003C1500 func_L11_003C3650
-#define func_L11_003C59E0 func_L11_003C7B60
 #define func_L11_003C6370 func_L39_004F5680
 #define func_L11_003E2980 func_L11_003E5030
 #define func_L11_003E29A8 func_L01_00408C98
