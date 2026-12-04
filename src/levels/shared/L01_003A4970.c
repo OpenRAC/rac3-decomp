@@ -2086,7 +2086,110 @@ u8 *func_L01_003A93A0(u8 *parent, s128_3A7C18 *a, s128_3A7C18 *pos, int n, f32 f
 }
 /* localdecomp:end func_L01_003A93A0 */
 
-INCLUDE_ASM("asm/levels", func_L01_003A94A8);
+/* localdecomp:start func_L01_003A94A8 */
+#include "vu0.h"
+typedef struct {
+    Vec4 v[4];
+    s32 color[4];
+    f32 uv[8];
+    long zero, texture, clamp, primitive;
+} Packet_003A94A8;
+extern u8 D_L01_001E29C0[];
+extern const f32 effectUV_003A94A8[4][2] __asm__("D_L01_001DE378") __attribute__((section(".sdata")));
+/* Draw the glow and two textured quads, scrolling U in the second pass. */
+void func_L01_003A94A8(u8 *obj) {
+    extern void func_0038CE90(u8 *, u8 *, u8 *);
+    extern f32 func_L01_00443A18(f32, f32);
+    extern long func_00389598(s32);
+    extern void func_003D2DA0(void *, f32 *, s32);
+    Vec4 origin;
+    Packet_003A94A8 packet;
+    Vec4 sideA, sideB, axis, endpoint, vertex, offsetVertex;
+    u8 *vars;
+    f32 scale;
+    s32 i;
+    s32 j;
+    f32 *textureU, *textureV;
+
+    origin = *(Vec4 *)(obj + 0x10);
+    vars = *(u8 **)(obj + 0x68);
+    func_003D9508(&origin, 0x41, 0x40206080, 1, 0.75f, 0.01f, func_00382538());
+    func_0038CF68((u8 *)&endpoint, (Vec4 *)vars, -3.0f);
+    vec_add_ab(&endpoint, &origin, &endpoint);
+    scale = func_L01_00443A18(0.0f, 0.2f);
+    vec_sub_ba(&axis, &origin, &endpoint);
+
+    vec_sub_ab(&sideA, &origin, D_L01_001E29C0);
+    vec_sub_ab(&sideB, &endpoint, D_L01_001E29C0);
+    func_0038CE90((u8 *)&sideA, (u8 *)&sideA, (u8 *)&axis);
+    func_0038CF68((u8 *)&sideA, &sideA, scale + 0.75f);
+    func_0038CE90((u8 *)&sideB, (u8 *)&sideB, (u8 *)&axis);
+    func_0038CF68((u8 *)&sideB, &sideB, scale + 0.75f);
+    packet.texture = func_00389598(0x3F);
+    packet.clamp = 0xFF9000000260L;
+    packet.primitive = 0x8000000048L;
+    packet.zero = 0;
+    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = 0x50206080;
+    {
+        textureU = &packet.uv[0];
+        textureV = &packet.uv[1];
+        for (i = 0; i < 4; i++) {
+            textureU[i * 2] = effectUV_003A94A8[i][0];
+            textureV[i * 2] = effectUV_003A94A8[i][1];
+        }
+    }
+    /* The packet receives a copy of the vertex written by the VU. */
+    vec_sub_ab(&offsetVertex, &endpoint, &sideA);
+    vertex = offsetVertex;
+    packet.v[0] = vertex;
+    vec_add_ab(&offsetVertex, &endpoint, &sideA);
+    vertex = offsetVertex;
+    packet.v[1] = vertex;
+    vec_sub_ab(&offsetVertex, &origin, &sideB);
+    vertex = offsetVertex;
+    packet.v[2] = vertex;
+    vec_add_ab(&offsetVertex, &origin, &sideB);
+    vertex = offsetVertex;
+    packet.v[3] = vertex;
+    func_003D2DA0(&packet, 0, 0);
+    *(f32 *)(vars + 0x1C) += 0.15f;
+    if (*(f32 *)(vars + 0x1C) >= 4.0f)
+        *(f32 *)(vars + 0x1C) -= 4.0f;
+    vec_sub_ba(&axis, &origin, &endpoint);
+
+    vec_sub_ba(&sideA, &origin, D_L01_001E29C0);
+    vec_sub_ab(&sideB, &endpoint, D_L01_001E29C0);
+    func_0038CE90((u8 *)&sideA, (u8 *)&sideA, (u8 *)&axis);
+    func_0038CF68((u8 *)&sideA, &sideA, 0.15f);
+    func_0038CE90((u8 *)&sideB, (u8 *)&sideB, (u8 *)&axis);
+    func_0038CF68((u8 *)&sideB, &sideB, 0.4f);
+    packet.texture = func_00389598(0x3D);
+    packet.clamp = 0xFF9000000260L;
+    packet.primitive = 0x8000000048L;
+    packet.zero = 0;
+    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = 0x80202080;
+    {
+        for (j = 0; j < 4; j++) {
+            f32 scroll = *(f32 *)(vars + 0x1C);
+            textureU[j * 2] = effectUV_003A94A8[j][0] + scroll;
+            textureV[j * 2] = effectUV_003A94A8[j][1];
+        }
+    }
+    vec_sub_ab(&offsetVertex, &endpoint, &sideA);
+    vertex = offsetVertex;
+    packet.v[0] = vertex;
+    vec_add_ab(&offsetVertex, &endpoint, &sideA);
+    vertex = offsetVertex;
+    packet.v[1] = vertex;
+    vec_sub_ab(&offsetVertex, &origin, &sideB);
+    vertex = offsetVertex;
+    packet.v[2] = vertex;
+    vec_add_ab(&offsetVertex, &origin, &sideB);
+    vertex = offsetVertex;
+    packet.v[3] = vertex;
+    func_003D2DA0(&packet, 0, 0);
+}
+/* localdecomp:end func_L01_003A94A8 */
 
 /* localdecomp:start func_L01_003A9928 */
 void func_L01_003A9928(u8 *obj) {
