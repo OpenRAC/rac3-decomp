@@ -1,23 +1,5 @@
-/* func_L01_004BB4E0 (PAL, 2220 B, 34 places). w12e (2026-12-02): 59 diff at all 34 places (positional,
- * check.py --no-context; the 2 jump-table lui/addiu lines are masked) under the flag line of
- * L01_004BBD90.c, "-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as", with vu0.h
- * vec_add_ab for both vector adds. Needs a FILE CUT: 0x004BB4E0 is 8-aligned and the last function of
- * L01_004BB330.c; L01_004BBD90.c (line 675) would start at 0x004BB4E0, so the draft is self-contained
- * (no context from L01_004BB330.c). Fixes this round (from 521 / 304 under line 675): no volatile:
- * (&D_001D5470)[7] for the byte at 0x1D5477 (precedent src/frontbin/3A2DC8.c); D_001D4BC0 as s32[2]
- * so the [1] load stays out of a delay slot (retail lui/lw at the branch target); sel = arg before the
- * (u32)arg < 7 test (retail move in the beqz slot); a separate local for D_00143950[0xB7] - 1; the
- * global as a typed struct (D_L01_002446C0_004BB4E0); t->slots[t->cur] with no index local; store
- * orders f78/f7C/f68/.8/1.0/0x41/0x60/0x46 and f764/f0/f8/fC/f10/obj/f14/f1C (order searches).
- * Left (all the diff): retail computes srl/addu of cnt / 2 in the join block before `beqz saved`
- * (the sra stays in the f744 arm), which puts the T base in $a1 and swaps i/ptr regs in the while
- * loop. sched1 regions are single blocks here (loops), and MR PRE needs partial availability, so only
- * loop.c can do this: a test wrapping the if/else in a real loop (do { } while (t->f84 != 0))
- * hoisted exactly srl+addu (not the sra) with `cur = cnt / 2`. So the original probably has a loop
- * around the saved/else selection whose back edge is gone in retail (threaded/removed after
- * loop.c). Not found: do { } while (0), for(;;) { ...; break; } are phony for loop.c (no hoist);
- * cnt / 2 forms (half local at the join, count reload, >> 1), arm orders, cnt load placement. */
 #include "common.h"
+#include "vu0.h"
 
 /* localdecomp:start func_L01_004BB4E0 */
 #include "vu0.h"
@@ -77,6 +59,7 @@ typedef struct {
     u8 pad759[7];
     s32 f760;
     s32 f764;
+    u8 pad768[0x790 - 0x768];
 } T_004BB4E0;
 extern T_004BB4E0 D_L01_002446C0_004BB4E0;
 extern u32 D_001D54D0;
@@ -84,7 +67,7 @@ __asm__(".extern D_001D54D0, 16");
 extern void func_L01_004BB330(void);
 extern u8 D_00143950[];
 extern s16 D_001426A0[];
-extern u8 D_001D5470;
+extern u8 D_001D5470[8];
 extern s32 D_001D4BC0[2];
 extern s16 D_0016C690[];
 extern u8 D_001426E0[];
@@ -134,7 +117,7 @@ __asm__(".extern D_L01_001DAC40, 8");
 extern vu0_v4 D_L01_001E29C0;
 extern u8 D_L01_001E2A40[];
 extern s32 D_L01_001EA940[];
-extern u8 D_L01_001F1AD0[];
+extern u8 D_L01_001F1AC0[0x40];
 extern u8 D_001A4BE0[];
 extern void func_0038CB78(void *, s32, s32);
 extern u8 *func_003C24B0(s32, s32);
@@ -180,6 +163,7 @@ void func_L01_004BB4E0(s32 arg) {
     s32 sel;
     s32 mode;
     s32 cnt;
+    s32 vis;
     T_004BB4E0 *t;
     s32 base;
     s32 i;
@@ -196,10 +180,10 @@ void func_L01_004BB4E0(s32 arg) {
     } else {
         D_L01_001E0FD0 = 1.0f;
     }
-    D_L01_001DABA4 = (&D_001D5470)[7];
+    D_L01_001DABA4 = D_001D5470[7];
     D_L01_001DABD4 = D_001426A0[0];
     D_L01_002446C0_004BB4E0.f60 = 0;
-    (&D_001D5470)[7] = 0;
+    D_001D5470[7] = 0;
     sel = arg;
     if ((u32)arg < 7) {
         D_L01_002446C0_004BB4E0.f60 = 1;
@@ -322,6 +306,10 @@ void func_L01_004BB4E0(s32 arg) {
         func_L01_004BB140();
     }
     cnt = D_L01_002446C0_004BB4E0.count;
+    /* RAC2 OpenVendorMenu computes this visible-row limit before selecting the cursor
+       and uses it for scrolling (src/game/002F5220-open-g8.c). RAC3 retains the calculation. */
+    vis = cnt / 2;
+    if (cnt < 3) vis = 1;
     if (saved != 0) {
         D_L01_002446C0_004BB4E0.cur = 0;
         for (i = 0; i < D_L01_002446C0_004BB4E0.count; i++) {
@@ -335,10 +323,10 @@ void func_L01_004BB4E0(s32 arg) {
         if (mode == 3 || mode == 5) {
             D_L01_002446C0_004BB4E0.cur = 0;
         } else if (D_L01_002446C0_004BB4E0.f744 == 0) {
-            i = 0;
-            while (i < cnt && D_L01_002446C0_004BB4E0.slots[i].b4 == 0) {
-                D_L01_002446C0_004BB4E0.cur = i;
-                i++;
+            s32 k = 0;
+            while (k < cnt && D_L01_002446C0_004BB4E0.slots[k].b4 == 0) {
+                D_L01_002446C0_004BB4E0.cur = k;
+                k++;
             }
         } else {
             D_L01_002446C0_004BB4E0.cur = cnt / 2;
@@ -410,10 +398,10 @@ void func_L01_004BB4E0(s32 arg) {
         D_L01_001E2A40[0x27D] = 0;
         func_00384D88();
     }
-    func_0038D000(D_L01_001F1AD0, D_L01_001DAC30, D_L01_002446C0_004BB4E0.obj + 0xC0);
+    func_0038D000((D_L01_001F1AC0 + 0x10), D_L01_001DAC30, D_L01_002446C0_004BB4E0.obj + 0xC0);
     q = *(Q_004BB4E0 *)D_L01_001DAC40;
-    qzero(D_L01_001F1AD0 + 0x10);
-    qzero(D_L01_001F1AD0 + 0x20);
-    *(Q_004BB4E0 *)(D_L01_001F1AD0 - 0x10) = q;
+    qzero((D_L01_001F1AC0 + 0x10) + 0x10);
+    qzero((D_L01_001F1AC0 + 0x10) + 0x20);
+    *(Q_004BB4E0 *)(D_L01_001F1AC0) = q;
 }
 /* localdecomp:end func_L01_004BB4E0 */

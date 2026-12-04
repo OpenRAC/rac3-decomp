@@ -32,8 +32,8 @@ extern f32 D_L12_001DF040_003D4ED0;
 __asm__(".extern D_L12_001DF040_003D4ED0, 4");
 extern f32 D_L12_001DF044_003D4ED0;
 __asm__(".extern D_L12_001DF044_003D4ED0, 4");
-extern s32 D_L12_001DF010;
-__asm__(".extern D_L12_001DF010, 4");
+extern s32 D_L12_001DF010_003D4ED0;
+__asm__(".extern D_L12_001DF010_003D4ED0, 4");
 extern f32 D_L12_001DF048;
 __asm__(".extern D_L12_001DF048, 4");
 __asm__(".extern D_001D52F0, 16");
@@ -78,7 +78,7 @@ void func_L12_003D4ED0(u8 *o) {
             func_L12_003D5220(o + 0x10, 0x3B, f, 0.5f);
         }
     }
-    if (D_L12_001DF010 != 0) {
+    if (D_L12_001DF010_003D4ED0 != 0) {
         if (*(s32 *)(d + 0x34) != 0) {
             func_003BFC18(o + 0x10, &s.axis, 1);
             f = (f32)*(s32 *)(d + 0x34);

@@ -1,3 +1,15 @@
+/* w15g (2026-12-03): re-measured. The old draft is 4 (not 6) at all 34 places, but that 4 depends on
+ * the `one` local (a named constant 1 stored to the loss flag; steering). Without it, with literals,
+ * the store order as written in retail gives 16. Honest best here: 12 at all 34 places, from a
+ * scripted search over the 6 statement orders of the loss-start branch (timer, [12]=1, amount,
+ * shown, fade, [11]): retail's shared 1 register needs an SImode 1 set before the s16 `shown` store
+ * (cse then reuses it as a subreg); literal-first order gives the sharing but the wrong store order.
+ * The remaining 4 are the known [8]/[10] load order in the gain-start test.
+ * Also checked: `tallies` local is not needed (direct symbol gives the same bytes), `step` reuse as
+ * the old amount is not needed (an `old` local gives the same). Tried without gain: chain stores
+ * `t->shown = [12] = 1` and `[12] = t->shown = 1` in all 120 orders (14+), `[12] = t->shown` (167),
+ * `(s16)1`/`(s32)1` casts (16), `i = ... ? 1 : 0` (16), an inline tally-start helper taking the loss
+ * flag (shares the 1 but moves the amount: 123-188). */
 /* B (2026-12-02): confirms r2b. The sched1 and sched2 dumps (-fsched-verbose-5) agree: hi, [10] and [8] all
  * have prio 5 and 2 dependents, and neither pass adds a hard-register dependence, so sched2 keeps sched1's
  * order. Retail's [8]-first order must therefore already come out of sched1, which follows source order.
@@ -15,7 +27,7 @@
  * shared `one` in the second branch too (12).
  * 18 -> 6 (2026-11-19): `one` declared with the other locals and stored to both t->shown and the
  * loss flag (retail shares the register holding 1; a block-local `one` or `(s16)1` does not), and
- * the tally address as an integer sum `(i << 4) + (s32)tallies` (retail adds the offset first).
+ * the tally address as an integer sum `(i << 4) + (s32)D_L01_001E03C0` (retail adds the offset first).
  * What got it from 213 words to 18: the roll globals as words of the tallies' symbol
  * (`((s32 *)D_L01_001E03C0)[8]`, the docs/wiki/Matching-Patterns.md "next word of a declared
  * global" form; as their own scalars they land in delay slots and lose the tallies aliasing, and a
@@ -44,36 +56,32 @@ extern void func_003E54E0(s32 a);
    1/14 a frame, then snaps */
 void func_L01_00479738(void)
 {
-    Tally_00479738 *tallies;
     Tally_00479738 *t;
     s32 i;
     s32 amount;
     s32 step;
-    s32 one;
+    s32 old;
 
     func_L01_004792D8((s32)&((s32 *)D_L01_001E03C0)[8]);
     if (D_L01_001D6694 == 5 && *(s32 *)D_00142660 < ((s32 *)D_L01_001E03C0)[8]) {
         func_L01_004796B8();
-        tallies = (Tally_00479738 *)D_L01_001E03C0;
     } else {
-        tallies = (Tally_00479738 *)D_L01_001E03C0;
         if (((s32 *)D_L01_001E03C0)[12] == 0 && ((s32 *)D_L01_001E03C0)[11] == -1 && *(s32 *)D_00142660 < ((s32 *)D_L01_001E03C0)[8]) {
             i = D_L01_001E03C0[0].shown != 0;
-            t = (Tally_00479738 *)((i << 4) + (s32)tallies);
-            one = 1;
-            t->shown = one;
+            t = (Tally_00479738 *)((i << 4) + (s32)D_L01_001E03C0);
             t->timer = 0;
-            t->fade = 0;
+            ((s32 *)D_L01_001E03C0)[12] = 1;
             t->amount = ((s32 *)D_L01_001E03C0)[8] - *(s32 *)D_00142660;
+            t->shown = 1;
+            t->fade = 0;
             ((s32 *)D_L01_001E03C0)[11] = i;
-            ((s32 *)D_L01_001E03C0)[12] = one;
         } else if (((s32 *)D_L01_001E03C0)[12] == 0 && ((s32 *)D_L01_001E03C0)[11] == -1) {
             s32 bolts = *(s32 *)D_00142660;
             s32 rolling = ((s32 *)D_L01_001E03C0)[10];
             s32 shown = ((s32 *)D_L01_001E03C0)[8];
             if (shown + rolling < bolts) {
                 i = D_L01_001E03C0[0].shown != 0;
-                t = (Tally_00479738 *)((i << 4) + (s32)tallies);
+                t = (Tally_00479738 *)((i << 4) + (s32)D_L01_001E03C0);
                 t->shown = 1;
                 t->timer = 0;
                 t->fade = 0;
@@ -85,13 +93,13 @@ void func_L01_00479738(void)
     }
     i = ((s32 *)D_L01_001E03C0)[11];
     if (i != -1) {
-        t = (Tally_00479738 *)((i << 4) + (s32)tallies);
+        t = (Tally_00479738 *)((i << 4) + (s32)D_L01_001E03C0);
         if (t->shown != 3) {
             if (t->amount >= 0) {
                 amount = *(s32 *)D_00142660 - ((s32 *)D_L01_001E03C0)[8] + ((s32 *)D_L01_001E03C0)[10];
-                step = t->amount;
+                old = t->amount;
                 t->amount = amount;
-                if (amount != step) {
+                if (amount != old) {
                     t->timer = 0;
                 }
             }

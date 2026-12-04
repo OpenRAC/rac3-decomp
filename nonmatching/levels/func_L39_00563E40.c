@@ -24,13 +24,18 @@ __asm__(".extern D_L39_0024B544, 4");
 __asm__(".extern D_L39_0024B4F8, 4");
 __asm__(".extern D_L39_0024B4FC, 4");
 extern vu0_v4 D_L39_003CD480[][10];
-extern s16 D_L39_0024D6D0[];
-extern s16 D_L39_0024D6E0[];
-extern s16 D_L39_0024D6F0[];
+extern s16 D_L39_0024D6D0[] __attribute__((section(".sdata")));
+extern s16 D_L39_0024D6E0[] __attribute__((section(".sdata")));
+extern s16 D_L39_0024D6F0[] __attribute__((section(".sdata")));
 extern f32 D_L39_0024D714;
 extern f32 D_L39_0024B544;
 extern s32 D_L39_0024B4F8;
 extern s32 D_L39_0024B4FC;
+
+static __inline__ void vcopy_00563E40(vu0_v4 *d, vu0_v4 *v)
+{
+    *d = *v;
+}
 
 void func_L39_00563E40(u8 *m)
 {
@@ -42,30 +47,28 @@ void func_L39_00563E40(u8 *m)
     s32 k;
     s32 a;
     s32 col;
-    s16 *cnt;
 
-    cnt = D_L39_0024D6D0;
     pos = *(vu0_v4 *)(*(u8 **)(m + 0x68) + 0x30);
     for (i = 0; i < 5; i++) {
-        if (cnt[i] != 0) {
+        if (D_L39_0024D6D0[i] != 0) {
             for (j = 1; j < 10; j++) {
                 vec_sub_ab(&d[j], &D_L39_003CD480[i][j], &D_L39_003CD480[i][j - 1]);
             }
-            D_L39_003CD480[i][0] = pos;
+            vcopy_00563E40(&D_L39_003CD480[i][0], &pos);
             D_L39_003CD480[i][0].w = 0.04f;
             for (j = 1; j < 10; j++) {
                 vec_add_ab(&D_L39_003CD480[i][j], &D_L39_003CD480[i][j - 1], &d[j]);
                 D_L39_003CD480[i][j].w = 0.04f;
             }
-            if (cnt[i] > 0) {
-                D_L39_0024D6E0[i] = D_L39_0024B544 * ((f32)cnt[i] / (f32)D_L39_0024D6F0[i]);
+            if (D_L39_0024D6D0[i] > 0) {
+                D_L39_0024D6E0[i] = D_L39_0024B544 * ((f32)D_L39_0024D6D0[i] / (f32)D_L39_0024D6F0[i]);
             } else {
                 D_L39_0024D6E0[i] = 0;
             }
         }
     }
     for (k = 0; k < 5; k++) {
-        if (cnt[k] != 0) {
+        if (D_L39_0024D6D0[k] != 0) {
             a = (s32)((f32)D_L39_0024D6E0[k] * D_L39_0024D714) << 24;
             col = D_L39_0024B4F8;
             if (*(s16 *)(m + 0xAA) == 0x1192) {

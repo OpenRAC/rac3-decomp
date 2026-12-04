@@ -374,8 +374,14 @@ misses of that round.
   - compiling as C++ (same code);
   - 42 extra single flags, `-fargument-noalias` included;
   - `-g`.
-- **Possible toolchain difference:** in the vidcomic join blocks (`func_L32_003B66A0` and siblings),
-  retail issues one insn a cycle later than SN cc1's unit model allows.
+- **Vidcomic join blocks:** in the vidcomic join blocks (`func_L32_003B66A0`,
+  `func_L24_003A9C10`, `func_L32_003A7F48`, `func_L30_00343E10`, `func_L31_003AC578`, `func_L33_0034EE00` and
+  siblings), retail issues one insn a cycle later than SN cc1's unit model allows. Checked 2026-12-03: SN
+  2.95.3 v1.14 and 2.95.2 v2.74 (without `-fopt-stack`), 63 single flags and other `-mcpu` pipeline models
+  all give our order. A split before the arithmetic, such as a goto or case label still in use at sched2,
+  could explain the different scheduling. The original source construct is still unknown.
+  A goto/both-arms form gives retail's sched2 order (jump2 runs after sched2) but makes the values
+  cross-block, so local-alloc gives other registers: retail's split existed only at sched2 (w16n).
 
 ## The honesty rules
 

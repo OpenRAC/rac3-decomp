@@ -1,46 +1,8 @@
-/* w10b (2026-12-02): 73 -> 49 words, and all 49 are one register swap: self ($s4) against the x40 k loop's
- * copy of &vA0 ($s5). Everything else matches under the cut's line. Changes:
- *  - the x40 and non-x40 branches each get their own `hit` (func_003D4D00 result): retail keeps them in
- *    different registers ($s1 / $s0), so they are two variables. The colour parts cr/cg/cb are locals of
- *    the x40 block, and the loop colour is its own `c`. With these, slot gets $s1 and pos $s2, as retail.
- *  - colour as 0x4F000000 | (cr << 16) | (cg << 8) | cb: new pseudos born after the third call, so the
- *    sll/or run after it, as retail (in-place `cr <<= 16` crosses calls and sched1 hoists it).
- *  - n (42 - x14, clamp) before sz: fixes the movz/mul.s order around the first func_00382498 call.
- * Left: copy of &vA0 (refs 7, live 60, priority 2333) beats self (refs 27, live 472, 2288), so the copy
- * takes $s4. Self wins if its live drops to <= 462 or it gets one more ref: moving self[0x20] = 1 up in
- * the off path does it (self then matches everywhere) but moves the sb before the calls (17 diff).
- * Tried without effect on the copy's live (stays 60, issued with p=1 just before the third call): loop
- * shapes (do-while, k <= 7, if (e == 0) continue, typed pointer for e, if/else for c), colour spellings.
- * Down-counting k or k != 8 change the loop asm. 39 by raw count (in-place shifts, n before sz) but
- * with the shifts in the wrong place; this one is closer. */
-/* r2i (2026-11-30): 91 -> 73: the x40 branch's colour as in-place updates, g <<= 8; g |= 0x4F000000; r <<= 16; r |= g; (one pseudo each, the shifts in g's and r's registers as retail): self now gets $s4 as retail. Left: slot ($s1) against state 1's self + 0x10 ($s2) swapped, and g's in-place sll is scheduled before the third func_00382498 call (retail after it), which moves n/g/r/k registers in that branch. Same 73: r |= b before the call, r <<= 16 first; worse: the shifts/ORs as one expression or with the b call inside it (93), (g << 8) | 0x4F000000 with r in place (104). */
-/* w4a (2026-11-30): 104 -> 91 words (99 aligned rows) under the cut's line. The x40 branch's k loop counts
- * up (for (k = 0; k < 8; k++); loop.c still reverses it to retail's 7..0 counter) instead of k = 7..0 in
- * the source: 93, and slot gets $s1 as retail; the colour for func_L23_00448CD8 built through g and r
- * (g = (g << 8) | 0x4F000000; r = (r << 16) | g; r | b): 91, retail does the ORs in g's and r's
- * registers. Without effect: slot as an if/else assignment, n declared before r/g/b. Left: self/&vA0
- * still swap $s4/$s5 (0.229 against 0.233), n in $s0 where retail has $s2.
- */
-/* func_L23_003099D0, near miss (k8 split task, 2026-11-28): 104 words differ, 59 once the self/counter
- * ($s4/$s5) and &vA0/&vB0 ($s7/$fp) swaps are discounted. Written as its own file, the cut it needs:
- * src/levels/23_holostar_studios_clank/L23_003099D0.c (0x003099D0-0x0030A6F8, the last function of
- * L23_003098F8.c) with the line "-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as"
- * (the whole file cannot take it: func_L23_003098F8 42 diff, func_L23_003099A8 10 diff under it).
- * From wave 13c's 322: the vadd stored twice is vec_add_ab_q/vec_add_ba_q below (the sum handed back
- * and stored again by the compiler); D_L23_001D6170..6178 are one small-data struct (globals.md "Small
- * data at an offset": its +4/+8 fields stay out of delay slots, as retail's); func_L23_004450E0 takes
- * ints (no second andi); the colour is (r << 16) | (0x7F000000 | (g << 8)) | lo through a local; the min
- * is a ternary in the call; state 1 addresses self + 0x10 directly instead of through a pos local.
- * Left: register allocation only, at close priorities (tools/regalloc.py): self (refs 27, live 472,
- * 0.229) loses $s4 to the k loop's hoisted &vA0 (refs 7, live 60, 0.233), and slot (refs 7, live 198,
- * 0.071) loses $s1 to state 1's self + 0x10 (refs 6, live 122, 0.098), which also moves r/g/n and the
- * k counter in the x40 branch (0xA00-0xAA8) and the scheduling there. Tried without effect: a do-while
- * or block-scoped k, &v->vel for v, other spellings of the vadd's pointers; sharing one counter between
- * the loops is worse (142, 178). */
 #include "common.h"
-
 #include "vu0.h"
 #include "structs/hero.h"
+
+/* localdecomp:start func_L23_003099D0 */
 /* vec_add_ab/vec_add_ba that also return the sum in its VU0 register, so that the caller stores it a
  * second time with a plain vu0_q assignment, which the compiler emits as its own sqc2 (and may put in
  * a delay slot, as retail's 0x30A1DC bc1t slot has it). The same helper is file-local in
@@ -110,7 +72,7 @@ extern f32 func_L01_00443A18(f32, f32);
 extern f32 func_0038DAB8(f32, f32);
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, f32, f32, f32, s32, s32, s32);
+extern u8 *func_L01_004713C8(u128_t *, f32 *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern s32 func_L01_00424B88(void *, s32, f32, f32);
 extern void func_L01_00424D88(s32);
 extern void func_003A4F28(s32);
@@ -129,7 +91,13 @@ extern void func_L23_004450E0(void *, s32, s32, s32, s32, f32, f32);
 void func_L23_003099D0(u8 *self) {
     Vars_99D0 *v = *(Vars_99D0 **)(self + 0x68);
     s32 *slot = (*(u8 **)(self + 0xB8) == (u8 *)D_001A4BE0.hero_moby) ? &D_L23_001DC5F4 : &D_L23_001DC5F8;
-    V4_99D0 v90, vA0, vB0;
+    V4_99D0 v90;
+    union {
+        f32 lane[4];
+        u128_t bits;
+        vu0_q q;
+    } vA0 __attribute__((aligned(16)));
+    f32 vB0[4] __attribute__((aligned(16)));
     f32 sc, ang;
     s32 i, j, k;
 
@@ -154,11 +122,11 @@ void func_L23_003099D0(u8 *self) {
             sc = sc * (sc * (v->x40 ? 15.0f : 10.0f));
             for (i = 0; i < (s32)sc; i++) {
                 s32 lo, g, r;
-                *(u128_t *)&vA0 = 0;
-                vA0.x = func_003824E0(-1.0f, 1.0f);
-                vA0.y = func_003824E0(-1.0f, 1.0f);
-                vA0.z = func_003824E0(-1.0f, 1.0f);
-                *(u128_t *)&v90 = *(u128_t *)&vA0;
+                vA0.bits = 0;
+                vA0.lane[0] = func_003824E0(-1.0f, 1.0f);
+                vA0.lane[1] = func_003824E0(-1.0f, 1.0f);
+                vA0.lane[2] = func_003824E0(-1.0f, 1.0f);
+                *(u128_t *)&v90 = vA0.bits;
                 if (v->x40) {
                     lo = 0x4F;
                     g = 0xAF;
@@ -177,7 +145,7 @@ void func_L23_003099D0(u8 *self) {
                     g = 0xFF;
                 }
                 func_0038CF68(&v90, &v90, func_003824E0(15.0f, 30.0f));
-                *(vu0_q *)&vA0 = vec_add_ab_q(&v90, &v90, (V4_99D0 *)(self + 0x10));
+                vA0.q = vec_add_ab_q(&v90, &v90, (V4_99D0 *)(self + 0x10));
                 { u32 c = 0x7F000000 | (g << 8); func_L23_00449BD8((r << 16) | c | lo, &v90, self); }
             }
             *(u128_t *)&v90 = *(u128_t *)(self + 0x10);
@@ -186,15 +154,15 @@ void func_L23_003099D0(u8 *self) {
                 Fx_99D0 *e;
                 ang = func_0038D160(D_001A4BE0.pos.x - D_L23_001E1880.x140, D_001A4BE0.pos.y - D_L23_001E1880.x144);
                 func_L01_00443A18(1.0f, 2.0f);
-                vA0.x = v90.x + func_003824E0(-0.45f, 0.45f);
-                vA0.y = v90.y + func_003824E0(-0.45f, 0.45f);
-                vA0.z = v90.z + func_003824E0(-0.45f, 0.45f);
+                vA0.lane[0] = v90.x + func_003824E0(-0.45f, 0.45f);
+                vA0.lane[1] = v90.y + func_003824E0(-0.45f, 0.45f);
+                vA0.lane[2] = v90.z + func_003824E0(-0.45f, 0.45f);
                 ang = func_0038DAB8(ang, func_L01_00443A18(0.0f, -6.2831855f));
-                vB0.x = func_0038D098(ang) * 0.015000001f;
-                vB0.y = func_0038D0B0(ang) * 0.015000001f;
-                vB0.z = 0.0f;
+                vB0[0] = func_0038D098(ang) * 0.015000001f;
+                vB0[1] = func_0038D0B0(ang) * 0.015000001f;
+                vB0[2] = 0.0f;
                 g = (func_00382498(10, 30) * 5 + 2) / 6;
-                e = (Fx_99D0 *)func_L01_004713C8(&vA0, &vB0, g, 0x804020, func_00382498(-2, -4), 168000.0f, 105000.0f, 0.00080000004f, 0x7F, 0, 0);
+                e = (Fx_99D0 *)func_L01_004713C8(&vA0.bits, vB0, g, 0x804020, func_00382498(-2, -4), 0x7F, 0, 0, 168000.0f, 105000.0f, 0.00080000004f);
                 if (e) {
                     ((u8 *)e)[2] = *D_L23_0021ED58[23];
                 }
@@ -254,10 +222,16 @@ void func_L23_003099D0(u8 *self) {
         D_L23_001D6170.on = 0;
         v->x10 = 0;
         v->vel.x = func_0038D098(D_001A4BE0.rot.z) * 1.0000001f;
-        v->vel.y = func_0038D0B0(D_001A4BE0.rot.z) * 1.0000001f;
-        v->vel.z = 0;
-        self[0x20] = 1;
-        v->x14 = 0;
+        /* SN weights the store through self at the deeper loop level and keeps
+           it in the original saved register. RAC2's trigger handler uses the same
+           one-pass group to weight missing above fail in
+           src/levels/00_aranos_tutorial/L00_003D54A8-f7-g8.c. */
+        do {
+            v->vel.y = func_0038D0B0(D_001A4BE0.rot.z) * 1.0000001f;
+            v->vel.z = 0;
+            self[0x20] = 1;
+            v->x14 = 0;
+        } while (0);
         goto clear;
     case 1:
     {
@@ -276,7 +250,7 @@ void func_L23_003099D0(u8 *self) {
             }
         }
         if (v->x14 < 43 && D_001A4BE0.body_kind == 2) {
-            *(vu0_q *)&vA0 = vec_add_ba_q(((V4_99D0 *)(self + 0x10)), ((V4_99D0 *)(self + 0x10)), &v->vel);
+            vA0.q = vec_add_ba_q(((V4_99D0 *)(self + 0x10)), ((V4_99D0 *)(self + 0x10)), &v->vel);
             if (!(((V4_99D0 *)(self + 0x10))->x < 2.0f) && !(1021.0f < ((V4_99D0 *)(self + 0x10))->x) && !(((V4_99D0 *)(self + 0x10))->y < 2.0f) && !(1021.0f < ((V4_99D0 *)(self + 0x10))->y) &&
                 !(((V4_99D0 *)(self + 0x10))->z < 2.0f) && !(1021.0f < ((V4_99D0 *)(self + 0x10))->z)) {
                 goto ok;
@@ -293,7 +267,7 @@ void func_L23_003099D0(u8 *self) {
                 if (v->x40) {
                     s32 hit, cr, cg, cb;
                     hit = func_003D4D00(((V4_99D0 *)(self + 0x10)), 0x10, D_001A4BE0.hero_moby, 0, f21);
-                    *(u128_t *)&vA0 = *(u128_t *)(self + 0x10);
+                    vA0.bits = *(u128_t *)(self + 0x10);
                     func_L01_00447718(self, &vA0, D_L23_001EC800, hit, 0, 0x10B0000, 2, 1, -1, D_L23_001DC5EC, 1.0f, 1.0f);
                     if (hit != 0 && (D_L23_001DEC40 & 1)) {
                         func_L01_003303B8(self + 0x10, 0, 2, 2, 2, 5, 5, 0, 1.0f, 0.0f, 0.0f, 2.0f,
@@ -313,7 +287,7 @@ void func_L23_003099D0(u8 *self) {
                         s32 c;
                         func_0038CE20(&vA0, v, -0.120000005f);
                         func_003C4C18(&vA0, 0.3f);
-                        vA0.z += 0.120000005f;
+                        vA0.lane[2] += 0.120000005f;
                         c = func_00382468(2) ? 0x7FFF7F40 : 0x7FFFDF80;
                         e = (Fx_99D0 *)func_L01_00465738(((V4_99D0 *)(self + 0x10)), &vA0, c, 0xFF0000, func_00382498(8, 17), 0, -1, -1, 0, 315000.0f);
                         if (e) {
@@ -326,7 +300,7 @@ void func_L23_003099D0(u8 *self) {
                 {
                 s32 hit;
                 hit = func_003D4D00(((V4_99D0 *)(self + 0x10)), 0x10, *(void **)(self + 0xB8), 0, f21);
-                *(u128_t *)&vA0 = *(u128_t *)(self + 0x10);
+                vA0.bits = *(u128_t *)(self + 0x10);
                 func_L01_00447718(self, &vA0, D_L23_001EC800, hit, 0, 0x10B0007, 2, 1, -1, D_L23_001DC5EC, 1.0f, 1.0f);
                 if (hit != 0 && (D_L23_001DEC40 & 1)) {
                     func_L01_003303B8(self + 0x10, 0, 2, 2, 2, 5, 5, 0, 1.0f, 0.0f, 0.0f, 2.0f,
@@ -343,3 +317,4 @@ clear:
     v->x2E = 0;
 end:;
 }
+/* localdecomp:end func_L23_003099D0 */

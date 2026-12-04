@@ -5,8 +5,8 @@ typedef int Q_00323A18 __attribute__((mode(TI)));
 typedef union { Q_00323A18 q; f32 f[4]; } V_00323A18;
 typedef struct { u8 pad[0xD4]; u8 *texture; } Textures_00323A18;
 extern Textures_00323A18 D_L01_00221118[];
-extern s32 D_L01_001DE3A0;
-__asm__(".extern D_L01_001DE3A0, 4");
+extern s32 D_L01_001DE3A0_003A6168;
+__asm__(".extern D_L01_001DE3A0_003A6168, 4");
 extern s32 D_L01_001DE380;
 __asm__(".extern D_L01_001DE380, 4");
 extern u8 D_L01_001D66B0[8];
@@ -20,7 +20,7 @@ void func_L01_003A6168(u8 *obj) {
     f32 size, spread;
     s32 i, spin;
     u8 *p;
-    if (D_L01_001DE3A0) {
+    if (D_L01_001DE3A0_003A6168) {
         pos.q = *(Q_00323A18 *)(vars + 0x10);
     }
     else {

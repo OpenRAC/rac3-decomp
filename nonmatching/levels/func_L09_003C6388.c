@@ -1,3 +1,4 @@
+/* w15j (2026-12-03): 2 at all 5 places. The do { } while (0) around block 1's two distance calls (rac2 citation) fixes the m/po $s3/$s4 swap (po 8 refs at depth 2 beats m 3*9/246 despite update_equiv_regs doubling po to 176 from the REG_EQUAL on block 1's copy po = T). Left: block 2's func_003C2F58 call, retail moves a2 before a0 (a0 in the jal slot); sched1 ties $4=m and $6=po on priority 11, weight +1 and dependents 3 (414/400/397 vs 414/402/397), luid picks a0. Only a dying a2 source would win (pure &origin in block 2: the arg becomes a temp + gcse copy, 57-180). Tried without effect (2): po set before the if / before the call / in the arg, selector local or if-assigned or 17 + (x != 0), nested ifs, do-while around the call or po set, -fno-sched-interblock; == 0 ? 17 : 18 gives movn (5). */
 /* w4c (2026-12-02): 17; no loops, so refs are unweighted. po loses because update_equiv_regs doubles its live length (88 -> 176) from the REG_EQUAL note on block 1's copy po = T; without the note po would win (2*6/88 > m's 0.110). Setting po directly removes the copy (295) */
 /* s2 (2026-11-30): 23 -> 18 aligned differences (difflib over check.py's two columns) from declarations alone: func_L09_003DF890 returning s32. Found by a sweep over each extern's .sdata attribute, .extern size line, callee return type (a value call sets $v0/$f0, which changes the scheduler's dependent counts) and callee parameter order. */
 /* s1 (2026-11-30, nobetter): -dl: m is 9 refs / 246 insns (3*9/246 = 0.110), po 6 / 176 (0.068). A second pointer for block 2 (po2, set before the call or in its argument) does put m in $s4, but block 1 then folds the &origin temporary into po (addiu $s3, $sp, 0x20; move $a2, $s3) because po is single-set there: 295. Block 2 with &origin written out and po assigned once more at its start: 126; po initialised at its declaration: 206. A local copy of the parameter (u8 *m = arg, at the top or after the early return): 22, the copy is merged. Retail needs either m at 7 refs or fewer, or a two-set po that is not block 2's pointer. */
@@ -65,8 +66,14 @@ void func_L09_003C6388(u8 *m) {
             } else if (b == 0) {
                 *(u8 **)(p + 0x75C) = a;
             } else {
-                db = func_L01_0040E570(po, b + 0x10);
-                da = func_L01_0040E570(po, a + 0x10);
+                /* the group's loop notes make flow count these two reads of po at loop depth 2
+                   (8 refs), so global alloc gives po $s3 before m, as retail; rac2 precedent for the
+                   same effect: src/game/0034CEA0-menu-g8.c (do { } while (0) so a register's refs
+                   count deeper) */
+                do {
+                    db = func_L01_0040E570(po, b + 0x10);
+                    da = func_L01_0040E570(po, a + 0x10);
+                } while (0);
                 if (da < db) {
                     *(u8 **)(p + 0x75C) = a;
                 } else {

@@ -1,29 +1,19 @@
-/* func_L01_00364180 (2148 B, 34 places). w12j (2026-12-02): 494 -> 154 diff (check.py, file line, all 34
- * places 154). Changes from the w6c draft:
- * - D_L01_001E1B10 / D_L01_001E1B30 declared section(".sdata") (as sibling func_L01_003649E8 does): the
- *   address becomes one `la` insn, so loop.c leaves it in the last loop (life 1 "not desirable") and the
- *   &D_1E1B30[j] / D_1E1B10[j] givs are not reduced; the initial D[1] test becomes lui + lh 0x1b12. The
- *   last loop is a plain `for (j = 1; j < 10 && D[j] > 0x20; j++)`. Whole tail after the strip loop matched
- *   except the dir vsub registers (vf1/vf2 swapped) and the func_L01_003660B0 arg-move order (sched2).
- * - row j-1 as `(*(D_L01_0028E440 + j - 1))[k]`: pointer_int_sum distributes the -1, giving retail's
- *   D-0x140 base (s6) and one j*0x140 mult (ARRAY_REF [j - 1] keeps a second (j-1)*0x140 mult).
- * - `*(vu0_q *)&m[0] = *(vu0_q *)&D[4]` (sibling-style u128 copy): cse anchors on D+0x40 like retail.
- * - D_7D0/D_7D4 as `X -= 0.008f; if (X < 0.7f)` (retail's $f1 for the value).
- * - clamp colour into val itself (`val = (val << 24) | base;` then both col stores): retail's or into $a0
- *   and the sra after the stores. VARIABLE REUSE - review. col[i*2] before col[i*2+1], col[1] before col[0]
- *   (sched1 last-use store order), uv stores in index order 0..7 then v = vnew (matches retail's order).
- * Left (strip loop, ~25 rows): (1) madd for the row lookup: loop pass 1 of the j loop hoists the
- *   D_2C5600 LO_SUM (life 3, T=63: 189 >= 161 insns), so combine sees a live addend and makes madd; the
- *   matched sibling func_L01_00364C20 (base local) gets mult+addu. (2) 0x20404040 hoisted out of the k loop
- *   in loop pass 2 (life 2 * T 54 = 108 >= 106 insns, borderline); that costs a register, so &D_1B10[j-1]
- *   spills to 0xF0 and the address spill slots shift by one (retail F0..FC = sp+0x90..0xC0, 100 = j+1).
- *   (3) 0.05f: the k loop (pass 1) moves it into the j body (T 51*4 = 204 >= 135); retail has it in the j
- *   preheader ($f23), so unext/0.05 take $f22/$f23 the other way. All three fit retail having a k loop with
- *   ~70 more RTL insns at loop time (or a lower threshold) - source shape not found. (4) k loop address
- *   sums: retail `addu v0,s0,t0; move t0,v0; addu +D; addu +D-0x140` (a copy), ours no copy.
- *   (5) m[1] vsub register pair (vf1/vf2) like the dir vsub. Tried without effect: k loop as do-while,
- *   vnew placement, flat 1-D index forms (worse), pointer form for row j too, row lookup forms (madd stays),
- *   -fno-gcse line (worse), s/rnd as separate statements in the last loop, dot in a local, chain stores. */
+/* func_L01_00364180 (2148 B, 34 places). w16v (2026-12-03): 154 -> 142 diff at all 34 places (file line).
+ * rac1 ancestor: suck_beam_draw_mesh (rac1-decomp src/overlays/shared/nanotech_ball_and_suck_cannon.c ~2513).
+ * - The 154 did not depend on a steering form: no val reuse (separate colour local) gave 153; the reuse
+ *   `val = (val << 24) | base` is rac1's own `v = (v << 24) | 0x404040`, so kept. Level byte now in `lvl`.
+ * - rac1's `step = 0.3f; u += step; unext = u + step; uprev = u - step` (-8).
+ * - m[1] and dir via vec_sub_ab (minuend first): retail's vf2 = vf2 - vf1 pairs now match (-4).
+ * Left: (1) k/j loop hoisting cluster (madd for the row lookup, 0x20404040 hoisted out of the k loop,
+ *   0.05f in the j body instead of the j preheader, address spill slots one off, retail's `move t0,v0`
+ *   copies in the k-loop address sums). From loop.c: retail's 0.05f must stay in the k loop in pass 1 and
+ *   then move out of the j loop as an in-block movable (a k-preheader copy can't: maybe_never after the
+ *   D_DD780 test); with T0=66 that needs the k loop ~70 RTL insns bigger at loop time. Tried: rac1
+ *   char*+offset addresses (with/without separate base symbol, 147-481), rac1 clamp with u16 y / pv (480),
+ *   goto k loop (494), volatile vu0 asm (449), lookup inside the else arm (490), const tables (no effect),
+ *   inline (k+1)%20 (same), other -mvu0-use-vf0-vfN lines (worse).
+ *   (2) func_L01_003660B0 arg order (sched2: a2 load luid before f14/f15; retail after).
+ */
 #include "common.h"
 
 /* localdecomp:start func_L01_00364180 */
@@ -103,8 +93,8 @@ void func_L01_00364180(void)
     vu0_v4 m[4];
     vu0_v4 rot;
     vu0_v4 dir;
-    f32 u, unext, uprev, v, vnew, t;
-    s32 j, k, k1, i, base, val;
+    f32 step, u, unext, uprev, v, vnew, t;
+    s32 j, k, k1, i, lvl, base, val;
 
     p.w78 = func_00389598(D_L01_001DD770);
     u = D_L01_001DD77C;
@@ -117,7 +107,8 @@ void func_L01_00364180(void)
     if (7.0f < t) {
         D_L01_001DD77C = t - 7.0f;
     }
-    u = u + 0.3f;
+    step = 0.3f;
+    u = u + step;
     for (j = 1; j < 10; j++) {
         v = D_L01_001DD780;
         t = v + D_L01_001DD784;
@@ -125,10 +116,10 @@ void func_L01_00364180(void)
         if (7.0f < t) {
             D_L01_001DD780 = t - 7.0f;
         }
-        val = (D_001425C0[0x87] + D_L01_002C5600_00364180)->b1;
+        lvl = (D_001425C0[0x87] + D_L01_002C5600_00364180)->b1;
         base = 0x404040;
-        if (val >= 2) base = 0x406080;
-        unext = u + 0.3f;
+        if (lvl >= 2) base = 0x406080;
+        unext = u + step;
         for (k = 0; k < 20; k++) {
             k1 = (k + 1) % 20;
             p.pos[0] = D_L01_0028E440[j][k];
@@ -136,14 +127,14 @@ void func_L01_00364180(void)
             p.pos[2] = (*(D_L01_0028E440 + j - 1))[k];
             p.pos[3] = (*(D_L01_0028E440 + j - 1))[k1];
             vec_sub_ba(&m[0], &p.pos[0], &p.pos[1]);
-            vec_sub_ba(&m[1], &p.pos[2], &p.pos[1]);
+            vec_sub_ab(&m[1], &p.pos[2], &p.pos[1]);
             func_0038CE90(&m[2], &m[1], &m[0]);
             vec_sub_ab(&m[3], &p.pos[1], &D_L01_001E29C0_00364180);
             if (0.0f <= func_0038CE68(&m[2], &m[3])) {
                 v = v + 0.05f;
             } else {
                 vnew = v + 0.05f;
-                uprev = u - 0.3f;
+                uprev = u - step;
                 val = D_L01_001E1B10_00364180[j];
                 for (i = 0; i < 2; i++) {
                     if (val < 0) {
@@ -215,7 +206,7 @@ void func_L01_00364180(void)
         f32 *angle = &D_L01_001E1B30[j];
 
         *angle = func_0038DAB8(*angle, func_003824E0(17.0f, 25.0f) * 0.017453292f);
-        vec_sub_ba(&dir, &D_L01_0028E3A0[j], &D_L01_0028E3A0[j - 1]);
+        vec_sub_ab(&dir, &D_L01_0028E3A0[j], &D_L01_0028E3A0[j - 1]);
         func_0038CF68(&dir, &dir, 1.0f);
         rot.x = 0.0f;
         rot.y = func_0038D160(func_0038CED8(&dir), dir.z) + -1.5707964f;

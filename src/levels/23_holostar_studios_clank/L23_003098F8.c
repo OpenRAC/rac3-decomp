@@ -55,5 +55,3 @@ s32 func_L23_003099A8(s32 arg0) {
     return *(((arg0 ^ D_001A71A0[0]) == 0) ? &D_L23_001DC5F4 : &D_L23_001DC5F8) != 0;
 }
 /* localdecomp:end func_L23_003099A8 */
-
-INCLUDE_ASM("asm/levels", func_L23_003099D0);

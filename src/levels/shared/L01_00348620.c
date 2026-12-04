@@ -51,6 +51,12 @@ typedef struct {
 } Entry_0034CC80;
 typedef int s128 __attribute__((mode(TI)));
 
+#include "vu0.h"
+
+static __inline__ void qcopy_00348A98(void *dst, void *src) {
+    *(vu0_q *)dst = *(vu0_q *)src;
+}
+
 /* localdecomp:start func_L01_00348620 */
 #include "vu0.h"
 typedef struct {
@@ -186,9 +192,6 @@ extern s32 D_001A71A4[];
 extern s32 D_L01_001D673C;
 extern s32 D_L01_001DD36C;
 __asm__(".extern D_L01_001DD36C, 4");
-static __inline__ void qcopy_00348A98(void *dst, void *src) {
-    *(vu0_q *)dst = *(vu0_q *)src;
-}
 void func_L01_00348A98(u8 *m) {
     extern char *func_L01_00457480(s32, s32);
     extern Info *func_L01_004574B0(s32, s32);
@@ -254,7 +257,144 @@ s32 func_L01_00348C88(u8 *self) {
 }
 /* localdecomp:end func_L01_00348C88 */
 
-INCLUDE_ASM("asm/levels", func_L01_00348E30);
+/* localdecomp:start func_L01_00348E30 */
+#include "vu0.h"
+typedef struct { f32 v[4]; } __attribute__((aligned(16))) Vec_00348E30;
+typedef struct { Vec_00348E30 a, normal, b, center; } Matrix_00348E30;
+typedef struct { Vec_00348E30 point[3]; Vec_00348E30 a, b; s16 active, life; f32 uv, uv2, fade; } Trail_00348E30;
+typedef struct { Vec_00348E30 point[4]; s32 color[4]; f32 uv[4][2]; u8 rest[32]; } Packet_00348E30;
+__asm__(".extern D_L01_001DD350, 4");
+__asm__(".extern D_L01_001DD354, 4");
+__asm__(".extern D_L01_001DD358, 4");
+__asm__(".extern D_L01_001DD360, 4");
+__asm__(".extern D_L01_001DD364, 4");
+__asm__(".extern D_L01_001DD368, 4");
+__asm__(".extern D_L01_001DD374, 4");
+__asm__(".extern D_L01_001DD378, 4");
+__asm__(".extern D_L01_001DD37C, 4");
+__asm__(".extern D_L01_001DD380, 4");
+__asm__(".extern D_L01_001DD384, 4");
+__asm__(".extern D_L01_001DD388, 4");
+__asm__(".extern D_L01_001DD38C, 4");
+__asm__(".extern D_L01_001DD390, 4");
+extern f32 D_L01_001DD350, D_L01_001DD354, D_L01_001DD358;
+extern s32 D_L01_001DD360, D_L01_001DD364, D_L01_001DD368;
+extern f32 D_L01_001DD374;
+extern s32 D_L01_001DD378, D_L01_001DD37C, D_L01_001DD380;
+extern f32 D_L01_001DD384;
+extern s32 D_L01_001DD388, D_L01_001DD38C, D_L01_001DD390;
+extern Vec_00348E30 D_L01_002B2970[];
+extern Vec_00348E30 D_L01_001E29C0;
+void func_L01_00348E30(Moby *moby) {
+    extern char *func_L01_00457480(s32, s32);
+    extern Info *func_L01_004574B0(s32, s32);
+    extern void func_003D93B0(void *, s32, s32, s32);
+    extern void func_0038CE90(void *, void *, void *);
+    extern void func_0038CE20(f32 *, f32 *, f32);
+    extern void func_0038D028(void *, void *, void *);
+    extern void func_003D2DA0(void *, s32, s32);
+    extern void func_0038CF68(void *, void *, f32);
+    Packet_00348E30 packet;
+    /* The transform reads four contiguous vectors. Its translation is the current trail point. */
+    Matrix_00348E30 matrix;
+    Vec_00348E30 rings[3][20];
+    Vec_00348E30 temp, width;
+    Vars *vars=moby->vars;
+    s32 i;
+    Trail_00348E30 *trails;
+    trails=(Trail_00348E30 *)(func_L01_00457480(0xC04,vars->unk1A)+func_L01_004574B0(0xC04,vars->unk1A)->unk0);
+    func_003D93B0(&packet,0x15,0,0x80);
+    for(i=0;i<3;i++) {
+        if(trails[i].active) {
+            s32 j,k;
+            s32 color;
+            s32 faded;
+            f32 fade;
+            f32 u,v,u2;
+            matrix.a=trails[i].a;
+            matrix.b=trails[i].b;
+            func_0038CE90(&matrix.normal,&matrix.a,&matrix.b);
+            fade=trails[i].life*trails[i].fade;
+            color=D_L01_001DD360;
+            faded=((s32)(fade*(f32)D_L01_001DD368)<<24)|color;
+            packet.color[3]=faded;packet.color[2]=faded;packet.color[1]=faded;packet.color[0]=faded;
+            for(k=0;k<3;k++) {
+                matrix.center=trails[i].point[k];
+                for(j=0;j<20;j++) {
+                    func_0038CE20(temp.v,D_L01_002B2970[j].v,D_L01_001DD358);
+                    func_0038D028(&rings[k][j],&temp,&matrix);
+                }
+            }
+            color=D_L01_001DD364;
+            u=trails[i].uv;
+            for(j=1;j<3;j++) {
+                v=0;
+                for(k=0;k<20;k++) {
+                    qcopy_00348A98(&packet.point[0],&rings[j][k]);
+                    qcopy_00348A98(&packet.point[1],&rings[j][(k+1)%20]);
+                    qcopy_00348A98(&packet.point[2],&rings[j-1][k]);
+                    qcopy_00348A98(&packet.point[3],&rings[j-1][(k+1)%20]);
+                    packet.color[2]=color;packet.color[3]=color;
+                    packet.uv[0][0]=u;packet.uv[0][1]=v;
+                    packet.uv[1][0]=u;packet.uv[1][1]=v+D_L01_001DD354;
+                    packet.uv[2][0]=u+D_L01_001DD350;packet.uv[2][1]=v;
+                    packet.uv[3][0]=u+D_L01_001DD350;packet.uv[3][1]=v+D_L01_001DD354;
+                    v+=D_L01_001DD354;
+                    func_003D2DA0(&packet,0,0);
+                }
+                color=faded;
+            }
+            func_003D93B0(&packet,14,1,0x80);
+            color=D_L01_001DD37C;
+            faded=((s32)(fade*(f32)D_L01_001DD380)<<24)|color;
+            packet.color[3]=faded;packet.color[2]=faded;packet.color[1]=faded;packet.color[0]=faded;
+            packet.uv[0][0]=0;packet.uv[0][1]=0;
+            packet.uv[1][0]=0;packet.uv[1][1]=1;
+            packet.uv[2][1]=0;
+            packet.uv[3][1]=1;
+            packet.uv[2][0]=packet.uv[3][0]=0.5f;
+            vec_sub_ab(&temp, &D_L01_001E29C0, &trails[i].point[0]);
+            color=D_L01_001DD378;
+            func_0038CE90(&matrix.normal,&matrix.a,&temp);
+            func_0038CF68(&width,&matrix.normal,D_L01_001DD374);
+            for(j=1;j<3;j++) {
+                vec_add_ab(&packet.point[0], &trails[i].point[j], &width);
+                vec_sub_ab(&packet.point[1], &trails[i].point[j], &width);
+                vec_add_ab(&packet.point[2], &trails[i].point[j-1], &width);
+                vec_sub_ab(&packet.point[3], &trails[i].point[j-1], &width);
+                packet.color[2]=color;packet.color[3]=color;
+                func_003D2DA0(&packet,0,0);
+                color=faded;
+                packet.uv[0][0]=packet.uv[1][0]=packet.uv[2][0];
+                packet.uv[2][0]=packet.uv[3][0]=3;
+            }
+            func_003D93B0(&packet,23,1,0x80);
+            color=D_L01_001DD38C;
+            faded=((s32)(fade*(f32)D_L01_001DD390)<<24)|color;
+            packet.color[3]=faded;packet.color[2]=faded;packet.color[1]=faded;packet.color[0]=faded;
+            packet.uv[0][0]=0;packet.uv[0][1]=0;
+            packet.uv[1][0]=0;packet.uv[1][1]=1;
+            packet.uv[2][0]=1;packet.uv[2][1]=0;
+            packet.uv[3][0]=1;packet.uv[3][1]=1;
+            u2=trails[i].uv2;
+            packet.uv[2][0]=packet.uv[3][0]=u2+0.5f;
+            color=D_L01_001DD388;
+            func_0038CF68(&width,&matrix.normal,D_L01_001DD384);
+            for(j=1;j<3;j++) {
+                vec_add_ab(&packet.point[0], &trails[i].point[j], &width);
+                vec_sub_ab(&packet.point[1], &trails[i].point[j], &width);
+                vec_add_ab(&packet.point[2], &trails[i].point[j-1], &width);
+                vec_sub_ab(&packet.point[3], &trails[i].point[j-1], &width);
+                packet.color[2]=color;packet.color[3]=color;
+                func_003D2DA0(&packet,0,0);
+                color=faded;
+                packet.uv[0][0]=packet.uv[1][0]=packet.uv[2][0];
+                packet.uv[2][0]=packet.uv[3][0]=u2+3;
+            }
+        }
+    }
+}
+/* localdecomp:end func_L01_00348E30 */
 
 /* localdecomp:start func_L01_003493C8 */
 typedef struct {

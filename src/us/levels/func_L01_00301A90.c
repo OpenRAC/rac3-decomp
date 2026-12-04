@@ -7,16 +7,16 @@ extern vu0_v4 D_L01_001E2A40_00301A90;
 extern u8 *D_L01_00221118[];
 extern f32 D_L01_001DC570[4] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001DC570, 4");
-extern f32 D_L01_001DC580[4] __attribute__((section(".sdata")));
-__asm__(".extern D_L01_001DC580, 4");
-extern f32 D_L01_001DC590[4] __attribute__((section(".sdata")));
-__asm__(".extern D_L01_001DC590, 4");
+extern f32 D_L01_001DC580_00301A90[4] __attribute__((section(".sdata")));
+__asm__(".extern D_L01_001DC580_00301A90, 4");
+extern f32 D_L01_001DC590_00301A90[4] __attribute__((section(".sdata")));
+__asm__(".extern D_L01_001DC590_00301A90, 4");
 extern s32 D_L01_001DC558;
 __asm__(".extern D_L01_001DC558, 4");
 extern s32 D_L01_001DC55C;
 __asm__(".extern D_L01_001DC55C, 4");
-extern s32 D_L01_001DC560;
-__asm__(".extern D_L01_001DC560, 4");
+extern s32 D_L01_001DC560_00301A90;
+__asm__(".extern D_L01_001DC560_00301A90, 4");
 extern s32 D_L01_001DC564;
 __asm__(".extern D_L01_001DC564, 4");
 extern s32 D_L01_001DC568;
@@ -78,26 +78,26 @@ s32 func_L01_00301A90(u8 *obj) {
         }
         keep = fabs_asm(0.5f - (f32)(0xFF - st->h[i]) / 255.0f);
         if (st->flag != 0) {
-            col = func_003894A0(D_L01_001DC560, D_L01_001DC564, keep);
+            col = func_003894A0(D_L01_001DC560_00301A90, D_L01_001DC564, keep);
         } else {
             col = func_003894A0(D_L01_001DC558, D_L01_001DC55C, keep);
         }
         x = D_L01_001DC56C;
         d = 1.0f - (f32)st->h[i] / (f32)D_L01_001DC50C;
         al = col >> 24;
-        va.z = z + D_L01_001DC590[i];
+        va.z = z + D_L01_001DC590_00301A90[i];
         t = 1.0f - d;
         al = (s32)((f32)al * t);
         ah = (u32)al << 24;
         r = func_L01_00468C38(&va, ah | (col & 0xFFFFFF),
                               (u8)(s32)st->fa[i], x, 0, 2, 1, 0,
-                              D_L01_001DC580[i] * d);
+                              D_L01_001DC580_00301A90[i] * d);
         if (r != 0) {
             r[2] = *D_L01_00221118[0xF8 / 4];
         }
         r = func_L01_00468C38(&va, ah | 0xFFFFFF,
                               (u8)(s32)st->fa[i], D_L01_001DC56C, D_L01_001DC568, 2, 1, 0,
-                              D_L01_001DC580[i] * (d * 0.7f));
+                              D_L01_001DC580_00301A90[i] * (d * 0.7f));
         if (r != 0) {
             r[2] = *D_L01_00221118[0xF8 / 4];
         }

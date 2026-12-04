@@ -1,3 +1,4 @@
+/* w16o (2026-12-03): 43 -> 38 raw (check.py level 01, cut line; 62 -> 58 aligned +/- lines; 38 raw at levels 02/20/36 too). The ifffiiiiii prototype is no longer what the count depends on: the matched callee definition order (vu0_v4 *, s32 x6, f32 x3) gives 41, and the matched caller func_L20_003D8248 order (void *, s32 x3, f32 x3, s32 x3; its long colours give 76) gives 38 (fixes the t2 = 1 slot). Left: (1) head store: retail has its own i*0xA0 product (separate hoisted 0xA0) and copies the D[i] address (move a1,a2) for the .w store. Dumps: cse1 breaks EBBs at LOOP_END but cse2 does not (loop1 body + head = one EBB); the separate 0xA0 is hoisted in loop pass 1 only when its life is long (a second product in the head); the copy survives cse only if the .w pseudo lives past the EBB, and survives combine only if the copy and the swc1 are in different blocks or the .w pseudo has another use. No plain C found. Tried: row pointer p (before/after the sq, also reused in the k loop, also used by loop 1 or loop 2), scoped head pointer, D[i][0].w, D[i]->w, D[i][j-10].w: all 184 (one shared product). D[next-1][0].w: 139 raw / 34 aligned (+2 insns: gcse PRE hoists next-1 above loop 1, so cse2 never learns it equals i). (2) alpha mul.s registers: retail product tied to (f32)A in f1, scale in f0; every operand order / cast / split gives f0/f1 swapped (local-alloc priority of the tied A chain beats the scale load). */
 /* s2 (2026-11-30): 59 -> 53 aligned differences (difflib over check.py's two columns) from declarations alone: func_L01_00409658 with parameter order ifffiiiiii. Found by a sweep over each extern's .sdata attribute, .extern size line, callee return type (a value call sets $v0/$f0, which changes the scheduler's dependent counts) and callee parameter order. */
 /* w4b (2026-11-30): 140 -> 38 (same line, --flags=-fsched-interblock). The .w store of D[i][0] written as `((f32 *)D_L01_00279480[i])[3] = 0.04f;` (the same with `*(f32 *)((u8 *)D[i] + 0xC)`): the multiplies and the whole first loop now line up. Left: gcc folds D + 0xC into a constant that loop.c hoists into $s0 (retail keeps the high half in $s0 and copies the row address, move a1,a2), and the alpha mul.s operands. Tried: a row pointer p (184), struct copy of origin (184/140), (u32)i (184), ((f32 *)D[next - 1])[3] (162), (*(vu0_v4 *)D[i]).w (184), the alpha product with its operands swapped (no change). */
 /* c53 cut pass (wave 14c, 2026-11-28), from r74's near. Needs the existing line of L01_003405B8.c,
@@ -28,7 +29,7 @@ extern f32 D_L01_001E19D4;
 extern u8 D_001425C0[];
 extern S_00341C10 D_L01_002C5600[];
 void func_L01_00342640(u8 *self) {
-    extern void func_L01_00409658(void *, f32, f32, f32, s32, s32, s32, s32, s32, s32);
+    extern void func_L01_00409658(void *, s32, s32, s32, f32, f32, f32, s32, s32, s32);
     vu0_v4 origin;
     vu0_v4 delta[10];
     s32 i, j, k, level, kind, next;
@@ -70,7 +71,7 @@ void func_L01_00342640(u8 *self) {
                     if (level != 2) color = level == 1 ? 0x2040DF : 0x205080;
                 }
             }
-            func_L01_00409658(D_L01_00279480[k], 0.0f, 4.0f, 0.0f, kind, 14, 10, alpha | 0x7F7F7F, alpha | color, 1);
+            func_L01_00409658(D_L01_00279480[k], kind, 14, 10, 0.0f, 4.0f, 0.0f, alpha | 0x7F7F7F, alpha | color, 1);
         }
     }
 }

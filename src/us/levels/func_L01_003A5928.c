@@ -22,8 +22,8 @@ extern s32 D_L01_001E21A0;
 extern u8 D_L01_001DB030;
 extern u8 D_L01_001E2A40_003A5928[];
 extern u8 D_L01_001E2A60[];
-extern s32 D_L01_001DE3A0;
-__asm__(".extern D_L01_001DE3A0, 4");
+extern s32 D_L01_001DE3A0_003A5928;
+__asm__(".extern D_L01_001DE3A0_003A5928, 4");
 extern s32 D_L01_001DE380;
 __asm__(".extern D_L01_001DE380, 4");
 extern u8 D_L01_001DE340[8];
@@ -166,12 +166,12 @@ void func_L01_003A5928(u8 *obj) {
                 func_0039FE80(3, 0, obj);
                 f13 = 0.75f;
                 if (target != 0) f13 = 0.0f;
-                if (D_L01_001DE3A0 != 0) {
+                if (D_L01_001DE3A0_003A5928 != 0) {
                     func_L01_0035B240(obj, v + 0x20, &c, 0x10000, D_L01_001DE380, (D_L01_002C5640 + D_001425C0[0x2F])->f6C, f13);
-                    D_L01_001DE3A0 = 0;
+                    D_L01_001DE3A0_003A5928 = 0;
                 } else {
                     func_L01_0035B240(obj, v + 0x10, &c, 0x10000, D_L01_001DE380, (D_L01_002C5640 + D_001425C0[0x2F])->f6C, f13);
-                    D_L01_001DE3A0 = 1;
+                    D_L01_001DE3A0_003A5928 = 1;
                 }
                 D_L01_001E2180 = 14;
                 func_L01_004026A0(func_L01_003A63B8, obj);

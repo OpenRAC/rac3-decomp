@@ -2316,7 +2316,84 @@ u8 *func_L01_003AA018(u8 *parent, u128_t *a, u128_t *position, s32 count, f32 fa
 }
 /* localdecomp:end func_L01_003AA018 */
 
-INCLUDE_ASM("asm/levels", func_L01_003AA120);
+/* localdecomp:start func_L01_003AA120 */
+extern s32 D_L01_001DE398;
+extern s32 D_L01_001DE39C;
+extern u32 D_L01_001DE3A0;
+extern u32 D_L01_001DE3A4;
+__asm__(".extern D_L01_001DE398, 4");
+__asm__(".extern D_L01_001DE39C, 4");
+__asm__(".extern D_L01_001DE3A0, 4");
+__asm__(".extern D_L01_001DE3A4, 4");
+void func_L01_003AA120(u8 *self) {
+    extern void func_L01_0040A8C0(void *, void *, s32, s32, u32, u32, u32, u32, f32, f32, f32);
+    extern f32 func_0038DAB8(f32, f32);
+    extern f32 func_0038DB00(f32, f32);
+    extern f32 func_00382538(void);
+    u128_t a, b;
+    u8 *p = *(u8 **)(self + 0x68);
+    if (!p) return;
+    *(f32 *)(self + 0x48) += 0.04f;
+    if (*(f32 *)(self + 0x48) >= 4.0f) *(f32 *)(self + 0x48) -= 4.0f;
+    if (*(f32 *)(p + 0x30) > 3.0f) {
+        u8 *r;
+        u8 *s;
+        f32 angle;
+        f32 size0, size1, size2;
+        a = *(u128_t *)(p + 0x20);
+        b = *(u128_t *)(p + 0x10);
+        func_L01_0040A8C0(&a, &b, D_L01_001DE39C, 1, D_L01_001DE3A0, D_L01_001DE3A0, D_L01_001DE3A0, D_L01_001DE3A0, *(f32 *)(p + 0x1C), 1.0f, *(f32 *)(self + 0x48));
+        a = *(u128_t *)(p + 0x20);
+        b = *(u128_t *)(p + 0x10);
+        func_L01_0040A8C0(&a, &b, D_L01_001DE39C, 1, D_L01_001DE3A4, D_L01_001DE3A4, D_L01_001DE3A4, D_L01_001DE3A4, *(f32 *)(p + 0x1C) * 0.5f, 1.0f, -*(f32 *)(self + 0x48));
+        r = p + 0x20;
+        s = p + 0x10;
+        *(f32 *)(self + 0xF0) = func_0038DAB8(*(f32 *)(self + 0xF0), 0.10471975803375244f);
+        *(f32 *)(self + 0xF4) = func_0038DB00(*(f32 *)(self + 0xF4), 0.10471975803375244f);
+        func_003D9508(r, 0x31, 0x7F2020FF, 1, *(f32 *)(p + 0x1C) * 4.0f, 0.35f, *(f32 *)(self + 0xF0));
+        func_003D9508(r, 0x31, 0x7F2020FF, 1, *(f32 *)(p + 0x1C) * 4.0f, 0.35f, *(f32 *)(self + 0xF4));
+        angle = func_00382538();
+        func_003D9508(r, D_L01_001DE398, 0x5F2020FF, 1, *(f32 *)(p + 0x1C), 0.35f, angle);
+        size0 = *(f32 *)(p + 0x1C) * 1.5f;
+        angle = func_00382538();
+        func_003D9508(s, 0x39, 0xFF3020FF, 1, size0, 0.08f, angle);
+        size1 = *(f32 *)(p + 0x1C) * 2.0f;
+        angle = func_00382538();
+        func_003D9508(s, 0x39, 0x4F3020FF, 1, size1, 0.08f, angle);
+        size2 = *(f32 *)(p + 0x1C) * 2.5f;
+        angle = func_00382538();
+        func_003D9508(s, 0x31, 0x606040FF, 1, size2, 0.08f, angle);
+    } else {
+        u8 *r;
+        u8 *s;
+        f32 angle;
+        f32 size0, size1, size2;
+        a = *(u128_t *)(p + 0x20);
+        b = *(u128_t *)(p + 0x10);
+        func_L01_0040A8C0(&a, &b, D_L01_001DE39C, 1, 0x5F20FF20, 0x5F20FF20, 0x5F20FF20, 0x5F20FF20, *(f32 *)(p + 0x1C), 1.0f, *(f32 *)(self + 0x48));
+        a = *(u128_t *)(p + 0x20);
+        b = *(u128_t *)(p + 0x10);
+        func_L01_0040A8C0(&a, &b, D_L01_001DE39C, 1, 0x5F20FFFF, 0x5F20FFFF, 0x5F20FFFF, 0x5F20FFFF, *(f32 *)(p + 0x1C) * 0.5f, 1.0f, -*(f32 *)(self + 0x48));
+        r = p + 0x20;
+        s = p + 0x10;
+        *(f32 *)(self + 0xF0) = func_0038DAB8(*(f32 *)(self + 0xF0), 0.10471975803375244f);
+        *(f32 *)(self + 0xF4) = func_0038DB00(*(f32 *)(self + 0xF4), 0.10471975803375244f);
+        func_003D9508(r, 0x31, 0x7F20FF20, 1, *(f32 *)(p + 0x1C) * 4.0f, 0.35f, *(f32 *)(self + 0xF0));
+        func_003D9508(r, 0x31, 0x7F20FF20, 1, *(f32 *)(p + 0x1C) * 4.0f, 0.35f, *(f32 *)(self + 0xF4));
+        angle = func_00382538();
+        func_003D9508(r, D_L01_001DE398, 0x5F20FF20, 1, *(f32 *)(p + 0x1C), 0.35f, angle);
+        size0 = *(f32 *)(p + 0x1C) * 1.5f;
+        angle = func_00382538();
+        func_003D9508(s, 0x39, 0xFF30FF20, 1, size0, 0.08f, angle);
+        size1 = *(f32 *)(p + 0x1C) * 2.0f;
+        angle = func_00382538();
+        func_003D9508(s, 0x39, 0x4F30FF20, 1, size1, 0.08f, angle);
+        size2 = *(f32 *)(p + 0x1C) * 2.5f;
+        angle = func_00382538();
+        func_003D9508(s, 0x31, 0x6060FF40, 1, size2, 0.08f, angle);
+    }
+}
+/* localdecomp:end func_L01_003AA120 */
 
 /* localdecomp:start func_L01_003AA618 */
 extern u8 D_L01_001DE498[8];

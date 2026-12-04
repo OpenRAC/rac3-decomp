@@ -1,3 +1,26 @@
+/* w16x (2026-12-03): 9 diff at all 12 places (tools/check.py, file line), now with the HONEST prototype order.
+ * The old 9 depended on a steering form: the alias func_L01_003ABE88_003AC000 declared with the f32 BEFORE the
+ * out pointer (ABI-equivalent reorder). With the matched/majority order (u8 *, Points *, s32, void *out, f32 t;
+ * sibling func_L05_0032A360 and func_0038CDF8 take the f32 last) the old draft is 39 (o/o+0x10 in s4/s3).
+ * Fix: the end-of-chain mode code written without gotos, with the mode-1 body written out in its own arm:
+ *   if (o[0x20] == 5 && C58 != 0) { MODE1 } else if (o[0x20] != 5 && seg >= ...) { ARM2 }
+ *   else if (CHECK) { MODE1 } else { ARM3 }
+ * jump2 cross-jumps the two MODE1 copies back into retail's one block; before reload the copy adds 2 refs and
+ * 28 insns to o (o 4*23/486 = 0.189 beats the o + 0x10 temp 10/54 = 0.185, so o gets s3 like retail).
+ * Left (9 rows): arm-3 vec_sub (4 rows, p-pointer form) and sp in $f4 instead of $f5 (5 rows).
+ * - Arm 3 with the two-add form (retail's addu + move) is 23: path 4*17/225 = 0.302 beats the pts temp
+ *   (path + 0x10, C54 arm) 3/10 = 0.300; retail needs path live >= 227 or pts <= 9. Live lengths are taken
+ *   after sched1. Tried (no change or worse): C54 then/else statement orders (36 perms; D60 copy first in the
+ *   else arm gives pts 9 and the right registers but sched order differs: 14), top statement orders,
+ *   end-flag forms (else-arm `end = 0` gives path 227 but a bnel and loses the 1.0 $f20 cse; with a `one`
+ *   variable it keeps $f20 but path still swaps: 29), tails written in both C54 arms (393), then/else swapped
+ *   (44+), Points-style base pointer q->b/q->a (one path ref, no copy: 500), do{}while(0) around C54 parts
+ *   (395+, block layout changes), normalise call written in each top arm (527), g reuse for the D14 tail (29).
+ * - sp $f5: in retail sp must conflict with dot. Block-9 sched1 always issues both dot muls before the sp add,
+ *   so the conflict must come from the then-arm sp load sitting before the `dot <= 0` branch (retail has it
+ *   in the bc1f delay slot and ac's load in the `b` slot; ours has the reverse). sched1 does no interblock
+ *   motion in a loopless function, so the original probably loaded the sp default before the branch in a
+ *   form cse does not reuse for the else-arm lerp (retail reloads D_L01_001DE3D4 there). Not found. */
 /* w12c round 2: no rac1/rac2/rac4 port found (searched seg+1 point subs, 0xD6C, remaining-distance loops;
  * rac2 L15_00435B68 gorn path code is different). Sibling func_L05_0032A4D8 has the same arm-3 asm.
  * sp $f5: all 32 forms of the two lerps (a+(b-a)*t, (b-a)*t+a, a+t*(b-a), t*(b-a)+a, each order) give
@@ -105,7 +128,7 @@ extern void func_003C41A0(void *, void *, f32, f32, f32, f32);
 extern f32 func_L01_00448890(void *, f32, void *, f32, f32, f32, s32);
 extern f32 func_L01_003ABD10(u8 *object, u8 *state, f32 value);
 extern f32 func_L01_003ABD60(u8 *object, Path_003ABD60 *path, s32 *index, f32 position, f32 distance);
-extern void func_L01_003ABE88_003AC000(u8 *object, Points_003ABE88 *points, s32 index, f32 t, void *out);
+extern void func_L01_003ABE88_003AC000(u8 *object, Points_003ABE88 *points, s32 index, void *out, f32 t);
 extern void func_L01_003ABF48_003AC000(u8 *obj, s32 unused, Vec4 *a2, f32 *out1, f32 *out2);
 
 typedef struct {
@@ -202,7 +225,7 @@ s32 func_L01_003AC000(u8 *o, u8 *s) {
             *(f32 *)(s + 0xD14) = g - *(f32 *)(s + 0xD18) / path->pts[seg].v[3];
         }
     }
-    func_L01_003ABE88_003AC000(s, (Points_003ABE88 *)path, seg, u, o + 0x10);
+    func_L01_003ABE88_003AC000(s, (Points_003ABE88 *)path, seg, o + 0x10, u);
     if (*(s32 *)(s + 0xC4C) != 0 && *(s16 *)(s + 0x44) == 1) {
         vec_sub_ba(&dir, s + 0x30, o + 0x10);
         func_L01_003ABF48_003AC000(o, (s32)s, &pos, &rot.f[0], &rot.f[1]);
@@ -214,13 +237,17 @@ s32 func_L01_003AC000(u8 *o, u8 *s) {
         }
         rot.f[2] = func_0038D160(dir.f[0], dir.f[1]);
     } else {
-        if (o[0x20] == 5) {
-            if (*(s32 *)(s + 0xC58) == 0) {
-                goto check;
+        if (o[0x20] == 5 && *(s32 *)(s + 0xC58) != 0) {
+            func_L01_003ABF48_003AC000(o, (s32)s, &pos, &rot.f[0], &rot.f[1]);
+            rot.f[0] = func_0038DAB8(rot.f[0], *(f32 *)(t + 0x70));
+            if (D_L01_001DE3F0 * 0.017453292f < rot.f[1]) {
+                rot.f[1] = D_L01_001DE3F0 * 0.017453292f;
+            } else if (rot.f[1] < -(D_L01_001DE3F0 * 0.017453292f)) {
+                rot.f[1] = -(D_L01_001DE3F0 * 0.017453292f);
             }
-            goto mode1;
-        }
-        if (seg >= path->count - ((State_003AC000 *)s)->xCA0[((State_003AC000 *)s)->xD0C]) {
+            rot.f[1] = func_0038DAB8(rot.f[1], *(f32 *)(t + 0x74));
+            rot.f[2] = *(f32 *)(o + 0xF8);
+        } else if (o[0x20] != 5 && seg >= path->count - ((State_003AC000 *)s)->xCA0[((State_003AC000 *)s)->xD0C]) {
             func_L01_003ABF48_003AC000(o, (s32)s, &pos, &rot.f[0], &rot.f[1]);
             rot.f[0] = -rot.f[0];
             rot.f[1] = -rot.f[1];
@@ -232,40 +259,35 @@ s32 func_L01_003AC000(u8 *o, u8 *s) {
             }
             rot.f[1] = func_0038DAB8(rot.f[1], *(f32 *)(t + 0x74));
             rot.f[2] = *(f32 *)(t + 0x78);
-        } else {
-check:
-            if (((0.0f < *(f32 *)(s + 0xD6C) && seg == -1) || (*(f32 *)(s + 0xD6C) < 0.0f && seg == 0))
-                && !(o[0x20] == 5 && *(s32 *)(s + 0xC70) == -1 && seg == -1)) {
-mode1:
-                func_L01_003ABF48_003AC000(o, (s32)s, &pos, &rot.f[0], &rot.f[1]);
-                rot.f[0] = func_0038DAB8(rot.f[0], *(f32 *)(t + 0x70));
-                if (D_L01_001DE3F0 * 0.017453292f < rot.f[1]) {
-                    rot.f[1] = D_L01_001DE3F0 * 0.017453292f;
-                } else if (rot.f[1] < -(D_L01_001DE3F0 * 0.017453292f)) {
-                    rot.f[1] = -(D_L01_001DE3F0 * 0.017453292f);
-                }
-                rot.f[1] = func_0038DAB8(rot.f[1], *(f32 *)(t + 0x74));
-                rot.f[2] = *(f32 *)(o + 0xF8);
-            } else {
-                lim = *(f32 *)(s + 0xD18) * D_L01_001DE3E0;
-                if (D_L01_001DE3E4 < lim) {
-                    lim = D_L01_001DE3E4;
-                } else if (lim < D_L01_001DE3E8) {
-                    lim = D_L01_001DE3E8;
-                }
-                h = func_L01_003ABD60(s, path, &seg, *(f32 *)(s + 0xD14), lim);
-                seg = h;
-                func_L01_003ABE88_003AC000(s, (Points_003ABE88 *)path, seg, h - seg, &tgt);
-                vec_sub_ab(&d2, &tgt, o + 0x10);
-                rot.f[0] = 0.0f;
-                rot.f[1] = -func_0038D160(func_0038CED8(&d2), d2.f[2]);
-                if (D_L01_001DE3F0 * 0.017453292f < rot.f[1]) {
-                    rot.f[1] = D_L01_001DE3F0 * 0.017453292f;
-                } else if (rot.f[1] < -(D_L01_001DE3F0 * 0.017453292f)) {
-                    rot.f[1] = -(D_L01_001DE3F0 * 0.017453292f);
-                }
-                rot.f[2] = func_0038D160(d2.f[0], d2.f[1]);
+        } else if (((0.0f < *(f32 *)(s + 0xD6C) && seg == -1) || (*(f32 *)(s + 0xD6C) < 0.0f && seg == 0)) && !(o[0x20] == 5 && *(s32 *)(s + 0xC70) == -1 && seg == -1)) {
+            func_L01_003ABF48_003AC000(o, (s32)s, &pos, &rot.f[0], &rot.f[1]);
+            rot.f[0] = func_0038DAB8(rot.f[0], *(f32 *)(t + 0x70));
+            if (D_L01_001DE3F0 * 0.017453292f < rot.f[1]) {
+                rot.f[1] = D_L01_001DE3F0 * 0.017453292f;
+            } else if (rot.f[1] < -(D_L01_001DE3F0 * 0.017453292f)) {
+                rot.f[1] = -(D_L01_001DE3F0 * 0.017453292f);
             }
+            rot.f[1] = func_0038DAB8(rot.f[1], *(f32 *)(t + 0x74));
+            rot.f[2] = *(f32 *)(o + 0xF8);
+        } else {
+            lim = *(f32 *)(s + 0xD18) * D_L01_001DE3E0;
+            if (D_L01_001DE3E4 < lim) {
+                lim = D_L01_001DE3E4;
+            } else if (lim < D_L01_001DE3E8) {
+                lim = D_L01_001DE3E8;
+            }
+            h = func_L01_003ABD60(s, path, &seg, *(f32 *)(s + 0xD14), lim);
+            seg = h;
+            func_L01_003ABE88_003AC000(s, (Points_003ABE88 *)path, seg, &tgt, h - seg);
+            vec_sub_ab(&d2, &tgt, o + 0x10);
+            rot.f[0] = 0.0f;
+            rot.f[1] = -func_0038D160(func_0038CED8(&d2), d2.f[2]);
+            if (D_L01_001DE3F0 * 0.017453292f < rot.f[1]) {
+                rot.f[1] = D_L01_001DE3F0 * 0.017453292f;
+            } else if (rot.f[1] < -(D_L01_001DE3F0 * 0.017453292f)) {
+                rot.f[1] = -(D_L01_001DE3F0 * 0.017453292f);
+            }
+            rot.f[2] = func_0038D160(d2.f[0], d2.f[1]);
         }
     }
     func_L01_00448890(o + 0xF4, rot.f[1], s + 0xD54, D_L01_001DE3F4 * 0.017453292f * 0.00040000002f,
