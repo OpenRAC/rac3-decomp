@@ -1,34 +1,34 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 93.169502,
+  "fuzzy_match_percent": 93.169929,
   "total_code": "7482920",
-  "matched_code": "6913080",
-  "matched_code_percent": 92.384791,
+  "matched_code": "6913192",
+  "matched_code_percent": 92.386288,
   "total_functions": 16589,
-  "matched_functions": 16317,
-  "matched_functions_percent": 98.360359,
-  "complete_code": "962724",
-  "complete_code_percent": 12.865619,
+  "matched_functions": 16318,
+  "matched_functions_percent": 98.366387,
+  "complete_code": "963016",
+  "complete_code_percent": 12.869522,
   "total_units": 594,
-  "complete_units": 562
+  "complete_units": 563
  },
  "categories": [
   {
    "id": "core",
    "name": "Core programs",
    "measures": {
-    "fuzzy_match_percent": 97.836972,
+    "fuzzy_match_percent": 97.84198,
     "total_code": "638876",
-    "matched_code": "622032",
-    "matched_code_percent": 97.363495,
+    "matched_code": "622144",
+    "matched_code_percent": 97.381025,
     "total_functions": 2912,
-    "matched_functions": 2896,
-    "matched_functions_percent": 99.450549,
-    "complete_code": "515896",
-    "complete_code_percent": 80.750568,
+    "matched_functions": 2897,
+    "matched_functions_percent": 99.48489,
+    "complete_code": "516188",
+    "complete_code_percent": 80.796273,
     "total_units": 557,
-    "complete_units": 542
+    "complete_units": 543
    }
   },
   {
@@ -69,34 +69,34 @@
    "id": "boot_elf",
    "name": "boot_elf (engine core + boot front end)",
    "measures": {
-    "fuzzy_match_percent": 98.63571,
+    "fuzzy_match_percent": 98.655147,
     "total_code": "164628",
-    "matched_code": "160520",
-    "matched_code_percent": 97.504677,
+    "matched_code": "160632",
+    "matched_code_percent": 97.572709,
     "total_functions": 855,
-    "matched_functions": 848,
-    "matched_functions_percent": 99.181287,
-    "complete_code": "158232",
-    "complete_code_percent": 96.114877,
+    "matched_functions": 849,
+    "matched_functions_percent": 99.298246,
+    "complete_code": "158524",
+    "complete_code_percent": 96.292247,
     "total_units": 238,
-    "complete_units": 231
+    "complete_units": 232
    }
   },
   {
    "id": "boot_elf_core",
    "name": "boot_elf core.text",
    "measures": {
-    "fuzzy_match_percent": 99.198983,
+    "fuzzy_match_percent": 99.219587,
     "total_code": "155304",
-    "matched_code": "152348",
-    "matched_code_percent": 98.096636,
+    "matched_code": "152460",
+    "matched_code_percent": 98.168753,
     "total_functions": 829,
-    "matched_functions": 824,
-    "matched_functions_percent": 99.396864,
-    "complete_code": "150364",
-    "complete_code_percent": 96.819142,
+    "matched_functions": 825,
+    "matched_functions_percent": 99.517491,
+    "complete_code": "150656",
+    "complete_code_percent": 97.00716,
     "total_units": 222,
-    "complete_units": 217
+    "complete_units": 218
    }
   },
   {
@@ -31976,23 +31976,23 @@
   {
    "name": "boot_elf/core/125BE8",
    "measures": {
-    "fuzzy_match_percent": 89.041644,
+    "fuzzy_match_percent": 100.0,
     "total_code": "292",
-    "matched_code": "180",
-    "matched_code_percent": 61.643836,
+    "matched_code": "292",
+    "matched_code_percent": 100.0,
     "total_functions": 4,
-    "matched_functions": 3,
-    "matched_functions_percent": 75.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 4,
+    "matched_functions_percent": 100.0,
+    "complete_code": "292",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
      "name": "func_00125BE8",
      "size": "112",
-     "fuzzy_match_percent": 71.43,
+     "fuzzy_match_percent": 100.0,
      "address": "0",
      "metadata": {
       "virtual_address": "1203176"
@@ -32027,7 +32027,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/boot_elf/core/125BE8.c",
     "progress_categories": [
      "core",

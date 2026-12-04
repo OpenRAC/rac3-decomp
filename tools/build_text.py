@@ -86,7 +86,7 @@ def expand_flags(flags, cc):
     root = os.path.dirname(os.path.dirname(os.path.abspath(cc)))
     out = []
     for f in flags:
-        if f in (ee29.FLAG, ee296.FLAG, eeas.FLAG):
+        if f in (ee29.FLAG, ee29.REVISION_01, ee296.FLAG, eeas.FLAG):
             continue
         if f == '@ps2as':
             out.append('-B' + os.path.join(root, 'ee', 'bin', 'Ps2Ee'))

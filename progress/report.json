@@ -1,34 +1,34 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 97.348138,
+  "fuzzy_match_percent": 97.349625,
   "total_code": "7530104",
-  "matched_code": "7330416",
-  "matched_code_percent": 97.348138,
+  "matched_code": "7330528",
+  "matched_code_percent": 97.349625,
   "total_functions": 16592,
-  "matched_functions": 16480,
-  "matched_functions_percent": 99.324976,
-  "complete_code": "2113344",
-  "complete_code_percent": 28.06527,
+  "matched_functions": 16481,
+  "matched_functions_percent": 99.331003,
+  "complete_code": "2113636",
+  "complete_code_percent": 28.069148,
   "total_units": 605,
-  "complete_units": 588
+  "complete_units": 589
  },
  "categories": [
   {
    "id": "core",
    "name": "Core programs",
    "measures": {
-    "fuzzy_match_percent": 97.825584,
+    "fuzzy_match_percent": 97.843099,
     "total_code": "639436",
-    "matched_code": "625532",
-    "matched_code_percent": 97.825584,
+    "matched_code": "625644",
+    "matched_code_percent": 97.843099,
     "total_functions": 2905,
-    "matched_functions": 2896,
-    "matched_functions_percent": 99.690189,
-    "complete_code": "616752",
-    "complete_code_percent": 96.452499,
+    "matched_functions": 2897,
+    "matched_functions_percent": 99.724613,
+    "complete_code": "617044",
+    "complete_code_percent": 96.498164,
     "total_units": 568,
-    "complete_units": 560
+    "complete_units": 561
    }
   },
   {
@@ -69,34 +69,34 @@
    "id": "boot_elf",
    "name": "boot_elf (engine core + boot front end)",
    "measures": {
-    "fuzzy_match_percent": 98.452781,
+    "fuzzy_match_percent": 98.522995,
     "total_code": "159512",
-    "matched_code": "157044",
-    "matched_code_percent": 98.452781,
+    "matched_code": "157156",
+    "matched_code_percent": 98.522995,
     "total_functions": 833,
-    "matched_functions": 829,
-    "matched_functions_percent": 99.519808,
-    "complete_code": "156312",
-    "complete_code_percent": 97.993881,
+    "matched_functions": 830,
+    "matched_functions_percent": 99.639856,
+    "complete_code": "156604",
+    "complete_code_percent": 98.17694,
     "total_units": 226,
-    "complete_units": 222
+    "complete_units": 223
    }
   },
   {
    "id": "boot_elf_core",
    "name": "boot_elf core.text",
    "measures": {
-    "fuzzy_match_percent": 98.410859,
+    "fuzzy_match_percent": 98.482975,
     "total_code": "155304",
-    "matched_code": "152836",
-    "matched_code_percent": 98.410859,
+    "matched_code": "152948",
+    "matched_code_percent": 98.482975,
     "total_functions": 829,
-    "matched_functions": 825,
-    "matched_functions_percent": 99.517491,
-    "complete_code": "152104",
-    "complete_code_percent": 97.939525,
+    "matched_functions": 826,
+    "matched_functions_percent": 99.638118,
+    "complete_code": "152396",
+    "complete_code_percent": 98.127543,
     "total_units": 222,
-    "complete_units": 218
+    "complete_units": 219
    }
   },
   {
@@ -32732,23 +32732,23 @@
   {
    "name": "boot_elf/core/125BE8",
    "measures": {
-    "fuzzy_match_percent": 61.643836,
+    "fuzzy_match_percent": 100.0,
     "total_code": "292",
-    "matched_code": "180",
-    "matched_code_percent": 61.643836,
+    "matched_code": "292",
+    "matched_code_percent": 100.0,
     "total_functions": 4,
-    "matched_functions": 3,
-    "matched_functions_percent": 75.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 4,
+    "matched_functions_percent": 100.0,
+    "complete_code": "292",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
      "name": "func_00125BE8",
      "size": "112",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "0",
      "metadata": {
       "virtual_address": "1203176"
@@ -32783,7 +32783,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/boot_elf/core/125BE8.c",
     "progress_categories": [
      "core",

@@ -162,6 +162,28 @@ class FlagTableTest(unittest.TestCase):
                         self.assertEqual(ee29.command(d, "regular-runner")[0], "alternate-runner")
                         self.assertNotEqual(build_text.compile_key(*inputs).hexdigest(), regular)
 
+    def test_ee29_revision_01_preprocesses_before_using_the_selected_compiler(self):
+        with tempfile.TemporaryDirectory() as d:
+            sdk = Path(d)
+            backend = sdk / "991111-01"
+            backend.mkdir()
+            driver = ["runner", "ee-gcc.exe", "-Bstock/"]
+            flags = [ee29.FLAG, ee29.REVISION_01, "-O2", "-G0", "-mgas", "-msplit-addresses"]
+            args = (driver, flags, ["-I", "include"], "src.c", "out.s", "temp.i", d)
+            with self.assertRaisesRegex(FileNotFoundError, "cc1.exe"):
+                ee29.compile_commands(*args)
+            (backend / "cc1.exe").touch()
+            cpp, cc = ee29.compile_commands(*args)
+            self.assertEqual(cpp, driver + ["-E", "-O2", "-G0", "-mgas", "-msplit-addresses",
+                                            "-I", "include", "-o", "temp.i", "src.c"])
+            self.assertEqual(cc[:len(driver) + 4],
+                             driver + ["-B" + backend.as_posix() + "/", "-x", "cpp-output", "-S"])
+            self.assertEqual(cc[-3:], ["-o", "out.s", "temp.i"])
+            self.assertEqual(build_text.expand_flags(flags, "ee-gcc"), flags[2:])
+            plain = ee29.compile_commands(driver, flags[:1] + flags[2:], [],
+                                          "src.c", "out.s", "unused", d)
+            self.assertEqual(plain, [driver + ["-S"] + flags[2:] + ["-o", "out.s", "src.c"]])
+
     def test_ee296_options(self):
         # @ee296 (tools/ee296.py): dropped from the SN driver's options, kept for the assembler choice;
         # cpp0 gets -I/-D and __OPTIMIZE__, cc1 the rest, nobody -B or -Wa

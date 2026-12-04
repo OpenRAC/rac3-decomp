@@ -51,6 +51,7 @@ and [docs/build/versions.md](docs/build/versions.md).
 
 You need Python 3, [wibo](https://github.com/decompals/wibo) (Linux and macOS), [Wrench](https://github.com/chaoticgd/wrench)
 to unpack the disc, and the SN Systems ee-gcc 2.95.3 v1.36 and Sony ee-gcc 2.9-ee-991111 toolchains.
+The boot timer also requires the [991111-01 C compiler](docs/build/ee29-01.md) in the Sony toolchain directory.
 
 ```sh
 git clone https://github.com/OpenRAC/rac3-decomp.git && cd rac3-decomp
