@@ -1,4 +1,6 @@
-/* NTSC-U near miss for func_L05_003BD448 in src/levels/shared/L05_003BD448.c.
+/* Superseded by src/us/levels/func_L05_003BB4D8.c.
+ *
+ * NTSC-U near miss for func_L05_003BD448 in src/levels/shared/L05_003BD448.c.
  *
  * Check with the PAL symbol for its file flags and context:
  * python3 tools/check.py --version us nonmatching/levels/func_U_L05_003BB4D8.c func_L05_003BD448
