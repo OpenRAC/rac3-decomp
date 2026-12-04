@@ -1256,7 +1256,7 @@ void func_L01_003173B0(s32 unused, s32 target, u32 color, s32 n, f32 scale) {
 /* localdecomp:start func_L01_00317440 */
 extern vu0_v4 D_L01_001E29C0;
 void func_L01_00317440(s32 unused, s32 colour, f32 (*pts)[4], s32 count) {
-    extern unsigned long func_00389598(s32);
+    extern long func_00389598(s32);
     extern void func_L01_00317370_00317440(f32 (*)[4], s32);
     extern void func_L01_003178B8_00317440(f32 *);
     extern void func_0038CE20(f32 *, f32 *, f32);
@@ -2009,7 +2009,7 @@ void func_L01_00318D80(u8 *owner) {
 extern unsigned long D_L01_001E1770;
 typedef struct { u8 pad[0x150]; s16 height, width; } Screen_00318E68;
 extern Screen_00318E68 D_001CFEC0;
-extern unsigned long func_00389598(s32);
+extern long func_00389598(s32);
 extern f32 func_L01_004451A0(f32);
 extern f32 func_L01_004451A8(f32);
 extern void func_0038AF30(s32, s32, s32, s32, unsigned long);
@@ -2097,7 +2097,7 @@ typedef struct {
 extern G_003190A8 D_L01_001E2880_003190A8;
 extern void func_L01_00319040_003190A8(f32 *, f32);
 extern void func_L01_00318FB8_003190A8(S_003190A8 *);
-extern unsigned long func_00389598(s32);
+extern long func_00389598(s32);
 extern f32 func_0038D160(f32, f32);
 extern f32 func_0038CF38(void *, void *);
 extern void func_0038CF68(f32 *, f32 *, f32);
@@ -2329,7 +2329,7 @@ void func_L01_00319A48(vu0_v4 *base, s32 i) {
 /* localdecomp:start func_L01_00319A88 */
 #include "vu0.h"
 void func_L01_00319A88(s32 unused, s32 colour, f32 (*pts)[4], s32 count) {
-    extern unsigned long func_00389598(s32);
+    extern long func_00389598(s32);
     extern void func_L01_00319A48_00319A88(f32 (*)[4], s32);
     extern void func_L01_00318FB8_00319A88(f32 *);
     extern void func_0038CE20(f32 *, f32 *, f32);
@@ -2684,7 +2684,7 @@ extern vu0_v4 D_L01_002AC2A0[];
 extern f32 D_L01_002ACC00[][2];
 extern f32 D_L01_002ACC04[][2];
 void func_L01_0031A820(u8 *obj) {
-    extern unsigned long func_00389598(s32);
+    extern long func_00389598(s32);
     extern void func_0038CE20(f32 *, f32 *, f32);
     extern void func_0038D028(void *, void *, void *);
     extern void func_0038CF68(f32 *, f32 *, f32);
@@ -2762,7 +2762,7 @@ extern vu0_v4 D_L01_002AD570[];
 extern f32 D_L01_002ADED0[][2];
 extern f32 D_L01_002ADED4[][2];
 void func_L01_0031AAF0(u8 *obj) {
-    extern unsigned long func_00389598(s32);
+    extern long func_00389598(s32);
     extern void func_0038CE20(f32 *, f32 *, f32);
     extern void func_0038D028(void *, void *, void *);
     extern void func_0038CF68(f32 *, f32 *, f32);
@@ -3295,7 +3295,106 @@ void func_L01_0031BC78(u8 *obj) {
 }
 /* localdecomp:end func_L01_0031BC78 */
 
-INCLUDE_ASM("asm/levels", func_L01_0031BCA0);
+/* localdecomp:start func_L01_0031BCA0 */
+#include "vu0.h"
+typedef struct {
+    vu0_v4 vertices[4];
+    u32 colours[4];
+    f32 uv[4][2];
+    unsigned long zero;
+    unsigned long texture;
+    unsigned long clamp;
+    unsigned long primitive;
+} Quad_0031BCA0;
+extern vu0_v4 D_L01_001E29C0;
+extern s32 D_L01_001DC828;
+extern u32 D_L01_001DC830;
+extern const f32 billboardUV_0031BCA0[4][2] __asm__("D_L01_001DC838") __attribute__((section(".sdata")));
+__asm__(".extern D_L01_001DC828, 4");
+__asm__(".extern D_L01_001DC830, 4");
+/* Draw two textured camera-facing strips along the effect axis. */
+void func_L01_0031BCA0(u8 *moby, u128_t *position) {
+    extern void func_0038CF68(f32 *, f32 *, f32);
+    extern void func_0038CE90(void *, void *, void *);
+    extern f32 func_L01_00443A18(f32, f32);
+    extern long func_00389598(s32);
+    extern void func_003D2DA0(S_003190A8 *, f32 *, s32);
+    vu0_v4 localPosition;
+    Quad_0031BCA0 quad;
+    vu0_v4 endSide, startSide, direction, start, end;
+    vu0_v4 vertex, offsetVertex;
+
+    u8 *vars;
+    s32 i;
+    s32 j;
+    /* The renderer copies the supplied quadword to its stack on entry. */
+    *(u128_t *)&localPosition = *position;
+    vars = *(u8 **)(moby + 0x68);
+    start = *(vu0_v4 *)(vars + 0x10);
+    func_0038CF68((f32 *)&end, (f32 *)(vars + 0x20), -8.0f);
+    vec_add_ab(&end, &end, &start);
+    vec_sub_ba(&direction, &end, &start);
+    vec_sub_ab(&endSide, &end, &D_L01_001E29C0);
+    vec_sub_ab(&startSide, &start, &D_L01_001E29C0);
+    func_0038CE90(&endSide, &endSide, &direction);
+    func_0038CF68((f32 *)&endSide, (f32 *)&endSide, func_L01_00443A18(0.1f, 0.2f) + 0.5f);
+    func_0038CE90(&startSide, &startSide, &direction);
+    func_0038CF68((f32 *)&startSide, (f32 *)&startSide, func_L01_00443A18(0.1f, 0.2f) + 0.5f);
+    quad.texture = func_00389598(62);
+    quad.clamp = 0xFF9000000260;
+    quad.primitive = ((unsigned long)D_L01_001DC828 << 32) | 0x48;
+    quad.zero = 0;
+    quad.colours[0] = quad.colours[1] = quad.colours[2] = quad.colours[3] = D_L01_001DC830;
+    for (i = 0; i < 4; i++) {
+        quad.uv[i][0] = billboardUV_0031BCA0[i][0];
+        quad.uv[i][1] = billboardUV_0031BCA0[i][1];
+    }
+    /* The VU result passes through a stack vertex before the packet store. */
+    vec_sub_ba(&offsetVertex, &end, &endSide);
+    vertex = offsetVertex;
+    quad.vertices[0] = vertex;
+    vec_add_ba(&offsetVertex, &end, &endSide);
+    vertex = offsetVertex;
+    quad.vertices[1] = vertex;
+    vec_sub_ba(&offsetVertex, &start, &startSide);
+    vertex = offsetVertex;
+    quad.vertices[2] = vertex;
+    vec_add_ba(&offsetVertex, &start, &startSide);
+    vertex = offsetVertex;
+    quad.vertices[3] = vertex;
+    func_003D2DA0((S_003190A8 *)&quad, 0, 0);
+    vec_sub_ba(&direction, &end, &start);
+
+    vec_sub_ba(&endSide, &end, &D_L01_001E29C0);
+    vec_sub_ab(&startSide, &start, &D_L01_001E29C0);
+    func_0038CE90(&endSide, &endSide, &direction);
+    func_0038CF68((f32 *)&endSide, (f32 *)&endSide, func_L01_00443A18(0.05f, 0.15f) + 0.25f);
+    func_0038CE90(&startSide, &startSide, &direction);
+    func_0038CF68((f32 *)&startSide, (f32 *)&startSide, func_L01_00443A18(0.05f, 0.15f) + 0.25f);
+    quad.texture = func_00389598(63);
+    quad.clamp = 0xFF9000000260;
+    quad.primitive = ((unsigned long)D_L01_001DC828 << 32) | 0x48;
+    quad.zero = 0;
+    quad.colours[0] = quad.colours[1] = quad.colours[2] = quad.colours[3] = 0x60DDDDDD;
+    for (j = 0; j < 4; j++) {
+        quad.uv[j][0] = billboardUV_0031BCA0[j][0];
+        quad.uv[j][1] = billboardUV_0031BCA0[j][1];
+    }
+    vec_sub_ba(&offsetVertex, &end, &endSide);
+    vertex = offsetVertex;
+    quad.vertices[0] = vertex;
+    vec_add_ba(&offsetVertex, &end, &endSide);
+    vertex = offsetVertex;
+    quad.vertices[1] = vertex;
+    vec_sub_ba(&offsetVertex, &start, &startSide);
+    vertex = offsetVertex;
+    quad.vertices[2] = vertex;
+    vec_add_ab(&offsetVertex, &start, &startSide);
+    vertex = offsetVertex;
+    quad.vertices[3] = vertex;
+    func_003D2DA0((S_003190A8 *)&quad, 0, 0);
+}
+/* localdecomp:end func_L01_0031BCA0 */
 
 /* localdecomp:start func_L01_0031C100 */
 void func_L01_0031C100(void *arg0, s32 arg1) {
