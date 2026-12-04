@@ -256,7 +256,7 @@ extern H_3AFC40 D_L23_001E8780;
 __asm__(".extern D_L23_001E8780, 16");
 extern void func_0038CE20(void *, void *, f32);
 extern void func_0038CF68(void *, void *, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
 extern s32 func_L01_003303B8(void *, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32,
                           s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);

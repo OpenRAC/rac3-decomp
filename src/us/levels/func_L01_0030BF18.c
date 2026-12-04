@@ -407,7 +407,7 @@ void func_L01_0030BF18(u8 *obj) {
     extern u8 *fe_func_00382348(void *);
     extern void func_L01_0044E010(void *, void *, s32);
     extern void fe_func_0038CF68(void *, void *, f32);
-    extern void func_L01_00443628(void *, void *, s32, void *, f32);
+    extern void func_L01_00443628(void *, void *, s32, f32, void *);
     extern void func_L01_00443840(void *, void *);
     extern void func_L01_0030E388(void *, s32, s32);
     extern void func_L01_0031AC38(void *, s32, s32);
@@ -472,8 +472,8 @@ void func_L01_0030BF18(u8 *obj) {
                 *(vu0_q *)&delta = *(vu0_q *)vars;
                 qzero(vars);
                 fe_func_0038CF68(&delta, &delta, 0.0333333351f);
-                func_L01_00443628(&hit, obj, 0x410000, &delta,
-                    ((Weapon_0030C1B8 *)(D_001425C0_0030C1B8.weapon * sizeof(Weapon_0030C1B8) + (u32)D_L01_002C5600_0030C1B8))->damage);
+                func_L01_00443628(&hit, obj, 0x410000, ((Weapon_0030C1B8 *)(D_001425C0_0030C1B8.weapon * sizeof(Weapon_0030C1B8) + (u32)D_L01_002C5600_0030C1B8))->damage,
+                    &delta);
                 hit.b18 = 1;
                 hit.b19 = 3;
                 hit.h1A = *(u16 *)(obj + 0xAA);

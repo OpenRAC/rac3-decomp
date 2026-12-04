@@ -20,7 +20,7 @@ extern s32 func_00382498(s32, s32);
 extern f32 func_003824E0(f32, f32);
 extern void func_00382580(void *, f32, f32);
 extern void func_0038CE20(f32 *, f32 *, f32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void func_L01_004C7D98(void *, void *);
 extern void func_0038CF68(f32 *, f32 *, f32);
 extern void func_L01_00466F50(void *, void *, s32, f32, f32);
@@ -35,7 +35,7 @@ void func_L01_003E1590(u8 *self) {
         vec_add_ab(&position, &offset, self + 0x10);
         life = (func_00382498(10, 30) * 5 + 2) / 6;
         spin = func_00382498(-1, -3);
-        p = func_L01_004713C8(&position, &velocity, life, 0x5A182, spin, 64, 0, 0, 126000.0078125f, 231000.0f, 0.009600000455975533f);
+        p = func_L01_004713C8(&position, &velocity, life, 0x5A182, spin, 64, 0, 126000.0078125f, 231000.0f, 0.009600000455975533f, 0);
         if (p) {
             p[3] = func_00382468(2) ? 0x48 : 0x44;
             p[2] = *D_L01_002210F4[0];
@@ -49,7 +49,7 @@ void func_L01_003E1590(u8 *self) {
         vec_add_ab(&position, &offset, self + 0x10);
         life = (func_00382498(10, 30) * 5 + 2) / 6;
         spin = func_00382498(-1, -3);
-        p = func_L01_004713C8(&position, &velocity, life, 0x5A182, spin, 64, 0, 0, 105000.0f, 84000.0f, 0.009600000455975533f);
+        p = func_L01_004713C8(&position, &velocity, life, 0x5A182, spin, 64, 0, 105000.0f, 84000.0f, 0.009600000455975533f, 0);
         if (p) {
             p[3] = func_00382468(2) ? 0x48 : 0x44;
             p[2] = *D_L01_0022123C[0];
@@ -63,7 +63,7 @@ void func_L01_003E1590(u8 *self) {
         vec_add_ab(&position, &offset, self + 0x10);
         life = (func_00382498(10, 30) * 5 + 2) / 6;
         spin = func_00382498(-1, -3);
-        p = func_L01_004713C8(&position, &velocity, life, 0x5A182, spin, 64, 0, 0, 84000.0f, 42000.0f, 0.009600000455975533f);
+        p = func_L01_004713C8(&position, &velocity, life, 0x5A182, spin, 64, 0, 84000.0f, 42000.0f, 0.009600000455975533f, 0);
         if (p) {
             p[3] = func_00382468(2) ? 0x48 : 0x44;
             p[2] = *D_L01_00221120[0];

@@ -125,7 +125,7 @@ void func_L01_0036FA78(Moby_00370A48 *m) {
     extern void func_L01_004C4640(s32, void *, s32);
     extern s32 func_0037E1D8(s32);
     extern void func_00388758(void *, void *, void *);
-    extern void func_L01_00443628(void *, void *, s32, void *, f32);
+    extern void func_L01_00443628(void *, void *, s32, f32, void *);
     extern s32 func_003894E8(void *, f32);
     extern void func_L01_004026A0(void *, void *);
     extern void func_L01_00371240(void);
@@ -352,7 +352,7 @@ void func_L01_0036FA78(Moby_00370A48 *m) {
                 d100 = v->v0;
                 func_003886E8(&d100, &d100, 3.0f);
                 d100.w = 5627.9248f;
-                func_L01_00443628(&probe, m, v->i17C, &d100, v->f178);
+                func_L01_00443628(&probe, m, v->i17C, v->f178, &d100);
                 probe.b18 = 0;
                 probe.b19 = 1;
                 probe.h1A = m->hAA;
@@ -363,7 +363,7 @@ void func_L01_0036FA78(Moby_00370A48 *m) {
                 d100 = v->v0;
                 func_003886E8(&d100, &d100, 3.0f);
                 d100.w = 5627.9248f;
-                func_L01_00443628(&probe, m, v->i17C, &d100, v->f178);
+                func_L01_00443628(&probe, m, v->i17C, v->f178, &d100);
                 probe.b18 = 0;
                 probe.b19 = 1;
                 probe.h1A = m->hAA;

@@ -62,7 +62,7 @@ void func_L01_0030C880(u8 *obj) {
     extern void func_003886C0(void *, void *, void *, f32);
     extern s32 func_00388398(void *);
     extern void func_00388830(S_0030CD20_CB20 *, S_0030CD20_CB20 *, f32);
-    extern void func_L01_00443628(void *, void *, s32, void *, f32);
+    extern void func_L01_00443628(void *, void *, s32, f32, void *);
     extern void func_L01_00443840(void *, void *);
     extern void func_L01_0030E388(void *, s32, s32);
     extern void func_L01_0031AC38(void *, s32, void *);
@@ -113,7 +113,7 @@ void func_L01_0030C880(u8 *obj) {
                 vec_sub_ab(&delta,&a->end,&a->start);
                 func_00388830((S_0030CD20_CB20 *)&delta,(S_0030CD20_CB20 *)&delta,0.0333333351f);
                 rec=D_L01_002C5640+D_001425C0[0x10]*240;
-                func_L01_00443628(&hit,obj,0x410000,&delta,*(f32 *)(rec+0x70));
+                func_L01_00443628(&hit,obj,0x410000,*(f32 *)(rec+0x70),&delta);
                 hit.b18=1;
                 hit.b19=3;
                 hit.h1A=*(u16 *)(obj+0xAA);

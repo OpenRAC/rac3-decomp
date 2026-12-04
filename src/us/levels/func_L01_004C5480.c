@@ -27,7 +27,7 @@ void func_L01_004C5480(void) {
     extern f32 func_L01_0040C018(void *, void *);
     extern void func_00388830(Vec4_004C4AD8 *, Vec4_004C4AD8 *, f32);
     extern void func_003886E8(Vec4_004C4AD8 *, Vec4_004C4AD8 *, f32);
-    extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     Vec4_004C4AD8 delta;
     s32 i, j, k;
     u8 *vars, *other, *effect;
@@ -52,11 +52,11 @@ void func_L01_004C5480(void) {
                 vars=*(u8 **)(mine+0x68);
                 if(*(s32 *)(other+0x54)) continue;
                 for(k=0;k<3;k++) {
-                    effect=func_L01_0046DCB8((u8 *)D_L01_001E1160[i]+0x10,D_L01_001D66B0,20,0xFF1020,5,0,127,6,1050000.0f,42000.0f,0.0f);
+                    effect=func_L01_0046DCB8((u8 *)D_L01_001E1160[i]+0x10,D_L01_001D66B0,20,0xFF1020,5,0,127,1050000.0f,42000.0f,0.0f,6);
                     if(effect) effect[2]=D_L01_00221118.color[0];
                 }
                 for(k=0;k<2;k++) {
-                    effect=func_L01_0046DCB8((u8 *)D_L01_001E1160[i]+0x10,D_L01_001D66B0,20,0x7F7F7F,5,0,127,6,840000.0f,42000.0f,0.0f);
+                    effect=func_L01_0046DCB8((u8 *)D_L01_001E1160[i]+0x10,D_L01_001D66B0,20,0x7F7F7F,5,0,127,840000.0f,42000.0f,0.0f,6);
                     if(effect) effect[2]=D_L01_00221118.color[0];
                 }
                 *(f32 *)(vars+0x68)+=*(f32 *)(other+0x68)*0.5f;

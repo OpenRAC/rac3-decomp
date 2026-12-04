@@ -76,7 +76,7 @@ extern s32 func_003CF790(void *, s32, void *, void *, f32);
 extern s32 func_00388398(void *);
 extern void *func_0037E0B8(void *);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_00443628(void *, void *, s32, void *, f32);
+extern void func_L01_00443628(void *, void *, s32, f32, void *);
 extern void func_L01_0031AC38(void *, s32, s32);
 typedef struct { u8 pad[0x6C]; f32 damage; u8 pad70[0x80]; } Gun_392328;
 extern Gun_392328 D_L01_002C5640[];
@@ -193,7 +193,7 @@ void func_L01_00390EE0(Mb_392328 *self) {
                     func_00388830(&d30, &d30, 1.0f);
                     ip = (u8 *)&info;
                     func_00388830(ip, ip, 2.0f);
-                    func_L01_00443628(ip, self, 0x01030000, &d30, ((Gun_392328 *)((s32)D_L01_002C5640 + D_001425C0[0x57] * 240))->damage);
+                    func_L01_00443628(ip, self, 0x01030000, ((Gun_392328 *)((s32)D_L01_002C5640 + D_001425C0[0x57] * 240))->damage, &d30);
                     info.v = d30;
                     info.f20 = 1;
                     t = 3;

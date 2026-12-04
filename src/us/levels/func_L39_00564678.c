@@ -48,7 +48,7 @@ extern f32 func_L39_005B25C8_00564678(void);
 extern u8 *func_L01_00466F98(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void func_00388830(void *, void *, f32);
 extern f32 func_00388800(void *, void *);
-extern void func_L01_00443628(void *, void *, s32, void *, f32);
+extern void func_L01_00443628(void *, void *, s32, f32, void *);
 extern void func_L39_005FD658(s32);
 extern s32 func_003CE740(void *, void *, s32, void *, void *);
 extern void func_L39_005FD6D8(void);
@@ -100,7 +100,7 @@ void func_L39_00564678(u8 *obj) {
         p->f34 += p->f4C * 0.0166666675f;
         func_00388830(&p->v10, &p->v20, p->f34);
         func_00388830(&dir, &p->v20, 0.0666666701f);
-        func_L01_00443628(&hit, obj, 0x10001, &dir, scale);
+        func_L01_00443628(&hit, obj, 0x10001, scale, &dir);
         hit.f1A = *(u16 *)(obj + 0xAA);
         vec_add_ba(&p->v10, &p->v0, &p->v10);
         func_00388830(&hit.v30, &p->v20, -(p->f4C * 0.0166666675f));
@@ -134,7 +134,7 @@ void func_L39_00564678(u8 *obj) {
             p->f34 += step;
             func_00388830(&p->v10, &p->v20, p->f34);
             func_00388830(&dir, &p->v20, 0.0666666701f);
-            func_L01_00443628(&hit, obj, 0x10001, &dir, scale);
+            func_L01_00443628(&hit, obj, 0x10001, scale, &dir);
             hit.f1A = *(u16 *)(obj + 0xAA);
             vec_add_ba(&p->v10, &p->v0, &p->v10);
             func_00388830(&hit.v30, &p->v20, -(p->f4C * 0.0166666675f));

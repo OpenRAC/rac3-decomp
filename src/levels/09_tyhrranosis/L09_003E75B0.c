@@ -13,7 +13,7 @@ extern void func_0038CE20(void *, void *, f32);
 extern void func_L01_00446748(void *, void *, s32, f32);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
 extern s32 func_003D4D00(void *, s32, f32, void *, void *);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_00446978(void *, void *);
 extern s32 func_003A52A0(s32, s32, void *);
 extern s32 func_L01_003FB640(void *, s32, f32, void *);
@@ -90,7 +90,7 @@ void func_L09_003E75B0(u8 *a0) {
                         func_0038CE20(&tgt, *(u8 **)(a0 + 0xB8) + 0xC0, 4.0f);
                         tgt.w = 5627.9248f;
                     }
-                    func_L01_00446760(&diff, a0, 1, &tgt, (f32)*(s16 *)(v + 0x2C));
+                    func_L01_00446760(&diff, a0, 1, (f32)*(s16 *)(v + 0x2C), &tgt);
                     if (v[0x2F] == 2) {
                         D_001A4BE0.f1DC = 0;
                     }

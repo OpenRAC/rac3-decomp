@@ -29,7 +29,7 @@ extern f32 func_0037E250(f32, f32);
 extern void func_003886E8(void *, void *, f32);
 extern s32 func_0037E208(s32, s32);
 extern s32 func_0013D3E0(void);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, s32, f32, f32);
+extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 func_0037E1D8(s32);
 extern void func_003BF6A8(f32 *, f32);
 extern u8 *func_L01_00462190(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
@@ -77,7 +77,7 @@ void func_L09_003DE818(M_003E0360 *m, vu0_v4 *pa, vu0_v4 *pb) {
             e2 = &D_L09_002C5E80[D_001425C0[0x2F]];
             if (e2->b1 == 0) color = 0x207F7F;
         }
-        p = func_L01_0046DCB8(&c, &v30, r, color, life, size, 0, sc, 0, sc * 0.05f, 0.0f);
+        p = func_L01_0046DCB8(&c, &v30, r, color, life, size, 0, sc, sc * 0.05f, 0.0f, 0);
         vec_add_ab(&c, &c, &d);
         if (p != 0) {
             if (func_0037E1D8(2))

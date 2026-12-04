@@ -296,7 +296,7 @@ extern void func_L01_004AA7E8(void *, s32);
 extern void func_003C2880(void *);
 extern void func_L01_00404808(void (*)(void *), void *);
 extern u8 *func_00382348(s32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern f32 func_0038DAB8(f32, f32);
@@ -339,7 +339,7 @@ void func_L20_003EA258(u8 *obj) {
                 sc = (f32)e[0x16];
             }
         }
-        func_L01_00446760(buf, obj, 0x08000001, &D_L20_001D66B0, sc);
+        func_L01_00446760(buf, obj, 0x08000001, sc, &D_L20_001D66B0);
         ang = 0.0f;
         q.x = func_0038D098(ang) * *(f32 *)(vars + 0x1C);
         q.y = func_0038D0B0(ang) * *(f32 *)(vars + 0x1C);
@@ -479,7 +479,7 @@ extern s32 func_003A52A0(s32, s32, void *);
 extern void func_L01_00404808(void (*)(void *), void *);
 extern void func_L20_003EBA98(void);
 extern s32 func_L01_004561B8(void *);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_004CB320(void);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
 extern void func_L01_004CB358(void);
@@ -640,7 +640,7 @@ void func_L20_003EABD8(M_003EABD8 *m) {
         *(s16 *)(pv + 0x3A) = (f32)D_L20_001DF2C2 * k;
         vec_add_ba(&tmp, &m->pos, pv + 0x10);
         *(f32 *)(pv + 0x18) -= drop;
-        func_L01_00446760(&s, m->owner, 0x8000001, pv + 0x10, *(f32 *)(pv + 0x4));
+        func_L01_00446760(&s, m->owner, 0x8000001, *(f32 *)(pv + 0x4), pv + 0x10);
         s.h1A = m->oclass;
         vec_sub_ab(&s.v, &m->pos, m->owner + 0x10);
         s.v.z = 0.0f;

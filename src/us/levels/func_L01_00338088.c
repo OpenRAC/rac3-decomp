@@ -84,7 +84,7 @@ extern void func_L01_0044CB08(void *, Obj *, s32, s32);
 extern void func_L01_0044DBC8(void *, void *, f32, f32, f32);
 extern void func_L01_00452E70(Obj *, Obj *);
 extern u8 *func_L01_004633E8(void *, s32, void *, u32, s32, f32, f32, f32, f32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void func_L01_004C41E8(void *, void *);
 extern s32 func_L01_004EAA20(f32);
 extern s32 func_L01_004F1068(s32, s32);
@@ -166,7 +166,7 @@ void func_L01_00338088(Obj *m) {
                         func_L01_004C41E8(&m->q[1], &s1);
                         func_003886E8(&s1, &s1, func_0037E250(0.5f, 1.0f) * 0.016666668f);
                         c = func_0037E208(0x40, 0x64) | 0x5F404000;
-                        func_L01_0046DCB8(&s0, &s1, func_0037E208(2, 5), c, 1, 0x5F, 0, 0, 84000.0f, 42000.0f, 0.0f);
+                        func_L01_0046DCB8(&s0, &s1, func_0037E208(2, 5), c, 1, 0x5F, 0, 84000.0f, 42000.0f, 0.0f, 0);
                     }
                     func_L01_004C41E8(&m->q[1], &s1);
                     func_003886E8(&s1, &s1, func_0037E250(0.4f, 1.0f) * 0.016666668f);
@@ -196,7 +196,7 @@ void func_L01_00338088(Obj *m) {
                             func_L01_004C41E8(&m->q[1], &s3);
                             func_003886E8(&s3, &s3, func_0037E250(0.5f, 1.0f) * 0.016666668f);
                             c = func_0037E208(0x40, 0x64) | 0x5F404000;
-                            func_L01_0046DCB8(&s2, &s3, func_0037E208(2, 5), c, 1, 0x5F, 0, 0, 84000.0f, 42000.0f, 0.0f);
+                            func_L01_0046DCB8(&s2, &s3, func_0037E208(2, 5), c, 1, 0x5F, 0, 84000.0f, 42000.0f, 0.0f, 0);
                         }
                         func_L01_004C41E8(&m->q[1], &s3);
                         func_003886E8(&s3, &s3, func_0037E250(0.4f, 1.0f) * 0.016666668f);
@@ -230,7 +230,7 @@ void func_L01_00338088(Obj *m) {
                         } else {
                             c = (func_0037E208(0x96, 0x64) << 16) | 0x5F002C2C;
                         }
-                        r = func_L01_0046DCB8(&s0, &s1, func_0037E208(0xA, 0xF), c, 1, 0x4F, 0, 0, 58800.0f, 27299.998f, 0.0f);
+                        r = func_L01_0046DCB8(&s0, &s1, func_0037E208(0xA, 0xF), c, 1, 0x4F, 0, 58800.0f, 27299.998f, 0.0f, 0);
                         if (r != 0) {
                             r[2] = *D_L01_00221118[0x16C / 4];
                         }
@@ -267,7 +267,7 @@ void func_L01_00338088(Obj *m) {
                             } else {
                                 c = (func_0037E208(0x96, 0x64) << 16) | 0x5F002C2C;
                             }
-                            r = func_L01_0046DCB8(&s2, &s3, func_0037E208(0xA, 0xF), c, 1, 0x4F, 0, 0, 58800.0f, 27299.998f, 0.0f);
+                            r = func_L01_0046DCB8(&s2, &s3, func_0037E208(0xA, 0xF), c, 1, 0x4F, 0, 58800.0f, 27299.998f, 0.0f, 0);
                             if (r != 0) {
                                 r[2] = *D_L01_00221118[0x16C / 4];
                             }
@@ -544,7 +544,7 @@ void func_L01_00338088(Obj *m) {
                     } else {
                         c = (func_0037E208(0x96, 0x64) << 16) | 0x5F002C2C;
                     }
-                    r = func_L01_0046DCB8(&s0, &s1, func_0037E208(0xA, 0xF), c, 1, 0x4F, 0, 0, 58800.0f, 27299.998f, 0.0f);
+                    r = func_L01_0046DCB8(&s0, &s1, func_0037E208(0xA, 0xF), c, 1, 0x4F, 0, 58800.0f, 27299.998f, 0.0f, 0);
                     if (r != 0) {
                         r[2] = *D_L01_00221118[0x16C / 4];
                     }
@@ -581,7 +581,7 @@ void func_L01_00338088(Obj *m) {
                         } else {
                             c = (func_0037E208(0x96, 0x64) << 16) | 0x5F002C2C;
                         }
-                        r = func_L01_0046DCB8(&s2, &s3, func_0037E208(0xA, 0xF), c, 1, 0x4F, 0, 0, 58800.0f, 27299.998f, 0.0f);
+                        r = func_L01_0046DCB8(&s2, &s3, func_0037E208(0xA, 0xF), c, 1, 0x4F, 0, 58800.0f, 27299.998f, 0.0f, 0);
                         if (r != 0) {
                             r[2] = *D_L01_00221118[0x16C / 4];
                         }

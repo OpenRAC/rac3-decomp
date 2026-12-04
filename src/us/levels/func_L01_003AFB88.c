@@ -12,7 +12,7 @@ void func_L01_003AFB88(u8 *obj) {
     extern u8 *func_L01_00466F98(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     extern void func_00388830(void *, void *, f32);
     extern f32 func_00388800(void *, void *);
-    extern void func_L01_00443628(void *, void *, s32, void *, f32);
+    extern void func_L01_00443628(void *, void *, s32, f32, void *);
     extern s32 func_003CE740(void *, void *, s32, void *, void *);
     extern void func_L01_004026A0(void (*)(char *), u8 *);
     extern s32 func_L01_00452F60(void *);
@@ -38,7 +38,7 @@ void func_L01_003AFB88(u8 *obj) {
         *(f32 *)(state + 0x34) += 0.333333343f;
         func_00388830((f32 *)(state + 0x10), (f32 *)(state + 0x20), *(f32 *)(state + 0x34));
         func_00388830((f32 *)&velocity, (f32 *)(state + 0x20), 0.0666666701f);
-        func_L01_00443628(info, obj, 0x10000, &velocity, power);
+        func_L01_00443628(info, obj, 0x10000, power, &velocity);
         *(u16 *)(info + 0x1A) = *(u16 *)(obj + 0xAA);
         vec_add_ba(state + 0x10, state, state + 0x10);
         func_00388830((f32 *)&back, (f32 *)(state + 0x20), -0.333333343f);
@@ -66,7 +66,7 @@ void func_L01_003AFB88(u8 *obj) {
             *(f32 *)(state + 0x34) += 0.333333343f;
             func_00388830((f32 *)(state + 0x10), (f32 *)(state + 0x20), *(f32 *)(state + 0x34));
             func_00388830((f32 *)&velocity, (f32 *)(state + 0x20), 0.0666666701f);
-            func_L01_00443628(info, obj, 0x10000, &velocity, power);
+            func_L01_00443628(info, obj, 0x10000, power, &velocity);
             *(u16 *)(info + 0x1A) = *(u16 *)(obj + 0xAA);
             vec_add_ba(state + 0x10, state, state + 0x10);
             func_00388830((f32 *)&back, (f32 *)(state + 0x20), -0.333333343f);

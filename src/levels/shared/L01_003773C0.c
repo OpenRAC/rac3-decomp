@@ -29,7 +29,7 @@ extern s32 func_0013D3E0(void);
 extern void func_003C4C18(void *, f32);
 extern u8 *func_L01_0046A610(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern u8 *func_L01_00465738(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, f32, f32, f32, s32, s32, s32);
+extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 void func_L01_003773C0(u8 *a0, vu0_v4 *a1, vu0_v4 *a2) {
     vu0_v4 from;
     vu0_v4 to;
@@ -107,8 +107,8 @@ void func_L01_003773C0(u8 *a0, vu0_v4 *a1, vu0_v4 *a2) {
         vec_add_ab(&q, &q, a0 + 0x10);
         vec_sub_ab(&d, &q, a0 + 0x10);
         func_0038CF68_003773C0(&d, &d, D_L01_001DDAA4 * 0.020000001f);
-        p = func_L01_004713C8(&q, &d, 0xC, 0x801020, (s32)func_L01_00443A18(2.0f, 5.0f), 63000.004f,
-                              func_003824E0(0.119999997f, 0.180000007f) * 210000.0f, 0.0f, 0x6F, 0, 6);
+        p = func_L01_004713C8(&q, &d, 0xC, 0x801020, (s32)func_L01_00443A18(2.0f, 5.0f), 0x6F,
+                              0, 63000.004f, func_003824E0(0.119999997f, 0.180000007f) * 210000.0f, 0.0f, 6);
         if (p != 0) {
             p[3] = func_00382468(4) ? 0x48 : 0x44;
         }

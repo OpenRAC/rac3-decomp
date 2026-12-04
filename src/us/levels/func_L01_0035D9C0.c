@@ -52,7 +52,7 @@ void func_L01_0035D9C0(u8 *obj) {
     extern void func_L01_004C6EC8(void *, void *);
     extern s32 func_003CE740(void *, void *, s32, void *, s32);
     extern void func_003886E8(s128 *, s128 *, f32);
-    extern void func_L01_00443628(DamageInfo_35E710 *, u8 *, s32, void *, f32);
+    extern void func_L01_00443628(DamageInfo_35E710 *, u8 *, s32, f32, void *);
     extern s32 func_003CF790(void *, s32, f32, void *, void *);
     extern f32 func_L01_0040C018(void *, void *);
     extern void func_L01_0035DDD0(S_38C110v *);
@@ -96,7 +96,7 @@ void func_L01_0035D9C0(u8 *obj) {
                 push = *(S_38C110v *)v;
                 func_003886E8((s128 *)&push, (s128 *)&push, 3.0f);
                 push.w = 5627.9248046875f;
-                func_L01_00443628(&info, obj, *(s32 *)(v + 0x28), &push, *(f32 *)(v + 0x24));
+                func_L01_00443628(&info, obj, *(s32 *)(v + 0x28), *(f32 *)(v + 0x24), &push);
                 info.source_class = *(u16 *)(obj + 0xAA);
                 info.b19 = 1;
                 info.b18 = 0;

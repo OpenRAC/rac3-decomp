@@ -46,7 +46,7 @@ void func_L01_0039A1D8(u8 *self)
     extern void func_L01_004C41E8(void *,void *);
     extern void func_00388830(Vec4_0039B6B8 *,Vec4_0039B6B8 *,f32);
     extern void func_L01_0039AA18(u8 *,void *,s32);
-    extern void func_L01_00443628(void *,void *,s32,void *,f32);
+    extern void func_L01_00443628(void *,void *,s32,f32,void *);
     extern void func_L01_00443840(void *,void *);
     extern f32 func_0037E2A8(void);
     extern void func_0037E4B8(void *,f32,f32,f32);
@@ -82,7 +82,7 @@ void func_L01_0039A1D8(u8 *self)
                     vec_sub_ba(&work.delta,*objects+0x10,self+0x10);
                     func_00388830((Vec4_0039B6B8 *)&work.delta,(Vec4_0039B6B8 *)&work.delta,1.5f);
                     func_00388830((Vec4_0039B6B8 *)((u8 *)&work.hit),(Vec4_0039B6B8 *)((u8 *)&work.hit),2.0f);
-                    { Weapon_0039B6B8 *w=&(&D_L01_002C5640)[D_001425C0.weapon]; func_L01_00443628(((u8 *)&work.hit),self,0x110000,&work.delta,w->damage*0.001f); }
+                    { Weapon_0039B6B8 *w=&(&D_L01_002C5640)[D_001425C0.weapon]; func_L01_00443628(((u8 *)&work.hit),self,0x110000,w->damage*0.001f,&work.delta); }
                     *(vu0_q *)((u8 *)&work.hit)=work.delta;
                     *(s32 *)(((u8 *)&work.hit)+0x20)=1;
                     *(f32 *)(((u8 *)&work.hit)+0xC)=5627.9248046875f;

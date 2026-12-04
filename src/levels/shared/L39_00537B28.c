@@ -166,7 +166,7 @@ extern s32 func_L39_005F2FA0(void *, s32);
 extern s32 func_L39_005F33E0(s32, s32, void *);
 extern s32 func_0038CAD0(void *);
 extern u8 *func_L39_0061BF38(s32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D4D00(void *, s32, void *, void *, f32);
 extern s32 func_L01_003FB640(void *, s32, void *, f32);
 extern void func_L01_0044EBA0(void *, void *, void *, f32, f32, f32);
@@ -510,7 +510,7 @@ void func_L39_00537B28(M_00537B28 *moby) {
                 row = D_L39_0049C890;
                 row += 6;
             }
-            func_L01_00446760(&hb, moby, 0x30001, &t70, row->f30);
+            func_L01_00446760(&hb, moby, 0x30001, row->f30, &t70);
             if (vars->b51 != 0) {
                 hb.b19 = 3;
             }

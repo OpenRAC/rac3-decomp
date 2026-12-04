@@ -47,7 +47,7 @@ extern void func_0038D890(void *, void *, void *, f32);
 extern f32 func_0038CED8(void *);
 extern f32 func_0038D160(f32, f32);
 extern f32 func_0038DAB8(f32, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_004CB320(void);
 extern s32 func_003D3CB0(void *, void *, s32, s32, s32);
 extern void func_L01_004CB358(void);
@@ -149,7 +149,7 @@ void func_L20_003F1A78(u8 *p) {
     *(f32 *)(p + 0xF0) = func_0038DAB8(*(f32 *)(p + 0xF0), 0.13962635f);
     vec_add_ba(p + 0x10, p + 0x10, pv);
     func_0038CF68(&v, pv, 1.0f);
-    func_L01_00446760(info, p, 1, &v, 45.0f);
+    func_L01_00446760(info, p, 1, 45.0f, &v);
     info[0x18] = 1;
     info[0x19] = 1;
     *(u16 *)(info + 0x1A) = *(u16 *)(p + 0xAA);

@@ -488,7 +488,7 @@ typedef int u128_t __attribute__((mode(TI)));
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void func_0038CE20(f32 *, void *, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
 
 s32 func_L24_0034FCF8(u8 *obj, void *a1, void *a2, void *a3, s32 b0, s32 b1, s32 n, f32 scale, f32 d) {
@@ -505,7 +505,7 @@ s32 func_L24_0034FCF8(u8 *obj, void *a1, void *a2, void *a3, s32 b0, s32 b1, s32
     func_0038CE20(v, v, d);
     v[2] = 1.0f;
     v[3] = 5627.925f;
-    func_L01_00446760(q, obj, (s32)a3, v, scale);
+    func_L01_00446760(q, obj, (s32)a3, scale, v);
     q[0x18] = b0;
     q[0x19] = b1;
     *(u16 *)(q + 0x1A) = *(u16 *)(obj + 0xAA);

@@ -20,7 +20,7 @@ typedef struct {
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void func_0038CE20(f32 *, void *, f32);
-extern void func_L01_00446760(S_357DC0 *s, u8 *o, s32 a, Vec4 *v, f32 f);
+extern void func_L01_00446760(S_357DC0 *s, u8 *o, s32 a, f32 f, Vec4 *v);
 extern s32 func_003D3CB0(s32 a, s32 b, s32 c, u8 *o, S_357DC0 *s);
 extern u8 D_001A4BE0[];
 
@@ -41,7 +41,7 @@ s32 func_L01_003589B0(u8 *a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, f3
     func_0038CE20(v.f, v.f, f13);
     v.f[2] = 1.0f;
     v.f[3] = 5627.9248046875f;
-    func_L01_00446760(&s, a0, a3, &v, f12);
+    func_L01_00446760(&s, a0, a3, f12, &v);
     b = D_001A4BE0;
     s.b18 = a4;
     s.b19 = a5;

@@ -31,7 +31,7 @@ extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
 extern s32 func_0037E1D8(s32);
 extern s32 func_0037E208(s32, s32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, f32, f32, u32, s32, s32, s32, f32, s32);
+extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Spawns 15 dust sprites around the moby with particle_spawn_sprite, each drifting away from the
  * hero's direction at a random speed with a random life and colour. */
@@ -68,7 +68,7 @@ void func_L14_0035C060(u8 *a0, f32 unused_f12, f32 unused_f13) {
         }
         life = func_0037E208(40, 60);
         k = func_0037E208(-1, -3);
-        e = func_L01_0046DCB8(&p, &v, life, 63000.004f, 336000.0f, col, k, 0x3F, 0, func_0037E250(-0.5f, -3.0f) * 0.00027777778450399637f, 0);
+        e = func_L01_0046DCB8(&p, &v, life, col, k, 0x3F, 0, 63000.004f, 336000.0f, func_0037E250(-0.5f, -3.0f) * 0.00027777778450399637f, 0);
         if (e != 0) {
             e[3] = 0x44;
             e[2] = D_L14_0021F958_0035C060.p5C[0];
@@ -89,7 +89,7 @@ void func_L14_0035C060(u8 *a0, f32 unused_f12, f32 unused_f13) {
             }
             life2 = func_0037E208(50, 70);
             k = func_0037E208(-2, -4);
-            e = func_L01_0046DCB8(&p, &v, life2, 63000.004f, 168000.0f, col2, k, 0x40, 0, 0.0f, 0);
+            e = func_L01_0046DCB8(&p, &v, life2, col2, k, 0x40, 0, 63000.004f, 168000.0f, 0.0f, 0);
             if (e != 0) {
                 e[2] = D_L14_0021F958_0035C060.p5C[0];
             }

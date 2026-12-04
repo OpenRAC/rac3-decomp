@@ -75,7 +75,7 @@ extern void func_0038CE20(void *, void *, f32);
 extern s32 func_0038DBD8(f32, s32, s32);
 extern s32 func_L30_0034DBA0(s32, s32);
 extern s32 func_00382498(s32, s32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, f32, f32, f32, s32, s32, s32);
+extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 void func_L31_003A0D30(u8 *a0) {
     V_003A0D30 *v = *(V_003A0D30 **)(a0 + 0x68);
@@ -138,7 +138,7 @@ void func_L31_003A0D30(u8 *a0) {
             col = func_L30_0034DBA0(v->col0a, v->col0b);
         }
         r = func_003824E0(D_L31_001DE724 * scale, D_L31_001DE728 * scale);
-        e = func_L01_004713C8(&p, &q, life, col, func_00382498(-4, 4), r, 0.0f, D_L31_001DE718, alpha < 64.0f ? 64 : (s32)alpha, 0, D_L31_001DE730);
+        e = func_L01_004713C8(&p, &q, life, col, func_00382498(-4, 4), alpha < 64.0f ? 64 : (s32)alpha, 0, r, 0.0f, D_L31_001DE718, D_L31_001DE730);
         if (e != 0) {
             e[3] = D_L31_001DE75C;
         }
@@ -162,7 +162,7 @@ void func_L31_003A0D30(u8 *a0) {
             col = func_L30_0034DBA0(v->col1a, v->col1b);
         }
         r = func_003824E0(D_L31_001DE700 * scale, D_L31_001DE6FC * scale);
-        e = func_L01_004713C8(&p, &q, D_L31_001DE6F8, col, func_00382498(-4, 4), r, 0.0f, D_L31_001DE6F4, (s32)alpha, 0, D_L31_001DE708);
+        e = func_L01_004713C8(&p, &q, D_L31_001DE6F8, col, func_00382498(-4, 4), (s32)alpha, 0, r, 0.0f, D_L31_001DE6F4, D_L31_001DE708);
         if (e != 0) {
             e[3] = D_L31_001DE760;
         }

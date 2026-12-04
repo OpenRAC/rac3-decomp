@@ -133,7 +133,7 @@ extern f32 func_L01_0044AE78(f32);
 extern f32 func_0038D0B0(f32);
 extern f32 func_0038D098(f32);
 extern f32 func_0038D160(f32, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern u8 D_001D66B0;
 extern f32 D_L17_001DE574;
 __asm__(".extern D_L17_001DE574, 4");
@@ -214,7 +214,7 @@ void func_L17_003B8748(u8 *a0) {
         vec_add_ba(&D_L17_002A3270_003B8748[*(s32 *)(st + 0x38)].b[i],
                    &D_L17_002A3270_003B8748[*(s32 *)(st + 0x38)].b[i], &off);
         if (i >= 2 && (i == D_L17_001DE560 - 1 || (i & 1) == 0)) {
-            func_L01_00446760(&hit, a0, 1, &D_001D66B0, 10.0f);
+            func_L01_00446760(&hit, a0, 1, 10.0f, &D_001D66B0);
             hit.h1A = *(u16 *)(a0 + 0xAA);
         }
     }

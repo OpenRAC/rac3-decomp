@@ -16,7 +16,7 @@ extern void func_L19_003B1A70(s32, void *, s32);
 extern s32 func_L01_003303B8(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern void func_0038CE20(void *, void *, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_003D4D00(void *, s32, void *, void *, f32);
 extern void func_L01_004C8668(s32);
 extern void func_003C2880(void *);
@@ -50,7 +50,7 @@ void func_L40_004179D0(M_004179D0 *m) {
             vA0 = p->vel;
             func_0038CE20(&vA0, &vA0, 0.5f);
             vA0.w = 5627.925f;
-            func_L01_00446760(&sB0, m, 0x10001, &vA0, p->f34);
+            func_L01_00446760(&sB0, m, 0x10001, p->f34, &vA0);
             sB0.b19 = st;
             sB0.h1A = m->hAA;
             sB0.b18 = 0;

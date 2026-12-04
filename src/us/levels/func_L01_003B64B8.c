@@ -55,7 +55,7 @@ void func_L01_003B64B8(u8 *self)
     extern u8 *func_L01_00466F98(void *, void *, s32, s32, s32, s32,
                                 f32, f32, f32, f32, f32);
     extern void func_L01_00462FD0(void *, void *, s32, s32, s32, s32, f32);
-    extern void func_L01_00443628(void *, void *, s32, void *, f32);
+    extern void func_L01_00443628(void *, void *, s32, f32, void *);
     extern void func_L01_00447D00(u8 *, void *, f32 *, f32, f32,
                                 s32, s32, s32, f32, f32, f32, f32,
                                 s32, f32, s32, s32, s32, u8, s32);
@@ -109,7 +109,7 @@ void func_L01_003B64B8(u8 *self)
     }
 
     func_L01_00443628(&frame.hit.pos, *(u8 **)(self + 0xB8), 0x10001,
-                     vars, *(f32 *)(vars + 0x14));
+                     *(f32 *)(vars + 0x14), vars);
     frame.hit.u10.record.class_id = *(u16 *)(self + 0xAA);
     vec_sub_ab(&frame.hit.pos, self + 0x10, *(u8 **)(self + 0xB8) + 0x10);
     frame.hit.pos.z = 0.0f;

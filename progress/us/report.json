@@ -1,7 +1,7 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 93.206432,
+  "fuzzy_match_percent": 93.208357,
   "total_code": "7482912",
   "matched_code": "6916440",
   "matched_code_percent": 92.429792,
@@ -154,7 +154,7 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 92.773722,
+    "fuzzy_match_percent": 92.775826,
     "total_code": "6844044",
     "matched_code": "6293816",
     "matched_code_percent": 91.960484,
@@ -188,7 +188,7 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 95.245725,
+    "fuzzy_match_percent": 95.250589,
     "total_code": "2960948",
     "matched_code": "2804796",
     "matched_code_percent": 94.726284,
@@ -494,7 +494,7 @@
    "id": "level_19",
    "name": "Level 19: Thran Asteroid Belt",
    "measures": {
-    "fuzzy_match_percent": 95.325583,
+    "fuzzy_match_percent": 95.41418,
     "total_code": "162556",
     "matched_code": "152988",
     "matched_code_percent": 94.114028,
@@ -127600,7 +127600,7 @@
   {
    "name": "Level 19: Thran Asteroid Belt",
    "measures": {
-    "fuzzy_match_percent": 95.325583,
+    "fuzzy_match_percent": 95.41418,
     "total_code": "162556",
     "matched_code": "152988",
     "matched_code_percent": 94.114028,
@@ -127733,7 +127733,7 @@
     {
      "name": "func_L19_0035C238",
      "size": "1232",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 11.69,
      "address": "367632",
      "metadata": {
       "virtual_address": "3523128"

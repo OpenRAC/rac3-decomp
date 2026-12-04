@@ -18,7 +18,7 @@ extern s32 func_0037E208(s32, s32);
 extern s32 func_0037E1D8(s32);
 extern f32 func_0037E250(f32, f32);
 extern void func_003886C0(void *, void *, void *, f32);
-extern u8 *func_L01_0046DCB8_00446A00(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_0046DCB8_00446A00(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 func_L01_00444800_00446A00(void *, s32, void *, void *, f32);
 
 void func_L01_00446A00(void *obj, vu0_v4 *pos, void *arg2, s32 arg3, s32 lo, s32 hi) {
@@ -45,7 +45,7 @@ void func_L01_00446A00(void *obj, vu0_v4 *pos, void *arg2, s32 arg3, s32 lo, s32
                 c.z += 0.0066666672f;
                 func_0037E2F0(&b, 0.0f, p->a.w);
                 vec_add_ab(&a, &a, &b);
-                q = func_L01_0046DCB8_00446A00(&a, &c, func_0037E208(lo, hi), arg3, func_0037E1D8(10), 0x2F, 0, 1, 63000.00390625f, 105000.0f, 0.0f);
+                q = func_L01_0046DCB8_00446A00(&a, &c, func_0037E208(lo, hi), arg3, func_0037E1D8(10), 0x2F, 0, 63000.00390625f, 105000.0f, 0.0f, 1);
                 if (q) {
                     q[3] = 0x48;
                     q[2] = D_L01_00221118_00446A00.tex[func_0037E1D8(4)];
@@ -64,7 +64,7 @@ void func_L01_00446A00(void *obj, vu0_v4 *pos, void *arg2, s32 arg3, s32 lo, s32
                 func_0037E4B8(&d, 0.0066666672f, r1, r2);
                 vec_add_ab(&d, &d, pos);
                 d.z += 0.0066666672f;
-                q = func_L01_0046DCB8_00446A00(&c, &d, func_0037E208(lo, hi), arg3, func_0037E1D8(10), 0x2F, 0, 1, 63000.00390625f, 105000.0f, 0.0f);
+                q = func_L01_0046DCB8_00446A00(&c, &d, func_0037E208(lo, hi), arg3, func_0037E1D8(10), 0x2F, 0, 63000.00390625f, 105000.0f, 0.0f, 1);
                 if (q) {
                     q[3] = 0x48;
                     q[2] = D_L01_00221118_00446A00.tex[func_0037E1D8(4)];
@@ -80,7 +80,7 @@ void func_L01_00446A00(void *obj, vu0_v4 *pos, void *arg2, s32 arg3, s32 lo, s32
                 func_0037E4B8(&a, 0.0066666672f, r1, r2);
                 vec_add_ab(&a, &a, pos);
                 a.z += 0.0066666672f;
-                q = func_L01_0046DCB8_00446A00(&pts[i], &a, func_0037E208(lo, hi), arg3, func_0037E1D8(10), 0x2F, 0, 1, 42000.0f, 84000.0f, 0.0f);
+                q = func_L01_0046DCB8_00446A00(&pts[i], &a, func_0037E208(lo, hi), arg3, func_0037E1D8(10), 0x2F, 0, 42000.0f, 84000.0f, 0.0f, 1);
                 if (q) {
                     q[3] = 0x48;
                     q[2] = D_L01_00221118_00446A00.tex[func_0037E1D8(4)];

@@ -223,7 +223,7 @@ extern f32 func_L01_00436500(void *);
 extern f32 func_L01_00440918(f32, f32);
 extern void func_L01_00441FB8(void *, s32, s32);
 extern s32 func_L01_00442998(s32, s32, s32);
-extern void func_L01_00443628(void *, void *, s32, void *, f32);
+extern void func_L01_00443628(void *, void *, s32, f32, void *);
 extern void func_L01_00443648(void *, void *, s32, f32, f32, f32, s32, s32, s32);
 extern f32 func_L01_00445758(void *, f32, void *, s32, f32, f32, f32);
 extern s32 func_L01_0044AF40(void *, f32);
@@ -1054,9 +1054,9 @@ void func_L02_00347610(Moby_3484D8 *s) {
             func_003886E8(&b, &b, 2.0f);
             b.w = 5627.925f;
             if (v->b05F == 0) {
-                func_L01_00443628(&e, s, 1, &b, v->b044);
+                func_L01_00443628(&e, s, 1, v->b044, &b);
             } else {
-                func_L01_00443628(&e, s, 0x10001, &b, v->b044);
+                func_L01_00443628(&e, s, 0x10001, v->b044, &b);
             }
             e.c19 = 1;
             e.H1A = s->HAA;

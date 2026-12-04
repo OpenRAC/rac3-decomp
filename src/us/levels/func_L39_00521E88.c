@@ -91,7 +91,7 @@ extern void func_L39_005FD658(s32);
 extern s32 func_003CF790(void *, s32, void *, s32, f32);
 extern void func_L39_005FD6D8(void);
 extern s32 func_L39_00646268(u8 *, s32);
-extern void func_L01_00443628(void *, void *, s32, void *, f32);
+extern void func_L01_00443628(void *, void *, s32, f32, void *);
 extern void func_L01_00443840(void *, void *);
 extern void func_L39_0061FAE8(void *);
 extern void func_003888C8(void *, void *, void *);
@@ -252,7 +252,7 @@ void func_L39_00521E88(u8 *obj)
                 } else {
                     ent = Weap_00522328(7);
                 }
-                func_L01_00443628(&hit, obj, 0x1110001, &tmp.v, ent->f30);
+                func_L01_00443628(&hit, obj, 0x1110001, ent->f30, &tmp.v);
                 hit.pos = tmp.v;
                 hit.pos.w = 5627.925f;
                 hit.w20 = 1;

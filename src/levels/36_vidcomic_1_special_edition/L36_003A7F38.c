@@ -328,7 +328,7 @@ extern s32 D_L36_001DEABC;
 extern s32 D_L36_001DEACC;
 extern f32 func_003824E0(f32, f32);
 extern s32 func_00382498(s32, s32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, f32, f32, f32, s32, s32, s32);
+extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 void func_L36_003A87C0(u8 *a0) {
     u8 *s = *(u8 **)(a0 + 0x68);
     vu0_v4 v0, v1;
@@ -346,8 +346,8 @@ void func_L36_003A87C0(u8 *a0) {
             v0.z = D_L36_001DEAD0;
             col = (*(s32 *)(s + 8) << 16) | (*(s32 *)(s + 4) << 8) | *(s32 *)s;
             r = func_003824E0(D_L36_001DEAC0, D_L36_001DEAC4);
-            func_L01_004713C8(&v1, &v0, D_L36_001DEABC, col, func_00382498(-4, 4), r, 0.0f, D_L36_001DEAB4,
-                              0x80, 0, D_L36_001DEACC);
+            func_L01_004713C8(&v1, &v0, D_L36_001DEABC, col, func_00382498(-4, 4), 0x80, 0, r,
+                              0.0f, D_L36_001DEAB4, D_L36_001DEACC);
         } while (1.0f < *(f32 *)(s + 0xC));
     }
 }

@@ -66,7 +66,7 @@ extern s32 func_L01_00447490(void *, s32, s32);
 extern f32 func_0038DAB8(f32, f32);
 extern f32 func_0038DB00(f32, f32);
 extern void func_0038CF68(void *, void *, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_004CB320(void);
 extern void func_L01_004CB358(void);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
@@ -177,7 +177,7 @@ void func_L12_003D4B18(u8 *obj) {
         func_0038CF68(&vA0, obj + 0xC0, D_L12_001DEF5C);
     }
     vec_add_ab(&vA0, &vA0, &v90);
-    func_L01_00446760(blk, *(u8 **)(obj + 0xB8), 1, s, *(f32 *)(s + 0x20));
+    func_L01_00446760(blk, *(u8 **)(obj + 0xB8), 1, *(f32 *)(s + 0x20), s);
     *(u16 *)(blk + 0x1A) = *(u16 *)(obj + 0xAA);
     blk[0x18] = 3;
     *(s32 *)(obj + 0x98) = 0;
