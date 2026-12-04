@@ -1,27 +1,10 @@
-/* w17c (2026-12-03): 22 -> 2 at all 15 places (39-53), checked with CHKLINE '-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack
- * -mno-check-zero-division @ps2as' and CHKDIVS 'func_L39_0053E300 2 2 2 2' (gen_divs_nops.counts on the retail words:
- * [2, 2, 2, 2]). NEEDS: a file cut 0x0053E300 to the end of L39_0053DA40.c (0x0053E740, where L39_0053E740.c starts;
- * every place's address is 8-aligned) onto that vu0 line, and the divs row.
- * What changed: (1) uv stores in the order 0,1,2,3,5,6,7,4 (sched1 issues last-use stores first: retail's 1.0f/5.0f
- * last uses are uv[7] then uv[4]; fixes the f0/f1 swap and store order; 0,1,2,3,7,5,6,4 also works). (2) The uv loop as
- * `for (uv = q.uv, i = 3; i >= 0; i--, uv += 2) { *uv -= s->f18; ... *uv += 7.0f; }` (compound ops; the old
- * `*uv = *uv - ...` with `uv += 2` in the body gave the t0/a3 counter). (3) i and uv declared in a block around the loop:
- * i's alloc priority (7 refs / 42, REG_EQUAL doubled) ties pseudo 198 (the c[2]/c[3] colour, 3/9, prefers a0); declared
- * at the top, i has the lower pseudo number, wins the tie and skips a0 (global.c regs_someone_prefers) -> a3; declared
- * in the block, its number is above 198 and it takes a0 as retail. Writing i = 3 first instead also gives a0 but puts
- * `addiu a0,3` before `addiu a1,sp,0x50` (4).
- * Left (2): the first two lqc2 0x10($s2): retail loads e's a0->pos (vf2) before vec_copy's (vf1). sched1 ties them
- * (priority 44 both: copy load -> copy sqc2 -> e's sqc2 (BLKmode "=m" stores conflict) vs e.a -> vsub -> e's sqc2),
- * weight/class/dependents equal, so luid puts the copy first. e before the copy in source makes the copy sqc2 follow
- * e's sqc2 (BLK output dep) and the copy's vf value spills (112-135). Tried: every order of d / d.z / copy / e
- * (spill or worse), vec_sub_ba for e and f, a cam pointer / index local (removes the cam load's alias dep on the copy,
- * still 2/4), pos as a C or vu0_q copy (lq/sq, 115). */
 #include "common.h"
-#include "vu0.h"
-typedef struct { u8 r, g, b; } RGB_0053E300;
-extern RGB_0053E300 D_L39_002462A8[1];
 
 /* localdecomp:start func_L39_0053E300 */
+#include "vu0.h"
+typedef struct { u8 r, g, b; } RGB_0053E300;
+extern RGB_0053E300 D_L39_002462A8[] __attribute__((section(".sdata")));
+
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_0053E300;
 typedef struct { V_0053E300 v[4]; u32 c[4]; f32 uv[8]; u8 p70[0x20]; } Q_0053E300;
 typedef struct { u8 p0[0x10]; V_0053E300 pos; u8 p20[0x48]; u8 *f68; } O_0053E300;
@@ -99,8 +82,15 @@ void func_L39_0053E300(O_0053E300 *a0) {
     }
     d = a0->pos;
     d.z = 500.0f;
-    vec_copy(&pos, &a0->pos);
-    vec_sub_ab(&e, &a0->pos, &D_L39_0024DE80[D_L39_00241118].pos);
+    {
+        /* Save the beam origin and subtract the camera position. */
+        vu0_q origin, eye, direction;
+        __asm__("lqc2 %0, %1" : "=j"(origin) : "m"(a0->pos));
+        vec_copy(&pos, &a0->pos);
+        __asm__("lqc2 %0, %1" : "=j"(eye) : "m"(D_L39_0024DE80[D_L39_00241118].pos));
+        __asm__("vsub.xyz %0, %1, %2" : "=j"(direction) : "j"(origin), "j"(eye));
+        __asm__("sqc2 %1, %0" : "=m"(e) : "j"(direction));
+    }
     vec_sub_ab(&f, &d, &pos);
     func_0038CE90(&c0, &e, &f);
     func_0038CF68(&c0, &c0, 2.0f);
