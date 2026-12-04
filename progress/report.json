@@ -1,17 +1,17 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 97.310263,
+  "fuzzy_match_percent": 97.325986,
   "total_code": "7530104",
-  "matched_code": "7327564",
-  "matched_code_percent": 97.310263,
+  "matched_code": "7328748",
+  "matched_code_percent": 97.325986,
   "total_functions": 16592,
-  "matched_functions": 16477,
-  "matched_functions_percent": 99.306895,
-  "complete_code": "1899652",
-  "complete_code_percent": 25.227434,
+  "matched_functions": 16478,
+  "matched_functions_percent": 99.312922,
+  "complete_code": "2113344",
+  "complete_code_percent": 28.06527,
   "total_units": 605,
-  "complete_units": 587
+  "complete_units": 588
  },
  "categories": [
   {
@@ -154,17 +154,17 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 97.262442,
+    "fuzzy_match_percent": 97.279625,
     "total_code": "6890668",
-    "matched_code": "6702032",
-    "matched_code_percent": 97.262442,
+    "matched_code": "6703216",
+    "matched_code_percent": 97.279625,
     "total_functions": 13687,
-    "matched_functions": 13581,
-    "matched_functions_percent": 99.225542,
-    "complete_code": "1282900",
-    "complete_code_percent": 18.617934,
+    "matched_functions": 13582,
+    "matched_functions_percent": 99.232849,
+    "complete_code": "1496592",
+    "complete_code_percent": 21.719113,
     "total_units": 37,
-    "complete_units": 27
+    "complete_units": 28
    }
   },
   {
@@ -188,17 +188,17 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 98.277484,
+    "fuzzy_match_percent": 98.317261,
     "total_code": "2976576",
-    "matched_code": "2925304",
-    "matched_code_percent": 98.277484,
+    "matched_code": "2926488",
+    "matched_code_percent": 98.317261,
     "total_functions": 5898,
-    "matched_functions": 5870,
-    "matched_functions_percent": 99.525263,
-    "complete_code": "1282900",
-    "complete_code_percent": 43.099857,
+    "matched_functions": 5871,
+    "matched_functions_percent": 99.542218,
+    "complete_code": "1496592",
+    "complete_code_percent": 50.278978,
     "total_units": 36,
-    "complete_units": 27
+    "complete_units": 28
    }
   },
   {
@@ -307,17 +307,17 @@
    "id": "level_07",
    "name": "Level 07: Annihilation Nation",
    "measures": {
-    "fuzzy_match_percent": 99.445932,
+    "fuzzy_match_percent": 100.0,
     "total_code": "213692",
-    "matched_code": "212508",
-    "matched_code_percent": 99.445932,
+    "matched_code": "213692",
+    "matched_code_percent": 100.0,
     "total_functions": 565,
-    "matched_functions": 564,
-    "matched_functions_percent": 99.823009,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 565,
+    "matched_functions_percent": 100.0,
+    "complete_code": "213692",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -117781,17 +117781,17 @@
   {
    "name": "Level 07: Annihilation Nation",
    "measures": {
-    "fuzzy_match_percent": 99.445932,
+    "fuzzy_match_percent": 100.0,
     "total_code": "213692",
-    "matched_code": "212508",
-    "matched_code_percent": 99.445932,
+    "matched_code": "213692",
+    "matched_code_percent": 100.0,
     "total_functions": 565,
-    "matched_functions": 564,
-    "matched_functions_percent": 99.823009,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 565,
+    "matched_functions_percent": 100.0,
+    "complete_code": "213692",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -120200,7 +120200,7 @@
     {
      "name": "func_L07_003B3DB0",
      "size": "1184",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "671368",
      "metadata": {
       "virtual_address": "3882416"
@@ -122881,7 +122881,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/07_annihilation_nation",
     "progress_categories": [
      "level_code",
