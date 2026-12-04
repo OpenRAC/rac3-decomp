@@ -1,9 +1,8 @@
-/* Superseded by src/us/levels/func_L01_004BA3E0.c.
- *
- * NTSC-U near match for func_L01_004BDF78. The VU0 load, add and store
+/* NTSC-U near match for func_L01_004BDF78. The VU0 load, add and store
  * declare their memory operands and clobbers together. With the native
  * division padding (2 2 0 1 1), four instructions differ because the object
- * info pointer and the scale flag use the opposite allocation of v0 and v1.
+ * info pointer and the scale flag use the opposite allocation of v0 and v1. The single-block read/write-memory form,
+ * typed info pointer, and explicit scale flag kept those four differences.
  */
 /* NTSC-U counterpart of func_L01_004BDF78 (src/levels/shared/L01_004BDF08.c). */
 #include "common.h"
