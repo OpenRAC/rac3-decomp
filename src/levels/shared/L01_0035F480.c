@@ -389,8 +389,8 @@ typedef struct { u8 first; u8 kind; u8 pad[238]; } Weapon_00360398;
 extern u8 D_00142637[];
 extern Weapon_00360398 D_L01_002C5600_00360398[];
 extern u8 D_L01_001E2A40[];
-extern f32 D_L01_001DD714;
-__asm__(".extern D_L01_001DD714, 4");
+extern f32 D_L01_001DD714_00360398;
+__asm__(".extern D_L01_001DD714_00360398, 4");
 void func_L01_00360398(vu0_v4 *points, s32 alpha0, s32 alpha1, s32 count, f32 width0, f32 width1, f32 stretch) {
     extern long func_00389598(s32);
     extern void func_0038CE90(void *, void *, void *);
@@ -445,13 +445,13 @@ void func_L01_00360398(vu0_v4 *points, s32 alpha0, s32 alpha1, s32 count, f32 wi
     outer.uv[5] = 0.0f;
     outer.uv[6] = 1.0f;
     outer.uv[7] = 1.0f;
-    inner.uv[0] = D_L01_001DD714 + 0.0f;
+    inner.uv[0] = D_L01_001DD714_00360398 + 0.0f;
     inner.uv[1] = 0.0f;
-    inner.uv[2] = D_L01_001DD714 + 0.0f;
+    inner.uv[2] = D_L01_001DD714_00360398 + 0.0f;
     inner.uv[3] = 1.0f;
-    inner.uv[4] = D_L01_001DD714 + 1.0f;
+    inner.uv[4] = D_L01_001DD714_00360398 + 1.0f;
     inner.uv[5] = 0.0f;
-    inner.uv[6] = D_L01_001DD714 + 1.0f;
+    inner.uv[6] = D_L01_001DD714_00360398 + 1.0f;
     inner.uv[7] = 1.0f;
     vec_sub_ab(&view, &points[0], D_L01_001E2A40);
     vec_sub_ab(&tangent, &points[1], &points[0]);
