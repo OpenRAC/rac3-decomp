@@ -36,12 +36,12 @@ typedef struct {
     u8 p154[0x5EC]; s32 count; u8 p744[0x10]; s32 cost; u8 f758; u8 p759[3]; s32 f75C; s32 f760;
 } M_4BD618;
 typedef struct { u8 b0; u8 p1[0x37]; u16 h38; u8 p3A[0x4A]; u16 h84; u8 p86[4]; u16 h8A; u8 p8C[0x64]; } G_4BD618;
-__asm__(".extern D_L01_001DABE0, 4");
+__asm__(".extern D_L01_001DABE0_004B9A80, 4");
 __asm__(".extern D_L01_001DAC1C, 1");
 extern u32 D_L01_001E0FE0_004B9A80;
 extern s32 D_L01_001E100C;
 extern s32 D_L01_001E1008_004B9A80;
-extern s32 D_L01_001DABE0;
+extern s32 D_L01_001DABE0_004B9A80;
 extern s32 D_001D545C;
 extern s32 D_00142660[];
 extern s32 D_001427F0[];
@@ -75,7 +75,7 @@ void func_L01_004B9A80(void) {
                 if (changed) {
                     if (((M_4BD618 *)D_L01_00244740)->f88) {
                         ((M_4BD618 *)D_L01_00244740)->f8C = 1;
-                        D_L01_001DABE0 = 5;
+                        D_L01_001DABE0_004B9A80 = 5;
                     }
                     ((M_4BD618 *)D_L01_00244740)->f6C += 56;
                     func_0039FE80(1, 0x11, ((M_4BD618 *)D_L01_00244740)->f28);

@@ -166,6 +166,7 @@ def insn_count(lines, noreorder=True, small=frozenset(), ps2as=False, defined=fr
 # one is written as the instruction, which Ps2EeAs assembles to the same word.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import targets  # noqa: E402
+import jump_table_padding  # noqa: E402
 
 
 def _sq_ra_file():
@@ -461,7 +462,10 @@ def filter_asm(text, ps2as=False):
                         out.append(f"{ind}.word 0x00000000  # nop (delay slot)\n")
                     continue
         out.append(line)
-    return "".join(out)
+    output = "".join(out)
+    if ps2as and targets.is_level(targets.get()):
+        return jump_table_padding.mark_end(output)
+    return output
 
 
 def main():

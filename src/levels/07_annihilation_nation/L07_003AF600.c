@@ -1971,9 +1971,179 @@ void func_L07_003B3A88(struct Moby *m, f32 arg1) {
 }
 /* localdecomp:end func_L07_003B3A88 */
 
-INCLUDE_ASM("asm/levels", func_L07_003B3C78);
+/* localdecomp:start func_L07_003B3C78 */
+void func_L07_003B3C78(void *self) {
+    extern f32 func_003C3BE8(f32, f32, f32);
+    extern void func_L07_003B3DB0(void *, s32, f32);
+    u8 *p = *(u8 **)((u8 *)self + 0x68);
+    f32 v;
+    f32 r;
+    s32 i;
+    f32 a;
 
-INCLUDE_ASM("asm/levels", func_L07_003B3DB0);
+    a = 1.5f;
+    v = *(f32 *)(p + 0x658) + 0.009000001f;
+    *(f32 *)(p + 0x658) = v;
+    if (v > a) {
+        v -= a;
+        *(f32 *)(p + 0x658) = v;
+    }
+
+    for (i = 0; i < 2; i++) {
+        if (i == 0) {
+            a = *(f32 *)(p + 0x658);
+            if (a < 1.0f) {
+                v = a;
+            } else {
+                v = (1.5f - a) * 2.0f;
+            }
+        } else {
+            f32 b;
+
+            /* the group's loop notes make flow count this read of p at loop depth 2 (9 refs),
+               so global alloc gives p $s0 before i, as retail; rac2 precedent for the same effect:
+               src/game/0034CEA0-menu-g8.c (do { } while (0) so a register's refs count deeper) */
+            do { b = *(f32 *)(p + 0x658); } while (0);
+            if (b < 0.5f) {
+                v = b * 2.0f;
+            } else {
+                v = 1.5f - b;
+            }
+        }
+        v = func_003C3BE8(-7.0f, 7.0f, v);
+        if (i == 0) {
+            r = v + -2.0f;
+        } else {
+            r = v + 2.0f;
+        }
+        func_L07_003B3DB0(self, i, r);
+    }
+}
+/* localdecomp:end func_L07_003B3C78 */
+
+/* localdecomp:start func_L07_003B3DB0 */
+#include "vu0.h"
+
+typedef union {
+    vu0_q q;
+    vu0_v4 v;
+} ArmVector_003B3DB0;
+
+typedef struct {
+    u8 pad00[0x60];
+    vu0_v4 target;
+    u8 pad70[0x10];
+} ArmLayer_003B3DB0;
+
+/* func_L07_003B46E8 steps through these shoulder and elbow layers for both sides. */
+typedef struct {
+    u8 pad00[0x3D0];
+    ArmLayer_003B3DB0 shoulder[2];
+    ArmLayer_003B3DB0 elbow[2];
+} ArmLayers_003B3DB0;
+
+void func_L07_003B3DB0(void *self, s32 side, f32 scale) {
+    extern f32 func_0038DAB8(f32, f32);
+    extern f32 func_0038D0B0(f32);
+    extern f32 func_0038D098(f32);
+    extern void func_0038CF68(void *, void *, f32);
+    extern void func_003C2F58(void *, s32, void *);
+    extern f32 func_0038CED8(void *);
+    extern f32 func_0038D160(f32, f32);
+    extern f32 func_0038DB48(f32);
+    extern f32 func_0038DB00(f32, f32);
+    extern void func_00382760(void *, f32, f32, f32);
+    extern f32 func_0038CEA8(void *);
+    extern f32 func_0038CF38(void *, void *);
+    extern f32 func_L07_003B48E8(f32, f32, f32);
+    extern void func_0038D308(void *, void *);
+    extern void func_0038D5F0(void *, void *, void *);
+    extern void func_L01_0040EE50(void *, void *);
+    extern void func_0038D000(void *, void *, void *);
+    ArmVector_003B3DB0 offset, target, joint, delta, aim, point, local;
+    vu0_v4 armMatrix[3], yawMatrix[3];
+    ArmVector_003B3DB0 angles;
+    u8 *obj = self;
+    u8 *vars = *(u8 **)(obj + 0x68);
+    u8 *sideVars;
+    const f32 pitchBias = -0.16f;
+    const f32 restAngle = -1.65f;
+    f32 sign = -1.0f;
+    f32 yaw, pitch, length, difference, blend, weight, bend;
+
+    if (!side) {
+        sign = 1.0f;
+    }
+    yaw = func_0038DAB8(*(f32 *)(obj + 0xF8), *(f32 *)(vars + 0x618));
+    target.q = 0;
+    target.v.x = scale * func_0038D0B0(yaw);
+    target.v.y = -scale * func_0038D098(yaw);
+    offset = target;
+    vec_sub_ba(&target, vars + 0x80, obj + 0x10);
+    target.v.z = 0.0f;
+    func_0038CF68(&target, &target, 5.0f);
+    vec_add_ba(&target, obj + 0x10, &target);
+    vec_add_ba(&target, &target, &offset);
+
+    func_003C2F58(obj, side * 3 + 6, &joint);
+    vec_sub_ab(&delta, &target, &joint);
+    pitch = func_0038DB48(func_0038D160(func_0038CED8(&delta), delta.v.z) + pitchBias);
+    if (pitch < -0.5235988f) {
+        pitch = -0.5235988f;
+    }
+    func_00382760(&aim, 1.5f, func_0038DB00(yaw, sign * restAngle), pitch);
+    length = func_0038CEA8(&aim);
+    vec_add_ab(&aim, &joint, &aim);
+    length *= 1.3089968f;
+    difference = func_0038DB00(func_0038D160(target.v.x - aim.v.x, target.v.y - aim.v.y), yaw);
+
+    blend = (4.0f - func_0038CF38(&aim, &target)) / length;
+    if (blend > 1.0f) {
+        blend = 1.0f;
+    } else if (blend < -1.0f) {
+        blend = -1.0f;
+    }
+    if (blend > 0.0f) {
+        blend *= 0.5235988f;
+    } else {
+        blend = -blend * -0.785398f;
+    }
+    weight = difference / (difference > 0.0f ? 0.5235988f : -0.785398f);
+    if (weight > 1.0f) {
+        weight = 1.0f;
+    } else if (weight < -1.0f) {
+        weight = -1.0f;
+    }
+
+    sideVars = vars + side * sizeof(ArmLayer_003B3DB0);
+    bend = func_0038DB48(sign * difference * weight + blend * (1.0f - weight));
+    bend = func_L07_003B48E8(bend, -0.785398f, 0.5235988f);
+    ((ArmLayer_003B3DB0 *)(sideVars + 0x3D0))->target.z = sign * bend;
+    ((ArmLayer_003B3DB0 *)(sideVars + 0x3D0))->target.x = sign * pitch;
+    func_00382760(&point, 1.5f, func_0038DB48(yaw + sign * (bend - restAngle)), pitch);
+    vec_add_ba(&point, &joint, &point);
+    vec_sub_ab(&local, &target, &point);
+
+    angles.q = 0;
+    angles.v.z = yaw;
+    func_0038D308(yawMatrix, &angles);
+    func_0038D308(armMatrix, &((ArmLayers_003B3DB0 *)vars)->shoulder[side].target);
+    func_0038D5F0(armMatrix, yawMatrix, armMatrix);
+    func_L01_0040EE50(armMatrix, armMatrix);
+    func_0038D000(&local, &local, armMatrix);
+
+    {
+        f32 *elbowYaw = &((ArmLayer_003B3DB0 *)(sideVars + 0x4D0))->target.z;
+        ((ArmLayer_003B3DB0 *)(sideVars + 0x4D0))->target.y = -func_0038D160(func_0038CED8(&local), local.v.z);
+        *elbowYaw = sign * func_0038D160(local.v.x, local.v.y);
+        if (*elbowYaw > 0.785398f) {
+            *elbowYaw = 0.785398f;
+        } else if (*elbowYaw < -0.5235988f) {
+            *elbowYaw = -0.5235988f;
+        }
+    }
+}
+/* localdecomp:end func_L07_003B3DB0 */
 
 /* localdecomp:start func_L07_003B4250 */
 extern f32 func_0038DBA0(f32, f32);

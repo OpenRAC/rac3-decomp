@@ -1,3 +1,20 @@
+/* w12d (2026-12-02): 127 -> 125 raw (level 16, line '-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as');
+ * with -fno-sched-interblock added to that line 20 -> 18 raw. func_L16_003E7C00 (same file) MATCHes under both lines.
+ * Changes: (b) fixed: 0x1003c written as the last call argument (rac2 part_spawn_trail style), no `fl` local: the two luis
+ * before the k loop are now in retail order. `lim = D_L16_001DF4F4 * st->size;` (no sz local): the else head is now in
+ * retail order (D44 load first, taken into the bne slot non-annulled as retail), only the registers differ: ours D44=$f0,
+ * size=$f1, retail D44=$f1, size=$f0 (local-alloc gives the first-born load $f0 in every order tried: sz first, d local,
+ * d at function scope, D44*st->size, st->size*D44, lim=D44; lim*=size -> D44 lands in $f25).
+ * Region facts (simulated gcc 2.95 find_rgns on the -df CFG, w12d/rgnlib.py): dfs_nr is only stamped on a node when one of
+ * its OUT edges is processed and edges to EXIT are never added, so any block whose only successor is EXIT (straight code or
+ * a return label after the last loop) stays dfs_nr 0 -> "unreachable" -> no regions at all (that is why a trailing store
+ * kills every region). With retail's layout the colour loop (blocks 26-29) ALWAYS forms a region: no single or pair of edge
+ * order flips changes it, and max_hdr cannot differ for a plain diamond. Interblock is not blocked for the latch addiu
+ * (prob 100, not speculative). The j-loop `la $a1` in J needs interblock (all no-interblock j-loop shapes leave it in T,
+ * which also causes the lw 0x50($sp) $a1/$v0 reload register diff). So retail = j loop region + colour loop NOT a region,
+ * whose only remaining mechanism is too_large: LUIDs count every insn AND note between BLOCK_HEAD and BLOCK_END; the colour
+ * region is 80 now (combine dump: 6+36+37+5 entries), MAX_RGN_INSNS is 100. Scoped `{ s32 c = D500; ... }` per arm adds
+ * only ~1.5 notes per scope; raw-offset stores and -g do not change it. */
 /* r2i (2026-11-30): the colour loop's arms as c0/c1 locals loaded first, then six identical stores per arm (more insns at sched1 that cross-jumping could merge, to push the loop over the region limit): 137, worse. */
 /* w4a (2026-11-30), the final j loop only, no gain: its test inverted with the two calls swapped (128 raw /
  * 30 aligned; with -fno-sched-interblock 50 / 27) or an element pointer e = &D_002A3830[st->first + j]
@@ -120,7 +137,7 @@ void func_L16_003E7350(u8 *self, void *vec, s32 init) {
     vu0_v4 c;
     s32 i, n, j, k, m, z, flag, fl;
     vu0_v4 *pp;
-    f32 a, b, lim, sz, dz;
+    f32 a, b, lim, dz;
 
     if (self[0x20] == 2) {
         if (init) {
@@ -146,8 +163,7 @@ void func_L16_003E7350(u8 *self, void *vec, s32 init) {
             D_002A3830[st->first + j].pos.w = b;
         }
     } else {
-        sz = st->size;
-        lim = D_L16_001DF4F4 * sz;
+        lim = D_L16_001DF4F4 * st->size;
         lim = lim * lim;
         for (i = 0; i < 32; i++) {
             flag = 0;
@@ -178,7 +194,7 @@ void func_L16_003E7350(u8 *self, void *vec, s32 init) {
                     D_002A3830[st->first + i].f0C = 0.0f;
                     func_L01_0040C7A0(&D_002A3830[st->first + i], &D_L16_001DF560);
                     for (k = 0; k < D_L16_001DF524; k++) {
-                        fl = 0x1003c;
+
                         a = func_00382538();
                         b = func_003824E0(D_L16_001DF528, D_L16_001DF52C);
                         polar_003E7350(&p, a, b);
@@ -190,7 +206,7 @@ void func_L16_003E7350(u8 *self, void *vec, s32 init) {
                         func_L01_00463378(&D_002A3830[st->first + i].pos, &p, &c,
                                           func_0038DBD8(0x80081620, 0x80102540, func_003824E0(0.0f, 1.0f)),
                                           func_0038DBD8(0x60081620, 0x60102540, func_003824E0(0.0f, 1.0f)),
-                                          8, 0x1d, 6, fl);
+                                          8, 0x1d, 6, 0x1003c);
                     }
                 } else {
                     *(vu0_v4 *)&D_002A3830[st->first + i] = v;

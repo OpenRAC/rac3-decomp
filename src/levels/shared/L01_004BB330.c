@@ -142,5 +142,3 @@ void func_L01_004BB330(void) {
 /* localdecomp:end func_L01_004BB330 */
 
 LINKER_REMNANT("asm/levels", func_L01_004BB4D8);
-
-INCLUDE_ASM("asm/levels", func_L01_004BB4E0);

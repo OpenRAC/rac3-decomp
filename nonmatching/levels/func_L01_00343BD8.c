@@ -1,3 +1,31 @@
+/* w8d (2026-12-02): 850 -> 419 diff (check.py, level 01; same 419 at 02/09/30), 926 insns vs retail 922,
+ * 390 aligned diff rows (was 636). File line unchanged. What changed and why:
+ *  - Frame/slots: gcc 2.95 never frees block-scope locals here (scratch test: `{ H a; } { V4 b; }` gets two
+ *    slots), but an inline function's locals ARE freed. Retail shares 0xE0 between the hit info (0x30), aim
+ *    (0xE0) + tmp (0xF0) and the 8-byte texture pair (0xE0), so the hit block is an inline helper
+ *    (explode_00343BD8); tmp110/114/118 then land at 0x110-0x118 as in retail, frame 0x1A0.
+ *  - collide_00343BD8 inline helper called from both arms (weave && age >= 13 / not weave) with the class filter
+ *    inside: retail has two FB640 calls and one shared FA5F0 tail (cross-jump). Written as
+ *    `if (FB640()) hit = 1; else hit = FA5F0() != 0;` (the `||` form merged both copies). Class as u16 with
+ *    (s16) compares gives retail's lhu + range test + sll/sra.
+ *  - init tmpC0 = vB0 * 0.01 (retail a1 = $16 = sp+0xB0, not self+0xD0); velocity add vec_add_ba;
+ *    D_L01_001EAA18 as u8 *[] (lui form); constants 0.017453292f, 0.020000001f, 0.749f, 0.751f, 0.036000002f,
+ *    0.24000001f; max/speed scale as one call with s set in each arm; tmpD0.w = -1.0f before the puff;
+ *    textures as a local copy of D_L01_001DD2A0 (struct {s32 v[2]}: retail ldl/ldr/sdl/sdr to 0xE0).
+ *  - wander: each axis its own scoped sn/w and `aim.y += K < w ? sn * K : sn * w;` (retail regs per axis
+ *    differ, so separate pseudos); z uses sn = f() + 1.0f (else fold distributes the +1).
+ *  - steer block NOT inline (retail keeps &tmpD0 in $s1 and &aim in $s3: gcse reaching regs need caller-level
+ *    call-arg pseudos; an inline param &tmpD0 is substituted as a constant). Steer target order is
+ *    `if (r && !flag) B; else if (flag) A; else C;`.
+ * Left: (1) tex lands at 0x100 not 0xE0 (aim/tmp in the main body are never freed; making steer inline fixes the
+ * slot but loses the $s1/$s3 pseudos); (2) PRE spill-slot order 0x11C.. rotates (self+0x10/&vB0 first) whenever
+ * the RTL count moves; retail is pure reaching-reg order (&tmp110, &tmp114, self+C0, self+E0, self+10, &vB0);
+ * (3) first trail loop (D_DAFEC) is not strength-reduced: cse turns `k--` into a copy of the k-1 temp, so loop.c
+ * finds no biv; `(&v->trail[k])[-1]` or a pointer fixes the loop (retail form) but drops k's priority below
+ * self (0.549 vs 0.565) and swaps $s3/$s4 everywhere (665); (4) hit loop: retail keeps the weave and unk_81 arms
+ * separate (not cross-jumped); (5) self+0xD0 in $s7 (retail $s6), hit var in $a2 (retail $a1).
+ * Also tried: aim as f32[4]/aligned FVECTOR (no slot reuse, mode/freeing), duplicated collide code in both arms
+ * (922 insns, 374 rows but 529 diff: spill order rotated), wander if/else arms, w > K compares. */
 /* func_L01_00343BD8 (Claude wave 14 r59, 2026-11-28). First draft kept here. */
 /* w7b (2026-11-30): D_001A4C60 is now vu0_q in L01_00340670.c, so the draft uses its declaration
  * (&D_001A4C60). vB0 = { -0.3f } plus vB0.w = 1.0f gives retail's sq-clear of vB0 (masked 359 to 354);
@@ -44,16 +72,18 @@ typedef struct {
     f32 weave_phase;      /* 0x84 */
     f32 weave_rate;       /* 0x88 */
 } Missile_00343BD8;
+typedef f32 FVec_00343BD8[4];
+typedef struct { s32 v[2]; } Tex_00343BD8;
 typedef struct { vu0_v4 dir; u8 *source; s32 w14; u8 b18; u8 b19; u16 h1A; f32 f1C; s32 w20; } Hit_00343BD8;
 extern s32 D_L01_001D673C;
 __asm__(".extern D_L01_001D673C, 4");
 extern s32 D_L01_001D6740;
 extern s32 D_L01_001DAFEC;
-extern s32 D_L01_001EAA18;
+extern u8 *D_L01_001EAA18[];
 extern u8 D_L01_001EAA30[];
 extern s32 D_001A71A0[];
 extern s16 D_001A4F48[];
-extern s32 D_L01_001DD2A0[];
+extern Tex_00343BD8 D_L01_001DD2A0;
 extern u8 D_001A4BE0[];
 extern u8 *D_L01_001EEA80[];
 extern s32 func_0013D3E0(void);
@@ -98,6 +128,66 @@ extern void func_L01_004C8688(s32, void *, s32);
 extern void func_L01_00404A10(void (*)(void *), void *);
 extern void func_L01_00344C78(char *);
 
+static __inline__ s32 collide_00343BD8(u8 *self, vu0_v4 *oldpos) {
+    s32 hit;
+    if (func_L01_003FB640(0.25f, self + 0x10, 0x10, self) != 0) {
+        hit = 1;
+    } else {
+        hit = func_003D3CB0(oldpos, self + 0x10, 0x10, self, 0) != 0;
+    }
+    if (hit && D_L01_001EAA18[0] != 0) {
+        u16 hc = *(u16 *)(D_L01_001EAA18[0] + 0xAA);
+        if (hc == 0x1366 || hc == 0x1367 || (s16)hc == 0x1ADA || (s16)hc == 0 || (s16)hc == 0x1853) {
+            hit = 0;
+        }
+    }
+    return hit;
+}
+
+static __inline__ void explode_00343BD8(u8 *self, Missile_00343BD8 *v) {
+    s32 n, k;
+    Hit_00343BD8 info;
+
+    n = func_003D4D00(self + 0x10, 0, 1.0f, self, 0);
+    for (k = 0; k < n; k++) {
+        u16 fl = *(u16 *)(D_L01_001EEA80[k] + 0x34);
+        s16 cls;
+        if (!(fl & 0x1000)) {
+            if (!(fl & 0x4000)) {
+                continue;
+            }
+            cls = *(s16 *)(D_L01_001EEA80[k] + 0xAA);
+            if (cls == 0x1ADA || cls == 0 || cls == 0x1853) {
+                continue;
+            }
+        }
+        if (v->weave != 0) {
+            func_L01_00446760(&info, *(void **)(self + 0xB8), 0x110000, v, v->unk_74);
+        } else if (v->unk_81 != 0) {
+            func_L01_00446760(&info, *(void **)(self + 0xB8), 0x110000, v, v->unk_74);
+        } else {
+            func_L01_00446760(&info, self, 0x110000, v, v->unk_74);
+        }
+        info.b18 = 5;
+        info.b19 = 3;
+        info.h1A = *(u16 *)(self + 0xAA);
+        func_L01_00446978(D_L01_001EEA80[k], &info);
+        if (v->weave == 0) {
+            func_L01_0034C9F0(D_L01_001EEA80[k], 0xA2, *(u8 **)(self + 0xB8));
+        }
+    }
+    if (v->weave != 0) {
+        func_003A52A0(0, 0, self);
+        func_L01_003303B8(D_L01_001EAA30, 0, 1, 1, 1, 1, 1, 0, 0.4f, 0.0f, 0.0f, 2.0f,
+                          0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,
+                          0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
+    } else {
+        func_L01_0044BB30(self, D_L01_001EAA30, 0, 1.0f, 13.0f);
+    }
+    self[0x20] = 2;
+    *(u16 *)(self + 0x34) |= 0x41;
+}
+
 void func_L01_00343BD8(u8 *self) {
     Missile_00343BD8 *v = *(Missile_00343BD8 **)(self + 0x68);
     vu0_v4 oldpos;
@@ -107,7 +197,6 @@ void func_L01_00343BD8(u8 *self) {
     s32 state, tmp110, tmp114, tmp118;
     s32 k, n, hit, flag;
     f32 d, len;
-    u8 *base;
 
     vB0.w = 1.0f;
     func_L01_004C84D8((s32)self);
@@ -127,7 +216,7 @@ void func_L01_00343BD8(u8 *self) {
         func_L01_004CAB30(self + 0x10, self + 0x10);
         func_L01_004CAC40(v, v);
         vec_add_ab(&vB0, &vB0, self + 0x10);
-        func_0038CF68(&tmpC0, self + 0xD0, 0.01f);
+        func_0038CF68(&tmpC0, &vB0, 0.01f);
         v->trail[0] = vB0;
         for (k = 1; k < 4; k++) {
             vec_add_ab(&v->trail[k], &v->trail[k - 1], &tmpC0);
@@ -140,7 +229,6 @@ void func_L01_00343BD8(u8 *self) {
     if (v->phase64 <= -8.0f) {
         v->phase64 = v->phase64 + 8.0f;
     }
-    base = D_001A4BE0;
     if (v->target != 0) {
         if (v->search == 0) {
             if ((s8)v->target[0x20] < 0 || *(s32 *)(v->target + 0x98) == 0 || v->target == self) {
@@ -162,14 +250,14 @@ void func_L01_00343BD8(u8 *self) {
                     if (cls == 0xA7E || cls == 0x1ADA || cls == 0 || cls == 0x1853) {
                         continue;
                     }
-                    if (obj == *(u8 **)(base + 0x25C0)) {
+                    if (obj == *(u8 **)(D_001A4BE0 + 0x25C0)) {
                         continue;
                     }
                     if ((*(u8 **)(obj + 0x24))[0x46] != 5) {
                         continue;
                     }
-                    if (func_L01_004C8258(*(s32 *)(base + 0x25C0), obj) != 0) {
-                        func_L01_004C81F0(*(s32 *)(base + 0x25C0), obj, 0xC8);
+                    if (func_L01_004C8258(*(s32 *)(D_001A4BE0 + 0x25C0), obj) != 0) {
+                        func_L01_004C81F0(*(s32 *)(D_001A4BE0 + 0x25C0), obj, 0xC8);
                         v->target = obj;
                         break;
                     }
@@ -183,7 +271,7 @@ void func_L01_00343BD8(u8 *self) {
     func_0038CF68(self + 0xD0, self + 0xD0, 1.0f);
     func_0038CE90(self + 0xE0, self + 0xD0, self + 0xC0);
     if (v->weave != 0) {
-        f32 k1 = 0.017453294f;
+        f32 k1 = 0.017453292f;
         len = func_0038CEA8(v);
         tmpD0 = *(vu0_v4 *)(self + 0xC0);
         v->weave_phase = func_0038DAB8(v->weave_phase, v->weave_rate * k1);
@@ -191,9 +279,7 @@ void func_L01_00343BD8(u8 *self) {
         func_0038D890(v, v, self + 0xE0, v->weave_phase * k1);
         func_0038CF68(v, v, len);
     }
-    *(f32 *)(self + 0x10) += v->velocity.x;
-    *(f32 *)(self + 0x14) += v->velocity.y;
-    *(f32 *)(self + 0x18) += v->velocity.z;
+    vec_add_ba(self + 0x10, self + 0x10, v);
     tmp110 = v->life;
     if (func_0038CAD0(&tmp110) != 0) {
         self[0x20] = 2;
@@ -213,82 +299,40 @@ void func_L01_00343BD8(u8 *self) {
     func_L01_004CAB30(&vB0, &vB0);
     *(f32 *)(self + 0xD4) *= 0.5f;
     *(f32 *)(self + 0xE8) *= 0.5f;
-    if (v->weave != 0 && *(u16 *)(self + 0x96) < 0xD) {
-        hit = 0;
+    hit = 0;
+    if (v->weave != 0) {
+        if (*(u16 *)(self + 0x96) >= 0xD) {
+            hit = collide_00343BD8(self, &oldpos);
+        }
     } else {
-        hit = func_L01_003FB640(0.25f, self + 0x10, 0x10, self) != 0;
-        if (!hit) {
-            hit = func_003D3CB0(&oldpos, self + 0x10, 0x10, self, 0) != 0;
-        }
-    }
-    if (hit && D_L01_001EAA18 != 0) {
-        s16 hc = *(s16 *)(*(u8 **)&D_L01_001EAA18 + 0xAA);
-        if ((u16)(hc - 0x1366) < 2 || hc == 0x1ADA || hc == 0 || hc == 0x1853) {
-            hit = 0;
-        }
+        hit = collide_00343BD8(self, &oldpos);
     }
     if (hit) {
-        Hit_00343BD8 info;
-
-        n = func_003D4D00(self + 0x10, 0, 1.0f, self, 0);
-        for (k = 0; k < n; k++) {
-            u8 *obj = D_L01_001EEA80[k];
-            u16 fl = *(u16 *)(obj + 0x34);
-            s16 cls;
-            if (!(fl & 0x1000)) {
-                if (!(fl & 0x4000)) {
-                    continue;
-                }
-                cls = *(s16 *)(obj + 0xAA);
-                if (cls == 0x1ADA || cls == 0 || cls == 0x1853) {
-                    continue;
-                }
-            }
-            if (v->weave != 0) {
-                func_L01_00446760(&info, *(void **)(self + 0xB8), 0x110000, v, v->unk_74);
-            } else if (v->unk_81 != 0) {
-                func_L01_00446760(&info, *(void **)(self + 0xB8), 0x110000, v, v->unk_74);
-            } else {
-                func_L01_00446760(&info, self, 0x110000, v, v->unk_74);
-            }
-            info.b18 = 5;
-            info.b19 = 3;
-            info.h1A = *(u16 *)(self + 0xAA);
-            func_L01_00446978(obj, &info);
-            if (v->weave == 0) {
-                func_L01_0034C9F0(obj, 0xA2, *(u8 **)(self + 0xB8));
-            }
-        }
-        if (v->weave != 0) {
-            func_003A52A0(0, 0, self);
-            func_L01_003303B8(D_L01_001EAA30, 0, 1, 1, 1, 1, 1, 0, 0.4f, 0.0f, 0.0f, 2.0f,
-                              0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,
-                              0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-        } else {
-            func_L01_0044BB30(self, D_L01_001EAA30, 0, 1.0f, 13.0f);
-        }
-        self[0x20] = 2;
-        *(u16 *)(self + 0x34) |= 0x41;
+        explode_00343BD8(self, v);
     }
     /* 3444C0: speed and steering */
-    if (v->max_speed < v->speed) {
-        func_0038CF68(v, v, v->max_speed * 0.02f);
-    } else {
-        func_0038CF68(v, v, v->speed * 0.02f);
+    {
+        f32 s;
+        if (v->max_speed < v->speed) {
+            s = v->max_speed * 0.020000001f;
+        } else {
+            s = v->speed * 0.020000001f;
+        }
+        func_0038CF68(v, v, s);
     }
     v->speed = v->speed + v->accel * 1.44f;
     if (v->target != 0) {
-        vu0_v4 aim;
+        vu0_v4 aim, tmp;
         u8 *r = func_00382348(v->target);
         func_L01_00451290(v->target, &tmpD0, 1);
         flag = D_L01_001D673C;
-        if (flag != 0) {
-            func_L01_004512E8(self, &aim);
-            func_0038CF68(&aim, &aim, 1.0f);
-            aim.x += *(f32 *)(v->target + 0x10); aim.y += *(f32 *)(v->target + 0x14); aim.z += *(f32 *)(v->target + 0x18);
-        } else if (r != 0) {
+        if (r != 0 && flag == 0) {
             func_0038CE20(&aim, v->target + 0xE0, *(f32 *)(r + 0x10));
-            aim.x += *(f32 *)(v->target + 0x10); aim.y += *(f32 *)(v->target + 0x14); aim.z += *(f32 *)(v->target + 0x18);
+            vec_add_ab(&aim, &aim, v->target + 0x10);
+        } else if (flag != 0) {
+            func_L01_004512E8(self, &tmp);
+            func_0038CF68(&tmp, &tmp, 1.0f);
+            vec_add_ab(&aim, &tmp, v->target + 0x10);
         } else {
             aim = *(vu0_v4 *)(v->target + 0x10);
         }
@@ -303,47 +347,35 @@ void func_L01_00343BD8(u8 *self) {
             }
         }
         if (D_L01_001D673C == 0 && D_L01_001D6740 == 0 && D_001A4F48[0] == 0) {
-            f32 sn, w;
-            sn = func_0038D0B0(v->wander_b);
-            w = d * 0.7488f;
-            if (0.7488f < w) {
-                w = sn * 0.7488f;
-            } else {
-                w = sn * w;
+            {
+                f32 sn = func_0038D0B0(v->wander_b);
+                f32 w = d * 0.749f;
+                aim.y += 0.749f < w ? sn * 0.749f : sn * w;
             }
-            aim.y += w;
-            sn = func_0038D098(v->wander_b);
-            w = d * 0.7519f;
-            if (0.7519f < w) {
-                w = sn * 0.7519f;
-            } else {
-                w = sn * w;
+            {
+                f32 sn = func_0038D098(v->wander_b);
+                f32 w = d * 0.751f;
+                aim.x -= 0.751f < w ? sn * 0.751f : sn * w;
             }
-            aim.x -= w;
-            sn = func_0038D0B0(v->wander_a);
-            w = d * 0.5f;
-            if (0.5f < w) {
-                w = (sn + 1.0f) * 0.5f;
-            } else {
-                w = (sn + 1.0f) * w;
+            {
+                f32 sn = func_0038D0B0(v->wander_a) + 1.0f;
+                f32 w = d * 0.5f;
+                aim.z += 0.5f < w ? sn * 0.5f : sn * w;
             }
-            aim.z += w;
         }
         if (v->rgba[3] != 0) {
-            func_L01_0044C3C0(self + 0x10, v, &aim, &v->unk_54, &tmpD0, 0, 0.036f, 0.2400f, 0.0f, 1.0f);
+            func_L01_0044C3C0(self + 0x10, v, &aim, &v->unk_54, &tmpD0, 0, 0.036000002f, 0.24000001f, 0.0f, 1.0f);
         } else {
-            func_L01_0044C3C0(self + 0x10, v, &aim, &v->unk_54, &tmpD0, 0, 0.036f, 0.2400f, 0.0f, 0.25f);
+            func_L01_0044C3C0(self + 0x10, v, &aim, &v->unk_54, &tmpD0, 0, 0.036000002f, 0.24000001f, 0.0f, 0.25f);
         }
     }
     d = func_0038CF00(self + 0x10, &oldpos);
+    tmpD0.w = -1.0f;
     tmp114 = v->rgba[2];
     if (func_0038CAD0(&tmp114) != 0 || v->rgba[2] == 0) {
-        s32 puff = 0;
-        if (v->weave != 0 && func_L01_0040E548(self + 0x10, &D_001A4C60) > 900.0f) {
-            puff = 1;
-        }
-        if (!puff && func_L01_004CB2D8() == 0) {
-            func_L01_00473268(self, (u8 *)&tmpD0, D_L01_001DD2A0[v->light % 2], v->rgba[0], v->rgba[1], d * 0.5f);
+        Tex_00343BD8 tex = D_L01_001DD2A0;
+        if (!(v->weave != 0 && func_L01_0040E548(self + 0x10, &D_001A4C60) > 900.0f) && func_L01_004CB2D8() == 0) {
+            func_L01_00473268(self, (u8 *)&tmpD0, tex.v[v->light % 2], v->rgba[0], v->rgba[1], d * 0.5f);
         }
         v->light = v->light + 1;
     }

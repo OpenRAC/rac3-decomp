@@ -1,3 +1,24 @@
+/* w16y (2026-12-03): still 4 (levels 05 and 10, file line -mvu0-use-vf0-vf2 ...). The 4 does not depend on a
+ * steering form: the K&R `func_L05_00363330();` declaration replaced by a per-caller name
+ * func_L05_00363330_003629B8(void *, int) (this file) gives the same 4. Writing the impact code in both arms
+ * (no goto): 8; also the expired arm inline: 186. Mechanism found for retail's order (gcc 2.95 local-alloc.c
+ * update_equiv_regs): a pointer pseudo r = &retreat set ONCE in another block than its single use ($a0 = r), whose
+ * set carries a REG_EQUAL (plus fp 96) note, gets reg_equiv_replace: sched1 sees `$a0 = r` with REG_DEAD (weight 0,
+ * wins by luid), then local-alloc substitutes addiu $a0,$sp,0x60 into the call block and deletes the set. cse only
+ * adds that note when (plus fp 96) is already in its table in the same extended block (FIXED_BASE_PLUS_P elt),
+ * i.e. &retreat computed earlier in the path; retail shows no such earlier use, and no plain C was found
+ * (pointer set after func_L01_004CB358: 92, q/r copies at the arm top: 281, r gets $s7 or a caller-saved reg).
+ * An inline helper scale(out, in, k): 4 (inliner substitutes the frame address). */
+/* C (2026-12-02): still 4. The sched1 dump (a level-aware copy of tools/sched_explain.py with -da) confirms
+ * the tie: 590 ($a1 = r296, REG_DEAD) weighs 0 against 1 for 588 ($a0 = frame+0x60), so 590 wins whenever
+ * both are ready. Links from sched1 survive into sched2, so only sched1's pick matters. A pointer to retreat
+ * set at the function's top makes $a0's move weigh 0 too, and sched1 then issues it first (by luid), but the
+ * pointer takes $s7 (285). An inline retreat helper (taking p, or &p->origin/&p->dir) and a scoped pointer
+ * used by both the call and the add (cse/combine fold it back) stay at 4. Retail needs one of two things, and
+ * no plain C was found for either: a dying &retreat pseudo that reload turns back into addiu $a0,$sp,0x60 (a
+ * REG_EQUIV, which needs a REG_EQUAL note gcc does not put on a frame address), or $a1's move not ready at
+ * t = 1. */
+/* w2 (2026-12-02): 4 diff. The two identical move/collide arms as one static __inline__ helper: 280 (frame 0xb0 to 0xc0, two more saved registers), so retail has both copies written out. */
 /* r2b (2026-11-30): retail's move $a1,$s3 also reads the PRE copy (daddu $19,$16 set after the distance call), and s3 is not used after the call, so retail's 590 also had a death; the tie must have come from 588 having one too (a dying pointer to retreat that cse cannot fold back) or 590 not ready. Nothing new compiled to fewer than 4. */
 /* w2c (2026-11-30): the retreat scale through the damage local, point = &p->dir for the call, a (f32)-cast scale: all 4. */
 /* func_L05_003629B8 (PAL): 4 differences, all one scheduling tie. The PAL port of the NTSC-U draft of
@@ -6,7 +27,7 @@
  * 0.080000006f for 1/50 and 4/50, the hand-written add helpers replaced by vec_add_ba / vec_add_ab). Needs on its file
  * (src/levels/shared/L05_003629B8.c): -mvu0-use-vf0-vf2 in config/levels/text_parts.txt and `#include "vu0.h"`.
  * func_L05_00363330 is called with a second argument (20) its one-parameter definition does not take: the K&R
- * declaration `extern void func_L05_00363330();` in this block allows that without changing func_L05_00363330's
+ * declaration `extern void func_L05_00363330_003629B8(void *, int);` in this block allows that without changing func_L05_00363330's
  * block (measured 2026-11-21: this draft followed by that block, 4 diffs here and MATCH for func_L05_00363330).
  * Differs: the arguments of func_0038CF68(&retreat, &p->dir, D_L05_001DDA44 * 0.020000001f) and the likely branch before
  * them. Retail: addiu $a0,$sp,96; lui/ori/mtc1 $f12; move $a1,$s3 (and `beql` with the addiu in its slot); this C:
@@ -66,7 +87,7 @@ extern void func_L01_004CB320(void);
 extern void func_L01_004CB358(void);
 extern int func_003D3CB0(void *, void *, int, void *, void *);
 extern int func_L01_00456250(void *);
-extern void func_L05_00363330();
+extern void func_L05_00363330_003629B8(void *, int);
 extern void func_L01_00456230(void *, int);
 extern void func_003C2880(void *);
 extern int func_00382468(int);
@@ -123,7 +144,7 @@ impact:
                 point = &g->pos;
                 p->pos = *point;
                 if (!func_L01_00456250(m)) {
-                    func_L05_00363330(point, 20);
+                    func_L05_00363330_003629B8(point, 20);
                     func_L01_00456230(m, 1);
                 }
                 func_003C2880(m);
@@ -143,7 +164,7 @@ impact:
     func_L01_00404A10(func_L05_00362EE0, m);
     return;
 expired:
-    func_L05_00363330(&p->pos, 20);
+    func_L05_00363330_003629B8(&p->pos, 20);
     func_003C2880(m);
 }
 /* localdecomp:end func_L05_003629B8 */

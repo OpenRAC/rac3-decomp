@@ -61,5 +61,3 @@ void func_L12_003D7330(Obj *obj, Vars *v) {
     }
 }
 /* localdecomp:end func_L12_003D7330 */
-
-INCLUDE_ASM("asm/levels", func_L12_003D73C0);

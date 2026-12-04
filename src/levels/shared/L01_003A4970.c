@@ -1213,7 +1213,196 @@ long func_L01_003A7080(u8 *p) {
 }
 /* localdecomp:end func_L01_003A7080 */
 
-INCLUDE_ASM("asm/levels", func_L01_003A70A8);
+/* localdecomp:start func_L01_003A70A8 */
+#include "vu0.h"
+extern u8 D_001A4BE0[];
+extern u8 D_001425C0[];
+extern u8 D_00142A60[];
+typedef struct { u8 x0; u8 x1; u8 pad2[0x6A]; f32 f6C; u8 pad70[0x80]; } Row_003A70A8;
+extern Row_003A70A8 D_L01_002C5600[];
+extern u8 D_L01_002BAE80[];
+extern u8 *D_001D52FC;
+extern s32 D_L01_001D6694;
+extern s32 D_L01_001E2100;
+extern s32 D_L01_001E2104;
+extern s32 D_L01_001E2120;
+extern u8 D_L01_001DAFF0;
+extern u8 D_L01_001E29C0[];
+extern u8 D_L01_001E29E0[];
+extern s32 D_L01_001DE360;
+__asm__(".extern D_L01_001DE360, 4");
+extern s32 D_L01_001DE340;
+__asm__(".extern D_L01_001DE340, 4");
+extern u8 D_L01_001DE300[8];
+__asm__(".extern D_L01_001DE300, 8");
+extern u8 D_L01_001DE310[8];
+__asm__(".extern D_L01_001DE310, 8");
+
+static __inline__ u8 *hero_003A70A8(void) {
+    return D_001A4BE0;
+}
+
+void func_L01_003A70A8(u8 *obj) {
+    extern void func_L01_005003D0(s32, s32);
+    extern void func_L01_00444F38(u8 *, s32, s32, s32, s32);
+    extern void func_0038D000(void *, void *, void *);
+    extern f32 func_0038CF00(void *, void *);
+    extern f32 func_0038DAB8(f32, f32);
+    extern u8 *func_L01_00450BB0(void *, void *, f32, f32, f32, f32, f32, s32);
+    extern void func_L01_004CB128(void *, void *, s32);
+    extern void func_L01_003F6F20(s32, void *, s32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
+    extern s32 func_L01_004CB1F0(f32, f32);
+    extern s32 func_L01_005118D0(s32, s32);
+    extern void func_L01_004EA7D8(s32);
+    extern s32 func_L01_003F2058(void *, s32);
+    extern void func_L01_0035BF48(u8 *, void *, void *, s32, s32, f32, f32);
+    extern void func_L01_00404A10(void *, void *);
+    extern void func_L01_003A78E8(u8 *);
+    extern void func_L01_003A7B38(u8 *);
+    extern void func_L01_004EAA80(void);
+    extern s32 func_L01_005119E0(s32);
+    extern void func_L01_003F2278(s32, s32);
+    extern s32 func_L01_003F1FC0(s32, s32);
+    u128_t a, b, c;
+    u8 *v = *(u8 **)(obj + 0x68);
+    u8 *target;
+    u8 *p10;
+    s32 t;
+    f32 d;
+    f32 ang;
+    f32 w;
+    f32 f13;
+
+    if (obj[0x20] == 0) {
+        obj[0x30] = 0xFF;
+        D_L01_001E2104 = 0;
+        *(s32 *)(v + 0x58) = -1;
+        obj[0x20] = 1;
+    }
+    if (D_L01_002C5600[D_001425C0[0x2F]].x1 >= 2) D_00142A60[0x2F] |= 0x20;
+    if (D_L01_002C5600[D_001425C0[0x2F]].x1 >= 3) D_00142A60[0x2F] |= 2;
+    t = D_L01_002C5600[D_001425C0[0x2F]].x1;
+    if (t == 2) {
+        *(s16 *)(obj + 0x7C) = 3;
+    } else if (t == 1) {
+        *(s16 *)(obj + 0x7C) = 1;
+    }
+    if (*(s32 *)(hero_003A70A8() + 0x25C4) == 1) func_L01_005003D0(0x1D, 1);
+    if (obj[0x42] == obj[0x43] && (obj[0x60] & 2)) {
+        func_L01_00444F38(obj, 1, 0, 2, 0);
+    }
+    func_0038D000(&a, D_L01_001DE300, obj + 0xC0);
+    vec_add_ab(&a, &a, obj + 0x10);
+    *(u128_t *)(v + 0x10) = a;
+    func_0038D000(&b, D_L01_001DE310, obj + 0xC0);
+    vec_add_ab(&b, &b, obj + 0x10);
+    *(u128_t *)(v + 0x20) = b;
+    p10 = v + 0x10;
+    func_0038CF68(v + 0x40, (Vec4 *)(obj + 0xD0), -20.0f);
+    func_0038CF68(v + 0x30, (Vec4 *)(*(u8 **)(hero_003A70A8() + 0x25C0) + 0xC0), 1.0f);
+    if (D_L01_001DAFF0 != 0) {
+        target = func_L01_00450BB0(p10, v + 0x30, 0.34906584f, 0.17453292f, 50.0f, 0.78539819f, 0.78539819f, 0);
+    } else {
+        target = func_L01_00450BB0(p10, v + 0x30, 0.052359879f, 0.10471976f, 35.0f, 0.78539819f, 0.78539819f, 0);
+    }
+    if (*(u8 **)(hero_003A70A8() + 0x1430) != 0) {
+        *(u8 **)(hero_003A70A8() + 0xBD8) = *(u8 **)(hero_003A70A8() + 0x1430);
+        target = *(u8 **)(hero_003A70A8() + 0x1430);
+    }
+    if (target != 0) {
+        func_L01_004CB128(&c, target, 0);
+        vec_sub_ba(v + 0x30, &c, v + 0x10);
+        func_0038CF68(v + 0x30, (Vec4 *)(v + 0x30), 20.0f);
+        vec_add_ab(v, v + 0x30, &a);
+        if (*(s32 *)(hero_003A70A8() + 0x25C4) != 0x1D && *(s32 *)(hero_003A70A8() + 0x16B0) == 0) {
+            d = func_0038CF00(D_L01_001E29C0, &c) / 150.0f;
+            ang = func_0038DAB8(*(f32 *)(v + 0x5C), 0.034906585f);
+            *(f32 *)(v + 0x5C) = ang;
+            w = fabs_asm(0.9f - d * 0.65f);
+            func_L01_003F6F20(0, obj, 0xFF0FFF0F, &c, 0x26, -1, 4, w, -ang, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+            *(u8 **)(hero_003A70A8() + 0xBD8) = target;
+        }
+    }
+    if (*(s16 *)(hero_003A70A8() + 0x2874) != 0 && *(s32 *)(hero_003A70A8() + 0x25C4) != 0x1D &&
+        (*(s32 *)(hero_003A70A8() + 0x16B0) == 0 || *(s32 *)(hero_003A70A8() + 0x1430) != 0)) {
+        func_0038CF68(v + 0x30, (Vec4 *)(obj + 0xD0), -20.0f);
+        vec_add_ab(v, v + 0x30, &a);
+        *(s32 *)(hero_003A70A8() + 0x16D4) = 0;
+        *(s32 *)(hero_003A70A8() + 0x16D8) = 0;
+    } else if (*(s32 *)(hero_003A70A8() + 0x25C4) == 0x1D ||
+               (*(s32 *)(hero_003A70A8() + 0x16B0) != 0 && *(s32 *)(hero_003A70A8() + 0x1430) == 0)) {
+        func_0038CF68(v + 0x30, (Vec4 *)D_L01_001E29E0, 20.0f);
+        vec_add_ba(v, v + 0x30, &a);
+        func_L01_003F6F20(0, obj, func_L01_004CB1F0(0.99f, 150.0f), 0, 0x56, -1, 4, 0.75f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+        *(u8 **)(hero_003A70A8() + 0xBD8) = target;
+    } else if (*(s32 *)(hero_003A70A8() + 0x25C4) == 0x1D ||
+               (*(s32 *)(hero_003A70A8() + 0x16B0) != 0 && *(s32 *)(hero_003A70A8() + 0x1430) != 0)) {
+        func_L01_004CB128(&c, target, 0);
+        vec_sub_ba(v + 0x30, &c, v + 0x10);
+        func_0038CF68(v + 0x30, (Vec4 *)(v + 0x30), 20.0f);
+        vec_add_ab(v, v + 0x30, &a);
+        *(s32 *)(hero_003A70A8() + 0x16D4) = 0;
+        *(s32 *)(hero_003A70A8() + 0x16D8) = 0;
+    } else if (target == 0) {
+        func_0038CF68(v + 0x30, (Vec4 *)(*(u8 **)(hero_003A70A8() + 0x25C0) + 0xC0), 20.0f);
+        vec_add_ab(v, v + 0x30, &a);
+        *(s32 *)(hero_003A70A8() + 0x16D4) = 0;
+        *(s32 *)(hero_003A70A8() + 0x16D8) = 0;
+    }
+    if ((hero_003A70A8()[0x25ED] == 0 && D_L01_001D6694 == 0 && *(s32 *)(hero_003A70A8() + 0x1220) >= 0x13 &&
+         (*(s32 *)(D_001D52FC + 0x1A0) & *(s32 *)(hero_003A70A8() + 0x1210)) != 0) ||
+        ((*(s32 *)(D_001D52FC + 0x1A0) & 8) != 0 && *(s32 *)(hero_003A70A8() + 0x25C4) == 0x1D)) {
+        /* the same two statements in a do { } while (0) block as the matched twin
+           func_L01_00322F80 (src/levels/shared/L01_00322F80.c); rac2 precedent for the block as a
+           scheduler barrier: src/core/00124568.c cd_shutdown */
+        do {
+            D_L01_001E2104 = D_L01_001E2104 + 1;
+            *(s32 *)(v + 0x54) = 0x11;
+        } while (0);
+        if (func_0038CAD0(&D_L01_001E2100) != 0) {
+            if (func_L01_005118D0(-1, 1) != 0) {
+                func_L01_004EA7D8(-1);
+                D_L01_001E2120 = 1;
+                *(s32 *)(v + 0x58) = func_L01_003F2058(D_L01_002BAE80, 0);
+                func_0038CF68((u8 *)&c, (Vec4 *)(v + 0x30), func_003824E0(60.0f, 80.0f) * 0.020000001f);
+                func_003A52A0(3, 0, obj);
+                f13 = 0.75f;
+                if (target != 0) f13 = 0.0f;
+                if (D_L01_001DE360 != 0) {
+                    func_L01_0035BF48(obj, v + 0x20, &c, 0x10000, D_L01_001DE340, (D_L01_002C5600 + D_001425C0[0x2F])->f6C, f13);
+                    D_L01_001DE360 = 0;
+                } else {
+                    func_L01_0035BF48(obj, v + 0x10, &c, 0x10000, D_L01_001DE340, (D_L01_002C5600 + D_001425C0[0x2F])->f6C, f13);
+                    D_L01_001DE360 = 1;
+                }
+                D_L01_001E2100 = 12;
+                func_L01_00404A10(func_L01_003A7B38, obj);
+                func_L01_003A78E8(obj);
+            } else if ((*(s32 *)(D_001D52FC + 0x1A4) & *(s32 *)(hero_003A70A8() + 0x1210)) != 0 || D_L01_001E2120 == 1) {
+                func_003A52A0(4, 0, obj);
+                D_L01_001E2120 = 0;
+            }
+        }
+    } else {
+        s32 n;
+        func_L01_004EAA80();
+        n = *(s32 *)(v + 0x54);
+        D_L01_001E2100 = 0;
+        if (n <= 0) D_L01_001E2104 = 0;
+    }
+    if (!((*(s32 *)(D_001D52FC + 0x1A0) & *(s32 *)(hero_003A70A8() + 0x1210)) != 0 && func_L01_005119E0(-1) != 0 &&
+          hero_003A70A8()[0x25E9] != 0)) {
+        if (*(s32 *)(v + 0x58) < 0) return;
+        func_L01_003F2278(*(s32 *)(v + 0x58), 0);
+        *(s32 *)(v + 0x58) = -1;
+    }
+    if (*(s32 *)(v + 0x58) > 0) {
+        if (func_L01_003F1FC0(*(s32 *)(v + 0x58) - 1, 0) == 0) {
+            *(s32 *)(v + 0x58) = -1;
+        }
+    }
+}
+/* localdecomp:end func_L01_003A70A8 */
 
 /* localdecomp:start func_L01_003A78E8 */
 #include "vu0.h"
@@ -1897,7 +2086,110 @@ u8 *func_L01_003A93A0(u8 *parent, s128_3A7C18 *a, s128_3A7C18 *pos, int n, f32 f
 }
 /* localdecomp:end func_L01_003A93A0 */
 
-INCLUDE_ASM("asm/levels", func_L01_003A94A8);
+/* localdecomp:start func_L01_003A94A8 */
+#include "vu0.h"
+typedef struct {
+    Vec4 v[4];
+    s32 color[4];
+    f32 uv[8];
+    long zero, texture, clamp, primitive;
+} Packet_003A94A8;
+extern u8 D_L01_001E29C0[];
+extern const f32 effectUV_003A94A8[4][2] __asm__("D_L01_001DE378") __attribute__((section(".sdata")));
+/* Draw the glow and two textured quads, scrolling U in the second pass. */
+void func_L01_003A94A8(u8 *obj) {
+    extern void func_0038CE90(u8 *, u8 *, u8 *);
+    extern f32 func_L01_00443A18(f32, f32);
+    extern long func_00389598(s32);
+    extern void func_003D2DA0(void *, f32 *, s32);
+    Vec4 origin;
+    Packet_003A94A8 packet;
+    Vec4 sideA, sideB, axis, endpoint, vertex, offsetVertex;
+    u8 *vars;
+    f32 scale;
+    s32 i;
+    s32 j;
+    f32 *textureU, *textureV;
+
+    origin = *(Vec4 *)(obj + 0x10);
+    vars = *(u8 **)(obj + 0x68);
+    func_003D9508(&origin, 0x41, 0x40206080, 1, 0.75f, 0.01f, func_00382538());
+    func_0038CF68((u8 *)&endpoint, (Vec4 *)vars, -3.0f);
+    vec_add_ab(&endpoint, &origin, &endpoint);
+    scale = func_L01_00443A18(0.0f, 0.2f);
+    vec_sub_ba(&axis, &origin, &endpoint);
+
+    vec_sub_ab(&sideA, &origin, D_L01_001E29C0);
+    vec_sub_ab(&sideB, &endpoint, D_L01_001E29C0);
+    func_0038CE90((u8 *)&sideA, (u8 *)&sideA, (u8 *)&axis);
+    func_0038CF68((u8 *)&sideA, &sideA, scale + 0.75f);
+    func_0038CE90((u8 *)&sideB, (u8 *)&sideB, (u8 *)&axis);
+    func_0038CF68((u8 *)&sideB, &sideB, scale + 0.75f);
+    packet.texture = func_00389598(0x3F);
+    packet.clamp = 0xFF9000000260L;
+    packet.primitive = 0x8000000048L;
+    packet.zero = 0;
+    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = 0x50206080;
+    {
+        textureU = &packet.uv[0];
+        textureV = &packet.uv[1];
+        for (i = 0; i < 4; i++) {
+            textureU[i * 2] = effectUV_003A94A8[i][0];
+            textureV[i * 2] = effectUV_003A94A8[i][1];
+        }
+    }
+    /* The packet receives a copy of the vertex written by the VU. */
+    vec_sub_ab(&offsetVertex, &endpoint, &sideA);
+    vertex = offsetVertex;
+    packet.v[0] = vertex;
+    vec_add_ab(&offsetVertex, &endpoint, &sideA);
+    vertex = offsetVertex;
+    packet.v[1] = vertex;
+    vec_sub_ab(&offsetVertex, &origin, &sideB);
+    vertex = offsetVertex;
+    packet.v[2] = vertex;
+    vec_add_ab(&offsetVertex, &origin, &sideB);
+    vertex = offsetVertex;
+    packet.v[3] = vertex;
+    func_003D2DA0(&packet, 0, 0);
+    *(f32 *)(vars + 0x1C) += 0.15f;
+    if (*(f32 *)(vars + 0x1C) >= 4.0f)
+        *(f32 *)(vars + 0x1C) -= 4.0f;
+    vec_sub_ba(&axis, &origin, &endpoint);
+
+    vec_sub_ba(&sideA, &origin, D_L01_001E29C0);
+    vec_sub_ab(&sideB, &endpoint, D_L01_001E29C0);
+    func_0038CE90((u8 *)&sideA, (u8 *)&sideA, (u8 *)&axis);
+    func_0038CF68((u8 *)&sideA, &sideA, 0.15f);
+    func_0038CE90((u8 *)&sideB, (u8 *)&sideB, (u8 *)&axis);
+    func_0038CF68((u8 *)&sideB, &sideB, 0.4f);
+    packet.texture = func_00389598(0x3D);
+    packet.clamp = 0xFF9000000260L;
+    packet.primitive = 0x8000000048L;
+    packet.zero = 0;
+    packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = 0x80202080;
+    {
+        for (j = 0; j < 4; j++) {
+            f32 scroll = *(f32 *)(vars + 0x1C);
+            textureU[j * 2] = effectUV_003A94A8[j][0] + scroll;
+            textureV[j * 2] = effectUV_003A94A8[j][1];
+        }
+    }
+    vec_sub_ab(&offsetVertex, &endpoint, &sideA);
+    vertex = offsetVertex;
+    packet.v[0] = vertex;
+    vec_add_ab(&offsetVertex, &endpoint, &sideA);
+    vertex = offsetVertex;
+    packet.v[1] = vertex;
+    vec_sub_ab(&offsetVertex, &origin, &sideB);
+    vertex = offsetVertex;
+    packet.v[2] = vertex;
+    vec_add_ab(&offsetVertex, &origin, &sideB);
+    vertex = offsetVertex;
+    packet.v[3] = vertex;
+    func_003D2DA0(&packet, 0, 0);
+}
+/* localdecomp:end func_L01_003A94A8 */
 
 /* localdecomp:start func_L01_003A9928 */
 void func_L01_003A9928(u8 *obj) {
@@ -1929,7 +2221,169 @@ void func_L01_003A9968(void *arg0) {
 }
 /* localdecomp:end func_L01_003A9968 */
 
-INCLUDE_ASM("asm/levels", func_L01_003A9978);
+/* localdecomp:start func_L01_003A9978 */
+#include "vu0.h"
+typedef struct { u8 pad[0x1A]; u16 h1A; u8 tail[0x14]; } Hit_003A9978;
+typedef struct { u8 pad[0x25C0]; u8 *moby; } Hero_003A9978;
+typedef struct { u8 pad00[0x18]; u8 *moby; u8 pad1C[4]; vu0_v4 pos; u8 pad30[0x10]; vu0_v4 normal; } Coll_003A9978;
+extern u8 D_001A4BE0[];
+extern u8 D_L01_001EAA00[];
+
+static __inline__ s32 trace_003A9978(void *a, void *b, s32 mask, void *par, void *hit)
+{
+    extern void func_L01_004CB320(void);
+    extern void func_L01_004CB358(void);
+    extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
+    s32 r;
+    u8 *t;
+
+    func_L01_004CB320();
+    r = func_003D3CB0(a, b, mask, par, hit);
+    if (r != 0) {
+        t = *(u8 **)(D_L01_001EAA00 + 0x18);
+        if (t != 0 && *(s16 *)(t + 0xAA) == 0x186D && t[0x20] != 2 && t[0x20] != 5) {
+            t[0x20] = 4;
+        }
+    }
+    func_L01_004CB358();
+    return r;
+}
+
+void func_L01_003A9978(u8 *obj)
+{
+    extern s32 func_L01_00367080(void *, void *, void *, void *);
+    extern void func_L01_00367260(void *, s32, s32, void *, void *, s32);
+    extern void func_L01_00367430(void *, f32);
+    extern void func_L01_00446760(void *, void *, s32, void *, f32);
+    extern s32 func_L01_00366FC8(void);
+    extern f32 func_0038CED8(void *);
+    extern void func_003C4138(f32 *, f32, f32);
+    extern void func_00382580(void *, f32, f32);
+    extern f32 func_L01_00443A18(f32, f32);
+    extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern void func_L01_00404A10(void (*)(u8 *), u8 *);
+    extern void func_L01_003AA120(u8 *);
+    vu0_v4 pos;
+    vu0_q qa, qb, qr;
+    vu0_v4 dir;
+    vu0_v4 scratch;
+    Hit_003A9978 hit;
+    u8 *p;
+    u8 *o;
+    u8 *hero;
+    s32 limit;
+    s32 flags;
+    s32 got;
+    s32 i;
+    s32 r;
+    s32 c1, c2;
+    f32 w;
+    f32 alpha;
+    u8 *eff;
+    Coll_003A9978 *e;
+
+    *(u16 *)(obj + 0x96) = *(u16 *)(obj + 0x96) + 1;
+    limit = 30;
+    p = *(u8 **)(obj + 0x68);
+    if (*(f32 *)(p + 0x30) < 2.0f) {
+        limit = 20;
+    }
+    if (limit < *(u16 *)(obj + 0x96)) {
+        f32 down = *(f32 *)(p + 0x1C);
+        down -= 0.015f;
+        *(f32 *)(p + 0x1C) = down;
+        if (down <= 0.0f) {
+            func_L01_004450F0((S_3A9AC0m *)obj, 1, -1);
+        }
+    } else {
+        w = *(f32 *)(p + 0x1C);
+        w += 0.015f;
+        *(f32 *)(p + 0x1C) = w;
+        if (0.4f < w) {
+            *(f32 *)(p + 0x1C) = 0.4f;
+        }
+    }
+    alpha = *(f32 *)(p + 0x1C);
+    switch (obj[0x20]) {
+    case 0:
+        __asm__ __volatile__("lqc2 %0, %2\n\tlqc2 %1, %3" : "=j"(qa), "=j"(qb) : "m"(*(vu0_v4 *)(p + 0x10)), "m"(*(vu0_v4 *)p));
+        __asm__("vadd.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
+        __asm__("sqc2 %1, %0" : "=m"(pos) : "j"(qr));
+        if (func_L01_00367080(p + 0x20, &pos, &dir, &scratch) != 0) {
+            pos = dir;
+            func_L01_00367260(obj, 0, 1, p + 0x20, &dir, 0x2F2020FF);
+            o = (u8 *)func_00382348(*(u8 **)(obj + 0xB8));
+            func_L01_00367430(obj, (f32)o[0x16]);
+        } else {
+            func_L01_00367260(obj, 0, 0, D_L01_001D66B0, D_L01_001D66B0, 0x2F2020FF);
+        }
+        flags = 1;
+        o = (u8 *)func_00382348(*(u8 **)(obj + 0xB8));
+        if (o != 0 && o[0x2F] != 0) {
+            flags = 0x10000;
+        }
+        func_L01_00446760(&hit, obj, flags, p, *(f32 *)(p + 0x30));
+        hit.h1A = *(u16 *)(obj + 0xAA);
+        if (func_L01_00366FC8() != 0) {
+            *(s32 *)(((Hero_003A9978 *)D_001A4BE0)->moby + 0x98) = 0;
+        }
+        got = trace_003A9978(p + 0x20, p + 0x10, 0x10, *(u8 **)(obj + 0xB8), &hit);
+        hero = ((Hero_003A9978 *)D_001A4BE0)->moby;
+        *(s32 *)(hero + 0x98) = *(s32 *)(*(u8 **)(hero + 0x24) + 0x10);
+        if (got != 0 && ((Coll_003A9978 *)D_L01_001EAA00)->moby != 0) {
+            got = trace_003A9978(p + 0x20, p + 0x10, 0x12, *(u8 **)(obj + 0xB8), 0);
+        }
+        if (*(u8 **)(obj + 0xB8) != 0) {
+            o = (u8 *)func_00382348(*(u8 **)(obj + 0xB8));
+            if (o != 0 && o[0x2F] == 0) {
+                func_L01_00446760(&hit, obj, 0x10000, p, *(f32 *)(p + 0x30) * 0.25f);
+                hit.h1A = *(u16 *)(obj + 0xAA);
+                trace_003A9978(p + 0x20, p + 0x10, 0x10, *(u8 **)(obj + 0xB8), &hit);
+            }
+        }
+        if (got != 0) {
+            e = (Coll_003A9978 *)D_L01_001EAA00;
+            if (func_0038D160(e->normal.z, func_0038CED8(&e->normal)) < 0.43633232f) {
+                func_003C4138(&pos.z, e->pos.z, 0.5f);
+            } else {
+                pos = e->pos;
+            }
+        }
+        *(vu0_v4 *)(p + 0x10) = pos;
+        *(f32 *)(p + 0x1C) = alpha;
+        break;
+    case 1:
+        func_L01_00367260(obj, 0, 0, D_L01_001D66B0, D_L01_001D66B0, 0x2F2020FF);
+        func_003C2880((Obj_003A5118 *)obj);
+        return;
+    }
+    pos = *(vu0_v4 *)(p + 0x10);
+    pos.z -= *(f32 *)(p + 0x1C) * 0.5f;
+    for (i = 1; i >= 0; i--) {
+        c1 = 0x202080;
+        c2 = 0x2040DD;
+        if (*(f32 *)(p + 0xC) != 0.0f && D_001D545C == 1) {
+            c1 = 0x208020;
+            c2 = 0x20DD40;
+        }
+        func_00382580(&dir, 0.20000002f, 0.26000002f);
+        if (dir.z < 0.0f) {
+            dir.z = -dir.z;
+        }
+        r = (s32)func_L01_00443A18(2.0f, 5.0f);
+        eff = func_L01_004713C8(&pos, &dir, 8, c1, r, 0x7F, 0x7F, 6, func_003824E0(0.6f, 1.0f) * 210000.0f, 2100.0f, 0.00584f);
+        if (eff != 0) {
+            eff[2] = *D_L01_00221098[0xD4 / 4];
+        }
+        r = (s32)func_L01_00443A18(2.0f, 5.0f);
+        eff = func_L01_004713C8(&pos, &dir, 8, c2, r, 0x30, 0x30, 0, func_003824E0(0.6f, 1.0f) * 210000.0f * 3.0f, 4200.0f, 0.00584f);
+        if (eff != 0) {
+            eff[2] = *D_L01_00221098[0xD4 / 4];
+        }
+    }
+    func_L01_00404A10(func_L01_003AA120, obj);
+}
+/* localdecomp:end func_L01_003A9978 */
 
 /* localdecomp:start func_L01_003AA018 */
 #include "vu0.h"
@@ -1965,7 +2419,84 @@ u8 *func_L01_003AA018(u8 *parent, u128_t *a, u128_t *position, s32 count, f32 fa
 }
 /* localdecomp:end func_L01_003AA018 */
 
-INCLUDE_ASM("asm/levels", func_L01_003AA120);
+/* localdecomp:start func_L01_003AA120 */
+extern s32 D_L01_001DE398;
+extern s32 D_L01_001DE39C;
+extern u32 D_L01_001DE3A0;
+extern u32 D_L01_001DE3A4;
+__asm__(".extern D_L01_001DE398, 4");
+__asm__(".extern D_L01_001DE39C, 4");
+__asm__(".extern D_L01_001DE3A0, 4");
+__asm__(".extern D_L01_001DE3A4, 4");
+void func_L01_003AA120(u8 *self) {
+    extern void func_L01_0040A8C0(void *, void *, s32, s32, u32, u32, u32, u32, f32, f32, f32);
+    extern f32 func_0038DAB8(f32, f32);
+    extern f32 func_0038DB00(f32, f32);
+    extern f32 func_00382538(void);
+    u128_t a, b;
+    u8 *p = *(u8 **)(self + 0x68);
+    if (!p) return;
+    *(f32 *)(self + 0x48) += 0.04f;
+    if (*(f32 *)(self + 0x48) >= 4.0f) *(f32 *)(self + 0x48) -= 4.0f;
+    if (*(f32 *)(p + 0x30) > 3.0f) {
+        u8 *r;
+        u8 *s;
+        f32 angle;
+        f32 size0, size1, size2;
+        a = *(u128_t *)(p + 0x20);
+        b = *(u128_t *)(p + 0x10);
+        func_L01_0040A8C0(&a, &b, D_L01_001DE39C, 1, D_L01_001DE3A0, D_L01_001DE3A0, D_L01_001DE3A0, D_L01_001DE3A0, *(f32 *)(p + 0x1C), 1.0f, *(f32 *)(self + 0x48));
+        a = *(u128_t *)(p + 0x20);
+        b = *(u128_t *)(p + 0x10);
+        func_L01_0040A8C0(&a, &b, D_L01_001DE39C, 1, D_L01_001DE3A4, D_L01_001DE3A4, D_L01_001DE3A4, D_L01_001DE3A4, *(f32 *)(p + 0x1C) * 0.5f, 1.0f, -*(f32 *)(self + 0x48));
+        r = p + 0x20;
+        s = p + 0x10;
+        *(f32 *)(self + 0xF0) = func_0038DAB8(*(f32 *)(self + 0xF0), 0.10471975803375244f);
+        *(f32 *)(self + 0xF4) = func_0038DB00(*(f32 *)(self + 0xF4), 0.10471975803375244f);
+        func_003D9508(r, 0x31, 0x7F2020FF, 1, *(f32 *)(p + 0x1C) * 4.0f, 0.35f, *(f32 *)(self + 0xF0));
+        func_003D9508(r, 0x31, 0x7F2020FF, 1, *(f32 *)(p + 0x1C) * 4.0f, 0.35f, *(f32 *)(self + 0xF4));
+        angle = func_00382538();
+        func_003D9508(r, D_L01_001DE398, 0x5F2020FF, 1, *(f32 *)(p + 0x1C), 0.35f, angle);
+        size0 = *(f32 *)(p + 0x1C) * 1.5f;
+        angle = func_00382538();
+        func_003D9508(s, 0x39, 0xFF3020FF, 1, size0, 0.08f, angle);
+        size1 = *(f32 *)(p + 0x1C) * 2.0f;
+        angle = func_00382538();
+        func_003D9508(s, 0x39, 0x4F3020FF, 1, size1, 0.08f, angle);
+        size2 = *(f32 *)(p + 0x1C) * 2.5f;
+        angle = func_00382538();
+        func_003D9508(s, 0x31, 0x606040FF, 1, size2, 0.08f, angle);
+    } else {
+        u8 *r;
+        u8 *s;
+        f32 angle;
+        f32 size0, size1, size2;
+        a = *(u128_t *)(p + 0x20);
+        b = *(u128_t *)(p + 0x10);
+        func_L01_0040A8C0(&a, &b, D_L01_001DE39C, 1, 0x5F20FF20, 0x5F20FF20, 0x5F20FF20, 0x5F20FF20, *(f32 *)(p + 0x1C), 1.0f, *(f32 *)(self + 0x48));
+        a = *(u128_t *)(p + 0x20);
+        b = *(u128_t *)(p + 0x10);
+        func_L01_0040A8C0(&a, &b, D_L01_001DE39C, 1, 0x5F20FFFF, 0x5F20FFFF, 0x5F20FFFF, 0x5F20FFFF, *(f32 *)(p + 0x1C) * 0.5f, 1.0f, -*(f32 *)(self + 0x48));
+        r = p + 0x20;
+        s = p + 0x10;
+        *(f32 *)(self + 0xF0) = func_0038DAB8(*(f32 *)(self + 0xF0), 0.10471975803375244f);
+        *(f32 *)(self + 0xF4) = func_0038DB00(*(f32 *)(self + 0xF4), 0.10471975803375244f);
+        func_003D9508(r, 0x31, 0x7F20FF20, 1, *(f32 *)(p + 0x1C) * 4.0f, 0.35f, *(f32 *)(self + 0xF0));
+        func_003D9508(r, 0x31, 0x7F20FF20, 1, *(f32 *)(p + 0x1C) * 4.0f, 0.35f, *(f32 *)(self + 0xF4));
+        angle = func_00382538();
+        func_003D9508(r, D_L01_001DE398, 0x5F20FF20, 1, *(f32 *)(p + 0x1C), 0.35f, angle);
+        size0 = *(f32 *)(p + 0x1C) * 1.5f;
+        angle = func_00382538();
+        func_003D9508(s, 0x39, 0xFF30FF20, 1, size0, 0.08f, angle);
+        size1 = *(f32 *)(p + 0x1C) * 2.0f;
+        angle = func_00382538();
+        func_003D9508(s, 0x39, 0x4F30FF20, 1, size1, 0.08f, angle);
+        size2 = *(f32 *)(p + 0x1C) * 2.5f;
+        angle = func_00382538();
+        func_003D9508(s, 0x31, 0x6060FF40, 1, size2, 0.08f, angle);
+    }
+}
+/* localdecomp:end func_L01_003AA120 */
 
 /* localdecomp:start func_L01_003AA618 */
 extern u8 D_L01_001DE498[8];

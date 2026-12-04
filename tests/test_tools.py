@@ -21,6 +21,7 @@ import check_repository  # noqa: E402
 import ee29  # noqa: E402
 import ee296  # noqa: E402
 import eeas  # noqa: E402
+import gen_bytematch_names  # noqa: E402
 import srcfiles  # noqa: E402
 import targets  # noqa: E402
 
@@ -289,6 +290,34 @@ class EntryPointTest(unittest.TestCase):
         text = (ROOT / "README.md").read_text()
         self.assertIn("bytematch.dev/OpenRAC/rac3-decomp.svg", text)
         self.assertNotIn("<!-- progress", text)
+
+
+class ByteMatchNamesTest(unittest.TestCase):
+    def test_source_owners_exclude_references(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory)
+            (source / "functions.c").write_text(
+                "extern void func_00300000(void);\n"
+                "/* localdecomp:start func_L01_00300100 */\n"
+                "void func_L01_00300100(void) { func_00300000(); }\n"
+                "/* localdecomp:end func_L01_00300100 */\n"
+                'INCLUDE_ASM("path", func_L01_00300200);\n'
+                'ASM_FUNC("path", func_00300300);\n'
+                'LINKER_REMNANT("path", func_00300400);\n',
+                newline="\n",
+            )
+            (source / "functions.s").write_text(
+                ".globl func_00300500\n"
+                "func_00300600:\n"
+                "    jal func_00300700\n",
+                newline="\n",
+            )
+            with patch.object(gen_bytematch_names, "SRC", source):
+                self.assertEqual(
+                    gen_bytematch_names.source_names(),
+                    {"func_L01_00300100", "func_L01_00300200", "func_00300300",
+                     "func_00300400", "func_00300600"},
+                )
 
 
 class RepositoryCheckTest(unittest.TestCase):

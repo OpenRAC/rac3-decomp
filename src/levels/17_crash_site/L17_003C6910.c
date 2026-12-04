@@ -126,4 +126,236 @@ void func_L17_003C6910(u8 *self) {
 }
 /* localdecomp:end func_L17_003C6910 */
 
-INCLUDE_ASM("asm/levels", func_L17_003C6DA0);
+/* localdecomp:start func_L17_003C6DA0 */
+extern u8 D_001A4BE0[];
+extern s32 D_001D545C;
+extern u8 D_L17_001E19E0[];
+extern s32 func_L01_00476498(void *, void *, s32 *, f32 *, s32, f32);
+extern f32 func_00382BC8(f32 *, f32, f32, f32, f32, f32);
+extern f32 func_00382C58(void *, f32, f32, f32, f32, f32);
+extern void func_0038CF68(void *, void *, f32);
+extern f32 func_0038CEA8(void *);
+extern void func_0038CE20(void *, void *, f32);
+extern f32 func_0038CE68(void *, void *);
+extern f32 func_0038D0C8(f32);
+extern void func_0038CE90(void *, void *, void *);
+extern void func_0038D890(void *, void *, void *, f32);
+
+typedef struct {
+    f32 look_ahead;
+    u8 p4[0x1C];
+    s32 path;
+    s32 route;
+    s32 positions;
+    s32 markers;
+    s32 mode;
+    s16 h34;
+    s16 sample_mode;
+    f32 sample_distance;
+    u8 b3C;
+} CS_3C6DA0;
+typedef union { vu0_q quad; f32 f[4]; } V_3C6DA0;
+typedef struct { s32 count; s32 reserved[3]; V_3C6DA0 point[0]; } CP_3C6DA0;
+
+static inline u8 *cam_view(s32 i) { return D_L17_001E19E0 + i * 0x460; }
+
+void func_L17_003C6DA0(u8 *self) {
+    vu0_v4 desired;
+    vu0_v4 eye_offset;
+    vu0_v4 direction;
+    vu0_v4 sampled;
+    vu0_v4 point;
+    vu0_v4 tangent;
+    vu0_v4 interpolated;
+    s32 selection_index;
+    f32 selection_distance;
+    s32 cursor_index;
+    f32 cursor_distance;
+    s32 advance_index;
+    f32 advance_distance;
+    s32 final_advance_index;
+    f32 final_advance_distance;
+    CP_3C6DA0 **path_slot;
+    CP_3C6DA0 *markers;
+    f32 look_ahead;
+    f32 angular_rate;
+    f32 position_rate;
+    f32 segment_length;
+    f32 duration;
+    f32 smoothed_angle;
+    s32 path_index;
+    s32 mode;
+    s32 i;
+    s32 previous;
+    s32 begin;
+    s32 end;
+    s32 steps;
+    f32 interpolation_distance;
+    f32 fraction;
+    CP_3C6DA0 *path0;
+    f32 path_distance;
+    f32 speed;
+    f32 travelled;
+    f32 target_distance;
+    s32 last;
+    s32 start;
+    f32 marker_look_ahead;
+    f32 sample_distance;
+    CP_3C6DA0 *other_path;
+    CP_3C6DA0 *look_path;
+    f32 direction_length;
+    f32 angle;
+    u8 *camera = self;
+    u8 *private = *(u8 **)(camera + 0x70);
+    u8 *turn = private + 0x30;
+    u8 *motion = private + 0x80;
+    u8 *run = private + 0x150;
+    CS_3C6DA0 *cs;
+    CP_3C6DA0 *hero_path;
+    s32 hero_index;
+    f32 hero_distance;
+    cs = (CS_3C6DA0 *)D_L17_001DE884[*(s16 *)(camera + 0x84)].f1C;
+    look_ahead = cs->look_ahead;
+    angular_rate = 0.01f;
+    position_rate = 0.01f;
+    path_index = cs->path;
+    if (cs->b3C) {
+        u8 *hero = D_001A4BE0;
+        hero_path = *(CP_3C6DA0 **)(hero + 0x690);
+        hero_index = *(s32 *)(hero + 0x694);
+        hero_distance = *(f32 *)(hero + 0x698);
+    } else {
+        u8 *hero = D_001A4BE0;
+        hero_path = *(CP_3C6DA0 **)(hero + 0x5D0);
+        hero_index = *(s32 *)(hero + 0x5D4);
+        hero_distance = *(f32 *)(hero + 0x5D8);
+    }
+    mode = cs->mode;
+    if (mode == 0) {
+        cursor_index = hero_index;
+        cursor_distance = hero_distance;
+        path_slot = (CP_3C6DA0 **)&D_L17_0021CD80[path_index];
+        *(f32 *)(run + 4) = hero_distance;
+        *(s32 *)(run + 0) = hero_index;
+        func_L01_00476498(*path_slot, &desired, (s32 *)run, (f32 *)(run + 4), 0, 1.0f);
+        *(vu0_q *)motion = *(vu0_q *)&desired;
+        path0 = *path_slot;
+        fraction = cursor_distance / hero_path->point[cursor_index].f[3];
+        interpolation_distance = path0->point[cursor_index].f[3];
+        interpolation_distance *= fraction;
+        vec_sub_ab(&tangent, &path0->point[cursor_index + 1], &path0->point[cursor_index]);
+        func_0038CF68(&point, &tangent, interpolation_distance);
+        vec_add_ba(&interpolated, &path0->point[cursor_index], &point);
+        *(f32 *)(camera + 0x30) = func_00382BC8((f32 *)private, *(f32 *)(camera + 0x30), interpolated.x, 0.01f, 0.175f, 0.0f);
+        *(f32 *)(camera + 0x34) = func_00382BC8((f32 *)(private + 4), *(f32 *)(camera + 0x34), interpolated.y, 0.01f, 0.175f, 0.0f);
+        *(f32 *)(camera + 0x38) = func_00382BC8((f32 *)(private + 8), *(f32 *)(camera + 0x38), interpolated.z, 0.01f, 0.175f, 0.0f);
+    } else if (mode == 2) {
+        CP_3C6DA0 *path2;
+        CP_3C6DA0 *route;
+        CP_3C6DA0 *positions;
+        path2 = (CP_3C6DA0 *)D_L17_0021CD80[cs->path];
+        route = (CP_3C6DA0 *)D_L17_001DED10[cs->route].f10;
+        positions = (CP_3C6DA0 *)D_L17_0021CD80[cs->positions];
+        markers = (CP_3C6DA0 *)D_L17_0021CD80[cs->markers];
+        previous = markers->count - 1;
+        for (i = 0; i < markers->count; i++) {
+            begin = (s32)markers->point[previous].f[3];
+            end = (s32)markers->point[i].f[3];
+            if (end < begin) {
+                if (hero_index >= begin || hero_index < end) break;
+            } else if (hero_index >= begin && hero_index < end) break;
+            previous = i;
+        }
+        *(s32 *)(run + 0x10) = i;
+        path_distance = 0.0f;
+        last = markers->count - 1;
+        previous = (i + last) % markers->count;
+        duration = markers->point[i].f[1];
+        segment_length = positions->point[i].f[1];
+        marker_look_ahead = markers->point[previous].f[0];
+        if (marker_look_ahead != 0.0f) look_ahead = marker_look_ahead;
+        start = (s32)markers->point[previous].f[3];
+        steps = hero_index - start;
+        if (steps < 0) steps += route->count;
+        for (i = 0; i < steps; i++)
+            path_distance += route->point[(start + i) % route->count].f[3];
+        path_distance += hero_distance;
+        travelled = path_distance / duration;
+        target_distance = segment_length * travelled;
+        selection_index = (s32)positions->point[previous].f[3];
+        selection_distance = 0.0f;
+        func_L01_00476498(path2, &point, &selection_index, &selection_distance, 1, target_distance);
+        speed = positions->point[previous].f[0];
+        if (speed <= 0.0f) speed = 0.01f;
+        else {
+            angular_rate *= speed;
+            speed *= 0.01f;
+        }
+        if (fabs_asm(*(f32 *)(private + 0x10) - speed) < 0.00015f)
+            *(f32 *)(private + 0x10) = speed;
+        else if (*(f32 *)(private + 0x10) < speed)
+            *(f32 *)(private + 0x10) += 0.00015f;
+        else
+            *(f32 *)(private + 0x10) -= 0.00015f;
+        *(f32 *)(camera + 0x30) = func_00382BC8((f32 *)private, *(f32 *)(camera + 0x30), point.x, *(f32 *)(private + 0x10), 0.175f, 0.0f);
+        *(f32 *)(camera + 0x34) = func_00382BC8((f32 *)(private + 4), *(f32 *)(camera + 0x34), point.y, *(f32 *)(private + 0x10), 0.175f, 0.0f);
+        *(f32 *)(camera + 0x38) = func_00382BC8((f32 *)(private + 8), *(f32 *)(camera + 0x38), point.z, *(f32 *)(private + 0x10), 0.175f, 0.0f);
+    } else {
+        other_path = (CP_3C6DA0 *)D_L17_0021CD80[path_index];
+        if (cs->route < 0) {
+            func_L01_00476B98(other_path, D_001A4BE0 + 0x80, &sampled, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
+            sample_distance = cs->sample_mode == 1 ? -(cs->sample_distance * 4.0f) : cs->sample_distance;
+            func_L01_00476498(other_path, &sampled, &cursor_index, &cursor_distance, 1, sample_distance);
+            *(vu0_q *)&desired = *(vu0_q *)&sampled;
+        } else {
+            sample_distance = cs->sample_distance;
+            advance_index = hero_index;
+            advance_distance = hero_distance;
+            func_L01_00476498(hero_path, &sampled, &advance_index, &advance_distance, 1, sample_distance);
+            func_L01_00476B98(other_path, &sampled, &desired, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
+        }
+        *(f32 *)(camera + 0x30) = func_00382BC8((f32 *)private, *(f32 *)(camera + 0x30), desired.x, position_rate, 0.175f, 0.0f);
+        *(f32 *)(camera + 0x34) = func_00382BC8((f32 *)(private + 4), *(f32 *)(camera + 0x34), desired.y, position_rate, 0.175f, 0.0f);
+        *(f32 *)(camera + 0x38) = func_00382BC8((f32 *)(private + 8), *(f32 *)(camera + 0x38), desired.z, position_rate, 0.175f, 0.0f);
+    }
+    if (cs->route < 0) {
+        look_path = (CP_3C6DA0 *)D_L17_0021CD80[cs->path];
+        func_L01_00476B98(look_path, D_001A4BE0 + 0x80, &point, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
+        if (D_001D545C == 14 && cs->mode == 0)
+            func_L01_00476498(look_path, &tangent, &cursor_index, &cursor_distance, 0, look_ahead);
+        else
+            func_L01_00476498(look_path, &tangent, &cursor_index, &cursor_distance, 1, look_ahead);
+        vec_sub_ba(&tangent, &tangent, &point);
+        vec_add_ab(&point, D_001A4BE0 + 0x80, &tangent);
+    } else {
+        final_advance_index = hero_index;
+        final_advance_distance = hero_distance;
+        func_L01_00476498(hero_path, &point, &final_advance_index, &final_advance_distance, 1, look_ahead);
+    }
+    func_0038CF68(&eye_offset, cam_view(*(s32 *)(camera + 0x94)) + 0x20, *(f32 *)(motion + 0x4C));
+    vec_add_ba(&sampled, &eye_offset, &point);
+    vec_sub_ba(&direction, &sampled, camera + 0x30);
+    {
+        direction_length = func_0038CEA8(&direction);
+        angle = 0.0f;
+        if (direction_length != 0.0f) {
+            func_0038CE20(&direction, &direction, 1.0f / direction_length);
+            angle = 1.5707964f - func_0038D0C8(func_0038CE68(&direction, camera));
+        }
+        if (fabs_asm(*(f32 *)(turn + 0x20) - angular_rate) < 0.00015f)
+            *(f32 *)(turn + 0x20) = angular_rate;
+        else if (*(f32 *)(turn + 0x20) < angular_rate)
+            *(f32 *)(turn + 0x20) += 0.00015f;
+        else
+            *(f32 *)(turn + 0x20) -= 0.00015f;
+        smoothed_angle = func_00382C58(turn + 0x34, 0.0f, angle, *(f32 *)(turn + 0x20), 0.175f, 0.0f);
+    }
+    func_0038CE90(&tangent, &direction, camera + 0x40);
+    func_0038D890(camera, camera + 0x40, &tangent, smoothed_angle);
+    func_0038CF68(camera + 0x40, camera, 1.0f);
+    func_0038CF68(camera, camera, 1.0f);
+    func_0038CE90(camera + 0x10, camera, cam_view(*(s32 *)(camera + 0x94)) + 0x20);
+    func_0038CF68(camera + 0x10, camera + 0x10, 1.0f);
+    func_0038CE90(camera + 0x20, camera + 0x10, camera);
+}
+/* localdecomp:end func_L17_003C6DA0 */

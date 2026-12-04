@@ -1,6 +1,206 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/levels", func_L10_003B5B48);
+/* localdecomp:start func_L10_003B5B48 */
+#include "vu0.h"
+typedef struct {
+    vu0_v4 pos;     /* 0x00 */
+    vu0_v4 vel;     /* 0x10 */
+    s32 life;       /* 0x20 */
+    s32 delay;      /* 0x24 */
+    s32 pad28[2];
+} Dust_003B5B48;
+
+typedef struct {
+    f32 x, y, z;
+    u8 padC[0x10];
+    u8 b1C;
+    u8 b1D;
+    u8 pad1E[2];
+} Mark_003B5B48;
+
+extern f32 D_L10_001DEC58;
+__asm__(".extern D_L10_001DEC58, 16");
+typedef struct { u8 pad[0x34]; s32 state; } Sc_3B5B48;
+extern Sc_3B5B48 D_L10_001E5F00;
+extern Mark_003B5B48 *D_L10_001E0154;
+extern Mark_003B5B48 *D_L10_001E0158;
+extern u8 D_L10_0023A300[];
+typedef struct { u8 pad[0x184]; u8 *p184; } S_21EB98;
+extern S_21EB98 D_L10_0021EB98;
+extern Dust_003B5B48 D_L10_002A1F20[4];
+extern s32 D_L10_001E1500;
+extern s32 D_L10_001E1510;
+
+static __inline__ void vcopy_3B5B48(vu0_v4 *d, vu0_v4 *s) { *(vu0_q *)d = *(vu0_q *)s; }
+void func_L10_003B5B48(void *arg) {
+    extern f32 func_003824E0(f32, f32);
+    extern s32 func_00382498(s32, s32);
+    extern s32 func_00382468(s32);
+    extern f32 func_L01_00443A18(f32, f32);
+    extern void func_0038CE20(void *, void *, f32);
+    extern void func_0038CF68(void *, void *, f32);
+    extern void func_L01_0044FB80(void *, void *, f32, f32, f32);
+    extern u8 *func_L01_00475C60(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern void func_003C4C18(void *, f32);
+    extern s32 func_L01_004AAC98(s32, s32, void *, s32);
+    s32 st;
+    s32 i;
+
+    st = D_L10_001E5F00.state;
+    if (st == 1) {
+        vu0_v4 mn;
+        vu0_v4 mx;
+        vu0_v4 c;
+        vu0_v4 center;
+        vu0_v4 size;
+        Mark_003B5B48 *r;
+        s32 cnt;
+
+        cnt = 0;
+        for (r = D_L10_001E0154; r < D_L10_001E0158; r++) {
+            r->b1C = 0xFF;
+            if (D_L10_0023A300[0x1834] == r->b1D) {
+                cnt++;
+            }
+        }
+        mx.z = mx.y = mx.x = -9999.0f;
+        mn.z = mn.y = mn.x = 9999.0f;
+        if (cnt != 0) {
+            Mark_003B5B48 *q;
+            for (q = D_L10_001E0154; q < D_L10_001E0158; q++) {
+                if (D_L10_0023A300[0x1834] == q->b1D) {
+                    c.x = q->x;
+                    c.y = q->y;
+                    c.z = q->z;
+                    if (c.x > mx.x) mx.x = c.x;
+                    if (c.y > mx.y) mx.y = c.y;
+                    if (c.z > mx.z) mx.z = c.z;
+                    if (c.x < mn.x) mn.x = c.x;
+                    if (c.y < mn.y) mn.y = c.y;
+                    if (c.z < mn.z) mn.z = c.z;
+                }
+            }
+        }
+        center = mx;
+        size = mx;
+        center.x = mn.x;
+        vec_sub_ab(&D_L10_001E1510, &size, &center);
+        center.y = (mx.y + mn.y) * 0.5f;
+        center.z = (mx.z + mn.z) * 0.5f;
+        *(vu0_v4 *)&D_L10_001E1500 = center;
+        for (i = 0; i < 4; i++) {
+            D_L10_002A1F20[i].life = 0;
+            D_L10_002A1F20[i].delay = 0;
+        }
+    } else if ((u32)(st - 0x149) < 5) {
+        D_L10_001DEC58 = (f32)(st - 0x149) / 5.0f;
+    } else if ((u32)(st - 0x14E) < 10) {
+        D_L10_001DEC58 = (f32)(0x157 - st) / 10.0f;
+        if (1.0f < D_L10_001DEC58) {
+            D_L10_001DEC58 = 1.0f;
+        }
+    }
+    if (D_L10_001E5F00.state < 0x3B) {
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+                vu0_v4 t;
+        vu0_v4 d;
+        u8 *res;
+
+        if (D_L10_002A1F20[i].life == 0 && D_L10_002A1F20[i].delay == 0) {
+            s32 n;
+            s32 k;
+            f32 g;
+            f32 a0, b0;
+
+            D_L10_002A1F20[i].life = func_00382498(20, 25);
+            D_L10_002A1F20[i].delay = func_00382498(10, 5);
+            func_0038CE20(&t, &D_L10_001E1510, func_003824E0(0.0f, 1.8f));
+            vec_add_ba(&D_L10_002A1F20[i].pos, &D_L10_001E1500, &t);
+            qzero(&D_L10_002A1F20[i].vel);
+            a0 = func_003824E0(25.0f, 30.0f);
+            b0 = func_003824E0(-3.1415927f, 3.1415927f);
+            func_L01_0044FB80(&D_L10_002A1F20[i].vel, &D_L10_002A1F20[i].vel, a0, b0, func_003824E0(-3.1415927f, 3.1415927f));
+            D_L10_002A1F20[i].vel.x = 0.0f;
+            vec_add_ab(&D_L10_002A1F20[i].pos, &D_L10_002A1F20[i].pos, &D_L10_002A1F20[i].vel);
+            func_0038CF68(&D_L10_002A1F20[i].vel, &D_L10_002A1F20[i].vel, func_003824E0(4.0f, 6.0f));
+            n = func_00382498(20, 30);
+            g = func_003824E0(0.0f, 0.25f);
+            for (k = 0; k < n; k++) {
+                s32 lt;
+                f32 a, b, s, h;
+
+                lt = (func_00382498(90, 120) * 5 + 2) / 6;
+                a = func_003824E0(15.0f, 18.0f);
+                b = a + a;
+                vcopy_3B5B48(&t, &D_L10_002A1F20[i].pos);
+                s = func_003824E0(10.0f, 14.0f);
+                h = func_003824E0(-3.1415927f, 3.1415927f);
+                func_L01_0044FB80(&t, &t, s, h, func_003824E0(-3.1415927f, 3.1415927f));
+                vec_sub_ab(&d, &t, &D_L10_002A1F20[i].pos);
+                func_0038CF68(&d, &d, g);
+                d.z += func_003824E0(0.0f, 0.2f);
+                res = func_L01_00475C60(&t, &d, lt, func_00382498(-1, 1), 0x7F407FFF, 0x1020FF,
+                                        a * 210000.0f, b * 210000.0f, 0.0f, 0);
+                if (res != 0) {
+                    res[9] = 0xF2;
+                    res[2] = D_L10_0021EB98.p184[3];
+                    if (func_00382468(2) == 0) {
+                        res[3] = 0x44;
+                    }
+                }
+                if (func_00382468(2) == 0) {
+                    s32 lt2, life2;
+
+                    func_0038CF68(&d, &d, func_003824E0(1.5f, 3.0f));
+                    lt2 = func_L01_00443A18(2.0f, 5.0f);
+                    life2 = (func_00382498(40, 65) * 5 + 2) / 6;
+                    res = func_L01_004713C8(&t, &d, life2, 0x7F407FFF, lt2, 0x7F, 0x7F,
+                                            func_003824E0(2.0f, 5.0f) * 210000.0f, 0.0f, 0.0f, 1);
+                    if (res != 0) {
+                        res[9] = 0xF2;
+                        if (func_00382468(2) == 0) {
+                            res[3] = 0x44;
+                        }
+                    }
+                }
+            }
+            func_L01_004AAC98(0, 0, arg, 0x1F7B);
+        } else if (D_L10_002A1F20[i].life > 0) {
+            D_L10_002A1F20[i].life--;
+            if (D_L10_002A1F20[i].life >= 11) {
+                s32 lt;
+                f32 a, b, f;
+
+                t = D_L10_002A1F20[i].pos;
+                qzero(&d);
+                func_003C4C18(&d, 0.15f);
+                d.z += func_003824E0(0.0f, 0.2f);
+                lt = (func_00382498(50, 70) * 5 + 2) / 6;
+                a = func_003824E0(16.0f, 20.0f);
+                b = a + a;
+                f = (f32)D_L10_002A1F20[i].life / 20.0f * 0.8f + 0.2f;
+                a *= f;
+                b *= f;
+                res = func_L01_00475C60(&t, &d, lt, func_00382498(-1, 1), 0x7F407FFF, 0x1020FF,
+                                        a * 210000.0f, b * 210000.0f, 0.0f, 0);
+                if (res != 0) {
+                    res[9] = 0xF2;
+                    res[2] = D_L10_0021EB98.p184[3];
+                    if (func_00382468(2) == 0) {
+                        res[3] = 0x44;
+                    }
+                }
+                vec_add_ab(&D_L10_002A1F20[i].pos, &D_L10_002A1F20[i].vel, &D_L10_002A1F20[i].pos);
+            }
+        } else {
+            D_L10_002A1F20[i].delay--;
+        }
+    }
+}
+/* localdecomp:end func_L10_003B5B48 */
 
 /* localdecomp:start func_L10_003B64C8 */
 typedef int u128_t __attribute__((mode(TI)));

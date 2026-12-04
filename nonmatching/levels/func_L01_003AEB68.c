@@ -1,3 +1,16 @@
+/* w16s (2026-12-03, 41 -> 33, all 10 places): the uv tables are `const f32` (an unchanging read has no anti-dependence on the
+ * q.uv stores, so sched2 issues `lwc1 $f0,0x1c($s2)` first in both scroll loops, as retail). Needs the file's declaration
+ * `extern void func_L01_003AEB68(void);` (L01_003AC8C0.c:1026) changed to `extern void func_L01_003AEB68(u8 *);`; all 24 other
+ * functions of the file still match with it. Left (33): (1) $fp/$s7: obj+0x10 (pseudo 371) and the &f copy (376) tie at
+ * 3 refs / 256 live, the lower pseudo wins $s7; PRE numbers them by gcse hash bucket ((13258+regno+off) % N, N=159 here:
+ * 34 vs 95). Retail's order needs N in {151,149,143,141,...} (max_cuid 300-303 / 296-299 ..., about 15-20 fewer insns at gcse)
+ * or 179 (+40); a probe with extra code at N=179 gives $fp. No natural shape found (spark / quad-header inline helpers do
+ * not change N). (2) block after the first func_0038CF68: retail stores cam1 (sp+0x100) BEFORE d (sp+0xd0); with vu0.h's
+ * BLKmode "m" operands every stack store conflicts (memrefs_conflict_p: size 0), so that order is impossible; retail's
+ * stores must be TImode there. A per-site TImode/BLKmode sweep (review_ti28.c, 1024+153 forms) gives 28 at best
+ * (d = a + d with TI loads+store, cam1 TI store, e TI loads) - per-site arbitrary, not submitted as honest. Per-variable
+ * TI types (512 forms) and an explicit asm block in retail's order (spills) were worse. (3) second half: retail loads CAM
+ * for e before the cam3 copy's load (same mechanism). */
 /* r2h (2026-11-30, nobetter, 41 with the (u8 *) declaration): scroll loops with a block-local f32 of s->f1C (41), the
  * v store first (57), table pair through a UV view (232), all three values in locals (47), a count-down index (60);
  * obj+0x10 as a pointer local for all uses (116), for the sparks only (41), vec_copy / u128 copy of a (47 / 41).
@@ -20,8 +33,8 @@ typedef struct { f32 u, v; } UV_003AEB68;
 typedef struct { vu0_v4 p[4]; s32 c[4]; UV_003AEB68 uv[4]; long l70, l78, l80, l88; } Q_003AEB68;
 typedef struct { u8 p0[0x1C]; f32 f1C; } S_003AEB68;
 extern s32 D_L01_001DBCA0;
-extern f32 D_L01_001DE4F8_003AEB68[2];
-extern f32 D_L01_001DE4FC_003AEB68[2];
+extern const f32 D_L01_001DE4F8_003AEB68[2];
+extern const f32 D_L01_001DE4FC_003AEB68[2];
 extern u8 D_L01_001E29C0_003AEB68[];
 extern s32 D_L01_001DE4E0;
 extern s32 D_L01_001DE4D8;

@@ -1,3 +1,24 @@
+/* w7a (2026-12-02): check.py 1031 -> 788 at level_01 (same at 02, 03); aligned diff 353/350 -> 269/269 lines;
+ * now 1375 words like retail. Plain C, file's line, no flags/divs changes. What changed (each verified):
+ * - third weapon-level read in its own block variable (the shared j put it in $s1 across calls);
+ * - lock-on volley: the five have-limit breaks as one || condition. Separate `if (..) break;`s made
+ *   expand_end_loop treat them as loop exit tests and roll them to the bottom (stmt.c, 30-insn scan),
+ *   so the exit test had a call and jump.c could not duplicate it; retail has the guard + bottom test;
+ * - n: `n = 15; if ((u32)(level - 2) < 2) n = 12; else if (level >= 4) n = 10;` gives retail's
+ *   beqz/li 15/b/li 12 shape and moves the func_003A52A0(0, 0) block to retail's spot;
+ * - release burst: ang as an if / else if / else chain (no hoisted -107), each arm sets ang and the
+ *   scale s, one func_0038CF68 after the chain (retail's shared move/jal/move tail, mul in each arm);
+ * - the D_L01_001E17F8 clear through a pointer from &D_L01_001E17F8[1] (retail's D_001E17FC + 4 form);
+ * - the lock-on loop counter is its own variable (k2); splitting the first beam loop's i too gives
+ *   1375 words but worse allocation (aligned 329), kept shared.
+ * Evidence not reproduced: retail computes `sltiu $s2, (level - 2), 2` before the D_L01_001E17D8 loop
+ * and never uses it: a test on mid inside that loop whose arms jump2 cross-jumped away. Writing three
+ * identical arms reproduces it (check 1025, aligned 248/246) but that is identical-arm steering, so not here.
+ * Still open: $s0 = %hi(D_001425C0) (here gcse links all four level reads into one pseudo; retail's
+ * fourth read, in the query loop, rematerialises lui, so its pseudo dies after read 3 and wins $s0 over
+ * %hi(D_L01_002C5600)); the first beam loop does not hoist &D_001A4BE0 into $s7 or form madd for p;
+ * the second beam loop hoists &D_L01_001E1800 where retail does not; stack slots of the spilled
+ * &vars->v10/&vars->v30/&count/level-2 pseudos (retail 0x80/0x84/0x78/0x7C) and general allocation. */
 /* func_L01_00320088 (Claude wave 14 r64, 2026-11-28). First draft kept here. */
 /* w7c (2026-11-30): the three weapon-level reads written as the file's ((Weapon_0031CCE8 *)D_L01_002C5600)[D_001425C0[0x47]].level: the same bytes (retail's $s0 = %hi(D_001425C0) is gcse's choice of high half, here %hi(D_L01_002C5600)). */
 /* PAL near miss (wave 14 r64, a new first draft; the k8 Opus draft its README row names is not in nonmatching/):
@@ -97,8 +118,10 @@ extern u8 D_001A30B0[];
 extern vu0_v4 D_L01_001E29E0_00320088[];
 extern Filter_00320088 D_L01_001DC990;
 extern u8 D_L01_002AE910[];
-extern vu0_v4 D_L01_00276AA0_00320088[];
-extern vu0_v4 D_L01_00276D20_00320088[];
+typedef struct { u8 b[320]; } E320_00320088;
+typedef struct { u8 b[160]; } E160_00320088;
+extern E320_00320088 D_L01_00276AA0_00320088[];
+extern E160_00320088 D_L01_00276D20_00320088[];
 extern vu0_v4 D_L01_002769C0_00320088[];
 extern vu0_v4 D_L01_00276A30_00320088[];
 extern u8 *D_L01_001E17B8_00320088[];
@@ -154,8 +177,7 @@ void func_L01_00320088(Moby_00320088 *m) {
     s32 beam;
     u8 *slot;
     f32 grow;
-    s32 i;
-    s32 j;
+    s32 i, j, k2, k4, k5;
 
     level = ((Row_00320088 *)((s32)D_L01_002C5600 + D_001425C0[0x47] * 0xF0))->level;
     if (level == 0) {
@@ -197,13 +219,15 @@ void func_L01_00320088(Moby_00320088 *m) {
     if (m->b42 == m->b43 && (m->b60 & 2)) {
         func_L01_00444F38(m, 1, 0, 2, 0);
     }
-    j = ((Row_00320088 *)((s32)D_L01_002C5600 + D_001425C0[0x47] * 0xF0))->level;
-    if (j == 2) {
-        m->h7C = 3;
-    } else if (j == 1) {
-        m->h7C = 1;
-    } else if ((u32)j > 2) {
-        m->h7C = 7;
+    {
+        s32 lv = ((Row_00320088 *)((s32)D_L01_002C5600 + D_001425C0[0x47] * 0xF0))->level;
+        if (lv == 2) {
+            m->h7C = 3;
+        } else if (lv == 1) {
+            m->h7C = 1;
+        } else if ((u32)lv > 2) {
+            m->h7C = 7;
+        }
     }
     func_003C2F58(m, 0, &at);
     *(vu0_q *)&vars->v10 = *(vu0_q *)&at;
@@ -247,6 +271,7 @@ void func_L01_00320088(Moby_00320088 *m) {
     if ((*(s32 *)(D_001D52FC + 0x1A0) & D_001A4BE0.fireButton) && func_L01_005119E0(-1) && D_L01_001DC970 == 0 &&
         D_001A4BE0.noFiring == 0 && D_L01_001D6694 == 0 && D_001A4BE0.state != 0x74) {
         s32 n;
+        s32 have;
 
         D_L01_001E17B0_00320088++;
         if (D_L01_001E17B0_00320088 > 150) {
@@ -285,7 +310,7 @@ void func_L01_00320088(Moby_00320088 *m) {
                         func_0038CF68((f32 *)&b, (s32)&b, -func_003824E0(1.0f, 4.0f) + grow);
                         vec_add_ab(&b, &vars->v10, &b);
                         func_003C2F58(m, 1, &c);
-                        p = (f32 *)&D_L01_00276AA0_00320088[i * 20];
+                        p = (f32 *)&D_L01_00276AA0_00320088[i];
                         for (j = 0; j < 20; j++) {
                             k = j * 0.05f;
                             if (j == 19) {
@@ -327,7 +352,7 @@ void func_L01_00320088(Moby_00320088 *m) {
                             vec_sub_ba(&b, &D_L01_001E1800_00320088[i], &vars->v10);
                             func_0038CF68((f32 *)&b, (s32)&b, func_003824E0(1.0f, 4.0f) + grow);
                             vec_add_ab(&b, &vars->v10, &b);
-                            p = (f32 *)&D_L01_00276D20_00320088[i * 10];
+                            p = (f32 *)&D_L01_00276D20_00320088[i];
                             for (j = 0; j < 10; j++) {
                                 k = j * 0.1f;
                                 if (j == 9) {
@@ -356,36 +381,23 @@ void func_L01_00320088(Moby_00320088 *m) {
             func_0038CF68((f32 *)&vars->v30, (s32)&vars->v30, 1.0f);
             func_L01_004501E8(&vars->v10, &vars->v30, 0.34906584f, 0.34906584f, &count, &a, 8, 0, 32.0f,
                               0.34906584f, 0.34906584f, 0, &c, 1, -1, 0);
+            n = 15;
             if ((u32)(level - 2) < 2) {
                 n = 12;
-            } else {
-                n = 15;
-                if (level >= 4) {
-                    n = 10;
-                }
+            } else if (level >= 4) {
+                n = 10;
             }
             if (count > 0 && (D_L01_001E17B0_00320088 % n == 0 || D_L01_001E17B0_00320088 == 150)) {
                 if (count > 8) {
                     count = 8;
                 }
-                for (i = 0; i < count; i++) {
-                    s32 have = func_L01_003220A0(m);
-                    if (level == 0 && have >= 3) {
+                for (k2 = 0; k2 < count; k2++) {
+                    have = func_L01_003220A0(m);
+                    if ((level == 0 && have >= 3) || (level == 1 && have >= 4) || (level == 2 && have >= 5) ||
+                        (level == 3 && have >= 6) || (level == 4 && have >= 7)) {
                         break;
                     }
-                    if (level == 1 && have >= 4) {
-                        break;
-                    }
-                    if (level == 2 && have >= 5) {
-                        break;
-                    }
-                    if (level == 3 && have >= 6) {
-                        break;
-                    }
-                    if (level == 4 && have >= 7) {
-                        break;
-                    }
-                    if (func_L01_00321F88(((u8 **)&a)[i])) {
+                    if (func_L01_00321F88(((u8 **)&a)[k2])) {
                         func_003A52A0(0, 0, (u8 *)m);
                         break;
                     }
@@ -430,11 +442,10 @@ void func_L01_00320088(Moby_00320088 *m) {
             vec_sub_ab(&vars->v20, &vars->v20, &vars->v10);
             if (small) {
                 ang = -107.0f;
+            } else if ((u32)(level - 2) < 2) {
+                ang = -80.0f;
             } else {
                 ang = -60.0f;
-                if ((u32)(level - 2) < 2) {
-                    ang = -80.0f;
-                }
             }
             func_0038D890(&vars->v20, &vars->v20, &vars->v30, ang * 0.017453292f);
             len = func_0038CEA8(&vars->v20);
@@ -442,26 +453,31 @@ void func_L01_00320088(Moby_00320088 *m) {
             if (func_L01_00322180()) {
                 D_L01_001E1820_00320088 = func_003824E0(0.05f, 0.1f);
             }
-            mid = (u32)(level - 2) < 2;
             for (i = 0; i < D_L01_001DC940; i++) {
+                f32 s;
+
                 if (small) {
                     ang += 107.0f;
-                    func_0038CF68((f32 *)&vars->v20, (s32)&vars->v20, len * D_L01_001E1820_00320088);
-                } else if (mid) {
+                    s = len * D_L01_001E1820_00320088;
+                } else if ((u32)(level - 2) < 2) {
                     ang += 52.5f;
-                    func_0038CF68((f32 *)&vars->v20, (s32)&vars->v20, len * D_L01_001E1820_00320088);
+                    s = len * D_L01_001E1820_00320088;
                 } else {
                     ang += 30.0f;
-                    func_0038CF68((f32 *)&vars->v20, (s32)&vars->v20, len * 0.35f);
+                    s = len * 0.35f;
                 }
+                func_0038CF68((f32 *)&vars->v20, (s32)&vars->v20, s);
                 func_0038D890(&D_L01_002769C0_00320088[i], &vars->v20, &vars->v30, ang * 0.017453292f);
                 vec_add_ba(&D_L01_002769C0_00320088[i], &vars->v10, &D_L01_002769C0_00320088[i]);
             }
-            for (i = 0; i < D_L01_001DC940; i++) {
-                D_L01_001E17D8_00320088[i] = i * 2 + func_00382468(8);
+            for (k4 = 0; k4 < D_L01_001DC940; k4++) {
+                D_L01_001E17D8_00320088[k4] = k4 * 2 + func_00382468(8);
             }
-            for (i = 1; i >= 0; i--) {
-                D_L01_001E17F8_00320088[i] = 0;
+            {
+                s32 *p5 = &D_L01_001E17F8_00320088[1];
+                for (k5 = 1; k5 >= 0; k5--) {
+                    *p5-- = 0;
+                }
             }
             func_L01_00321608((u8 *)m);
             D_L01_001E17A8_00320088 = 90;

@@ -1,15 +1,19 @@
-/* w5c (2026-11-30): measured 308 with the file's line, -fno-opt-stack and the sq_ra row. height through a local copy h: 364; the D_L01_001D673C_004566F8 test inverted (add first, call in the else) in both id arms: 308, same bytes. */
-/* func_L01_00456C98 (Claude wave 14 r51, 2026-11-28). Replaces the earlier draft of this function (near miss (open-rac-engine names it enemy_find_target)). */
-/* func_L01_00456C98 (enemy_find_target): 325 diff with the file's flags (wave 14 r51; the round-13 draft had
- * 337). Change against it: the id != -1 path is written with nested ifs and the single `return out->valid`
- * at the end instead of early returns, so the skip label of `same && kind` has one use and cse keeps the hero
- * base of the first compare in $a0 for the second one, as retail (the mode != 0 path now matches up to the
- * D_L01_001D673C test). Still differs: the saves (retail sq/lq in 16-byte slots, frame 0xF0: the function
- * needs the existing line `-O2 -G8 -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2` (as
- * src/levels/shared/L01_003F79D8.c) plus an sq_ra_funcs row; 0x456C98-0x4572B0 starts and ends 8-aligned);
- * $f21/$f22 hold height/scale the other way round; and cross-jumping merges the three
- * func_L01_00450E48 calls into one here where retail keeps the call of the mode == 0 site (shared with the
- * mode site) and of the best-target site, the add tail being the shared one. */
+/* func_L01_00456C98 (w13g, 2026-12-03): 42 diff at all 27 places with the cut line
+ * -O2 -G8 -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2 + sq_ra row (74 with the file's -fopt-stack line; was 308/325).
+ * Changes vs the wave-14 draft:
+ * - func_L01_004566F8 called as (a, b, f32 scale, c, d, e, g): fixes the arg order at all four calls. The definition
+ *   matches with scale 3rd too, and func_L01_00456910 then matches calling it directly (no cast). Proper fix: change the
+ *   definition's order; here a per-caller name func_L01_004566F8_00456C98.
+ * - func_L01_00456910 called with scale first (any position 0-6 gives the same bytes; definition matches with scale first).
+ *   Per-caller name func_L01_00456910_00456C98. This also makes scale's live length tie height's (207/207).
+ * - like the matched sibling func_L24_0043C3B0: the id path ends with its own `return out->valid;`, its two D_673C tests are
+ *   `if (!D) add; else call;`, the best-target test `if (D) call; else add;`: the best tail now matches (own call kept).
+ * - mode == 0 arm stores in order valid, kind, kind, target (best of all 72 store orders of both arms).
+ * Left: $f21/$f22 height/scale swap (12 lines; priorities tie 3*9/207, lower pseudo = height wins; retail needs scale
+ *   strictly ahead; else-path statement order, param order with ints in between, -fno-gcse: no help);
+ *   mode == 0 arm local regs (kind2 v1 vs v0, hero load v0 vs v1, sw target late) and so the mode != 0 call merges into
+ *   the best call's tail instead of fully into the mode == 0 call (retail). A `return out->valid;` at the end of the mode != 0 arm
+ *   over-merges (376 insns) until those arm regs match. */
 #include "common.h"
 
 /* localdecomp:start func_L01_00456C98 */
@@ -25,6 +29,8 @@ typedef struct {
 extern s32 D_L01_001D6694;
 extern void func_L01_00450E48(void *, void *, f32, f32, f32);
 extern M_453408 *func_L01_00456910(M_453408 *source, s32 index, s32 *out, s32 team, s32 c, s32 d, s32 check, s32 g, f32 scale);
+extern f32 func_L01_004566F8_00456C98(M_453408 *a, M_453408 *b, f32 scale, s32 c, s32 d, s32 e, s32 g);
+extern M_453408 *func_L01_00456910_00456C98(f32 scale, M_453408 *source, s32 index, s32 *out, s32 team, s32 c, s32 d, s32 check, s32 g);
 extern int func_L01_00456B40(u8 *p, u8 *q, f32 f12, f32 f13);
 
 s32 func_L01_00456C98(u8 *obj, s32 id, void *position, s32 force, s32 mode, s32 same, s32 team, s32 option, f32 radius, f32 height, f32 scale, u8 ray, u8 extra) {
@@ -51,7 +57,7 @@ s32 func_L01_00456C98(u8 *obj, s32 id, void *position, s32 force, s32 mode, s32 
         if (((H_00456C98 *)&D_001A4BE0)->state == 116) return 0;
     }
     if (id != -1) {
-        item = (u8 *)func_L01_00456910((M_453408 *)obj, id, &kind, team, mode, option, ray, extra, scale);
+        item = (u8 *)func_L01_00456910_00456C98(scale, (M_453408 *)obj, id, &kind, team, mode, option, ray, extra);
         if (item) {
             if (mode) {
                 if (item != ((H_00456C98 *)&D_001A4BE0)->moby
@@ -63,28 +69,29 @@ s32 func_L01_00456C98(u8 *obj, s32 id, void *position, s32 force, s32 mode, s32 
                         out->pos = *(Q_00456C98 *)(item + 0x10);
                         vars = func_00382348((M_453408 *)item);
                         if (vars) {
-                            if (D_L01_001D673C_004566F8) func_L01_00450E48(item, out, 0.0f, 0.0f, *(f32 *)((u8 *)vars + 0x10));
-                            else *(f32 *)((u8 *)out + 8) += *(f32 *)((u8 *)vars + 0x10);
+                            if (!D_L01_001D673C_004566F8) *(f32 *)((u8 *)out + 8) += *(f32 *)((u8 *)vars + 0x10);
+                            else func_L01_00450E48(item, out, 0.0f, 0.0f, *(f32 *)((u8 *)vars + 0x10));
                         }
                     }
                 }
             } else {
                 if (!(same && *(s16 *)(item + 0xAA) == *(s16 *)(obj + 0xAA))) {
-                    out->target = item;
                     out->valid = 1;
                     out->kind = *(u16 *)&kind;
                     out->kind = *(u16 *)&kind;
+                    out->target = item;
                     if (item != ((H_00456C98 *)&D_001A4BE0)->moby) {
                         out->pos = *(Q_00456C98 *)(item + 0x10);
                         vars = func_00382348((M_453408 *)item);
                         if (vars) {
-                            if (D_L01_001D673C_004566F8) func_L01_00450E48(item, out, 0.0f, 0.0f, *(f32 *)((u8 *)vars + 0x10));
-                            else *(f32 *)((u8 *)out + 8) += *(f32 *)((u8 *)vars + 0x10);
+                            if (!D_L01_001D673C_004566F8) *(f32 *)((u8 *)out + 8) += *(f32 *)((u8 *)vars + 0x10);
+                            else func_L01_00450E48(item, out, 0.0f, 0.0f, *(f32 *)((u8 *)vars + 0x10));
                         }
                     }
                 }
             }
         }
+        return out->valid;
     } else {
         if (((H_00456C98 *)&D_001A4BE0)->state == 49) height = 60.0f;
         distance = 9999999.0f;
@@ -93,7 +100,7 @@ s32 func_L01_00456C98(u8 *obj, s32 id, void *position, s32 force, s32 mode, s32 
         if (!mode) {
             item = ((H_00456C98 *)&D_001A4BE0)->moby;
             if (func_L01_00456B40(item, (u8 *)origin, radius, height)) {
-                score = func_L01_004566F8((M_453408 *)obj, (M_453408 *)item, 0, 0, ray, extra, scale);
+                score = func_L01_004566F8_00456C98((M_453408 *)obj, (M_453408 *)item, scale, 0, 0, ray, extra);
                 if (score < distance) { best = item; best_kind = 1; distance = score; }
             }
         }
@@ -102,7 +109,7 @@ s32 func_L01_00456C98(u8 *obj, s32 id, void *position, s32 force, s32 mode, s32 
                 item = D_L01_001E001C + (D_L01_001E0180_00456270[i] << 8);
                 if (item && *(s16 *)(item + 0xAA) == 203 && item[0x20] != 254 && item[0x20] != 253 && item[0x20] == 3) {
                     if (func_L01_00456B40(item, (u8 *)origin, radius, height)) {
-                        score = func_L01_004566F8((M_453408 *)obj, (M_453408 *)item, mode, 0, ray, extra, scale);
+                        score = func_L01_004566F8_00456C98((M_453408 *)obj, (M_453408 *)item, scale, mode, 0, ray, extra);
                         if (score < distance) { best = item; best_kind = 2; distance = score; }
                     }
                 }
@@ -112,7 +119,7 @@ s32 func_L01_00456C98(u8 *obj, s32 id, void *position, s32 force, s32 mode, s32 
             item = D_L01_001EFFE8[i];
             if (same && *(s16 *)(item + 0xAA) == *(s16 *)(obj + 0xAA)) continue;
             if (func_L01_00456B40(item, (u8 *)origin, radius, height) && item && item[0x20] != 254 && item[0x20] != 253 && item != obj) {
-                score = func_L01_004566F8((M_453408 *)obj, (M_453408 *)item, mode, 0, ray, extra, scale);
+                score = func_L01_004566F8_00456C98((M_453408 *)obj, (M_453408 *)item, scale, mode, 0, ray, extra);
                 if (score < distance) {
                     if (team) {
                         if (D_L01_001F01E8[i] != team) continue;
@@ -126,7 +133,7 @@ s32 func_L01_00456C98(u8 *obj, s32 id, void *position, s32 force, s32 mode, s32 
                 item = D_L01_001E001C + (D_L01_001E01C0[i] << 8);
                 if (item && *(s16 *)(item + 0xAA) == 7107 && item[0x20] != 254 && item[0x20] != 253) {
                     if (func_L01_00456B40(item, (u8 *)origin, radius, height)) {
-                        score = func_L01_004566F8((M_453408 *)obj, (M_453408 *)item, mode, 0, ray, extra, scale);
+                        score = func_L01_004566F8_00456C98((M_453408 *)obj, (M_453408 *)item, scale, mode, 0, ray, extra);
                         if (score < distance) { best = item; best_kind = 4; distance = score; }
                     }
                 }

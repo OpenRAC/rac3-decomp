@@ -1,3 +1,17 @@
+/* w16p (2026-12-03): 76 check.py diff at all 34 places (was 92 in level 01, 99-102 elsewhere; 81 aligned
+   lines, was 93). The old 46 was a different metric and did not depend on a steering form.
+   - D_L01_001DFD38 is D_L01_001DFD34[1] in small data, as func_L01_003D0D48 declares it. Small data at
+     an offset is never put in a delay slot, so `= 0` stays before the b and the b takes item++ as retail.
+   - Level names for the callees (func_L01_0047B388, _004AAD58, _0040DFC0, _00443C30, _00443948) and the
+     $gp slots (D_L01_001DFB40_005138F8, D_L01_001DC088): the per-place splits are gone.
+   Left (all in the 41A4F0 block): cse1 still drops the second is_weapon test, so A is movz (not branchy)
+   and the rows after it reuse a register. When the test is kept ((s8) cast; switch on is_weapon; both
+   steering), loop.c no longer hoists the 1 of the D_L01_001DFD34[1] = 1 store (life 1, no partner
+   constants: in this draft its partners are movn's 1s), so base and 240 take $fp/$s7.
+   Tried, no help: rac2's helpers (hero_update_collection_progress, rac2 src/levels/shared/
+   L00_002D3798-g8.c: unlocked(e,i)/owned(i) inlines, upgrade code in both arms), an inline returning u8,
+   a u8 parameter (loads level too early), `s32 n = func_L01_00418D48(item)` for retail's move $v1,$v0.
+   volatile on the flag also fixes the store but is banned. */
 /* s2 (2026-11-30): 54 -> 46 aligned differences (difflib over check.py's two columns) from declarations alone: D_001D4C40 declared in .sdata. Found by a sweep over each extern's .sdata attribute, .extern size line, callee return type (a value call sets $v0/$f0, which changes the scheduler's dependent counts) and callee parameter order. */
 /* r2h (2026-11-30): 115 (was 178): the Nano-pak block reads D_001426E0[0xD3] in place at every use (no nano local)
  * and the else arm adds it to health before storing 0: the whole nano block and the bgez shift now match retail.
@@ -13,7 +27,7 @@
    What closed the gap this round:
    - the item loop indexes D_001425C0[item] and D_00142DE0[item] instead of walking tier/xp
      pointers: loop.c makes the pointers itself, with fresh lui/addiu for both bases after the
-     call to func_0040DFC0 as retail has (the prologue now agrees but for one nop);
+     call to func_L01_0040DFC0 as retail has (the prologue now agrees but for one nop);
    - the two "is a gun at level n" tests of the not-in-hand path as
      `if (row.is_weapon == 0 || x < 2) t = 0; else t = 1; ok = t;` with an s32 t and a u8 ok:
      that is retail's branchy value and its `andi 0xff` after the join, and the row recomputed
@@ -40,7 +54,7 @@
    $a1,$a0,-4; `u8 nano` read into an s32 with (u8) casts gives the andi; `if (nano >= missing)`
    first arm; `item != 0x7F && item != 9` with the 4c94c0 arm first. The frame counter reads
    lui/lw in the prologue but $gp (0x3290) for the >= 11 test, so that one is D_001DFB40_sda
-   with a .extern hint; the cooldown is at -0x828($gp) (0x1DC088), D_001DC088_sda. */
+   with a .extern hint; the cooldown is at -0x828($gp) (0x1DC088), D_L01_001DC088. */
 typedef struct {
     u8 pad0[0x8];
     s32 max_health;                /* 0x08: 0x142668, 10 on a new game */
@@ -65,11 +79,11 @@ typedef struct {
     s32 health;                    /* 0x2850 */
 } H_5138F8;
 extern u8 D_001425C0[];
-extern s32 D_001DFB40_sda;
-extern s32 D_001DC088_sda;
-__asm__(".extern D_001DC088_sda, 4");
-extern s32 D_L01_001DFD38;
-__asm__(".extern D_001DFB40_sda, 4");
+extern s32 D_L01_001DFB40_005138F8;
+extern s32 D_L01_001DC088;
+__asm__(".extern D_L01_001DC088, 4");
+extern s32 D_L01_001DFD34[] __attribute__((section(".sdata")));   /* [1]: set around weapon_upgrade_start, as func_L01_003D0D48 does */
+__asm__(".extern D_L01_001DFB40_005138F8, 4");
 extern s32 D_001A7498[];
 extern u8 D_001426B0[];
 extern u8 D_001426E0[];
@@ -86,11 +100,11 @@ extern void func_L01_0041BE28(s32 msg, s32 help);
 extern void func_L01_00318408(void);
 extern void func_L01_00391610(void);
 extern void func_L01_0047B470(s32 a0);
-extern void func_0047B388(s32 frames);
-extern void func_004AAD58(s32 a0, s32 a1, s32 a2);
-extern void func_0040DFC0(s32 *timer);
-extern void func_00443C30(f32 *v, f32 a, f32 b);
-extern s32 func_00443948(s32 n);
+extern void func_L01_0047B388(s32 frames);
+extern void func_L01_004AAD58(s32 a0, s32 a1, s32 a2);
+extern void func_L01_0040DFC0(s32 *timer);
+extern void func_L01_00443C30(f32 *v, f32 a, f32 b);
+extern s32 func_L01_00443948(s32 n);
 extern void func_L01_0046C470(Vec4 *pos, f32 *velocity, s32 colour, s32 life, u8 roll, s32 t1, s32 t2,
                               s32 t3, f32 size);
 
@@ -124,13 +138,13 @@ void func_L01_005138F8(void) {
         }
     }
     if (((P_5138F8 *)&D_00142660)->max_health != max_health) {
-        if (D_001DFB40_sda >= 11 && ((P_5138F8 *)&D_00142660)->max_health < max_health) {
+        if (D_L01_001DFB40_005138F8 >= 11 && ((P_5138F8 *)&D_00142660)->max_health < max_health) {
             if (D_001A7E18[0] == 0) {
                 func_L01_0041BE28(0x7AF, 0);
             }
             func_L01_00318408();
-            func_0047B388(300);
-            func_004AAD58(6, 0, 0);
+            func_L01_0047B388(300);
+            func_L01_004AAD58(6, 0, 0);
             if (max_health == 200) {
                 func_L01_00451F60(0x12B2, -1, 0);
             } else {
@@ -158,11 +172,11 @@ void func_L01_005138F8(void) {
             }
             func_L01_0047B470(0);
             for (k = 39; k >= 0; k--) {
-                func_00443C30(velocity.f, 0.020000001f, 0.040000003f);
+                func_L01_00443C30(velocity.f, 0.020000001f, 0.040000003f);
                 func_L01_0046C470(&D_001A4CC0, velocity.f, 0x50804040, 60,
-                                  (u8)func_00443948(0xFF), 1, 64, 0, 0.5f);
+                                  (u8)func_L01_00443948(0xFF), 1, 64, 0, 0.5f);
                 func_L01_0046C470(&D_001A4CC0, velocity.f, 0x407F7F7F, 60,
-                                  (u8)func_00443948(0xFF), 1, 64, 0, 0.25f);
+                                  (u8)func_L01_00443948(0xFF), 1, 64, 0, 0.25f);
             }
         }
     }
@@ -184,7 +198,7 @@ void func_L01_005138F8(void) {
         D_001425C0[9] = 0xCA;
     }
 
-    func_0040DFC0(&D_001DC088_sda);
+    func_L01_0040DFC0(&D_L01_001DC088);
     for (item = 0; item < 156; item++) {
         level_cap = func_L01_00418D48(item);
         if (func_L01_0041A4F0() == 0) {
@@ -201,7 +215,7 @@ void func_L01_005138F8(void) {
         if (func_L01_00418D48(item) <= 0) {
             continue;
         }
-        if (D_001DC088_sda != 0) {
+        if (D_L01_001DC088 != 0) {
             continue;
         }
         if ((D_00142DE0[item] >> 5) < ((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].xp_next) {
@@ -221,14 +235,14 @@ void func_L01_005138F8(void) {
                 continue;
             }
             if (item != 0x7F && item != 9) {
-                D_L01_001DFD38 = 1;
+                D_L01_001DFD34[1] = 1;
                 func_L01_004C94C0(item, ((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].next_row);
-                D_001DC088_sda = 50;
-                D_L01_001DFD38 = 0;
+                D_L01_001DC088 = 50;
+                D_L01_001DFD34[1] = 0;
             } else {
                 func_L01_00418C90(item, 0);
                 func_L01_00419318(item);
-                D_001DC088_sda = 50;
+                D_L01_001DC088 = 50;
                 func_L01_00391610();
             }
             continue;
@@ -258,6 +272,6 @@ void func_L01_005138F8(void) {
         }
         func_L01_00418C90(item, 0);
         func_L01_00419318(item);
-        D_001DC088_sda = 50;
+        D_L01_001DC088 = 50;
     }
 }

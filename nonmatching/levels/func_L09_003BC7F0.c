@@ -1,7 +1,13 @@
-/* w5a (2026-11-30): 260 positional (was 257) but 44 difflib-aligned rows (was 75; retail is 13 instructions longer, so the positional count hides it). The endpoint loop as for (i = 0; i < 4; i++) over neighbors[i] / flags[i]: loop.c's biv elimination gives retail's signed slt of the flag pointer against flags + 4 computed inside the loop (75 -> 51); out[1].sub as if (step <= 0) ... else = 0 (retail bgtzl with the store in its slot; 47); out[0].node = o1->node = goal->id with o1 = &out[1] (retail addiu v1,s3,8 and stores through it; 44). Left: the -1 constant hoisted into s3 (retail materialises it in the loop), entry copied to a1 in retail, the goal->sub clamp arms (ours cross-jumps one tail; tried && / nested forms of the step > 0 arm: 48). */
-/* PAL near miss (Codex wave 7): near miss: 257 words differ with the file's flags.
- * Worker's note: build/codex/w352/func_L09_003BC7F0.final.log; 257 diff; both nearest-node loops match through 0x174. Endpoint loop register allocation/branch shape, interval clamp branches and scheduling remain. Complete PAL reconstruction; exact existing E_003BC450 ...
- */
+/* w13e (2026-12-03): 22 difflib-aligned +/- lines (d0 draft: 97 by the same count), 260 positional (length 389 vs 391).
+ * Fixed: endpoint loop written like the matched sibling func_L09_003BCE10 (out[n] indexed by a count n, giv copies give retail's
+ * move a1,s0 / a2,s1; continue on -1; *edgepath - 1; h = call, f = g + h), g as one nested ternary, neighbors-before-flags in both
+ * arms, the goal->sub clamp as if (step > 0 ? (b2 <= sub && sub <= end) : (...)) else if (step < 0 ? ... : ...) (COND_EXPR do_jump
+ * gives retail's asymmetric arms), b2 compared first.
+ * Left (only diff): loop.c hoists the -1 (compare -1 SImode + parent -1 QImode are matched by combine_movables: savings 2 x life 2
+ * x threshold ~66 >= 101 insns). Retail keeps both in the loop, which needs them unmatched (each savings 1 life 1 < threshold;
+ * D address savings 1 life 2 still moves). Proven: storing 0xFF through a u8 lvalue for parent makes the movables unmatched and
+ * leaves 1 diff (addiu 0xff vs -1). combine_movables only fails to match when the first -1 movable is narrower, a reg is set twice,
+ * or the reg is global; no honest shape found. Tried: parent store at every position in the block, if-block vs continue. */
 #include "common.h"
 /* localdecomp:start func_L09_003BC7F0 */
 typedef struct { s8 n0[4]; u8 f0[4]; s8 n1[4]; u8 f1[4]; } N_003BC7F0;
@@ -11,14 +17,13 @@ void func_L09_003BC7F0(u8 *m, E_003BC450 *goal, E_003BC450 *out, s32 *indices, s
     extern s32 func_L09_003BD360(s32, s32, s8 *, s32 *);
     vu0_v4 temp;
     u8 *pv = *(u8 **)(m + 0x68);
-    s32 *path, *testpath;
-    s32 i, node, step;
+    s32 *path, *testpath, *edgepath;
+    s32 i, n, node, step;
     s32 near_node;
     s32 *near_path;
     f32 best, distance, dot;
-    s8 *neighbors, *neighbor;
-    u8 *flags, *flag;
-    E_003BC450 *entry;
+    s8 *neighbors;
+    u8 *flags;
     best = 99999997952.0f;
     for (i = 0; i < count; i++) {
         near_path = D_L09_0021E640[indices[i]];
@@ -50,27 +55,24 @@ void func_L09_003BC7F0(u8 *m, E_003BC450 *goal, E_003BC450 *out, s32 *indices, s
             neighbors = ((N_003BC7F0 *)nodes)[goal->id].n0;
             flags = ((N_003BC7F0 *)nodes)[goal->id].f0;
         } else {
-            flags = ((N_003BC7F0 *)nodes)[goal->id].f1;
             neighbors = ((N_003BC7F0 *)nodes)[goal->id].n1;
+            flags = ((N_003BC7F0 *)nodes)[goal->id].f1;
         }
-        entry = out;
+        n = 0;
         for (i = 0; i < 4; i++) {
-            if (neighbors[i] != -1) {
-                s32 *edgepath = D_L09_0021E640[neighbors[i]];
-                entry->id = (*counter)++;
-                entry->node = neighbors[i];
-                entry->b2 = flags[i] ? 0 : *(u8 *)edgepath - 1;
-                entry->sub = entry->node == goal->b2 ? goal->sub : flags[i] ? *(u8 *)edgepath - 1 : 0;
-                entry->parent = -1;
-                if (entry->node == goal->b2) {
-                    if (flags[i]) entry->g = goal->sub;
-                    else entry->g = *(u8 *)edgepath - (u8)goal->sub - 1;
-                } else entry->g = *(u8 *)edgepath;
-                node = func_L09_003BD360(entry->node,entry->sub,(s8 *)goal,indices);
-                entry->h = node;
-                entry->f = entry->g + node;
-                entry++;
+            if (neighbors[i] == -1) {
+                continue;
             }
+            edgepath = D_L09_0021E640[neighbors[i]];
+            out[n].id = (*counter)++;
+            out[n].node = neighbors[i];
+            out[n].b2 = flags[i] ? 0 : *edgepath - 1;
+            out[n].sub = (out[n].node == goal->b2) ? goal->sub : (flags[i] ? *edgepath - 1 : 0);
+            out[n].parent = -1;
+            out[n].g = (out[n].node == goal->b2) ? (flags[i] ? goal->sub : *edgepath - goal->sub - 1) : *edgepath;
+            out[n].h = func_L09_003BD360(out[n].node, out[n].sub, (s8 *)goal, indices);
+            out[n].f = out[n].g + out[n].h;
+            n++;
         }
         return;
     }
@@ -104,28 +106,13 @@ void func_L09_003BC7F0(u8 *m, E_003BC450 *goal, E_003BC450 *out, s32 *indices, s
         else out[1].b2 = goal->node;
     }
     if (goal->id == goal->b2) {
-        if (step > 0) {
-            if (goal->sub < out[0].b2 || goal->sub > out[0].sub) goto second;
+        if (step > 0 ? (out[0].b2 <= goal->sub && goal->sub <= out[0].sub)
+                     : (out[0].b2 >= goal->sub && goal->sub >= out[0].sub))
             out[0].sub = goal->sub;
-            goto done;
-        } else {
-            if (goal->sub > out[0].b2 || goal->sub < out[0].sub) goto second;
-            out[0].sub = goal->sub;
-            goto done;
-        }
-second:
-        {
-            u8 finish = goal->sub;
-            if (step < 0) {
-                if ((s8)finish < out[1].b2 || (s8)finish > out[1].sub) goto done;
-                out[1].sub = finish;
-            } else {
-                if ((s8)finish > out[1].b2 || (s8)finish < out[1].sub) goto done;
-                out[1].sub = finish;
-            }
-        }
+        else if (step < 0 ? (out[1].b2 <= goal->sub && goal->sub <= out[1].sub)
+                          : (out[1].b2 >= goal->sub && goal->sub >= out[1].sub))
+            out[1].sub = goal->sub;
     }
-done:
     out[0].g = abs_asm(out[0].sub - out[0].b2);
     { s32 cost = func_L09_003BD360(out[0].node,out[0].sub,(s8 *)goal,indices);
     out[0].f = out[0].g + cost;

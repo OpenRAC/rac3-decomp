@@ -85,6 +85,14 @@ RESULTS = os.path.join(REUSE, "results.tsv")
 KEY_VERSION = "c_objects reuse 2"
 
 
+def _relpath(path, start=ROOT):
+    try:
+        rel = os.path.relpath(path, start)
+    except ValueError:
+        rel = path
+    return rel.replace(os.sep, "/")
+
+
 def placements():
     """[(program, name, [(target, NTSC-U address)], source file, native)] of everything that
     checks MATCH on NTSC-U and is C."""
@@ -1007,11 +1015,11 @@ def main():
         if moved is not None:
             notes["transient"] = True
             notes.setdefault("lost", []).append("%s changed during the run (its key may be stale)"
-                                                % os.path.relpath(moved, ROOT))
+                                                % _relpath(moved, ROOT))
         if a.verbose or notes.get("lost"):
             print("checked %s %s: %s%s" % (item[0], item[1], why, "".join(
                 "; not stored: " + x for x in notes.get("lost", []))), flush=True)
-        rel = os.path.relpath(obj, ROOT) if obj != "-" else "-"
+        rel = _relpath(obj, ROOT) if obj != "-" else "-"
         with lock:
             counts["checked"] += 1
             if not notes.get("transient"):
@@ -1037,7 +1045,7 @@ def main():
             for _, item, why, rec in ready:
                 if moved is not None:
                     print("checked %s %s: %s; not stored: %s changed during the run (its key may be stale)"
-                          % (item[0], item[1], why, os.path.relpath(moved, ROOT)), flush=True)
+                          % (item[0], item[1], why, _relpath(moved, ROOT)), flush=True)
                     continue
                 stored[(item[0], item[1])] = rec
                 counts["stored"] += 1
@@ -1048,14 +1056,14 @@ def main():
             for item, obj, why in ex.map(one, items):
                 if obj is None:
                     continue
-                rows[(item[0], item[1])] = [item[0], item[1], os.path.relpath(obj, ROOT) if obj != "-" else "-"]
+                rows[(item[0], item[1])] = [item[0], item[1], _relpath(obj, ROOT) if obj != "-" else "-"]
                 if obj == "-":
                     bad.append((item[0], item[1], why))
+        settle(final=True)
     finally:
         for w in workers:
             w.close()
-    settle(final=True)
-    log.close()
+        log.close()
     write_results(stored, RESULTS)
     if stopped:
         # Not stored: the check that changed a table, and every check not yet started (a later check
