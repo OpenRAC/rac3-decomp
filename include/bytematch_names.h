@@ -3928,7 +3928,6 @@
 #define func_L01_00475D00 func_L01_00479558
 #define func_L01_00475D20 func_L01_00479578
 #define func_L01_00475E60 func_L01_004796B8
-#define func_L01_00475EE0 func_L01_00479738
 #define func_L01_00476250 func_L01_00479AA8
 #define func_L01_00476258 func_L01_00479AB0
 #define func_L01_00477B88 func_L01_0047B3D8
