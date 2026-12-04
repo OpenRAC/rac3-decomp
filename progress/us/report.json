@@ -1,17 +1,17 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 93.091655,
+  "fuzzy_match_percent": 93.124369,
   "total_code": "7482920",
-  "matched_code": "6897752",
-  "matched_code_percent": 92.179951,
+  "matched_code": "6900200",
+  "matched_code_percent": 92.212666,
   "total_functions": 16589,
-  "matched_functions": 16302,
-  "matched_functions_percent": 98.269938,
-  "complete_code": "962724",
-  "complete_code_percent": 12.865619,
+  "matched_functions": 16303,
+  "matched_functions_percent": 98.275966,
+  "complete_code": "1011684",
+  "complete_code_percent": 13.519909,
   "total_units": 594,
-  "complete_units": 562
+  "complete_units": 563
  },
  "categories": [
   {
@@ -154,17 +154,17 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 92.64869,
+    "fuzzy_match_percent": 92.684458,
     "total_code": "6844044",
-    "matched_code": "6275720",
-    "matched_code_percent": 91.696079,
+    "matched_code": "6278168",
+    "matched_code_percent": 91.731847,
     "total_functions": 13677,
-    "matched_functions": 13406,
-    "matched_functions_percent": 98.018571,
-    "complete_code": "446828",
-    "complete_code_percent": 6.528713,
+    "matched_functions": 13407,
+    "matched_functions_percent": 98.025883,
+    "complete_code": "495788",
+    "complete_code_percent": 7.24408,
     "total_units": 37,
-    "complete_units": 20
+    "complete_units": 21
    }
   },
   {
@@ -188,17 +188,17 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 95.221138,
+    "fuzzy_match_percent": 95.303814,
     "total_code": "2960948",
-    "matched_code": "2801048",
-    "matched_code_percent": 94.599703,
+    "matched_code": "2803496",
+    "matched_code_percent": 94.682379,
     "total_functions": 5912,
-    "matched_functions": 5839,
-    "matched_functions_percent": 98.765223,
-    "complete_code": "446828",
-    "complete_code_percent": 15.090707,
+    "matched_functions": 5840,
+    "matched_functions_percent": 98.782138,
+    "complete_code": "495788",
+    "complete_code_percent": 16.744232,
     "total_units": 36,
-    "complete_units": 20
+    "complete_units": 21
    }
   },
   {
@@ -375,17 +375,17 @@
    "id": "level_11",
    "name": "Level 11: Obani Moons",
    "measures": {
-    "fuzzy_match_percent": 95.0,
+    "fuzzy_match_percent": 100.0,
     "total_code": "48960",
-    "matched_code": "46512",
-    "matched_code_percent": 95.0,
+    "matched_code": "48960",
+    "matched_code_percent": 100.0,
     "total_functions": 60,
-    "matched_functions": 59,
-    "matched_functions_percent": 98.333333,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 60,
+    "matched_functions_percent": 100.0,
+    "complete_code": "48960",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -124846,17 +124846,17 @@
   {
    "name": "Level 11: Obani Moons",
    "measures": {
-    "fuzzy_match_percent": 95.0,
+    "fuzzy_match_percent": 100.0,
     "total_code": "48960",
-    "matched_code": "46512",
-    "matched_code_percent": 95.0,
+    "matched_code": "48960",
+    "matched_code_percent": 100.0,
     "total_functions": 60,
-    "matched_functions": 59,
-    "matched_functions_percent": 98.333333,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 60,
+    "matched_functions_percent": 100.0,
+    "complete_code": "48960",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -125330,7 +125330,7 @@
     {
      "name": "func_L11_003C59E0",
      "size": "2448",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "719920",
      "metadata": {
       "virtual_address": "3955168"
@@ -125401,7 +125401,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/11_obani_moons",
     "progress_categories": [
      "level_code",
