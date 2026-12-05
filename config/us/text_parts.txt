@@ -3224,3 +3224,4 @@ src/us/levels/func_L05_003DB938.c	-O2 -G8 -fopt-stack -mno-check-zero-division @
 src/us/levels/func_L01_0030E388.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2
 src/us/levels/func_L01_0031E488.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/us/levels/func_L01_0035E718.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2
+src/us/levels/func_L01_0032FE90.c	-mvu0-use-vf0-vf2 -O2 -G8 -mno-check-zero-division @ps2as
