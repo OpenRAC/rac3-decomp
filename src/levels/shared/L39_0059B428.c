@@ -181,8 +181,9 @@ void func_L39_0059B428(void) {
                               (f32)(D_L39_004989E0.top + D_L39_004989E0.close_frames + D_L39_004989E0.yoff + off),
                               (f32)(D_L39_004989E0.x10 - D_L39_004989E0.open_frames),
                               (f32)(D_L39_004989E0.x10 + D_L39_004989E0.open_frames));
-            /* icon_h is still constant here: this test and max_players are what make gcse
-               keep a copy of the row table pointer for the icon test, as retail does. */
+            /* icon_h is still constant here, so this test only folds once gcse has run. Until
+               then it starts the block in which gcse copies the row table pointer for the icon
+               test (retail's move $t0,$a1); max_players is retail's early li 4. */
             if (icon_h > 0) {
                 s32 max_players = 4;
 
