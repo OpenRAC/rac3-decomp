@@ -2121,7 +2121,6 @@
 #define func_L01_0034CE48 func_L01_0034D8C8
 #define func_L01_0034D128 func_L01_0034DBA8
 #define func_L01_0034D168 func_L01_0034DBE8
-#define func_L01_0034D600 func_L01_0034E080
 #define func_L01_0034DD38 func_L01_0034E808
 #define func_L01_0034E688 func_L01_0034F168
 #define func_L01_0034ED08 func_L01_0034F7E8
