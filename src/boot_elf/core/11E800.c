@@ -420,4 +420,4 @@ s32 func_0011E800(u8 *str, s32 fmt, s32 ap)
 }
 /* localdecomp:end func_0011E800 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_0011E858);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_0011E858);

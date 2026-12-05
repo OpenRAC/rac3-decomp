@@ -169,7 +169,7 @@ s32 func_001204C0(void)
 }
 /* localdecomp:end func_001204C0 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_0012057C);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_0012057C);
 
 /* localdecomp:start func_00120580 */
 s32 func_00120580(s32 c) {

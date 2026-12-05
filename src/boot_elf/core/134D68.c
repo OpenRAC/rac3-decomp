@@ -245,4 +245,4 @@ void func_00134EE0(S_134EE0 *p)
 }
 /* localdecomp:end func_00134EE0 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_00134FD4);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_00134FD4);

@@ -148,4 +148,4 @@ extern void func_00121F38(void *, s32);
 extern s32 func_00122810();
 extern s32 func_0011EE40(s32);
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_0012BE20);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_0012BE20);
