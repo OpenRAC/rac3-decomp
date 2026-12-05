@@ -645,6 +645,12 @@ def dnas_shapes(v):
     return _DNAS_SHAPES[v]
 
 
+def same_dnas_shape(pal, us, pal_size, us_size):
+    """Both discs protect the same spans of equal-size functions."""
+    shape = dnas_shapes("pal").get(pal)
+    return bool(shape) and pal_size == us_size and dnas_shapes("us").get(us) == shape
+
+
 def align(pal_items, us_items):
     """level_catalogue.align(): the two sequences of code aligned in order."""
     import level_catalogue as lc
@@ -1033,8 +1039,7 @@ def write(a):
             # words for each disc, so the stored bytes differ where the code is the same. With the
             # same blocks at the same places on both discs it is a twin when the shared C checks
             # MATCH there (the check protects the object with NTSC-U's words), as any twin is.
-            shape = dnas_shapes("pal").get(r["pal"]) if r["program"] == "levels" else None
-            r["dnas"] = bool(shape) and us_size == r["size"] and dnas_shapes("us").get(r["us"]) == shape
+            r["dnas"] = r["program"] == "levels" and same_dnas_shape(r["pal"], r["us"], r["size"], us_size)
     # NTSC-U's own functions that no PAL function pairs with (no twin, no counterpart, no src/us/ C):
     # a row each, so that their names exist in the NTSC-U view (the port roots them)
     named = {(r["program"], r["us"]) for r in rows if r["us"] != "-"}
@@ -1157,9 +1162,11 @@ def write(a):
         if not a.pairs_only:
             import level_tree
             level_slices = [r for r in rows if r["program"] == "levels" and r["state"] == "C"
-                            and r["pal"] != "-" and r["status"] == "nomatch"
-                            and r["us"] != "-" and ("levels", r["us"]) not in native_sources
-                            and level_tree.whole_c_owner(r["pal"], r["rel"])]
+                            and r["pal"] != "-" and r["us"] != "-"
+                            and ("levels", r["us"]) not in native_sources
+                            and ((r["status"] == "nomatch" and level_tree.whole_c_owner(r["pal"], r["rel"]))
+                                 or ((r["status"] == "nomatch" or r["status"] == "differs" and r.get("dnas"))
+                                     and level_tree.sony_context_owner(r["rel"])))]
             def check_slice(r):
                 return run_check("levels", [r["pal"]], os.path.join(ROOT, r["rel"]), a,
                                  ["--whole-level"])[r["pal"]]

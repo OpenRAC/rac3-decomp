@@ -269,23 +269,10 @@ def read_sq_ra_funcs(path=SQ_RA_FUNCS):
     return out
 
 
-def build_tree(number, rows=None, sources=None, parts=None):
-    import targets
-    rows = rows or lc.read_catalogue()
-    sources = sources if sources is not None else source_entries()
-    parts = parts if parts is not None else read_parts()
-    d = levels.dirname(number)
-    b = os.path.join(ROOT, "build", "levels", d)
-    src = os.path.join(b, "src")
-    if os.path.isdir(src):
-        shutil.rmtree(src)
-    os.makedirs(src)
+def level_runs(number, rows, sources, text_end):
+    """Collect consecutive PAL catalogue placements using their owning file."""
     places = sorted((a, r) for r in rows for n, a in r[5] if n == number)
-    text_end = targets.LEVELS[levels.target_name(number)].units[0].end
-    asm_text = "asm/levels/%s/nonmatchings/text" % d
-    remnants = "asm/levels/%s/remnants" % d
-    with_c = {rel for rel, kind in sources.values() if kind == "C"}
-    runs = []                                 # [owner file, start, [(address, kind, row, next address)]]
+    runs = []
     for i, (a, r) in enumerate(places):
         nxt = places[i + 1][0] if i + 1 < len(places) else text_end
         if r[1] in ("frontbin", "boot_elf"):
@@ -301,6 +288,25 @@ def build_tree(number, rows=None, sources=None, parts=None):
             runs[-1][2].append((a, kind, r, nxt))
         else:
             runs.append([owner, a, [(a, kind, r, nxt)]])
+    return runs, places
+
+
+def build_tree(number, rows=None, sources=None, parts=None):
+    import targets
+    rows = rows or lc.read_catalogue()
+    sources = sources if sources is not None else source_entries()
+    parts = parts if parts is not None else read_parts()
+    d = levels.dirname(number)
+    b = os.path.join(ROOT, "build", "levels", d)
+    src = os.path.join(b, "src")
+    if os.path.isdir(src):
+        shutil.rmtree(src)
+    os.makedirs(src)
+    with_c = {rel for rel, kind in sources.values() if kind == "C"}
+    text_end = targets.LEVELS[levels.target_name(number)].units[0].end
+    asm_text = "asm/levels/%s/nonmatchings/text" % d
+    remnants = "asm/levels/%s/remnants" % d
+    runs, places = level_runs(number, rows, sources, text_end)
     fe = front_end_names(rows) if with_c else set()
     parsed = {rel: parse_source(rel) for rel in with_c}
     files, flags = [], []
@@ -332,6 +338,43 @@ def build_tree(number, rows=None, sources=None, parts=None):
         with open(os.path.join(b, "symbol_addrs.txt"), "w", newline="") as fh:
             fh.write("// %s: named symbols for splat%s" % (d, NL))
     return len(files), len(places)
+
+
+def sony_context_owner(rel, flags=None):
+    """The mixed Sony source file format supported by the whole-run check."""
+    if not rel.startswith("src/levels/39_multiplayer_menu/"):
+        return False
+    flags = read_parts().get(rel, "").split() if flags is None else flags
+    return {"@ee296", "@eeas"} <= set(flags) and any(kind != "C" for _, kind, _ in parse_source(rel)[1])
+
+
+def sony_context_asm(rel):
+    """PAL assembly dependencies of a supported mixed owner, by canonical name."""
+    for name, kind, _ in parse_source(rel)[1]:
+        if kind != "C":
+            folder = "remnants" if kind == "LINKER_REMNANT" else "nonmatchings/text"
+            yield f"asm/levels/39_multiplayer_menu/{folder}/func_{name[-8:]}.s"
+
+
+def sony_context_source(name, rel, target):
+    """The same canonical generated source that the complete PAL build compiles."""
+    rows = lc.read_catalogue(os.path.join(ROOT, "config/levels/functions.tsv"))
+    sources = source_entries()
+    if sources.get(name) != (rel, "C") or target.level != 39:
+        raise ValueError("Sony context requires its original Level 39 C owner")
+    runs, _ = level_runs(39, rows, sources, target.units[0].end)
+    containing = [run for run in runs if any(r[0] == name for _, _, r, _ in run[2])]
+    if len(containing) != 1:
+        raise ValueError("Sony context requires one canonical PAL run")
+    (owner, start, fns), = containing
+    if owner != rel or not any(kind != "C" for _, kind, _, _ in fns):
+        raise ValueError("Sony context requires the real mixed PAL run")
+    if any(sources.get(row[0], (None, None))[0] != rel for _, _, row, _ in fns):
+        raise ValueError("Sony context cannot include another source owner's marker")
+    text = c_run(rel, parse_source(rel), fns, front_end_names(rows), 39,
+                 target.units[0].asm_dir, target.remnants)
+    siblings = {row[0]: a for a, kind, row, _ in fns if kind == "C"}
+    return start, text, siblings
 
 
 def write_divs_nops(b, number, places, table=None):

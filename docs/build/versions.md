@@ -53,6 +53,20 @@ NTSC-U has 51 levels: PAL's 49 and two more split-screen multiplayer maps, 54 (M
 (Blackwater City), builds of 44 and 45 linked 0x11000 higher, as 50-53 are of 40-43. Their code is
 44's and 45's: they add no distinct function.
 
+Level 39 functions compiled with Sony's 2.96-ee compiler can need earlier
+definitions in the same PAL build run. When a mixed C and assembly run is
+needed, `check.py --version us --whole-level` generates the canonical PAL
+run, compiles it with its file's flags, and checks only the selected C
+function. The PAL assembly setup must be available for the run's existing
+assembly markers. The check verifies both discs with their own DNAS
+protection data when the compiler emits protected blocks.
+
+The selected object preserves internal addresses and relocates calls to
+other functions through their known catalogue counterparts. A switch
+table can carry with the function when its complete span belongs to that
+function. The checker compares the original and isolated instructions,
+bindings, and table against retail before the NTSC-U build uses the object.
+
 ### Building it
 
     python3 tools/asm_build.py --version us -P 16      # 54 targets: MATCH for each

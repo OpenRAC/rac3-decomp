@@ -342,7 +342,7 @@ def compile_one(item, a, tmp, notes=None, run=check_process):
             yield p, []
         if program == "levels":
             import level_tree
-            if level_tree.whole_c_owner(name, rel):
+            if level_tree.whole_c_owner(name, rel) or level_tree.sony_context_owner(rel):
                 yield os.path.join(ROOT, rel), ["--whole-level"]
 
     check_target = program if program in CORE else places[0][0] if nat and program == "levels" else None
@@ -574,6 +574,12 @@ class FileInputs:
             found |= includes.includes_of(data.decode("latin-1"))
         if program in CORE and not nat:
             found |= self.earlier_includes(program, rel)
+        if program == "levels" and not nat and rel:
+            import level_tree
+            flags = self.level_parts.get(rel, "").split()
+            if level_tree.sony_context_owner(rel, flags):
+                found.update(("asm", path, None) for path in level_tree.sony_context_asm(rel))
+                found.add(("asm", "include/macro.inc", None))
         return frozenset(found)
 
     def headers(self, program, rel, nat, data):

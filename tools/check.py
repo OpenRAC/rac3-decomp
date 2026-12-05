@@ -655,7 +655,7 @@ def reset():
     DNAS["plain"] = None
 
 
-def check_whole_level(args, name, flags):
+def check_whole_level(args, name, flags, sony=False):
     """Compile the PAL owner and verify one function slice at every NTSC-U placement."""
     import shutil
     import c_function_slice
@@ -674,11 +674,20 @@ def check_whole_level(args, name, flags):
     sites = {}
     for pair in pairs:
         row = rows.get(pair["us"])
-        if (pair["status"] not in ("check", "nomatch", "match") or not row or row[4] or row[2] != size
+        same_protection = sony and version_map.same_dnas_shape(name, pair["us"], size, row[2] if row else None)
+        if ((pair["status"] not in ("check", "nomatch", "match")
+             and not (pair["status"] == "differs" and same_protection)) or not row or row[4] or row[2] != size
                 or not row[5] or any(n in sites for n, _ in row[5])):
             raise ValueError("requires equal-sized, disjoint NTSC-U twins of the selected function")
         sites.update(row[5])
 
+    if sony:
+        import c_level_context
+        rel = os.path.relpath(args.file, ROOT).replace(os.sep, "/")
+        c_level_context.check_and_slice(args, name, rel, flags, size, sites, m, BUILD_AS_OPTIONS)
+        print("Original and rebased Sony level function checked on both discs")
+        print("%s: MATCH" % name)
+        return
     args.no_context = True
     whole = compile_c(args.file, flags, args, name)
     if whole is None:
@@ -771,11 +780,14 @@ def main(argv=None):
         rel = os.path.relpath(args.file, ROOT).replace(os.sep, "/")
         if (not version.is_us() or args.native or len(names) != 1 or not m
                 or args.mode or args.asm or args.flags or args.early_extern_sizes or args.all_modes or args.object
-                or t.level != int(m.group(1)) or not level_tree.whole_c_owner(names[0], rel)):
-            ap.error("--whole-level needs one function in a complete PAL C owner with its original flags")
+                or t.level != int(m.group(1))):
+            ap.error("--whole-level needs one function in its canonical PAL owner with its original flags")
+        sony = level_tree.sony_context_owner(rel, base)
+        if not sony and not level_tree.whole_c_owner(names[0], rel):
+            ap.error("--whole-level needs a supported PAL source unit")
         print("flags:", " ".join(base))
         try:
-            check_whole_level(args, names[0], base)
+            check_whole_level(args, names[0], base, sony)
         except (ValueError, level_symbols.Differ) as error:
             print("Whole PAL owner slice rejected: %s" % error)
         return
