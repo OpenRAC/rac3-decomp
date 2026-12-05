@@ -1,4 +1,5 @@
 """Isolated ELF text slices without the ROM or toolchain."""
+import importlib.util
 import struct
 import sys
 import tempfile
@@ -12,10 +13,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import c_objects
 import level_symbols
-import check
 import level_tree
 import version_map
-from c_function_slice import slice_text_function, verify_placement
 
 
 NAME = "func_L39_0066ACA8"
@@ -55,8 +54,12 @@ def compiler_fixture(target_symbol=2, data=False, sibling_instruction=TEXT[0], s
     return bytes(blob)
 
 
+@unittest.skipUnless(importlib.util.find_spec("elftools"), "ELF slicing needs pyelftools")
 class ObjectSliceTest(unittest.TestCase):
     def setUp(self):
+        import c_function_slice
+
+        self.slicer = c_function_slice
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.source = Path(temporary.name) / "whole.o"
@@ -64,7 +67,7 @@ class ObjectSliceTest(unittest.TestCase):
 
     def slice(self, fixture):
         self.source.write_bytes(fixture)
-        slice_text_function(self.source, self.destination, NAME, 16)
+        self.slicer.slice_text_function(self.source, self.destination, NAME, 16)
         self.assertEqual(self.source.read_bytes(), fixture)
         return level_symbols.read_object(self.destination)
 
@@ -83,13 +86,13 @@ class ObjectSliceTest(unittest.TestCase):
         obj=self.slice(compiler_fixture())
         ref=struct.pack("<4I",0x0C080000,0,0x08040403,0x24430001)
         with self.assertRaisesRegex(level_symbols.Differ,"instruction differs"):
-            verify_placement(obj, ref, 0x00101000, 0, lambda name: None)
+            self.slicer.verify_placement(obj, ref, 0x00101000, 0, lambda name: None)
 
     def test_wrong_local_relocation_is_rejected(self):
         obj = self.slice(compiler_fixture())
         ref = struct.pack("<4I", 0x0C080000, 0, 0x08040402, TEXT[-1])
         with self.assertRaisesRegex(ValueError, "inside resolves"):
-            verify_placement(obj, ref, 0x00101000, 0, lambda name: None)
+            self.slicer.verify_placement(obj, ref, 0x00101000, 0, lambda name: None)
 
     def test_differing_sibling_is_neither_selected_nor_rebased(self):
         a = self.slice(compiler_fixture())
@@ -100,23 +103,29 @@ class ObjectSliceTest(unittest.TestCase):
     def test_declines_relocation_to_unselected_sibling(self):
         self.source.write_bytes(compiler_fixture(target_symbol=3))
         with self.assertRaisesRegex(ValueError,"outside the isolated function"):
-            slice_text_function(self.source,self.destination,NAME,16)
+            self.slicer.slice_text_function(self.source, self.destination, NAME, 16)
         self.assertFalse(self.destination.exists())
 
     def test_declines_allocated_data(self):
         self.source.write_bytes(compiler_fixture(data=True))
         with self.assertRaisesRegex(ValueError,"allocated data"):
-            slice_text_function(self.source,self.destination,NAME,16)
+            self.slicer.slice_text_function(self.source, self.destination, NAME, 16)
         self.assertFalse(self.destination.exists())
 
 
     def test_declines_text_section_relative_addends(self):
         self.source.write_bytes(compiler_fixture(section_relative=True))
         with self.assertRaisesRegex(ValueError, "outside the isolated function"):
-            slice_text_function(self.source, self.destination, NAME, 16)
+            self.slicer.slice_text_function(self.source, self.destination, NAME, 16)
         self.assertFalse(self.destination.exists())
 
+
+class WholeOwnerCheckTest(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("elftools") and importlib.util.find_spec("capstone"),
+                         "check.py needs pyelftools and capstone")
     def test_whole_owner_cannot_replace_an_existing_native_source(self):
+        import check
+
         name = "func_L39_0066ACA8"
         native = "func_L39_006683A0"
         mapped = SimpleNamespace(level_pair_rows=lambda selected: ({"us": native},))
@@ -131,6 +140,10 @@ class ObjectSliceTest(unittest.TestCase):
         compile_source.assert_not_called()
 
     def test_carry_falls_back_to_the_same_whole_owner_check(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        scratch = Path(temporary.name)
+        slice_bytes = b"mock sliced object"
         name = NAME
         owner = "src/levels/shared/L39_0066A690.c"
         item = ("levels", name, [("level_39", 0x006683A0)], owner, False)
@@ -141,20 +154,21 @@ class ObjectSliceTest(unittest.TestCase):
             calls.append(args)
             if "--whole-level" not in args:
                 return 0, f"{name}: 14 diff\n"
-            Path(args[args.index("--keep-object") + 1]).write_bytes(self.destination.read_bytes())
+            Path(args[args.index("--keep-object") + 1]).write_bytes(slice_bytes)
             return 0, f"{name}: MATCH\n"
 
-        isolated = self.slice(compiler_fixture())
-        output = self.destination.parent / "output"
+        output = scratch / "output"
         (output / "levels").mkdir(parents=True)
         with (
             patch.object(c_objects, "OUT", str(output)),
             patch.object(level_tree, "whole_c_owner", return_value=True) as eligible,
             patch.object(version_map, "chunk_text", return_value=""),
+            patch.object(level_symbols, "read_object", return_value={"extra": []}) as read_object,
         ):
-            _, obj, reason = c_objects.compile_one(item, options, self.destination.parent, run=run)
+            _, obj, reason = c_objects.compile_one(item, options, scratch, run=run)
         self.assertEqual(reason, "ok")
-        self.assertEqual(level_symbols.read_object(obj), isolated)
+        self.assertEqual(Path(obj).read_bytes(), slice_bytes)
+        read_object.assert_called_once_with(obj)
         eligible.assert_called_once_with(name, owner)
         self.assertEqual(len(calls), 3)
         self.assertEqual(calls[-1][:4], ["--version", "us", str(ROOT / owner), name])
