@@ -836,4 +836,4 @@ int func_0011B060(double x) {
 }
 /* localdecomp:end func_0011B060 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_0011B09C);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_0011B09C);

@@ -456,7 +456,7 @@ u32 func_00123C90(void) {
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_00123D00);
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_00123D08);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_00123D08);
 
 /* localdecomp:start func_00123D10 */
 typedef struct {

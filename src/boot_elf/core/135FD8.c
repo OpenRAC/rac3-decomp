@@ -364,4 +364,4 @@ s32 func_001360A8(S_1360A8 *p) {
 }
 /* localdecomp:end func_001360A8 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_001360CC);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_001360CC);
