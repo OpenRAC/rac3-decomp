@@ -745,7 +745,7 @@ def counterparts(states, ct, lt, documented=()):
     return out
 
 
-def read_level_pairs(filename):
+def read_level_pairs(filename, *, include_evidence=False):
     """Read a table of PAL and NTSC-U level functions with evidence for each pair."""
     path = version.cfg("levels", filename, v="us")
     pairs = []
@@ -758,7 +758,7 @@ def read_level_pairs(filename):
             fields = line.rstrip("\n").split("\t", 2)
             if len(fields) != 3 or not fields[2].strip():
                 sys.exit("%s:%d: expected PAL name, NTSC-U name and evidence" % (path, number))
-            pairs.append((fields[0], fields[1]))
+            pairs.append(tuple(fields if include_evidence else fields[:2]))
     return pairs
 
 
@@ -797,6 +797,42 @@ def relocated_level_pairs():
     return read_level_pairs("relocated_pairs.tsv")
 
 
+def relocated_level_anchors():
+    """Optional PAL=NTSC-U anchor columns after each relocated pair's evidence."""
+    return {(pal, us): evidence.split("\t")[1:]
+            for pal, us, evidence in read_level_pairs("relocated_pairs.tsv", include_evidence=True)
+            if "\t" in evidence}
+
+
+def relocated_anchors_agree(pal, us, anchors, pal_rows, us_rows):
+    """Two unique exact-code anchors at consistent displacements in both catalogues."""
+    left, right = pal_rows.get(pal), us_rows.get(us)
+    if not left or not right or left[4] or right[4] or left[2] != right[2] or len(anchors) != 2:
+        return False
+    pal_sites, us_sites = dict(left[5]), dict(right[5])
+    if not pal_sites or not pal_sites.keys() <= us_sites.keys():
+        return False
+    used_pal, used_us = {pal}, {us}
+    for spec in anchors:
+        p, sep, u = spec.partition("=")
+        a, b = pal_rows.get(p), us_rows.get(u)
+        if not sep or not a or not b or a[4] or b[4] or a[2:4] != b[2:4] or p in used_pal or u in used_us:
+            return False
+        used_pal.add(p)
+        used_us.add(u)
+        offsets = set()
+        for anchor, sites, rows in ((a, pal_sites, pal_rows), (b, us_sites, us_rows)):
+            positions = dict(anchor[5])
+            copies = collections.Counter(n for r in rows.values() if not r[4] and r[2:4] == anchor[2:4]
+                                         for n, _ in r[5] if n in sites)
+            if not sites.keys() <= positions.keys() or any(copies[n] != 1 for n in sites):
+                return False
+            offsets.update(positions[n] - addr for n, addr in sites.items())
+        if len(offsets) != 1 or 0 in offsets:
+            return False
+    return True
+
+
 def pair_versions(states):
     """Build the primary twins, positional counterparts and additional level twins for the US map."""
     cores = core_twins()
@@ -823,6 +859,7 @@ def pair_versions(states):
         import level_catalogue as lc
         us_rows = {row[0]: row for row in lc.read_catalogue(cat_path("us"))}
         pal_rows = {row[0]: row for row in lc.read_catalogue(cat_path("pal"))}
+        anchors = relocated_level_anchors()
         assigned = {row[0] for row in levels.values()}
         assigned.update(name for program, name in native_sources_by_us_name() if program == "levels")
         for pal, us in relocated:
@@ -830,6 +867,12 @@ def pair_versions(states):
             state = states.get(key)
             counterpart = different.get(key)
             row = us_rows.get(us)
+            proof = anchors.get((pal, us))
+            if proof:
+                if not relocated_anchors_agree(pal, us, proof, pal_rows, us_rows):
+                    sys.exit("%s and %s in relocated_pairs.tsv have inconsistent or ambiguous anchors" % (pal, us))
+                if not counterpart and pal not in levels:
+                    counterpart = us, "%02d:%08X" % row[5][0], row[2]
             if (pal, us) in distinct or not state or state[0] != "C" or not counterpart \
                     or counterpart[0] != us or counterpart[2] != state[2] or not row \
                     or row[2] != state[2] or row[1] not in ("shared", "level") or row[4]:
@@ -849,7 +892,7 @@ def pair_versions(states):
             else:
                 levels[pal] = row
             assigned.add(us)
-            del different[key]
+            different.pop(key, None)
     return cores, levels, different, supplemental
 
 
@@ -1185,6 +1228,14 @@ def check():
     for pal, us in sorted(relocated):
         if (pal, us) not in carried:
             problems.append("%s and %s in relocated_pairs.tsv must check MATCH as shared C" % (pal, us))
+    anchors = relocated_level_anchors()
+    if anchors:
+        import level_catalogue as lc
+        pal_rows = {r[0]: r for r in lc.read_catalogue(cat_path("pal"))}
+        us_rows = {r[0]: r for r in m.us_level_rows()}
+        for (pal, us), proof in anchors.items():
+            if not relocated_anchors_agree(pal, us, proof, pal_rows, us_rows):
+                problems.append("%s and %s in relocated_pairs.tsv have inconsistent or ambiguous anchors" % (pal, us))
     import c_objects
     built = c_objects.read_built()
     if m.supplemental:

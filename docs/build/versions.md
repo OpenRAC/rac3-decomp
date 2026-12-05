@@ -229,6 +229,12 @@ the branch's delay slot, as retail does.
    The generator checks each added level with the shared PAL C. The NTSC-U build
    checks that object and its relocations at every place, and progress counts each
    catalogue row when its own placements are built from C.
+   A pair outside the ordinary positional gaps can include two optional
+   `PAL_anchor=NTSC-U_anchor` columns after its relocation evidence. Each anchor
+   must be a unique equal-fingerprint function in every corresponding level.
+   Both discs must place it at the same relative offset from the candidate,
+   including NTSC-U's extra copies in levels 54 and 55. The build still verifies
+   the shared object's instructions, relocations and tables at every placement.
 4. **Near misses** in `nonmatching/` are checked at their twin: their closeness is NTSC-U's fuzzy
    figure for that function.
 5. **Protected DNAS functions** ([dnas.md](dnas.md)). A function of level 39's DNAS library

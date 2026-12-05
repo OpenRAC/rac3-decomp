@@ -47,7 +47,7 @@ typedef struct {
 extern E_00597230 *D_L39_00240408;
 extern s32 D_L39_002413A0;
 extern unsigned long D_L39_00228F20[];
-extern u8 D_001A58BD[];
+extern u8 D_L39_001A58BD[];
 
 /* localdecomp:start func_L39_00597058 */
 void func_L39_00597058(s32 a0, s32 a1) {
@@ -66,7 +66,7 @@ void func_L39_00597058(s32 a0, s32 a1) {
     b[8] = (0x8800UL << 47) | 0x8010;
     b[9] = 0x5353;
     if (a0 == 0) {
-        a1 = D_001A58BD[0] != 0;
+        a1 = D_L39_001A58BD[0] != 0;
     }
     if (a1) {
         t = D_L39_00240408->h15A;
@@ -117,11 +117,11 @@ extern unsigned long D_L39_00228C90[];
 extern unsigned long D_L39_00228A30[];
 extern unsigned long D_L39_00229170[];
 extern unsigned long D_L39_002292C0[];
-extern unsigned long D_001A3800[];
-extern unsigned long D_001A3940[];
-extern unsigned long D_001A3A80[];
-extern unsigned long D_001A3D70[];
-extern unsigned long D_001A4060[];
+extern unsigned long D_L39_001A3800[];
+extern unsigned long D_L39_001A3940[];
+extern unsigned long D_L39_001A3A80[];
+extern unsigned long D_L39_001A3D70[];
+extern unsigned long D_L39_001A4060[];
 extern void func_00139638(void *, s32, s16, s16, s16, s16);
 extern void func_00139B38(s32, s32, s32, s32, s32, s32);
 extern void func_00391398(void);
@@ -286,7 +286,7 @@ void func_L39_00597230(s32 w, s32 h, s32 a2, s32 a3, s32 a4, s32 a5) {
         }
     }
     func_0038CC88(D_L39_002292C0, D_L39_00229170, 0x150);
-    b = D_001A3800;
+    b = D_L39_001A3800;
     {
         s32 n = 8;
         s32 i;
@@ -295,7 +295,7 @@ void func_L39_00597230(s32 w, s32 h, s32 a2, s32 a3, s32 a4, s32 a5) {
             b[n++] = (0x6FF8 + (i + 1) * 0x200) | ((long)((D_L39_00240408->h152 << 3) + 0x7FF8) << 16);
         }
     }
-    b = D_001A3940;
+    b = D_L39_001A3940;
     {
         s32 n = 8;
         s32 i;
@@ -309,7 +309,7 @@ void func_L39_00597230(s32 w, s32 h, s32 a2, s32 a3, s32 a4, s32 a5) {
             }
         }
     }
-    b = D_001A3A80;
+    b = D_L39_001A3A80;
     {
         s32 n = 0x18;
         s32 i;
@@ -325,7 +325,7 @@ void func_L39_00597230(s32 w, s32 h, s32 a2, s32 a3, s32 a4, s32 a5) {
             b[n++] = v | 0x10000000;
         }
     }
-    b = D_001A3D70;
+    b = D_L39_001A3D70;
     {
         s32 n = 0x18;
         s32 i;
@@ -343,8 +343,8 @@ void func_L39_00597230(s32 w, s32 h, s32 a2, s32 a3, s32 a4, s32 a5) {
     }
     {
         s32 x = D_001FC450[1];
-        D_001A4060[2] = ((long)x >> 13) | (((((0xFFFFUL << 16) | 0xFF00) << 20) | 0x8000) << 4);
-        D_001A4060[10] = (long)((x >> 8) | 0x24020000) | (0xC800UL << 19);
+        D_L39_001A4060[2] = ((long)x >> 13) | (((((0xFFFFUL << 16) | 0xFF00) << 20) | 0x8000) << 4);
+        D_L39_001A4060[10] = (long)((x >> 8) | 0x24020000) | (0xC800UL << 19);
     }
     func_001264E0(0);
 }

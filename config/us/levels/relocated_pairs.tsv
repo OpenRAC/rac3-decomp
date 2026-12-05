@@ -1,4 +1,4 @@
-# PAL function	NTSC-U function	Relocation evidence
+# PAL function	NTSC-U function	Relocation evidence	Optional anchor pair 1	Optional anchor pair 2
 func_L01_0049DE10	func_L01_0049A5B0	Level 01 differs at seven D_L01_002EC758 low halves, three D_001D94D8_sda accesses and the jump-table low half at +0x38. The PAL C has a relocation at every changed word.
 func_L03_00372D20	func_L03_00371BD0	The low half of D_L03_001E9218 at +0x558 becomes 0x9298
 func_L09_003861F8	func_L09_00385020	The low half of D_L09_001E98D8 at +0x558 becomes 0x9958
@@ -14,3 +14,9 @@ func_L39_006B2498	func_L39_006AFB30	D_L39_001A5CD0 has US value 0x001A5E50 in le
 func_L39_0067CAC0	func_L39_0067A008	D_L39_001A5810 has US value 0x001A5990 in level 39, func_L39_001959F8 has US value 0x00195AE8 in level 39. PAL and NTSC-U relocations checked at every place.
 func_L39_006D03B8	func_L39_006CDC30	D_L39_00197998 has US value 0x00197AD8 in level 39, func_L39_001961E8 has US value 0x001962D8 in level 39, D_L39_001A5CD0 has US value 0x001A5E50 in level 39, func_L39_001961F8 has US value 0x001962E8 in level 39, func_L39_00195410 has US value 0x00195500 in level 39. PAL and NTSC-U relocations checked at every place.
 func_L39_0060BCC0	func_L39_006095C0	func_L39_001959F8 has US value 0x00195AE8 in level 39, D_L39_001A43E0 has US value 0x001A4560 in level 39, func_L39_00193B80 has US value 0x00193C70 in level 39, func_L39_00193590 has US value 0x00193680 in level 39, func_L39_00193B50 has US value 0x00193C40 in level 39, func_L39_00194B88 has US value 0x00194C78 in level 39, func_L39_00194A38 has US value 0x00194B28 in level 39. PAL and NTSC-U relocations checked at every place.
+func_L39_005872D8	func_L39_00586568	The viewport's D_L39_001A5810 moves to 0x001A5990. The linked text matches at all 17 US sites.	func_00387268=func_00382F90	func_00387218=func_00382F40
+func_L39_00597058	func_L39_00595DA8	Display mode byte D_L39_001A58BD moves to 0x001A5A3D. The linked text matches at all 17 US sites.	func_00391408=func_0038CBD0	func_00391398=func_0038CB60
+func_L39_00597230	func_L39_00595F80	Five display-packet globals from D_L39_001A3800 through D_L39_001A4060 move by 0x180. Relocations match at all 17 US sites.	func_00391408=func_0038CBD0	func_00392260=func_0038DA28
+func_L39_005C14A0	func_L39_005BF458	The configuration byte and the two indexed table bases D_L39_000AD980 and D_L39_000AD984 move by 0x180. Relocations match at all 17 US sites.	func_003A1350=func_0039C2C8	func_L39_005C1A60=func_L39_005BFA18
+func_L39_005C1700	func_L39_005BF6B8	The stream slot table and its callback addresses move. Relocations match at all 17 US sites.	func_003A1350=func_0039C2C8	func_L39_005C1A60=func_L39_005BFA18
+func_L39_005E2E30	func_L39_005E08C8	The state handler's callback, data references and calls relocate. The linked text matches at all 17 US sites.	func_003B3378=func_003ADDD0	func_003B3750=func_003AE1A8
