@@ -4,7 +4,8 @@
 # the same code, the NTSC-U name is the function in its place, whose C goes in src/us/; none; us-only:
 # an NTSC-U function no PAL function pairs with, PAL name and state "-"), closeness
 # (percent), source hash (its file and flags line, for --check).
-func_00116F80	boot_elf	func_00116F80	00116F80	80	C	match	100.00	4a82893a4f6c
+func_00116F80	boot_elf	func_00116F80	00116F80	24	C	match	100.00	4a82893a4f6c
+func_00116F98	boot_elf	func_00116F98	00116F98	56	C	match	100.00	4a82893a4f6c
 func_00116FD0	boot_elf	func_00116FD0	00116FD0	160	C	match	100.00	21ee0f47f073
 func_00117070	boot_elf	func_00117070	00117070	40	C	match	100.00	21ee0f47f073
 func_00117098	boot_elf	func_00117098	00117098	32	C	match	100.00	21ee0f47f073
@@ -532,7 +533,7 @@ func_0012C570	boot_elf	func_0012C570	0012C570	200	C	match	100.00	6f9a36b9d509
 func_0012C638	boot_elf	func_0012C638	0012C638	484	C	match	100.00	6f9a36b9d509
 func_0012C820	boot_elf	func_0012C820	0012C820	232	C	match	100.00	6f9a36b9d509
 func_0012C908	boot_elf	func_0012C908	0012C908	148	C	match	100.00	6f9a36b9d509
-func_0012C99C	boot_elf	func_0012C99C	0012C99C	488	C	match	100.00	6f9a36b9d509
+func_0012C9A0	boot_elf	func_0012C9A0	0012C9A0	484	C	match	100.00	5a66b6363955
 func_0012CB88	boot_elf	func_0012CB88	0012CB88	320	C	match	100.00	5a66b6363955
 func_0012CCC8	boot_elf	func_0012CCC8	0012CCC8	380	C	match	100.00	57f48c92889b
 func_0012CE48	boot_elf	func_0012CE48	0012CE48	1676	C	match	100.00	57f48c92889b
@@ -687,7 +688,8 @@ func_00135C58	boot_elf	func_00135C58	00135C58	4	LINKER_REMNANT	match	100.00	-
 func_00135C60	boot_elf	func_00135C60	00135C60	124	C	match	100.00	b1d884e1de74
 func_00135CE0	boot_elf	func_00135CE0	00135CE0	12	C	match	100.00	9abf795d16c0
 func_00135CF0	boot_elf	func_00135CF0	00135CF0	16	C	match	100.00	9abf795d16c0
-func_00135D00	boot_elf	func_00135D00	00135D00	60	C	match	100.00	9abf795d16c0
+func_00135D00	boot_elf	func_00135D00	00135D00	4	LINKER_REMNANT	match	100.00	-
+func_00135D08	boot_elf	func_00135D08	00135D08	52	C	match	100.00	9abf795d16c0
 func_00135D40	boot_elf	func_00135D40	00135D40	12	LINKER_REMNANT	match	100.00	-
 func_00135D50	boot_elf	func_00135D50	00135D50	120	C	match	100.00	9abf795d16c0
 func_00135DC8	boot_elf	func_00135DC8	00135DC8	116	C	match	100.00	9abf795d16c0
@@ -8461,7 +8463,7 @@ func_L01_004D2470	levels	func_L01_004CE7B0	01:004CE7B0	40	C	match	100.00	d7a542e
 func_L01_004D2498	levels	func_L01_004CE7D8	01:004CE7D8	40	C	match	100.00	d7a542e9ccfe
 func_L01_004D24C0	levels	func_L01_004CE800	01:004CE800	272	C	match	100.00	756bff56952b
 func_L01_004D25D0	levels	func_L01_004CE910	01:004CE910	16	C	match	100.00	70b56cd98282
-func_L01_004D2DC8	levels	func_L01_004CF108	01:004CF108	36	C	match	100.00	29ce42e3bc48
+func_L01_004D2DC8	levels	func_L01_004CF108	01:004CF108	36	C	match	100.00	a049d10069f6
 func_L01_004D3060	levels	func_L01_004CF3A0	01:004CF3A0	8	C	match	100.00	1d668cf1e659
 func_L01_004D3068	levels	func_L01_004CF3A8	01:004CF3A8	36	C	match	100.00	1d668cf1e659
 func_L01_004D3148	levels	func_L01_004CF488	01:004CF488	4	LINKER_REMNANT	match	100.00	-
@@ -18552,6 +18554,7 @@ func_003F0C98	boot_elf	func_003F0B18	003F0B18	156	near	near	87.18	a6963df88be0
 -	boot_elf	func_003ACB60	003ACB60	620	C	match	100.00	523a9a5cdc8c
 -	boot_elf	func_003B3068	003B3068	508	C	match	100.00	43aaa63b7fd0
 -	boot_elf	func_003B3BF8	003B3BF8	1136	C	match	100.00	7b9cfb43a6e7
+-	boot_elf	func_003B5428	003B5428	696	C	match	100.00	5bc4a005bf90
 -	boot_elf	func_003B5F78	003B5F78	676	C	match	100.00	23fcb6a42f43
 -	boot_elf	func_003B6220	003B6220	480	C	match	100.00	dbfd5803e675
 -	boot_elf	func_003B6430	003B6430	164	C	match	100.00	a372c32ac367
