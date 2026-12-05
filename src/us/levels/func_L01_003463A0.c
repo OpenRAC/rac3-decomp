@@ -60,6 +60,7 @@ typedef struct { f32 v[4]; } __attribute__((aligned(16))) Vec_00346CC8;
 /* Spawns a shot of the current weapon level (tier tables set per level) at a0 heading a1. */
 u8 *func_L01_003463A0(u8 *a0, u8 *a1, s32 a2, s32 a3) {
     extern s32 func_L01_00454168(s32, s32);
+    extern char *func_L01_00454190(s32, s32);
     extern u8 *func_003BCFB0(s32, s32);
     extern void func_L01_004C6F70(void *, void *, void *);
     extern void func_003BFC18(void *, void *, s32);
