@@ -1,17 +1,17 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 93.35893,
+  "fuzzy_match_percent": 93.453175,
   "total_code": "7482920",
-  "matched_code": "6929836",
-  "matched_code_percent": 92.608714,
+  "matched_code": "6937360",
+  "matched_code_percent": 92.709263,
   "total_functions": 16589,
-  "matched_functions": 16329,
-  "matched_functions_percent": 98.432696,
-  "complete_code": "963016",
-  "complete_code_percent": 12.869522,
+  "matched_functions": 16333,
+  "matched_functions_percent": 98.456809,
+  "complete_code": "1072544",
+  "complete_code_percent": 14.333228,
   "total_units": 594,
-  "complete_units": 563
+  "complete_units": 564
  },
  "categories": [
   {
@@ -154,17 +154,17 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 92.940447,
+    "fuzzy_match_percent": 93.04349,
     "total_code": "6844044",
-    "matched_code": "6307692",
-    "matched_code_percent": 92.16323,
+    "matched_code": "6315216",
+    "matched_code_percent": 92.273165,
     "total_functions": 13677,
-    "matched_functions": 13432,
-    "matched_functions_percent": 98.208671,
-    "complete_code": "446828",
-    "complete_code_percent": 6.528713,
+    "matched_functions": 13436,
+    "matched_functions_percent": 98.237918,
+    "complete_code": "556356",
+    "complete_code_percent": 8.129054,
     "total_units": 37,
-    "complete_units": 20
+    "complete_units": 21
    }
   },
   {
@@ -188,17 +188,17 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 95.30341,
+    "fuzzy_match_percent": 95.541587,
     "total_code": "2960948",
-    "matched_code": "2806360",
-    "matched_code_percent": 94.779105,
+    "matched_code": "2813884",
+    "matched_code_percent": 95.033212,
     "total_functions": 5912,
-    "matched_functions": 5843,
-    "matched_functions_percent": 98.832882,
-    "complete_code": "446828",
-    "complete_code_percent": 15.090707,
+    "matched_functions": 5847,
+    "matched_functions_percent": 98.900541,
+    "complete_code": "556356",
+    "complete_code_percent": 18.789793,
     "total_units": 36,
-    "complete_units": 20
+    "complete_units": 21
    }
   },
   {
@@ -222,13 +222,13 @@
    "id": "level_02",
    "name": "Level 02: Florana",
    "measures": {
-    "fuzzy_match_percent": 88.492109,
+    "fuzzy_match_percent": 91.84526,
     "total_code": "133972",
-    "matched_code": "118144",
-    "matched_code_percent": 88.185591,
+    "matched_code": "122912",
+    "matched_code_percent": 91.744544,
     "total_functions": 68,
-    "matched_functions": 65,
-    "matched_functions_percent": 95.588235,
+    "matched_functions": 67,
+    "matched_functions_percent": 98.529412,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -256,17 +256,17 @@
    "id": "level_04",
    "name": "Level 04: Marcadia",
    "measures": {
-    "fuzzy_match_percent": 98.656023,
+    "fuzzy_match_percent": 100.0,
     "total_code": "109528",
-    "matched_code": "108004",
-    "matched_code_percent": 98.608575,
+    "matched_code": "109528",
+    "matched_code_percent": 100.0,
     "total_functions": 56,
-    "matched_functions": 55,
-    "matched_functions_percent": 98.214286,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 56,
+    "matched_functions_percent": 100.0,
+    "complete_code": "109528",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -494,13 +494,13 @@
    "id": "level_19",
    "name": "Level 19: Thran Asteroid Belt",
    "measures": {
-    "fuzzy_match_percent": 95.41418,
+    "fuzzy_match_percent": 96.083475,
     "total_code": "162556",
-    "matched_code": "152988",
-    "matched_code_percent": 94.114028,
+    "matched_code": "154220",
+    "matched_code_percent": 94.871921,
     "total_functions": 123,
-    "matched_functions": 118,
-    "matched_functions_percent": 95.934959,
+    "matched_functions": 119,
+    "matched_functions_percent": 96.747967,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -112660,13 +112660,13 @@
   {
    "name": "Level 02: Florana",
    "measures": {
-    "fuzzy_match_percent": 88.492109,
+    "fuzzy_match_percent": 91.84526,
     "total_code": "133972",
-    "matched_code": "118144",
-    "matched_code_percent": 88.185591,
+    "matched_code": "122912",
+    "matched_code_percent": 91.744544,
     "total_functions": 68,
-    "matched_functions": 65,
-    "matched_functions_percent": 95.588235,
+    "matched_functions": 67,
+    "matched_functions_percent": 98.529412,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -112838,7 +112838,7 @@
     {
      "name": "func_L02_0034F400",
      "size": "3320",
-     "fuzzy_match_percent": 6.8,
+     "fuzzy_match_percent": 100.0,
      "address": "244760",
      "metadata": {
       "virtual_address": "3470336"
@@ -112928,7 +112928,7 @@
     {
      "name": "func_L02_0039AB30",
      "size": "1448",
-     "fuzzy_match_percent": 3.45,
+     "fuzzy_match_percent": 100.0,
      "address": "553800",
      "metadata": {
       "virtual_address": "3779376"
@@ -115990,17 +115990,17 @@
   {
    "name": "Level 04: Marcadia",
    "measures": {
-    "fuzzy_match_percent": 98.656023,
+    "fuzzy_match_percent": 100.0,
     "total_code": "109528",
-    "matched_code": "108004",
-    "matched_code_percent": 98.608575,
+    "matched_code": "109528",
+    "matched_code_percent": 100.0,
     "total_functions": 56,
-    "matched_functions": 55,
-    "matched_functions_percent": 98.214286,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 56,
+    "matched_functions_percent": 100.0,
+    "complete_code": "109528",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -116105,7 +116105,7 @@
     {
      "name": "func_L04_003BDDF8",
      "size": "1524",
-     "fuzzy_match_percent": 3.41,
+     "fuzzy_match_percent": 100.0,
      "address": "683104",
      "metadata": {
       "virtual_address": "3923448"
@@ -116509,7 +116509,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/04_marcadia",
     "progress_categories": [
      "level_code",
@@ -127582,13 +127582,13 @@
   {
    "name": "Level 19: Thran Asteroid Belt",
    "measures": {
-    "fuzzy_match_percent": 95.41418,
+    "fuzzy_match_percent": 96.083475,
     "total_code": "162556",
-    "matched_code": "152988",
-    "matched_code_percent": 94.114028,
+    "matched_code": "154220",
+    "matched_code_percent": 94.871921,
     "total_functions": 123,
-    "matched_functions": 118,
-    "matched_functions_percent": 95.934959,
+    "matched_functions": 119,
+    "matched_functions_percent": 96.747967,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -127715,7 +127715,7 @@
     {
      "name": "func_L19_0035C238",
      "size": "1232",
-     "fuzzy_match_percent": 11.69,
+     "fuzzy_match_percent": 100.0,
      "address": "367632",
      "metadata": {
       "virtual_address": "3523128"

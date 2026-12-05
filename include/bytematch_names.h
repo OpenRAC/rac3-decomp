@@ -5104,7 +5104,6 @@
 #define func_L02_0034ECF8 func_L02_0034FD58
 #define func_L02_0034EDB0 func_L02_0034FE10
 #define func_L02_0034EFD0 func_L02_00350030
-#define func_L02_0034F400 func_L02_00350478
 #define func_L02_003500F8 func_L02_00351208
 #define func_L02_00350598 func_L02_003516A8
 #define func_L02_003505B8 func_L02_003516C8
@@ -5122,7 +5121,6 @@
 #define func_L02_00352550 func_L02_003536B8
 #define func_L02_00352570 func_L02_003536D8
 #define func_L02_00362220 func_L02_00363580
-#define func_L02_0039AB30 func_L02_0039C730
 #define func_L02_0039B0D8 func_L02_0039CD18
 #define func_L02_0039B4E0 func_L02_0039D160
 #define func_L02_0039BB40 func_L02_0039D7C0
@@ -5648,7 +5646,6 @@
 #define func_L04_003B9558 func_L04_003BB2E0
 #define func_L04_003B96E0 func_L04_003BB468
 #define func_L04_003B9818 func_L04_003BB5A0
-#define func_L04_003BDDF8 func_L04_003BFB80
 #define func_L04_003C6BB8 func_L04_003C89E0
 #define func_L04_003C6F78 func_L01_003B6848
 #define func_L04_003C6FE8 func_L04_003C8E10
@@ -6932,7 +6929,6 @@
 #define func_L19_00355090 func_L19_00356088
 #define func_L19_0035B940 func_L19_0035C9C8
 #define func_L19_0035C1B8 func_L19_0035D238
-#define func_L19_0035C238 func_L19_0035D2B8
 #define func_L19_0035C708 func_L19_0035D7D0
 #define func_L19_003847B0 func_L19_00385E00
 #define func_L19_003A7B40 func_L19_003A96A8

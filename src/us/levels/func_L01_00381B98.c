@@ -74,7 +74,7 @@ extern void func_L01_0044ED60(void *, s32, void *, f32, f32, f32, f32, s32, f32,
 extern s32 func_L01_00440E98(void *, s32 *);
 extern void func_L01_0030EF98(void *, s32, s32, s32);
 extern s32 func_0039FE80(s32, s32, void *);
-extern s32 func_L01_0032FE90(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+extern void *func_L01_0032FE90(void *, s32, s32, s32, s32, s32, s16, s16, f32, f32, f32, f32, s16, s16, s16, s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s16);
 extern void func_L01_00447D00(void *, void *, s32, f32, f32, s32, s32, s32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32);
 extern void func_003BF6A8(void *, f32);
 extern f32 func_0037E2A8(void);
