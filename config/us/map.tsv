@@ -18526,6 +18526,7 @@ func_003F0C98	boot_elf	func_003F0B18	003F0B18	156	near	near	87.18	a6963df88be0
 -	boot_elf	func_0038A8A0	0038A8A0	972	C	match	100.00	7ad0d2886dcd
 -	boot_elf	func_0038FD40	0038FD40	2408	C	match	100.00	cbd155af3bf7
 -	boot_elf	func_00393C18	00393C18	44	C	match	100.00	51de9078fc6a
+-	boot_elf	func_00393C50	00393C50	428	C	match	100.00	336f58019aba
 -	boot_elf	func_00393EF8	00393EF8	84	C	match	100.00	43aa50adf505
 -	boot_elf	func_00393F50	00393F50	2500	C	match	100.00	8b584afdca30
 -	boot_elf	func_00395240	00395240	72	C	match	100.00	5f83ce131450
