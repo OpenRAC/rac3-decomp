@@ -197,6 +197,26 @@ def function_context(name, own_src="", rows=None):
     return read_parts().get(rel, BASE_FLAGS).split(), level_names("".join(out), fe)
 
 
+def whole_c_owner(name, rel):
+    """Can this whole PAL C owner reproduce the function's canonical compilation unit?"""
+    if source_entries().get(name) != (rel, "C"):
+        return False
+    _, chunks = parse_source(rel)
+    if len(chunks) < 2 or any(kind != "C" for _, kind, _ in chunks):
+        return False
+    names = [n for n, _, _ in chunks]
+    number = int(name[6:8])
+    catalogue = os.path.join(ROOT, "config", "levels", "functions.tsv")
+    places = sorted((address, row[0]) for row in lc.read_catalogue(catalogue)
+                    for level, address in row[5] if level == number)
+    for i, (address, first) in enumerate(places):
+        if first == names[0]:
+            after = i + len(names)
+            return ([n for _, n in places[i:after]] == names and address % 8 == 0
+                    and (after == len(places) or places[after][0] % 8 == 0))
+    return False
+
+
 @memo.kept()
 def source_entries():
     """{catalogue name: (file, kind, chunk)} from src/levels/: kind INCLUDE_ASM, ASM_FUNC,

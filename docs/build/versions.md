@@ -130,6 +130,11 @@ The NTSC-U programs are built from src/'s C and assembly, as PAL's are:
    entries, bytes, and alignment match retail. Existing C code and data take precedence.
    13 files are built whole (libgcc's `frame.c`, i5bootn's two files
    with read-only data, nine of boot_elf's front-end files and one of frontbin's).
+   A level function can also depend on the compiler state of its whole PAL C owner.
+   For `func_L39_0066ACA8`, the checker and `c_objects.py` compile that owner with its
+   existing flags and keep the function's symbol range and relocations. The checker
+   verifies the slice at every NTSC-U placement. This path requires a complete C
+   owner and rejects allocated data and relocations that depend on the rest of its text.
 4. Each of the 54 programs must still equal the disc byte for byte: all 54 do.
 5. `--collect` writes config/us/built.tsv: per function, the programs that build it from C, and
    where it stays assembly and why. The NTSC-U report counts a C function as final only when every

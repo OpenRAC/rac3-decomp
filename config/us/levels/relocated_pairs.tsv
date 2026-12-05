@@ -23,3 +23,7 @@ func_L39_005E2E30	func_L39_005E08C8	The state handler's callback, data reference
 func_L39_0068C718	func_L39_0068A028	The display settings table moves from D_L39_001A5CD0 to 0x001A5E50; both placements agree outside their relocations.	func_L39_0068CBE8=func_L39_0068A4F8	func_L39_0068CD28=func_L39_0068A638
 func_L39_0068C918	func_L39_0068A228	Overlay data and the level-owned callback relocate. The format string's caller-specific alias selects 0x00247C80 and the callback resolves to 0x00195100.	func_L39_0068CBE8=func_L39_0068A4F8	func_L39_0068CD28=func_L39_0068A638
 func_L39_005A4058	func_L39_005A23F0	Five level-owned callees move by 0xF0. The linked text and switch tables match at all 17 NTSC-U placements.	func_L01_0042AF50=func_L01_004281A8	func_L39_005A4290=func_L39_005A2628
+func_L39_0059A660	func_L39_00599390	The caller-specific settings data and D_L39_001A5CEC relocate in the complete wrapper's callee.
+func_L39_005EC4C0	func_L39_005E9F50	Display packet data D_L39_001A4060 moves by 0x180. The linked text matches at all 17 US placements.	func_003D11E0=func_003CBC70	func_003D1708=func_003CC198
+func_L39_005F05E8	func_L39_005EE078	Two display packet data addresses move by 0x180. The linked text matches at all 17 US placements.	func_003CE3E0=func_003C8E70	func_003CE780=func_003C9210
+func_L39_005F0790	func_L39_005EE220	Display packet data D_L39_001A4290 moves by 0x180. The linked text matches at all 17 US placements.	func_003CE3E0=func_003C8E70	func_003CE780=func_003C9210

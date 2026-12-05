@@ -655,6 +655,49 @@ def reset():
     DNAS["plain"] = None
 
 
+def check_whole_level(args, name, flags):
+    """Compile the PAL owner and verify one function slice at every NTSC-U placement."""
+    import shutil
+    import c_function_slice
+    import gp
+    import level_symbols
+    import levels
+    import version_map
+
+    m = version_map.load()
+    pairs = m.level_pair_rows(name)
+    native_sources = version_map.native_sources_by_us_name()
+    if any(("levels", pair["us"]) in native_sources for pair in pairs):
+        raise ValueError("a whole PAL owner slice cannot replace an existing NTSC-U native source")
+    rows = {r[0]: r for r in m.us_level_rows()}
+    size = LEVEL["places"][name][1]
+    sites = {}
+    for pair in pairs:
+        row = rows.get(pair["us"])
+        if (pair["status"] not in ("check", "nomatch", "match") or not row or row[4] or row[2] != size
+                or not row[5] or any(n in sites for n, _ in row[5])):
+            raise ValueError("requires equal-sized, disjoint NTSC-U twins of the selected function")
+        sites.update(row[5])
+
+    args.no_context = True
+    whole = compile_c(args.file, flags, args, name)
+    if whole is None:
+        return
+    isolated = os.path.join(os.path.dirname(whole), "slice.o")
+    c_function_slice.slice_text_function(whole, isolated, name, size)
+    obj = level_symbols.read_object(isolated)
+    for level, address in sites.items():
+        data = Retail(levels.elf_path(level)).read(address, size)
+        known = version_map.UsNames(m, "levels", level)
+        target_gp = gp.gp_of(levels.target_name(level), "us")
+        c_function_slice.verify_placement(obj, data, address, target_gp, known.expected)
+    if args.keep_object:
+        os.makedirs(os.path.dirname(os.path.abspath(args.keep_object)), exist_ok=True)
+        shutil.copy(isolated, args.keep_object)
+    print("Whole PAL owner slice checked at all %d NTSC-U placements" % len(sites))
+    print("%s: MATCH" % name)
+
+
 def main(argv=None):
     """One check, as the command line gives it (ARGV: the arguments after the program's name;
     default sys.argv's, from which version.py has already taken --version)."""
@@ -674,6 +717,8 @@ def main(argv=None):
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--no-context", action="store_true",
                     help="compile the file alone, without the declarations its source file (src/frontbin/) puts in front of it")
+    ap.add_argument("--whole-level", action="store_true",
+                    help="check a single NTSC-U function from its whole PAL C owner")
     ap.add_argument("--native", action="store_true",
                     help="with --version us: the C is NTSC-U's own (src/us/), named by NTSC-U addresses")
     ap.add_argument("--keep-object", help="also save the compiled object here (tools/c_objects.py)")
@@ -720,6 +765,20 @@ def main(argv=None):
         base = flags_for(int(names[0][5:], 16))
     if version.is_us() and not args.native:
         args.retail = us_function(names, t, us_level)
+    if args.whole_level:
+        import level_symbols
+        import level_tree
+        rel = os.path.relpath(args.file, ROOT).replace(os.sep, "/")
+        if (not version.is_us() or args.native or len(names) != 1 or not m
+                or args.mode or args.asm or args.flags or args.early_extern_sizes or args.all_modes or args.object
+                or t.level != int(m.group(1)) or not level_tree.whole_c_owner(names[0], rel)):
+            ap.error("--whole-level needs one function in a complete PAL C owner with its original flags")
+        print("flags:", " ".join(base))
+        try:
+            check_whole_level(args, names[0], base)
+        except (ValueError, level_symbols.Differ) as error:
+            print("Whole PAL owner slice rejected: %s" % error)
+        return
     retail = Retail(args.retail)
     print("flags:", " ".join(base))
 

@@ -1152,6 +1152,22 @@ def write(a):
                 apply(r, *res[r["pal"]])
         for (r, path), res in zip(again, ex.map(lambda j: run_check(j[0]["program"], [j[0]["pal"]], j[1], a), again)):
             apply(r, *res[r["pal"]])
+        # Some functions need the compiler state of their complete PAL level owner.
+        # Only the selected function is sliced and checked, including every US placement.
+        if not a.pairs_only:
+            import level_tree
+            level_slices = [r for r in rows if r["program"] == "levels" and r["state"] == "C"
+                            and r["pal"] != "-" and r["status"] == "nomatch"
+                            and r["us"] != "-" and ("levels", r["us"]) not in native_sources
+                            and level_tree.whole_c_owner(r["pal"], r["rel"])]
+            def check_slice(r):
+                return run_check("levels", [r["pal"]], os.path.join(ROOT, r["rel"]), a,
+                                 ["--whole-level"])[r["pal"]]
+
+            for r, result in zip(level_slices, ex.map(check_slice, level_slices)):
+                if result[0]:
+                    print("levels %s: checked as a whole PAL owner slice: MATCH" % r["pal"], flush=True)
+                    apply(r, *result)
     # last resort for core C the checker could not reproduce in isolation (a file of several
     # functions in one entry, an @ps2as file's slices): the full build's own object of the file
     last = [

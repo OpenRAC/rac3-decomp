@@ -6747,7 +6747,7 @@ levels	func_L01_004D2470	34	-
 levels	func_L01_004D2498	34	-
 levels	func_L01_004D24C0	34	-
 levels	func_L01_004D25D0	51	-
-levels	func_L01_004D2DC8	50	level_39: fe_func_003B03A8 should be 0x00605CF8, the bytes make it 0x00599390
+levels	func_L01_004D2DC8	50	-
 levels	func_L01_004D3060	51	-
 levels	func_L01_004D3068	51	-
 levels	func_L01_004D3BD0	51	-
@@ -7516,7 +7516,7 @@ levels	func_L03_0034B148	13	-
 levels	func_L03_0034B218	13	-
 levels	func_L03_0034B248	13	-
 levels	func_L03_0034B348	2	-
-levels	func_L03_0034B440	8	-
+levels	func_L03_0034B440	9	-
 levels	func_L03_0034BAF0	6	-
 levels	func_L03_0034BBA0	6	-
 levels	func_L03_0034BC80	6	-
@@ -12820,6 +12820,7 @@ levels	func_L39_005084A8	1	-
 levels	func_L39_00508540	1	-
 levels	func_L39_005085B0	1	-
 levels	func_L39_00508620	1	-
+levels	func_L39_00508690	1	-
 levels	func_L39_00508758	1	-
 levels	func_L39_005088D0	1	-
 levels	func_L39_005089B0	1	-
@@ -13504,7 +13505,7 @@ levels	func_L39_00594C00	17	-
 levels	func_L39_00594DB0	17	-
 levels	func_L39_00595020	1	-
 levels	func_L39_00595098	1	-
-levels	func_L39_00595248	1	-
+levels	func_L39_00595248	17	-
 levels	func_L39_00595380	17	-
 levels	func_L39_005953D8	1	-
 levels	func_L39_00595430	1	-
@@ -13538,6 +13539,8 @@ levels	func_L39_0059A1F0	1	-
 levels	func_L39_0059A218	17	-
 levels	func_L39_0059A280	17	-
 levels	func_L39_0059A4A8	17	-
+levels	func_L39_0059A638	1	-
+levels	func_L39_0059A660	1	-
 levels	func_L39_0059B260	17	-
 levels	func_L39_0059BC28	17	-
 levels	func_L39_0059C088	17	-
@@ -13865,10 +13868,13 @@ levels	func_L39_005EB198	17	-
 levels	func_L39_005EB330	17	-
 levels	func_L39_005EB698	17	-
 levels	func_L39_005EBDA0	17	-
+levels	func_L39_005EC4C0	17	-
 levels	func_L39_005EDE28	17	-
 levels	func_L39_005EEF00	17	-
 levels	func_L39_005EEFF0	17	-
 levels	func_L39_005EFFE8	17	-
+levels	func_L39_005F05E8	17	-
+levels	func_L39_005F0790	17	-
 levels	func_L39_005F0FA0	17	-
 levels	func_L39_005F1058	17	-
 levels	func_L39_005F1130	17	-
@@ -14413,6 +14419,7 @@ levels	func_L39_00669D48	17	-
 levels	func_L39_0066A4C8	17	-
 levels	func_L39_0066A690	17	-
 levels	func_L39_0066AAA0	17	-
+levels	func_L39_0066ACA8	17	-
 levels	func_L39_0066ADA0	17	-
 levels	func_L39_0066B030	17	-
 levels	func_L39_0066B0A0	17	-
