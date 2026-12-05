@@ -2524,7 +2524,116 @@ void func_L01_003E9908(u8 *obj) {
 }
 /* localdecomp:end func_L01_003E9908 */
 
-INCLUDE_ASM("asm/levels", func_L01_003E99E8);
+/* localdecomp:start func_L01_003E99E8 */
+#include "vu0.h"
+/* One player's 0x460-byte slot of D_L01_001E2A40: +0x60 is the view, +0x26C the pitch flag. */
+typedef struct { u8 pad[0x26C]; s32 x26C; u8 pad2[0x460 - 0x270]; } Player_003E99E8;
+
+/* Final placement of follow camera CAM's basis for the frame. rac2's twin is func_L00_00425560
+   (OpenRAC/rac2-decomp, src/levels/shared/L00_004224D0-follow-g8.c); this is that C with rac3's
+   addresses. In target mode 0xB it looks along the hero; otherwise it builds the forward row
+   from the target-to-eye direction with the view axis at +0x20 projected off, eases the orbit
+   and eye heights, pitches by the smoothed look angle clamped to +-70 degrees, blends out the
+   start-up timer and re-orthogonalises the right and up rows. */
+void func_L01_003E99E8(u8 *cam)
+{
+    extern f32 func_00382C58(f32 *, f32, f32, f32, f32, f32);
+    extern void func_0038CDF8(f32 *, f32 *, f32 *, f32);
+    u8 *view, *target, *settings, *state, *owner, *motion, *right, *up, *w;
+    f32 g, r0, g2, d, r, e, t, x, h, g3, l;
+    vu0_v4 v0, v1, v2, v3, v4;
+
+    view = D_L01_001E2AA0 + *(s32 *)(cam + 0x94) * 0x460;
+    target = *(u8 **)(cam + 0x70);
+    settings = target + 0x60;
+    state = target + 0x20;
+    if (settings[0xE4] == 0xB) {
+        vec_sub_ba(cam, D_L01_001E2AA0 + 0x150 + *(s32 *)(cam + 0x94) * 0x460, cam + 0x30);
+        right = cam + 0x10;
+        func_0038CF68((f32 *)cam, (f32 *)cam, 1.0f);
+        up = cam + 0x20;
+        func_0038CB00(state);
+    } else {
+        g = func_0038CE68((f32 *)(target + 0xA0), (f32 *)(view + 0x20));
+        func_0038CE20((f32 *)&v0, (f32 *)(view + 0x20), g);
+        vec_sub_ba(&v1, target + 0xA0, &v0);
+        owner = *(u8 **)(cam + 0x70);
+        motion = owner + 0x180;
+        g = func_0038CE68((f32 *)(cam + 0x30), (f32 *)(view + 0x20));
+        func_0038CE20((f32 *)&v0, (f32 *)(view + 0x20), g);
+        vec_sub_ba(&v2, cam + 0x30, &v0);
+        vec_sub_ab(&v3, &v1, &v2);
+        if (*(f32 *)(state + 0x28) != 0.0f) {
+            func_0038D890((f32 *)&v3, (f32 *)&v3, (f32 *)(view + 0x20), *(f32 *)(state + 0x28));
+        }
+        r0 = func_0038CEA8((f32 *)&v3);
+        if (0.05f <= r0) {
+            func_0038CE20((f32 *)cam, (f32 *)&v3, 1.0f / r0);
+        } else {
+            g = func_0038CE68((f32 *)cam, (f32 *)(view + 0x20));
+            func_0038CE20((f32 *)&v4, (f32 *)(view + 0x20), g);
+            vec_sub_ab(cam, cam, &v4);
+        }
+        w = cam + 0x10;
+        func_0038CE90((f32 *)w, (f32 *)cam, (f32 *)(view + 0x20));
+        func_0038CF68((f32 *)w, (f32 *)w, 1.0f);
+        right = w;
+        t = 0.0f;
+        *(f32 *)(state + 8) = func_00382BC8((f32 *)(state + 0x10), *(f32 *)(state + 8), *(f32 *)(motion + 0x30), 0.004f, 0.2f, 0.0f);
+        up = cam + 0x20;
+        g2 = func_00382BC8((f32 *)(state + 0xC), *(f32 *)(state + 4), *(f32 *)(settings + 0xD0), 0.004f, 0.2f, 0.0f);
+        d = *(f32 *)(state + 8) - g2;
+        *(f32 *)(state + 4) = g2;
+        func_0038CE20((f32 *)&v0, (f32 *)(view + 0x20), -func_0038CE68((f32 *)(motion + 0x10), (f32 *)(view + 0x20)));
+        vec_sub_ba(&v0, &v0, &v3);
+        w = (u8 *)&v4;
+        vec_sub_ba(w, cam + 0x30, &v0);
+        func_0038CE20((f32 *)&v0, (f32 *)(view + 0x20), -d);
+        vec_sub_ba(w, w, &v0);
+        vec_sub_ba(&v3, w, cam + 0x30);
+        r = func_0038CEA8((f32 *)&v3);
+        if (r != 0.0f) {
+            e = func_0038CE68((f32 *)cam, (f32 *)&v3);
+            e = 1.5707964f - func_0038D0C8(e / r);
+            func_0038CE90((f32 *)up, (f32 *)right, (f32 *)cam);
+            if (func_0038CE68((f32 *)up, (f32 *)&v3) < 0.0f) {
+                e = -e;
+            }
+            g3 = func_0038CE68((f32 *)motion, (f32 *)(view + 0x20));
+            l = func_0038CEA8((f32 *)motion);
+            if (((Player_003E99E8 *)D_L01_001E2A40)[*(s32 *)(cam + 0x94)].x26C != 0) {
+                x = func_0038D160(l, g3) / 0.6981317f;
+                if (x < -0.1f) {
+                    x = -x;
+                    if (0.5f < x) {
+                        x = 1.0f - x;
+                    }
+                    x = x + x;
+                    t += x * 0.2617994f;
+                }
+            }
+            h = func_00382C58((f32 *)(state + 0x18), *(f32 *)(state + 0x14), t, *(f32 *)(state + 0x1C), *(f32 *)(state + 0x20), 0.0f);
+            *(f32 *)(state + 0x14) = h;
+            e = func_0038DB00(e, h);
+            if (1.2217305f < e) {
+                e = 1.2217305f;
+            } else if (e < -1.2217305f) {
+                e = -1.2217305f;
+            }
+            func_0038D890((f32 *)cam, (f32 *)cam, (f32 *)right, e);
+            func_0038CF68((f32 *)cam, (f32 *)cam, 1.0f);
+        }
+    }
+    if (*(s16 *)state != 0) {
+        func_0038CB00(state);
+        func_0038CDF8((f32 *)cam, (f32 *)cam, (f32 *)(cam + 0x40), (f32)*(s16 *)state * *(f32 *)(state + 0x24));
+        func_0038CF68((f32 *)cam, (f32 *)cam, 1.0f);
+    }
+    func_0038CE90((f32 *)right, (f32 *)cam, (f32 *)(view + 0x20));
+    func_0038CF68((f32 *)right, (f32 *)right, 1.0f);
+    func_0038CE90((f32 *)up, (f32 *)right, (f32 *)cam);
+}
+/* localdecomp:end func_L01_003E99E8 */
 
 /* localdecomp:start func_L01_003E9F40 */
 typedef struct {
