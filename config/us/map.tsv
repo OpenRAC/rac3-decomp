@@ -15733,7 +15733,7 @@ func_L39_0059A7A8	levels	-	-	104	C	none	0.00	ff4519a788aa
 func_L39_0059AA30	levels	func_L39_005996D8	39:005996D8	4	LINKER_REMNANT	match	100.00	-
 func_L39_0059AA38	levels	-	-	552	C	none	0.00	f8cde12cf4e4
 func_L39_0059AC60	levels	-	-	1984	C	none	0.00	f8cde12cf4e4
-func_L39_0059B428	levels	-	-	2036	INCLUDE_ASM	none	0.00	-
+func_L39_0059B428	levels	-	-	2036	C	none	0.00	1dccc5669fc6
 func_L39_0059BC28	levels	func_L39_0059A890	39:0059A890	208	C	match	100.00	6654a3f28ae2
 func_L39_0059C088	levels	func_L39_0059ACF0	39:0059ACF0	296	C	match	100.00	43c7ef13f217
 func_L39_0059C540	levels	func_L39_0059B1A8	39:0059B1A8	124	LINKER_REMNANT	differs	0.00	-
