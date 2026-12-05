@@ -148,8 +148,9 @@ def load():
 class UsNames:
     """The NTSC-U value of each name PAL's C uses, where it is known (tools/check.py --version us):
     a function's name is its twin's address (in a level: the twin's place in that level, a
-    front-end function the level's copy of its twin); a name in the resident engine core
-    (below 0x1D5680, the same on both discs) its own address; anything else is unknown (masked)."""
+    front-end function the level's copy of its twin); plain resident names use their own
+    address (below 0x1D5680). For caller-specific data aliases the linker reads the
+    address from retail when it resolves the object's relocations."""
 
     def __init__(self, m, program, number):
         import gp
@@ -168,11 +169,14 @@ class UsNames:
 
     def expected(self, name):
         import gp
-        if gp.SDA_NAME.match(name) and self.gp != gp.STORY_GP:
+        sda = gp.SDA_NAME.match(name)
+        if sda and self.gp != gp.STORY_GP:
             return None           # a $gp slot in a program with its own $gp: read from the bytes
         m = ALIAS.match(name)
         if m:
-            # an alias (<name>_<caller>): another copy than the catalogue's; known only in the core
+            if m.group(2) == "D_" and not sda:
+                return None       # another copy of the data; read its address from retail
+            # Resident function and jump-table aliases and story $gp slots name fixed addresses.
             a = int(m.group(3), 16) if m.group(2) != "func_L" else None
             return a if a is not None and a < RESIDENT_END else None
         fe = name.startswith("fe_")

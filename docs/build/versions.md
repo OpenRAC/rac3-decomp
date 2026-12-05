@@ -146,6 +146,12 @@ of a level function, or of a variable, in some levels), the shared C names it wi
 (`<name>_<caller>`, docs/build/levels.md): PAL's bytes are unchanged and each disc's build reads the
 alias's value from its own bytes. 17 level functions use one for that.
 
+A caller-specific data alias also works for resident data. The Level 39 HTTP status parser
+uses `D_001B3331_004B9720` for the same character-class table at two disc-specific addresses.
+The linker derives the address by comparing the object's relocations with retail's bytes.
+Plain resident names and resident function aliases use their given addresses. Small-data
+slots follow the program's `_sda` rule.
+
 NTSC-U's inventory cuts a class's 8-byte type-id getter (`jr ra; li v0, N`) off the linker remnant
 before it as PAL's does: a PAL C function that follows a remnant of its own, and has no twin yet, starts
 where the remnant, its padding and the function occur once, word for word, in NTSC-U's section
