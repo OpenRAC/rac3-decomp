@@ -1715,6 +1715,18 @@ From the shared level code of levels 30-36 and 39-53 (`src/levels/shared/L30_*`,
 - **A second register for one address can be a GCSE copy:** an inline helper with two returns ends
   the first cse pass's block, so a later `&local` is a fresh expression that gcse turns into a copy
   of an earlier call's pointer, kept in a saved register (`func_L30_0034F2D8`, still a near miss).
+- **A `move` right after a global pointer's load is gcse PRE's copy, and a local hides it.**
+  Retail loads the help-row table once for `text = rows[i].text`, copies it (`move $t0,$a1`) and
+  reads the copy for the `icon > 0` test after the 2-/4-player layout chain
+  (`func_L39_0059B428`, 265 diff to MATCH). A `rows` local gives both reads one pseudo, so gcse
+  has nothing to copy. Write the global at both sites (`D_L39_0024BCC0[i]`) and the second load is
+  left to gcse, which removed it here only once the first load sat in a block of its own after the
+  call before it (with the call earlier in the same block, the load stays: 267 diff).
+  `if (icon_h > 0)` on a constant set before the case's first switch makes that block: cse cannot
+  fold the test (the constant comes from another block), and gcse's last cprop pass folds it after
+  PRE, so no branch is left. Retail's early `li 4` for the `== 4` test is a
+  `s32 max_players = 4;` set inside that block; declared with the case's other locals, it is
+  27 diff.
 - **One-line inline helpers order parameter copies:** a packet read through a
   `static __inline__` wrapper gave retail's `addiu` where the direct call gave `ori` (`read_004301D8`
   in `func_L40_004301D8`).
