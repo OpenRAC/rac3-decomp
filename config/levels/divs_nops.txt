@@ -1466,3 +1466,4 @@ func_L39_0055E950 1 0 0 # NTSC-U counterpart of func_L39_0055F3C0
 func_L39_0055EE28 2 # NTSC-U counterpart of func_L39_0055F8D8
 func_L39_0056E670 2 2 # NTSC-U counterpart of func_L39_0056F368
 func_L01_003619C8 1 2 # NTSC-U counterpart of func_L01_00362758
+func_L20_003CEE88 2 2 0 # NTSC-U counterpart of func_L20_003D0910
