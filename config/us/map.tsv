@@ -18613,6 +18613,7 @@ func_003F0C98	boot_elf	func_003F0B18	003F0B18	156	near	near	87.18	a6963df88be0
 -	frontbin	func_00385E40	00385E40	972	C	match	100.00	1f6d2c46bf2c
 -	frontbin	func_0038B1E8	0038B1E8	2408	C	match	100.00	ff8d499758e3
 -	frontbin	func_0038F0C0	0038F0C0	44	C	match	100.00	844ff418076a
+-	frontbin	func_0038F0F8	0038F0F8	428	C	match	100.00	c54552b7aaa5
 -	frontbin	func_0038F3A0	0038F3A0	84	C	match	100.00	f5a6904a1c0e
 -	frontbin	func_0038F3F8	0038F3F8	2500	C	match	100.00	c17da67f952f
 -	frontbin	func_003906E8	003906E8	72	C	match	100.00	1157adad4138

@@ -292,7 +292,6 @@
 #define func_0038EE58 func_00393690
 #define func_0038EFD0 func_00393808
 #define func_0038F0F0 func_00393928
-#define func_0038F0F8 func_00393930
 #define func_0038F2A8 func_00393AF0
 #define func_0038F310 func_00393B58
 #define func_00390C18 func_00395478
