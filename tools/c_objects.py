@@ -7,7 +7,8 @@ For every function of src/ (and src/us/) that checks MATCH on NTSC-U (config/us/
 object holding that function alone: its block compiled with its own file's flags and context by
 tools/check.py --version us, exactly as the check compiles it (the block in its file's context, or
 from its marker only when the text before it is that context already), kept only when that very
-compile gives MATCH. build/us/cobj/<program>/<name>.o and build/us/cobj/index.tsv (program,
+compile gives MATCH. A function that needs its whole PAL level owner can use the checked .text
+slice from that compile. build/us/cobj/<program>/<name>.o and build/us/cobj/index.tsv (program,
 name, object). Standalone shared objects may carry read-only data that their code reads.
 Whole PAL files still take precedence in the core programs. Native core objects with data
 are carried whole through files.tsv; all linked code and data must match retail.
@@ -329,16 +330,23 @@ def compile_one(item, a, tmp, notes=None, run=check_process):
     import version_map as vm
     program, name, places, rel, nat = item
     obj = os.path.join(OUT, program, name + ".o")
-    if nat:
-        variants = [(os.path.join(ROOT, rel), ["--native"])]
-    else:
-        variants = []
+
+    def variants():
+        if nat:
+            yield os.path.join(ROOT, rel), ["--native"]
+            return
         for block_only in (False, True):
             p = os.path.join(tmp, "%s_%s%s.c" % (program, name, "_b" if block_only else ""))
-            open(p, "w").write(vm.chunk_text(program, rel, name, block_only=block_only))
-            variants.append((p, []))
+            with open(p, "w") as source:
+                source.write(vm.chunk_text(program, rel, name, block_only=block_only))
+            yield p, []
+        if program == "levels":
+            import level_tree
+            if level_tree.whole_c_owner(name, rel) or level_tree.sony_context_owner(rel):
+                yield os.path.join(ROOT, rel), ["--whole-level"]
+
     check_target = program if program in CORE else places[0][0] if nat and program == "levels" else None
-    for path, extra in variants:
+    for path, extra in variants():
         args = ["--version", "us", path, name, "--quiet",
                 "--keep-object", obj, "--toolchain", a.toolchain] + (["--runner", a.runner] if a.runner else []) + \
             (["--ee29", a.ee29] if a.ee29 else []) + (["--ee296", a.ee296] if a.ee296 else []) + \
@@ -566,6 +574,12 @@ class FileInputs:
             found |= includes.includes_of(data.decode("latin-1"))
         if program in CORE and not nat:
             found |= self.earlier_includes(program, rel)
+        if program == "levels" and not nat and rel:
+            import level_tree
+            flags = self.level_parts.get(rel, "").split()
+            if level_tree.sony_context_owner(rel, flags):
+                found.update(("asm", path, None) for path in level_tree.sony_context_asm(rel))
+                found.add(("asm", "include/macro.inc", None))
         return frozenset(found)
 
     def headers(self, program, rel, nat, data):

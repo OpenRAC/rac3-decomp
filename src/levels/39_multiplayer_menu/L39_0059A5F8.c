@@ -39,7 +39,7 @@ typedef struct {
 } G_0059A660;
 extern E_0059A660 D_001FC6B0_0059A660[];
 extern s32 D_L39_00240370[] __attribute__((section(".sdata")));
-extern s32 D_001A5CEC[];
+extern s32 D_L39_001A5CEC[];
 /* the $at macro store of retail: a scalar the assembler is told is large */
 extern s32 D_L39_00241444_0059A660;
 __asm__(".extern D_L39_00241444_0059A660, 16");
@@ -52,7 +52,7 @@ void func_L39_0059A660(s32 idx, s32 k)
 
     e = &D_001FC6B0_0059A660[idx];
     D_L39_00240370[k] = idx;
-    D_001A5CEC[0] = e->w0;
+    D_L39_001A5CEC[0] = e->w0;
     D_L39_00241444_0059A660 = idx;
     for (i = 0; i < 3; i++) {
         D_001A5810_0059A660.a[i][k] = (i == 0) ? e->s[0].a : e->s[i].a ^ 1;
