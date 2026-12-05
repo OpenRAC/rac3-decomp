@@ -54,7 +54,7 @@ extern Hit_00382CF8 D_L01_001EAA80;
 extern V_00382CF8 D_L01_001EAAA0;
 extern u8 D_001425C0[];
 extern struct WeaponRow D_L01_002C5640[];
-extern void func_L01_00443648(void *, void *, s32, s32, s32, s32, f32, f32, f32);
+extern s32 func_L01_00443648(void *, f32, void *, s32, f32, f32, s32, s32, s32);
 extern void func_L01_00441FB8(void *, s32, s32);
 extern void func_L01_00454348(void *, void *, f32, f32, f32);
 extern void func_L01_004C4AD8(s32, void *, s32);
@@ -116,7 +116,7 @@ void func_L01_00381B98(M_00382CF8 *m) {
 
     w = m->pvar;
     if (++w->age >= 0x97) {
-        func_L01_00443648(m, &m->pos, w->flags, 0, 1, 0, 0.6f, w->damage, 0.0f);
+        func_L01_00443648(m, 0.6f, &m->pos, w->flags, w->damage, 0.0f, 0, 1, 0);
         func_L01_00441FB8(m, 1, -1);
     }
     m->scale += m->pclass->scale * 0.025f;

@@ -1460,3 +1460,4 @@ func_L01_003463A0 1 2 2 # NTSC-U counterpart of func_L01_00346CC8
 func_L01_004C5950 2 # NTSC-U counterpart of func_L01_004C9500
 func_L01_003676F0 2 2 1 # NTSC-U counterpart of func_L01_00368478
 func_L01_0036D5A0 2 1 # NTSC-U counterpart of func_L01_0036E578
+func_L01_00300820 2 2 2 2 2 2 2 0 0 2 2 2 2 0 0 2 2 2 2 0 0 0 0 # NTSC-U counterpart of func_L01_00300890
