@@ -3244,3 +3244,6 @@ src/us/levels/func_L39_0055EE28.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-che
 src/us/levels/func_L39_0056E670.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2
 src/us/levels/func_L39_004B3030.c	@ee296 @eeas -O2 -G0
 src/us/levels/func_L39_005F9EF0.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/us/levels/func_L03_003A1EE8.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/us/levels/func_L03_003AFF78.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/us/levels/func_L03_003B0A90.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
