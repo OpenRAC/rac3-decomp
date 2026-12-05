@@ -1,13 +1,13 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 93.273051,
+  "fuzzy_match_percent": 93.995274,
   "total_code": "7482920",
-  "matched_code": "6921628",
-  "matched_code_percent": 92.499024,
+  "matched_code": "6978996",
+  "matched_code_percent": 93.265677,
   "total_functions": 16589,
-  "matched_functions": 16325,
-  "matched_functions_percent": 98.408584,
+  "matched_functions": 16335,
+  "matched_functions_percent": 98.468865,
   "complete_code": "963016",
   "complete_code_percent": 12.869522,
   "total_units": 594,
@@ -154,13 +154,13 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 92.846552,
+    "fuzzy_match_percent": 93.636193,
     "total_code": "6844044",
-    "matched_code": "6299484",
-    "matched_code_percent": 92.043301,
+    "matched_code": "6356852",
+    "matched_code_percent": 92.881519,
     "total_functions": 13677,
-    "matched_functions": 13428,
-    "matched_functions_percent": 98.179425,
+    "matched_functions": 13438,
+    "matched_functions_percent": 98.252541,
     "complete_code": "446828",
     "complete_code_percent": 6.528713,
     "total_units": 37,
@@ -171,13 +171,13 @@
    "id": "common",
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 90.973143,
+    "fuzzy_match_percent": 92.064618,
     "total_code": "3883096",
-    "matched_code": "3493124",
-    "matched_code_percent": 89.957189,
+    "matched_code": "3538468",
+    "matched_code_percent": 91.124917,
     "total_functions": 7765,
-    "matched_functions": 7585,
-    "matched_functions_percent": 97.681906,
+    "matched_functions": 7592,
+    "matched_functions_percent": 97.772054,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -188,13 +188,13 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 95.30341,
+    "fuzzy_match_percent": 95.697214,
     "total_code": "2960948",
-    "matched_code": "2806360",
-    "matched_code_percent": 94.779105,
+    "matched_code": "2818384",
+    "matched_code_percent": 95.185191,
     "total_functions": 5912,
-    "matched_functions": 5843,
-    "matched_functions_percent": 98.832882,
+    "matched_functions": 5846,
+    "matched_functions_percent": 98.883627,
     "complete_code": "446828",
     "complete_code_percent": 15.090707,
     "total_units": 36,
@@ -358,13 +358,13 @@
    "id": "level_10",
    "name": "Level 10: Zeldrin Starport",
    "measures": {
-    "fuzzy_match_percent": 73.503437,
+    "fuzzy_match_percent": 98.070116,
     "total_code": "47464",
-    "matched_code": "34524",
-    "matched_code_percent": 72.737232,
+    "matched_code": "46548",
+    "matched_code_percent": 98.070116,
     "total_functions": 63,
-    "matched_functions": 59,
-    "matched_functions_percent": 93.650794,
+    "matched_functions": 62,
+    "matched_functions_percent": 98.412698,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -42065,13 +42065,13 @@
   {
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 90.973143,
+    "fuzzy_match_percent": 92.064618,
     "total_code": "3883096",
-    "matched_code": "3493124",
-    "matched_code_percent": 89.957189,
+    "matched_code": "3538468",
+    "matched_code_percent": 91.124917,
     "total_functions": 7765,
-    "matched_functions": 7585,
-    "matched_functions_percent": 97.681906,
+    "matched_functions": 7592,
+    "matched_functions_percent": 97.772054,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -52746,7 +52746,7 @@
     {
      "name": "func_L05_00355090",
      "size": "12008",
-     "fuzzy_match_percent": 7.75,
+     "fuzzy_match_percent": 100.0,
      "address": "382992",
      "metadata": {
       "virtual_address": "3494032"
@@ -53493,7 +53493,7 @@
     {
      "name": "func_L05_00358B60",
      "size": "1560",
-     "fuzzy_match_percent": 3.78,
+     "fuzzy_match_percent": 100.0,
      "address": "398048",
      "metadata": {
       "virtual_address": "3509088"
@@ -53898,7 +53898,7 @@
     {
      "name": "func_L05_0035A2B8",
      "size": "6676",
-     "fuzzy_match_percent": 8.97,
+     "fuzzy_match_percent": 100.0,
      "address": "404024",
      "metadata": {
       "virtual_address": "3515064"
@@ -58506,7 +58506,7 @@
     {
      "name": "func_L01_0039F150",
      "size": "11044",
-     "fuzzy_match_percent": 7.02,
+     "fuzzy_match_percent": 100.0,
      "address": "686288",
      "metadata": {
       "virtual_address": "3797328"
@@ -61530,7 +61530,7 @@
     {
      "name": "func_L22_003B1A48",
      "size": "11360",
-     "fuzzy_match_percent": 4.15,
+     "fuzzy_match_percent": 100.0,
      "address": "762312",
      "metadata": {
       "virtual_address": "3873352"
@@ -71880,7 +71880,7 @@
     {
      "name": "func_L01_00409448",
      "size": "1268",
-     "fuzzy_match_percent": 4.64,
+     "fuzzy_match_percent": 100.0,
      "address": "1121224",
      "metadata": {
       "virtual_address": "4232264"
@@ -80133,7 +80133,7 @@
     {
      "name": "func_L01_0044F5E8",
      "size": "1428",
-     "fuzzy_match_percent": 4.69,
+     "fuzzy_match_percent": 100.0,
      "address": "1408360",
      "metadata": {
       "virtual_address": "4519400"
@@ -124252,13 +124252,13 @@
   {
    "name": "Level 10: Zeldrin Starport",
    "measures": {
-    "fuzzy_match_percent": 73.503437,
+    "fuzzy_match_percent": 98.070116,
     "total_code": "47464",
-    "matched_code": "34524",
-    "matched_code_percent": 72.737232,
+    "matched_code": "46548",
+    "matched_code_percent": 98.070116,
     "total_functions": 63,
-    "matched_functions": 59,
-    "matched_functions_percent": 93.650794,
+    "matched_functions": 62,
+    "matched_functions_percent": 98.412698,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -124367,7 +124367,7 @@
     {
      "name": "func_L10_00359C48",
      "size": "1352",
-     "fuzzy_match_percent": 2.21,
+     "fuzzy_match_percent": 100.0,
      "address": "11896",
      "metadata": {
       "virtual_address": "3513416"
@@ -124430,7 +124430,7 @@
     {
      "name": "func_L10_003B3B38",
      "size": "2336",
-     "fuzzy_match_percent": 4.44,
+     "fuzzy_match_percent": 100.0,
      "address": "380264",
      "metadata": {
       "virtual_address": "3881784"
@@ -124439,7 +124439,7 @@
     {
      "name": "func_L10_003B4458",
      "size": "8336",
-     "fuzzy_match_percent": 2.76,
+     "fuzzy_match_percent": 100.0,
      "address": "382600",
      "metadata": {
       "virtual_address": "3884120"

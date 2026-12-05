@@ -1459,3 +1459,7 @@ func_L01_002FA220 1
 func_L05_003BB4D8 2
 func_L01_0030DCE0 2
 func_L30_00356468 2
+# NTSC-U counterparts with different division and square-root padding.
+func_L01_00409448 0 0 0 2 2 2 2 0 2 2 2 2 2 2
+func_L05_0035A2B8 0
+func_L10_003B3B38 0 0 2

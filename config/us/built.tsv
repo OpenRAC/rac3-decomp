@@ -4469,6 +4469,7 @@ levels	func_L01_0039E158	34	-
 levels	func_L01_0039E5D8	34	-
 levels	func_L01_0039E8A0	34	-
 levels	func_L01_0039EF18	34	-
+levels	func_L01_0039F150	7	-
 levels	func_L01_003A0710	10	-
 levels	func_L01_003A2258	7	-
 levels	func_L01_003A2A38	7	-
@@ -5209,6 +5210,7 @@ levels	func_L01_00407950	34	-
 levels	func_L01_00407B38	34	-
 levels	func_L01_00408C98	34	-
 levels	func_L01_00409428	34	-
+levels	func_L01_00409448	34	-
 levels	func_L01_00409598	19	-
 levels	func_L01_004095C8	10	-
 levels	func_L01_00409658	51	-
@@ -5624,6 +5626,7 @@ levels	func_L01_0044ED88	26	-
 levels	func_L01_0044F280	26	-
 levels	func_L01_0044F368	26	-
 levels	func_L01_0044F450	26	-
+levels	func_L01_0044F5E8	26	-
 levels	func_L01_0044F888	13	-
 levels	func_L01_0044F8D8	10	-
 levels	func_L01_0044F9F8	10	-
@@ -8182,6 +8185,7 @@ levels	func_L05_00351690	3	-
 levels	func_L05_003540C0	1	-
 levels	func_L05_003546C8	1	-
 levels	func_L05_00354EB0	4	-
+levels	func_L05_00355090	4	-
 levels	func_L05_00355698	5	-
 levels	func_L05_00355AE8	5	-
 levels	func_L05_00355B30	4	-
@@ -8201,10 +8205,12 @@ levels	func_L05_00356070	4	-
 levels	func_L05_003560A8	4	-
 levels	func_L05_00357F78	4	-
 levels	func_L05_00358760	4	-
+levels	func_L05_00358B60	4	-
 levels	func_L05_00359248	4	-
 levels	func_L05_00359C28	4	-
 levels	func_L05_00359E80	4	-
 levels	func_L05_0035A2B0	4	-
+levels	func_L05_0035A2B8	2	-
 levels	func_L05_0035A558	4	-
 levels	func_L05_0035A568	4	-
 levels	func_L05_0035A880	4	-
@@ -9341,6 +9347,7 @@ levels	func_L10_00358E38	1	-
 levels	func_L10_003591B0	1	-
 levels	func_L10_003591F8	1	-
 levels	func_L10_00359368	1	-
+levels	func_L10_00359C48	1	-
 levels	func_L10_0035AEA8	1	-
 levels	func_L10_00381840	1	-
 levels	func_L10_003A7160	4	-
@@ -9352,7 +9359,9 @@ levels	func_L10_003B0F78	4	-
 levels	func_L10_003B10C8	4	-
 levels	func_L10_003B2688	1	-
 levels	func_L10_003B3798	1	-
+levels	func_L10_003B3B38	1	-
 levels	func_L10_003B4350	1	-
+levels	func_L10_003B4458	1	-
 levels	func_L10_003B4600	1	-
 levels	func_L10_003B5690	1	-
 levels	func_L10_003B64E8	1	-
@@ -10301,6 +10310,7 @@ levels	func_L22_0034C148	1	-
 levels	func_L22_0034CAD8	1	-
 levels	func_L22_00351208	1	-
 levels	func_L22_00384320	1	-
+levels	func_L22_003B1A48	2	-
 levels	func_L22_003B4E48	2	-
 levels	func_L22_003B5980	2	-
 levels	func_L22_003B5EF8	2	-
