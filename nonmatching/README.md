@@ -363,7 +363,6 @@ function NTSC-U has and src/us/ has no C for.
 | `func_L01_003E7000` | levels | Codex wave 8 near miss | near miss: 8 words differ with the file's flags |
 | `func_L01_003E7AB0` | levels | Codex wave 8 near miss | near miss: 45 words differ with the file's flags |
 | `func_L01_003E9218` | levels | Codex wave 8 near miss | near miss: does not compile in its file's context yet (declaration conflicts; the worker's note at the top has the details) |
-| `func_L01_003E99E8` | levels | Claude wave 14 r51 near miss (2026-11-28); replaces the draft from Codex wave 8 near miss | near miss (near 227 diff vs existing draft 326 diff, p10/check.py first placement): 326 -> 227 diff (check.py first placement): vu0.h vec_sub_ab/vec_sub_ba for every VU0 block, D_L01_001E2AA0 + 0x150 + idx*0x460 read directly in the look==11 branch. Left: frame 0xD0 (one reused length local; split locals give retail 0xC0/$f20-$f23 but 235) and $s register assignment (retail computes entry+0x20 in place in $s0 and copies to $s4) w5a (2026-11-30, nobetter): 227 stays; the first and springs lengths as block locals give retail's 0xC0 frame and $f20-$f23 (235), plus up after the projections 293-297. |
 | `func_L01_003EA9C8` | levels | Codex wave 6 near miss | near miss: 13 words differ with the file's flags |
 | `func_L01_003EB5E0` | levels | Codex wave 8 near miss | near miss: 19 words differ with the file's flags |
 | `func_L01_003F5BE0` | levels | Codex wave 6 near miss | near miss: 29 words differ with the file's flags |
