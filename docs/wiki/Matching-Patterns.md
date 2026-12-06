@@ -1280,11 +1280,16 @@ and was not attempted). Only what is new compared with the level 1 to 5 sections
 
 ### Open problems (drafts in `nonmatching/levels/`)
 
-- **Incoming callee-saved register:** `func_L11_003C7B60` reads `$s3` before writing it (the
-  catalogue keeps it; the sole caller does not set it). Reproducing it needs an uninitialized
-  local, which is undefined behaviour and the AGENTS stop signal; the function stays a near
-  miss. A K&R definition is required there too, because a later block of the file calls it with
-  no arguments.
+- **Resolved: the incoming callee-saved register** (`func_L11_003C7B60`). It reads `$s3` before
+  writing it (the player index at `0x94` of a camera pointer not yet set). That is the
+  uninitialised read the honesty rules allow with a cited precedent (docs/contributing/LESSONS.md,
+  rule 3): the same lookup is matched in `src/levels/shared/L02_003C5310.c`, and rac2's
+  `part_update_fading_split_spark_pal` reads an unset local. Its last 5 rows were a literal
+  factor: gcc 2.95 loads the global of `x * 0.017453292f` first (fold moves the constant
+  second), retail sets the constant first, and a scoped `f32 radians_per_degree = 0.017453292f;`
+  used as `x * radians_per_degree` gives retail's order, as `f32 size = 0.3f;` does in
+  `L24_0034F040.c`. The wrapper `func_L11_003C84F0` passes the camera, so the definition takes
+  it as a prototyped parameter.
 - **Resolved: the twins' remaining 63** (`func_L11_003BDED0`, `func_L11_003FCBD0`) with
   `section(".sdata")` above, and **the in-place `i++` residual** (`func_L11_00472AD8`) with
   the gcse PRE recipe above.
