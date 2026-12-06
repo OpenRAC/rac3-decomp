@@ -1,0 +1,108 @@
+"""Copy one compiler-emitted function and its ELF relocations into a linkable slice."""
+from pathlib import Path
+import struct
+
+from elftools.elf.elffile import ELFFile
+from elftools.elf.relocation import RelocationSection
+
+
+def verify_placement(obj, retail, address, gp, known):
+    """Verify every instruction and relocation, including local symbols in the slice."""
+    import level_symbols
+    symbols = level_symbols.derive(obj["text"], retail, obj["relocs"], address, gp)
+    for name, value in symbols.items():
+        expected = address + obj["defined"][name] if name in obj["defined"] else known(name)
+        if expected is not None and value != expected:
+            raise ValueError("%s resolves to 0x%08X, expected 0x%08X" % (name, value, expected))
+
+
+def slice_text_function(source, destination, name, size):
+    """Keep an isolated .text symbol with its relocation addends unchanged.
+
+    Decline a slice with allocated data or relocations that depend on bytes
+    outside the function, including .text section-relative addends.
+    """
+    with open(source, "rb") as stream:
+        elf = ELFFile(stream)
+        if (elf.elfclass != 32 or not elf.little_endian or elf["e_machine"] != "EM_MIPS"
+                or elf["e_type"] != "ET_REL" or elf["e_shentsize"] != 40):
+            raise ValueError("expected a little-endian MIPS ELF32 relocatable object")
+
+        text_index = elf.get_section_index(".text")
+        symbol_index = elf.get_section_index(".symtab")
+        if text_index is None or symbol_index is None:
+            raise ValueError("the compiler object needs .text and .symtab")
+        text = elf.get_section(text_index)
+        symtab = elf.get_section(symbol_index)
+        candidates = symtab.get_symbol_by_name(name) or []
+        if len(candidates) != 1:
+            raise ValueError("the compiler object needs one definition of the requested symbol")
+        function = candidates[0]
+        begin = function["st_value"]
+        end = begin + size
+        if (text["sh_type"] != "SHT_PROGBITS" or text["sh_flags"] & 6 != 6
+                or symtab["sh_type"] != "SHT_SYMTAB" or symtab["sh_entsize"] != 16
+                or function["st_shndx"] != text_index or function["st_info"]["type"] != "STT_FUNC"
+                or function["st_info"]["bind"] == "STB_LOCAL"
+                or function["st_size"] != size or size <= 0 or size % 4 or begin % 4
+                or end > text["sh_size"]):
+            raise ValueError("the compiler symbol does not cover the expected function")
+
+        sections = list(elf.iter_sections())
+        if any(sec["sh_flags"] & 2 and sec["sh_size"] for i, sec in enumerate(sections)
+               if i != text_index):
+            raise ValueError("a text-only slice cannot preserve the compiler object's allocated data")
+        symbols = list(symtab.iter_symbols())
+        text_symbols = [s for s in symbols if s["st_shndx"] == text_index]
+        if any(s.name != name and s["st_info"]["type"] != "STT_SECTION"
+               and s["st_value"] < end and s["st_value"] + max(1, s["st_size"]) > begin
+               and (s["st_info"]["type"] == "STT_FUNC" or s["st_info"]["bind"] != "STB_LOCAL")
+               for s in text_symbols):
+            raise ValueError("another exported symbol or function shares the requested .text span")
+
+        retained_relocations = {}
+        for index, sec in enumerate(sections):
+            if not isinstance(sec, RelocationSection):
+                continue
+            if (sec["sh_info"] != text_index or sec["sh_link"] != symbol_index
+                    or sec["sh_type"] != "SHT_REL" or sec["sh_entsize"] != 8):
+                raise ValueError("the object has relocations outside its .text symbol table")
+            retained = bytearray()
+            for rel in sec.iter_relocations():
+                address = rel["r_offset"]
+                if not begin <= address < end:
+                    continue
+                if address % 4:
+                    raise ValueError("an unaligned relocation is inside the function")
+                sym_index = rel["r_info_sym"]
+                target = symbols[sym_index]
+                if target["st_shndx"] == text_index and (target["st_info"]["type"] == "STT_SECTION"
+                        or not begin <= target["st_value"] < end
+                        or target["st_value"] + target["st_size"] > end):
+                    raise ValueError("a relocation depends on .text outside the isolated function")
+                retained += struct.pack("<II", address-begin, rel["r_info"])
+            retained_relocations[index] = retained
+
+        stream.seek(0)
+        data = bytearray(stream.read())
+        header = elf["e_shoff"] + text_index*elf["e_shentsize"]
+        struct.pack_into("<II", data, header+16, text["sh_offset"]+begin, size)
+        for index, relocs in retained_relocations.items():
+            header = elf["e_shoff"] + index*elf["e_shentsize"]
+            offset = sections[index]["sh_offset"]
+            data[offset:offset+len(relocs)] = relocs
+            struct.pack_into("<I", data, header+20, len(relocs))
+
+        for index, symbol in enumerate(symbols):
+            if symbol["st_shndx"] != text_index or symbol["st_info"]["type"] == "STT_SECTION":
+                continue
+            offset = symtab["sh_offset"] + index*symtab["sh_entsize"]
+            if begin <= symbol["st_value"] < end:
+                struct.pack_into("<I", data, offset+4, symbol["st_value"]-begin)
+            else:
+                # Keep symbol indices stable for the retained relocations.
+                struct.pack_into("<II", data, offset+4, 0, 0)
+                section = 0xFFF1 if symbol["st_info"]["bind"] == "STB_LOCAL" else 0
+                struct.pack_into("<H", data, offset+14, section)
+
+    Path(destination).write_bytes(data)

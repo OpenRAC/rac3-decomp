@@ -248,7 +248,7 @@ extern s32 *func_L01_003E4008(void);
 extern s32 func_L39_004B95C0(s32);
 extern void func_00120D28(void *, void *, s32);
 extern s32 func_L39_004D0C78(void);
-extern u8 D_001B3331[];
+extern u8 D_001B3331_004B9720[];
 
 s32 func_L39_004B9720(s32 fd) {
     char buf[5];
@@ -271,7 +271,7 @@ s32 func_L39_004B9720(s32 fd) {
         }
     }
     if (ret >= 0) {
-        while (!(*(D_001B3331 + c) & 8) && ret >= 0) {
+        while (!(*(D_001B3331_004B9720 + c) & 8) && ret >= 0) {
             if (func_L01_00412E50(fd, p, 1, 0) < 0) {
                 ret = func_L39_004B95C0(*func_L01_003E4008());
             }
@@ -279,7 +279,7 @@ s32 func_L39_004B9720(s32 fd) {
         for (i = 0; i < 3 && ret >= 0; i++) {
             if (func_L01_00412E50(fd, p, 1, 0) < 0) {
                 ret = func_L39_004B95C0(*func_L01_003E4008());
-            } else if (*(D_001B3331 + c) & 4) {
+            } else if (*(D_001B3331_004B9720 + c) & 4) {
                 ret = ret * 10 + c - '0';
             } else {
                 ret = -0x25A;
