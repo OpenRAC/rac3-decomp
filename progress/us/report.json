@@ -1,13 +1,13 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 94.207563,
+  "fuzzy_match_percent": 94.225844,
   "total_code": "7482920",
-  "matched_code": "6997924",
-  "matched_code_percent": 93.518626,
+  "matched_code": "6999292",
+  "matched_code_percent": 93.536908,
   "total_functions": 16589,
-  "matched_functions": 16356,
-  "matched_functions_percent": 98.595455,
+  "matched_functions": 16358,
+  "matched_functions_percent": 98.607511,
   "complete_code": "1072544",
   "complete_code_percent": 14.333228,
   "total_units": 594,
@@ -154,13 +154,13 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 93.868298,
+    "fuzzy_match_percent": 93.888286,
     "total_code": "6844044",
-    "matched_code": "6375780",
-    "matched_code_percent": 93.15808,
+    "matched_code": "6377148",
+    "matched_code_percent": 93.178068,
     "total_functions": 13677,
-    "matched_functions": 13459,
-    "matched_functions_percent": 98.406083,
+    "matched_functions": 13461,
+    "matched_functions_percent": 98.420706,
     "complete_code": "556356",
     "complete_code_percent": 8.129054,
     "total_units": 37,
@@ -171,13 +171,13 @@
    "id": "common",
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 91.904808,
+    "fuzzy_match_percent": 91.940037,
     "total_code": "3883096",
-    "matched_code": "3532600",
-    "matched_code_percent": 90.9738,
+    "matched_code": "3533968",
+    "matched_code_percent": 91.00903,
     "total_functions": 7765,
-    "matched_functions": 7609,
-    "matched_functions_percent": 97.990985,
+    "matched_functions": 7611,
+    "matched_functions_percent": 98.016742,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -42065,13 +42065,13 @@
   {
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 91.904808,
+    "fuzzy_match_percent": 91.940037,
     "total_code": "3883096",
-    "matched_code": "3532600",
-    "matched_code_percent": 90.9738,
+    "matched_code": "3533968",
+    "matched_code_percent": 91.00903,
     "total_functions": 7765,
-    "matched_functions": 7609,
-    "matched_functions_percent": 97.990985,
+    "matched_functions": 7611,
+    "matched_functions_percent": 98.016742,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -48453,7 +48453,7 @@
     {
      "name": "func_L01_00341DA0",
      "size": "760",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "304416",
      "metadata": {
       "virtual_address": "3415456"
@@ -100761,7 +100761,7 @@
     {
      "name": "func_L39_005632C8",
      "size": "608",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "2538056",
      "metadata": {
       "virtual_address": "5649096"

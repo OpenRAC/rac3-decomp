@@ -43,14 +43,14 @@ typedef struct G_0055F3C0 {
     f32 f25C;
 } G_0055F3C0;
 __asm__(".extern D_L39_0024B4F4, 4");
-__asm__(".extern D_L39_0024B4F8, 4");
-__asm__(".extern D_L39_0024B4FC, 4");
+__asm__(".extern D_L39_0024B4F8_0055E950, 4");
+__asm__(".extern D_L39_0024B4FC_0055E950, 4");
 __asm__(".extern D_L39_0024B500_0055E950, 4");
 __asm__(".extern D_L39_0024B504_0055E950, 4");
 __asm__(".extern D_L39_0024B508_0055E950, 4");
 extern s32 D_L39_0024B4F4;
-extern s32 D_L39_0024B4F8;
-extern s32 D_L39_0024B4FC;
+extern s32 D_L39_0024B4F8_0055E950;
+extern s32 D_L39_0024B4FC_0055E950;
 extern s32 D_L39_0024B500_0055E950;
 extern s32 D_L39_0024B504_0055E950;
 extern s32 D_L39_0024B508_0055E950;
@@ -153,10 +153,10 @@ void func_L39_0055E950(O_0055E798 *self) {
         c7 = D_L39_0024B4F4;
         c8 = D_L39_0024B500_0055E950;
         if (g->w22C == 0) {
-            c7 = D_L39_0024B4F8;
+            c7 = D_L39_0024B4F8_0055E950;
             c8 = D_L39_0024B504_0055E950;
         } else if (g->w22C == 1) {
-            c7 = D_L39_0024B4FC;
+            c7 = D_L39_0024B4FC_0055E950;
             c8 = D_L39_0024B508_0055E950;
         }
         {
