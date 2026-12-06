@@ -19,6 +19,7 @@ func_L39_00515D30	start	+0x8	addiu $sp,$sp,0x20; nop after the jr $ra of 0x515D2
 func_L39_005183C8	start	+0x8	addiu $sp,$sp,0x50; nop after the jr $ra of 0x5183C0; the function proper (PAL's func_L39_005185D0) starts at 0x5183D0
 func_L39_00521DB0	start	+0x10	two addiu $sp,$sp,N; nop pairs (0x210, 0x30; PAL has a third) after the jr $ra of 0x521DA4; the function proper (PAL's func_L39_00522260) starts at 0x521DC0
 func_L39_0058EE78	start	+0x48	nine addiu $sp,$sp,N / nop pairs and zero words (0x58EE78-0x58EEBF; PAL has seven); the function proper (PAL's func_L39_00590070) is the 4 words at 0x58EEC0
+func_L39_00599368	join	1	JALs at 0x6BEB34 and 0x6C196C reach the argument move at 0x599368; the same wrapper calls 0x599390 and returns at 0x599388 with its delay slot
 func_L39_005BD410	start	+0x68	26 words of remnants (addiu $sp/nop pairs, sh $a2,0x30($v1), sh $zero,0($a0), move $v0,$zero, zero words) after the jr $ra of 0x5BD408; the function proper (PAL's func_L01_00459EF0) starts at 0x5BD478
 func_L39_00646320	start	+0x8	addiu $sp,$sp,0x10; nop after the jr $ra of 0x646318; the function proper is jr $ra; lw $v0,0x2524($a0) at 0x646328 (PAL's func_003E6FE8)
 func_L39_00646360	start	+0x20	sltu $v0,$zero,$v0; nop and three addiu $sp,$sp,0x10; nop pairs; the function proper is jr $ra; addiu $v0,$zero,1 at 0x646380 (PAL's func_L39_00648BF8)
@@ -314,7 +315,7 @@ func_L39_00507AF4	cut	+0x4:0x4r	1 more start inside it: 0x507af8 (a linker remna
 func_L39_00507CFC	cut	+0x4:0x5c	1 more start inside it: 0x507d00 after the jr $ra at 0x507cf4 and 1 word of 0xCDCDCDCD fill; 0x507cfc is no start; the rules count the fill as code
 func_L39_00507D5C	cut	+0x4:0x4r	1 more start inside it: 0x507d60 (a linker remnant) after the jr $ra at 0x507d54 and 1 word of 0xCDCDCDCD fill; 0x507d5c is no start; the rules count the fill as code
 func_L39_00507E3C	cut	+0x4:0x24,+0x2c:0x14	2 more starts inside it: 0x507e40 after the jr $ra at 0x507e34 and 1 word of 0xCDCDCDCD fill; 0x507e68 after the j at 0x507e5c and 1 word of 0xCDCDCDCD fill; 0x507e3c is no start; the rules count the fill as code
-func_L39_00508484	cut	+0x4:0xd0	1 more start inside it: 0x508488 after the jr $ra at 0x50847c and 1 word of 0xCDCDCDCD fill; 0x508484 is no start; the rules count the fill as code
+func_L39_00508484	cut	+0x4:0x8r,+0xc:0xc8	0x508488 restores the previous frame and matches the PAL linker remnant; the function body begins at 0x508490 after its nop
 func_L39_00508EB4	cut	+0x4:0x130	1 more start inside it: 0x508eb8 after the jr $ra at 0x508eac and 1 word of 0xCDCDCDCD fill; 0x508eb4 is no start; the rules count the fill as code
 func_L39_0050A50C	cut	+0x4:0x1bc	1 more start inside it: 0x50a510 after the jr $ra at 0x50a504 and 1 word of 0xCDCDCDCD fill; 0x50a50c is no start; the rules count the fill as code
 func_L39_0050A6CC	cut	+0x4:0x4r	1 more start inside it: 0x50a6d0 (a linker remnant) after the jr $ra at 0x50a6c4 and 1 word of 0xCDCDCDCD fill; 0x50a6cc is no start; the rules count the fill as code
@@ -365,3 +366,5 @@ func_L13_00414018	cut	+0x0:0x4r,+0x8:0x4r,+0x10:0x4r,+0x18:0x4r,+0x20:0x4r,+0x28
 func_L01_00433830	cut	+0x0:0x4r,+0x8:0x4r,+0x10:0x4r,+0x18:0x4r,+0x20:0x4r,+0x50:0x20	five linker remnants (addiu $sp,$sp,0x10 / sw $v0,0($gp) pairs, each with its nop), the linker's 0xCDCDCDCD fill, then the hand-written hardware store function (lui/ori $at base, like func_L01_00436940) (as on PAL, func_L01_00436868)
 func_L01_002F7880	variant	39	level 39: wrterror() of the DNAS library's phkmalloc (jr $ra; nop at 0x4B5750), the first function of that library's object (as on PAL, func_L39_004B5950)
 func_L01_002F8F50	variant	39	level 39: wrtwarning() of the same phkmalloc (jr $ra; nop at 0x4B5758) (as on PAL, func_L39_004B5958)
+func_L24_003581F8	cut	+0x0:0x60r,+0x60:0x280	The 96-byte prefix contains stack restores and nops with no incoming branch or data pointer. The corrected 640-byte function matches the existing NTSC-U copy at 0x34A880.
+func_L40_004610D8	cut	+0x0:0x18r,+0x18:0x190	The 24-byte prefix contains stack restores and nops with no incoming branch or data pointer at all 16 sites. Each corrected 400-byte function matches the existing NTSC-U Level 39 copy at 0x593F98.

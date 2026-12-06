@@ -40,7 +40,7 @@ extern A_0068C718 D_L39_004AE320;
 extern B_0068C718 D_L39_004AE338;
 extern C_0068C718 D_L39_004AE350;
 extern f32 D_L39_004AE388[];
-extern s32 D_001A5CD0[];
+extern s32 D_L39_001A5CD0[];
 extern void func_L39_0068A6D0(void *, s32, f32, f32, f32, f32, s32);
 extern void func_L39_0068A4A8(void *, s32, s32, s32, f32, f32, f32, f32);
 extern void func_L39_00689B58(void);
@@ -71,7 +71,7 @@ void func_L39_0068C718(void *arg0)
         y += D_L39_004AE350.step;
         i = n;
     } while (i < 6);
-    if (D_001A5CD0[0x174 / 4] == 0) {
+    if (D_L39_001A5CD0[0x174 / 4] == 0) {
         ((void (*)(void *, f32, f32))func_L39_00689B58)(arg0, D_L39_004AE388[0], D_L39_004AE388[1]);
     } else {
         ((void (*)(void *))func_L39_00689B80)(arg0);
@@ -114,16 +114,16 @@ typedef struct {
     f32 w, h, x, y, a, b;
 } R_0068C918;
 
-extern s32 D_001A5E44 __attribute__((section(".data")));
-extern M_0068C918 D_001A43E0;
+extern s32 D_L39_001A5E44 __attribute__((section(".data")));
+extern M_0068C918 D_L39_001A43E0;
 extern s32 D_L39_002403F8;
 __asm__(".extern D_L39_002403F8, 16");
 extern S_0068C918 D_001FC6B0_0068C918[];
-extern u8 D_L39_00247B20[];
+extern u8 D_L39_00247B20_0068C918[];
 extern R_0068C918 D_L39_004AE368;
 extern char *func_00381FF0(s32);
 extern void func_L39_00689E58(void *, char *, u32, f32, f32);
-extern void func_00195010(void);
+extern void func_L39_00195010(void);
 extern s32 func_00120048(u8 *, u8 *, ...);
 extern void func_L39_00689F00(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 
@@ -144,17 +144,17 @@ void func_L39_0068C918(P_0068C918 *arg0)
     s32 sel;
     s32 mode;
 
-    if (D_001A5E44 == 0) {
+    if (D_L39_001A5E44 == 0) {
         func_L39_00689E58(arg0, func_00381FF0(0x185C), 0x706EC8FF, 1.0f, 1.0f);
     }
-    if (D_001A43E0.state != 2 || (D_001A43E0.f15C < 3 && D_001A43E0.f164 < 0 && D_L39_002403F8 != 1)) {
-        func_00195010();
+    if (D_L39_001A43E0.state != 2 || (D_L39_001A43E0.f15C < 3 && D_L39_001A43E0.f164 < 0 && D_L39_002403F8 != 1)) {
+        func_L39_00195010();
     }
     arg0->count = 0;
     for (i = 0; i < 6; i++) {
         if ((&D_001FC6B0_0068C918[i])->active == 1) {
             arg0->objs[i + 1]->vt->setFlags(arg0->objs[i + 1], 3, 0);
-            func_00120048(buf, D_L39_00247B20, D_001FC6B0_0068C918[i].key);
+            func_00120048(buf, D_L39_00247B20_0068C918, D_001FC6B0_0068C918[i].key);
             arg0->objs[i + 1]->vt->setText(arg0->objs[i + 1], buf);
             (arg0->count)++;
         } else {

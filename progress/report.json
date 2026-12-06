@@ -1,15 +1,15 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 97.524549,
-  "total_code": "7530104",
-  "matched_code": "7343700",
-  "matched_code_percent": 97.524549,
-  "total_functions": 16592,
-  "matched_functions": 16491,
-  "matched_functions_percent": 99.391273,
-  "complete_code": "2113636",
-  "complete_code_percent": 28.069148,
+  "fuzzy_match_percent": 97.524547,
+  "total_code": "7530096",
+  "matched_code": "7343692",
+  "matched_code_percent": 97.524547,
+  "total_functions": 16594,
+  "matched_functions": 16493,
+  "matched_functions_percent": 99.391346,
+  "complete_code": "2113628",
+  "complete_code_percent": 28.069071,
   "total_units": 605,
   "complete_units": 589
  },
@@ -18,15 +18,15 @@
    "id": "core",
    "name": "Core programs",
    "measures": {
-    "fuzzy_match_percent": 97.843099,
-    "total_code": "639436",
-    "matched_code": "625644",
-    "matched_code_percent": 97.843099,
-    "total_functions": 2905,
-    "matched_functions": 2897,
-    "matched_functions_percent": 99.724613,
-    "complete_code": "617044",
-    "complete_code_percent": 96.498164,
+    "fuzzy_match_percent": 97.843072,
+    "total_code": "639428",
+    "matched_code": "625636",
+    "matched_code_percent": 97.843072,
+    "total_functions": 2907,
+    "matched_functions": 2899,
+    "matched_functions_percent": 99.724802,
+    "complete_code": "617036",
+    "complete_code_percent": 96.49812,
     "total_units": 568,
     "complete_units": 561
    }
@@ -69,15 +69,15 @@
    "id": "boot_elf",
    "name": "boot_elf (engine core + boot front end)",
    "measures": {
-    "fuzzy_match_percent": 98.522995,
-    "total_code": "159512",
-    "matched_code": "157156",
-    "matched_code_percent": 98.522995,
-    "total_functions": 833,
-    "matched_functions": 830,
-    "matched_functions_percent": 99.639856,
-    "complete_code": "156604",
-    "complete_code_percent": 98.17694,
+    "fuzzy_match_percent": 98.522921,
+    "total_code": "159504",
+    "matched_code": "157148",
+    "matched_code_percent": 98.522921,
+    "total_functions": 835,
+    "matched_functions": 832,
+    "matched_functions_percent": 99.640719,
+    "complete_code": "156596",
+    "complete_code_percent": 98.176848,
     "total_units": 226,
     "complete_units": 223
    }
@@ -86,15 +86,15 @@
    "id": "boot_elf_core",
    "name": "boot_elf core.text",
    "measures": {
-    "fuzzy_match_percent": 98.482975,
-    "total_code": "155304",
-    "matched_code": "152948",
-    "matched_code_percent": 98.482975,
-    "total_functions": 829,
-    "matched_functions": 826,
-    "matched_functions_percent": 99.638118,
-    "complete_code": "152396",
-    "complete_code_percent": 98.127543,
+    "fuzzy_match_percent": 98.482897,
+    "total_code": "155296",
+    "matched_code": "152940",
+    "matched_code_percent": 98.482897,
+    "total_functions": 831,
+    "matched_functions": 828,
+    "matched_functions_percent": 99.638989,
+    "complete_code": "152388",
+    "complete_code_percent": 98.127447,
     "total_units": 222,
     "complete_units": 219
    }
@@ -26310,8 +26310,8 @@
     "total_code": "80",
     "matched_code": "80",
     "matched_code_percent": 100.0,
-    "total_functions": 1,
-    "matched_functions": 1,
+    "total_functions": 2,
+    "matched_functions": 2,
     "matched_functions_percent": 100.0,
     "complete_code": "80",
     "complete_code_percent": 100.0,
@@ -26321,11 +26321,20 @@
    "functions": [
     {
      "name": "func_00116F80",
-     "size": "80",
+     "size": "24",
      "fuzzy_match_percent": 100.0,
      "address": "0",
      "metadata": {
       "virtual_address": "1142656"
+     }
+    },
+    {
+     "name": "func_00116F98",
+     "size": "56",
+     "fuzzy_match_percent": 100.0,
+     "address": "24",
+     "metadata": {
+      "virtual_address": "1142680"
      }
     }
    ],
@@ -34605,13 +34614,13 @@
    "name": "boot_elf/core/12C4B0",
    "measures": {
     "fuzzy_match_percent": 100.0,
-    "total_code": "1740",
-    "matched_code": "1740",
+    "total_code": "1252",
+    "matched_code": "1252",
     "matched_code_percent": 100.0,
-    "total_functions": 6,
-    "matched_functions": 6,
+    "total_functions": 5,
+    "matched_functions": 5,
     "matched_functions_percent": 100.0,
-    "complete_code": "1740",
+    "complete_code": "1252",
     "complete_code_percent": 100.0,
     "total_units": 1,
     "complete_units": 1
@@ -34661,15 +34670,6 @@
      "metadata": {
       "virtual_address": "1231112"
      }
-    },
-    {
-     "name": "func_0012C99C",
-     "size": "488",
-     "fuzzy_match_percent": 100.0,
-     "address": "1260",
-     "metadata": {
-      "virtual_address": "1231260"
-     }
     }
    ],
    "metadata": {
@@ -34686,23 +34686,32 @@
    "name": "boot_elf/core/12C9A0",
    "measures": {
     "fuzzy_match_percent": 100.0,
-    "total_code": "320",
-    "matched_code": "320",
+    "total_code": "804",
+    "matched_code": "804",
     "matched_code_percent": 100.0,
-    "total_functions": 1,
-    "matched_functions": 1,
+    "total_functions": 2,
+    "matched_functions": 2,
     "matched_functions_percent": 100.0,
-    "complete_code": "320",
+    "complete_code": "804",
     "complete_code_percent": 100.0,
     "total_units": 1,
     "complete_units": 1
    },
    "functions": [
     {
+     "name": "func_0012C9A0",
+     "size": "484",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "1231264"
+     }
+    },
+    {
      "name": "func_0012CB88",
      "size": "320",
      "fuzzy_match_percent": 100.0,
-     "address": "0",
+     "address": "488",
      "metadata": {
       "virtual_address": "1231752"
      }
@@ -37674,13 +37683,13 @@
    "name": "boot_elf/core/135CE0",
    "measures": {
     "fuzzy_match_percent": 100.0,
-    "total_code": "336",
-    "matched_code": "336",
+    "total_code": "332",
+    "matched_code": "332",
     "matched_code_percent": 100.0,
-    "total_functions": 6,
-    "matched_functions": 6,
+    "total_functions": 7,
+    "matched_functions": 7,
     "matched_functions_percent": 100.0,
-    "complete_code": "336",
+    "complete_code": "332",
     "complete_code_percent": 100.0,
     "total_units": 1,
     "complete_units": 1
@@ -37706,11 +37715,20 @@
     },
     {
      "name": "func_00135D00",
-     "size": "60",
+     "size": "4",
      "fuzzy_match_percent": 100.0,
      "address": "32",
      "metadata": {
       "virtual_address": "1268992"
+     }
+    },
+    {
+     "name": "func_00135D08",
+     "size": "52",
+     "fuzzy_match_percent": 100.0,
+     "address": "40",
+     "metadata": {
+      "virtual_address": "1269000"
      }
     },
     {

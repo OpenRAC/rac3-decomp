@@ -9,7 +9,7 @@ __asm__(".extern D_L39_0024CAD0_b, 4");
 extern u32 *D_L39_0024CAD0;
 extern u32 *D_L39_0024CAD0_b;
 extern Cfg_005F0790 D_001FC450;
-extern u8 D_001A4290[];
+extern u8 D_L39_001A4290[];
 extern void func_003CED08(void *, s32, u8 *);
 extern void func_003CE780(void);
 extern s32 func_003CE828(u8 *, u8 *, s32);
@@ -26,7 +26,7 @@ void func_L39_005F0790(S_005F0790 *s) {
         func_003CED08(e, s->n, (u8 *)0x70003F00); /* scratchpad */
         func_003CE780();
         D_L39_0024CAD0[0] = 0x30000007;
-        D_L39_0024CAD0[1] = (u32)D_001A4290;
+        D_L39_0024CAD0[1] = (u32)D_L39_001A4290;
         D_L39_0024CAD0[2] = 0;
         D_L39_0024CAD0[3] = 0x50000007;
         D_L39_0024CAD0_b = D_L39_0024CAD0 + 4;
