@@ -15,7 +15,7 @@ extern void func_003888C8(void *, void *, void *);
  * g = D_L39_00296918 set before the loop (hoisted base), ternary for the colour, for (i = 0; i < 5; i++) (reversed by gcc), and func_L01_0046DCB8 declared as in L32_0034A2D0.c (f32 at position 3, f32 f32 s32 at 8..10) which orders the argument moves like retail. */
 __asm__(".extern D_L39_0024145C, 16");
 extern u8 D_L39_00296918[];
-extern u8 *func_L01_0046DCB8(void *, void *, s32, f32, s32, s32, s32, s32, f32, f32, s32);
+extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Spawns 5 sprite particles with particle_spawn_sprite at the given place, each with random speed,
  * angle and size, rotated by the moby's matrix, with a colour chosen by the current level or
@@ -46,7 +46,7 @@ void func_L39_0051E930(u8 *a0, void *a1) {
             c = func_L39_005B2498(3) != 0 ? 0x263438 : 0x273538;
             break;
         }
-        r = func_L01_0046DCB8(a1, v, func_L39_005B24C8(0x5A, 0x96), size * 210000.0f, c, -2, 0x7F, 0x7F, size * 210000.0f, 0.00433333357796073f, 0);
+        r = func_L01_0046DCB8(a1, v, func_L39_005B24C8(0x5A, 0x96), c, -2, 0x7F, 0x7F, size * 210000.0f, size * 210000.0f, 0.00433333357796073f, 0);
         if (r != 0) {
             r[2] = (*(u8 **)(g + 0x184))[func_L39_005B2498(3) + 0xA];
             r[3] = 0x44;

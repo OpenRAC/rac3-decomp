@@ -9,7 +9,7 @@ typedef struct { u8 p0[0x10]; V_00541F78 pos; u8 b20; u8 p21[0x89]; u16 xAA; u8 
 typedef struct { u8 p0[0x18]; s32 x18; u8 p1C[4]; u8 x20[0x10]; } G_00541F78;
 extern u8 *D_L39_0024CE1C;
 extern G_00541F78 D_L39_0025F740;
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L39_005FFDF8(s32);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
 extern void func_L39_005FFE78(void);
@@ -41,7 +41,7 @@ void func_L39_00541F78(O_00541F78 *o) {
     case 0:
         m->x38 = m->x38 + m->x3C;
         vec_add_ba(&v0, &o->pos, m);
-        func_L01_00446760(&s, o, m->x2C, m, m->x14);
+        func_L01_00446760(&s, o, m->x2C, m->x14, m);
         s.x1A = o->xAA;
         s.x28 = m->x30;
         s.x18 = 0;
@@ -57,7 +57,7 @@ void func_L39_00541F78(O_00541F78 *o) {
                     func_0038CE20(&v40, &v40, 2.0f);
                     tgt = D_L39_0025F740.x20;
                     v40.w = 5627.9248f;
-                    func_L01_00446760(&s2, o, m->x2C, &v40, m->x14);
+                    func_L01_00446760(&s2, o, m->x2C, m->x14, &v40);
                     s2.x19 = 1;
                     s2.x1A = o->xAA;
                     s2.x14 = 0x10001;
@@ -75,7 +75,7 @@ void func_L39_00541F78(O_00541F78 *o) {
                 func_0038CE20(&v40, &v40, 3.0f);
                 p = D_L39_0025F740.x20;
                 v40.w = 5627.9248f;
-                func_L01_00446760(&s2, o, m->x2C, &v40, m->x14);
+                func_L01_00446760(&s2, o, m->x2C, m->x14, &v40);
                 s2.x19 = 1;
                 s2.x1A = o->xAA;
                 s2.x18 = 0;

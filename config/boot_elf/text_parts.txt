@@ -102,7 +102,7 @@
 0x00125878     @ee29 -O2 -G0
 0x001258E8     @ee29 -O2 -G0
 0x00125B68     @ee29 -O2 -G0
-0x00125BE8     @ee29 -O2 -G0
+0x00125BE8     @ee29 @991111-01 -O2 -G0 -mgas -msplit-addresses
 0x00125D18     @ee29 -O2 -G0
 0x00125F38     @ee29 -O2 -G0
 0x00126020     @ee29 -O2 -G0

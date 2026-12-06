@@ -99,7 +99,7 @@ extern void func_0038CF68(void *, void *, f32);
 extern void func_L01_0035E638(u8 *, void *, void *, s32, f32);
 extern f32 func_00382538(void);
 extern s32 func_0038DC20(void *, f32);
-extern void func_L01_00446760(void *, u8 *, u32, void *, f32);
+extern void func_L01_00446760(void *, u8 *, u32, f32, void *);
 extern void func_L01_00446978(u8 *, void *);
 extern void func_L01_0031B090(u8 *, s32, s32);
 extern void func_003C2880(u8 *);
@@ -303,7 +303,7 @@ void func_L01_0038BB10(u8 *self) {
                     func_0038CF68(&b, &b, 1.5f);
                     func_0038CF68(&hit, &hit, 2.0f);
                     idx = D_001425C0.f77;
-                    func_L01_00446760(&hit, self, 0x1030000, &b, D_L01_002C5600[idx].f6C);
+                    func_L01_00446760(&hit, self, 0x1030000, D_L01_002C5600[idx].f6C, &b);
                     hit.v.q = b.q;
                     hit.b19 = 3;
                     hit.b18 = 5;

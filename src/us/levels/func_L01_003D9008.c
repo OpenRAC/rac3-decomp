@@ -43,7 +43,7 @@ void func_L01_003D9008(u8 *self) {
     extern s32 func_0039FE80(s32, s32, void *);
     extern s32 func_003CF790(void *, s32, f32, void *, s32);
     extern void func_00388830(void *, void *, f32);
-    extern void func_L01_00443628(void *, void *, s32, void *, f32);
+    extern void func_L01_00443628(void *, void *, s32, f32, void *);
     extern void func_L01_00443840(void *, void *);
     extern void func_L01_00421FE0(s32);
     extern void func_003BD360(void *);
@@ -112,7 +112,7 @@ void func_L01_003D9008(u8 *self) {
                 vec_sub_ba(&velocity, moby + 0x10, self + 0x10);
                 func_00388830(&velocity, &velocity, 1.0f);
                 func_00388830(&damage, &damage, 1.0f);
-                func_L01_00443628(&damage, self, 0x1010000, &velocity, ((Weapon_003DABC8 *)((u32)D_L01_002C5640 + D_001425C0[0x8F] * sizeof(Weapon_003DABC8)))->power * 0.2f);
+                func_L01_00443628(&damage, self, 0x1010000, ((Weapon_003DABC8 *)((u32)D_L01_002C5640 + D_001425C0[0x8F] * sizeof(Weapon_003DABC8)))->power * 0.2f, &velocity);
                 damage.flags = 1;
                 *(vu0_q *)&damage.direction = *(vu0_q *)&velocity;
                 damage.direction.w = 5627.9248046875f;

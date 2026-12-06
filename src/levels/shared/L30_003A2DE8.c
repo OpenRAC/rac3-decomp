@@ -35,7 +35,7 @@ extern u8 *D_L30_0021F16C __attribute__((section(".data")));
 extern u8 *D_L30_0021F208 __attribute__((section(".data")));
 extern void func_0038D000(void *, void *, void *);
 extern f32 func_0038CEA8(void *);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 func_0038DBD8(s32, s32, f32);
 extern u8 *func_L30_004437E8(void *, s32, s32, s32, f32, f32);
 
@@ -54,9 +54,9 @@ void func_L30_003A2DE8(O_003A2DE8 *a0) {
             f = 0.6f;
         }
         c = (u8)(s32)(f * 96.0f);
-        r = func_L01_004713C8(&p, &D_L30_001D66B0_003A2DE8, 2, D_L30_001DE908 | (c << 24), 0, c, c, 0,
+        r = func_L01_004713C8(&p, &D_L30_001D66B0_003A2DE8, 2, D_L30_001DE908 | (c << 24), 0, c, c, (f * (D_L30_001DE90C * 0.5f) + D_L30_001DE90C * 0.5f) * 210000.0f,
                               (f * (D_L30_001DE90C * 0.5f) + D_L30_001DE90C * 0.5f) * 210000.0f,
-                              (f * (D_L30_001DE90C * 0.5f) + D_L30_001DE90C * 0.5f) * 210000.0f, 0.0f);
+                              0.0f, 0);
         if (r != 0) {
             r[2] = D_L30_0021F16C[0];
         }

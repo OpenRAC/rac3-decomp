@@ -8,7 +8,7 @@ extern s32 func_00388398(void *);
 extern void func_003BD360(void *);
 extern f32 func_00388770(void *);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_00443628(void *, void *, s32, void *, f32);
+extern void func_L01_00443628(void *, void *, s32, f32, void *);
 extern void func_L01_004C76B8(void);
 extern void func_L01_004C76F0(void);
 extern s32 func_003CE740(void *, void *, s32, void *, void *);
@@ -52,7 +52,7 @@ void func_L07_003C9548(u8 *o) {
         }
         if (*(s32 *)(st + 0x30) == 0) {
             step_003CAF20(&v, o + 0x10, st);
-            func_L01_00443628(b, o, 0x10001, D_L07_001D66B0_003C9548, *(f32 *)(st + 0x34));
+            func_L01_00443628(b, o, 0x10001, *(f32 *)(st + 0x34), D_L07_001D66B0_003C9548);
             *(s32 *)(b + 0x28) = *(s32 *)(st + 0x44);
             col = *(void **)(o + 0xB8);
             func_L01_004C76B8();

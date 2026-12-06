@@ -13,7 +13,7 @@ extern f32 D_L30_001DD348;
 __asm__(".extern D_L30_001DD348, 4");
 extern void func_003BD9A0(void *, s32, void *);
 extern void func_L30_00348780(void *, void *);
-extern void func_L01_00443628(void *, void *, s32, void *, f32);
+extern void func_L01_00443628(void *, void *, s32, f32, void *);
 extern void func_00388830(void *, void *, f32);
 extern s32 func_003CE740(void *, void *, s32, void *, void *);
 extern void func_003BF6A8(void *, f32);
@@ -35,7 +35,7 @@ void func_L30_00347EC0(u8 *a0) {
     func_003BD9A0(a0, 4, mtx);
     from = mtx[3];
     func_L30_00348780(a0, &dir);
-    func_L01_00443628(&s, a0, 1, &dir, 1.0f);
+    func_L01_00443628(&s, a0, 1, 1.0f, &dir);
     s.h1A = *(u16 *)(a0 + 0xAA);
     func_00388830(&dir, &dir, D_L30_001DD348);
     vec_add_ab(&dir, &dir, &from);

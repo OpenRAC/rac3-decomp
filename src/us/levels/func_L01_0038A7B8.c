@@ -87,7 +87,7 @@ extern void func_00388830(void *, void *, f32);
 extern void func_L01_0035D8E8(u8 *, void *, void *, s32, f32);
 extern f32 func_0037E2A8(void);
 extern s32 func_003894E8(void *, f32);
-extern void func_L01_00443628(void *, u8 *, u32, void *, f32);
+extern void func_L01_00443628(void *, u8 *, u32, f32, void *);
 extern void func_L01_00443840(u8 *, void *);
 extern void func_L01_0031AC38(u8 *, s32, s32);
 extern void func_003BD360(u8 *);
@@ -292,7 +292,7 @@ void func_L01_0038A7B8(u8 *self) {
                        part_update_fading_split_spark_pal in src/pal/game/002C19C0-flags.c. */
                     func_00388830(&hit, &hit, 2.0f);
                     idx = D_001425C0.f77;
-                    func_L01_00443628(&hit, self, 0x1030000, &b, D_L01_002C5640[idx].f6C);
+                    func_L01_00443628(&hit, self, 0x1030000, D_L01_002C5640[idx].f6C, &b);
                     hit.v.q = b.q;
                     hit.b19 = 3;
                     hit.b18 = 5;

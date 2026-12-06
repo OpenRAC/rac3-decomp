@@ -518,7 +518,7 @@ int func_0012CE48(StoreImage_12CE48 *sp, Q_12CE48 *dstaddr) {
 }
 /* localdecomp:end func_0012CE48 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_0012D4D4);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_0012D4D4);
 
 /* localdecomp:start func_0012D4D8 */
 extern void *func_0012C078(void);

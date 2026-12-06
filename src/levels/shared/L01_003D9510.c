@@ -492,7 +492,7 @@ void func_L01_003DA6E8(u8 *obj) {
     extern void func_L01_004C7D98(void *,void *);
     extern void func_0038CE20(void *,void *,f32);
     extern void func_0038CF68(void *,void *,f32);
-    extern u8 *func_L01_004713C8(void *,void *,s32,s32,s32,s32,s32,s32,f32,f32,f32);
+    extern u8 *func_L01_004713C8(void *,void *,s32,s32,s32,s32,s32,f32,f32,f32,s32);
     extern u8 *func_L01_004669B0(void *,s32,void *,s32,s32,f32,f32,f32,f32);
     extern void func_L01_003DB200(void *,void *);
     extern s32 func_0013D3E0(void);
@@ -512,7 +512,7 @@ void func_L01_003DA6E8(u8 *obj) {
         func_0038CE20(&vel,&vel,func_003824E0(0.4f,1.0f)*0.020000001415610313f);
         if(func_00382468(4)) color=func_00382498(64,100)|0x5F404000;
         else color=(func_00382498(150,100)<<16)|0x5F002C2C;
-        particle=func_L01_004713C8(&pos,&vel,(func_00382498(10,15)*5+2)/6,color,1,79,0,0,58800.0f,27299.998046875f,0.0f);
+        particle=func_L01_004713C8(&pos,&vel,(func_00382498(10,15)*5+2)/6,color,1,79,0,58800.0f,27299.998046875f,0.0f,0);
         if(particle)particle[2]=D_L01_00221098[0x5B][0];
     }
     func_L01_004C7D98(obj+0x10,&vel);
@@ -585,7 +585,7 @@ void func_L01_003DABC8(u8 *self) {
     extern s32 func_003A52A0(s32, s32, void *);
     extern s32 func_003D4D00(void *, s32, f32, void *, s32);
     extern void func_0038CF68(void *, void *, f32);
-    extern void func_L01_00446760(void *, void *, s32, void *, f32);
+    extern void func_L01_00446760(void *, void *, s32, f32, void *);
     extern void func_L01_00446978(void *, void *);
     extern void func_L01_00424D88(s32);
     extern void func_003C2880(void *);
@@ -654,7 +654,7 @@ void func_L01_003DABC8(u8 *self) {
                 vec_sub_ba(&velocity, moby + 0x10, self + 0x10);
                 func_0038CF68(&velocity, &velocity, 1.0f);
                 func_0038CF68(&damage, &damage, 1.0f);
-                func_L01_00446760(&damage, self, 0x1010000, &velocity, ((Weapon_003DABC8 *)((u32)D_L01_002C5600_003DABC8 + D_001425C0[0x8F] * sizeof(Weapon_003DABC8)))->power * 0.2f);
+                func_L01_00446760(&damage, self, 0x1010000, ((Weapon_003DABC8 *)((u32)D_L01_002C5600_003DABC8 + D_001425C0[0x8F] * sizeof(Weapon_003DABC8)))->power * 0.2f, &velocity);
                 damage.flags = 1;
                 *(vu0_q *)&damage.direction = *(vu0_q *)&velocity;
                 damage.direction.w = 5627.9248046875f;
@@ -1003,7 +1003,7 @@ void func_L01_003DBC80(void *object) {
     extern f32 func_0038DB00(f32, f32);
     extern void func_L01_003DC780(void *, void *);
     extern void func_L01_003DC400(u8 *, u8 *, void *);
-    extern void func_L01_00446760(void *, void *, u32, void *, f32);
+    extern void func_L01_00446760(void *, void *, u32, f32, void *);
     extern void func_L01_00446978(void *, void *);
     extern f32 func_00382538(void);
     extern f32 func_0038D098(f32);
@@ -1054,7 +1054,7 @@ acquire:
     else *(f32 *)(self + 0xF0) = func_0038DB00(*(f32 *)(self + 0xF0), D_L01_001DF51C);
     func_L01_003DC780(self, v);
     vec_add_ba(&w.next, self + 0x10, &v->direction);
-    func_L01_00446760(&w.hit, *(void **)(self + 0xB8), 0x20000001, v, v->life);
+    func_L01_00446760(&w.hit, *(void **)(self + 0xB8), 0x20000001, v->life, v);
     w.hit.kind = 3;
     w.hit.cls = *(u16 *)(self + 0xAA);
     w.hit.position.x = func_0038D098(func_00382538()) * 4.000000476837158f;
@@ -1085,7 +1085,7 @@ acquire:
             other = D_L01_001EEA80[i];
             if (*(s16 *)(other + 0xAA) == 0x1AE6) {
                 if (weak) {
-                    func_L01_00446760(&w.special, *(void **)(self + 0xB8), 1, v, 9999.0f);
+                    func_L01_00446760(&w.special, *(void **)(self + 0xB8), 1, 9999.0f, v);
                     w.special.kind = 3;
                     w.special.cls = *(u16 *)(self + 0xAA);
                     func_L01_00446978(other, &w.special);
@@ -1281,7 +1281,147 @@ void func_L01_003DC690(u8 *m, u8 *out, vu0_q *target, f32 rate) {
 }
 /* localdecomp:end func_L01_003DC690 */
 
-INCLUDE_ASM("asm/levels", func_L01_003DC780);
+/* localdecomp:start func_L01_003DC780 */
+extern s32 D_001A71A0[];
+typedef struct {
+    u8 pad[0xD0];
+    vu0_v4 aim_point;
+    u8 padE0[0x25C0 - 0xE0];
+    u8 *moby;
+    u8 pad25C4[0x2850 - 0x25C4];
+    s32 health;
+} Hero_003DC780;
+extern Hero_003DC780 D_001A4BE0_003DC780;
+extern f32 D_L01_001DF520;
+extern f32 D_L01_001DF524;
+extern s32 D_L01_001DF510;
+extern s32 D_L01_001DF50C;
+__asm__(".extern D_L01_001DF520, 4");
+__asm__(".extern D_L01_001DF524, 4");
+__asm__(".extern D_L01_001DF510, 4");
+__asm__(".extern D_L01_001DF50C, 4");
+extern void func_L01_003DC690(u8 *, u8 *, vu0_q *, f32);
+typedef struct {
+    vu0_v4 direction;
+    f32 life;
+    s32 ticks;
+    u8 *target;
+    s32 state;
+    f32 speed;
+} Vars_003DC780;
+void func_L01_003DC780(void *object, void *data) {
+    u8 *obj = object;
+    Vars_003DC780 *vars = data;
+    extern f32 func_L01_00448690(void *, s32, f32, f32);
+    extern void func_0038D308(void *, void *);
+    extern void func_0038CE20(void *, void *, f32);
+    extern f32 func_0038CF00(void *, void *);
+    extern f32 func_0038CE68(void *, void *);
+    extern s32 func_00382348_003DC780(u8 *);
+    extern s32 func_00382498(s32, s32);
+    vu0_v4 gravity, delta, target, copy, half;
+    vu0_v4 origin, origin_copy, aim_direction, hero_direction;
+    u8 *state;
+    f32 rate;
+    u8 *tracked = vars->target;
+
+    if (tracked == 0) {
+        rate = D_001A71A0[0] ? D_L01_001DF524 : D_L01_001DF520;
+        func_L01_00448690(obj + 0xF4, 0, -1.5707964f, rate * 0.5f);
+        func_0038D308(obj + 0xC0, obj + 0xF0);
+        func_0038CE20(vars, obj + 0xC0, vars->speed);
+        return;
+    }
+    if (tracked == D_001A4BE0_003DC780.moby) {
+        if (D_001A4BE0_003DC780.health <= 0) {
+            vars->target = 0;
+            return;
+        }
+        qzero(&gravity);
+        gravity.z = -0.120000005f;
+        {
+            f32 distance = func_0038CF00(&D_001A4BE0_003DC780.aim_point, obj + 0x10);
+            func_0038CE20(&delta, &gravity, distance / vars->speed);
+        }
+        vec_add_ba(&target, &D_001A4BE0_003DC780.aim_point, &delta);
+        func_0038CE20(&half, D_001A4BE0_003DC780.moby + 0xC0, 0.5f);
+        {
+            vu0_q aim, half_velocity, position;
+
+            __asm__("lqc2 %0, %1" : "=j"(aim) : "m"(target));
+            __asm__("lqc2 %0, %1" : "=j"(half_velocity) : "m"(half));
+            __asm__("vadd.xyz %0, %0, %1" : "+j"(half_velocity) : "j"(aim));
+            __asm__("lqc2 %0, %1" : "=j"(position) : "m"(*(vu0_v4 *)(obj + 0x10)));
+            __asm__("sqc2 %2, %0\n\tsqc2 %3, %1"
+                : "=m"(origin), "=m"(target)
+                : "j"(position), "j"(half_velocity));
+        }
+        /* Compare headings from the projectile to the predicted and current hero positions. */
+        vec_copy(&hero_direction, &D_001A4BE0_003DC780.aim_point);
+        __asm__(
+            "lqc2 $vf1, %3\n\t"
+            "lqc2 $vf2, %4\n\t"
+            "sqc2 $vf2, %0\n\t"
+            "lqc2 $vf2, %2\n\t"
+            "vsub.xyz $vf2, $vf1, $vf2\n\t"
+            "sqc2 $vf2, %1"
+            : "=m"(origin_copy), "=m"(aim_direction)
+            : "m"(origin), "m"(target), "m"(*(vu0_v4 *)(obj + 0x10))
+            : "vf1", "vf2");
+        __asm__(
+            "lqc2 $vf1, %0\n\t"
+            "lqc2 $vf2, %4\n\t"
+            "vsub.xyz $vf1, $vf1, $vf2\n\t"
+            "sqc2 $vf1, %0\n\t"
+            "lqc2 $vf1, %5\n\t"
+            "sqc2 $vf1, %1\n\t"
+            "lqc2 $vf2, %0\n\t"
+            "sqc2 $vf2, %2"
+            : "=m"(hero_direction), "=m"(delta), "=m"(gravity)
+            : "m"(hero_direction), "m"(origin_copy), "m"(aim_direction)
+            : "vf1", "vf2");
+        if (func_0038CE68(&delta, &gravity) < 0.3f) {
+            *(vu0_q *)&target = *(vu0_q *)&D_001A4BE0_003DC780.aim_point;
+        }
+    } else {
+        state = (u8 *)func_00382348_003DC780(tracked);
+        if (state && *(f32 *)state <= 0.0f) {
+            vars->target = 0;
+            return;
+        }
+        if (vars->target == 0 || vars->target[0x20] == 0xFE || vars->target[0x20] == 0xFD) {
+            vars->target = 0;
+            return;
+        }
+        *(vu0_q *)&target = *(vu0_q *)(vars->target + 0x10);
+        if (state) {
+            target.z += *(f32 *)(state + 0x10);
+        }
+        qzero(&gravity);
+        gravity.z = -0.120000005f;
+        {
+            f32 distance = func_0038CF00(&target, obj + 0x10);
+            func_0038CE20(&delta, &gravity, distance / vars->speed);
+        }
+        vec_add_ab(&target, &target, &delta);
+    }
+    vec_sub_ab(&delta, &target, obj + 0x10);
+    if (*(f32 *)(vars->target + 0x18) - 10.0f < *(f32 *)(obj + 0x18)) {
+        if (vars->ticks > D_L01_001DF510) {
+            vars->ticks = func_00382498(D_L01_001DF50C, D_L01_001DF510);
+        }
+    } else if (target.z < *(f32 *)(obj + 0x18)) {
+        vars->target = 0;
+    }
+    *(vu0_q *)&copy = *(vu0_q *)&target;
+    if (vars->target == D_001A4BE0_003DC780.moby) {
+        rate = D_L01_001DF520;
+    } else {
+        rate = D_L01_001DF524;
+    }
+    func_L01_003DC690(obj, (u8 *)vars, (vu0_q *)&copy, rate);
+}
+/* localdecomp:end func_L01_003DC780 */
 
 /* localdecomp:start func_L01_003DCAA0 */
 /* The camera position and axes have the same layout as in func_L01_00383FB8. */
@@ -2600,7 +2740,7 @@ void func_L01_003DF8C0(u8 *m) {
     extern f32 func_L01_00443A18(f32, f32);
     extern s32 func_L01_00470668(u8 *, void *, s32, f32);
     extern s32 func_L01_002FB660(u8 *, void *, s32, s32, s32, s32);
-    extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+    extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     extern f32 func_0038DAB8(f32, f32);
     extern void func_0038D890(void *, void *, void *, f32);
     extern void func_0038CE90(void *, void *, void *);
@@ -2656,8 +2796,8 @@ void func_L01_003DF8C0(u8 *m) {
             s32 a = (s32)func_L01_00443A18(2.0f, 5.0f);
             func_0038D890(&q40, &q30, &p, angle);
             func_0038CF68(&q40, &q40, *(f32 *)(vars + 0xC) * 0.30000001f);
-            part = func_L01_004713C8(m + 0x10, &q40, (func_00382498(20, 27) * 5 + 2) / 6, *(u32 *)(vars + 0x60), a, 0x4F, 0, 1,
-                                     *(f32 *)(vars + 0xC) * 231000.0f, *(f32 *)(vars + 0xC) * 252000.02f, 0.0f);
+            part = func_L01_004713C8(m + 0x10, &q40, (func_00382498(20, 27) * 5 + 2) / 6, *(u32 *)(vars + 0x60), a, 0x4F, 0, *(f32 *)(vars + 0xC) * 231000.0f,
+                                     *(f32 *)(vars + 0xC) * 252000.02f, 0.0f, 1);
             if (part != 0) {
                 part[2] = D_L01_00221098[0x5C][0];
             }
@@ -2686,8 +2826,8 @@ void func_L01_003DF8C0(u8 *m) {
                 func_0038D890(&v50, &q40, &p, angle);
                 func_0038CF68(&v50, &v50, func_003824E0(5.0f, 9.0f) * 0.020000001f * *(f32 *)(vars + 0xC));
                 if (i % 3 == 0) {
-                    part = func_L01_004713C8(&q20, &v50, (func_00382498(20, 27) * 5 + 2) / 6, *(u32 *)(vars + 0x60), a, 0x4F, 0, 1,
-                                             *(f32 *)(vars + 0xC) * 231000.0f, *(f32 *)(vars + 0xC) * 252000.02f, 0.0f);
+                    part = func_L01_004713C8(&q20, &v50, (func_00382498(20, 27) * 5 + 2) / 6, *(u32 *)(vars + 0x60), a, 0x4F, 0, *(f32 *)(vars + 0xC) * 231000.0f,
+                                             *(f32 *)(vars + 0xC) * 252000.02f, 0.0f, 1);
                     if (part != 0) {
                         part[2] = D_L01_00221098[0x5C][0];
                     }
@@ -2699,8 +2839,8 @@ void func_L01_003DF8C0(u8 *m) {
                 s32 a = (s32)func_L01_00443A18(2.0f, 5.0f);
                 func_0038D890(&v50, &q40, &p, angle);
                 func_0038CF68(&v50, &v50, *(f32 *)(vars + 0xC) * 0.30000001f);
-                part = func_L01_004713C8(&q20, &v50, (func_00382498(20, 27) * 5 + 2) / 6, *(u32 *)(vars + 0x60), a, 0x4F, 0, 1,
-                                         *(f32 *)(vars + 0xC) * 231000.0f, *(f32 *)(vars + 0xC) * 252000.02f, 0.0f);
+                part = func_L01_004713C8(&q20, &v50, (func_00382498(20, 27) * 5 + 2) / 6, *(u32 *)(vars + 0x60), a, 0x4F, 0, *(f32 *)(vars + 0xC) * 231000.0f,
+                                         *(f32 *)(vars + 0xC) * 252000.02f, 0.0f, 1);
                 if (part != 0) {
                     part[2] = D_L01_00221098[0x5C][0];
                 }

@@ -29,7 +29,7 @@ extern f32 func_003824E0(f32, f32);
 extern void func_L20_003F4520(s32 *, s32 *, s32 *, s32 *);
 extern void func_0038CF68(void *, void *, f32);
 extern void func_0038CE20(void *, void *, f32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 void func_L20_003F45B8(vu0_v4 *pos, s32 life, s32 count, s32 sel, void *dir, f32 speed, f32 sx, f32 sy, f32 sz, f32 spread) {
     vu0_v4 w;
     vu0_v4 v;
@@ -62,7 +62,7 @@ void func_L20_003F45B8(vu0_v4 *pos, s32 life, s32 count, s32 sel, void *dir, f32
         func_0038CE20(&u, &v, func_003824E0(0.2f, spread) * 0.020000001f);
         vec_add_ab(&w, &u, &w);
         col = func_00382468(2) ? c1 : c0;
-        e = func_L01_004713C8(pos, &w, life, col, func_00382498(-2, 2), r0, r1, 4, sx * 210000.0f, sy * 210000.0f, sz * 0.00040000002f);
+        e = func_L01_004713C8(pos, &w, life, col, func_00382498(-2, 2), r0, r1, sx * 210000.0f, sy * 210000.0f, sz * 0.00040000002f, 4);
         if (e != 0) {
             e[2] = alt ? (*(u8 **)(g + 0x184))[4] : (*(u8 **)(g + 0x10))[0];
             e[3] = 0x44;
@@ -107,8 +107,8 @@ void func_L20_003F4918(void *a0) {
     size = func_003824E0(0.06f, 0.22f);
     col = func_00382468(3) ? D_L20_001DF02C : D_L20_001DF030;
     col = func_00382468(3) ? 0x263438 : 0x273538;
-    e = ((u8 *(*)(void *, void *, s32, u32, s32, s32, s32, f32, f32, s32, f32))func_L01_004713C8)(
-        a0, &v, (func_00382498(90, 150) * 5 + 2) / 6, col, -2, 0x7F, 0x7F, size * 210000.0f, size * 210000.0f, 0, 0.0062400005f);
+    e = func_L01_004713C8(
+        a0, &v, (func_00382498(90, 150) * 5 + 2) / 6, col, -2, 0x7F, 0x7F, size * 210000.0f, size * 210000.0f, 0.0062400005f, 0);
     if (e != 0) {
         e[2] = (*(u8 **)(D_00220258 + 0x184))[func_00382468(3) + 10];
         e[3] = 0x44;

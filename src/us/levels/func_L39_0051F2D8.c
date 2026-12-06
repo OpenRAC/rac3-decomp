@@ -59,7 +59,7 @@ extern void func_L39_005FD6D8(void);
 extern u8 *func_0037E0B8(void *);
 extern void func_00388830(void *, void *, f32);
 extern s32 func_L39_00646268(u8 *, s32);
-extern void func_L01_00443628(void *, void *, s32, void *, f32);
+extern void func_L01_00443628(void *, void *, s32, f32, void *);
 extern void func_L01_00443840(void *, void *);
 extern s32 func_00388398(void *);
 extern void func_L01_004026A0(void *, void *);
@@ -142,7 +142,7 @@ void func_L39_0051F2D8(char *obj)
                 e = &D_L39_0049C950[def->x21];
             else
                 e = &tab[5];
-            func_L01_00443628(&dmg, obj, 0x1030001, &t, e->f34);
+            func_L01_00443628(&dmg, obj, 0x1030001, e->f34, &t);
             dmg.v = t;
             dmg.w20 = 1;
             dmg.v.w = 5627.925f;

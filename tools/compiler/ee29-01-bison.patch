@@ -1,0 +1,14 @@
+--- a/ee/gcc/c-parse.in
++++ b/ee/gcc/c-parse.in
+@@ -1495 +1495 @@
+-		{ $$ = start_struct (RECORD_TYPE, $2);
++		{ $<ttype>$ = start_struct (RECORD_TYPE, $2);
+@@ -1507 +1507 @@
+-		{ $$ = start_struct (UNION_TYPE, $2); }
++		{ $<ttype>$ = start_struct (UNION_TYPE, $2); }
+@@ -1518 +1518 @@
+-		  $$ = start_enum ($2); }
++		  $<ttype>$ = start_enum ($2); }
+@@ -1524 +1524 @@
+-		  $$ = start_enum (NULL_TREE); }
++		  $<ttype>$ = start_enum (NULL_TREE); }

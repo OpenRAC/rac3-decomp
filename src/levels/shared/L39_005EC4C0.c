@@ -6,7 +6,7 @@ __asm__(".extern D_L39_0024CAD0_005EC4C0, 4");
 __asm__(".extern D_L39_0024C8E0, 4");
 __asm__(".extern D_001D8678_sda, 4");
 extern u32 *D_L39_0024CAD0;
-extern u8 D_001A4060[];
+extern u8 D_L39_001A4060[];
 extern u8 D_L39_0049A620[];
 typedef struct { u8 pad[0x150]; s16 w; s16 h; } S_005EC4C0;
 extern S_005EC4C0 D_L39_00228580;
@@ -42,7 +42,7 @@ void func_L39_005EC4C0(E_005EC4C0 *q) {
     func_003D1030();
     p = q;
     D_L39_0024CAD0[0] = 0x30000007;
-    D_L39_0024CAD0[1] = (u32)D_001A4060;
+    D_L39_0024CAD0[1] = (u32)D_L39_001A4060;
     D_L39_0024CAD0[2] = 0x13000000;
     D_L39_0024CAD0[3] = 0x50000007;
     D_L39_0024CAD0 += 4;

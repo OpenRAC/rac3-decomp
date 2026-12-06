@@ -76,7 +76,7 @@ extern void func_0038D890(void *, void *, void *, f32);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern void func_0038CE20(void *, void *, f32);
 extern u8 *func_00382348(void *);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D4D00(void *, s32, void *, void *, f32);
 /* called with three arguments here; its definition below takes one */
 extern void func_L05_003BDFA8();
@@ -142,7 +142,7 @@ void func_L05_003BD5E0(M_003BD5E0 *m) {
                 if (other) {
                     scale = (f32)other[0x14];
                 }
-                func_L01_00446760(&damage, m, 1, &dir, scale);
+                func_L01_00446760(&damage, m, 1, scale, &dir);
                 damage.a18 = 1;
                 damage.a19 = 1;
                 damage.type = m->type;

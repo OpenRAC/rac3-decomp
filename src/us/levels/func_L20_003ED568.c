@@ -16,7 +16,7 @@ extern s32 func_0037E208(s32, s32);
 extern f32 func_0037E250(f32, f32);
 extern f32 func_L01_00440918(f32, f32);
 extern f32 func_00389380(f32, f32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, f32, s32, s32, s32, s32, f32, f32, s32);
+extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* localdecomp:start func_L20_003ED568 */
 #include "vu0.h"
@@ -122,16 +122,16 @@ void func_L20_003ED568(u8 *a0, void *a1, vu0_v4 *a2, f32 f12) {
         b = func_0037E250(0.0f, 12.0f) * s->scale;
         v2.z = b * 0.016666668f;
         vec_add_ba(&v2, &v2, a2);
-        q = func_L01_0046DCB8(&v1, &v2, func_0037E208(30, 50), a * 210000.0f, s->w48, n,
-                              0x7F, 0x7F, s->scale * 0.01f * 210000.0f, 0.004055556f, 1);
+        q = func_L01_0046DCB8(&v1, &v2, func_0037E208(30, 50), s->w48, n, 0x7F,
+                              0x7F, a * 210000.0f, s->scale * 0.01f * 210000.0f, 0.004055556f, 1);
         if (q != 0) {
             u8 *g = D_L20_00220258_003ED568;
             q[3] = 0x44;
             q[2] = **(u8 **)(g + 0xD4);
         }
         n *= -2;
-        q = func_L01_0046DCB8(&v1, &v2, func_0037E208(30, 50), a * 6.0f * 210000.0f, s->w4C, n,
-                              0x30, 0x30, s->scale * 0.02f * 210000.0f, 0.004055556f, 0);
+        q = func_L01_0046DCB8(&v1, &v2, func_0037E208(30, 50), s->w4C, n, 0x30,
+                              0x30, a * 6.0f * 210000.0f, s->scale * 0.02f * 210000.0f, 0.004055556f, 0);
         if (q != 0) {
             u8 *g = D_L20_00220258_003ED568;
             q[3] = 0x44;
@@ -158,8 +158,8 @@ void func_L20_003ED568(u8 *a0, void *a1, vu0_v4 *a2, f32 f12) {
         b = func_0037E250(0.0f, 12.0f) * s->scale;
         v2.z = b * 0.016666668f;
         vec_add_ba(&v2, &v2, a2);
-        func_L01_0046DCB8(&v1, &v2, func_0037E208(30, 50), a * 210000.0f, s->w50, n,
-                          0x7F, 0x7F, s->scale * 0.01f * 210000.0f, 0.004055556f, 5);
+        func_L01_0046DCB8(&v1, &v2, func_0037E208(30, 50), s->w50, n, 0x7F,
+                          0x7F, a * 210000.0f, s->scale * 0.01f * 210000.0f, 0.004055556f, 5);
     }
     for (t = 0; t < s->n28; t++) {
         s32 n;
@@ -181,8 +181,8 @@ void func_L20_003ED568(u8 *a0, void *a1, vu0_v4 *a2, f32 f12) {
         b = func_0037E250(0.0f, 12.0f) * s->scale;
         v2.z = b * 0.016666668f;
         vec_add_ba(&v2, &v2, a2);
-        func_L01_0046DCB8(&v1, &v2, func_0037E208(30, 50), a * 210000.0f, s->w54, n,
-                          0x7F, 0x7F, s->scale * 2100.0f, 0.004055556f, 3);
+        func_L01_0046DCB8(&v1, &v2, func_0037E208(30, 50), s->w54, n, 0x7F,
+                          0x7F, a * 210000.0f, s->scale * 2100.0f, 0.004055556f, 3);
     }
     if (0.0f < f12) {
         v1 = *(vu0_v4 *)(a0 + 0x10);

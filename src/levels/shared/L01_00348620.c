@@ -1854,7 +1854,7 @@ s32 func_L01_0034C9F0(u8 *m, s32 weapon, s32 owner) {
     extern f32 *func_00382348(u8 *);
     extern s32 func_L01_0034C990(s32);
     extern void func_003C6FB0(u8 *, s32 *, s32 *, s32 *);
-    extern void func_L01_00446760(void *, s32, s32, void *, f32);
+    extern void func_L01_00446760(void *, s32, s32, f32, void *);
     extern void func_L01_00446978(u8 *, void *);
     f32 direction[4] __attribute__((aligned(16)));
     Hit_0034C9F0 hit;
@@ -1922,7 +1922,7 @@ s32 func_L01_0034C9F0(u8 *m, s32 weapon, s32 owner) {
                 func_0038CF68(&hit, &hit, 0.002f);
                 who = slot->owner;
                 *(s32 *)(D_L01_001DD3D8 + 0xB8) = who;
-                func_L01_00446760(&hit, who, 0x410000, direction, 0.001f);
+                func_L01_00446760(&hit, who, 0x410000, 0.001f, direction);
                 hit.position = *(s128 *)direction;
                 ((f32 *)&hit)[3] = 5627.9248046875f;
                 hit.kind = 5;

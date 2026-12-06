@@ -49,7 +49,7 @@ void func_L01_003034C0(u8 *self) {
     extern s32 func_0013D3E0(void);
     extern void func_L01_00466F98(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     extern void func_L01_00462FD0(void *, void *, s32, s32, s32, s32, f32);
-    extern void func_L01_00443628(void *, void *, s32, void *, f32);
+    extern void func_L01_00443628(void *, void *, s32, f32, void *);
     extern void func_L01_004C76B8(void);
     extern void func_L01_004C76F0(void);
     extern s32 func_003CE740(void *, void *, s32, void *, void *);
@@ -102,7 +102,7 @@ void func_L01_003034C0(u8 *self) {
             func_L01_00462FD0(&f.q.pos, &f.q.u20.v, 0x4F007FFF, 0x1FFFFFFF, 0xD, 1, 25000.0f);
         }
     }
-    func_L01_00443628(&f.q.pos, *(u8 **)(st + 0x3C), 0x10001, st, *(f32 *)(st + 0x40));
+    func_L01_00443628(&f.q.pos, *(u8 **)(st + 0x3C), 0x10001, *(f32 *)(st + 0x40), st);
     f.q.u10.r.h1A = *(u16 *)(self + 0xAA);
     vec_sub_ab(&f.q.pos, self + 0x10, *(u8 **)(st + 0x3C) + 0x10);
     f.q.pos.z = 0.0f;

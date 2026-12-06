@@ -13,7 +13,7 @@ extern s32 func_00382498(s32, s32);
 extern s32 func_00382468(s32);
 extern f32 func_003824E0(f32, f32);
 extern void func_0038CDF8(void *, void *, void *, f32);
-extern u8 *func_L01_004713C8_0044A030(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_004713C8_0044A030(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 func_L01_00447938_0044A030(void *, s32, void *, void *, f32);
 
 /* localdecomp:start func_L01_0044A030 */
@@ -42,7 +42,7 @@ void func_L01_0044A030(void *obj, vu0_v4 *pos, void *arg2, s32 arg3, s32 lo, s32
                 func_00382760(&c, strength * 0.020000001f, r1, r2);
                 vec_add_ab(&c, &c, pos);
                 c.z += 0.004f;
-                q = func_L01_004713C8_0044A030(&a, &c, (func_00382498(lo, hi) * 5 + 2) / 6, arg3, 1, 0x2F, 0, 1, 84000.0f, 168000.0f, 0.0f);
+                q = func_L01_004713C8_0044A030(&a, &c, (func_00382498(lo, hi) * 5 + 2) / 6, arg3, 1, 0x2F, 0, 84000.0f, 168000.0f, 0.0f, 1);
                 if (q) {
                     q[3] = type ? type : (func_00382468(2) ? 0x48 : 0x44);
                     q[2] = D_L01_00221098_0044A030[index][offset];
@@ -61,7 +61,7 @@ void func_L01_0044A030(void *obj, vu0_v4 *pos, void *arg2, s32 arg3, s32 lo, s32
                 func_00382760(&d, strength * 0.020000001f, r1, r2);
                 vec_add_ab(&d, &d, pos);
                 d.z += 0.004f;
-                q = func_L01_004713C8_0044A030(&c, &d, (func_00382498(lo, hi) * 5 + 2) / 6, arg3, 1, 0x2F, 0, 1, 63000.00390625f, 126000.0078125f, 0.0f);
+                q = func_L01_004713C8_0044A030(&c, &d, (func_00382498(lo, hi) * 5 + 2) / 6, arg3, 1, 0x2F, 0, 63000.00390625f, 126000.0078125f, 0.0f, 1);
                 if (q) {
                     q[3] = type ? type : (func_00382468(3) ? 0x48 : 0x44);
                     q[2] = D_L01_00221098_0044A030[index][offset];
@@ -77,7 +77,7 @@ void func_L01_0044A030(void *obj, vu0_v4 *pos, void *arg2, s32 arg3, s32 lo, s32
                 func_00382760(&a, 0.036000002f, r1, r2);
                 vec_add_ab(&a, &a, pos);
                 a.z += 0.008f;
-                q = func_L01_004713C8_0044A030(&pts[i], &a, (func_00382498(12, 18) * 5 + 2) / 6, arg3, 1, 0x2F, 0, 1, 84000.0f, 168000.0f, 0.0f);
+                q = func_L01_004713C8_0044A030(&pts[i], &a, (func_00382498(12, 18) * 5 + 2) / 6, arg3, 1, 0x2F, 0, 84000.0f, 168000.0f, 0.0f, 1);
                 if (q) {
                     q[3] = type ? type : (func_00382468(2) ? 0x48 : 0x44);
                     q[2] = D_L01_00221098_0044A030[index][offset];

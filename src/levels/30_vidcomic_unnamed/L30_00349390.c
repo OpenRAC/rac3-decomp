@@ -804,7 +804,7 @@ void func_L30_0034A108(u8 *a0) {
 /* localdecomp:end func_L30_0034A108 */
 
 /* localdecomp:start func_L30_0034A968 */
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_003D4D00(void *, s32, void *, void *, f32);
 extern f32 D_L30_001DD3F0;
 __asm__(".extern D_L30_001DD3F0, 4");
@@ -832,7 +832,7 @@ void func_L30_0034A968(void *arg0) {
     v30.z = *(f32 *)(p + 0x2C);
     v30.x = (*(f32 *)(p + 0x14) + *(f32 *)(p + 0x18)) * 0.5f;
     vec_sub_ba(&v30, &v30, a + 0x10);
-    func_L01_00446760(&buf, a, 1, &v30, (f32)D_L30_001DD3DC);
+    func_L01_00446760(&buf, a, 1, (f32)D_L30_001DD3DC, &v30);
     buf.w20 |= 1;
     func_003D4D00(&v40, 0x10, a, &buf, D_L30_001DD3F0);
 }

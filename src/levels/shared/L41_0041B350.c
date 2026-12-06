@@ -9,7 +9,7 @@ __asm__(".extern D_L41_002476FC, 4");
 extern s32 D_L41_00247700;
 extern s32 D_L41_002476FC;
 extern u8 *D_L41_0029B21C[];
-extern u8 *func_L01_004713C8(void *, void *, s32, f32, s32, s32, s32, s32, f32, f32, s32);
+extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void func_L01_00443B88(f32 *, f32, f32);
 extern f32 func_L39_005B4410(f32, f32);
 extern s32 func_L39_005B4398(s32);
@@ -48,7 +48,7 @@ void func_L41_0041B350(void *a0, s32 n, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, 
             c = func_L39_005B4398(3) != 0 ? 0x282720 : 0x272418;
             break;
         }
-        r = func_L01_004713C8(a0, v, (func_L39_005B43C8(0x5A, 0x96) * 5 + 2) / 6, t * 210000.0f, c, -2, 0x7F, 0x7F, t * 210000.0f, f0 * 0.00040000002f, 0);
+        r = func_L01_004713C8(a0, v, (func_L39_005B43C8(0x5A, 0x96) * 5 + 2) / 6, c, -2, 0x7F, 0x7F, t * 210000.0f, t * 210000.0f, f0 * 0.00040000002f, 0);
         if (r != 0) {
             u8 b = D_L41_0029B21C[0][func_L39_005B4398(3) + 0xA];
             r[3] = 0x44;

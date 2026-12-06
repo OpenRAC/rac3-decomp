@@ -259,7 +259,7 @@ extern void func_L01_00424D88(s32);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern s32 func_L01_00424CB0(void *, f32, f32, f32, f32, f32);
 extern void func_0038CE20(void *, void *, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D4D00(void *, s32, f32, void *, void *);
 extern void func_L01_004450F0(void *, s32, s32);
 extern s32 func_0038DC20(void *, f32);
@@ -354,7 +354,7 @@ void func_L01_003749E8(u8 *self) {
             func_0038CE20(&f[2], &f[2], 3.0f);
             f[2].w = 5627.9248046875f;
             zf = 0.0f;
-            func_L01_00446760(&f[3], self, 0x10000, &f[2], zf);
+            func_L01_00446760(&f[3], self, 0x10000, zf, &f[2]);
             ((HitInfo *)&f[3])->f18 = 0;
             ((HitInfo *)&f[3])->f19 = 1;
             ((HitInfo *)&f[3])->f1A = *(u16 *)(self + 0xAA);
@@ -683,7 +683,7 @@ void func_L01_003749E8(u8 *self) {
                     *(vu0_q *)&f[2] = *(vu0_q *)&state->velocity;
                     func_0038CE20(&f[2], &f[2], 3.0f);
                     f[2].w = 5627.9248046875f;
-                    func_L01_00446760(&f[3], self, 0x10000, &f[2], 1.0f);
+                    func_L01_00446760(&f[3], self, 0x10000, 1.0f, &f[2]);
                     ((HitInfo *)&f[3])->f19 = 1;
                     ((HitInfo *)&f[3])->f1A = *(u16 *)(self + 0xAA);
                     ((HitInfo *)&f[3])->f18 = 0;
@@ -720,7 +720,7 @@ void func_L01_003749E8(u8 *self) {
                 *(vu0_q *)&f[2] = *(vu0_q *)&state->velocity;
                 func_0038CE20(&f[2], &f[2], 3.0f);
                 f[2].w = 5627.9248046875f;
-                func_L01_00446760(&f[3], self, 0x10000, &f[2], 0.0f);
+                func_L01_00446760(&f[3], self, 0x10000, 0.0f, &f[2]);
                 ((HitInfo *)&f[3])->f19 = 1;
                 ((HitInfo *)&f[3])->f1A = *(u16 *)(self + 0xAA);
                 ((HitInfo *)&f[3])->f18 = 0;

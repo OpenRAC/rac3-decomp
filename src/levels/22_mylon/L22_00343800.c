@@ -100,7 +100,7 @@ extern f32 func_0038D0C8(f32);
 extern f32 func_0038DB48(f32);
 extern void func_003C4098(void *, void *, void *, f32);
 extern f32 func_0038CEA8(void *);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_004CB320(void);
 extern void func_L01_004CB358(void);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
@@ -164,7 +164,7 @@ void func_L22_00343C18(u8 *p) {
         if (st->x12 < 12) {
             st->x12++;
         }
-        func_L01_00446760(info, p, 0x10001, D_L22_001D66B0, st->x18);
+        func_L01_00446760(info, p, 0x10001, st->x18, D_L22_001D66B0);
         o = st->x14;
         func_L01_004CB320();
         hit = func_003D3CB0(p + 0x10, &np, 0, o, info);

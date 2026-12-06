@@ -9,7 +9,7 @@ extern void func_003BD360(void *);
 extern f32 func_00388770(void *);
 extern f32 func_003887C8(void *, void *);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_00443628(void *, void *, s32, void *, f32);
+extern void func_L01_00443628(void *, void *, s32, f32, void *);
 extern void func_L01_004C76B8(void);
 extern void func_L01_004C76F0(void);
 extern s32 func_003CE740(void *, void *, s32, void *, void *);
@@ -51,7 +51,7 @@ void func_L05_003C8498(u8 *obj) {
                 scale_003CA628(&dest, sub, *(f32 *)(sub + 0x20));
                 vec_add_ab(&dest, &dest, obj + 0x10);
             }
-            func_L01_00443628(work, obj, 0x10001, D_L05_001D66B0, *(f32 *)(sub + 0x34));
+            func_L01_00443628(work, obj, 0x10001, *(f32 *)(sub + 0x34), D_L05_001D66B0);
             func_L01_004C76B8();
             result = func_003CE740(obj + 0x10, &dest, 16, obj, work);
             if (result && (hit = D_L05_001EA758[0]) && *(s16 *)(hit + 0xAA) == 0x186D && hit[0x20] != 2 && hit[0x20] != 5) {

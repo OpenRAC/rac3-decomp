@@ -90,7 +90,7 @@ extern void func_00388830(void *, void *, f32);
 extern f32 func_L01_00440918(f32, f32);
 extern void func_00389158(void *, void *, void *, f32);
 extern f32 func_00389380(f32, f32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void func_L01_004026A0(void *, void *);
 extern void func_003BD360(void *);
 extern f32 func_00388A28(f32, f32);
@@ -192,8 +192,8 @@ void func_L01_003302F8(Obj_L01_003302F8 *obj) {
                 n = (s32)func_L01_00440918(2.0f, 5.0f);
                 func_00389158(v40, v30, v10, a);
                 func_00388830(v40, v40, p->f0C * 0.25f);
-                o = func_L01_0046DCB8(obj->pos, v40, func_0037E208(20, 27), p->f60, n, 0x4F, 0, 1,
-                                      p->f0C * 231000.0f, p->f0C * 252000.016f, 0.0f);
+                o = func_L01_0046DCB8(obj->pos, v40, func_0037E208(20, 27), p->f60, n, 0x4F, 0, p->f0C * 231000.0f,
+                                      p->f0C * 252000.016f, 0.0f, 1);
                 if (o != 0) {
                     o[2] = *D_L01_00221118.f170;
                 }
@@ -221,8 +221,8 @@ void func_L01_003302F8(Obj_L01_003302F8 *obj) {
                     func_00389158(v50, v40, v10, a);
                     func_00388830(v50, v50, func_0037E250(5.0f, 9.0f) * 0.0166666675f * p->f0C);
                     if (m % 3 == 0) {
-                        o = func_L01_0046DCB8(v20, v50, func_0037E208(20, 27), p->f60, n2, 0x4F, 0, 1,
-                                              p->f0C * 231000.0f, p->f0C * 252000.016f, 0.0f);
+                        o = func_L01_0046DCB8(v20, v50, func_0037E208(20, 27), p->f60, n2, 0x4F, 0, p->f0C * 231000.0f,
+                                              p->f0C * 252000.016f, 0.0f, 1);
                         if (o != 0) {
                             o[2] = *D_L01_00221118.f170;
                         }
@@ -234,8 +234,8 @@ void func_L01_003302F8(Obj_L01_003302F8 *obj) {
                     n3 = (s32)func_L01_00440918(2.0f, 5.0f);
                     func_00389158(v50, v40, v10, a);
                     func_00388830(v50, v50, p->f0C * 0.25f);
-                    o = func_L01_0046DCB8(v20, v50, func_0037E208(20, 27), p->f60, n3, 0x4F, 0, 1,
-                                          p->f0C * 231000.0f, p->f0C * 252000.016f, 0.0f);
+                    o = func_L01_0046DCB8(v20, v50, func_0037E208(20, 27), p->f60, n3, 0x4F, 0, p->f0C * 231000.0f,
+                                          p->f0C * 252000.016f, 0.0f, 1);
                     if (o != 0) {
                         o[2] = *D_L01_00221118.f170;
                     }

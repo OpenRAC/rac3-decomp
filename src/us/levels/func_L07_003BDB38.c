@@ -18,7 +18,7 @@ void func_L07_003BDB38(u8 *m) {
     extern void func_003888C8(void *, void *, void *);
     extern void func_003BF6A8(void *, f32);
     extern u8 *func_L01_00472438(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
-    extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     f32 q[4];
     f32 matrix[3][4];
     vu0_v4 pos, at, velocity, scratch;
@@ -88,7 +88,7 @@ void func_L07_003BDB38(u8 *m) {
             rotation = 2;
         }
         size = func_0037E250(42000.0f, 63000.00390625f);
-        particle = func_L01_0046DCB8(&at, &velocity, life, color, rotation, 127, 127, func_0037E1D8(3) + 10, size, size, 0.0069444445f);
+        particle = func_L01_0046DCB8(&at, &velocity, life, color, rotation, 127, 127, size, size, 0.0069444445f, func_0037E1D8(3) + 10);
         if (particle != 0) {
             particle[3] = 0x44;
         }

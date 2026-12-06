@@ -20,7 +20,7 @@ typedef struct {
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void func_0038CE20(f32 *, void *, f32);
-extern void func_L01_00446760(S_357DC0 *s, u8 *o, s32 a, Vec4 *v, f32 f);
+extern void func_L01_00446760(S_357DC0 *s, u8 *o, s32 a, f32 f, Vec4 *v);
 extern s32 func_003D3CB0(s32 a, s32 b, s32 c, u8 *o, S_357DC0 *s);
 extern u8 D_001A4BE0[];
 
@@ -41,7 +41,7 @@ s32 func_L01_003589B0(u8 *a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, f3
     func_0038CE20(v.f, v.f, f13);
     v.f[2] = 1.0f;
     v.f[3] = 5627.9248046875f;
-    func_L01_00446760(&s, a0, a3, &v, f12);
+    func_L01_00446760(&s, a0, a3, f12, &v);
     b = D_001A4BE0;
     s.b18 = a4;
     s.b19 = a5;
@@ -937,7 +937,144 @@ void func_L01_0035AEB8(void)
 }
 /* localdecomp:end func_L01_0035AEB8 */
 
-INCLUDE_ASM("asm/levels", func_L01_0035B0A0);
+/* localdecomp:start func_L01_0035B0A0 */
+#include "vu0.h"
+typedef struct {
+    u8 pad00;
+    u8 level;
+    u8 pad02[0xEE];
+} WhipWeaponRow_0035B0A0;
+typedef struct {
+    vu0_v4 vertex[4];
+    s32 color[4];
+    f32 uv[8];
+    long wrap, texture, filter, blend;
+} WhipFlameQuad_0035B0A0;
+typedef struct {
+    vu0_v4 start;
+    vu0_v4 end;
+    vu0_v4 position[2];
+    u8 pad40[0x20];
+    WhipFlameQuad_0035B0A0 model[4];
+    WhipFlameQuad_0035B0A0 draw[4];
+    s32 flip[4];
+    f32 scroll_speed[4];
+    f32 scroll[4];
+    f32 strength;
+    s32 active;
+    s32 phase;
+    f32 rate;
+    s32 hold;
+    u8 pad524[0xC];
+} WhipFlame_0035B0A0;
+
+extern u8 D_001425C0[];
+extern WhipWeaponRow_0035B0A0 D_L01_002C5600_0035B0A0[];
+extern WhipFlame_0035B0A0 D_L01_00284500_0035B0A0[];
+extern vu0_v4 D_L01_001E29C0_0035B0A0;
+extern void func_L01_0035B5A0(s32, f32 *, f32 *, s32, f32);
+extern long func_00389598(s32);
+extern void func_003C5180_0035B0A0(void *, f32 *, s32);
+extern void func_0038CF68(void *, void *, f32);
+extern void func_0038CE90(void *, void *, void *);
+extern void func_0038CE20(f32 *, void *, f32);
+extern void func_003D2DA0_0035B0A0(WhipFlameQuad_0035B0A0 *, void *, s32);
+
+/* The Plasma Whip uses three upgrade bands. Its two upper bands share this glow. */
+static __inline__ s32 whip_flame_color(s32 level, s32 base, s32 middle, s32 final)
+{
+    s32 color = base;
+    if (level == 2 || level == 3) {
+        color = middle;
+    } else if (level >= 4) {
+        color = final;
+    }
+    return color;
+}
+
+void func_L01_0035B0A0(u8 *object)
+{
+    struct { vu0_v4 forward, right, up, translation; } basis;
+    vu0_v4 to_camera;
+    vu0_v4 surface;
+    WhipFlame_0035B0A0 *flame;
+    s32 alpha;
+    s32 i;
+    s32 layer;
+    s32 level;
+    s32 rgb;
+
+    level = (D_001425C0[0x7F] + D_L01_002C5600_0035B0A0)->level;
+    rgb = whip_flame_color(level, 0x103080, 0x803010, 0x803010);
+    for (i = 0; i < 25; i++) {
+        flame = &D_L01_00284500_0035B0A0[i];
+        if (flame->active != 1) {
+            continue;
+        }
+        if (flame->phase == 1) {
+            alpha = (s32)(flame->strength * 64.0f * 2.0f);
+        } else {
+            alpha = 0x40;
+        }
+        func_L01_0035B5A0((s32)object, (f32 *)flame->position, (f32 *)flame,
+                          rgb + (s32)((u32)alpha << 24), 0.35f);
+        func_L01_0035B5A0((s32)object, (f32 *)flame->position, (f32 *)flame,
+                          (s32)((u32)alpha << 24) | 0xFFFFFF, 0.075f);
+        for (layer = 0; layer < 2; ++layer) {
+            flame->draw[layer].texture = func_00389598(0x17);
+            /* Alternate the GS blend source between the two quads. */
+            flame->draw[layer].blend = ((long)(layer % 2 + 1) << 2) | 0x8000000040L;
+            flame->draw[layer].filter = 0xFF9000000260L;
+            flame->draw[layer].wrap = 0;
+            flame->draw[layer].color[2] = rgb + (s32)((u32)alpha << 24);
+            flame->draw[layer].color[0] = rgb + (s32)((u32)alpha << 24);
+            flame->draw[layer].color[3] = rgb;
+            flame->draw[layer].color[1] = rgb;
+            if (flame->flip[layer] != 0) {
+                flame->draw[layer].uv[0] = flame->scroll[layer] + 0.0f;
+                flame->draw[layer].uv[1] = 0.0f;
+                flame->draw[layer].uv[2] = flame->scroll[layer] + 1.0f;
+                flame->draw[layer].uv[3] = 0.0f;
+                flame->draw[layer].uv[4] = flame->scroll[layer] + 0.0f;
+                flame->draw[layer].uv[5] = 1.0f;
+                flame->draw[layer].uv[6] = flame->scroll[layer] + 1.0f;
+                flame->draw[layer].uv[7] = 1.0f;
+            } else {
+                flame->draw[layer].uv[0] = flame->scroll[layer] + 0.0f;
+                flame->draw[layer].uv[1] = 1.0f;
+                flame->draw[layer].uv[2] = flame->scroll[layer] + 1.0f;
+                flame->draw[layer].uv[3] = 1.0f;
+                flame->draw[layer].uv[4] = flame->scroll[layer] + 0.0f;
+                flame->draw[layer].uv[5] = 0.0f;
+                flame->draw[layer].uv[6] = flame->scroll[layer] + 1.0f;
+                flame->draw[layer].uv[7] = 0.0f;
+            }
+            vec_sub_ab(&to_camera, &D_L01_001E29C0_0035B0A0, &flame->position[layer]);
+            func_003C5180_0035B0A0(&flame->position[layer], &surface.x, 1);
+            func_0038CF68(&basis.forward, &to_camera, 1.0f);
+            func_0038CE90(&basis.right, &basis.forward, &surface);
+            func_0038CF68(&basis.right, &basis.right, 1.0f);
+            func_0038CE90(&basis.up, &basis.right, &basis.forward);
+            basis.translation.x = flame->position[layer].x;
+            basis.translation.y = flame->position[layer].y;
+            basis.translation.z = flame->position[layer].z;
+            basis.translation.w = 1.0f;
+            if (flame->phase == 1) {
+                func_0038CE20((f32 *)&flame->draw[layer].vertex[0], &flame->model[layer].vertex[0], 0.5f);
+                func_0038CE20((f32 *)&flame->draw[layer].vertex[1], &flame->model[layer].vertex[1], 0.5f);
+                func_0038CE20((f32 *)&flame->draw[layer].vertex[2], &flame->model[layer].vertex[2], 0.5f);
+                func_0038CE20((f32 *)&flame->draw[layer].vertex[3], &flame->model[layer].vertex[3], 0.5f);
+            } else {
+                func_0038CE20((f32 *)&flame->draw[layer].vertex[0], &flame->model[layer].vertex[0], flame->strength);
+                func_0038CE20((f32 *)&flame->draw[layer].vertex[1], &flame->model[layer].vertex[1], flame->strength);
+                func_0038CE20((f32 *)&flame->draw[layer].vertex[2], &flame->model[layer].vertex[2], flame->strength);
+                func_0038CE20((f32 *)&flame->draw[layer].vertex[3], &flame->model[layer].vertex[3], flame->strength);
+            }
+            func_003D2DA0_0035B0A0(&flame->draw[layer], &basis, 0);
+        }
+    }
+}
+/* localdecomp:end func_L01_0035B0A0 */
 
 /* localdecomp:start func_L01_0035B5A0 */
 typedef struct {

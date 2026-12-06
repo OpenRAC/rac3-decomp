@@ -1327,7 +1327,7 @@ extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern s32 func_L01_0041A4F0_00367780(void);
 extern void func_0038CE90(void *, void *, void *);
 extern f32 func_L01_00443A18_00367780(f32, f32);
-extern void func_L01_00446760_00367780(void *, void *, s32, void *, f32);
+extern void func_L01_00446760_00367780(void *, void *, s32, f32, void *);
 extern s32 func_003D4D00(void *, s32, f32, s32, void *);
 extern s32 func_003C4B50(void *);
 extern Link_367780_00367780 *func_00382348(void *);
@@ -1416,7 +1416,7 @@ void func_L01_00367780(Moby_367780_00367780 *a0) {
                         tmp.z = 1.0f;
                         func_0038CE90(&v10, D_L01_001E1C50_00367780, &tmp);
                         func_0038CE20((s128 *)&v10, (s128 *)&v10, func_L01_00443A18_00367780(0.15f, 0.3f));
-                        func_L01_00446760_00367780(&h, a0, 0x210000, &v10, k);
+                        func_L01_00446760_00367780(&h, a0, 0x210000, k, &v10);
                         h.x18 = 9;
                         h.x1A = a0->oclass;
                         func_003D4D00(&v20, 0, D_L01_002B3870_00367780[5] * 1.2f, 0, &h);
@@ -1875,7 +1875,7 @@ void func_L01_003693F8(Moby_003691D8 *m) {
     extern f32 func_L01_00443A18(f32, f32);
     extern void func_00382580(void *, f32, f32);
     extern void func_0038CF68(void *, void *, f32);
-    extern void func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+    extern void func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     vu0_v4 point;
     vu0_v4 velocity;
     s128 *position;
@@ -1903,8 +1903,8 @@ void func_L01_003693F8(Moby_003691D8 *m) {
     func_0038CF68(&velocity, &velocity, 0.0150000006f);
     color = func_0038DBD8(0x00FF2020, 0xFF000000, fade);
     life = (func_00382498(55, 70) * 5 + 2) / 6;
-    func_L01_004713C8(&point, &velocity, life, color, count, 0, 95, 6,
-        func_003824E0(0.025f, 0.04f) * 210000.0f, 25200.0f, 0.0f);
+    func_L01_004713C8(&point, &velocity, life, color, count, 0, 95, func_003824E0(0.025f, 0.04f) * 210000.0f,
+        25200.0f, 0.0f, 6);
 }
 /* localdecomp:end func_L01_003693F8 */
 
@@ -1959,7 +1959,7 @@ void func_L01_00369700(u8 *moby) {
     extern void func_L01_004EAA80(void);
     extern s32 func_L01_005119E0(s32);
     extern s32 func_00382498(s32, s32);
-    extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void func_L01_004C7D98(void *, void *);
     extern f32 func_003824E0(f32, f32);
     extern void func_0038CF68(void *, void *, f32);
@@ -2018,7 +2018,7 @@ void func_L01_00369700(u8 *moby) {
         s32 i;
         for (i = 0; i < 1; i++) {
             s32 life = (func_00382498(10, 20) * 5 + 2) / 6;
-            u8 *particle = func_L01_004713C8(&pos, D_L01_001D66B0, life, 0x5A182, func_00382498(1, 4), 0x30, 0, 0, 63000.00390625f, 31500.001953125f, 0.000800000037997961f);
+            u8 *particle = func_L01_004713C8(&pos, D_L01_001D66B0, life, 0x5A182, func_00382498(1, 4), 0x30, 0, 63000.00390625f, 31500.001953125f, 0.000800000037997961f, 0);
             if (particle) particle[2] = *D_L01_00221098.table;
         }
         func_L01_004C7D98(&H369700.x80, &direction);

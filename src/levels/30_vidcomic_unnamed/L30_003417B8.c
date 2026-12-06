@@ -117,7 +117,7 @@ void func_L30_003417B8(u8 *o) {
 /* localdecomp:start func_L30_00341BA0 */
 #include "vu0.h"
 extern void func_003C2F58(u8 *, s32, u8 *);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern s32 func_003D4D00(void *, s32, void *, s32, f32);
 extern void func_L30_00342090(u8 *, s32, u8 *);
@@ -140,7 +140,7 @@ void func_L30_00341BA0(u8 *o) {
         func_003C2F58(o, 3, v + 0x2C0);
         func_003C2F58(o, 4, (u8 *)&pos);
         vec_sub_ab(&dir, v + 0x2C0, v + 0x2B0);
-        func_L01_00446760(&hit, o, 1, &dir, 1.0f);
+        func_L01_00446760(&hit, o, 1, 1.0f, &dir);
         hit.flags |= 1;
         if (func_003D3CB0(v + 0x2B0, v + 0x2C0, 9, o, 0) != 0) {
             func_L30_00342090(o, (s32)&hit, (u8 *)&pos);

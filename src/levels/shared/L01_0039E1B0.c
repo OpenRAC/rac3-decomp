@@ -822,7 +822,7 @@ extern u8 *func_L01_003303B8(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32
                              s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 func_003D4D00(void *, s32, void *, s32, f32);
 extern void func_0038CF68(void *, void *, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_00446978(void *, void *);
 extern void func_L01_003D4750(void *);
 extern void func_003C2880(void *);
@@ -878,7 +878,7 @@ void func_L01_0039FEB0(u8 *m) {
             vec_sub_ba(&v90, o + 0x10, m + 0x10);
             func_0038CF68(&v90, &v90, 1.0f);
             func_0038CF68(&hit, &hit, 1.0f); /* as retail: scales the hit record before anything is written to it */
-            func_L01_00446760(&hit, m, 0x1010000, &v90, (D_L01_002C5600 + D_001425C0[0x8F])->f6C * 0.2f);
+            func_L01_00446760(&hit, m, 0x1010000, (D_L01_002C5600 + D_001425C0[0x8F])->f6C * 0.2f, &v90);
             hit.v = v90;
             hit.v.w = 5627.9248f;
             hit.w20 = 1;

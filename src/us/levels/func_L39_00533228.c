@@ -22,7 +22,7 @@ __asm__(".extern D_001D5A10_sda_00533228, 4");
 extern void func_L39_00532F88(void *);
 extern void func_003886E8(void *, void *, f32);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_00443628(void *, void *, s32, void *, f32);
+extern void func_L01_00443628(void *, void *, s32, f32, void *);
 extern void func_003CF790(void *, s32, void *, void *, f32);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
 extern void func_L01_00443840(void *, void *);
@@ -62,7 +62,7 @@ void func_L39_00533228(M_005338A8 *m) {
             vA0 = p->vel;
             func_003886E8(&vA0, &vA0, 0.5f);
             vA0.w = 5627.925f;
-            func_L01_00443628(&sB0, m, p->w1C, &vA0, p->f18);
+            func_L01_00443628(&sB0, m, p->w1C, p->f18, &vA0);
             sB0.b19 = 1;
             sB0.h1A = m->hAA;
             sB0.b18 = 0;
@@ -85,7 +85,7 @@ void func_L39_00533228(M_005338A8 *m) {
                         vA0 = p->vel;
                         func_003886E8(&vA0, &vA0, 0.5f);
                         vA0.w = 5627.925f;
-                        func_L01_00443628(&sB0, m, p->w1C, &vA0, p->f18);
+                        func_L01_00443628(&sB0, m, p->w1C, p->f18, &vA0);
                         sB0.b19 = 1;
                         sB0.h1A = m->hAA;
                         sB0.b18 = 0;

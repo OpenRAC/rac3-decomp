@@ -1878,7 +1878,8 @@ frontbin	.text	003F2390	12	function
 frontbin	.text	003F23A0	4	remnant
 frontbin	.text	003F23A8	12	function
 frontbin	.text	003F23B8	4	remnant
-boot_elf	core.text	00116F80	80	function
+boot_elf	core.text	00116F80	24	function
+boot_elf	core.text	00116F98	56	function
 boot_elf	core.text	00116FD0	160	function
 boot_elf	core.text	00117070	40	function
 boot_elf	core.text	00117098	32	function
@@ -2403,7 +2404,7 @@ boot_elf	core.text	0012C570	200	function
 boot_elf	core.text	0012C638	484	function
 boot_elf	core.text	0012C820	232	function
 boot_elf	core.text	0012C908	148	function
-boot_elf	core.text	0012C99C	488	function
+boot_elf	core.text	0012C9A0	484	function
 boot_elf	core.text	0012CB88	320	function
 boot_elf	core.text	0012CCC8	380	function
 boot_elf	core.text	0012CE48	1676	function
@@ -2558,7 +2559,8 @@ boot_elf	core.text	00135C58	4	remnant
 boot_elf	core.text	00135C60	124	function
 boot_elf	core.text	00135CE0	12	function
 boot_elf	core.text	00135CF0	16	function
-boot_elf	core.text	00135D00	60	function
+boot_elf	core.text	00135D00	4	remnant
+boot_elf	core.text	00135D08	52	function
 boot_elf	core.text	00135D40	12	remnant
 boot_elf	core.text	00135D50	120	function
 boot_elf	core.text	00135DC8	116	function

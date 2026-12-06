@@ -31,7 +31,7 @@ extern void func_L24_003B8878(void *, void *, void *, s32, s32, s32, s32, f32, f
 extern f32 func_003824E0(f32, f32);
 extern void func_0038CDF8(void *, void *, void *, f32);
 extern s32 func_00382498(s32, s32);
-extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 void func_L24_003B8278(u8 *a0) {
     u8 *p = *(u8 **)(a0 + 0x68);
@@ -127,8 +127,8 @@ void func_L24_003B8278(u8 *a0) {
                         func_0038CDF8(&vC0, a0 + 0x10, &vB0, func_003824E0(0.0f, 1.0f));
                         n = (func_00382498(5, 10) * 5 + 2) / 6;
                         m = func_00382498(-1, -3);
-                        part = func_L01_004713C8(&vC0, &D_001D66B0, n, 0x204080, m, 0x50, 0, 0,
-                            168000.0f, func_003824E0(1.4f, 1.6f) * 210000.0f, -0.00040000002f);
+                        part = func_L01_004713C8(&vC0, &D_001D66B0, n, 0x204080, m, 0x50, 0, 168000.0f,
+                            func_003824E0(1.4f, 1.6f) * 210000.0f, -0.00040000002f, 0);
                         if (part != 0) part[2] = D_L24_0021EFD8[0x68][func_00382498(0, 3)];
                     }
                 }

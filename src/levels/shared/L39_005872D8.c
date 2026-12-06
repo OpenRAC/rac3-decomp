@@ -31,14 +31,13 @@ typedef struct { u8 pad[0x28]; s32 mul, max, far_int, near_int; u8 pad38[8]; V_0
 typedef struct { u8 pad[0x10]; s32 mul, far_int, near_int; u8 pad1c[0x44]; V_005872D8 constants[3]; u8 pad90[0x10]; s32 x, y; } T_005872D8;
 
 typedef struct { s32 pal; u8 pad4[0xA9]; u8 fAD; } P_005872D8;
-extern s32 D_001A5810[];
+extern s32 D_L39_001A5810[];
 extern s32 D_L39_00242914_005872D8;
 extern s32 D_L39_00241128_005872D8;
 extern V_005872D8 D_L39_0025D980_005872D8[4];
 extern f32 D_L39_0049C150_005872D8[];
 extern f32 D_L39_0049BD10_005872D8[];
 extern f32 D_L39_00244890_005872D8;
-__asm__(".extern D_L39_00244890_005872D8, 16");
 extern F_005872D8 D_L39_0049B130_005872D8;
 extern F_005872D8 D_L39_0049B0E0_005872D8;
 extern T_005872D8 D_L39_0049A8C0_005872D8;
@@ -46,7 +45,7 @@ extern f32 D_L39_00244320_005872D8[4];
 extern f32 func_0038D160(f32, f32);
 extern f32 func_0038D098(f32);
 extern void func_003CEDF8(void);
-extern void func_0038CC88();
+extern void func_0038CC88(void *, void *, s32);
 
 void func_L39_005872D8(void) {
     extern S_005872D8 D_L39_0025D6C0_005872D8;
@@ -73,12 +72,12 @@ void func_L39_005872D8(void) {
 
     depth_scale = -8388080.0f;
     depth_bias = 8388112.0f;
-    if (((P_005872D8 *)D_001A5810)->pal != 0) {
+    if (((P_005872D8 *)D_L39_001A5810)->pal != 0) {
         D_L39_0025D6C0_005872D8.fov.f[1] = D_L39_0025D6C0_005872D8.fov.f[0] * 0.756f;
     } else {
         D_L39_0025D6C0_005872D8.fov.f[1] = D_L39_0025D6C0_005872D8.fov.f[0] * 0.775f;
     }
-    if (((P_005872D8 *)D_001A5810)->fAD || (D_L39_00242914_005872D8 == 1 && D_L39_0025D6C0_005872D8.f268 != 0)) {
+    if (((P_005872D8 *)D_L39_001A5810)->fAD || (D_L39_00242914_005872D8 == 1 && D_L39_0025D6C0_005872D8.f268 != 0)) {
         D_L39_0025D6C0_005872D8.fov.f[1] /= 1.3333333f;
     }
     view = &D_L39_0025D6C0_005872D8;

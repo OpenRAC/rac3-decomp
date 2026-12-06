@@ -50,7 +50,7 @@ extern void *func_L01_002FB638(void *, void *, s32, s32, s32, s32);
 extern void func_00388758(void *, void *, void *);
 extern void func_00388830(void *, void *, f32);
 extern void func_00389158(void *, void *, void *, f32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, f32, s32, s32, s32, s32, f32, f32, s32);
+extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 func_L01_003F9498(void *, f32, s32, u8 *);
 extern void func_L01_004026A0(void *, void *);
 extern void func_L01_003317C8(void);
@@ -146,7 +146,7 @@ void func_L39_00534988(u8 *a0) {
                 func_00389158(&v4, &v3, &v1, a);
                 func_00388830(&v4, &v4, *(f32 *)(s + 0xC) * 0.25f);
                 e = func_L01_0046DCB8(a0 + 0x10, &v4, func_L39_005B24C8(0x14, 0x1B),
-                                      *(f32 *)(s + 0xC) * 231000.0f, *(s32 *)(s + 0x60), n, 0x4F, 0,
+                                      *(s32 *)(s + 0x60), n, 0x4F, 0, *(f32 *)(s + 0xC) * 231000.0f,
                                               *(f32 *)(s + 0xC) * 252000.02f, 0.0f, 1);
                 if (e != 0) {
                     e[2] = **(u8 **)(g + 0x170);
@@ -180,7 +180,7 @@ void func_L39_00534988(u8 *a0) {
                     func_00388830(&v5, &v5, func_L39_005B2510(5.0f, 9.0f) * 0.0166666675f * *(f32 *)(s + 0xC));
                     if (i % 3 == 0) {
                         e = func_L01_0046DCB8(&v2, &v5, func_L39_005B24C8(0x14, 0x1B),
-                                              *(f32 *)(s + 0xC) * 231000.0f, *(s32 *)(s + 0x60), n, 0x4F, 0,
+                                              *(s32 *)(s + 0x60), n, 0x4F, 0, *(f32 *)(s + 0xC) * 231000.0f,
                                               *(f32 *)(s + 0xC) * 252000.02f, 0.0f, 1);
                         if (e != 0) {
                             e[2] = **(u8 **)(g + 0x170);
@@ -198,7 +198,7 @@ void func_L39_00534988(u8 *a0) {
                     func_00389158(&v5, &v4, &v1, a);
                     func_00388830(&v5, &v5, *(f32 *)(s + 0xC) * 0.25f);
                     e = func_L01_0046DCB8(&v2, &v5, func_L39_005B24C8(0x14, 0x1B),
-                                          *(f32 *)(s + 0xC) * 231000.0f, *(s32 *)(s + 0x60), n, 0x4F, 0,
+                                          *(s32 *)(s + 0x60), n, 0x4F, 0, *(f32 *)(s + 0xC) * 231000.0f,
                                               *(f32 *)(s + 0xC) * 252000.02f, 0.0f, 1);
                     if (e != 0) {
                         e[2] = **(u8 **)(g + 0x170);

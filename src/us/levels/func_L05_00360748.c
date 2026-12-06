@@ -71,7 +71,7 @@ extern s32 func_003CE740(void *, void *, s32, s32, s32);
 extern void func_L01_004026A0(void *, void *);
 extern void func_L05_00360FB8(u8 *);
 extern u8 *func_L01_00466F98(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void func_L01_00443648(void *, void *, s32, f32, f32, f32, s32, s32, s32);
 
 typedef struct {
@@ -178,8 +178,8 @@ void func_L05_00360748(u8 *o) {
             *(vu0_q *)&d = *(vu0_q *)&p;
             func_003BF6A8(&d, D_L05_001DDA60);
             func_0037E4B8(&a, D_L05_001DDA50 * 0.016666668f, func_0037E2A8(), func_0037E250(D_L05_001DDA64 * 3.1415927f, 3.1415927f));
-            func_L01_0046DCB8(&d, &a, D_L05_001DDA54, D_L05_001DDA34_00360748, func_0037E1D8(2) ? -1 : 1, D_L05_001DDA30_00360748, 0, 0,
-                              D_L05_001DDA5C * 210000.0f, D_L05_001DDA5C * 0.5f * 210000.0f, D_L05_001DDA48 * 0.00027777778f);
+            func_L01_0046DCB8(&d, &a, D_L05_001DDA54, D_L05_001DDA34_00360748, func_0037E1D8(2) ? -1 : 1, D_L05_001DDA30_00360748, 0, D_L05_001DDA5C * 210000.0f,
+                              D_L05_001DDA5C * 0.5f * 210000.0f, D_L05_001DDA48 * 0.00027777778f, 0);
         }
         func_L01_00443648(o, o + 0x10, 0x08000001, D_L05_001DDA10_00360748, v->x58, 1.0f, 0, 1, 0);
         func_003BD360(o);

@@ -20,8 +20,8 @@ typedef struct S_005F05E8 {
 } S_005F05E8;
 
 extern u32 *D_L39_0024CAD0;
-extern u8 D_001A4300[];
-extern u8 D_001A4370[];
+extern u8 D_L39_001A4300[];
+extern u8 D_L39_001A4370[];
 extern u32 D_L39_00245BB0;
 extern void func_003CED08(void *, s32, u8 *);
 extern void func_003CE780(void);
@@ -46,9 +46,9 @@ void func_L39_005F05E8(S_005F05E8 *a0) {
         D_L39_0024CAD0[2] = 0;
         D_L39_0024CAD0[3] = 0x50000007;
         if (bit != 0) {
-            D_L39_0024CAD0[1] = (u32)D_001A4370;
+            D_L39_0024CAD0[1] = (u32)D_L39_001A4370;
         } else {
-            D_L39_0024CAD0[1] = (u32)D_001A4300;
+            D_L39_0024CAD0[1] = (u32)D_L39_001A4300;
         }
         prev = -1;
         D_L39_0024CAD0 += 4;

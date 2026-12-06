@@ -99,7 +99,7 @@ extern s32 func_L01_0050DA08(s32);
 extern void func_L01_003F0338(s32, void *);
 extern void func_003888C8(void *, void *, void *);
 extern s32 func_0037E208(s32, s32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 func_0037E1D8(s32);
 extern void func_L01_004C41E8(void *, void *);
 extern f32 func_0037E250(f32, f32);
@@ -199,8 +199,8 @@ void func_L01_00389F58(Inf_38B280_0038B280 *inf)
         func_003888C8(&spot, D_L01_001DDF40_00389F58, inf->matrix);
         vec_add_ab(&spot, &spot, &inf->pos);
         life = func_0037E208(10, 20);
-        p = func_L01_0046DCB8(&spot, D_L01_001D66B0_00389F58, life, 0x5A182, func_0037E208(1, 4), 0x30, 0, 0,
-                              52500.0f, 157500.0f, 0.000138888892f);
+        p = func_L01_0046DCB8(&spot, D_L01_001D66B0_00389F58, life, 0x5A182, func_0037E208(1, 4), 0x30, 0, 52500.0f,
+                              157500.0f, 0.000138888892f, 0);
         if (p != 0) {
             p[3] = func_0037E1D8(2) ? 0x48 : 0x44;
             p[2] = D_L01_002212BC_00389F58[0][0];

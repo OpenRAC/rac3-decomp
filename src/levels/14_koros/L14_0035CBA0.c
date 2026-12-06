@@ -201,7 +201,7 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern s32 func_00382468(s32);
 extern s32 func_00382498(s32, s32);
-extern u8 *func_L01_004713C8(void *, void *, s32, f32, f32, u32, s32, s32, s32, f32, s32);
+extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 void func_L14_0035D088(u8 *a0, f32 unused_f12, f32 unused_f13) {
     V4_35D088 m;
     V4_35D088 v;
@@ -235,7 +235,7 @@ void func_L14_0035D088(u8 *a0, f32 unused_f12, f32 unused_f13) {
         }
         life = (func_00382498(40, 60) * 5 + 2) / 6;
         k = func_00382498(-1, -3);
-        e = func_L01_004713C8(&p, &v, life, 63000.004f, 336000.0f, col, k, 0x3F, 0, func_003824E0(-0.5f, -3.0f) * 0.00040000002f, 0);
+        e = func_L01_004713C8(&p, &v, life, col, k, 0x3F, 0, 63000.004f, 336000.0f, func_003824E0(-0.5f, -3.0f) * 0.00040000002f, 0);
         if (e != 0) {
             e[3] = 0x44;
             e[2] = D_L14_0021F958.p5C[0];
@@ -256,7 +256,7 @@ void func_L14_0035D088(u8 *a0, f32 unused_f12, f32 unused_f13) {
             }
             life2 = (func_00382498(50, 70) * 5 + 2) / 6;
             k = func_00382498(-2, -4);
-            e = func_L01_004713C8(&p, &v, life2, 63000.004f, 168000.0f, col2, k, 0x40, 0, 0.0f, 0);
+            e = func_L01_004713C8(&p, &v, life2, col2, k, 0x40, 0, 63000.004f, 168000.0f, 0.0f, 0);
             if (e != 0) {
                 e[2] = D_L14_0021F958.p5C[0];
             }

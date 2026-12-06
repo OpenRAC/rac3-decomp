@@ -1015,15 +1015,15 @@ LINKER_REMNANT("asm/levels", func_L01_003AE6E0);
 
 /* localdecomp:start func_L01_003AE6E8 */
 extern void func_L01_00446780(void *, void *, s32, s32, s32, s32, f32, f32, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_004CB320(void);
 extern void func_L01_004CB358(void);
 extern s32 func_003D3CB0(void *, void *, s32, s32, s32);
 extern void func_0038CE20(void *, void *, f32);
 extern void func_0038CF68(void *, void *, f32);
 extern s32 func_0038DC20(void *, f32);
-extern void func_L01_00404A10(void *, u8 *);
-extern void func_L01_003AEB68(void);
+extern void func_L01_00404A10(void (*callback)(s32), s32);
+extern void func_L01_003AEB68(s32);
 extern s32 func_L01_003303B8(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                              s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern u8 *D_L01_001EAA18[];
@@ -1046,7 +1046,7 @@ void func_L01_003AE6E8(u8 *obj) {
     switch (obj[0x20]) {
     case 0:
         vec_add_ba(&p90, obj + 0x10, pv);
-        func_L01_00446760(q0, obj, (s32)*(f32 *)(pv + 0xC), pv, *(f32 *)(pv + 0x14));
+        func_L01_00446760(q0, obj, (s32)*(f32 *)(pv + 0xC), *(f32 *)(pv + 0x14), pv);
         *(u16 *)(q0 + 0x1A) = *(u16 *)(obj + 0xAA);
         func_L01_004CB320();
         hit = func_003D3CB0(obj + 0x10, &p90, 0x10, (s32)obj, (s32)q0);
@@ -1065,7 +1065,7 @@ void func_L01_003AE6E8(u8 *obj) {
                     func_0038CE20(&d0, &d0, 1.5f);
                     d0.z = 1.0f;
                     d0.w = 5627.9248046875f;
-                    func_L01_00446760(e0, obj, (s32)*(f32 *)(pv + 0xC), &d0, *(f32 *)(pv + 0x14));
+                    func_L01_00446760(e0, obj, (s32)*(f32 *)(pv + 0xC), *(f32 *)(pv + 0x14), &d0);
                     e0[0x19] = 1;
                     *(u16 *)(e0 + 0x1A) = *(u16 *)(obj + 0xAA);
                     e0[0x18] = 0;
@@ -1077,7 +1077,7 @@ void func_L01_003AE6E8(u8 *obj) {
                 func_0038CE20(&d0, &d0, 3.0f);
                 d0.z = 1.0f;
                 d0.w = 5627.9248046875f;
-                func_L01_00446760(e0, obj, (s32)*(f32 *)(pv + 0xC), &d0, *(f32 *)(pv + 0x14));
+                func_L01_00446760(e0, obj, (s32)*(f32 *)(pv + 0xC), *(f32 *)(pv + 0x14), &d0);
                 e0[0x19] = 1;
                 *(u16 *)(e0 + 0x1A) = *(u16 *)(obj + 0xAA);
                 e0[0x18] = 0;
@@ -1099,7 +1099,7 @@ void func_L01_003AE6E8(u8 *obj) {
     vec_add_ab(&p90, &p90, obj + 0x10);
     p90.w = 3.0f;
     if (func_0038DC20(&p90, (f32)*(s16 *)(obj + 0x32) + 10.0f) >= 0) {
-        func_L01_00404A10(func_L01_003AEB68, obj);
+        func_L01_00404A10(func_L01_003AEB68, (s32)obj);
     }
 }
 /* localdecomp:end func_L01_003AE6E8 */
@@ -1146,7 +1146,160 @@ u8 *func_L01_003AEA58(u8 *par, u128_t *a5, u128_t *a6, s32 a7, f32 f12) {
 }
 /* localdecomp:end func_L01_003AEA58 */
 
-INCLUDE_ASM("asm/levels", func_L01_003AEB68);
+/* localdecomp:start func_L01_003AEB68 */
+#include "vu0.h"
+typedef struct {
+    f32 u, v;
+} UV_003AEB68;
+typedef struct {
+    vu0_v4 vertices[4];
+    s32 colours[4];
+    UV_003AEB68 uv[4];
+    long zero, texture, clamp, primitive;
+} Quad_003AEB68;
+typedef struct {
+    u8 pad[0x1C];
+    f32 scroll;
+} RenderVars_003AEB68;
+extern s32 D_L01_001DBCA0;
+extern const UV_003AEB68 billboardUV_003AEB68[4] __asm__("D_L01_001DE4F8") __attribute__((section(".sdata")));
+extern u8 D_L01_001E29C0_003AEB68[];
+/* On NTSC-U Veldin these effect parameters are 0x40 past the other effects' PAL labels. */
+extern s32 D_L01_001DE4E0_003AEB68;
+extern s32 D_L01_001DE4D8;
+extern s32 D_L01_001DE4DC;
+extern s32 D_L01_001DE4E8_003AEB68;
+extern s32 D_L01_001DE4EC_003AEB68;
+extern f32 D_L01_001DE4F0_003AEB68;
+extern s32 D_L01_001DE4E4_003AEB68;
+__asm__(".extern D_L01_001DE4E0_003AEB68, 4");
+__asm__(".extern D_L01_001DE4D8, 4");
+__asm__(".extern D_L01_001DE4DC, 4");
+__asm__(".extern D_L01_001DE4E8_003AEB68, 4");
+__asm__(".extern D_L01_001DE4EC_003AEB68, 4");
+__asm__(".extern D_L01_001DE4F0_003AEB68, 4");
+__asm__(".extern D_L01_001DE4E4_003AEB68, 4");
+extern f32 func_0038CF00(void *, void *);
+extern void func_0038CE90(void *, void *, void *);
+extern s32 func_0038DBD8(s32, s32, f32);
+extern long func_00389598(s32);
+extern void func_003D2DA0(void *, f32 *, s32);
+extern void func_003D9508(void *, s32, u32, s32, f32, f32, f32);
+extern f32 func_00382538(void);
+
+/* Fade the two scrolling strips and their glow with distance from the camera. */
+void func_L01_003AEB68(s32 context) {
+    u8 *moby = (u8 *)context;
+    vu0_v4 start;
+    Quad_003AEB68 quad;
+    vu0_v4 endSide;
+    vu0_v4 startSide;
+    vu0_v4 axis;
+    vu0_v4 end;
+    vu0_v4 vertex;
+    vu0_v4 offsetVertex;
+
+    RenderVars_003AEB68 *vars;
+    f32 alpha;
+    f32 distance;
+    f32 scroll;
+    s32 i;
+    s32 glowColour;
+    s32 coreColour;
+    s32 tint;
+
+    vars = *(RenderVars_003AEB68 **)(moby + 0x68);
+    distance = func_0038CF00(moby + 0x10, D_L01_001E29C0_003AEB68);
+    if ((f32)*(s16 *)(moby + 0x32) < distance) {
+        alpha = 1.0f - (distance - (f32)*(s16 *)(moby + 0x32)) * 10.0f;
+        if (alpha < 0.01f) {
+            return;
+        }
+    } else {
+        alpha = 1.0f;
+    }
+    scroll = vars->scroll + 0.15f;
+    D_L01_001DBCA0 |= 1;
+    vars->scroll = scroll;
+    if (4.0f <= scroll) {
+        vars->scroll = scroll - 4.0f;
+    }
+    start = *(vu0_v4 *)(moby + 0x10);
+    func_0038CF68(&end, vars, -4.0f);
+    vec_add_ab(&end, &start, &end);
+
+    vec_sub_ba(&axis, &start, &end);
+    vec_sub_ba(&endSide, &start, D_L01_001E29C0_003AEB68);
+    vec_sub_ba(&startSide, &end, D_L01_001E29C0_003AEB68);
+    func_0038CE90(&endSide, &endSide, &axis);
+    func_0038CF68(&endSide, &endSide, 0.4f);
+    func_0038CE90(&startSide, &startSide, &axis);
+    func_0038CF68(&startSide, &startSide, 0.4f);
+    quad.texture = func_00389598(D_L01_001DE4DC);
+    quad.clamp = 0xFF9000000260L;
+    quad.primitive = 0x8000000048L;
+    quad.zero = 0;
+    quad.colours[1] = quad.colours[0] = func_0038DBD8(0, 0x806040, alpha);
+    tint = D_L01_001DE4EC_003AEB68;
+    quad.colours[3] = quad.colours[2] = func_0038DBD8(tint & 0xFF000000, tint, alpha);
+    for (i = 0; i < 4; i++) {
+        quad.uv[i].u = billboardUV_003AEB68[i].u + vars->scroll;
+        quad.uv[i].v = billboardUV_003AEB68[i].v;
+    }
+    /* The VU result passes through a stack vertex before the packet store. */
+    vec_sub_ba(&offsetVertex, &end, &endSide);
+    vertex = offsetVertex;
+    quad.vertices[0] = vertex;
+    vec_add_ba(&offsetVertex, &end, &endSide);
+    vertex = offsetVertex;
+    quad.vertices[1] = vertex;
+    vec_sub_ba(&offsetVertex, &start, &startSide);
+    vertex = offsetVertex;
+    quad.vertices[2] = vertex;
+    vec_add_ba(&offsetVertex, &start, &startSide);
+    vertex = offsetVertex;
+    quad.vertices[3] = vertex;
+    func_003D2DA0(&quad, 0, 0);
+
+    vec_sub_ba(&axis, &start, &end);
+
+    vec_sub_ba(&endSide, &start, D_L01_001E29C0_003AEB68);
+    vec_sub_ab(&startSide, &end, D_L01_001E29C0_003AEB68);
+    func_0038CE90(&endSide, &endSide, &axis);
+    func_0038CF68(&endSide, &endSide, 0.4f);
+    func_0038CE90(&startSide, &startSide, &axis);
+    func_0038CF68(&startSide, &startSide, 0.4f);
+    quad.texture = func_00389598(D_L01_001DE4D8);
+    quad.clamp = 0xFF9000000260L;
+    quad.primitive = 0x8000000048L;
+    quad.zero = 0;
+    quad.colours[1] = quad.colours[0] = func_0038DBD8(0, 0x704020, alpha);
+    tint = D_L01_001DE4E8_003AEB68;
+    quad.colours[3] = quad.colours[2] = func_0038DBD8(tint & 0xFF000000, tint, alpha);
+    for (i = 0; i < 4; i++) {
+        quad.uv[i].u = billboardUV_003AEB68[i].u - vars->scroll;
+        quad.uv[i].v = billboardUV_003AEB68[i].v;
+    }
+    vec_sub_ba(&offsetVertex, &end, &endSide);
+    vertex = offsetVertex;
+    quad.vertices[0] = vertex;
+    vec_add_ba(&offsetVertex, &end, &endSide);
+    vertex = offsetVertex;
+    quad.vertices[1] = vertex;
+    vec_sub_ba(&offsetVertex, &start, &startSide);
+    vertex = offsetVertex;
+    quad.vertices[2] = vertex;
+    vec_add_ab(&offsetVertex, &start, &startSide);
+    vertex = offsetVertex;
+    quad.vertices[3] = vertex;
+    func_003D2DA0(&quad, 0, 0);
+
+    glowColour = func_0038DBD8(D_L01_001DE4E4_003AEB68 & 0xFF000000, D_L01_001DE4E4_003AEB68, alpha);
+    func_003D9508(moby + 0x10, D_L01_001DE4E0_003AEB68, glowColour, 1, D_L01_001DE4F0_003AEB68, 0.08f, func_00382538());
+    coreColour = func_0038DBD8(0x81000000, 0x80808080, alpha);
+    func_003D9508(moby + 0x10, D_L01_001DE4E0_003AEB68, coreColour, 1, D_L01_001DE4F0_003AEB68 * 0.5f, 0.08f, func_00382538());
+}
+/* localdecomp:end func_L01_003AEB68 */
 
 /* localdecomp:start func_L01_003AF118 */
 extern void func_L01_004450F0(u8 *, s32, s32);

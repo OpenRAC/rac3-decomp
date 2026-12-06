@@ -447,4 +447,4 @@ s32 func_001240E0(s32 a, s32 b, s32 c) {
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_00124100);
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_00124130);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_00124130);

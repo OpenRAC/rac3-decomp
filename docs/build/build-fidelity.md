@@ -23,6 +23,7 @@ byte for byte that of a build with `--no-cache`.
 2. **Library code is its own files.** Sony's library code was compiled by Sony with Sony's ee-gcc
    2.9-ee-991111, separately from the game: a run of such functions is a file of its own with
    `@ee29` flags, and libgcc's members are rebuilt from GCC's own source (src/libgcc/README.md).
+   The boot timer and its neighbours use the [991111-01 revision](ee29-01.md) for their whole file.
    Level 39's DNAS2 library is Sony's ee-gcc 2.96-ee-001003-1 (`@ee296`). Sony assembled its
    objects with its own assembler, ee-as 2.10-ee-001003-1: `@eeas` on the file's line
    (tools/eeas.py) assembles the file with it instead of with one of SN's. Like any flag, it

@@ -20,7 +20,7 @@ extern void func_L01_0037B650(void *);
 extern void func_003BD360(void *);
 extern s32 func_003CE740(void *, void *, s32, void *, s32);
 extern void func_L01_00441FB8(void *, s32, s32);
-extern void func_L01_00443628(void *, void *, s32, void *, f32);
+extern void func_L01_00443628(void *, void *, s32, f32, void *);
 extern void func_003CF790(void *, s32, void *, void *, f32);
 extern s32 func_L01_00421F08(void *, f32, f32, f32, f32, f32);
 extern s32 func_003894E8(void *, f32);
@@ -72,7 +72,7 @@ void func_L36_0037AB30(u8 *a0) {
             velocity = *(vu0_v4 *)s;
             func_003886E8(&velocity, &velocity, 3.0f);
             velocity.w = 5627.925f;
-            func_L01_00443628(&hit, a0, 0x10000, &velocity, 5.0f);
+            func_L01_00443628(&hit, a0, 0x10000, 5.0f, &velocity);
             hit.count = 1;
             hit.id = *(u16 *)(a0 + 0xAA);
             hit.kind = 0;

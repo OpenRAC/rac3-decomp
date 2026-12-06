@@ -20,7 +20,7 @@ extern u8 D_L04_001D66B0[2];
 extern u8 *D_L04_0021FE08[];
 extern u8 *D_L04_0021FC98[];
 extern u8 *func_L01_0046C468(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern u8 *func_L01_0046CF70(void *, void *, s32, f32);
 extern void func_L01_002F95A0(void *, void *, void *, s32, s32, s32, s32, s32, f32);
 extern void func_L01_00447D00(void *, void *, void *, f32, f32, s32, s32, s32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32);
@@ -106,13 +106,13 @@ void func_L04_00325358(u8 *m, void *basis, f32 *off, f32 extra) {
         v[2] = spd * 0.0166666675f;
         vec_add_ab(v, v, off);
         {
-            p = func_L01_0046DCB8(pos, v, (n), 0x407FFF, rs, 0x7F, 0x7F, 1, up * 210000.0f, *(f32 *)(vars + 0x14) * 0.01f * 210000.0f, 0.00405555591f);
+            p = func_L01_0046DCB8(pos, v, (n), 0x407FFF, rs, 0x7F, 0x7F, up * 210000.0f, *(f32 *)(vars + 0x14) * 0.01f * 210000.0f, 0.00405555591f, 1);
             if (p) {
                 p[9] = 0xF4;
             }
         }
         {
-            p = func_L01_0046DCB8(pos, v, (n), 0x20FF, -(rs * 2), 0x30, 0x30, 0, up * 6.0f * 210000.0f, *(f32 *)(vars + 0x14) * 0.02f * 210000.0f, 0.00405555591f);
+            p = func_L01_0046DCB8(pos, v, (n), 0x20FF, -(rs * 2), 0x30, 0x30, up * 6.0f * 210000.0f, *(f32 *)(vars + 0x14) * 0.02f * 210000.0f, 0.00405555591f, 0);
             if (p) {
                 p[2] = *D_L04_0021FC98[0xD4 / 4];
                 p[9] = 0xF4;
@@ -142,7 +142,7 @@ void func_L04_00325358(u8 *m, void *basis, f32 *off, f32 extra) {
         v[2] = spd * 0.0166666675f;
         vec_add_ab(v, v, off);
         {
-            u8 *q7 = func_L01_0046DCB8(pos, v, (n), 0x8FFF, rs, 0x7F, 0x7F, 5, up * 210000.0f, *(f32 *)(vars + 0x14) * 0.01f * 210000.0f, 0.00405555591f);
+            u8 *q7 = func_L01_0046DCB8(pos, v, (n), 0x8FFF, rs, 0x7F, 0x7F, up * 210000.0f, *(f32 *)(vars + 0x14) * 0.01f * 210000.0f, 0.00405555591f, 5);
             if (q7) {
                 q7[9] = 0xF4;
             }
@@ -171,7 +171,7 @@ void func_L04_00325358(u8 *m, void *basis, f32 *off, f32 extra) {
         v[2] = spd * 0.0166666675f;
         vec_add_ab(v, v, off);
         {
-            u8 *q8 = func_L01_0046DCB8(pos, v, (n), 0x3064FF, rs, 0x7F, 0x7F, 3, up * 210000.0f, *(f32 *)(vars + 0x14) * 2100.0f, 0.00405555591f);
+            u8 *q8 = func_L01_0046DCB8(pos, v, (n), 0x3064FF, rs, 0x7F, 0x7F, up * 210000.0f, *(f32 *)(vars + 0x14) * 2100.0f, 0.00405555591f, 3);
             if (q8) {
                 q8[9] = 0xF4;
             }

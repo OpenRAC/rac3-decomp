@@ -19,7 +19,7 @@ extern void func_00388830(void *, void *, f32);
 extern f32 func_L01_00440918(f32, f32);
 extern f32 func_0037E250(f32, f32);
 extern s32 func_0037E208(s32, s32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, f32, s32, s32, s32, s32, f32, f32, s32);
+extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern u8 D_001A4BE0[];
 extern u8 D_001A4BE0[];
 #include "vu0.h"
@@ -35,7 +35,7 @@ extern void func_00388830(void *, void *, f32);
 extern f32 func_L01_00440918(f32, f32);
 extern f32 func_0037E250(f32, f32);
 extern s32 func_0037E208(s32, s32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, f32, s32, s32, s32, s32, f32, f32, s32);
+extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 #define F28_FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
 #define F28_BURST(ang, r, lo, hi, NEWV) \
     { \
@@ -47,9 +47,9 @@ extern u8 *func_L01_0046DCB8(void *, void *, s32, f32, s32, s32, s32, s32, f32, 
         a = (s32)func_L01_00440918(2.0f, 5.0f); \
         f = func_0037E250(0.1f, 0.2f); \
         NEWV \
-        func_L01_0046DCB8(&pos, &v, (func_0037E208(lo, hi) * 5 + 2) / 6, f * 210000.0f, D_L02_001DC6F0[0], a, 0x7F, 0x7F, 2100.0f, -0.0012f, 1); \
+        func_L01_0046DCB8(&pos, &v, (func_0037E208(lo, hi) * 5 + 2) / 6, D_L02_001DC6F0[0], a, 0x7F, 0x7F, f * 210000.0f, 2100.0f, -0.0012f, 1); \
         a = -(a * 2); \
-        p = func_L01_0046DCB8(&pos, &v, (func_0037E208(lo, hi) * 5 + 2) / 6, f * 2.0f * 210000.0f, D_L02_001DC6F0[1], a, 0x30, 0x30, 4200.0f, -0.0012f, 0); \
+        p = func_L01_0046DCB8(&pos, &v, (func_0037E208(lo, hi) * 5 + 2) / 6, D_L02_001DC6F0[1], a, 0x30, 0x30, f * 2.0f * 210000.0f, 4200.0f, -0.0012f, 0); \
         if (p != 0) { \
             p[2] = **(u8 **)(D_L02_0021E158 + 0xD4); \
         } \
@@ -75,7 +75,7 @@ extern void func_00388830(void *, void *, f32);
 extern f32 func_L01_00440918(f32, f32);
 extern f32 func_0037E250(f32, f32);
 extern s32 func_0037E208(s32, s32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, f32, s32, s32, s32, s32, f32, f32, s32);
+extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 #define BB0_FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
 /* one burst at angle `ang` on the ring of radius s->r; NEWV recomputes the velocity */
@@ -89,9 +89,9 @@ extern u8 *func_L01_0046DCB8(void *, void *, s32, f32, s32, s32, s32, s32, f32, 
         a = (s32)func_L01_00440918(2.0f, 5.0f); \
         f = func_0037E250(0.1f, 0.2f); \
         NEWV \
-        func_L01_0046DCB8(&pos, &v, (s32)((f32)func_0037E208(lo, hi) * s->f14), f * 210000.0f, D_L02_001DC6F0[0], a, 0x7F, 0x7F, 2100.0f, -0.00083333337f, 1); \
+        func_L01_0046DCB8(&pos, &v, (s32)((f32)func_0037E208(lo, hi) * s->f14), D_L02_001DC6F0[0], a, 0x7F, 0x7F, f * 210000.0f, 2100.0f, -0.00083333337f, 1); \
         a = -(a * 2); \
-        p = func_L01_0046DCB8(&pos, &v, (s32)((f32)func_0037E208(lo, hi) * s->f14), f * 2.0f * 210000.0f, D_L02_001DC6F0[1], a, 0x30, 0x30, 4200.0f, -0.00083333337f, 0); \
+        p = func_L01_0046DCB8(&pos, &v, (s32)((f32)func_0037E208(lo, hi) * s->f14), D_L02_001DC6F0[1], a, 0x30, 0x30, f * 2.0f * 210000.0f, 4200.0f, -0.00083333337f, 0); \
         if (p != 0) { \
             p[2] = **(u8 **)(D_L02_0021E158 + 0xD4); \
         } \

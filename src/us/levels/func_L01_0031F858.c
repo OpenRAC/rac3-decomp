@@ -138,7 +138,7 @@ extern u8 D_0014263F[];
 extern G_31DB28 D_L01_002C5600[];
 extern s32 func_003CE740(void *, void *, s32, u8 *, s32);
 extern void func_00388830(f32 *, s32, f32);
-extern void func_L01_00446760(H_31DB28 *, u8 *, s32, f32 *, f32);
+extern void func_L01_00446760(H_31DB28 *, u8 *, s32, f32, f32 *);
 extern void func_L01_00446978(T_31DB28 *, H_31DB28 *);
 extern void func_L01_0031E3B8(u8 *, s32, s32, u8 *);
 typedef int Q_0031E148 __attribute__((mode(TI)));

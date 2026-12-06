@@ -70,7 +70,7 @@ void func_L01_0034D2F0(u8 *owner) {
     extern void func_0038CDF8(void *, void *, void *, f32);
     extern s32 func_0038CAD0(void *);
     extern void func_0038CF68(void *, void *, f32);
-    extern void func_L01_00446760(void *, void *, s32, void *, f32);
+    extern void func_L01_00446760(void *, void *, s32, f32, void *);
     extern void func_L01_00446978(void *, void *);
     extern void func_L01_0034E080(void *, s32, s32);
     vu0_v4 delta;
@@ -160,7 +160,7 @@ void func_L01_0034D2F0(u8 *owner) {
                 {
                     f32 dmg = *(f32 *)(p + 0xC8);
                     *(s32 *)(owner + 0xB8) = *(s32 *)(*(u8 **)(p + 0xCC) + 0x20);
-                    func_L01_00446760(damage, owner, 0x410000, &delta, dmg);
+                    func_L01_00446760(damage, owner, 0x410000, dmg, &delta);
                 }
                 ((u8 *)damage)[0x18] = 5;
                 ((u8 *)damage)[0x19] = 3;

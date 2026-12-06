@@ -1663,7 +1663,7 @@ void func_L01_0039B6B8(u8 *self)
     extern void func_L01_004C7D98(void *,void *);
     extern void func_0038CF68(Vec4_0039B6B8 *,Vec4_0039B6B8 *,f32);
     extern void func_L01_0039BEF8(u8 *,void *,s32);
-    extern void func_L01_00446760(void *,void *,s32,void *,f32);
+    extern void func_L01_00446760(void *,void *,s32,f32,void *);
     extern void func_L01_00446978(void *,void *);
     extern f32 func_00382538(void);
     extern void func_00382760(void *,f32,f32,f32);
@@ -1699,7 +1699,7 @@ void func_L01_0039B6B8(u8 *self)
                     vec_sub_ba(&work.delta,*objects+0x10,self+0x10);
                     func_0038CF68((Vec4_0039B6B8 *)&work.delta,(Vec4_0039B6B8 *)&work.delta,1.5f);
                     func_0038CF68((Vec4_0039B6B8 *)((u8 *)&work.hit),(Vec4_0039B6B8 *)((u8 *)&work.hit),2.0f);
-                    { Weapon_0039B6B8 *w=&(&D_L01_002C5600_0039B6B8)[D_001425C0.weapon]; func_L01_00446760(((u8 *)&work.hit),self,0x110000,&work.delta,w->damage*0.001f); }
+                    { Weapon_0039B6B8 *w=&(&D_L01_002C5600_0039B6B8)[D_001425C0.weapon]; func_L01_00446760(((u8 *)&work.hit),self,0x110000,w->damage*0.001f,&work.delta); }
                     *(vu0_q *)((u8 *)&work.hit)=work.delta;
                     *(s32 *)(((u8 *)&work.hit)+0x20)=1;
                     *(f32 *)(((u8 *)&work.hit)+0xC)=5627.9248046875f;
@@ -2325,7 +2325,7 @@ void func_L01_0039D2E0(u8 *self)
     extern s32 func_00382498(s32, s32);
     extern void func_00382580(void *, f32, f32);
     extern void func_0038CE20(f32 *, f32 *, f32);
-    extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+    extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     extern void func_L01_004C7D98(void *, void *);
     extern f32 func_003824E0(f32, f32);
     extern void func_0038CF68(Vec4_0039E0C8 *, Vec4_0039E0C8 *, f32);
@@ -2346,7 +2346,7 @@ void func_L01_0039D2E0(u8 *self)
         life += 2;
         life /= 6;
         spin = func_00382498(-1, -3);
-        p = func_L01_004713C8(&position, &velocity, life, 0x5A182, spin, 64, 0, 0, 84000.0f, 189000.0f, 0.009600000455975533f);
+        p = func_L01_004713C8(&position, &velocity, life, 0x5A182, spin, 64, 0, 84000.0f, 189000.0f, 0.009600000455975533f, 0);
         if (p) {
             p[3] = func_00382468(2) ? 0x48 : 0x44;
             p[2] = *D_L01_002210F4[0];
@@ -2362,7 +2362,7 @@ void func_L01_0039D2E0(u8 *self)
         life += 2;
         life /= 6;
         spin = func_00382498(-1, -3);
-        p = func_L01_004713C8(&position, &velocity, life, 0x5A182, spin, 64, 0, 0, 63000.00390625f, 42000.0f, 0.009600000455975533f);
+        p = func_L01_004713C8(&position, &velocity, life, 0x5A182, spin, 64, 0, 63000.00390625f, 42000.0f, 0.009600000455975533f, 0);
         if (p) {
             p[3] = func_00382468(2) ? 0x48 : 0x44;
             p[2] = *D_L01_0022123C[0];
@@ -2378,7 +2378,7 @@ void func_L01_0039D2E0(u8 *self)
         life += 2;
         life /= 6;
         spin = func_00382498(-1, -3);
-        p = func_L01_004713C8(&position, &velocity, life, 0x5A182, spin, 64, 0, 0, 63000.00390625f, 21000.0f, 0.009600000455975533f);
+        p = func_L01_004713C8(&position, &velocity, life, 0x5A182, spin, 64, 0, 63000.00390625f, 21000.0f, 0.009600000455975533f, 0);
         if (p) {
             p[3] = func_00382468(2) ? 0x48 : 0x44;
             p[2] = *D_L01_00221120[0];

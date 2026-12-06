@@ -26,9 +26,8 @@ Where the compiler is:
 The folder must have bin/ee-gcc.exe (the Windows build: committed matches
 must use it, since the maintainer builds on Windows) or bin/ee-gcc (a Linux
 build, e.g. 2.9-ee-991111-01, for experiments only). A Windows build runs
-through UYA_RUNNER (wibo) on Linux and macOS. Level 39 uses Wine for
-the Windows compiler. Set UYA_EE29_RUNNER to select a runner for this
-compiler alone, such as a Wine wrapper. Its cc1/cpp folder
+through UYA_RUNNER (wibo) on Linux and macOS. Set UYA_EE29_RUNNER to
+select a runner for this compiler alone. Its cc1/cpp folder
 (lib/gcc-lib/ee/<version>/) is passed with -B, and its include folder (if it
 has one) with -I, explicitly: under wibo the driver can't always find them
 from its own location.
@@ -45,6 +44,7 @@ import subprocess
 import tempfile
 
 FLAG = "@ee29"
+REVISION_01 = "@991111-01"
 DEFAULT_ROOT = "C:/tools/testfolder/ee-gcc2.9-991111"
 
 
@@ -55,7 +55,7 @@ def wanted(flags):
 
 def strip(flags):
     """The flag list without the pseudo-flag."""
-    return [f for f in flags if f != FLAG]
+    return [f for f in flags if f not in (FLAG, REVISION_01)]
 
 
 def root(path=None):
@@ -75,13 +75,6 @@ def gcc_lib(path=None):
     return os.path.join(base, vers[0])
 
 
-def level_39_runner():
-    """The Sony 2.9 launcher for level 39 on non-Windows hosts."""
-    if os.name != "nt" and os.environ.get("UYA_TARGET") == "level_39":
-        return os.environ.get("UYA_EE29_RUNNER") or "wine"
-    return None
-
-
 def command(path=None, runner=None):
     """The driver command as a list, with its -B and -I options:
     [runner,] ee-gcc(.exe), -B<gcc-lib>/, [-I <gcc-lib>/include]."""
@@ -89,12 +82,9 @@ def command(path=None, runner=None):
     exe = os.path.join(r, "bin", "ee-gcc.exe")
     native = os.path.join(r, "bin", "ee-gcc")
     cmd = []
-    level_runner = level_39_runner()
-    if level_runner and not os.path.isfile(exe):
-        raise FileNotFoundError("Level 39 requires the Windows Sony 2.9 compiler (bin/ee-gcc.exe)")
     if os.path.exists(exe) or not os.path.exists(native):
         if os.name != "nt":
-            cmd.append(level_runner or os.environ.get("UYA_EE29_RUNNER") or runner or os.environ.get("UYA_RUNNER") or "wibo")
+            cmd.append(os.environ.get("UYA_EE29_RUNNER") or runner or os.environ.get("UYA_RUNNER") or "wibo")
         cmd.append(exe)
     else:
         cmd.append(native)
@@ -133,15 +123,32 @@ def fix_line_directives(text):
     return _LINE1_RE.sub(lambda m: m.group(1) + "2" + m.group(2), text)
 
 
+def compile_commands(driver, flags, cflags, cpath, spath, preprocessed, path=None):
+    """Driver invocations for one source. The -01 back end takes already preprocessed C."""
+    options = compile_flags(flags, cflags)
+    if REVISION_01 not in flags:
+        return [driver + ["-S"] + options + ["-o", spath, cpath]]
+    directory = os.path.abspath(os.path.join(root(path), "991111-01"))
+    compiler = "cc1.exe" if any(item.lower().endswith("ee-gcc.exe") for item in driver) else "cc1"
+    executable = os.path.join(directory, compiler)
+    if not os.path.isfile(executable):
+        raise FileNotFoundError("Sony 2.9-ee-991111-01 needs %s (see docs/build/ee29-01.md)" % executable)
+    prefix = "-B" + directory.replace(os.sep, "/").rstrip("/") + "/"
+    return [
+        driver + ["-E"] + options + ["-o", preprocessed, cpath],
+        driver + [prefix, "-x", "cpp-output", "-S"] + options + ["-o", spath, preprocessed],
+    ]
+
+
 def to_asm(flags, cflags, cpath, spath, cwd=None, path=None, runner=None, capture=False):
     """Compile cpath to assembly spath with the 2.9 driver. Each run gets its
     own TMP folder (the driver keeps its .i file there). Returns the
     CompletedProcess."""
     tmp = tempfile.mkdtemp(prefix="ee29_")
     env = dict(os.environ, TMP=tmp, TEMP=tmp, TMPDIR=tmp)
-    cmd = command(path, runner)
+    driver = command(path, runner)
     src = cpath
-    if any(c.lower().endswith("ee-gcc.exe") for c in cmd):
+    if any(c.lower().endswith("ee-gcc.exe") for c in driver):
         text = open(os.path.join(cwd or ".", cpath), errors="replace").read()
         fixed = fix_line_directives(text)
         if fixed != text:
@@ -150,11 +157,20 @@ def to_asm(flags, cflags, cpath, spath, cwd=None, path=None, runner=None, captur
             os.makedirs(os.path.dirname(src))
             with open(src, "w", newline="\n") as f:
                 f.write(fixed)
-    cmd = cmd + ["-S"] + compile_flags(flags, cflags) + ["-o", spath, src]
     try:
+        commands = compile_commands(driver, flags, cflags, src, spath, os.path.join(tmp, "source.i"), path)
+        stdout, stderr = [], []
+        for cmd in commands:
+            if not capture:
+                print(" ".join(cmd), flush=True)
+            result = subprocess.run(cmd, cwd=cwd, env=env, capture_output=capture, text=capture)
+            if capture:
+                stdout.append(result.stdout)
+                stderr.append(result.stderr)
+            if result.returncode:
+                break
         if capture:
-            return subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True)
-        print(" ".join(cmd), flush=True)
-        return subprocess.run(cmd, cwd=cwd, env=env)
+            result.stdout, result.stderr = "".join(stdout), "".join(stderr)
+        return result
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

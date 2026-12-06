@@ -14,7 +14,7 @@ extern void func_L01_00438908(u8 *, s32, s32, s32);
 #include "vu0.h"
 #include "vu0.h"
 extern G_00318408 D_001A4BE0;
-extern void func_L01_00443628(void *, void *, s32, void *, f32);
+extern void func_L01_00443628(void *, void *, s32, f32, void *);
 extern void func_L01_00443840(void *, void *);
 extern G_00318408 D_001A4BE0;
 #include "vu0.h"
@@ -74,7 +74,7 @@ void func_L01_0031A920(u8 *m) {
                 {
                     u8 *src = a->source;
                     *(u8 **)(m + 0xB8) = src;
-                    func_L01_00443628(damage.pos, src, 0x1010000, direction, 0.001f);
+                    func_L01_00443628(damage.pos, src, 0x1010000, 0.001f, direction);
                 }
                 *(u128_t *)damage.pos = *(u128_t *)direction;
                 damage.pos[3] = 5627.9248046875f;

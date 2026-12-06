@@ -87,7 +87,7 @@ void func_L01_003688E8(u8 *moby) {
     extern void func_L01_004E6CB0(void);
     extern s32 func_L01_0050DA08(s32);
     extern s32 func_0037E208(s32, s32);
-    extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern u8 *func_L01_0046DCB8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void func_L01_004C41E8(void *, void *);
     extern f32 func_0037E250(f32, f32);
     extern void func_00388830(void *, void *, f32);
@@ -146,7 +146,7 @@ void func_L01_003688E8(u8 *moby) {
         s32 i;
         for (i = 0; i < 1; i++) {
             s32 life = (func_0037E208(10, 20));
-            u8 *particle = func_L01_0046DCB8(&pos, D_L01_001D66B0, life, 0x5A182, func_0037E208(1, 4), 0x30, 0, 0, 63000.00390625f, 31500.001953125f, 0.000555555569f);
+            u8 *particle = func_L01_0046DCB8(&pos, D_L01_001D66B0, life, 0x5A182, func_0037E208(1, 4), 0x30, 0, 63000.00390625f, 31500.001953125f, 0.000555555569f, 0);
             if (particle) particle[2] = *D_L01_00221118.table;
         }
         func_L01_004C41E8(&H369700.x80, &direction);

@@ -18,7 +18,7 @@ typedef struct {
 } D_00358FF0;
 extern s32 func_00388398(s32 *a0);
 extern void func_00388830(void *, void *, f32);
-extern void func_L01_00443628(void *, void *, s32, void *, f32);
+extern void func_L01_00443628(void *, void *, s32, f32, void *);
 extern void func_L01_004C76B8(void);
 extern void func_L01_004C76F0(void);
 extern s32 func_003CE740(void *, void *, s32, void *, void *);
@@ -121,7 +121,7 @@ void func_U_L06_003582D8(u8 *a0) {
         *(s16 *)(v + 0x38) = (f32)D_L06_001DD418 * f;
         *(s16 *)(v + 0x3A) = (f32)D_L06_001DD41A * f;
         vec_add_ba(&pos, a0 + 0x10, v + 0x10);
-        func_L01_00443628(&d, *(void **)(a0 + 0xB8), 0x10001, v + 0x10, *(f32 *)(v + 4));
+        func_L01_00443628(&d, *(void **)(a0 + 0xB8), 0x10001, *(f32 *)(v + 4), v + 0x10);
         d.h1A = *(u16 *)(a0 + 0xAA);
         vec_sub_ab(&d.dir, a0 + 0x10, *(u8 **)(a0 + 0xB8) + 0x10);
         d.dir.z = 0.0f;

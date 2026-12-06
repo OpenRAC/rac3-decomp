@@ -179,7 +179,7 @@ extern s32 func_L01_00417EA0(void);
 extern f32 func_L01_00436500(M_003ABD48 *);
 extern void func_L01_00441FB8(u8 *, s32, s32);
 extern void func_L01_00442F20(M_003ABD48 *, s32, s32);
-extern void func_L01_00443628(f32, void *, M_003ABD48 *, s32, void *);
+extern void func_L01_00443628(void *, M_003ABD48 *, s32, f32, void *);
 extern s32 func_L01_0044AF40(f32, M_003ABD48 *);
 extern void func_L01_0044E010(M_003ABD48 *, void *, s32);
 extern void func_L01_0044E358(void *, void *, s32);
@@ -540,7 +540,7 @@ void func_L13_003AA178(M_003ABD48 *m) {
         }
         if (p->b3AE != 0) {
             func_L01_004576E8(m);
-            func_L01_00443628(1.0f, (Hit_003ABD48 *)buf, m, 0x08000000, &D_L13_001D66B0_003AA178);
+            func_L01_00443628((Hit_003ABD48 *)buf, m, 0x08000000, 1.0f, &D_L13_001D66B0_003AA178);
             ((Hit_003ABD48 *)buf)->b18 = 0;
             ((Hit_003ABD48 *)buf)->b19 = 1;
             ((Hit_003ABD48 *)buf)->h1A = m->hAA;

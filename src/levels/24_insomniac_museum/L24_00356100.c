@@ -464,7 +464,7 @@ void func_L24_00356168(u8 *obj) {
 #include "vu0.h"
 extern void func_003C2F58(void *, s32, void *);
 extern void func_0038CF68(void *, void *, f32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
 extern void func_L01_0044C280(void *, void *, void *, s32, f32);
 __asm__(".extern D_L24_001DD594, 4");
@@ -491,7 +491,7 @@ void func_L24_003572D8(u8 *obj, u8 *s) {
     func_0038CF68(d, d, 2.5f);
     d[2] = 1.0f;
     d[3] = 5627.9248f;
-    func_L01_00446760(c, obj, 0x10000, d, 10.0f);
+    func_L01_00446760(c, obj, 0x10000, 10.0f, d);
     c[0x18] = 0;
     c[0x19] = 1;
     *(u16 *)(c + 0x1A) = *(u16 *)(obj + 0xAA);

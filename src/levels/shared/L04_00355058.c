@@ -24,7 +24,7 @@ extern void func_L04_00355678(u8 *);
 extern void func_L04_00354AE8(f32, void *, u32, u32, u32, u32, u32);
 extern void func_L01_00446780(s32, f32, s32, s32, f32, f32, s32, s32, s32);
 extern void func_L01_004450F0(void *, s32, s32);
-extern void func_L01_00446760(void *, void *, s32, void *, f32);
+extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern void func_L01_004CB320(void);
 extern void func_L01_004CB358(void);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
@@ -59,7 +59,7 @@ void func_L04_00355058(u8 *p) {
     case 0:
         st->x38 = st->x38 + st->x3C;
         vec_add_ba(&np, p + 0x10, st);
-        func_L01_00446760(info, p, st->x2C, st, *(f32 *)&st->x14);
+        func_L01_00446760(info, p, st->x2C, *(f32 *)&st->x14, st);
         *(u16 *)(info + 0x1A) = *(u16 *)(p + 0xAA);
         *(s32 *)(info + 0x10) = st->x10;
         *(s32 *)(info + 0x28) = st->x30;
@@ -81,7 +81,7 @@ void func_L04_00355058(u8 *p) {
                     dir = *(vu0_v4 *)st;
                     func_0038CE20(&dir, &dir, 2.0f);
                     dir.w = 5627.925f;
-                    func_L01_00446760(info2, p, st->x2C, &dir, *(f32 *)&st->x14);
+                    func_L01_00446760(info2, p, st->x2C, *(f32 *)&st->x14, &dir);
                     info2[0x19] = 1;
                     *(u16 *)(info2 + 0x1A) = *(u16 *)(p + 0xAA);
                     *(s32 *)(info2 + 0x14) = 0x10000;
@@ -96,7 +96,7 @@ void func_L04_00355058(u8 *p) {
                 dir = *(vu0_v4 *)st;
                 func_0038CE20(&dir, &dir, 3.0f);
                 dir.w = 5627.925f;
-                func_L01_00446760(info2, p, st->x2C, &dir, *(f32 *)&st->x14);
+                func_L01_00446760(info2, p, st->x2C, *(f32 *)&st->x14, &dir);
                 info2[0x19] = 1;
                 *(u16 *)(info2 + 0x1A) = *(u16 *)(p + 0xAA);
                 info2[0x18] = 0;

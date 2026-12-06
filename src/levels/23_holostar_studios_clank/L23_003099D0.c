@@ -72,7 +72,7 @@ extern f32 func_L01_00443A18(f32, f32);
 extern f32 func_0038DAB8(f32, f32);
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
-extern u8 *func_L01_004713C8(u128_t *, f32 *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_004713C8(u128_t *, f32 *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 func_L01_00424B88(void *, s32, f32, f32);
 extern void func_L01_00424D88(s32);
 extern void func_003A4F28(s32);
@@ -162,7 +162,7 @@ void func_L23_003099D0(u8 *self) {
                 vB0[1] = func_0038D0B0(ang) * 0.015000001f;
                 vB0[2] = 0.0f;
                 g = (func_00382498(10, 30) * 5 + 2) / 6;
-                e = (Fx_99D0 *)func_L01_004713C8(&vA0.bits, vB0, g, 0x804020, func_00382498(-2, -4), 0x7F, 0, 0, 168000.0f, 105000.0f, 0.00080000004f);
+                e = (Fx_99D0 *)func_L01_004713C8(&vA0.bits, vB0, g, 0x804020, func_00382498(-2, -4), 0x7F, 0, 168000.0f, 105000.0f, 0.00080000004f, 0);
                 if (e) {
                     ((u8 *)e)[2] = *D_L23_0021ED58[23];
                 }

@@ -287,4 +287,4 @@ u32 func_0012D9C0(volatile u32 *reg)
 }
 /* localdecomp:end func_0012D9C0 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_0012DA58);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_0012DA58);

@@ -23,7 +23,7 @@ extern f32 func_0037E250(f32, f32);
 extern void func_L20_003F23E8(s32 *, s32 *, s32 *, s32 *);
 extern void func_00388830(void *, void *, f32);
 extern void func_003886E8(void *, void *, f32);
-extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *func_L01_0046DCB8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 void func_L20_003F2480(vu0_v4 *pos, s32 life, s32 count, s32 sel, void *dir, f32 speed, f32 sx, f32 sy, f32 sz, f32 spread) {
     vu0_v4 w;
     vu0_v4 v;
@@ -56,7 +56,7 @@ void func_L20_003F2480(vu0_v4 *pos, s32 life, s32 count, s32 sel, void *dir, f32
         func_003886E8(&u, &v, func_0037E250(0.2f, spread) * 0.0166666675f);
         vec_add_ab(&w, &u, &w);
         col = func_0037E1D8(2) ? c1 : c0;
-        e = func_L01_0046DCB8(pos, &w, life, col, func_0037E208(-2, 2), r0, r1, 4, sx * 210000.0f, sy * 210000.0f, sz * 0.00027777778450399637f);
+        e = func_L01_0046DCB8(pos, &w, life, col, func_0037E208(-2, 2), r0, r1, sx * 210000.0f, sy * 210000.0f, sz * 0.00027777778450399637f, 4);
         if (e != 0) {
             e[2] = alt ? (*(u8 **)(g + 0x184))[4] : (*(u8 **)(g + 0x10))[0];
             e[3] = 0x44;

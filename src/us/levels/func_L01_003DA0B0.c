@@ -62,7 +62,7 @@ void func_L01_003DA0B0(void *object) {
     extern f32 func_003893C8(f32, f32);
     extern void func_L01_003DAB88(void *, void *);
     extern void func_L01_003DA830(u8 *, u8 *, void *);
-    extern void func_L01_00443628(void *, void *, u32, void *, f32);
+    extern void func_L01_00443628(void *, void *, u32, f32, void *);
     extern void func_L01_00443840(void *, void *);
     extern f32 func_0037E2A8(void);
     extern f32 func_00388960(f32);
@@ -113,7 +113,7 @@ acquire:
     else *(f32 *)(self + 0xF0) = func_003893C8(*(f32 *)(self + 0xF0), D_L01_001DF55C);
     func_L01_003DAB88(self, v);
     vec_add_ba(&w.next, self + 0x10, &v->direction);
-    func_L01_00443628(&w.hit, *(void **)(self + 0xB8), 0x20000001, v, v->life);
+    func_L01_00443628(&w.hit, *(void **)(self + 0xB8), 0x20000001, v->life, v);
     w.hit.kind = 3;
     w.hit.cls = *(u16 *)(self + 0xAA);
     w.hit.position.x = func_00388960(func_0037E2A8()) * 3.33333349f;
@@ -144,7 +144,7 @@ acquire:
             other = D_L01_001EEB00[i];
             if (*(s16 *)(other + 0xAA) == 0x1AE6) {
                 if (weak) {
-                    func_L01_00443628(&w.special, *(void **)(self + 0xB8), 1, v, 9999.0f);
+                    func_L01_00443628(&w.special, *(void **)(self + 0xB8), 1, 9999.0f, v);
                     w.special.kind = 3;
                     w.special.cls = *(u16 *)(self + 0xAA);
                     func_L01_00443840(other, &w.special);

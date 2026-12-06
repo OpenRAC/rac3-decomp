@@ -626,4 +626,4 @@ ret1:
 }
 /* localdecomp:end func_001173F8 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_0011865C);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_0011865C);

@@ -268,7 +268,7 @@ void func_L01_0038FCB8(u8 *obj) {
     extern void func_0038CE20(f32 *, f32 *, f32);
     extern s32 func_00382498(s32, s32);
     extern s32 func_00382468(s32);
-    extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void func_L01_004C7D98(void *, void *);
     extern f32 func_003824E0(f32, f32);
     extern void func_0038CF68(void *, void *, f32);
@@ -281,7 +281,7 @@ void func_L01_0038FCB8(u8 *obj) {
         func_0038CE20(&offset.x, &velocity.x, 10.0f);
         vec_add_ab(&position, &offset, obj + 0x10);
         particle = func_L01_004713C8(&position, &velocity, (func_00382498(10, 30) * 5 + 2) / 6, 0x5A182,
-                     func_00382498(-1, -3), 0x20, 0, 0, 94500.0f, 199500.0f, 0.0096f);
+                     func_00382498(-1, -3), 0x20, 0, 94500.0f, 199500.0f, 0.0096f, 0);
         if (particle) {
             particle[3] = func_00382468(2) ? 0x48 : 0x44;
             particle[2] = *D_L01_00221098[0x5C / 4];
@@ -292,7 +292,7 @@ void func_L01_0038FCB8(u8 *obj) {
         func_0038CE20(&offset.x, &velocity.x, 10.0f);
         vec_add_ab(&position, &offset, obj + 0x10);
         particle = func_L01_004713C8(&position, &velocity, (func_00382498(10, 30) * 5 + 2) / 6, 0x5A182,
-                     func_00382498(-1, -3), 0x20, 0, 0, 73500.0f, 52500.0f, 0.0096f);
+                     func_00382498(-1, -3), 0x20, 0, 73500.0f, 52500.0f, 0.0096f, 0);
         if (particle) {
             particle[3] = func_00382468(2) ? 0x48 : 0x44;
             particle[2] = *D_L01_00221098[0x1A4 / 4];
@@ -303,7 +303,7 @@ void func_L01_0038FCB8(u8 *obj) {
         func_0038CE20(&offset.x, &velocity.x, 10.0f);
         vec_add_ab(&position, &offset, obj + 0x10);
         particle = func_L01_004713C8(&position, &velocity, (func_00382498(10, 30) * 5 + 2) / 6, 0x5A182,
-                     func_00382498(-1, -3), 0x20, 0, 0, 73500.0f, 31500.001953125f, 0.0096f);
+                     func_00382498(-1, -3), 0x20, 0, 73500.0f, 31500.001953125f, 0.0096f, 0);
         if (particle) {
             particle[3] = func_00382468(2) ? 0x48 : 0x44;
             particle[2] = *D_L01_00221098[0x88 / 4];
@@ -635,7 +635,7 @@ void func_L01_00390AB8(u8 *obj, f32 *dir1, f32 *dir2) {
     extern void *func_L01_0040E6B8(void *, void *, f32);
     extern void *func_L01_003E0058(void *, void *, s32);
     extern u8 *func_L01_0039D818(void *, void *, void *);
-    extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern u8 *func_L01_0046B288(void *, u32, u32, f32, f32, s32);
     extern s32 func_L01_004CB2D8(void);
     Vec_00390AB8 d, e, c, b, ppos, pvel;
@@ -706,8 +706,8 @@ void func_L01_00390AB8(u8 *obj, f32 *dir1, f32 *dir2) {
         h = func_003824E0(0.0f, 12.0f);
         vz = h * 0.020000001f;
         pvel.f[2] = vz;
-        p = func_L01_004713C8(&ppos, &pvel, (func_00382498(30, 50) * 5 + 2) / 6, 0x6C182, kind, 0x30, 0x30, 0,
-                size * 210000.0f, (size * 0.1f) * 210000.0f, 0.006400000303983688f);
+        p = func_L01_004713C8(&ppos, &pvel, (func_00382498(30, 50) * 5 + 2) / 6, 0x6C182, kind, 0x30, 0x30, size * 210000.0f,
+                (size * 0.1f) * 210000.0f, 0.006400000303983688f, 0);
         if (p != 0) p[2] = *D_L01_00221098[0x1A4 / 4];
     }
     for (j = 0; j < 20; j++) {
@@ -727,8 +727,8 @@ void func_L01_00390AB8(u8 *obj, f32 *dir1, f32 *dir2) {
         h = func_003824E0(0.0f, 12.0f);
         vz = h * 0.020000001f;
         pvel.f[2] = vz;
-        p = func_L01_004713C8(&ppos, &pvel, (func_00382498(30, 50) * 5 + 2) / 6, 0x6C182, kind, 0x30, 0x30, 0,
-                size * 210000.0f, (size * 0.05f) * 210000.0f, 0.006400000303983688f);
+        p = func_L01_004713C8(&ppos, &pvel, (func_00382498(30, 50) * 5 + 2) / 6, 0x6C182, kind, 0x30, 0x30, size * 210000.0f,
+                (size * 0.05f) * 210000.0f, 0.006400000303983688f, 0);
         if (p != 0) p[2] = *D_L01_00221098[0x88 / 4];
     }
     if (D_L01_001D673C == 0 && func_L01_004CB2D8() == 0) {
@@ -775,7 +775,7 @@ void func_L01_003912E0(u8 *moby) {
     extern void func_L01_00391938(u8 *);
     extern void func_L01_003916E8(u8 *);
     extern s32 func_00382498(s32, s32);
-    extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void func_L01_00424D88(s32);
     extern void func_L01_00391A80(u8 *);
     extern void func_L01_00391D88(u8 *);
@@ -814,7 +814,7 @@ void func_L01_003912E0(u8 *moby) {
         i = 1;
         do {
             s32 life = (func_00382498(10, 20) * 5 + 2) / sixth;
-            particle = func_L01_004713C8(point, D_L01_001D66B0, life, colour, func_00382498(-1, -3), 0x30, 0, 0, 31500.001953125f, 157500.0f, -0.0004000000189989805f);
+            particle = func_L01_004713C8(point, D_L01_001D66B0, life, colour, func_00382498(-1, -3), 0x30, 0, 31500.001953125f, 157500.0f, -0.0004000000189989805f, 0);
             if (particle) {
                 s32 index = func_00382498(0, 3);
                 particle[2] = ((Table_003912E0 *)D_L01_00221098)->table[index];

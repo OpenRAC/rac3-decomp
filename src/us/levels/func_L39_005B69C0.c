@@ -1,0 +1,295 @@
+#include "common.h"
+
+/* NTSC-U counterpart of func_L39_005B8978 (src/levels/shared/L39_005B8978.c). */
+/* localdecomp:start func_L39_005B69C0 */
+#include "vu0.h"
+typedef struct { s32 v[6]; } Tab_005B8978;
+typedef struct { f32 dir[4]; f32 rnd[4]; } __attribute__((aligned(16))) Vecs_005B8978;
+typedef struct { f32 v[4]; } __attribute__((aligned(16))) Vec_005B8978;
+typedef struct { vu0_v4 v0; u8 pad10[8]; u8 f18; u8 f19; u16 f1A; u8 pad1C[0x14]; } Dmg_005B8978;
+typedef struct {
+    u8 pad0[0x20];
+    f32 f20;
+    u8 pad24[4];
+    s32 f28;
+    s32 f2C;
+} Cam_005B8978;
+typedef struct {
+    u8 pad0[0x20];
+    f32 f20;
+    f32 f24;
+    f32 f28;
+    /* The particle constructor reads this descriptor through byte 0x49. */
+    u8 pad2C[0x24];
+} Shake_005B8978 __attribute__((aligned(16)));
+typedef struct {
+    u8 pad0[0x1C];
+    s32 f1C;
+    vu0_v4 pos;
+    u8 pad30[0x28];
+    s32 f58;
+    u8 pad5C[0x24];
+} Slot_005B8978;
+
+extern f32 D_L39_0024BC48;
+extern f32 D_L39_0024BC4C;
+extern vu0_v4 D_L39_0024DF00;
+extern s32 *D_L39_002412A0;
+extern Tab_005B8978 D_L39_002433B8;
+extern Tab_005B8978 D_L39_002433D0;
+extern Cam_005B8978 D_L39_0024DF80;
+extern Shake_005B8978 D_L39_004997B0;
+extern Shake_005B8978 D_L39_00499800;
+typedef struct {
+    u8 pad0[0xC0];
+    Slot_005B8978 slots[52];
+} Slots_005B8978;
+extern Slots_005B8978 D_L39_001FE1A0;
+
+extern void func_L01_00443610(u8 *, s32, s32, f32);
+extern s32 func_003CF790(f32, void *, s32, void *, void *);
+extern f32 func_L39_005B2510(f32, f32);
+extern f32 func_U_L39_005B25C8(void);
+extern s32 func_L39_005B2498(s32);
+extern s32 func_L39_005B24C8(s32, s32);
+extern void func_0037E4B8(void *, f32, f32, f32);
+extern u32 func_L01_00445C50(u32, s32);
+extern void *func_L39_005C5838(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern void *func_L39_005C4B80(void *, void *, s32, s32, f32, s32, s32, f32, s32, s32);
+extern void func_L01_00460CB8(void *, void *, s32, s32, s32, f32);
+extern f32 func_00388770(void *);
+extern void func_00388830(void *, void *, f32);
+extern void func_L01_0040C188(void *, void *, f32);
+extern void *func_L01_002FB638(void *, void *, s32, s32, s32, s32);
+extern void *func_L01_002F95A0(void *, void *, void *, f32, s32, u8, u8, u8, u8);
+extern s32 func_003894E8(void *, f32);
+extern s32 func_L39_005F0CE0(s32, s32, void *);
+extern u8 *func_L01_00300650(u8 *, vu0_q *, s32, vu0_q *);
+
+void func_L39_005B69C0(u8 *obj, s32 a1, vu0_v4 *pos, s32 nSparks, s32 nSmoke, s32 nDebris, s32 idArg, s32 aC,
+                       s32 nExtra, s32 mode, u8 col, s32 flags, f32 fDur, f32 fArg, f32 fRange, f32 fSize2,
+                       f32 fFlashDist, f32 scale, f32 fShake) {
+    vu0_v4 zero;
+    vu0_v4 d;
+    f32 dist;
+    f32 fade;
+    f32 smokeF;
+    f32 total;
+    s32 n;
+    s32 i;
+    s32 k;
+
+    total = D_L39_0024BC4C + D_L39_0024BC48;
+    *(vu0_q *)&zero = 0;
+    zero.z = scale * 0.13333334f;
+    if (mode == -1) {
+        if (1.7f < total) {
+            mode = 1;
+        }
+    }
+    if (!(*D_L39_002412A0 < 3)) {
+        mode = 1;
+    }
+    if (pos == 0) {
+        if (obj == 0) {
+            return;
+        }
+        pos = (vu0_v4 *)(obj + 0x10);
+    }
+
+    if (0.0f < fDur) {
+        Dmg_005B8978 ev;
+        {
+        func_L01_00443610((u8 *)&ev, (s32)obj, flags, fArg);
+        ev.f18 = 2;
+        ev.f19 = 1;
+        ev.f1A = *(u16 *)(obj + 0xAA);
+        func_003CF790(fDur, pos, 0x10, obj, &ev);
+        }
+    }
+
+    if (nSparks > 0) {
+        Vec_005B8978 vel;
+        f32 a, b, c;
+        s32 c0, c1, life;
+        do {
+            nSparks--;
+            a = func_L39_005B2510(0.2617994f, 1.3962634f);
+            b = func_U_L39_005B25C8();
+            c = func_L39_005B2510(7.0f, 10.5f) * 0.016666668f;
+            func_0037E4B8(&vel, scale * c, b, a);
+            vel.v[2] += 0.050000004f;
+            c0 = func_L01_00445C50(0x4F007FFF, col);
+            c1 = func_L01_00445C50(0x1F00007F, col);
+            life = func_L39_005B24C8(60, 120) - mode * 10;
+            func_L39_005C5838((vu0_q *)pos, (vu0_q *)&vel, c0, c1, life, 1, -1, -1, 0, scale * 40000.0f);
+        } while (nSparks != 0);
+    }
+
+    vec_sub_ba(&d, &D_L39_0024DF00, pos);
+    dist = func_00388770(&d);
+
+    if (nExtra != 0) {
+        {
+        Vecs_005B8978 v;
+        f32 a, b, c;
+        s32 j;
+        *(vu0_q *)v.rnd = 0;
+        v.rnd[0] = func_L39_005B2510(-1.0f, 1.0f);
+        v.rnd[1] = func_L39_005B2510(-1.0f, 1.0f);
+        v.rnd[2] = func_L39_005B2510(-1.0f, 1.0f);
+        *(vu0_q *)v.dir = *(vu0_q *)v.rnd;
+        if (dist < 14.0f) {
+            d.z += dist * 0.5f;
+            func_00388830(v.dir, v.dir, dist / 5.0f * 0.016666668f);
+            func_00388830(&d, &d, (dist + dist) * 0.016666668f);
+            vec_add_ab(v.dir, v.dir, &d);
+            func_L01_0040C188(v.dir, v.dir, 0.16666667f);
+            func_L01_002FB638(pos, v.dir, func_L39_005B24C8(60, 90), 0, 0, 0);
+        }
+        nExtra--;
+        for (j = 0; j < nExtra; j++) {
+            a = func_L39_005B2510(0.2617994f, 1.3089969f);
+            b = func_U_L39_005B25C8();
+            c = func_L39_005B2510(7.0f, 10.5f) * 0.016666668f;
+            func_0037E4B8(v.rnd, scale * c, b, a);
+            v.rnd[2] += 0.033333335f;
+            k = 0;
+            if (j % 3 == 0) {
+                k = 1;
+            }
+            func_L01_002FB638(pos, v.rnd, func_L39_005B24C8(60, 90), k, 0, 0);
+        }
+        }
+    }
+
+    smokeF = nSmoke;
+    n = nSmoke;
+    if (dist < smokeF + smokeF) {
+        n = (s32)dist / 2;
+    }
+    fade = 0.0f;
+    if (dist < 7.0f) {
+        fade = 7.0f - dist;
+    }
+    for (i = 0; i < n; i++) {
+        Tab_005B8978 tabA;
+        Tab_005B8978 tabB;
+        f32 a, b;
+        s32 c0, c1, life, life2;
+            a = func_L39_005B2510(8.0f, 10.0f) * 0.016666668f;
+            tabA = D_L39_002433B8;
+            tabB = D_L39_002433D0;
+            a -= fade * 0.016666668f;
+            c0 = func_L01_00445C50(tabA.v[func_L39_005B2498(6)], col);
+            a *= scale;
+            c1 = func_L01_00445C50(tabB.v[func_L39_005B2498(6)], col);
+            b = scale * 400000.0f;
+            life = func_L39_005B24C8(15, 20) - mode * 3;
+            func_L39_005C4B80(pos, &zero, c0, c1, b, life, func_L39_005B24C8(30, 45) - mode * 5, a, 0, 0);
+            life2 = func_L39_005B24C8(5, 10) - mode * 2;
+            func_L39_005C4B80(pos, &zero, 0x7FFFFFFF, 0xFFFFFF, b, life2, func_L39_005B24C8(15, 20) - mode * 3,
+                              a * 0.5f, 0, 0);
+    }
+
+    for (i = 0; i < nDebris; i++) {
+        Tab_005B8978 tabA;
+        Tab_005B8978 tabB;
+        vu0_v4 vel;
+        vu0_v4 rnd;
+        f32 c;
+        s32 c0, c1, life;
+            tabA = D_L39_002433B8;
+            tabB = D_L39_002433D0;
+            *(vu0_q *)&rnd = 0;
+            rnd.x = func_L39_005B2510(-1.0f, 1.0f);
+            rnd.y = func_L39_005B2510(-1.0f, 1.0f);
+            rnd.z = func_L39_005B2510(-1.0f, 1.0f);
+            vel = rnd;
+            c = func_L39_005B2510(0.0f, 3.0f) * 0.016666668f;
+            func_00388830(&vel, &vel, scale * c);
+            c0 = func_L01_00445C50(tabA.v[func_L39_005B2498(6)], col);
+            c1 = func_L01_00445C50(tabB.v[func_L39_005B2498(6)], col);
+            life = func_L39_005B24C8(30, 45) - mode * 5;
+            func_L01_00460CB8(pos, &vel, c0, c1, life, 200000.0f);
+    }
+
+    if (obj != 0 && 0.0f < fRange) {
+        u8 r0 = 0x96;
+        u8 g0 = 0x96;
+        u8 b0 = 0x96;
+        s32 r1 = 0x7F;
+        s32 g1 = 0x7F;
+        u8 b1 = 0;
+        if (col != 0) {
+            if (!(col & 4)) {
+                r0 = 0x46;
+                b0 = 0x46;
+                r1 = 0x3C;
+            } else {
+                r0 = 0x23;
+                g0 = 0;
+                b0 = 0xFA;
+                r1 = 0x20;
+                g1 = 0;
+                b1 = 0x64;
+            }
+        }
+        if (D_L39_0024BC48 < 0.95f && fFlashDist < dist) {
+            func_L01_002F95A0(obj, pos, &zero, fRange, 16, r0, g0, b0, 0x20);
+            func_L01_002F95A0(obj, pos, &zero, fRange, 22, (u8)r1, (u8)g1, b1 + 0x50, 0x20);
+        }
+        func_L01_002F95A0(obj, pos, &zero, fRange, 30, (u8)r1, (u8)g1, b1, 0x30);
+    }
+    if (obj != 0 && 0.0f < fSize2) {
+        func_L01_002F95A0(obj, pos, &zero, fSize2, 27, 0xFF, 0xFF, 0xFF, 0x20);
+    }
+
+    if (aC != 0) {
+        Vec_005B8978 p;
+        p = *(Vec_005B8978 *)pos;
+        p.v[3] = 2.0f;
+        if (func_003894E8(&p, 10.0f) != -1) {
+            Cam_005B8978 *cam = &D_L39_0024DF80;
+            if (dist < 20.0f) {
+                cam->f20 = 0.4f - dist * 0.0175f;
+            } else {
+                cam->f20 = 0.050000012f;
+            }
+            D_L39_0024DF80.f28 = 25;
+            D_L39_0024DF80.f2C = 0;
+        }
+    }
+
+    if (obj != 0 && idArg != -1) {
+        s32 slot = func_L39_005F0CE0(idArg, 0, obj);
+        if (slot != -1) {
+            *(vu0_q *)&D_L39_001FE1A0.slots[slot].pos = *(vu0_q *)pos;
+            D_L39_001FE1A0.slots[slot].f58 = 0;
+            D_L39_001FE1A0.slots[slot].f1C = 0;
+        }
+    }
+
+    if (fShake != 0.0f && mode == 0) {
+        Vec_005B8978 p;
+        p = *(Vec_005B8978 *)pos;
+        p.v[3] = fShake;
+        if (func_003894E8(&p, 100.0f) != -1) {
+            if (0.0f < fShake) {
+                D_L39_004997B0.f24 = fShake;
+                D_L39_004997B0.f28 = fShake;
+                D_L39_004997B0.f20 = fShake;
+            } else {
+                D_L39_004997B0.f24 = 15.0f;
+                D_L39_004997B0.f28 = 15.0f;
+                D_L39_004997B0.f20 = 15.0f;
+            }
+            if (col != 0) {
+                func_L01_00300650((u8 *)&D_L39_00499800, (vu0_q *)pos, 0, 0);
+            } else {
+                func_L01_00300650((u8 *)&D_L39_004997B0, (vu0_q *)pos, 0, 0);
+            }
+        }
+    }
+}
+/* localdecomp:end func_L39_005B69C0 */

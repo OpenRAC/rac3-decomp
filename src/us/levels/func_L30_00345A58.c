@@ -2,7 +2,7 @@
 #include "vu0.h"
 
 /* localdecomp:start func_L30_00345A58 */
-extern void func_L01_00443628(u8 *, u8 *, s32, f32 *, f32);
+extern void func_L01_00443628(u8 *, u8 *, s32, f32, f32 *);
 extern s32 func_003CF790(u8 *, s32, u8 *, u8 *, f32);
 extern f32 D_L30_001DCF78;
 extern s32 D_L30_001ED080_00345A58[];
@@ -24,7 +24,7 @@ void func_L30_00345A58(u8 *a0) {
     qzero(vec);
     vec[2] = -1.0f;
     vec[3] = 1.0f;
-    func_L01_00443628(buf, a0, 1, vec, 1.0f);
+    func_L01_00443628(buf, a0, 1, 1.0f, vec);
     *(s32 *)(buf + 0x20) |= 1;
     n = func_003CF790(a0 + 0x10, 0x10, a0, buf, D_L30_001DCF78);
     if (n != 0) {

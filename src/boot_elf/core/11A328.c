@@ -222,4 +222,4 @@ void func_0011A3A8(void *ptr) {
 }
 /* localdecomp:end func_0011A3A8 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_0011A3F4);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_0011A3F4);

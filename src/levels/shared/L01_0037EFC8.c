@@ -1525,7 +1525,7 @@ extern void func_0038CF68(void *, void *, f32);
 extern f32 func_0038CEA8(void *);
 extern void func_L01_004CAB30(void *, void *);
 extern void func_L01_00383BA0(void *, void *, void *);
-extern void func_L01_00446760(void *, s32, s32, void *, f32);
+extern void func_L01_00446760(void *, s32, s32, f32, void *);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
 extern s32 func_L01_003FB640(void *, s32, void *, f32);
 extern void func_L01_003837B8(f32 *);
@@ -1605,7 +1605,7 @@ void func_L01_00382CF8(M_00382CF8 *m) {
         func_L01_00383BA0(m, &c, &b);
         {
             u.dmg.moby = w->owner;
-            func_L01_00446760(&u.dmg, w->owner, w->flags, w, w->damage);
+            func_L01_00446760(&u.dmg, w->owner, w->flags, w->damage, w);
             u.dmg.oclass = 0x1872;
             if (func_003D3CB0(&m->pos, &c, 0, m, &u.dmg) != 0 || func_L01_003FB640(&m->pos, 0, m, 0.2f) != 0) {
                 Hit_00382CF8 *h = &D_L01_001EAA00;
@@ -1616,7 +1616,7 @@ void func_L01_00382CF8(M_00382CF8 *m) {
                         func_0038CE20(&v, &v, 2.0f);
                         v.w = 5627.925f;
                         d2.moby = w->owner;
-                        func_L01_00446760(&d2, w->owner, w->flags, &v, w->damage);
+                        func_L01_00446760(&d2, w->owner, w->flags, w->damage, &v);
                         d2.b19 = 1;
                         d2.oclass = 0x1872;
                         d2.b18 = 0;
@@ -1629,7 +1629,7 @@ void func_L01_00382CF8(M_00382CF8 *m) {
                     func_0038CE20(&v, &v, 3.0f);
                     v.w = 5627.925f;
                     d2.moby = w->owner;
-                    func_L01_00446760(&d2, w->owner, w->flags, &v, w->damage);
+                    func_L01_00446760(&d2, w->owner, w->flags, w->damage, &v);
                     d2.b19 = 1;
                     d2.oclass = 0x1872;
                     d2.b18 = 0;
