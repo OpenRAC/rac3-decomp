@@ -164,7 +164,79 @@ void func_L24_003A9A48(u8 *a0)
 }
 /* localdecomp:end func_L24_003A9A48 */
 
-INCLUDE_ASM("asm/levels", func_L24_003A9C10);
+/* localdecomp:start func_L24_003A9C10 */
+__asm__(".extern D_L24_001DE464, 4");
+__asm__(".extern D_L24_001DE468, 4");
+__asm__(".extern D_L24_001DE46C, 4");
+__asm__(".extern D_L24_001DE470, 4");
+__asm__(".extern D_L24_001DE474, 4");
+__asm__(".extern D_L24_001DE478, 4");
+__asm__(".extern D_L24_001DE47C_003A9C10, 4");
+__asm__(".extern D_L24_001DE480, 4");
+extern f32 D_L24_001DE464;
+extern f32 D_L24_001DE468;
+extern f32 D_L24_001DE46C;
+extern f32 D_L24_001DE470;
+extern f32 D_L24_001DE474;
+extern s32 D_L24_001DE478;
+extern f32 D_L24_001DE47C_003A9C10;
+extern f32 D_L24_001DE480;
+typedef int Q_003A9C10 __attribute__((mode(TI)));
+typedef struct { u8 pad0[4]; s32 c4; u8 b8; u8 pad9; s16 tA; f32 xC; f32 v10[4]; } P_003A9C10;
+typedef struct { u8 *m; s32 x4; s16 x8; u16 xA; u16 xC; u16 xE; } E_003A9C10;
+extern f32 func_003824E0(f32, f32);
+extern f32 func_003C4088(f32, f32, f32);
+extern f32 func_L03_0034B148(s32 a0, s32 a1, f32 f);
+extern s32 func_0038DBD8(s32, s32, f32);
+
+void func_L24_003A9C10(P_003A9C10 *p, E_003A9C10 *e) {
+    u8 *m;
+    s32 x4;
+    f32 sc;
+    f32 lo;
+    f32 hi;
+    s32 c;
+
+    if (e == 0) {
+        return;
+    }
+    m = e->m;
+    x4 = e->x4;
+    if (m == 0 || x4 == 0) {
+        return;
+    }
+    sc = *(f32 *)(m + 0xC) * 0.0009765625f;
+    if (e->xA & 1) {
+        *(Q_003A9C10 *)p->v10 = *(Q_003A9C10 *)(m + 0x10);
+        p->v10[0] += func_003824E0(-D_L24_001DE464 * sc, D_L24_001DE464 * sc);
+        p->v10[2] += func_003824E0(0.0f, D_L24_001DE468 * sc);
+    }
+    c = e->xC;
+    if (c & 1) {
+        p->v10[0] += D_L24_001DE46C + D_L24_001DE470 * (f32)(c & 0xFF) * 0.00390625f;
+    } else {
+        p->v10[0] -= D_L24_001DE46C + D_L24_001DE470 * (f32)(c & 0xFF) * 0.00390625f;
+    }
+    {
+        f32 b = (f32)e->x8, a = D_L24_001DE474, h, k;
+        c = e->xE >> 8;
+        if (c) lo = a;
+        k = 0.00390625f;
+        if (b < a) lo = a;
+        if (a < b) lo = a;
+        h = (f32)c;
+        if (k < h) lo = a;
+        lo = (f32)(e->xE & 0xFF);
+        hi = lo + (lo + a * b * h * k);
+    }
+
+    p->b8 = func_003C4088(lo, hi, func_L03_0034B148(p->tA, e->x8, 0.0f));
+    p->c4 = func_0038DBD8(D_L24_001DE478, D_L24_001DE478 & 0xFFFFFF, func_L03_0034B148(p->tA, e->x8, 0.0f));
+    if (e->xA & 1) {
+        p->xC = func_003824E0(D_L24_001DE480, D_L24_001DE47C_003A9C10);
+    }
+}
+/* localdecomp:end func_L24_003A9C10 */
 
 /* localdecomp:start func_L24_003A9E20 */
 extern s32 D_L24_001DE43C;
