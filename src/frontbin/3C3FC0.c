@@ -164,7 +164,7 @@ TEXT_PADDING(2);
 
 LINKER_REMNANT("asm/remnants", func_003C4538);
 
-INCLUDE_ASM("asm/nonmatchings/text", func_003C4598);
+LINKER_REMNANT("asm/remnants", func_003C4598);
 
 typedef struct { s32 v[3]; } N3_3BF058;
 extern N3_3BF058 D_001D9118;
