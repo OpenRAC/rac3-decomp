@@ -455,4 +455,4 @@ extern s32 func_0011EE40(s32);
 extern s32 func_00122810();
 extern void func_0012DC88();
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_0012E9A8);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_0012E9A8);

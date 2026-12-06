@@ -105,7 +105,7 @@ u64 func_00125BE8(u32 seconds, u32 microseconds) {
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_00125C58);
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_00125C60);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_00125C60);
 
 /* localdecomp:start func_00125C68 */
 typedef struct Alarm_125C68 {

@@ -174,7 +174,7 @@ s32 func_0012BE28(Clock_12BE28 *clock) {
 }
 /* localdecomp:end func_0012BE28 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_0012BEE4);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_0012BEE4);
 
 /* localdecomp:start func_0012BEE8 */
 typedef struct {

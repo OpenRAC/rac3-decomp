@@ -531,4 +531,4 @@ ASM_FUNC("asm/boot_elf/handwritten", func_0011A160);
 
 ASM_FUNC("asm/boot_elf/handwritten", func_0011A264);
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_0011A324);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_0011A324);
