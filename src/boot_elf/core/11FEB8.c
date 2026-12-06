@@ -150,7 +150,7 @@ s32 func_00120010(s32 a) {
 }
 /* localdecomp:end func_00120010 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_00120034);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_00120034);
 
 /* localdecomp:start func_00120038 */
 typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; u8 x10[0x10]; } S_120038;

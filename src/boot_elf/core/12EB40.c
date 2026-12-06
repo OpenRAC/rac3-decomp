@@ -525,7 +525,7 @@ s32 func_0012EC28(void) {
 }
 /* localdecomp:end func_0012EC28 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_0012EC8C);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_0012EC8C);
 
 /* localdecomp:start func_0012EC90 */
 typedef struct {

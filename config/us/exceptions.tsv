@@ -2,6 +2,3 @@
 # reports them without failing, and fails once one matches: then remove its line).
 # program	PAL name	why
 levels	func_L01_004F45F0	NTSC-U's twin (func_L01_004F07E8) has the same bytes but this C checks 6 instructions off there; needs a fix or its own src/us/ C
-levels	func_L39_004B5BE8	its PAL C checks MATCH on the NTSC-U twin (func_L39_004B59E8) in its whole file, but checked alone (as the version map does) it is one word off there (bnel for retail's bnez, 1 of 223); c_objects builds it from the whole file
-levels	func_L39_004D5BE8	its PAL C matches only with func_L39_004D5488 and func_L39_004D5950 compiled before it in its file (L39_004D4700.c: ee-gcc 2.96 marks compiled functions TREE_NOTHROW, which moves delay slots here); checked alone, as the version map and c_objects check it, it is far off on both discs; same code as its NTSC-U twin func_L39_004D59E8
-levels	func_L39_0066ACA8	its PAL C checks MATCH on the NTSC-U twin (func_L39_006683A0) in its whole file (L39_0066A690.c, as the PAL build compiles it), but compiled as the first function of its translation unit, as the version map checks it alone, it is 14 instructions off on both discs (no sll 16 before the final h2FC test); any function compiled before it in the file, even an unrelated one, gives retail's code

@@ -256,4 +256,4 @@ s32 func_00118CA8(void *r, u32 pad)
 }
 /* localdecomp:end func_00118CA8 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_00118E14);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_00118E14);

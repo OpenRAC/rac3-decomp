@@ -1,6 +1,7 @@
 # nops retail has before each div.s/sqrt.s, per level function (catalogue names, docs/levels.md),
 # one count per div.s/sqrt.s in order (tools/asm_filter.py). tools/level_tree.py writes each
 # level's table from it under that level's names; check.py reads it as it is.
+# NTSC-U counterparts with different division and square-root padding.
 func_L01_00300890 2 2 2 1 2 1 2 0 0 1 2 1 2 0 0 1 2 1 2 0 0 0 0
 func_L01_004DFD60 2
 func_L01_004E5030 0 2
@@ -933,6 +934,7 @@ func_L01_004906D0 2
 func_L01_004928C8 0 2 0
 func_L01_0049A748 2 0 2
 func_L01_0049AC88 2 2
+func_L01_00497448 2 2
 func_L01_0049C688 0 2 1
 func_L01_004C1460 2 0
 func_L30_00341218 2 2 2 2 0
@@ -1204,6 +1206,7 @@ func_L01_0039DCB8 2 0
 func_L01_003DEC20 2
 func_L01_003DCFD0 2
 func_L01_0037C3C8 2 2
+func_L01_0037B2C8 2 2
 func_L01_00392328 0 2
 func_L01_003E8360 2 1
 func_L01_003E64E0 2 1
@@ -1294,6 +1297,7 @@ func_L30_003A8E10 1
 func_L01_00455550 2 2 2
 func_L01_004E8318 1
 func_L01_0033E760 2 0
+func_L01_0033E068 2 2
 func_L01_00383BA0 2 2
 func_L01_0034C9F0 1
 func_L01_0046F2B8 2 2 0 0 2
@@ -1456,6 +1460,20 @@ func_L01_002FA220 1
 func_L05_003BB4D8 2
 func_L01_0030DCE0 2
 func_L30_00356468 2
+func_L01_00409448 0 0 0 2 2 2 2 0 2 2 2 2 2 2
+func_L05_0035A2B8 0
+func_L10_003B3B38 0 0 2
+func_L39_0052B850 0 2
+func_L39_0052CF88 1 0 0
+func_L39_005B69C0 1
+func_L01_003DC780 0 1
+func_L01_003DAB88 0 1
+func_L40_00424050 0 2
+func_L01_00382A08 2 2
+func_L01_0046B7D0 0 1
+func_L01_0046BBE8 2 2 0 0 2
+func_L39_00671A50 0 0 2
+func_L39_00537398 2
 func_L01_003463A0 1 2 2 # NTSC-U counterpart of func_L01_00346CC8
 func_L01_004C5950 2 # NTSC-U counterpart of func_L01_004C9500
 func_L01_003676F0 2 2 1 # NTSC-U counterpart of func_L01_00368478

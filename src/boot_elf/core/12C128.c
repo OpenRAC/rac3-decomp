@@ -266,4 +266,4 @@ void func_0012C138(DispEnv_12C138 *disp, s16 psm, s16 w, s16 h, s16 dx, s16 dy) 
 }
 /* localdecomp:end func_0012C138 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_0012C4AC);
+LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_0012C4AC);

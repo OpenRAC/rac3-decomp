@@ -53,6 +53,20 @@ NTSC-U has 51 levels: PAL's 49 and two more split-screen multiplayer maps, 54 (M
 (Blackwater City), builds of 44 and 45 linked 0x11000 higher, as 50-53 are of 40-43. Their code is
 44's and 45's: they add no distinct function.
 
+Level 39 functions compiled with Sony's 2.96-ee compiler can need earlier
+definitions in the same PAL build run. When a mixed C and assembly run is
+needed, `check.py --version us --whole-level` generates the canonical PAL
+run, compiles it with its file's flags, and checks only the selected C
+function. The PAL assembly setup must be available for the run's existing
+assembly markers. The check verifies both discs with their own DNAS
+protection data when the compiler emits protected blocks.
+
+The selected object preserves internal addresses and relocates calls to
+other functions through their known catalogue counterparts. A switch
+table can carry with the function when its complete span belongs to that
+function. The checker compares the original and isolated instructions,
+bindings, and table against retail before the NTSC-U build uses the object.
+
 ### Building it
 
     python3 tools/asm_build.py --version us -P 16      # 54 targets: MATCH for each
@@ -130,6 +144,11 @@ The NTSC-U programs are built from src/'s C and assembly, as PAL's are:
    entries, bytes, and alignment match retail. Existing C code and data take precedence.
    13 files are built whole (libgcc's `frame.c`, i5bootn's two files
    with read-only data, nine of boot_elf's front-end files and one of frontbin's).
+   A level function can also depend on the compiler state of its whole PAL C owner.
+   For `func_L39_0066ACA8`, the checker and `c_objects.py` compile that owner with its
+   existing flags and keep the function's symbol range and relocations. The checker
+   verifies the slice at every NTSC-U placement. This path requires a complete C
+   owner and rejects allocated data and relocations that depend on the rest of its text.
 4. Each of the 54 programs must still equal the disc byte for byte: all 54 do.
 5. `--collect` writes config/us/built.tsv: per function, the programs that build it from C, and
    where it stays assembly and why. The NTSC-U report counts a C function as final only when every
@@ -145,6 +164,12 @@ Where one PAL name stood for what are two places on NTSC-U (another copy of a fr
 of a level function, or of a variable, in some levels), the shared C names it with an alias
 (`<name>_<caller>`, docs/build/levels.md): PAL's bytes are unchanged and each disc's build reads the
 alias's value from its own bytes. 17 level functions use one for that.
+
+A caller-specific data alias also works for resident data. The Level 39 HTTP status parser
+uses `D_001B3331_004B9720` for the same character-class table at two disc-specific addresses.
+The linker derives the address by comparing the object's relocations with retail's bytes.
+Plain resident names and resident function aliases use their given addresses. Small-data
+slots follow the program's `_sda` rule.
 
 NTSC-U's inventory cuts a class's 8-byte type-id getter (`jr ra; li v0, N`) off the linker remnant
 before it as PAL's does: a PAL C function that follows a remnant of its own, and has no twin yet, starts
@@ -223,6 +248,12 @@ the branch's delay slot, as retail does.
    The generator checks each added level with the shared PAL C. The NTSC-U build
    checks that object and its relocations at every place, and progress counts each
    catalogue row when its own placements are built from C.
+   A pair outside the ordinary positional gaps can include two optional
+   `PAL_anchor=NTSC-U_anchor` columns after its relocation evidence. Each anchor
+   must be a unique equal-fingerprint function in every corresponding level.
+   Both discs must place it at the same relative offset from the candidate,
+   including NTSC-U's extra copies in levels 54 and 55. The build still verifies
+   the shared object's instructions, relocations and tables at every placement.
 4. **Near misses** in `nonmatching/` are checked at their twin: their closeness is NTSC-U's fuzzy
    figure for that function.
 5. **Protected DNAS functions** ([dnas.md](dnas.md)). A function of level 39's DNAS library

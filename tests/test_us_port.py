@@ -5,6 +5,7 @@
 import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -167,6 +168,65 @@ class DistinctLevelPairTest(unittest.TestCase):
 
 
 class RelocatedLevelPairTest(unittest.TestCase):
+    @staticmethod
+    def anchored_catalogue(base, levels, operand):
+        return [(f"func_L39_{base + offset:08X}", "shared", 16, digest, False,
+                 [(n, base + offset + 0x10000 * (n - 39)) for n in levels])
+                for offset, digest in ((0, "first"), (16, operand), (32, "last"))]
+
+    def test_documented_anchors_recover_a_shared_pair_with_an_extra_us_level(self):
+        import inventory
+        import level_catalogue
+        import version_map
+
+        pal = self.anchored_catalogue(0x500000, (39, 40), "pal-address")
+        us = self.anchored_catalogue(0x510000, (39, 40, 54), "us-address")
+        left, right = pal[1][0], us[1][0]
+        key = ("levels", left)
+        catalogues = {version_map.cat_path("pal"): pal, version_map.cat_path("us"): us}
+        inventory_rows = {name: [] for name in version_map.CORE}
+        states = {key: ("C", "src/levels/owner.c", 16, 0x500010)}
+        prefix = f"{left}\t{right}\tThe object's address operand differs"
+        anchors = [f"{pal[i][0]}={us[i][0]}" for i in (0, 2)]
+        cfg = version_map.version.cfg
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "relocated_pairs.tsv"
+            with (patch.object(version_map.version, "cfg",
+                               side_effect=lambda *p, **kw: path if p[-1] == path.name else cfg(*p, **kw)),
+                  patch.object(level_catalogue, "read_catalogue", side_effect=catalogues.__getitem__),
+                  patch.object(inventory, "read_inventory", return_value=inventory_rows),
+                  patch.object(version_map, "core_twins", return_value={}),
+                  patch.object(version_map, "level_twins", return_value={}),
+                  patch.object(version_map, "distinct_core_pairs", return_value={}),
+                  patch.object(version_map, "distinct_level_pairs", return_value=[]),
+                  patch.object(version_map, "native_sources_by_us_name", return_value={})):
+                path.write_text(prefix + "\n", encoding="utf-8")
+                self.assertEqual(version_map.relocated_level_pairs(), [(left, right)])
+                with self.assertRaisesRegex(SystemExit, "equal-sized positional counterparts"):
+                    version_map.pair_versions(states)
+                path.write_text("\t".join((prefix, *anchors)) + "\n", encoding="utf-8")
+                _, twins, counterparts, supplemental = version_map.pair_versions(states)
+                self.assertEqual(twins, {left: us[1]})
+                self.assertNotIn(key, counterparts)
+                self.assertFalse(supplemental)
+
+    def test_anchor_proof_rejects_missing_ambiguous_and_displaced_anchors(self):
+        import version_map
+
+        pal = self.anchored_catalogue(0x500000, (39, 40), "pal-address")
+        us = self.anchored_catalogue(0x510000, (39, 40, 54), "us-address")
+        left, right = pal[1][0], us[1][0]
+        known_pal = {row[0]: row for row in pal}
+        anchors = [f"{pal[i][0]}={us[i][0]}" for i in (0, 2)]
+        for case, modified in (
+            ("missing", us[:-1]),
+            ("ambiguous", us + [("duplicate", *us[0][1:5], [(54, 0x610200)])]),
+            ("displaced", us[:-1] + [(*us[2][:5], [*us[2][5][:-1], (54, 0x600024)])]),
+        ):
+            with self.subTest(case=case):
+                known_us = {row[0]: row for row in modified}
+                self.assertFalse(version_map.relocated_anchors_agree(left, right, anchors, known_pal, known_us))
+
     def test_verified_address_operand_preserves_the_shared_source(self):
         import inventory
         import level_catalogue
