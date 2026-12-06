@@ -255,7 +255,8 @@ on.
   `fix(tools): ...`, `docs: ...`, `build: ...`, `chore: ...`.
 - A body that says what changed, why, and what you verified (the commands and what they printed).
 - No `Co-authored-by:` trailers or other attribution lines for AI tools.
-- Commits cluster related matches, 10 or more functions each where possible (below).
+- Commits cluster related matches, 10 or more NTSC-U functions each where possible; a PAL commit
+  may hold one function (below).
 - Each commit leaves the build and the checks green.
 
 ## Pull requests: batch your matches
@@ -268,14 +269,17 @@ contributor and every agent follows these rules:
   it instead of opening a new pull request for each small set of matches. Open a separate one only
   for unrelated work (a tool or docs change) or an urgent fix to a broken build.
 - **Clustered commits.** Make one commit per cluster of related matches: a family of twins across
-  levels, one source file, one level or one subsystem. Aim for **10 or more functions per commit**,
-  and gather small leftovers into one commit rather than committing them one at a time. A commit
-  with a single function is right only when the function is large (1 KB or more) or needed a
-  structural change, such as a file cut or a header change, that deserves its own review.
-- **Prioritise clusters of 10+.** When choosing what to match next, prefer families and files
-  where 10 or more functions can land together over scattered one-offs.
-- **Ready for review at about 30 functions or more.** A smaller pull request is fine when it
-  finishes a family or a file, or fixes something.
+  levels, one source file, one level or one subsystem. For NTSC-U, aim for **10 or more functions
+  per commit**, and gather small leftovers into one commit rather than committing them one at a
+  time; a commit with a single function is right only when the function is large (1 KB or more)
+  or needed a structural change, such as a file cut or a header change, that deserves its own
+  review. For PAL, a commit with a single function is fine.
+- **Prioritise clusters of 10+ in NTSC-U.** When choosing what to match next, prefer families and
+  files where 10 or more functions can land together over scattered one-offs.
+- **Ready for review: one PAL match, or about 20 NTSC-U functions.** About 100 PAL functions are
+  left (2026-12-06), so a PAL pull request with a single checked match is fine. An NTSC-U pull
+  request is ready at about 20 functions or more; a smaller one is fine when it finishes a family
+  or a file, or fixes something.
 - **Generated files once, in the last commit.** Regenerate the reports and maps in the pull
   request's final commit, not in every commit; they are where pull requests conflict most.
 - Every commit still leaves the build and the checks green. The description lists the functions,
