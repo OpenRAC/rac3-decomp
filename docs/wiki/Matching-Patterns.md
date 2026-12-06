@@ -1741,3 +1741,15 @@ From the shared level code of levels 30-36 and 39-53 (`src/levels/shared/L30_*`,
   `$gp` loads in delay slots; every function already in C in the file must still match, and some
   blocks then need `.extern X, 4` hints to keep their `$gp` loads (`func_L40_004910D0`,
   `func_L40_00431948`).
+- **A head store through an inline copy helper gets its own row product.** In the shield arcs
+  (`func_L01_00342640`, its multiplayer copy `func_L39_00563E40`), retail stores the head point
+  with its own `i * 0xA0` multiply and reuses that row address for the `.w` store (`move $a1,$a2`).
+  `vcopy(&D[i][0], &pos); D[i][0].w = 0.04f;` with `static __inline__ void vcopy(vu0_v4 *d,
+  vu0_v4 *v) { *d = *v; }` gives that; a direct `*(vu0_q *)D[i] = ...` store shares the loops'
+  product (38 to 3 and 126 to 17 diff). The sibling `func_L39_005635D0` uses the same helper.
+- **Read a value into the variable that will hold its scaled form.**
+  `a = D[k]; a = (s32)((f32)a * scale) << 24;` instead of
+  `a = (s32)((f32)D[k] * scale) << 24;` gave both shield-arc copies retail's registers: the
+  product in the converted value's `$f1` with the scale in `$f0`
+  (`func_L01_00342640`), and the alpha in `$v0` rather than the argument register `$t0`
+  (`func_L39_00563E40`).
