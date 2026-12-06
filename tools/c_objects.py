@@ -343,7 +343,7 @@ def compile_one(item, a, tmp, notes=None, run=check_process):
         if program == "levels":
             import level_tree
             if level_tree.whole_c_owner(name, rel) or level_tree.sony_context_owner(rel):
-                yield os.path.join(ROOT, rel), ["--whole-level"]
+                yield os.path.normpath(os.path.join(ROOT, rel)), ["--whole-level"]
 
     check_target = program if program in CORE else places[0][0] if nat and program == "levels" else None
     for path, extra in variants():
