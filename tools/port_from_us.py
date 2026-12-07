@@ -177,7 +177,7 @@ def us_entries(us_tree, ut):
             by[addr].append(body)
         for addr in order:
             own = next((b for b in by[addr] if sf.is_own_chunk(b, "func_%08X" % addr)), "")
-            m = re.match(r'\s*(INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT)\("([^"]*)"', own)
+            m = re.match(r'\s*(INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\("([^"]*)"', own)
             kind = m.group(1) if m else "C"
             out.append((addr, rel, kind, by[addr]))
     out.sort()

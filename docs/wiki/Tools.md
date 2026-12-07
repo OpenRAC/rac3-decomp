@@ -47,7 +47,7 @@ python tools/localdecomp/server.py
   - Compiles your C with the flags of the function's address range (see [`text_parts.txt`](#text_partstxt-and-localdecomp_flagstxt)).
   - Puts the same declarations in front of it that the full build does: its file's declarations from other files and its file's earlier declarations.
   - Shows a side-by-side diff. A score of 0 is a match.
-- **Save:** writes the function into its source file in `src/frontbin/` between `/* localdecomp:start */` and `/* localdecomp:end */` markers, replacing its `INCLUDE_ASM` line. Saving is refused for functions that can't be C: `ASM_FUNC`/`LINKER_REMNANT` entries, and functions that don't start on an 8-byte boundary.
+- **Save:** writes the function into its source file in `src/frontbin/` between `/* localdecomp:start */` and `/* localdecomp:end */` markers, replacing its `INCLUDE_ASM` line. Saving is refused for functions that can't be C: `ASM_FUNC`/`LINKER_REMNANT`/`DNAS_KEY_TABLE` entries, and functions that don't start on an 8-byte boundary.
 - **Full check:** runs the same steps as CI (full build, MATCH, objdiff report) and compares the result with your last push. Push is only enabled after a passing check.
 
 Useful options:
@@ -245,7 +245,7 @@ The pre-commit check, run by CI on every push and pull request with the unit tes
 
 ### progress.py
 
-Counts per program from the sources (C, `ASM_FUNC`, `LINKER_REMNANT`, `INCLUDE_ASM`), with `--readme` to refresh the table in README.md. `--check` validates `progress/report.json`, objdiff's report; `--write build/report.json` installs the one CI's `make objdiff` + `objdiff-cli report generate` made.
+Counts per program from the sources (C, `ASM_FUNC`, `LINKER_REMNANT`, `DNAS_KEY_TABLE`, `INCLUDE_ASM`), with `--readme` to refresh the table in README.md. `--check` validates `progress/report.json`, objdiff's report; `--write build/report.json` installs the one CI's `make objdiff` + `objdiff-cli report generate` made.
 
 ### pr_check.py
 
@@ -269,7 +269,7 @@ python tools/pr_check.py --obj build/src/text.c.o      # also check the built ob
 python tools/pr_check.py --target all                   # every target
 ```
 
-It also prints progress: C functions, `ASM_FUNC`, `LINKER_REMNANT`, remaining `INCLUDE_ASM`. Run it before every PR, then `make`.
+It also prints progress: C functions, `ASM_FUNC`, `LINKER_REMNANT`, `DNAS_KEY_TABLE`, remaining `INCLUDE_ASM`. Run it before every PR, then `make`.
 
 ---
 

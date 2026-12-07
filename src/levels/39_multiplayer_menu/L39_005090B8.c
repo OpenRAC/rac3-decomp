@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dnas.h"
 
 /* localdecomp:start func_L39_005090B8 */
 typedef struct N_005090B8 {
@@ -199,7 +200,7 @@ void func_L39_005094F8(S_005090B8 *s) {
 }
 /* localdecomp:end func_L39_005094F8 */
 
-INCLUDE_ASM("asm/levels", func_L39_00509558);
+DNAS_KEY_TABLE("asm/levels", func_L39_00509558);
 
 /* localdecomp:start func_L39_00509DF8 */
 s32 func_L39_00509DF8(s32 key, s32 count, s32 *list) {

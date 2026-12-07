@@ -143,7 +143,7 @@ def is_variable_definition(stmt):
     s = re.sub(r"\s+", " ", stmt).strip()
     if not s:
         return False
-    if re.match(r"(extern|typedef|__asm__|asm|INCLUDE_ASM|INCLUDE_RODATA|ASM_FUNC|LINKER_REMNANT)\b", s):
+    if re.match(r"(extern|typedef|__asm__|asm|INCLUDE_ASM|INCLUDE_RODATA|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\b", s):
         return False
     if s.endswith("{}") and ")" in s:           # function definition
         return False
@@ -237,7 +237,7 @@ def check_file(raw, label):
 
     # duplicates
     asm = {m.group(1): m.start() for m in
-           re.finditer(r'(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT)\("[^"]+",\s*(func_[0-9A-Fa-f]{8})\)', code_str)}
+           re.finditer(r'(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\("[^"]+",\s*(func_[0-9A-Fa-f]{8})\)', code_str)}
     defined = {}
     for m in DEF_RE.finditer(code):
         if m.group(1) in defined:
@@ -253,7 +253,7 @@ def check_file(raw, label):
     for i, line in enumerate(raw.split("\n"), 1):
         t = line.strip()
         if t.startswith("INCLUDE_RODATA(") and ", jtbl_" in t and not prev.startswith(
-                ("INCLUDE_ASM(", "INCLUDE_RODATA(", "ASM_FUNC(", "LINKER_REMNANT(")):
+                ("INCLUDE_ASM(", "INCLUDE_RODATA(", "ASM_FUNC(", "LINKER_REMNANT(", "DNAS_KEY_TABLE(")):
             err(f"{label}:{i}: {t} does not follow an INCLUDE_ASM; if its function is C now, delete this line")
         if t:
             prev = t
@@ -505,10 +505,11 @@ def main():
         print("error:", e)
     total = len(asm) + len(defined)
     counts = {m: len(re.findall(r"^%s\(" % m, all_text(), re.M))
-              for m in ("ASM_FUNC", "LINKER_REMNANT")}
+              for m in ("ASM_FUNC", "LINKER_REMNANT", "DNAS_KEY_TABLE")}
     if any(counts.values()):
         print(f"{counts['ASM_FUNC']} hand-written asm functions (ASM_FUNC), "
-              f"{counts['LINKER_REMNANT']} linker remnants (LINKER_REMNANT)")
+              f"{counts['LINKER_REMNANT']} linker remnants (LINKER_REMNANT), "
+              f"{counts['DNAS_KEY_TABLE']} DNAS key tables (DNAS_KEY_TABLE)")
         done = len(defined) + sum(counts.values())
         total_entries = len(defined) + len(asm)
         print(f"done: {done} of {total_entries} entries ({100.0 * done / total_entries:.1f}%): C plus assembly sources")

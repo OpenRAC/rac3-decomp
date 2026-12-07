@@ -393,7 +393,7 @@ def normalise_c(text, helpers=frozenset()):
 # build: compile with -g, read the line labels, keep what matches retail
 # --------------------------------------------------------------------------------------------
 
-ASM_BLOCK_RE = re.compile(r"^(INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT)\(.*\);[^\n]*$", re.M)
+ASM_BLOCK_RE = re.compile(r"^(INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\(.*\);[^\n]*$", re.M)
 C_BLOCK_RE = re.compile(r"/\* localdecomp:start (func_\w+) \*/")
 STABN_RE = re.compile(r"^\s*\.stabn\s+68,0,(\d+),\$LM(\d+)\s*$")
 STABS_FILE_RE = re.compile(r'^\s*\.stabs\s+"((?:\\.|[^"\\])*)",(100|132),')

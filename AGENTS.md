@@ -121,7 +121,7 @@ objects fill a `jal`/`jr` delay slot with the last instruction of an expanded ma
 leave a `nop`.
 
 What may differ inside a file is not a compiler flag: an assembly block (`INCLUDE_ASM`,
-`ASM_FUNC`, `LINKER_REMNANT`) in an `@ps2as` file is assembled with GNU as, because SN's
+`ASM_FUNC`, `LINKER_REMNANT`, `DNAS_KEY_TABLE`) in an `@ps2as` file is assembled with GNU as, because SN's
 Ps2EeAs cannot read the assembler macros its `.s` uses
 (`tools/build_text.py`, `file_slices`). Nothing compiled is affected.
 
@@ -204,7 +204,11 @@ Ps2EeAs cannot read the assembler macros its `.s` uses
   (docs/build/globals.md).
 - **Handwritten assembly** (`ASM_FUNC`) and linker remnants (`LINKER_REMNANT`) are final source,
   marked only on evidence (VU0 / COP2 code, instructions the compiler never emits), never because a
-  function resisted matching.
+  function resisted matching. So are level 39's two **DNAS key tables** (`DNAS_KEY_TABLE`:
+  `func_L39_004BE388` and `func_L39_00509558`, and their NTSC-U twins), data the catalogue lists as
+  functions: key ids and object offsets of Sony's tool and the original link, which no source can
+  produce (docs/build/dnas.md, "The key tables"). They are not to be matched; nothing else is
+  `DNAS_KEY_TABLE`.
 - **A match is the full build saying `MATCH`.** Not a compiled object, not a masked comparison, not
   a model's claim. Report exactly what you ran and what it printed.
 
@@ -231,7 +235,9 @@ on.
   maintainer's ruling of 2026-11-14: the two tables `config/levels/dnas_blocks.tsv` and
   `config/us/levels/dnas_blocks.tsv`, fifteen words per protected DNAS block that Sony's tool
   drew at random at build time and no source can produce (docs/build/dnas.md). Nothing else
-  from a disc: not a block's plaintext, not its ciphertext, not the key tables.
+  from a disc: not a block's plaintext, not its ciphertext, not the key tables (their `.s`, like
+  every `.s`, comes from your disc through `tools/setup_asm.py`; only the `DNAS_KEY_TABLE` line
+  is committed).
 - **English** in everything that lands here: code, comments, commits, `nonmatching/` notes.
 - **LF line endings** in every text file you write or change (`.gitattributes` makes git commit and
   check them out so). On Windows, write files with LF too: Python's `open(path, "w", newline="\n")`,

@@ -132,17 +132,18 @@ ASM_ONLY_DROP = ("@ps2as",)
 
 
 def asm_addrs(chunks):
-    """Addresses whose block is assembly (INCLUDE_ASM, ASM_FUNC, LINKER_REMNANT), not C."""
+    """Addresses whose block is assembly (INCLUDE_ASM, ASM_FUNC, LINKER_REMNANT, DNAS_KEY_TABLE), not C."""
     c = {a for a, _, b in chunks if "localdecomp:start" in b}
     return {a for a, _, b in chunks
-            if re.match(r"\s*(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT)\(", b)} - c
+            if re.match(r"\s*(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\(", b)} - c
 
 
 def file_slices(chunks, parts):
     """[(flags, [chunk indices])]: runs of consecutive chunks with equal flags.
 
     Flags are per file (one line per file in text_parts.txt). The one exception is not a
-    compiler flag: a block that is assembly already (INCLUDE_ASM, ASM_FUNC, LINKER_REMNANT)
+    compiler flag: a block that is assembly already (INCLUDE_ASM, ASM_FUNC, LINKER_REMNANT,
+    DNAS_KEY_TABLE)
     has nothing to compile, and SN's Ps2EeAs cannot read the GNU assembler macros its .s
     uses, so in an @ps2as file such blocks are assembled as their own slice with GNU as
     (@ps2as dropped). The bytes are the .s file's either way."""
