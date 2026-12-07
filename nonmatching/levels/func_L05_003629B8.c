@@ -1,3 +1,4 @@
+/* Lead (2026-12-07, from a form that matched in PR #224 but was ruled steering): the sched1 tie resolves when &retreat reaches the call as a REG_EQUIV frame address. local-alloc update_equiv_regs folds it back to addiu $a0, $sp, off only if its single set is `r = (plus sp off)` carrying cse's REG_EQUAL, and the move then gets its REG_DEAD weight. PR #224 got that from a dead `point = &retreat;` store reassigned on the next line. */
 /* w16y (2026-12-03): still 4 (levels 05 and 10, file line -mvu0-use-vf0-vf2 ...). The 4 does not depend on a
  * steering form: the K&R `func_L05_00363330();` declaration replaced by a per-caller name
  * func_L05_00363330_003629B8(void *, int) (this file) gives the same 4. Writing the impact code in both arms
