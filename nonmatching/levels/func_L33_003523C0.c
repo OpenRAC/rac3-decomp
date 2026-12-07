@@ -1,3 +1,10 @@
+/* p12 (2026-12-07): MATCH with -mvu0-use-vf0-vf2 on the file's line. With the byte store written as a wrap,
+ * `p->f8 = (s32)lerp(...) % 256;` (as matched func_L30_00343E10 / func_L30_003518F0), this C gives 231 of 231 with
+ * `--flags=-mvu0-use-vf0-vf2` (5 before; the words that were left came from combine's USE insns at the head of the
+ * block). Under the file's own line (no vu0 flag) the vec_add_ab helper does not compile; as one VU0 asm block
+ * (`lqc2 $vf1, p->pos / lqc2 $vf2, v / vadd.xyz $vf1, $vf1, $vf2 / sqc2 $vf1, p->pos`, vf1 and vf2 clobbered) it gives
+ * 2: retail issues the first lqc2 before the swc1 of v.z, which needs the helper's separate asm insns, i.e. the
+ * flag. Left to do: the flag on L33_00350818.c's line (or a cut) and a recheck of the file's other functions. */
 /* s1 (2026-11-30, nobetter): sched2 replay of the bottom block: li.s 128 (422, memory, prio 54) issues at t=7 and mtc1 0 (495, memory+flop, prio 22) at t=9, each alone; retail has each after the next mul.s (381 at t=8, 385 at t=11), i.e. not ready until then. Same pattern as func_L30_003518F0. */
 /* r2b (2026-11-30): sched2 dump: li.s 128 (422) and mtc1 0 (495) are ready from t=1 with nothing else to issue at t=7/t=9; retail issues each in the cycle after a mul.s, so retail had them not ready there (same pattern as func_L31_00349E10). No wording found that delays them. Still 5. */
 /* w2a (2026-11-30), tried without gain: x / 256.0f, the product's operands swapped, the scaled term as a temp, `(u16)q->fC >> 8`, `q->f14 = q->f14 - ...`: 5 or worse; the f4 statement before the pos updates, pos.x before the f14 update: 28-98 (divs row now committed). */
@@ -146,7 +153,7 @@ void func_L33_003523C0(Part_003523C0 *p, Src_003523C0 *q) {
     e = q->fE;
     lo = (f32)(e & 0xFF);
     hi = lo + D_L33_001DDBA8 * (f32)q->f8 * (f32)(e >> 8) * 0.00390625f;
-    p->f8 = (s32)func_003C4088(lo, hi, func_L03_0034B148(p->fA, q->f8, 0.0f));
+    p->f8 = (s32)func_003C4088(lo, hi, func_L03_0034B148(p->fA, q->f8, 0.0f)) % 256;
     p->fC = p->fC * ((f32)p->fA / (f32)(p->fA + 1));
 }
 /* localdecomp:end func_L33_003523C0 */
