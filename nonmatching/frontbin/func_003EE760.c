@@ -1,3 +1,9 @@
+/* c9 (2026-12-07): written as a g++ 2.95 constructor, which is what it is (func_003ED988 calls its own base
+ * constructor, stores its vtable at +8 and returns the object): class Root { int f0, f4; virtual ... } (vptr at 8),
+ * Mid (the base, with an asm label for func_003ED988), Leaf with f2C/f30/f34/f38, `Leaf::Leaf() { ... }`, compiled
+ * by SN's cc1plus (-x c++ on the file's line). All 1370 forms (each subset of Leaf's members in the mem-initializer
+ * list, the rest and f18/f1C in the body in every order; also with a virtual destructor) give 6 at best, 2 of them
+ * the unresolved vtable symbol: the vtable address takes $v0 and `move $v0, $s0` follows its store, as in C. */
 /* s7 (2026-12-01): the callee takes and returns the object (src/frontbin/3ED988.c defines `O_3E8420 *func_003ED988(O_3E8420 *p)`, src/frontbin/3EDDA0.c calls it with the object): that prototype and a struct type for the object are the natural form, but alone they leave 6 (best store order f8, f30, f18, f2C, f1C, f34, f38; the vtable address then takes $v0 where retail has $a0). sched1 ranks the `$v0 = p` move (priority 1, register weight +1) below every store, so it never comes before the vtable store as retail needs. Field types (f2C float or int, f30 unsigned, f8 a pointer) do not change it. */
 /* s6 (2026-12-01): all 5040 orders of the seven plain stores tried (tools/check.py --target frontbin): none below 6; 6 also with the two float pairs as chained assignments (x18 = x1C = 0.5f, x34 = x38 = 0.01f) in every statement order. The store order is not what is missing. */
 /* r2d (2026-11-30): the file line plus -fno-schedule-insns (9) or -fno-schedule-insns2 (10), natural store order and the 6-diff order: no flag lever either. */
