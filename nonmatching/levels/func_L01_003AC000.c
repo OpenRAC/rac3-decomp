@@ -1,3 +1,17 @@
+/* p11 (2026-12-07, nobetter, 9): the blend again, with the compiler source (EE gcc global.c, jump.c, haifa-sched.c).
+ * - global.c find_reg: pass 1 never takes a register nobody has used yet and pass 2 takes the lowest one without
+ *   a conflict, so retail's sp in $f5 needs a real conflict with dot's $f4 (no preference route).
+ * - dbr's backward scan can lift an insn from above the compare into the bc1f slot, so retail's slot order (sp's
+ *   load in the bc1f slot, ac's in the `b` slot) fits `sp = D_L01_001DE3D4` standing before the test. The matched
+ *   twin func_L01_003C7D38 (src/levels/shared/L01_003C7560.c) has its then arm as `t3 = ...; a = ...;` and its
+ *   slots in that order, which points the same way. But with the default before the test cse1 reuses sp for the
+ *   else arm's load (x.c.cse: one D_L01_001DE3D4 left), and retail reloads it. Not stopped by: ternary clamps
+ *   (4 forms, 478-481), a clamp through a pointer (inline helper, local pointer, scale+clamp helper: 478).
+ * - The twin's form (dot variable reused for the first result, `k` temporary copied at the end) does not carry
+ *   over: retail keeps dot in $f4 and the result in $f5. Temporary-then-copy forms: 9, 9, 9, 15.
+ * - Not available here: jump.c's `x = a` hoists (single-insn arms only; the `t = exp` forms need BRANCH_COST 3,
+ *   the 5900 has 1); interblock scheduling (regions are inner loops or a whole loopless function of at most 10
+ *   blocks). In block 9 sched1 cannot put the sp add above ac's mul without a dependence (identical chains). */
 /* w16x (2026-12-03): 9 diff at all 12 places (tools/check.py, file line), now with the HONEST prototype order.
  * The old 9 depended on a steering form: the alias func_L01_003ABE88_003AC000 declared with the f32 BEFORE the
  * out pointer (ABI-equivalent reorder). With the matched/majority order (u8 *, Points *, s32, void *out, f32 t;
