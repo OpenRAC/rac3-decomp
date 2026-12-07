@@ -1809,7 +1809,134 @@ void func_L01_00363468(u8 *moby)
 }
 /* localdecomp:end func_L01_00363468 */
 
-INCLUDE_ASM("asm/levels", func_L01_00363690);
+/* localdecomp:start func_L01_00363690 */
+extern s32 D_L01_001DD790;
+__asm__(".extern D_L01_001DD790, 4");
+extern s32 D_L01_0028F0C0[];
+extern f32 D_L01_0028F110[];
+typedef struct { u8 pad[0x21C]; s32 total; } Stats_00363690;
+extern Stats_00363690 D_00142DE0;
+extern u8 D_001A4BE0[] __attribute__((section(".sdata")));
+typedef struct { s32 val; } S_7BE0; extern S_7BE0 D_L01_001D7BE0;
+extern s32 D_00142698[];
+typedef struct { s32 val; } S_545C; extern S_545C D_001D545C_00363690;
+extern s32 D_001D545C;
+__asm__(".extern D_001D545C, 4");
+extern u8 D_001BBE90[];
+extern s32 D_L01_001D60E0, D_L01_001D60D8;
+extern u8 D_0014275B[];
+extern f32 D_L01_001DAA34;
+__asm__(".extern D_L01_001DAA34, 4");
+extern f32 D_L01_002F1600[];
+static __inline__ u8 *hero_00363690(void) {
+    return D_001A4BE0;
+}
+
+void func_L01_00363690(void *self_arg)
+{
+    u8 *self = (u8 *)self_arg;
+    extern void func_003C2F58(void *, s32, void *);
+    extern void func_L01_00448340(void *, void *, void *, f32, f32, f32);
+    extern u8 **func_L01_00448FB8(u8 *);
+    extern f32 func_0038DAB8(f32, f32);
+    extern void func_0038D308(void *, void *);
+    extern void func_003C7C38(u8 *);
+    extern f32 func_0038CF00(void *, void *);
+    extern DamageRecord_3631C8 *func_00382348(Moby_3631C8 *);
+    extern s32 func_L01_00444350(void);
+    extern s32 func_L01_004006C8(void *, u16, s16);
+    extern s32 func_L01_0041A4F0(void);
+    extern s32 func_003C4B50(Moby_3631C8 *);
+    extern void func_L01_0033D0E8(u8 *);
+    extern void func_L01_00363468(u8 *);
+    extern s32 func_003A52A0_00363690(s32, s32, void *);
+    extern void func_L01_00451FB8(s32, s32, s32, s32);
+    u8 *vars = *(u8 **)(self + 0x68);
+    s32 i;
+    for (i = 0; i < D_L01_001DD790;) {
+        s32 next = i + 1;
+        u8 **slot = (u8 **)&D_L01_0028F0C0[i];
+
+        if (*slot) {
+            u8 **group;
+            *(u16 *)(*slot + 0x34) |= 2;
+            func_003C2F58(self, 0, (vars + 0x10));
+            func_L01_00448340(*slot + 0x10, (vars + 0x10), &D_L01_0028F110[i],
+                0.014000000432133675f, 0.024000000208616257f, 0.8000000715255737f);
+            *(f32 *)(*slot + 0x2C) *= 0.97f;
+            group = func_L01_00448FB8(*slot);
+            if (group) {
+                u8 **children = group;
+                s32 j;
+                for (j = 0; j < 4; j++, children++) {
+                    if (*children) {
+                        func_L01_00448340(*children + 0x10, (vars + 0x10), &D_L01_0028F110[i],
+                            0.014000000432133675f, 0.024000000208616257f, 0.8000000715255737f);
+                        *(f32 *)(*children + 0xF8) = func_0038DAB8(*(f32 *)(*children + 0xF8), 0.3f);
+                        *(f32 *)(*children + 0xF0) = func_0038DAB8(*(f32 *)(*children + 0xF0), 0.1f);
+                        *(f32 *)(*children + 0xF4) = func_0038DAB8(*(f32 *)(*children + 0xF4), -0.2f);
+                        *(f32 *)(*children + 0x2C) *= 0.9519999623298645f;
+                        func_0038D308(*children + 0xC0, *children + 0xF0);
+                    }
+                }
+            }
+            *(f32 *)(((u8 *)D_L01_0028F0C0[i]) + 0xF8) = func_0038DAB8(*(f32 *)(((u8 *)D_L01_0028F0C0[i]) + 0xF8), 0.3f);
+            *(f32 *)(((u8 *)D_L01_0028F0C0[i]) + 0xF0) = func_0038DAB8(*(f32 *)(((u8 *)D_L01_0028F0C0[i]) + 0xF0), 0.1f);
+            *(f32 *)(((u8 *)D_L01_0028F0C0[i]) + 0xF4) = func_0038DAB8(*(f32 *)(((u8 *)D_L01_0028F0C0[i]) + 0xF4), -0.2f);
+            func_0038D308(((u8 *)D_L01_0028F0C0[i]) + 0xC0, ((u8 *)D_L01_0028F0C0[i]) + 0xF0);
+            func_003C7C38(((u8 *)D_L01_0028F0C0[i]));
+            if (((u8 *)D_L01_0028F0C0[i]) && (func_0038CF00(((u8 *)D_L01_0028F0C0[i]) + 0x10, (vars + 0x10)) < 0.1f ||
+                *(s32 *)(hero_00363690() + 0x25C4) == 0x35 || *(s32 *)(hero_00363690() + 0x25C4) == 0x36)) {
+                u8 *record;
+                *(u16 *)(((u8 *)D_L01_0028F0C0[i]) + 0x34) &= 0xFFFD;
+                record = (u8 *)func_00382348((Moby_3631C8 *)((u8 *)D_L01_0028F0C0[i]));
+                if (record) {
+                    record[0x2E] = 1;
+                    record[0x30] = 1;
+                    if ((u32)D_L01_001D7BE0.val < 41) {
+                        if (D_L01_001D7BE0.val != 9) D_00142DE0.total += func_L01_00444350();
+                    } else if (D_L01_001D7BE0.val != 9) {
+                        u32 id = *(u16 *)(((u8 *)D_L01_0028F0C0[i]) + 0xB2);
+                        s32 packed = D_001BBE90[((s16)id >> 1) + (D_001D545C_00363690.val << 10)];
+                        s32 bonus = (D_00142698[0] + 49) / 50;
+                        s32 reward;
+                        if (((id & 1) && ((packed >> 4) & 8)) || (!(id & 1) && (packed & 8)))
+                            reward = func_L01_004006C8(&D_L01_001D60E0, *(u16 *)(((u8 *)D_L01_0028F0C0[i]) + 0xB6), *(s16 *)(((u8 *)D_L01_0028F0C0[i]) + 0xB2));
+                        else
+                            reward = func_L01_004006C8(&D_L01_001D60D8, *(u16 *)(((u8 *)D_L01_0028F0C0[i]) + 0xB6), *(s16 *)(((u8 *)D_L01_0028F0C0[i]) + 0xB2));
+                        reward <<= hero_00363690()[0x28C8];
+                        if (func_L01_0041A4F0()) {
+                            f32 value = reward;
+                            s32 r = (D_001D545C != 7 || !D_0014275B[0]) ? (s32)(value * D_L01_002F1600[D_001D545C]) : (s32)(value * D_L01_001DAA34);
+                            reward = r;
+                        }
+                        D_00142DE0.total += reward + bonus;
+                    }
+                }
+                if (func_003C4B50((Moby_3631C8 *)((u8 *)D_L01_0028F0C0[i]))) {
+                    u8 *m = ((u8 *)D_L01_0028F0C0[i]);
+                    u8 *p;
+                    qzero(m + 0xF0);
+                    m[0xA8] = 255;
+                    *(f32 *)(m + 0x2C) = *(f32 *)(*(u8 **)(m + 0x24) + 0x24);
+                    p = *(u8 **)(m + 0x68);
+                    *(s32 *)(p + 0x12C) = 0;
+                    if (*(u8 **)(p + 0xD0)) {
+                        u8 *child = *(u8 **)(*(u8 **)(p + 0xD0) + 0x68);
+                        *(u32 *)(child + 0xDC) |= 0x14;
+                    }
+                    func_L01_0033D0E8(m);
+                }
+                func_L01_00363468(self);
+                func_003A52A0_00363690(1, 0, self);
+                { Gun_00361AC0 *g = &D_L01_002C5600[D_001425C0[0x87]]; if (g->kind >= 4) func_L01_00451FB8(0x11F4, 1, -1, 0); else func_L01_00451FB8(0x11F3, 1, -1, 0); }
+                D_L01_0028F0C0[i] = 0;
+            }
+        }
+        i = next;
+    }
+}
+/* localdecomp:end func_L01_00363690 */
 
 /* localdecomp:start func_L01_00363BF0 */
 extern u8 *D_L01_001E0028_00363BF0;
