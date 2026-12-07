@@ -360,6 +360,9 @@ misses of that round.
   - A wrong slot order means a different `N`. Natural shapes that add early RTL which jump2 later merges
     can move it: an if/else-if chain of failure tests that each do the same clear, or early-out gotos.
     This is how `func_L01_00370A48` was matched.
+  - A loop's form can move it too: `while (1.0f < a) { a -= 1.0f; }` gives gcse two more insns than
+    `for (; 1.0f < a; a -= 1.0f) { }`, and the final code is the same. In NTSC-U `func_L01_00396A20`
+    the `for` form takes `N` from 793 to 791 and puts two spill slots back in retail's order (9 to 0).
   - Measure `N` from a `-dG` dump.
   - `-g` doesn't change it (tested).
   - SYMBOL_REF hashes come from the name, so symbol names decide some register rotations
