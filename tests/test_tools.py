@@ -295,9 +295,9 @@ class EntryPointTest(unittest.TestCase):
 
     def test_progress_table(self):
         import progress
-        row = {"C": 6, "ASM_FUNC": 1, "LINKER_REMNANT": 1, "INCLUDE_ASM": 2}
+        row = {"C": 6, "ASM_FUNC": 1, "LINKER_REMNANT": 1, "DNAS_KEY_TABLE": 1, "INCLUDE_ASM": 2}
         text = progress.text_table([("frontbin", row)])
-        self.assertIn("| frontbin | 10 | 8 (80.0%) | 6 | 1 | 1 | 2 |", text)
+        self.assertIn("| frontbin | 11 | 9 (81.8%) | 6 | 1 | 1 | 1 | 2 |", text)
 
     def test_one_flag_line_per_source_file(self):
         import srcfiles
@@ -325,7 +325,8 @@ class ByteMatchNamesTest(unittest.TestCase):
                 "/* localdecomp:end func_L01_00300100 */\n"
                 'INCLUDE_ASM("path", func_L01_00300200);\n'
                 'ASM_FUNC("path", func_00300300);\n'
-                'LINKER_REMNANT("path", func_00300400);\n',
+                'LINKER_REMNANT("path", func_00300400);\n'
+                'DNAS_KEY_TABLE("path", func_L39_00300480);\n',
                 newline="\n",
             )
             (source / "functions.s").write_text(
@@ -338,7 +339,7 @@ class ByteMatchNamesTest(unittest.TestCase):
                 self.assertEqual(
                     gen_bytematch_names.source_names(),
                     {"func_L01_00300100", "func_L01_00300200", "func_00300300",
-                     "func_00300400", "func_00300600"},
+                     "func_00300400", "func_L39_00300480", "func_00300600"},
                 )
 
 

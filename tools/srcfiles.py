@@ -130,7 +130,7 @@ def declaration_statements(chunk):
             stmt = []
             if not text:
                 pass
-            elif text.startswith(("INCLUDE_ASM", "INCLUDE_RODATA", "ASM_FUNC", "LINKER_REMNANT",
+            elif text.startswith(("INCLUDE_ASM", "INCLUDE_RODATA", "ASM_FUNC", "LINKER_REMNANT", "DNAS_KEY_TABLE",
                                   "TEXT_PADDING", "TEXT_FILL", "__asm__", "asm(", "asm (")):
                 pass
             elif text.startswith(("extern", "typedef", "register")) or \
@@ -228,7 +228,7 @@ def _split_top(s):
 _PAD = r"(?:[ \t\r\n]*^TEXT_PADDING\(\w+\);[^\n]*\n?)?"
 BLOCK_RE = re.compile(
     r"(/\* localdecomp:start (func_[0-9A-Fa-f]{8}) \*/.*?/\* localdecomp:end \2 \*/\n?" + _PAD + ")"
-    r"|(^(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT)\(\"[^\"]*\",\s*(func_[0-9A-Fa-f]{8})\);[^\n]*\n?"
+    r"|(^(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\(\"[^\"]*\",\s*(func_[0-9A-Fa-f]{8})\);[^\n]*\n?"
     r"(?:INCLUDE_RODATA\(\"[^\"]*\",\s*\w+\);[^\n]*\n?)*" + _PAD + ")", re.S | re.M)
 
 
@@ -299,7 +299,7 @@ def iter_all(files=None, root=ROOT):
 
 def is_own_chunk(body, name):
     return ("localdecomp:start " + name) in body or bool(
-        re.search(r"(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT)\([^)]*\b%s\)" % re.escape(name), body))
+        re.search(r"(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\([^)]*\b%s\)" % re.escape(name), body))
 
 
 def find_function(name, files=None, root=ROOT):

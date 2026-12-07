@@ -385,7 +385,7 @@ def source_of(program, name):
             if f.endswith(".c"):
                 text = open(os.path.join(d, f), errors="ignore").read()
                 if re.search(r"\b%s\b" % name, text) and (
-                        re.search(r'(INCLUDE_ASM|ASM_FUNC)\("[^"]*",\s*%s\)' % name, text)
+                        re.search(r'(INCLUDE_ASM|ASM_FUNC|DNAS_KEY_TABLE)\("[^"]*",\s*%s\)' % name, text)
                         or re.search(r"^[^\n;]*\b%s\s*\([^;]*\)\s*\{" % name, text, re.M)):
                     return os.path.join(d, f)
     return None

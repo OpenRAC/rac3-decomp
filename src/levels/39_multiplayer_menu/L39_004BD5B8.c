@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dnas.h"
 
 /* declared by functions of L39_004BCDE0.c, which this file was cut from */
 typedef struct S_004BCDE0 {
@@ -282,4 +283,4 @@ s32 func_L39_004BE260(s32 p, s32 end, s32 base, s32 n, s32 list)
 }
 /* localdecomp:end func_L39_004BE260 */
 
-INCLUDE_ASM("asm/levels", func_L39_004BE388);
+DNAS_KEY_TABLE("asm/levels", func_L39_004BE388);

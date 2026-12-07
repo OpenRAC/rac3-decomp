@@ -48,7 +48,7 @@ ADDRESS_NAME = re.compile(r"^(?:func|D|jtbl)_([0-9A-Fa-f]{8})(?:_[A-Za-z0-9]+)*$
 LEVEL_NAME = re.compile(r"^(?:func|D)_L(\d\d)_([0-9A-F]{8})(?:_[A-Za-z0-9]+)*$")
 C_MARKER = re.compile(r"localdecomp:start func_([0-9A-F]{8}) ")
 FUNCTION_MARK = re.compile(r"(localdecomp:start )func_([0-9A-F]{8}) "
-                           r"|^(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT)\(\"[^\"]*\",\s*func_([0-9A-F]{8})\)", re.M)
+                           r"|^(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\(\"[^\"]*\",\s*func_([0-9A-F]{8})\)", re.M)
 SKIP = (".reginfo", ".mdebug", ".comment", ".note", ".pdr", ".gnu", ".gptab")
 # gcc's read-only data (`.rdata`, which the assembler names .rodata): in level C, switch jump tables
 RODATA = (".rodata", ".rdata")

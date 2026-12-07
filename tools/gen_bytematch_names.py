@@ -35,7 +35,7 @@ TABLES = {
 }
 C_OWNER = re.compile(
     r"^[ \t]*(?:/\*[ \t]*localdecomp:start[ \t]+|"
-    r'(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT)\([ \t]*"[^"\n]*",[ \t]*)'
+    r'(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\([ \t]*"[^"\n]*",[ \t]*)'
     r"(func_\w+)\b",
     re.MULTILINE,
 )

@@ -16,7 +16,8 @@ Counted once, as rac1-decomp and rac2-decomp count them:
   - a core program's functions are the inventory's (rac1-decomp's way of finding them, from the
     binary: docs/build/levels.md, "Counting functions"), each in the source file that holds its start;
     a function is final when every source entry it covers is final source (C, hand-written
-    assembly ASM_FUNC, or LINKER_REMNANT); a linker remnant is final as it is;
+    assembly ASM_FUNC, or LINKER_REMNANT); a linker remnant is final as it is; so are level 39's
+    two DNAS key tables (DNAS_KEY_TABLE: data, docs/build/dnas.md), on both discs;
   - boot_elf's .text is frontbin's front end linked a second time: a pair of
     config/frontend_pairs.tsv is one function, counted in frontbin's unit (in boot_elf's when
     only boot_elf's copy is final);
@@ -48,13 +49,13 @@ import srcfiles as sf  # noqa: E402
 import targets  # noqa: E402
 
 REPORT = os.path.join(ROOT, "progress", "report.json")
-KIND = re.compile(r'^\s*(INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT)\(')
+KIND = re.compile(r'^\s*(INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\(')
 
 
 @memo.kept()
 def entries(t):
     """[(rel, unit, addr, kind)] for one program, in address order (kind: C, ASM_FUNC,
-    LINKER_REMNANT or INCLUDE_ASM)."""
+    LINKER_REMNANT, DNAS_KEY_TABLE or INCLUDE_ASM)."""
     out = []
     for rel, _ in sf.read_file_list(t.path("files")):
         _, _, chunks = sf.split_file(sf.read_source(rel))
@@ -227,7 +228,7 @@ def report():
     return {"version": 2, "measures": top, "categories": cats, "units": units}, table
 
 
-KINDS = ("C", "ASM_FUNC", "LINKER_REMNANT", "INCLUDE_ASM")
+KINDS = ("C", "ASM_FUNC", "LINKER_REMNANT", "DNAS_KEY_TABLE", "INCLUDE_ASM")
 
 
 # --- the NTSC-U report (--version us; docs/build/versions.md) -----------------------------------------
@@ -268,7 +269,9 @@ def report_us():
         if r["us"] == "-" or r["status"] in ("none", "asm", "us-only"):
             continue
         key = (r["program"], r["us"])
-        done = r["status"] == "match"
+        # a DNAS key table: the NTSC-U row in its place is that disc's own table (its ids and
+        # offsets are its link's), final there as the PAL one is (docs/build/dnas.md)
+        done = r["status"] == "match" or r["state"] == "DNAS_KEY_TABLE"
         if done and r["state"] == "C" and built is not None:
             # C counts when every NTSC-U program that has it builds it from C (config/us/built.tsv)
             source_name = r["pal"]
@@ -375,14 +378,14 @@ def report_us():
 
 
 def text_table(rows):
-    lines = ["| Program | Functions | Final source | in C | ASM_FUNC | LINKER_REMNANT | INCLUDE_ASM |",
-             "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    lines = ["| Program | Functions | Final source | in C | ASM_FUNC | LINKER_REMNANT | DNAS_KEY_TABLE | INCLUDE_ASM |",
+             "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for name, c in rows:
         total = sum(c.values())
         done = total - c["INCLUDE_ASM"]
-        lines.append("| %s | %d | %d (%.1f%%) | %d | %d | %d | %d |" % (
+        lines.append("| %s | %d | %d (%.1f%%) | %d | %d | %d | %d | %d |" % (
             name, total, done, 100.0 * done / total if total else 0, c["C"], c["ASM_FUNC"],
-            c["LINKER_REMNANT"], c["INCLUDE_ASM"]))
+            c["LINKER_REMNANT"], c["DNAS_KEY_TABLE"], c["INCLUDE_ASM"]))
     return "\n".join(lines)
 
 

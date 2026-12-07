@@ -28,7 +28,7 @@ import srcfiles  # noqa: E402
 import targets  # noqa: E402
 ENTRY = re.compile(
     r'(?:/\* localdecomp:start (func_[0-9A-F]{8}) \*/)'
-    r'|(?:^(INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT)\("([^"]+)",\s*(func_[0-9A-F]{8})\);)', re.M)
+    r'|(?:^(INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\("([^"]+)",\s*(func_[0-9A-F]{8})\);)', re.M)
 SIZE = re.compile(r'nonmatching\s+(func_[0-9A-F]{8}),\s*0x([0-9A-Fa-f]+)')
 NOP = re.compile(r'^\s*/\* [0-9A-F]+ [0-9A-F]{8} 00000000 \*/\s+nop\s*$')
 

@@ -199,4 +199,15 @@
         "\tla\t%0,8b\n" \
         "\t.set\tpop" : "=r" (var))
 
+/* DNAS_KEY_TABLE("asm/levels", NAME): one of the library's two key tables, which the catalogue
+ * lists as functions (func_L39_004BE388 and func_L39_00509558; on NTSC-U func_L39_004BE188 and
+ * func_L39_00509358). Each is data in .text, read by the library's C: a count, the key ids sorted,
+ * and for each id the offsets (in an object file of the original link) of the words the cipher
+ * leaves alone. Sony's tool drew the ids at random and the offsets are the objects' before the
+ * link, so no source can produce them. The table's .s, made from your own disc by
+ * tools/setup_asm.py and never committed, is final as it is, like a LINKER_REMNANT's
+ * (include_asm.h's ASM_FUNC assembles it). Only these two, never a function (docs/build/dnas.md,
+ * "The key tables"). */
+#define DNAS_KEY_TABLE(FOLDER, NAME) ASM_FUNC(FOLDER, NAME)
+
 #endif

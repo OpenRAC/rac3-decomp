@@ -17,11 +17,12 @@ the bytes differ, is in src/us/ (config/us/text_parts.txt).
    (level_catalogue.pair_in_order(), as boot_elf's front end is paired with frontbin). Levels:
    catalogue row against catalogue row (config/levels/functions.tsv, config/us/levels/
    functions.tsv) with the same identity and size; copies in canonical order.
-2. **Status on NTSC-U.** A PAL function with final source (C, ASM_FUNC, LINKER_REMNANT) and a
+2. **Status on NTSC-U.** A PAL function with final source (C, ASM_FUNC, LINKER_REMNANT,
+   DNAS_KEY_TABLE) and a
    twin is `match` when, for C, the stock checker gives MATCH at the twin's place
    (`tools/check.py --version us`: its file's flags, its file's context, the names as the NTSC-U
-   disc has them; a name whose NTSC-U value is not known is masked). ASM_FUNC and LINKER_REMNANT
-   are final source on both discs by their twin's code. A C function that does not check is
+   disc has them; a name whose NTSC-U value is not known is masked). ASM_FUNC, LINKER_REMNANT and
+   DNAS_KEY_TABLE are final source on both discs by their twin's code. A C function that does not check is
    `nomatch` (its diff count gives the closeness), a twin of INCLUDE_ASM is `asm`, a PAL function
    with no twin is `none` (its NTSC-U counterpart, if any, has other bytes: src/us/). A near
    miss of nonmatching/ with a twin is `near`, with the closeness it checks to there.
@@ -55,7 +56,7 @@ import version  # noqa: E402
 
 MAP = version.cfg("map.tsv", v="us")
 CORE = ("frontbin", "boot_elf", "i5bootn")
-FINAL = ("C", "ASM_FUNC", "LINKER_REMNANT")
+FINAL = ("C", "ASM_FUNC", "LINKER_REMNANT", "DNAS_KEY_TABLE")
 HEAD = """# PAL's functions on the NTSC-U disc (tools/version_map.py --write; docs/build/versions.md): PAL name,
 # program (frontbin, boot_elf, i5bootn or levels), NTSC-U name, NTSC-U place (level:address or
 # address), size, PAL state, status on NTSC-U (match, nomatch, asm, near; differs: no function has
@@ -994,7 +995,7 @@ def write(a):
             twin_name = ("func_%08X" % b) if b is not None else "-"
             place = "%08X" % b if b is not None else "-"
         h = hashes.get(rel, "-") if state == "C" else "-"
-        status = "none" if twin_name == "-" else ("match" if state in ("ASM_FUNC", "LINKER_REMNANT") else
+        status = "none" if twin_name == "-" else ("match" if state in FINAL[1:] else
                                                "asm" if state == "INCLUDE_ASM" else "check")
         rows.append({"pal": name, "program": program, "us": twin_name, "place": place, "size": size,
                      "state": state, "status": status, "closeness": 100.0 if status == "match" else 0.0,

@@ -503,11 +503,11 @@ def main():
     temps, final_src, names, c_count = [], [], set(), 0
     for u in t.units:
         text = srcfiles.read_all(ROOT, [(r, s) for r, s in files if u.contains(s)]).encode("utf-8", "surrogateescape")
-        final_src += re.findall(rb'(?:ASM_FUNC|LINKER_REMNANT)\("([^"]+)",\s*(func_[0-9A-Fa-f]{8})\)', text)
+        final_src += re.findall(rb'(?:ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\("([^"]+)",\s*(func_[0-9A-Fa-f]{8})\)', text)
         # Functions already written as C have no INCLUDE_ASM, so splat would skip them.
         # localdecomp builds its function list (and the progress numbers) from the .s
         # files, so list them in the temporary file too: every function gets its .s.
-        have = set(re.findall(rb'(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT)\("[^"]+",\s*(func_[0-9A-Fa-f]{8})\)', text))
+        have = set(re.findall(rb'(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\("[^"]+",\s*(func_[0-9A-Fa-f]{8})\)', text))
         c_names = set(re.findall(rb"localdecomp:start (func_[0-9A-F]{8})", text))
         c_names |= set(re.findall(rb"(?m)^[A-Za-z_][\w \*]*?\b(func_[0-9A-F]{8})\s*\([^;{]*\)[^;{]*\{", text))
         c_names = {n for n in c_names - have if u.contains(int(n[5:], 16))}
@@ -518,7 +518,7 @@ def main():
         # only called, declared extern or mentioned in a comment isn't a boundary: it can
         # be another target's function or a label inside a function.
         names |= {int(n[5:], 16) for n in have | c_names if u.contains(int(n[5:], 16))}
-        body = re.sub(rb'(?:ASM_FUNC|LINKER_REMNANT)\("[^"]+",', b'INCLUDE_ASM("%s",' % u.asm_dir.encode(), text)
+        body = re.sub(rb'(?:ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\("[^"]+",', b'INCLUDE_ASM("%s",' % u.asm_dir.encode(), text)
         temps.append((os.path.join(ROOT, t.splat_src, u.name + ".c"), body + stubs))
     print("%d functions are already C; adding temporary stubs so each gets a .s" % c_count)
 

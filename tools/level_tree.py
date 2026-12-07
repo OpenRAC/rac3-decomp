@@ -63,7 +63,7 @@ ASM = "asm/levels"            # the INCLUDE_ASM folder in src/levels/; a level's
 BASE_FLAGS = "-O2 -G8 -fopt-stack -mno-check-zero-division"
 FILE_BYTES = 0x8000
 NL = "\r\n"                   # the repo's sources are CRLF
-MARKER = re.compile(r'^(INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT)\("[^"]*",\s*(func_\w+)\);', re.M)
+MARKER = re.compile(r'^(INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\("[^"]*",\s*(func_\w+)\);', re.M)
 
 
 def stem(name):
@@ -140,7 +140,7 @@ def read_parts():
 
 BLOCK = re.compile(
     r"(/\* localdecomp:start (func_\w+) \*/.*?/\* localdecomp:end \2 \*/[^\n]*\n?)"
-    r"|(^(INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT)\(\"[^\"]*\",\s*(func_\w+)\);[^\n]*\n?)", re.S | re.M)
+    r"|(^(INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\(\"[^\"]*\",\s*(func_\w+)\);[^\n]*\n?)", re.S | re.M)
 FRONT_END = re.compile(r"\b(func_[0-9A-F]{8})(?:_[A-Za-z0-9]+)*\b")
 
 
@@ -578,7 +578,7 @@ def fill_gaps(number):
     _, secs = levels.read_elf(data)
     base, size, _, text = secs[-1]
     # every function of the tree, C too (a C function's place ends the .s before it)
-    rx = re.compile(r'(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT)\("([^"]+)",\s*(func_[0-9A-F]{8})\);'
+    rx = re.compile(r'(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\("([^"]+)",\s*(func_[0-9A-F]{8})\);'
                     r'|/\* localdecomp:start ()(func_[0-9A-F]{8}) \*/')
     order = []
     for line in open(t.path("files")):

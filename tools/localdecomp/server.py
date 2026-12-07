@@ -621,17 +621,20 @@ class Project:
             store_path.write_text(recovered)
             return recovered
 
-        # Final assembly (ASM_FUNC / LINKER_REMNANT in its source file) has no C
+        # Final assembly (ASM_FUNC / LINKER_REMNANT / DNAS_KEY_TABLE in its source file) has no C
         # to write. Say so instead of offering a blank TODO template.
         text_c = self.all_src_text()
         m_src = re.search(
-            rf'^(ASM_FUNC|LINKER_REMNANT)\("([^"]+)",\s*{re.escape(name)}\s*\);',
+            rf'^(ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\("([^"]+)",\s*{re.escape(name)}\s*\);',
             text_c, re.MULTILINE)
         if m_src:
             macro, folder = m_src.group(1), m_src.group(2)
             if macro == "LINKER_REMNANT":
                 why = ("the leftover last instruction (plus alignment nop) of a function\n"
                        " * the original linker stripped as unused. It is not source code.")
+            elif macro == "DNAS_KEY_TABLE":
+                why = ("a key table of level 39's DNAS library: data in .text, ids and\n"
+                       " * block offsets of the original link (docs/build/dnas.md). It is not code.")
             else:
                 why = ("hand-written assembly in the original game, so its .s file\n"
                        " * is the source.")
@@ -701,9 +704,9 @@ class Project:
         """
         src = self.src_file_for(name)
         if src.exists() and re.search(
-                rf'^(?:ASM_FUNC|LINKER_REMNANT)\([^)]*,\s*{re.escape(name)}\s*\);',
+                rf'^(?:ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\([^)]*,\s*{re.escape(name)}\s*\);',
                 src.read_text(), re.MULTILINE):
-            raise BuildError("save", f"{name} is final assembly (ASM_FUNC / LINKER_REMNANT); "
+            raise BuildError("save", f"{name} is final assembly (ASM_FUNC / LINKER_REMNANT / DNAS_KEY_TABLE); "
                              "there is no C to save for it")
         self._func_store_path(name).write_text(c_source)
 

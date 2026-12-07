@@ -108,7 +108,7 @@ def image(path):
 
 
 # ------------------------------------------------------------------ C scanning
-ASM_MARK = re.compile(r"\b(INCLUDE_ASM|INCLUDE_ASM_[A-Z_]+|ASM_FUNC|LINKER_REMNANT|GLOBAL_ASM|INCLUDE_ASM_FUNC)\b")
+ASM_MARK = re.compile(r"\b(INCLUDE_ASM|INCLUDE_ASM_[A-Z_]+|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE|GLOBAL_ASM|INCLUDE_ASM_FUNC)\b")
 DEF_TAIL = re.compile(r"([A-Za-z_$][A-Za-z0-9_$]*)\s*\(([^;{}]*)\)\s*(?:__attribute__\s*\(\(.*?\)\)\s*)*$", re.S)
 
 

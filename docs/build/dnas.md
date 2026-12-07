@@ -83,8 +83,8 @@ Everything else in the stubs follows: `k1 = k2 ^ len`, `k2e`, `k3e = k3 | 1`,
 
 **These two tables are the one exception to "never commit game data"** (the lead maintainer's
 ruling, 2026-11-14): 1,680 words per disc that no source can produce. Nothing else from a disc
-is committed: not the plaintext, not the key tables (they are plain data in `.text` and stay
-assembly), not the ciphertext.
+is committed: not the plaintext, not the key tables (plain data in `.text`, final as assembly:
+[The key tables](#the-key-tables)), not the ciphertext.
 
     python3 tools/dnas_blocks.py --write                 # the PAL table, from baserom/levels/
     python3 tools/dnas_blocks.py --version us --write    # NTSC-U's, from baserom/us/levels/
@@ -339,6 +339,41 @@ sequence as one asm statement that loads the table's address into `var`:
   from `--show`'s words (little-endian) up to the length the DER header gives.
 
 Both functions written with it check `MATCH` on both discs and build to `MATCH` in level 39.
+
+## The key tables
+
+Each library has one key table in `.text`, where the catalogue has a function:
+
+| Library | PAL | NTSC-U |
+| --- | --- | --- |
+| first (driver `func_L39_004BD350`) | `func_L39_004BE388`, 2,220 bytes | `func_L39_004BE188`, same layout, that disc's ids |
+| second (driver `func_L39_004F7890`) | `func_L39_00509558`, 2,208 bytes | `func_L39_00509358`, the same bytes |
+
+A table is a count, then `count` pairs (key id, offset of its entry), sorted by key id, then the
+entries: the block's offset in its object file's `.text`, a number `n`, and the `n` offsets (in
+that object too) of the words the cipher leaves alone, in the order the assembler wrote the
+object's relocations. The library's C reads them as data
+(`func_L39_004BD428` and `func_L39_004F7968` search them). They are not functions:
+
+- no code: no call, jump or branch of either library goes into them (the only words that decode
+  as branches toward them are encrypted words and stub filler);
+- the ids are the blocks' `k3` with the direction bit clear, which Sony's tool drew at random
+  (the words of [the tables above](#what-a-build-cannot-compute-the-tables)), and the offsets are
+  positions in the library's object files before the link (five of the 101 entries match no block
+  of the program). None of that is in any source.
+
+So they are not C, and the build cannot make them: their words would have to be committed, which
+the "never commit game data" rule forbids. They are final as assembly, with their own macro:
+
+    DNAS_KEY_TABLE("asm/levels", func_L39_004BE388);
+
+`DNAS_KEY_TABLE` (`include/dnas.h`) assembles the table's `.s` as `ASM_FUNC` does. The
+`.s` is not committed: `tools/setup_asm.py` makes it from your own disc, as it makes every other
+`.s`, and moves it with the `ASM_FUNC` and `LINKER_REMNANT` ones. Only the macro's line is in the
+repository. `tools/progress.py` counts both tables as final on both discs (NTSC-U's
+`func_L39_004BE188` too, although its bytes differ: it is that disc's table, in the same
+place), `tools/todo.py` no longer lists them and localdecomp refuses to save C for them. They
+are not functions to match: don't try.
 
 ## What is not covered yet
 
