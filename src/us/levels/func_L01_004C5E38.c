@@ -213,8 +213,8 @@ extern s32 fe_func_003A0EC0(s32, s32, s32, s32, u8 *);
 typedef int Q_004C9500 __attribute__((mode(TI)));
 typedef struct { u8 p0[0x24]; s32 f24; u8 p28[0x44]; s32 f6C; u8 p70[0x24]; s32 f94; } S_004C9500;
 extern s32 D_L01_001DB044;
-extern s32 D_L01_001DB028;
-extern s32 D_L01_001DB024;
+extern s32 D_L01_001DB028_004C5E38;
+extern s32 D_L01_001DB024_004C5E38;
 typedef struct {
     s16 state;
     s16 timer;
@@ -274,10 +274,10 @@ typedef struct {
     s16 fade;
 } Ctl_004C99F8;
 extern Ctl_004C99F8 D_L01_001E1180 __attribute__((section(".sdata")));
-extern s32 D_L01_001DB024;
-__asm__(".extern D_L01_001DB024, 4");
-extern s32 D_L01_001DB028;
-__asm__(".extern D_L01_001DB028, 4");
+extern s32 D_L01_001DB024_004C5E38;
+__asm__(".extern D_L01_001DB024_004C5E38, 4");
+extern s32 D_L01_001DB028_004C5E38;
+__asm__(".extern D_L01_001DB028_004C5E38, 4");
 extern s32 D_L01_001DB044;
 __asm__(".extern D_L01_001DB044, 4");
 extern s32 D_L01_001DB048;
@@ -325,18 +325,18 @@ void func_L01_004C5E38(void) {
     switch (D_L01_001E1180.state) {
     case 0:
         if (fe_func_0038CB00(&D_L01_001E1180.timer)) {
-            if (D_L01_001DB024 != 0) {
+            if (D_L01_001DB024_004C5E38 != 0) {
                 s = &D_001CCFD0;
                 if (!(s->mode0 == 0 && s->mode1 == 3 && s->position < 7000)) {
-                    if (D_L01_001DB028++ < 19) goto wait;
+                    if (D_L01_001DB028_004C5E38++ < 19) goto wait;
                 }
             }
             s = &D_001CCFD0;
-            if (s->mode0 == 0 && s->mode1 == 3 && s->position < 7000 && D_L01_001DB024 != 0) {
+            if (s->mode0 == 0 && s->mode1 == 3 && s->position < 7000 && D_L01_001DB024_004C5E38 != 0) {
                 fe_func_003A1798();
-                D_L01_001DB024 = 0;
+                D_L01_001DB024_004C5E38 = 0;
             }
-            D_L01_001DB028 = 0;
+            D_L01_001DB028_004C5E38 = 0;
             D_L01_001E2900.position[0] = 25.0f;
             D_L01_001E2900.position[1] = 25.0f;
             D_L01_001E2900.position[2] = 900.0f;

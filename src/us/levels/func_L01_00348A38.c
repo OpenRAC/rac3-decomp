@@ -95,30 +95,30 @@ typedef struct {
     u8 pad3C[4];
 } Sprite_003493C8;
 
-__asm__(".extern D_L01_001DD3D8, 4");
-__asm__(".extern D_L01_001DD3DC, 4");
-__asm__(".extern D_L01_001DD3E0, 4");
-__asm__(".extern D_L01_001DD3E4, 4");
-__asm__(".extern D_L01_001DD3E8, 4");
-__asm__(".extern D_L01_001DD3EC, 4");
-__asm__(".extern D_L01_001DD3F0, 4");
-__asm__(".extern D_L01_001DD3F4, 4");
-__asm__(".extern D_L01_001DD408, 4");
-__asm__(".extern D_L01_001DD40C, 4");
-__asm__(".extern D_L01_001DD410, 4");
-__asm__(".extern D_L01_001DD414, 4");
-extern s32 D_L01_001DD3D8;
-extern s32 D_L01_001DD3DC;
-extern f32 D_L01_001DD3E0;
-extern f32 D_L01_001DD3E4;
-extern f32 D_L01_001DD3E8;
-extern f32 D_L01_001DD3EC;
-extern f32 D_L01_001DD3F0;
-extern f32 D_L01_001DD3F4;
-extern f32 D_L01_001DD408;
-extern f32 D_L01_001DD40C;
-extern f32 D_L01_001DD410;
-extern f32 D_L01_001DD414;
+__asm__(".extern D_L01_001DD3D8_00348A38, 4");
+__asm__(".extern D_L01_001DD3DC_00348A38, 4");
+__asm__(".extern D_L01_001DD3E0_00348A38, 4");
+__asm__(".extern D_L01_001DD3E4_00348A38, 4");
+__asm__(".extern D_L01_001DD3E8_00348A38, 4");
+__asm__(".extern D_L01_001DD3EC_00348A38, 4");
+__asm__(".extern D_L01_001DD3F0_00348A38, 4");
+__asm__(".extern D_L01_001DD3F4_00348A38, 4");
+__asm__(".extern D_L01_001DD408_00348A38, 4");
+__asm__(".extern D_L01_001DD40C_00348A38, 4");
+__asm__(".extern D_L01_001DD410_00348A38, 4");
+__asm__(".extern D_L01_001DD414_00348A38, 4");
+extern s32 D_L01_001DD3D8_00348A38;
+extern s32 D_L01_001DD3DC_00348A38;
+extern f32 D_L01_001DD3E0_00348A38;
+extern f32 D_L01_001DD3E4_00348A38;
+extern f32 D_L01_001DD3E8_00348A38;
+extern f32 D_L01_001DD3EC_00348A38;
+extern f32 D_L01_001DD3F0_00348A38;
+extern f32 D_L01_001DD3F4_00348A38;
+extern f32 D_L01_001DD408_00348A38;
+extern f32 D_L01_001DD40C_00348A38;
+extern f32 D_L01_001DD410_00348A38;
+extern f32 D_L01_001DD414_00348A38;
 extern char *func_L01_00454190(s32, s32);
 extern Info *func_L01_004541C0(s32, s32);
 extern s32 fe_func_00382498(s32, s32);
@@ -127,8 +127,8 @@ extern f32 fe_func_003824E0(f32, f32);
 extern f32 func_L01_00440918(f32, f32);
 
 /* flux_trail_sprite_add: lays one of the Flux Rifle shot's trail sprites (twice a frame from
-   V3) at pos, in the first free of the gun's 120: a life of 45-60 frames (D_L01_001DD3D8,
-   D_L01_001DD3DC); a random roll, a spin of 1-4 degrees a
+   V3) at pos, in the first free of the gun's 120: a life of 45-60 frames (D_L01_001DD3D8_00348A38,
+   D_L01_001DD3DC_00348A38); a random roll, a spin of 1-4 degrees a
    frame either way, sizes 0.3-0.5 growing 0.75-1.25, a swing of 1-2 degrees a frame and
    0.1-0.25 at 0x38. */
 void func_L01_00348A38(Moby *shot, s128 *pos)
@@ -146,17 +146,17 @@ void func_L01_00348A38(Moby *shot, s128 *pos)
         if (sprite->active == 0) {
             sprite->active = 1;
             *(s128 *)sprite->pos = *pos;
-            sprite->life = fe_func_00382498(D_L01_001DD3D8, D_L01_001DD3DC);
+            sprite->life = fe_func_00382498(D_L01_001DD3D8_00348A38, D_L01_001DD3DC_00348A38);
             sprite->per_tick = 1.0f / sprite->life;
             sprite->roll = fe_func_00382538();
-            sprite->spin = func_L01_00440918(D_L01_001DD3E0, D_L01_001DD3E4) * 0.017453292f;
-            sprite->size_a = fe_func_003824E0(D_L01_001DD3E8, D_L01_001DD3EC);
-            sprite->grow_a = fe_func_003824E0(D_L01_001DD3F0, D_L01_001DD3F4);
-            sprite->size_b = fe_func_003824E0(D_L01_001DD3E8, D_L01_001DD3EC);
-            sprite->grow_b = fe_func_003824E0(D_L01_001DD3F0, D_L01_001DD3F4);
+            sprite->spin = func_L01_00440918(D_L01_001DD3E0_00348A38, D_L01_001DD3E4_00348A38) * 0.017453292f;
+            sprite->size_a = fe_func_003824E0(D_L01_001DD3E8_00348A38, D_L01_001DD3EC_00348A38);
+            sprite->grow_a = fe_func_003824E0(D_L01_001DD3F0_00348A38, D_L01_001DD3F4_00348A38);
+            sprite->size_b = fe_func_003824E0(D_L01_001DD3E8_00348A38, D_L01_001DD3EC_00348A38);
+            sprite->grow_b = fe_func_003824E0(D_L01_001DD3F0_00348A38, D_L01_001DD3F4_00348A38);
             sprite->age = 0;
-            sprite->swing = fe_func_003824E0(D_L01_001DD408, D_L01_001DD40C) * 0.017453292f;
-            sprite->x38 = fe_func_003824E0(D_L01_001DD410, D_L01_001DD414);
+            sprite->swing = fe_func_003824E0(D_L01_001DD408_00348A38, D_L01_001DD40C_00348A38) * 0.017453292f;
+            sprite->x38 = fe_func_003824E0(D_L01_001DD410_00348A38, D_L01_001DD414_00348A38);
             return;
         }
     }

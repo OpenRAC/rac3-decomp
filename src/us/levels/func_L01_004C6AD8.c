@@ -271,18 +271,18 @@ typedef struct {
     u8 padAC[0x44];
     Vec4_004C4AD8 rotation;
 } Moby_004CA088;
-extern Vec4_004C4AD8 D_L01_001E2A40[];
+extern Vec4_004C4AD8 D_L01_001E2A40_004C6AD8[];
 typedef int Q_004CA270 __attribute__((mode(TI)));
 typedef struct { u8 pad[8]; s32 slot; u8 pC[4]; s32 id; u8 p14[0xF0 - 0x14]; } R_004CA270;
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_004CA270;
 typedef struct { u8 pad[0x20]; u8 *moby; u8 pad24[0x50 - 0x24]; } Item_004CA270;
 typedef struct { u8 p[0x11E0]; Item_004CA270 items[7]; u8 gap[0x2614 - 0x1410]; s32 slots[7]; } H_004CA270;
 #include "vu0.h"
-extern Vec4_004C4AD8 D_L01_001E2A40[];
+extern Vec4_004C4AD8 D_L01_001E2A40_004C6AD8[];
 
 /* localdecomp:start func_L01_004C6AD8 */
 #include "vu0.h"
-extern Vec4_004C4AD8 D_L01_001E2A40[];
+extern Vec4_004C4AD8 D_L01_001E2A40_004C6AD8[];
 
 extern f32 D_L01_001DB06C, D_L01_001DB070, D_L01_001DB074, D_L01_001DB078;
 __asm__(".extern D_L01_001DB06C, 4");
@@ -297,11 +297,11 @@ void func_L01_004C6AD8(void) {
     Vec4_004C4AD8 temp, start, end, offset;
     s32 i;
     i=5; do {
-        fe_func_0038CE20(&temp, &D_L01_001E2A40[2], 9.0f);
-        vec_add_ba(&start, &D_L01_001E2A40[0], &temp);
+        fe_func_0038CE20(&temp, &D_L01_001E2A40_004C6AD8[2], 9.0f);
+        vec_add_ba(&start, &D_L01_001E2A40_004C6AD8[0], &temp);
         func_L01_00440A88(&end, 0.1f, 3.0f);
-        fe_func_0038CE20(&temp, &D_L01_001E2A40[2], 3.0f);
-        vec_add_ba(&offset, &D_L01_001E2A40[0], &temp);
+        fe_func_0038CE20(&temp, &D_L01_001E2A40_004C6AD8[2], 3.0f);
+        vec_add_ba(&offset, &D_L01_001E2A40_004C6AD8[0], &temp);
         vec_add_ab(&end, &offset, &end);
         if (D_L01_001E1180.state>=3) {
             func_L01_0031BD78(&start,&end,fe_func_00382498(8,12),D_L01_001DB06C,D_L01_001DB070,D_L01_001DB074,D_L01_001DB078,0x808080,0x808080,0xFF105F,0x1010FF,0x1010FF);

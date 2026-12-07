@@ -148,16 +148,16 @@ extern Pad_004BDF78 *D_001D52FC_sda;
 __asm__(".extern D_001D52FC_sda, 4");
 extern f32 D_L01_001DAC90;
 extern f32 D_L01_001DAD9C;
-extern s32 D_L01_001DABE0;
+extern s32 D_L01_001DABE0_004BA3E0;
 extern s32 D_L01_001DABE8;
 extern s32 D_L01_001DAC18;
 extern s32 D_L01_001D7BE0;
-extern s32 D_L01_001E1008;
+extern s32 D_L01_001E1008_004BA3E0;
 extern s32 D_L01_001E100C;
 extern s32 D_L01_001E1010;
 __asm__(".extern D_L01_001DAC90, 4");
 __asm__(".extern D_L01_001DAD9C, 4");
-__asm__(".extern D_L01_001DABE0, 4");
+__asm__(".extern D_L01_001DABE0_004BA3E0, 4");
 __asm__(".extern D_L01_001DABE8, 4");
 __asm__(".extern D_L01_001DAC18, 4");
 __asm__(".extern D_L01_001D7BE0, 4");
@@ -274,8 +274,8 @@ void func_L01_004BA3E0(void) {
         }
         break;
     case 1:
-        if (D_001D52FC->held & 0x8000) D_L01_001E1008++;
-        else D_L01_001E1008 = 0;
+        if (D_001D52FC->held & 0x8000) D_L01_001E1008_004BA3E0++;
+        else D_L01_001E1008_004BA3E0 = 0;
         if (D_001D52FC->held & 0x2000) D_L01_001E100C++;
         else D_L01_001E100C = 0;
         if (D_L01_002446C0_004BDF78.fade == 0) {
@@ -288,10 +288,10 @@ void func_L01_004BA3E0(void) {
             D_L01_002446C0_004BDF78.spin *= 0.9f;
             D_L01_002446C0_004BDF78.alpha -= 16;
             if (D_L01_002446C0_004BDF78.alpha <= 0) {
-                D_L01_001DABE0--;
-                if (D_L01_001DABE0 <= 0) {
+                D_L01_001DABE0_004BA3E0--;
+                if (D_L01_001DABE0_004BA3E0 <= 0) {
                     D_L01_002446C0_004BDF78.fade = 3;
-                    D_L01_001DABE0 = 5;
+                    D_L01_001DABE0_004BA3E0 = 5;
                 }
                 D_L01_002446C0_004BDF78.alpha = 0;
                 D_L01_002446C0_004BDF78.spin = 0.0f;

@@ -13,12 +13,12 @@ typedef struct {
 typedef struct { u8 p0[0xB0]; f32 fB0; f32 fB4; } S_003AA3C8;
 typedef struct { u8 p0[0xAD]; u8 bAD; } G_003AA3C8;
 __asm__(".extern D_L39_00245240, 1");
-__asm__(".extern D_L39_002450C0, 4");
+__asm__(".extern D_L39_002450C0_005FDE40, 4");
 __asm__(".extern D_L39_00245250, 4");
 __asm__(".extern D_L39_00245200, 8");
 __asm__(".extern D_L39_0024CAD0_g, 4");
 extern u8 D_L39_00245240;
-extern f32 D_L39_002450C0;
+extern f32 D_L39_002450C0_005FDE40;
 extern f32 D_L39_00245250;
 extern long D_L39_00245200;
 extern u8 *D_L39_0024CAD0_006005E8;

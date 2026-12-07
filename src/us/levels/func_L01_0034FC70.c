@@ -137,15 +137,15 @@ extern u8 D_0014275C[];
 extern s32 D_001D545C;
 extern s32 D_L01_001D6694_00350750;
 extern u8 D_L01_001D66B0[8];
-extern u8 D_L01_001E2A40[];
+extern u8 D_L01_001E2A40_0034FC70[];
 extern u8 *D_L01_001E009C;
 extern Obj_350750 *D_L01_001EAA98[];
 extern f32 D_L01_002F1550[];
 extern f32 D_L01_002F1730[];
 extern f32 D_L01_001DAA70;
 extern f32 D_L01_001DAA78;
-extern s32 D_L01_001DD5E4;
-__asm__(".extern D_L01_001DD5E4, 4");
+extern s32 D_L01_001DD5E4_0034FC70;
+__asm__(".extern D_L01_001DD5E4_0034FC70, 4");
 extern f32 D_L01_001DD504;
 __asm__(".extern D_L01_001DD504, 4");
 extern f32 D_L01_001DD50C;
@@ -233,7 +233,7 @@ void func_L01_0034FC70(Obj_350750 *m) {
         return;
     }
     if (pv->i[0x5D0 / 4] != -1 && m->b[0x95] != 7 && m->b[0x20] != 0) {
-        if (func_L01_00453210(D_L01_001E2A40, pv->i[0x5D0 / 4]) == 0) {
+        if (func_L01_00453210(D_L01_001E2A40_0034FC70, pv->i[0x5D0 / 4]) == 0) {
             m->i[0x98 / 4] = 0;
             m->uh[0x34 / 2] = (m->uh[0x34 / 2] | 0x41) & ~0x1000;
             func_L01_004AA7E8_00350750(m, 1);
@@ -245,7 +245,7 @@ void func_L01_0034FC70(Obj_350750 *m) {
             m->i[0x98 / 4] = c->i[0x10 / 4];
         }
     }
-    if ((D_L01_001DD5E4 != 0 || D_0014275C[0] != 0) && pv->i[0x5E0 / 4] == 0) {
+    if ((D_L01_001DD5E4_0034FC70 != 0 || D_0014275C[0] != 0) && pv->i[0x5E0 / 4] == 0) {
         if (func_L01_00442F20(m, 0x1BA0, 0x16BD) != 0) {
             if (D_001D545C == 0x10 || D_001D545C == 4 || D_001D545C == 9) {
                 pv->h[0x34 / 2] = 6;

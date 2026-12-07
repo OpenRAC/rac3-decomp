@@ -16,7 +16,7 @@ typedef struct {
     float speed;
     s32 bolts;
 } Src_002F7888;
-extern const Src_002F7888 D_L01_002BE708[];
+extern const Src_002F7888 D_L01_002BE708_002F7930[];
 extern void fe_func_0038D750(float *, s32, float);
 
 /* localdecomp:start func_L01_002F7930 */
@@ -106,7 +106,7 @@ extern M_2F78B0 *D_L01_001E0020_002F78B0;
 extern s32 D_001D545C;
 __asm__(".extern D_001D545C, 4");
 extern u8 D_001BBC40[];
-extern u8 D_L01_001DFF00[] __attribute__((section(".sdata")));
+extern u8 D_L01_001DFF00_002F7930[] __attribute__((section(".sdata")));
 extern Drop_2F78B0 D_L01_00236C10;
 extern Drop_2F78B0 D_L01_00237880;
 
@@ -398,7 +398,7 @@ void func_L01_002F7930(M_2F78B0 *self) {
         if (self < D_L01_001E0020_002F78B0) {
             (&D_L01_00236C10)->arr[self->fB2] = self->fB0 + 2;
             if (self->fB0 == 0xFF
-                || (!(D_L01_001DFF00[self->fB0] & 0x80) && (D_001BBC40[self->fB0 + (D_001D545C << 4)] & 0x80))) {
+                || (!(D_L01_001DFF00_002F7930[self->fB0] & 0x80) && (D_001BBC40[self->fB0 + (D_001D545C << 4)] & 0x80))) {
                 D_L01_00237880.arr[self->fB2] = self->fB0 + 2;
             }
         }
@@ -417,7 +417,7 @@ void func_L01_002F7930(M_2F78B0 *self) {
  * (10 kinds of 28 bytes, read by func_L01_002F7888, this function, func_L01_002F8918, func_L01_002F8AE0 and
  * func_L01_002F8F20) and the 0x50-byte block func_L01_002FA1F8 and func_L01_002FAAA0 copy. */
 typedef struct { u8 b[0x50]; } __attribute__((aligned(16))) P_002FAAA0;
-const Src_002F7888 D_L01_002BE708[10] = {
+const Src_002F7888 D_L01_002BE708_002F7930[10] = {
     { 0.5f, 0.04875f, 0.325f, -0.25f, 0.04f, -0.0125f, 1 },
     { 0.5f, 0.0245f, 0.35f, -0.5f, 0.03f, -0.0125f, 5 },
     { 0.5f, 0.05625f, 0.375f, -0.4f, 0.025f, -0.0125f, 20 },
@@ -429,7 +429,7 @@ const Src_002F7888 D_L01_002BE708[10] = {
     { 0.5f, 0.135f, 0.3f, -0.35f, 0.0175f, -0.0125f, 10000 },
     { 0.5f, 0.15f, 0.3f, 0.0f, 0.02f, -0.0125f, 30000 }
 };
-const P_002FAAA0 D_L01_002BE820 = { {
+const P_002FAAA0 D_L01_002BE820_002F7930 = { {
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3F, 0x00, 0x00, 0x00, 0x00,
         0x00, 0x00, 0xFF, 0x00, 0x80, 0x09, 0x00, 0xFF, 0x00, 0x80, 0x0C, 0x00, 0x64, 0x00, 0x80, 0x0D,
         0x00, 0x00, 0xA0, 0x41, 0x00, 0x00, 0xA0, 0x41, 0x00, 0x00, 0xA0, 0x41, 0x0A, 0xD7, 0x23, 0x3C,

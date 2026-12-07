@@ -3,7 +3,7 @@
 /* NTSC-U counterpart of func_L39_006B8D88 (src/levels/39_multiplayer_menu/L39_006B8458.c): 0.0 -> 0.6 (twice) */
 extern s32 fe_func_00381FF0(s32);
 extern s32 fe_func_00381FF0(s32);
-extern s32 D_001DDA44_sda;
+extern s32 D_001DDA04_sda;
 extern u8 D_L39_0037C948[];
 typedef struct S_006B8698_W {
     u8 pad[0x60];
@@ -43,13 +43,13 @@ typedef struct S_006B8AC8 {
      u8 pad174[0x7C];
 } S_006B8AC8;
 extern u8 D_L39_0037C948[];
-extern s32 D_001DDA44_sda;
+extern s32 D_001DDA04_sda;
 extern u8 *func_001206F4(u8 *, u8 *);
 
 /* localdecomp:start func_L39_006B6298 */
 extern s32 func_L39_006B6258(void *, u32);
-__asm__(".extern D_001DDA44_sda, 4");
-extern s32 D_001DDA44_sda;
+__asm__(".extern D_001DDA04_sda, 4");
+extern s32 D_001DDA04_sda;
 extern u8 D_L39_0037C948[];
 extern u8 D_L39_0037C965[];
 extern s32 func_00120884(u8 *);
@@ -79,11 +79,11 @@ void func_L39_006B6298(void *p) {
     u8 *rec;
     void *d;
 
-    n = func_00120884(D_L39_0037C965 + D_001DDA44_sda * 0x1F0);
+    n = func_00120884(D_L39_0037C965 + D_001DDA04_sda * 0x1F0);
     if (n == 0) {
         return;
     }
-    func_001206F4(buf, D_L39_0037C965 + D_001DDA44_sda * 0x1F0);
+    func_001206F4(buf, D_L39_0037C965 + D_001DDA04_sda * 0x1F0);
     func_L39_006DAA58(*(void **)(D_L39_0024D860 + 0x54), buf);
     h = 0;
     for (i = 0; i < n; i++) {
@@ -100,7 +100,7 @@ void func_L39_006B6298(void *p) {
             if (++*(s32 *)((u8 *)p + 0x2B4) == 8) {
                 d = D_L39_00247914_6B8D88;
                 func_L39_006847C8(d, fe_func_00381FF0(0x1A5E), D_L39_002492B0, 4, 0, 0.6f);
-                rec = D_L39_0037C948 + D_001DDA44_sda * 0x1F0;
+                rec = D_L39_0037C948 + D_001DDA04_sda * 0x1F0;
                 rec[0x50] |= 0x80;
                 obj = *(void **)((u8 *)p + 0x128);
                 (*(void (**)(void *, s32))(*(u8 **)((u8 *)obj + 0x60) + 0x88))(obj, 0x15);
@@ -119,7 +119,7 @@ void func_L39_006B6298(void *p) {
             if (++*(s32 *)((u8 *)p + 0x2B8) == 8) {
                 d = D_L39_00247914_6B8D88;
                 func_L39_006847C8(d, fe_func_00381FF0(0x1A5D), D_L39_002492B0, 4, 0, 0.6f);
-                rec = D_L39_0037C948 + D_001DDA44_sda * 0x1F0;
+                rec = D_L39_0037C948 + D_001DDA04_sda * 0x1F0;
                 rec[0x50] |= 0x40;
                 obj = *(void **)((u8 *)p + 0x128);
                 (*(void (**)(void *, s32))(*(u8 **)((u8 *)obj + 0x60) + 0x88))(obj, 0x12);

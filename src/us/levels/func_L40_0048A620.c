@@ -34,7 +34,7 @@ extern int D_001D5A1C_sda;
 int func_L40_0048A620(M_0048C560 *m, A_0048C560 *a, int special, int mode, int force)
 {
  extern void func_L01_004479A8(M_0048C560 *, A_0048C560 *);
- extern void func_L01_0044FB80(M_0048C560 *, A_0048C560 *);
+ extern void func_U_L01_0044FB80(M_0048C560 *, A_0048C560 *);
  extern C_0048C560 *func_L01_00444358(M_0048C560 *, int, int);
  extern int fe_func_0038CB00(void *);
  extern void fe_func_0038CAD0(void *);
@@ -55,7 +55,7 @@ int func_L40_0048A620(M_0048C560 *m, A_0048C560 *a, int special, int mode, int f
  if (!a || !h) return 0;
  func_L01_004479A8(m,a);
  one=1;
- func_L01_0044FB80(m,a);
+ func_U_L01_0044FB80(m,a);
  old=0.0f;
  {int mask=0x10000;if(mode)mask=one;c=func_L01_00444358(m,mask,0);}
  if (!fe_func_0038CB00((char *)h+6)) c=0;

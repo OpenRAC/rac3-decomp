@@ -22,7 +22,7 @@ __asm__(".extern D_L30_001DF2C0, 4");
 extern u8 D_001A4BE0[], D_001A4C60[];
 extern s32 D_L30_001DF2C0;
 extern f32 D_L30_001DEB18, D_L30_001DEB08, D_L30_001DEB04, D_L30_001DEB0C, D_L30_001DEAF8, D_L30_001DEAFC, D_L30_001DEB00;
-extern f32 D_L30_001E1BC4, D_L30_001E1BC0, D_L30_001E1BCC, D_L30_001E1BC8;
+extern f32 D_L30_001E1BC4_003A7318, D_L30_001E1BC0_003A7318, D_L30_001E1BCC_003A7318, D_L30_001E1BC8_003A7318;
 typedef struct {
     s32 id;
     u8 pad[0x18];
@@ -39,7 +39,7 @@ typedef struct {
 
 void func_L30_003A7318(u8 *m, vu0_v4 *out, vu0_v4 *input, u8 *other) {
     extern s32 func_L01_00453210(void *, s32);
-    extern s32 func_L30_0034C9F8(void *, f32);
+    extern s32 func_U_L30_0034C9F8(void *, f32);
     extern void func_L30_003A7A28(void *, void *, void *);
     extern f32 func_L30_003A7E48(s32, void *);
     extern void fe_func_0038CE20(void *, void *, f32);
@@ -73,7 +73,7 @@ void func_L30_003A7318(u8 *m, vu0_v4 *out, vu0_v4 *input, u8 *other) {
             D_L30_002A2560[i] = *(vu0_q *)&v->acc;
         }
     }
-    if (!func_L30_0034C9F8(D_001A4C60, D_L30_001DEB18) || D_L30_001DF2C0 < 20) {
+    if (!func_U_L30_0034C9F8(D_001A4C60, D_L30_001DEB18) || D_L30_001DF2C0 < 20) {
         *out = v->acc;
         v->vel[0] = 0; v->vel[1] = 0; v->vel[2] = 0;
     } else {
@@ -120,10 +120,10 @@ void func_L30_003A7318(u8 *m, vu0_v4 *out, vu0_v4 *input, u8 *other) {
         *out = *(vu0_v4 *)(*(u8 **)(other + 0x68) + 0xc0);
         v->vel[0] = 0; v->vel[1] = 0; v->vel[2] = 0;
     }
-    if (D_L30_001E1BC4 > 0.0f) { if (out->x < D_L30_001E1BC4) out->x = D_L30_001E1BC4; D_L30_001E1BC4 = 0.0f; }
-    if (D_L30_001E1BC0 > 0.0f) { if (out->x > D_L30_001E1BC0) out->x = D_L30_001E1BC0; D_L30_001E1BC0 = 0.0f; }
-    if (D_L30_001E1BCC > 0.0f) { if (out->z < D_L30_001E1BCC) out->z = D_L30_001E1BCC; D_L30_001E1BCC = 0.0f; }
-    if (D_L30_001E1BC8 > 0.0f) { if (out->z > D_L30_001E1BC8) out->z = D_L30_001E1BC8; D_L30_001E1BC8 = 0.0f; }
+    if (D_L30_001E1BC4_003A7318 > 0.0f) { if (out->x < D_L30_001E1BC4_003A7318) out->x = D_L30_001E1BC4_003A7318; D_L30_001E1BC4_003A7318 = 0.0f; }
+    if (D_L30_001E1BC0_003A7318 > 0.0f) { if (out->x > D_L30_001E1BC0_003A7318) out->x = D_L30_001E1BC0_003A7318; D_L30_001E1BC0_003A7318 = 0.0f; }
+    if (D_L30_001E1BCC_003A7318 > 0.0f) { if (out->z < D_L30_001E1BCC_003A7318) out->z = D_L30_001E1BCC_003A7318; D_L30_001E1BCC_003A7318 = 0.0f; }
+    if (D_L30_001E1BC8_003A7318 > 0.0f) { if (out->z > D_L30_001E1BC8_003A7318) out->z = D_L30_001E1BC8_003A7318; D_L30_001E1BC8_003A7318 = 0.0f; }
     *input = *out;
     v->pos = *(vu0_v4 *)D_001A4C60;
 }

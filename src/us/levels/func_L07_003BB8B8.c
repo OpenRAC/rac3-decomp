@@ -20,7 +20,7 @@ void func_L07_003BB8B8(u8 *obj) {
     extern void func_L07_003BCCB0(void *);
     extern void func_L07_003BCD30(void *);
     extern void func_L07_003BCD78(char *);
-    extern void func_L07_003BCDC0(void *);
+    extern void func_U_L07_003BCDC0(void *);
     extern void func_L07_003BCE08(void *);
     extern void func_L07_003BCE80(void *);
     extern void func_L07_003BCED0(void *);
@@ -99,7 +99,7 @@ void func_L07_003BB8B8(u8 *obj) {
     case 10:
         func_L01_004576E8(obj);
         if (obj[0x60] & 2) {
-            func_L07_003BCDC0(obj);
+            func_U_L07_003BCDC0(obj);
         }
         break;
     case 6:
@@ -138,7 +138,7 @@ void func_L07_003BB8B8(u8 *obj) {
             *(s16 *)(s + 0x4F6) = 0x12C;
         }
         if (func_L07_003BCC28(obj) != 0) {
-            func_L07_003BCDC0(obj);
+            func_U_L07_003BCDC0(obj);
         } else if (fe_func_0038CB00(s + 0x4F6) != 0) {
             func_L07_003BCD78(obj);
         }

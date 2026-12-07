@@ -21,9 +21,9 @@ typedef struct {
     long zero, tex, prim, mode;
 } Pkt_003ABBD8;
 extern s32 D_L19_001DF240;
-extern f32 D_L19_002BDC30[][4];
-extern f32 D_L19_001DE5A8[] __attribute__((section(".sdata")));
-__asm__(".extern D_L19_001DE5A8, 4");
+extern f32 D_L19_002BDC30_003AA000[][4];
+extern f32 D_L19_001DE5A8_003AA000[] __attribute__((section(".sdata")));
+__asm__(".extern D_L19_001DE5A8_003AA000, 4");
 
 typedef struct {
     u8 pad0[0x258];
@@ -137,13 +137,13 @@ void func_L19_003AA000(O_003ABBD8 *obj) {
         for (m = 0; m < 16; m++) {
             f32 h, x, l;
             l = pv->f258 - 1.30395f;
-            x = D_L19_001DE5A8[(m * 2 + m) % 16] * 0.05f + 1.1f;
+            x = D_L19_001DE5A8_003AA000[(m * 2 + m) % 16] * 0.05f + 1.1f;
             h = pv->f25C * 0.5f * x;
-            pb.v[1].y = D_L19_001DE5A8[(m + 12) % 16] * 0.25f;
-            pb.v[1].z = D_L19_001DE5A8[m] * 0.25f;
+            pb.v[1].y = D_L19_001DE5A8_003AA000[(m + 12) % 16] * 0.25f;
+            pb.v[1].z = D_L19_001DE5A8_003AA000[m] * 0.25f;
             pb.v[3].x = l * x;
-            pb.v[3].y = D_L19_001DE5A8[(m + 12) % 16] * h;
-            pb.v[3].z = D_L19_001DE5A8[m] * h;
+            pb.v[3].y = D_L19_001DE5A8_003AA000[(m + 12) % 16] * h;
+            pb.v[3].z = D_L19_001DE5A8_003AA000[m] * h;
             fe_func_003D2DA0(&pb, &mtx[0], 0);
             *(Q_003ABBD8 *)&pb.v[0] = *(Q_003ABBD8 *)&pb.v[1];
             *(Q_003ABBD8 *)&pb.v[2] = *(Q_003ABBD8 *)&pb.v[3];
@@ -151,7 +151,7 @@ void func_L19_003AA000(O_003ABBD8 *obj) {
         {
             f32 a, b, c, u, v, d, e, f, g, s, w, *T;
             f32 t0, t1, t2, t3;
-            T = D_L19_002BDC30[0];
+            T = D_L19_002BDC30_003AA000[0];
             for (m = 0; m < 8; m++, T += 4) {
                 a = fe_func_0038DB48((f32)m * 0.89759785f);
                 t = (m * 17) % 5 + 2;

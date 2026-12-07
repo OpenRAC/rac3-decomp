@@ -24,8 +24,14 @@ The evidence for an entry lives in the commit message or in the draft's header u
      not `0.06f`. This took `func_L01_0039FEB0` from 104 aligned diffs to 0.
    - The other way, a PAL C ported to its NTSC-U counterpart (`src/us/levels/`): drop PAL's
      `(n * 5 + 2) / 6` frame scaling and its language test `if (D_001A5810[0xB7] == 3)` (keep the
-     default branch), and leave folded products such as `0.02f * 210000.0f` as they are. 18
+     default branch), and leave folded products such as `0.02f * 210000.0f` as they are. 19
      counterparts went in this way in round c10 (`func_L01_0034FC70`, `func_L01_004C5E38`, ...).
+     Its names are NTSC-U addresses, and one can be spelled like PAL's name of another variable
+     or function. The full build gives a name one value, so the later function stays assembly:
+     `config/us/built.tsv` drops it to 0 levels with `X is 0x... here, 0x... for Y`. Give such
+     data a caller alias (`D_L01_001DD3D8_00348A38`), such a callee `func_U_LNN_XXXXXXXX`, and
+     name each `D_XXXXXXXX_sda` from the offset NTSC-U's bytes use: `func_L39_0067AC48` reads
+     every slot 0x20 below PAL's.
 2. **Start from the draft.** `nonmatching/levels/<func>.c` and `nonmatching/functional/` are the
    brief: the header lists what was tried, so do not repeat it.
 3. **Check the real flags.** A diff that starts in the prologue, or has constants in the wrong
