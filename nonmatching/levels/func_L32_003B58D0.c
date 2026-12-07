@@ -1,3 +1,14 @@
+/* p13 (2026-12-07): MATCH (242/242) under the line '-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
+ * @ps2as'. What closed the last 27 rows:
+ * - the fade stored as a wrap, `a0->alpha = (s32)func_003C4088(f21, f20, f0) % 256;` (27 -> 22, the family's lever);
+ * - func_L03_0034B440 called float-first with the age before the life, as the matched func_L32_003A7F48 does
+ *   (22 -> 15: retail loads the age into $f12, the life into $f13);
+ * - the particle as a struct (P_003B58D0) instead of `*(f32 *)(a0 + N)` casts (15 -> 0). A store through a cast
+ *   is a scalar at a varying address, and gcc 2.95's true_dependence() then lets nothing fixed cross it; a store
+ *   to a struct member at a varying address cannot alias a scalar at a fixed address, so the loads of
+ *   D_L32_001DEE90 and D_L32_001DEEAC move above the x/z and colour stores, as retail has them.
+ * The file's line is still the plain estimate; func_L32_003B5828 (the file's other function) matches under the
+ * two-flag line too, so the whole file can take it, no cut: the line is the user's decision, not changed here. */
 /* s3 (2026-11-30): 15 -> 12 aligned differences (check.py --flags='-mvu0-use-vf0-vf2 @ps2as'): the life argument of func_L03_0034B440 converted into a block-scoped local before the call and the age converted in the argument (`f32 life = (f32)*(s16 *)(a1 + 8); vol = f(1, 0, 0, (f32)*(s16 *)(a0 + 0xA), life, 1.0f);`): the two conversions are then in retail's order (age into $f12 first). Left: age / life in $v1 / $v0 (retail $v0 / $v1), addiu $a0, 1 issued early, and the D_L32_001DEE90 / D_L32_001DEEAC loads later than retail's. No gain: age and life both as s32 locals, age alone as a local, cur and life both float locals, the (f32, f32, f32, s32, s32, s32) prototype, D_L32_001DEE90 read into a local after the call (15 each); a sweep of every extern's .sdata attribute, .extern size, return type and parameter order (15). */
 /* Wave 13 (r29, 2026-11-28) replaces the earlier draft of this function (shared-2 worker draft (2026-11-16); round 12 (s4) notes). */
 /* w4c (2026-11-30): 27 diff (24 aligned) under '-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
@@ -56,7 +67,8 @@ __asm__(".extern D_L32_001DEEAC, 4");
 extern u8 *D_0021FAEC[];
 typedef struct { f32 v[4]; } __attribute__((aligned(16))) V4_003B58D0;
 
-void func_L32_003B58D0(u8 *a0, u8 *a1) {
+typedef struct { u8 b0, b1, b2, b3; s32 color; u8 alpha; u8 pad9; s16 age; f32 size; f32 x, y, z, w; } P_003B58D0;
+void func_L32_003B58D0(P_003B58D0 *a0, u8 *a1) {
     extern f32 func_003824E0(f32, f32);
     extern f32 func_0038DB48(f32);
     extern f32 func_0038D098(f32);
@@ -68,7 +80,7 @@ void func_L32_003B58D0(u8 *a0, u8 *a1) {
     extern s32 func_L30_0034DBA0(s32, s32);
     extern s32 func_00382498(s32, s32);
     extern s32 func_0038DBD8(f32, s32, s32);
-    extern f32 func_L03_0034B440(s32, s32, s32, f32, f32, f32);
+    extern f32 func_L03_0034B440(f32, f32, f32, s32, s32, s32);
     extern f32 func_L03_0034B148(s32, s32, f32);
     extern f32 func_003C4088(f32, f32, f32);
     f32 vec[4] __attribute__((aligned(16)));
@@ -98,16 +110,16 @@ void func_L32_003B58D0(u8 *a0, u8 *a1) {
                 vec[1] = 0.0f;
                 r = func_L32_003B6618(m);
                 if (r == -2) {
-                    *(s16 *)(a0 + 0xA) = 0;
+                    a0->age = 0;
                     return;
                 }
                 if (r == -1) {
-                    func_003C2F58(m, 1, a0 + 0x10);
+                    func_003C2F58(m, 1, &a0->x);
                 } else {
-                    func_003C2F58(m, r % 8 + 2, a0 + 0x10);
+                    func_003C2F58(m, r % 8 + 2, &a0->x);
                 }
-                vec_add_ab(a0 + 0x10, a0 + 0x10, vec);
-                *(f32 *)(a0 + 0x14) = *(f32 *)(a0 + 0x14) + D_L32_001DEEDC;
+                vec_add_ab(&a0->x, &a0->x, vec);
+                a0->y = a0->y + D_L32_001DEEDC;
                 f0 = func_003824E0(0.0f, 1.0f);
                 if (D_L32_001DEEC4 < f0) {
                     f0 = func_003824E0(D_L32_001DEED8, D_L32_001DEED4);
@@ -120,29 +132,26 @@ void func_L32_003B58D0(u8 *a0, u8 *a1) {
                     *(f32 *)(a1 + 0x14) = *(f32 *)(v + 0x148) + vec[2];
                 }
                 *(s32 *)(a1 + 0x18) = func_L30_0034DBA0(D_L32_001DEE94, D_L32_001DEE98);
-                *(f32 *)(a0 + 0xC) = func_003824E0(D_L32_001DEEB4, D_L32_001DEEB0);
-                a0[3] = n[0x10];
+                a0->size = func_003824E0(D_L32_001DEEB4, D_L32_001DEEB0);
+                a0->b3 = n[0x10];
                 r = D_L32_001DEEC8[func_00382498(0, 2)];
-                a0[2] = *(D_0021FAEC[0] + r);
+                a0->b2 = *(D_0021FAEC[0] + r);
                 if (func_003824E0(0.0f, 1.0f) < 0.5f) {
-                    a0[3] = 0x48;
-                    *(f32 *)(a0 + 0xC) = *(f32 *)(a0 + 0xC) * 1.5f;
+                    a0->b3 = 0x48;
+                    a0->size = a0->size * 1.5f;
                 } else {
-                    a0[3] = 0x44;
+                    a0->b3 = 0x44;
                 }
             }
-            {
-            f32 life = (f32)*(s16 *)(a1 + 8);
-            vol = func_L03_0034B440(1, 0, 0, (f32)*(s16 *)(a0 + 0xA), life, 1.0f);
-            }
-            *(f32 *)(a0 + 0x10) = *(f32 *)(a0 + 0x10) + *(f32 *)(a1 + 0x10);
-            *(f32 *)(a0 + 0x18) = *(f32 *)(a0 + 0x18) + *(f32 *)(a1 + 0x14);
-            *(s32 *)(a0 + 4) = func_0038DBD8(vol, *(s32 *)(a1 + 0x18), D_L32_001DEE90);
+            vol = func_L03_0034B440((f32)a0->age, (f32)*(s16 *)(a1 + 8), 1.0f, 1, 0, 0);
+            a0->x = a0->x + *(f32 *)(a1 + 0x10);
+            a0->z = a0->z + *(f32 *)(a1 + 0x14);
+            a0->color = func_0038DBD8(vol, *(s32 *)(a1 + 0x18), D_L32_001DEE90);
             f21 = (f32)(*(u16 *)(a1 + 0xE) & 0xFF);
             f20 = f21 + D_L32_001DEEAC * (f32)*(s16 *)(a1 + 8) * (f32)(*(u16 *)(a1 + 0xE) >> 8) * 0.00390625f;
-            f0 = func_L03_0034B148(*(s16 *)(a0 + 0xA), *(s16 *)(a1 + 8), 0.0f);
-            a0[8] = (s32)func_003C4088(f21, f20, f0);
-            *(f32 *)(a0 + 0xC) = *(f32 *)(a0 + 0xC) * ((f32)*(s16 *)(a0 + 0xA) / (f32)(*(s16 *)(a0 + 0xA) + 1));
+            f0 = func_L03_0034B148(a0->age, *(s16 *)(a1 + 8), 0.0f);
+            a0->alpha = (s32)func_003C4088(f21, f20, f0) % 256;
+            a0->size = a0->size * ((f32)a0->age / (f32)(a0->age + 1));
         }
     }
 }
