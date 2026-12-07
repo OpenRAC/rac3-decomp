@@ -24,7 +24,7 @@ void func_003826A8(void) {
 }
 /* localdecomp:end func_003826A8 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/text", func_00382714);
+LINKER_REMNANT("asm/boot_elf/remnants", func_00382714);
 
 /* localdecomp:start func_00382728 */
 s32 func_00382728(u8 *p) {

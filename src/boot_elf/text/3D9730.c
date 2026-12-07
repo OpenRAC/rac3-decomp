@@ -135,7 +135,7 @@ void func_003D9808(u8 *p, s32 a1, s32 a2, f32 *src, u128_3D3EE0 *q, s32 a5) {
 }
 /* localdecomp:end func_003D9808 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/text", func_003D98A0);
+LINKER_REMNANT("asm/boot_elf/remnants", func_003D98A0);
 
 /* localdecomp:start func_003D98C0 */
 #include "vu0.h"
@@ -312,7 +312,7 @@ void func_003D9AF8(void *m, s32 tex, s32 rgba, s32 cnt, s32 mode, f32 t) {
 }
 /* localdecomp:end func_003D9AF8 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/text", func_003D9F98);
+LINKER_REMNANT("asm/boot_elf/remnants", func_003D9F98);
 
 extern s32 D_001D4BB0[];
 extern void func_003DCFA8(s32);
