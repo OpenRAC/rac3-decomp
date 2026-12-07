@@ -1,3 +1,11 @@
+/* c7 (2026-12-06, nobetter): retail's two words need the f12 move (or the a1 load) to sit behind a scheduling
+ * barrier: haifa-sched makes the first insn after a loop note depend on every earlier insn and every later insn
+ * depend on it. Simulated against the sched2 dump, a barrier just before the lh a1 (431) or the mov.s (433) gives
+ * exactly retail's order (lq, add.s, mtc1, sq, lh a0, lh a1, mov.s in the slot), with the priorities right (the
+ * a1 load's true link to the sq puts lq above add.s). C can only put the barrier before the whole call: an empty
+ * `do { } while (0);` with a 0.0f local set before it fixes the call's two words, but add.s then feeds the barrier
+ * (cost 3 > lq's 2) and issues before lq: still 2 (both placements of c = fE + dur; c after the call: 6). A load
+ * through an inline helper (fixed args, pointer args, 0.0f as a parameter): 66 / 231 / 66 / 2. */
 /* s1 (2026-11-30, nobetter): sched2 replay: lq/mtc1/sq/lh/lh serialize on the one memory unit (t=1..5), so retail needs the mov.s not ready before t=5: one more insn on the mtc1 -> mov.s path, or a dependence on lh a1. A second 0.0f variable copied from the first (y = z, in every use pattern), z as s32 0 or assigned inside an argument: cse folds them all, 2 stays. Same late-by-one-cycle pattern as func_L33_003523C0 (li.s 128 and mtc1 0 after the mul.s) and func_L31_00349E10. */
 /* r2a (2026-11-30, nobetter): o->hA read into a block-scoped s32 before the copy-back sq (cse reloads it after the sq: same code), the copy-back as a comma expression in the first argument, a TImode copy-back: all 2; the matched siblings func_L31_003ABD70 / func_L30_00351558 have no copy-back sq before their func_L03_0034B148 calls. */
 /* w2c (2026-11-30): a s32 copy of a->h8 read before the o->pos store 3 (sq goes to the delay slot), the fC result through w 2, (s16) casts on the call 2, dur + fE 3, o->pos stored by fields 72: still 2. */

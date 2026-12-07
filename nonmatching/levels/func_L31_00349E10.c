@@ -1,3 +1,17 @@
+/* c7 (2026-12-06, nobetter): of true_dependence's exits, only disjoint alias sets are reachable from C here (two
+ * restrict pointers are sibling subsets of float's set, so mems_in_disjoint_alias_sets_p says they cannot alias;
+ * one restrict pointer is a child of float's set and still conflicts). Both sums through `f32 *__restrict v =
+ * m->v10` and `q = &p->f10`: 87 (v takes a register, the allocation moves); only q restrict: 5; only v: 87.
+ * A pending-list flush (more than 32 refs, or a call, between the store and the load) cannot happen in this block. */
+/* c6 (2026-12-06), still 5. Mechanism: sched2 keeps the LOG_LINKS sched1 made inside a block (haifa-sched only drops
+ * the inter-block ones after reload). sched1 gives the p->f14 load (257) a true memory link to the v10[0] store (252):
+ * two argument pointers may alias. That link survives into sched2, so the load waits the store's 2 cycles (t=9). In sched2
+ * alone the link would be anti only: 257 writes $f0, which 252 reads; the register anti link is added first and the memory
+ * check is skipped once a link exists. That gives retail's order exactly (load t=8, li.s 128 t=9). So in retail the
+ * load had no sched1 link to the store: it was created after sched1 (reload, local-alloc moving an equivalence), or
+ * sched1 flushed the pending lists in between. Tried: do-while(0) around either add 20 / both 29 / the second 31, the v10[0]
+ * add copied into both branches (cross-jump) 25, both adds copied 86, -fno-schedule-insns 88; -fno-expensive-optimizations,
+ * -fno-caller-saves, -fno-regmove, -fno-cse-follow-jumps, -fno-rerun-cse-after-loop, -fno-peephole: 5. */
 /* w2 (2026-12-02): 5 diff. Retail and this C both load p->f14 after the v10[0] store; retail issues it one slot earlier (a sched tie, not aliasing). const views of p: still 5. Compiled as C++ (cc1plus, `-x c++`): identical code; the two sums through a C++ Vec3 temporary and an inline addxz helper: 97 (the temporary goes to the stack); plain locals read before the sums: 27. */
 /* r2b (2026-11-30): sched2 dump: li.s 128 (276, prio 56) only wins because the p->f14 load (257, prio 63) waits 2 cycles on its true memory dependence on the v10[0] store (252); retail behaves as if the two cannot alias. Tried: the sums with operands swapped 10, a v10 pointer local 87, the v10[2] update first 11, the w4 or-operands swapped 7, the casts left implicit 5. */
 /* w2c (2026-11-30): p->f10/p->f14 read into locals before the stores 27, both sums in locals 27, v10[2] read before the v10[0] store 5, q = &p->f10 5, const f14 (and f10) fields with cast stores 39 / 127: still 5. */

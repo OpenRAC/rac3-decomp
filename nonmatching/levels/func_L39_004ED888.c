@@ -1,3 +1,9 @@
+/* c7 (2026-12-06): this draft, unchanged, is MATCH when the 2.9-ee driver runs on Windows itself or under Wine, and 20
+ * under stock wibo 1.2.0. tools/check.py with the file's line (@ee29 @eeas): the driver and cc1 run natively on Windows 10
+ * (WSL interop; the assembly then assembled as usual) give MATCH in three runs of three; UYA_EE29_RUNNER=wine gives
+ * MATCH; wibo gives 20. Every other remaining draft compiles to the same bytes natively and under wibo (with its file's
+ * line, or with -mvu0-use-vf0-vf2 @ps2as for the 18 that need it; the two @ee296 drafts were not compared), so this is
+ * the only one whose bytes depend on the heap under the compiler. */
 /* r2g (2026-11-30, stock wibo, no closer): the main block loop through a block-scoped `pp = p` walker with c->block(c, p, 64) (211), and p[0..3] stores with one `p += 4` per pass (139); the draft stays 20. Still toolchain work (the HeapAlloc-faithful wibo). */
 #include "common.h"
 

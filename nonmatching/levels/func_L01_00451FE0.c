@@ -1,3 +1,11 @@
+/* c6 (2026-12-06), still 13 (sq_ra row + -fno-opt-stack). Retail's `move $s4,$zero ... move $s3,$s4` (count zeroed,
+ * i copied from it) is the only zero-then-copy between two $s registers in straight-line code across all level
+ * functions (whole-catalogue scan of the retail images). In SN cc1 every C path folds it: cse prefers const_int 0
+ * (COST 0) over a pseudo (COST 1); gcse cprop propagates count = 0 across blocks; reload_cse_simplify_set/_operands
+ * never replace a cheap CONST_INT by a register. Tried in a test bench: for (i = count ...), i = count = 0, do-while,
+ * while, a scoped copy, a dead loop / empty if / switch / goto between the two inits: all two constant moves.
+ * The second run (0.02f in $f24 before `sw $a1,0x78`) is sched1: the stack-argument loads of h and k take the
+ * memory unit at t=1 and t=2 (same priority 2, lower luid than the hoisted constant), so `a = $a1` issues first. */
 /* w3c (2026-11-30), 13 (with the sq_ra row and -fno-opt-stack; 29 without the row): count = 0 and i from it in three spellings (for (i = count = 0; ...), count = 0; for (i = count; ...), i = count = 0;): all 13, cse folds each to two constant moves; retail's move s3,s4 (i copied from count after count is set) is not reached. */
 /* func_L01_00451FE0 (Claude wave 14 r69, 2026-11-28). Replaces the earlier draft of this function (NTSC-U draft of `func_L01_0044ED60` (Codex wave 3)). */
 /* func_L01_00451FE0 (816 B, 49 places): PAL C written from the retail assembly, wave 14 worker r69
