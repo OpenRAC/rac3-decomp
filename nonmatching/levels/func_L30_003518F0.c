@@ -1,3 +1,6 @@
+/* c8 (2026-12-07, nobetter): the barrier cannot fall between the two lh: with o->hA read into a local before an
+ * empty do { } while (0) (or the read wrapped in it), combine merges the local's load into the $a0 move after the
+ * barrier, so the barrier still precedes both loads and add.s moves above lq: 5 or 6 (a plain local: 2). */
 /* c7 (2026-12-06, nobetter): retail's two words need the f12 move (or the a1 load) to sit behind a scheduling
  * barrier: haifa-sched makes the first insn after a loop note depend on every earlier insn and every later insn
  * depend on it. Simulated against the sched2 dump, a barrier just before the lh a1 (431) or the mov.s (433) gives
