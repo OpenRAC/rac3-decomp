@@ -709,7 +709,56 @@ u8 *func_L01_002F8F20(u8 *parent, vu0_q *position, vu0_q *velocity, s32 flags, s
 }
 /* localdecomp:end func_L01_002F8F20 */
 
-INCLUDE_ASM("asm/levels", func_L01_002F9310);
+/* localdecomp:start func_L01_002F9310 */
+#include "vu0.h"
+extern s32 D_L01_001DC310, D_L01_001DC2E0, D_L01_001DC308, D_L01_001DC30C;
+extern f32 D_L01_001DC2D0, D_L01_001DC2C8;
+extern f32 D_L01_001DC300[] __attribute__((section(".sdata")));
+extern f32 D_L01_001DC300_002F9310[] __attribute__((section(".sdata")));
+extern f32 D_L01_001DC2CC;
+extern f32 D_L01_001DC2D8;
+extern s32 D_L01_001DC2E0_002F9310[] __attribute__((section(".sdata")));
+extern f32 D_L01_001D66B0;
+extern u8 *D_L01_00221190 __attribute__((section(".data")));
+extern s32 D_L01_001DFB40;
+__asm__(".extern D_L01_001DC310, 4");
+__asm__(".extern D_L01_001DC2E0, 4");
+__asm__(".extern D_L01_001DC308, 4");
+__asm__(".extern D_L01_001DC30C, 4");
+__asm__(".extern D_L01_001DC300, 4");
+__asm__(".extern D_L01_001DC2D0, 4");
+__asm__(".extern D_L01_001DC2C8, 4");
+void func_L01_002F9310(u8 *m, s32 disabled) {
+    extern s32 func_00382468(s32);
+    extern f32 func_003824E0(f32,f32);
+    extern s32 func_00382498(s32,s32);
+    extern u32 func_0038DBD8(u32,u32,f32);
+    extern void func_L01_0046B458(void *,f32,f32,s32,s32,s32,s32,void *,f32,s32);
+    extern u8 *func_L01_0046C2E8(void *,s32,s32,s32,s32,s32,s32,s32,f32);
+    extern void func_L01_00443B88(void *,f32,f32);
+    extern void func_L01_0046C470(void *,void *,u32,s32,s32,s32,s32,s32,f32);
+    vu0_v4 velocity, position;
+    s32 life;
+    u32 color;
+    u8 *effect;
+    qzero(&velocity);
+    if (!func_00382468(D_L01_001DC310)) {
+        /* The direction test sits in the argument list and the two sizes and the colour are block
+         * elements, as in rac2's part_spawn_trail_puff: their addresses are taken before the test's call. */
+        func_L01_0046B458(m+0x10,D_L01_001DC300[0],D_L01_001DC300_002F9310[1],D_L01_001DC30C,D_L01_001DC2E0_002F9310[1],2,func_00382468(1) ? -D_L01_001DC308 : D_L01_001DC308,&D_L01_001D66B0,0.0f,0);
+    }
+    effect=func_L01_0046C2E8(m+0x10,D_L01_001DC2E0,0,0,0,2,0,0,D_L01_001DC2D0);
+    if(effect) effect[2]=*D_L01_00221190;
+    if(!disabled && (D_L01_001DFB40 & 1)) {
+        func_L01_00443B88(&position,0.0f,0.05f);
+        vec_add_ba(&position,&position,m+0x10);
+        velocity.z=-(func_003824E0(D_L01_001DC2C8,D_L01_001DC2CC)*0.020000001415610313f);
+        life=(func_00382498(D_L01_001DC2E0_002F9310[5],D_L01_001DC2E0_002F9310[6])*5+2)/6;
+        { f32 blend=func_003824E0(0.0f,1.0f); color=func_0038DBD8(D_L01_001DC2E0_002F9310[2],D_L01_001DC2E0_002F9310[3],blend); }
+        func_L01_0046C470(&position,&velocity,color,life,func_00382468(255)&255,0,64,0,D_L01_001DC2D8);
+    }
+}
+/* localdecomp:end func_L01_002F9310 */
 
 /* localdecomp:start func_L01_002F94F8 */
 s32 func_L01_002F94F8(S_002F94F8 *p) {
