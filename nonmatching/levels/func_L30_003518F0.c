@@ -1,3 +1,14 @@
+/* p10 (2026-12-07, nobetter, 2): read against the EE gcc source (haifa-sched.c, lists.c, mips.h).
+ * (1) sched2 does not start from clean dependences: sched_analyze never clears LOG_LINKS and schedule_insns only
+ * drops the links that cross a block after reload, so every sched1 / flow1 link between two insns that are still in
+ * the same block is kept (seen in the dumps here: lh a1 carries (insn_list 410) into flow2, the $f12 copy carries
+ * 427 twice). (2) alloc_INSN_LIST recycles nodes without clearing LINK_COST_FREE / LINK_COST_ZERO, and mips.h
+ * ADJUST_COST makes an anti/output link cost 1 only when the node's ZERO flag is clear, so a recycled node can
+ * charge an anti/output dependence the full latency. Neither helps here: the $f12 copy has one link (the mtc1)
+ * and no anti/output dependence, so it is ready in lh a0's cycle. What does give retail's words is a block
+ * boundary between the lh a1 load and the $f12 copy with the zero set before it (diagnostic only, a dead
+ * conditional: ruled steering). do { } while (0) around the o->pos copy-back (rac2 cd_shutdown's form), around
+ * c = fE + dur, both, or the first statement: 4 to 19. No honest construct found for the boundary. */
 /* c8 (2026-12-07, nobetter): the barrier cannot fall between the two lh: with o->hA read into a local before an
  * empty do { } while (0) (or the read wrapped in it), combine merges the local's load into the $a0 move after the
  * barrier, so the barrier still precedes both loads and add.s moves above lq: 5 or 6 (a plain local: 2). */
