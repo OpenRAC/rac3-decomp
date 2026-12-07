@@ -1,3 +1,17 @@
+/* p13 (2026-12-07): MATCH in plain C (the dead third test is gone from this draft) when two things hold:
+ * the file's line has @ps2as, and another function is compiled before this one in the same translation unit.
+ * Cause (SN ee-gcc 2.95.3 combine.c): mem_last_set is a static that combine_instructions resets only before
+ * its second walk, so the first walk (the one that collects reg_nonzero_bits) starts with the previous
+ * function's last store/call cuid. The first read of the state byte comes before any store or call here, so
+ * with a stale mem_last_set get_last_value() rejects its MEM, the gcse copy of the byte gets unknown upper
+ * bits, and the `== 2` test keeps its andi, as retail. Compiled first in its unit (this single-function file)
+ * mem_last_set is 0, the bits are known 0xFF and combine drops the andi (184 raw).
+ * Checked: tools/match.py --flags=@ps2as with any earlier function whose last store or call has a cuid above
+ * the state read's (eight plain stores are enough; six calls are not) gives MATCH here; alone 184.
+ * func_L03_003C5968 and func_L02_003B5268 (same family) matched this way in files that hold their
+ * neighbours. This file is the estimate's split between src/levels/shared/ and src/levels/03_starship_phoenix/
+ * (L03_003C0608.c holds the functions that came before it in retail's unit); it needs the maintainers' decision on
+ * the layout, not a C change. */
 /* s7 (2026-12-01): 7 aligned rows under '-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as' (the file needs @ps2as). From -dl / -dg (pseudos as in func_L03_003C0DD8): the first zero-extension (124) lives only in the == 0 test and chain 1's == 1 test and conflicts only with $v0, the saved user variables, 153 and the gcse copy 271; 271 (the raw byte, QImode, made by gcse) also conflicts with $v1 through chain 2's li $v1,1. Allocation order 116 119 174 124 176 271 ...: 174 (the == 2 zext) takes $v1 without overlapping 124, so 124 takes $v1 and 271 $a0. find_reg / prune_preferences cannot give retail's $a0 / $a1: retail needs something in $v1 while 124 lives, and nothing in retail's blocks shows it, so it was deleted after allocation (a dead test jump2 removes) or 174 is live early on an uninitialised path. Tried: D_001D545C_sda re-tests in three places (7), dead tests with dead-store bodies (110-290: any extra arm kills the gcse copy), one != 3 test per chain (287), chain 1's == 1 as a separate if (164), the D_00142791 test inverted (7). Form note: the goto kill is not needed, `if (D_00142791[0] != 0) { func_003C2880(o); return; }` gives the same bytes (jump2 merges the two calls). */
 /* r2e (2026-11-30, nobetter): 7 stays. Retail's first zext avoids $v1, so it must overlap a $v1 value; tried keeping D_001D545C_sda live past it with a repeated `!= 3` test in the ==1 arm, in the D_00142791 test or in the ==0 test (7 each, the same bytes). */
 /* w2c (2026-11-30): chain 1's ==1 arm as one && test 7; D_00142791 test without != 0 7; the dead third test as == 0 alone, == 3, two or four conjuncts 184-186, == 3 first 9, without the else 7; the D_001D545C_sda test inverted (== 3 arm first) 282. */
@@ -20,6 +34,7 @@
 #include "vu0.h"
 
 /* localdecomp:start func_L03_003C0DD8 */
+#include "vu0.h"
 typedef struct {
     u8 pad0[0x80];
     vu0_v4 f80;
@@ -173,10 +188,6 @@ void func_L03_003C0DD8(u8 *o) {
                         func_003C2880(o);
                     }
                 }
-            } else if (o[0x20] == 0 && o[0x42] == 3 && o[0x43] < 5) {
-                return;
-            } else {
-                return;
             }
         } else if (o[0x20] == 0) {
             o[0x20] = 1;
