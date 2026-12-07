@@ -377,6 +377,12 @@ misses of that round.
   assigned to the u8 gives the `andi`. The `v = 0; if (t) v = ...;` form also keeps cse on one path
   through the test, so a register already known to hold 1 stands in for the constant 1 later, as
   retail does (seen on `func_L39_00688ED8`, the NTSC-U counterpart of `func_L39_0068BAD8`).
+- **A flag load with no branch:** a `lw` of a global and an `li 1` that nothing reads, just before a
+  `+ 0.0f`, come from `(flag == 1 ? z0 : z1)` with `f32 z0 = 0.0f, z1 = 0.0f;`: the branch goes away
+  and the test's loads stay. The frontend writes its widescreen rounding this way
+  (`src/frontbin/3B98A0.c`, NTSC-U `func_L10_003B3798`), and NTSC-U `func_L01_003282D8` rounds its
+  panel the same way (482 to 0).
+  The scheduling around it also needs the rounded values in `s32` locals, converted after the block.
 - **cse** flushes its table about every 1000 RTL insns. In long straight-line functions, which constants
   are reloaded depends on how many RTL insns each source item makes (`func_L39_006BE7E0`).
 - **Argument registers:**
