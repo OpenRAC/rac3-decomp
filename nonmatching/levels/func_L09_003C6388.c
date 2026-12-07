@@ -1,3 +1,23 @@
+/* p7 (2026-12-07): the draft no longer compiled in its file (L09_003C5E78.c now declares func_00382348 as f32 *(void *),
+ * func_L09_003DF890 as void (void *, void *, void *, s32, f32) and func_L01_00448728 as returning f32; tools/match.py takes
+ * those as context). With those prototypes it is 7 (tools/match.py, level 09): the 2 below plus a $v0/$v1 swap in the three
+ * stores after the func_L09_003DF890 call. The swap goes away when that callee is declared with its real return type,
+ * `extern u8 *func_L09_003DF890(void *, void *, void *, s32, f32);` (its matched definition in L09_003DF890.c returns u8 *):
+ * 2 again, and func_L09_003C6D50, the block that holds the file's declaration, still matches with it (match.py; its check
+ * runs with --no-context because of a context clash that is already there). This draft declares it that way, so it needs
+ * that one line of func_L09_003C6D50's block changed before it compiles in the file.
+ * Left (2): block 2's func_003C2F58 call, `move $a2,$s3` before `move $a0,$s4`. sched_explain, both passes: the two moves
+ * tie on priority 11, weight +1 and 3 dependents (the call, the next writer of the register, the block's jump), so the
+ * source order decides, and that is always $a0 first. In sched2 the movz goes first on 4 dependents and the two moves
+ * follow in sched1's order, so retail needs the $a2 move issued first in sched1.
+ * Tried, none gives that: the later uses of po in block 2 written as &origin (measured on the 7 form: 7 for the
+ * vec_sub_ab operand alone, 180 with the func_L09_003DF890 argument: gcse hoists a copy of the address to the end of the
+ * block and it takes $s2); po assigned between the two conditions of the if with a comma
+ * (3: the $a0 move goes above the movz) and the same with the later uses as &origin (61: cse2 makes the hoisted register
+ * the canonical one, po's assignment is deleted and block 1 loses its copy); &origin everywhere with no po at all (57:
+ * block 2 becomes `addiu $a2,$sp,0x20 ... movz; move $s2,$a2; jal; move $a0,$s4`, retail's order with the two registers'
+ * roles exchanged, and block 1 loses the $v1 temporary). Not tried: a do { } while (0) barrier; by the scheduler's rules
+ * its notes sit between statements, so it cannot come between the two argument moves. */
 /* w15j (2026-12-03): 2 at all 5 places. The do { } while (0) around block 1's two distance calls (rac2 citation) fixes the m/po $s3/$s4 swap (po 8 refs at depth 2 beats m 3*9/246 despite update_equiv_regs doubling po to 176 from the REG_EQUAL on block 1's copy po = T). Left: block 2's func_003C2F58 call, retail moves a2 before a0 (a0 in the jal slot); sched1 ties $4=m and $6=po on priority 11, weight +1 and dependents 3 (414/400/397 vs 414/402/397), luid picks a0. Only a dying a2 source would win (pure &origin in block 2: the arg becomes a temp + gcse copy, 57-180). Tried without effect (2): po set before the if / before the call / in the arg, selector local or if-assigned or 17 + (x != 0), nested ifs, do-while around the call or po set, -fno-sched-interblock; == 0 ? 17 : 18 gives movn (5). */
 /* w4c (2026-12-02): 17; no loops, so refs are unweighted. po loses because update_equiv_regs doubles its live length (88 -> 176) from the REG_EQUAL note on block 1's copy po = T; without the note po would win (2*6/88 > m's 0.110). Setting po directly removes the copy (295) */
 /* s2 (2026-11-30): 23 -> 18 aligned differences (difflib over check.py's two columns) from declarations alone: func_L09_003DF890 returning s32. Found by a sweep over each extern's .sdata attribute, .extern size line, callee return type (a value call sets $v0/$f0, which changes the scheduler's dependent counts) and callee parameter order. */
@@ -28,7 +48,7 @@ extern void func_003C2F58(void *, s32, void *);
 extern u8 *func_L01_004E9980(void *, f32, f32, f32, f32, s32, s32);
 extern f32 func_L01_0040E570(void *, void *);
 extern void func_0038CB00(void *);
-extern u8 *func_00382348(void *);
+extern f32 *func_00382348(void *);
 extern f32 func_0038D160(f32, f32);
 extern f32 func_0038CEA8(void *);
 extern f32 func_003824E0(f32, f32);
@@ -39,15 +59,16 @@ extern s32 func_00382498(s32, s32);
 extern void func_0038CF68(void *, void *, f32);
 extern s32 func_L01_0041A4F0(void);
 extern void func_003A52A0(s32, s32, void *);
-extern s32 func_L09_003DF890(void *, void *, void *, f32, s32);
-extern void func_L01_00448728(void *, f32, void *, f32, f32, f32, s32);
+extern u8 *func_L09_003DF890(void *, void *, void *, s32, f32);
+extern f32 func_L01_00448728(void *, f32, void *, f32, f32, f32, s32);
 extern void func_0038D750(void *, s32, f32);
 
 void func_L09_003C6388(u8 *m) {
     V4_003C6388 temp, direction, origin, target;
     V4_003C6388 *po;
     u8 *p = *(u8 **)(m + 0x68);
-    u8 *a, *b, *extra, *extra2;
+    u8 *a, *b;
+    f32 *extra, *extra2;
     f32 yaw, accel, speed, limit, shot, turn, da, db;
 
     if (*(s32 *)(p + 0x758) == -1) {
@@ -91,7 +112,7 @@ void func_L09_003C6388(u8 *m) {
         vec_sub_ab(&temp, o + 0x10, m + 0x10);
         extra = func_00382348(*(u8 **)(p + 0x75C));
         if (extra != 0) {
-            temp.z += *(f32 *)(extra + 0x10);
+            temp.z += extra[4];
         }
         yaw = func_0038D160(temp.x, temp.y);
         if (func_0038CEA8(&temp) > 30.0f) {
@@ -106,7 +127,7 @@ void func_L09_003C6388(u8 *m) {
             extra2 = func_00382348(*(u8 **)(p + 0x75C));
             target = *(V4_003C6388 *)(*(u8 **)(p + 0x75C) + 0x10);
             if (extra2 != 0) {
-                target.z += *(f32 *)(extra2 + 0x10);
+                target.z += extra2[4];
             }
             vec_sub_ab(&direction, &target, po);
             func_0038CF68(&direction, &direction, 0.6f);
@@ -115,7 +136,7 @@ void func_L09_003C6388(u8 *m) {
                 shot = (D_001D545C == 7 && D_0014275B[0] != 0 ? D_L09_001DA9F0 : D_L09_002F1D50[D_001D545C]) * shot;
             }
             func_003A52A0(3, 0, m);
-            func_L09_003DF890(m, po, &direction, shot, 0x10000);
+            func_L09_003DF890(m, po, &direction, 0x10000, shot);
             *(s16 *)(p + 0x716) = 8;
             *(u8 *)(p + 0x7AE) = 1;
             *(u16 *)(p + 0x762) ^= 1;
