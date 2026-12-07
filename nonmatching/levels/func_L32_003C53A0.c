@@ -1,3 +1,10 @@
+/* p13 (2026-12-07): MATCH (331/331) under the line '-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
+ * @ps2as' with the jitter written as a wrap, `m->f8 = (m->f8 + (s->fE % (k * 2) - k)) % 256;`. The signed % 256
+ * becomes a conditional move that combine folds into the byte store; the fold leaves a (use) insn at the head
+ * of the block, which takes the free slot in sched1 that `$4 = &s->fC` took before, so the argument lands after
+ * the div as in retail (the family's lever, see func_L30_00343E10). Without the wrap 9-10; the wrap with the
+ * `- k` outside the parentheses 5. Still needs the file's line changed (both flags; func_L32_003C5280 matches
+ * under it too, so the whole file can take it, no cut): not done here, the line is the user's decision. */
 /* w13l (2026-12-03): 9 diff (u8 b = m->f8 copy first; same 9 as w2c). Tried: unused user label after the jitter (deleted by jump, 10); jitter copied into both arms of if (fA & 1) for cross-jumping (no merge, 327/329); asm-barrier diagnostic shows even a separated jitter block allocates fE a1/k2 a0/rem v0 (retail fE a0/k2 v0/rem-diff v1), retail needs k2 allocated before the remainder, which only loop weighting gave (do/while: k2 v0, mfhi v1); loop notes survive into sched2 and keep the addiu after sb, so no do/while/for(;;)break form gives retail. -fno-schedule-insns (would need a file cut): with u8 b = m->f8 first the jitter block lines up except k2/rem v0/v1, but 47 other diffs appear (57 total), so sched1 is likely on in retail. */
 /* w2 (2026-12-02): 10 diff only under `-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as` (the file's own line fails: vf17 spilled). The &s->fC argument move issues before the div. */
 /* r2f (2026-11-30): &s->fC through a do/while statement expression, the jitter inside do/while with s->fE read first, and an empty do/while between the remainder and the sum or after the jitter block: all 9, with the same blocker. */
@@ -120,7 +127,7 @@ void func_L32_003C53A0(M_003C53A0 *m,S_003C53A0 *s) {
         m->f3=D_L32_001DF3F8;
         { s32 i=D_L32_001DF410[func_00382498(0,2)]; m->f2=D_L32_0021FAEC[0][i]; }
     }
-    { u8 b=m->f8; s32 k=D_L32_001DF3FC; m->f8=b+(s->fE%(k*2))-k; }
+    { s32 k=D_L32_001DF3FC; m->f8=(m->f8+(s->fE%(k*2)-k))%256; }
     if (func_0038CB00(&s->fC)) {
         if (owner[0x20]==2 || owner[0x20]==3) {
             s->fC=func_00382498(D_L32_001DF3D4,D_L32_001DF3D0);
