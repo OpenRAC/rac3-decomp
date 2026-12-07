@@ -1488,3 +1488,13 @@ func_L01_003619C8 1 2 # NTSC-U counterpart of func_L01_00362758
 func_L20_003CEE88 2 2 0 # NTSC-U counterpart of func_L20_003D0910
 func_L19_003BEBB0 2 # NTSC-U counterpart of func_L19_003C0960
 func_L01_003E99E8 0 2 2
+func_L19_003CFC58 0 1 0
+func_L01_004BA3E0 2 2 0 1 1 # NTSC-U counterpart of func_L01_004BDF78
+func_L19_003AA000 1w 0 # NTSC-U counterpart of func_L19_003ABBD8
+func_L01_002F7930 2 2 2 # NTSC-U counterpart of func_L01_002F78B0
+func_L39_0067AC48 0 2 0 0 # NTSC-U counterpart of func_L39_0067D758
+func_L39_005FDE40 2 2 # NTSC-U counterpart of func_L39_006005E8
+func_L01_00384338 1 # NTSC-U counterpart of func_L01_003854F8
+func_L01_0034FC70 2 # NTSC-U counterpart of func_L01_00350750
+func_L01_004C5E38 0 2 2 2 # NTSC-U counterpart of func_L01_004C99F8
+func_L30_003A7318 1 # NTSC-U counterpart of func_L30_003A8E10
