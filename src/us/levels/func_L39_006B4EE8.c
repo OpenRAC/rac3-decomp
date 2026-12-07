@@ -6,9 +6,9 @@
  * assembler. */
 
 /* localdecomp:start func_L39_006B4EE8 */
-__asm__(".extern D_L39_00247A74, 16");
+__asm__(".extern D_L39_00247A74_006B4EE8, 16");
 __asm__(".extern D_L39_002492C4, 4");
-extern s32 *D_L39_00247A74;
+extern s32 *D_L39_00247A74_006B4EE8;
 extern s32 D_L39_002492C4;
 s32 func_L39_00685798(s32, s32, s32);
 extern s32 func_0037DF98(s32);
@@ -16,7 +16,7 @@ s32 func_L39_006847C8(s32 *, s32, s32, s32, s32, f32);
 
 s32 func_L39_006B4EE8(void) {
     func_L39_00685798(0x17, 0, 0);
-    if (func_L39_006847C8(D_L39_00247A74, 0, func_0037DF98(0x1CAA), 3, 0, 0.6f) == 1) {
+    if (func_L39_006847C8(D_L39_00247A74_006B4EE8, 0, func_0037DF98(0x1CAA), 3, 0, 0.6f) == 1) {
         D_L39_002492C4 = 7;
     }
     return 1;

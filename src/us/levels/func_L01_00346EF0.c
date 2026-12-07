@@ -24,7 +24,7 @@ typedef struct {
 /* localdecomp:start func_L01_00346EF0 */
 extern S_00341C10 D_L01_002C5640[];
 typedef struct { u8 pad[0x70]; f32 f70; u8 rest[0x7C]; } Row_00347838;
-extern vu0_v4 D_L01_001E2A40;
+extern vu0_v4 D_L01_001E2A40_00346EF0;
 extern f32 D_L01_001D66B0;
 extern u8 D_001425C0[];
 extern void fe_func_003C5180(void *, void *, s32);
@@ -74,7 +74,7 @@ void func_L01_00346EF0(u8 *m, void *pos) {
                               0, 0, 0, 0, 0, 0, 0x110000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF,
                               0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
         }
-        vec_sub_ba(&dir, &D_L01_001E2A40, m + 0x10);
+        vec_sub_ba(&dir, &D_L01_001E2A40_00346EF0, m + 0x10);
         fe_func_0038CF68(&dir, &dir, fe_func_003824E0(0.1f, 0.2f));
         for (i = 0; i < 2; i++) {
             dir.x += fe_func_003824E0(-0.05f, 0.05f);
@@ -96,7 +96,7 @@ void func_L01_00346EF0(u8 *m, void *pos) {
         fe_func_003D4D00(&p, 1, *(s32 *)(hero + 0x25C0), &ray, 2.0f);
     } else {
         s32 i;
-        vec_sub_ba(&dir, &D_L01_001E2A40, &p);
+        vec_sub_ba(&dir, &D_L01_001E2A40_00346EF0, &p);
         fe_func_0038CF68(&dir, &dir, fe_func_003824E0(0.075f, 0.15f));
         for (i = 0; i < 10; i++) {
             dir.x += fe_func_003824E0(-0.05f, 0.05f);
