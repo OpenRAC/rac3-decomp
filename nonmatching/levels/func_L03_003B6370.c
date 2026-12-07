@@ -1,3 +1,11 @@
+/* p12 (2026-12-07): MATCH with split addresses. With the byte store written as a wrap,
+ * `d->shade = (s32)lerp(...) % 256;` (as matched func_L30_00343E10), this C gives 243 of 243 with
+ * `--flags=-msplit-addresses` (14 before), i.e. on the line `-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as`
+ * (cut at 0x3B6370, 8-aligned at all 6 places). On the file's own line (-mno-split-addresses) it gives 5 (19
+ * before): retail has the compiler's split `lui $a0, 0x22` for D_L03_0021F2D4, which that line cannot produce.
+ * The other words came from combine's USE insns: the remainder's quotient part is folded away at the byte store
+ * and combine leaves `(use (reg))` insns at the head of the block, which take scheduler slots and emit no code.
+ * Left to do: the file cut. */
 /* w16d (2026-12-03, nobetter): re-measured 14 diff / 5 aligned rows at all 6 places on "-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as" (cut at 0x3B6370; 8-aligned at all places), 19 on the file line; no steering form in the draft, the count does not depend on one. gcc source read: jump2 runs AFTER sched2 (checked with -dJ), LOG_LINKS persist into sched2, and alias.c gives vars (loaded from m->vars, base 0) a conflict with every d/s access, so in one block the lh d->age always waits 2 cycles on the vars->size swc1; the flush (>32 pending mems) and barrier paths need a block too long or loop notes that also hold the 0xFFFFFF/128.0 loads. Retail needs the store and the constants in one block and the loads free of the store: no plain-C shape found. Tried: colour operand orders (shift first 21, 128*age 14, age/life*128 16, u32 cast 14, + for | 15), const-qualified reads (14), store+colour in each arm (180), store in each arm (28). No twin in src/ or rac1/2/4 by constants. */
 /* F (2026-12-02, nobetter): 19 (11 aligned) on the file's line, 14 (6 aligned) with --mode S, unchanged; the function
  * needs split addresses, so a match also needs a file cut at 0x3B6370. The li.s 1/256 rows need the lh d->age right
@@ -139,7 +147,7 @@ void func_L03_003B6370(Dst_003B6370 *d, Src_003B6370 *s) {
         life = s->life;
         lo = s->tint & 0xFF;
         hi = lo + (f32)life * (f32)(s->tint >> 8) * 0.00390625f;
-        d->shade = func_003C4088(lo, hi, func_L03_0034B148(d->age, life, 0.0f));
+        d->shade = (s32)func_003C4088(lo, hi, func_L03_0034B148(d->age, life, 0.0f)) % 256;
     }
     d->color = (d->color & 0xFFFFFF) | ((s32)((f32)d->age * 128.0f / (f32)s->life) << 24);
     if (vars != 0) {
