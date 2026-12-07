@@ -1,3 +1,11 @@
+/* p12 (2026-12-07): MATCH under an @ps2as line. With the byte store written as a wrap,
+ * `m->b8 = (s32)lerp(...) % 256;` (as matched func_L30_00343E10 / func_L30_00347C20), this C gives 162 of 162 with
+ * `--flags=@ps2as`, i.e. with @ps2as added to L30_00346FB8.c's line (which makes it the line of the next file,
+ * L30_003477C8.c). The 11 words that were left (hA / h8 load order, li a0 late) came from combine's USE insns: the
+ * remainder's quotient part is folded away at the byte store and combine leaves `(use (reg))` insns at the head of
+ * the block, which take scheduler slots and emit no code. No dead conditional and no delayed zero. Under the
+ * file's present line (no @ps2as): 134, the constants' encoding. Left to do: the line change (or a cut), with the
+ * `.extern D_L30_001DCFF0, 4` / `.extern D_L30_001DCF40, 4` hints the file's other functions then need. */
 /* Split points (2026-12-07, measured on dead-conditional forms that matched in PR #224 but were ruled steering; labels read from the sched2 dump): two splits in the func_L03_0034B440 argument set-up. (1) After move $a2, $zero, lh $v1, 8($s2) (h8) and cvt.s.w $f12 (hA), before li.s $f14, 1.0. (2) After that li.s, before cvt.s.w $f13 (h8) and li $a0, 1. The match also needed `.extern D_L30_001DCFF0, 4` and `.extern D_L30_001DCF40, 4` hints with @ps2as on L30_00346FB8.c's line, and a delayed zero `z = p->hE >> 16` for $a2 (ruled steering). */
 /* w2 (2026-12-02): 11 diff under the vu0 + @ps2as line (needs a cut). Retail loads m->hA before p->h8 and sets a0=1 late. All 11: -fno-sched-interblock, -fno-sched-spec, -fsched-spec-load, -fno-gcse, -fno-strength-reduce, -mno-split-addresses, -fno-rerun-loop-opt, -fno-defer-pop, -fno-strict-aliasing. Worse: -fstrict-aliasing 41, -fno-schedule-insns 148, -fno-expensive-optimizations 138, -fno-delayed-branch 167. */
 /* r2f (2026-11-30): no wording found. With -fno-schedule-insns2 (diagnosis only) the region is our sched1 order and differs from retail only in li a0,1 (retail has it after the last cvt), so the retail order is sched1's order with a0 late, and sched2 left hA before h8. Any do { } while (0) in this function puts .p2align 3 on the next label (the epilogue), which costs one nop and about 11 words. Loop-note barriers only mirror retail: do/while statement expressions in any argument or argument subset (36 forms), locals with do { } while (0) between them (54 orders) and an inline wrapper with do/while give a0 early and a2 late (22 or more). A barrier or a label after the call gives the right lh order, but a0 and a1 still issue early (16 or more). do/while around each run of top-level or init statements (66 forms) was worse. Also tried a statement-expression result, the flag test as an inline function or macro, and int arguments: 11. The callee (src/levels/shared/L03_0034B440.c) takes 5 parameters; a K&R or varargs prototype promotes the floats to double (79/13). */
@@ -121,6 +129,6 @@ void func_L30_00347060(M_00347060 *m, P_00347060 *p) {
     m->pos.z += p->f14;
     m->color = func_0038DBD8(D_L30_001DCF84, D_L30_001DCF80, k);
     m->fC = func_003C4088(p->f18, p->f1C, k);
-    m->b8 = func_003C4088((f32)(p->hE & 0xFF), (f32)(p->hE & 0xFF) + D_L30_001DCFF8 * (f32)p->h8 * (f32)(p->hE >> 8) * 0.00390625f, k);
+    m->b8 = (s32)func_003C4088((f32)(p->hE & 0xFF), (f32)(p->hE & 0xFF) + D_L30_001DCFF8 * (f32)p->h8 * (f32)(p->hE >> 8) * 0.00390625f, k) % 256;
 }
 /* localdecomp:end func_L30_00347060 */
