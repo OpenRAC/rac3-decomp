@@ -1,5 +1,17 @@
-/* s6 (2026-12-01): 19 -> 5 aligned rows. Divs row 'func_L39_0061ED80 0 2 2 2' added to config/levels/divs_nops.txt; the tail writes through &k->vA0 (vec_sub_ab(&k->vA0, ...) and vec_sub_ba(&k->vB0, &oldA0, &k->vA0)) and only func_0038CE20 takes pv; func_003C4360 declared with the pointer after the first float (f32, f32 *, f32, f32, f32: same registers, gives mov.s $f12 before addiu $a0). Left: the a2 / s2 copy at the func_0038CF00 call. A third argument there (func_0038CF00_0061ED80(&k->v80, &k->v90, pv)) gives 3 rows; not used, the callee has two parameters (undecided). */
-/* w5c (2026-11-30): pv forms, all 319-321: no pv (&k->vA0 everywhere) 321; pv set before the old90/oldA0 copies with oldA0 = *pv, pv after the func_0038CF00 call, the fEC condition through &k->vA0: 319. pv is always computed straight into $s2, never into $a2 with retail's delay-slot copy. */
+/* 2026-12-07: 321 -> 3 raw differences (3 of 411 instructions, tools/match.py in the file's context). The
+ * func_0038CF00 call takes &k->vA0 as a third argument (retail loads it into $a2 before the call; the callee
+ * reads two, see "Extra callee arguments" in docs/wiki/Matching-Patterns.md) and there is no pv local: every
+ * later use is &k->vA0, so gcse PRE makes the saved copy and the result is retail's `addiu $a2; ... move
+ * $s2,$a2`. Left: the copy's slot. Retail has it last before the call (jal's delay slot, after the $a0/$a1
+ * loads); here PRE inserts `r396 = k+0xa0` at the end of the block (after the call), cse2 turns it into
+ * `r396 = r180`, and sched1 issues it right after the $a2 temp because r180 dies there (reg weight 0).
+ * Retail's order needs the copy to rank with the $a0/$a1 loads and stay before the call, i.e. a copy that
+ * reads $a2 itself or is already placed after the loads. Tried, all 2 or 3 with the copy early or the
+ * direction reversed (addiu $s2; move $a2,$s2): pv set before the call and passed, pv set after the call,
+ * `pv = &k->vA0` as the argument, pv used only as the argument, pv set after the fEC chain / before the
+ * i148 test with the fEC use as an expression. */
+/* s6 (2026-12-01): 19 -> 5 aligned rows. Divs row 'func_L39_0061ED80 0 2 2 2' added to config/levels/divs_nops.txt; the tail writes through &k->vA0 (vec_sub_ab(&k->vA0, ...) and vec_sub_ba(&k->vB0, &oldA0, &k->vA0)) and only func_0038CE20 takes &k->vA0; func_003C4360 declared with the pointer after the first float (f32, f32 *, f32, f32, f32: same registers, gives mov.s $f12 before addiu $a0). Left: the a2 / s2 copy at the func_0038CF00 call. A third argument there (func_0038CF00_0061ED80(&k->v80, &k->v90, &k->vA0)) gives 3 rows; not used, the callee has two parameters (undecided). */
+/* w5c (2026-11-30): &k->vA0 forms, all 319-321: no &k->vA0 (&k->vA0 everywhere) 321; &k->vA0 set before the old90/oldA0 copies with oldA0 = *&k->vA0, &k->vA0 after the func_0038CF00 call, the fEC condition through &k->vA0: 319. &k->vA0 is always computed straight into $s2, never into $a2 with retail's delay-slot copy. */
 /* PAL near miss (wave 13, r23), first draft of a fresh entry: 319 words differ in its file's context with
  * the file's flags (measured with the divs row `func_L39_0061ED80 0 2 2 2` injected; four div.s, the row
  * is not in config/levels/divs_nops.txt yet), but almost all of them are one shifted word: the real
@@ -11,7 +23,7 @@
  * 0.02 as (1.2f / 60.0f) (bits 0x3CA3D70B, written 0.020000002f elsewhere), tt converted in its own
  * variable, dist -= s; dist = fabs_asm(dist), and the i158/iE8/i148 store order.
  * Left: retail computes &k->vA0 into a2 before the func_0038CF00 call and copies it to s2 in the call's
- * delay slot (the GCSE copy of a value computed there); this draft's pv = &k->vA0 goes straight to s2,
+ * delay slot (the GCSE copy of a value computed there); this draft's &k->vA0 = &k->vA0 goes straight to s2,
  * one word short, which shifts every later word. Passing &k->vA0 as a third argument to
  * func_0038CF00 gives that copy and 7 diff (build/codex/wr23/func_L39_0061ED80.phantom3.c), but the
  * callee is handwritten with two parameters, so that form is not used here. The other few words: the
@@ -67,7 +79,7 @@ extern f32 D_L39_0024118C;
 
 void func_L39_0061ED80(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
     extern void func_L39_0061F5A0();
-    extern f32 func_0038CF00(void *, void *);
+    extern f32 func_0038CF00(void *, void *, void *);
     extern f32 func_0038CEA8(void *);
     extern f32 func_0038CED8(void *);
     extern void func_0038CFB8(void *, void *, f32);
@@ -81,7 +93,6 @@ void func_L39_0061ED80(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
     vu0_v4 p40;
     vu0_v4 p50;
     vu0_v4 p60;
-    vu0_v4 *pv;
     s32 now;
     f32 d;
     f32 fa;
@@ -117,12 +128,11 @@ void func_L39_0061ED80(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
     }
     old90 = k->v90;
     oldA0 = k->vA0;
-    pv = &k->vA0;
-    d = func_0038CF00(&k->v80, &k->v90);
+    d = func_0038CF00(&k->v80, &k->v90, &k->vA0);
     if (now < k->iF8) {
         k->fEC = d;
     } else if (((u8)k->i148 ^ 1) & 1) {
-        if (d < 0.2f || (0.0f < k->fEC && k->fEC < d && k->fEC < func_0038CEA8(pv))) {
+        if (d < 0.2f || (0.0f < k->fEC && k->fEC < d && k->fEC < func_0038CEA8(&k->vA0))) {
             k->fEC = 0.0f;
             k->i148 |= 1;
         } else {
@@ -139,7 +149,7 @@ void func_L39_0061ED80(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
         f32 s70;
         f32 l70;
         f32 c70;
-        l70 = func_0038CED8(pv);
+        l70 = func_0038CED8(&k->vA0);
         c70 = k->pF0[6] * (1.2f / 60.0f);
         s70 = l70;
         if (c70 < l70) {
@@ -149,7 +159,7 @@ void func_L39_0061ED80(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
         if (s70 < 0.0f) {
             s70 = 0.0f;
         }
-        func_0038CFB8(pv, pv, s70);
+        func_0038CFB8(&k->vA0, &k->vA0, s70);
         vec_add_ab(&k->v90, &k->v90, &k->vA0);
     } else if (k->i148 & 1) {
         f32 s74;
@@ -163,7 +173,7 @@ void func_L39_0061ED80(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
         k->v90.z = 0.0f;
         z = p50.z;
         p50.z = 0.0f;
-        len = func_0038CED8(pv);
+        len = func_0038CED8(&k->vA0);
         cap = cap * (1.2f / 60.0f);
         s74 = len;
         if (cap < len) {
@@ -192,7 +202,7 @@ void func_L39_0061ED80(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
         k->v90.z = 0.0f;
         z = p50.z;
         p50.z = 0.0f;
-        len = func_0038CED8(pv);
+        len = func_0038CED8(&k->vA0);
         cap = cap * (1.2f / 60.0f);
         s78 = len;
         if (cap < len) {
@@ -214,7 +224,7 @@ void func_L39_0061ED80(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
         f32 inv;
         inv = 1.0f / ((f32)(now - k->iFC) / (D_L39_0024118C * 1000.0f));
         vec_sub_ab(&k->vA0, &old90, &k->v90);
-        func_0038CE20(pv, pv, inv);
+        func_0038CE20(&k->vA0, &k->vA0, inv);
         vec_sub_ba(&k->vB0, &oldA0, &k->vA0);
         func_0038CE20(&k->vB0, &k->vB0, inv);
         k->iFC = now;
