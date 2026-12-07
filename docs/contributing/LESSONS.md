@@ -32,6 +32,11 @@ The evidence for an entry lives in the commit message or in the draft's header u
      data a caller alias (`D_L01_001DD3D8_00348A38`), such a callee `func_U_LNN_XXXXXXXX`, and
      name each `D_XXXXXXXX_sda` from the offset NTSC-U's bytes use: `func_L39_0067AC48` reads
      every slot 0x20 below PAL's.
+     The 60 Hz constants are the PAL ones rescaled: rates x5/6, second-order rates (accelerations,
+     drag steps) x25/36, frame counts x6/5, per-frame factors to the 5/6 power (0.952 -> 0.96).
+     A few are not proportional (`func_L23_00309748` keeps 40% of the glow a frame, PAL 28%). To
+     find them, compile the PAL C at the NTSC-U place and line the `lui`/`ori`/`addiu`/`slti`
+     immediates up against retail's: everything else is the same.
 2. **Start from the draft.** `nonmatching/levels/<func>.c` and `nonmatching/functional/` are the
    brief: the header lists what was tried, so do not repeat it.
 3. **Check the real flags.** A diff that starts in the prologue, or has constants in the wrong
@@ -359,6 +364,19 @@ misses of that round.
   - `-g` doesn't change it (tested).
   - SYMBOL_REF hashes come from the name, so symbol names decide some register rotations
     (`func_L09_00316710`).
+- **Loop alignment** (`final.c` `shorten_branches`): the first CODE_LABEL after a `NOTE_INSN_LOOP_BEG`
+  gets `.p2align 3`, so a nop when it sits at an odd word. The search counts the loop's own `LOOP_END`
+  as a nesting level and goes on past it, so for a `do { } while (0)` with no label inside, the label
+  aligned is the next one anywhere after the loop. The extra reference weight such a wrap gives (above)
+  therefore costs a nop unless that label is 8-aligned in retail: `func_L39_0068BAD8`'s
+  `do { s = *state; } while (0);` gives the register order of its NTSC-U counterpart
+  `func_L39_00688ED8` too, but aligns that function's else label at 0x134 (still assembly).
+- **Narrowing a conditional:** `u8 ok = t ? t->f18 >= 0 : 0;` has no `andi 0xff` where retail has one:
+  `convert_to_integer` pushes the u8 conversion into both arms of the `?:`, and each arm is already 0
+  or 1. Merge into an int first and narrow after: an inline `s32 v = 0; if (t) v = t->f18 >= 0; return v;`
+  assigned to the u8 gives the `andi`. The `v = 0; if (t) v = ...;` form also keeps cse on one path
+  through the test, so a register already known to hold 1 stands in for the constant 1 later, as
+  retail does (seen on `func_L39_00688ED8`, the NTSC-U counterpart of `func_L39_0068BAD8`).
 - **cse** flushes its table about every 1000 RTL insns. In long straight-line functions, which constants
   are reloaded depends on how many RTL insns each source item makes (`func_L39_006BE7E0`).
 - **Argument registers:**
