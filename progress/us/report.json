@@ -1,17 +1,17 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 96.153223,
+  "fuzzy_match_percent": 96.156567,
   "total_code": "7481908",
-  "matched_code": "7155188",
-  "matched_code_percent": 95.633199,
+  "matched_code": "7155936",
+  "matched_code_percent": 95.643197,
   "total_functions": 16592,
-  "matched_functions": 16438,
-  "matched_functions_percent": 99.071842,
-  "complete_code": "1346624",
-  "complete_code_percent": 17.998404,
+  "matched_functions": 16436,
+  "matched_functions_percent": 99.059788,
+  "complete_code": "1395584",
+  "complete_code_percent": 18.652782,
   "total_units": 594,
-  "complete_units": 569
+  "complete_units": 570
  },
  "categories": [
   {
@@ -154,30 +154,30 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 95.990816,
+    "fuzzy_match_percent": 95.994472,
     "total_code": "6843040",
-    "matched_code": "6532136",
-    "matched_code_percent": 95.456639,
+    "matched_code": "6532884",
+    "matched_code_percent": 95.46757,
     "total_functions": 13678,
-    "matched_functions": 13537,
-    "matched_functions_percent": 98.969148,
-    "complete_code": "828360",
-    "complete_code_percent": 12.105146,
+    "matched_functions": 13535,
+    "matched_functions_percent": 98.954526,
+    "complete_code": "877320",
+    "complete_code_percent": 12.820618,
     "total_units": 37,
-    "complete_units": 24
+    "complete_units": 25
    }
   },
   {
    "id": "common",
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 94.665971,
+    "fuzzy_match_percent": 94.609371,
     "total_code": "3883096",
-    "matched_code": "3644540",
-    "matched_code_percent": 93.856552,
+    "matched_code": "3642840",
+    "matched_code_percent": 93.812772,
     "total_functions": 7766,
-    "matched_functions": 7666,
-    "matched_functions_percent": 98.712336,
+    "matched_functions": 7663,
+    "matched_functions_percent": 98.673706,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -188,17 +188,17 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 97.728856,
+    "fuzzy_match_percent": 97.811561,
     "total_code": "2959944",
-    "matched_code": "2887596",
-    "matched_code_percent": 97.555765,
+    "matched_code": "2890044",
+    "matched_code_percent": 97.638469,
     "total_functions": 5912,
-    "matched_functions": 5871,
-    "matched_functions_percent": 99.306495,
-    "complete_code": "828360",
-    "complete_code_percent": 27.985665,
+    "matched_functions": 5872,
+    "matched_functions_percent": 99.32341,
+    "complete_code": "877320",
+    "complete_code_percent": 29.63975,
     "total_units": 36,
-    "complete_units": 24
+    "complete_units": 25
    }
   },
   {
@@ -375,17 +375,17 @@
    "id": "level_11",
    "name": "Level 11: Obani Moons",
    "measures": {
-    "fuzzy_match_percent": 95.0,
+    "fuzzy_match_percent": 100.0,
     "total_code": "48960",
-    "matched_code": "46512",
-    "matched_code_percent": 95.0,
+    "matched_code": "48960",
+    "matched_code_percent": 100.0,
     "total_functions": 60,
-    "matched_functions": 59,
-    "matched_functions_percent": 98.333333,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 60,
+    "matched_functions_percent": 100.0,
+    "complete_code": "48960",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -42083,13 +42083,13 @@
   {
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 94.665971,
+    "fuzzy_match_percent": 94.609371,
     "total_code": "3883096",
-    "matched_code": "3644540",
-    "matched_code_percent": 93.856552,
+    "matched_code": "3642840",
+    "matched_code_percent": 93.812772,
     "total_functions": 7766,
-    "matched_functions": 7666,
-    "matched_functions_percent": 98.712336,
+    "matched_functions": 7663,
+    "matched_functions_percent": 98.673706,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -49038,7 +49038,7 @@
     {
      "name": "func_L30_003462F0",
      "size": "648",
-     "fuzzy_match_percent": 100.0,
+     "fuzzy_match_percent": 0.0,
      "address": "322160",
      "metadata": {
       "virtual_address": "3433200"
@@ -49173,7 +49173,7 @@
     {
      "name": "func_L30_00346EB0",
      "size": "720",
-     "fuzzy_match_percent": 100.0,
+     "fuzzy_match_percent": 0.0,
      "address": "325168",
      "metadata": {
       "virtual_address": "3436208"
@@ -50082,7 +50082,7 @@
     {
      "name": "func_L31_0034B080",
      "size": "740",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "342016",
      "metadata": {
       "virtual_address": "3453056"
@@ -54789,7 +54789,7 @@
     {
      "name": "func_L05_00361680",
      "size": "1148",
-     "fuzzy_match_percent": 96.52,
+     "fuzzy_match_percent": 0.0,
      "address": "433664",
      "metadata": {
       "virtual_address": "3544704"
@@ -59685,7 +59685,7 @@
     {
      "name": "func_L24_003A8080",
      "size": "524",
-     "fuzzy_match_percent": 100.0,
+     "fuzzy_match_percent": 0.0,
      "address": "722944",
      "metadata": {
       "virtual_address": "3833984"
@@ -60108,7 +60108,7 @@
     {
      "name": "func_L31_003AACB0",
      "size": "548",
-     "fuzzy_match_percent": 100.0,
+     "fuzzy_match_percent": 0.0,
      "address": "734256",
      "metadata": {
       "virtual_address": "3845296"
@@ -86379,7 +86379,7 @@
     {
      "name": "func_L40_0048A620",
      "size": "1512",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 40.36,
      "address": "1650080",
      "metadata": {
       "virtual_address": "4761120"
@@ -124873,17 +124873,17 @@
   {
    "name": "Level 11: Obani Moons",
    "measures": {
-    "fuzzy_match_percent": 95.0,
+    "fuzzy_match_percent": 100.0,
     "total_code": "48960",
-    "matched_code": "46512",
-    "matched_code_percent": 95.0,
+    "matched_code": "48960",
+    "matched_code_percent": 100.0,
     "total_functions": 60,
-    "matched_functions": 59,
-    "matched_functions_percent": 98.333333,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 60,
+    "matched_functions_percent": 100.0,
+    "complete_code": "48960",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -125357,7 +125357,7 @@
     {
      "name": "func_L11_003C59E0",
      "size": "2448",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "719920",
      "metadata": {
       "virtual_address": "3955168"
@@ -125428,7 +125428,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/11_obani_moons",
     "progress_categories": [
      "level_code",
