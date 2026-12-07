@@ -1,3 +1,6 @@
+/* c9 (2026-12-07): compiled inside its owner file (src/levels/39_multiplayer_menu/L39_004ECE38.c with this draft in
+ * place of the INCLUDE_ASM, so the functions before it run through the same cc1 first), wibo gives the same assembly
+ * as for the draft alone (labels renumbered): the heap left by the earlier functions does not change the result. */
 /* c7 (2026-12-06): this draft, unchanged, is MATCH when the 2.9-ee driver runs on Windows itself or under Wine, and 20
  * under stock wibo 1.2.0. tools/check.py with the file's line (@ee29 @eeas): the driver and cc1 run natively on Windows 10
  * (WSL interop; the assembly then assembled as usual) give MATCH in three runs of three; UYA_EE29_RUNNER=wine gives

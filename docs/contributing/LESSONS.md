@@ -372,7 +372,10 @@ misses of that round.
   - `abs_asm` does not cause it.
 - **Ruled out for the scheduling near misses:**
   - other compiler builds (compiler matrix);
-  - compiling as C++ (same code);
+  - compiling as C++ (same code), also func_003EE760 written as the g++ constructor it is
+    (base constructor call, vtable store, members): 1370 forms, the same 6;
+  - an empty `do { } while (0);` after each statement of 24 drafts (1457 variants, 2026-12-07): no draft
+    improves, except func_L39_00692918 (11 to 6, its header);
   - 42 extra single flags, `-fargument-noalias` included;
   - `-g`;
   - the host's heap: SN cc1 run natively on Windows 10 and under Wine gives the same bytes as wibo

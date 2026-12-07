@@ -1,3 +1,5 @@
+/* c9 (2026-12-07): under its @ee29 -O2 -G0 line the draft gives 30 both under wibo and with 2.9-ee run natively on
+ * Windows (the earlier host comparison used the file's SN line), so its bytes do not depend on the heap. */
 /* Wave 13 (c44, 2026-11-28) replaces the earlier draft of this function (Codex wave 7 near miss). */
 /* PAL near miss (wave 13c, worker c44): func_0012B300 (libcdvd init, 2.9-ee-991111 code).
  * Line: the whole one-function file 12B300.c on "@ee29 -O2 -G0" (neighbours 0x0012B138 / 0x0012B5E8);
