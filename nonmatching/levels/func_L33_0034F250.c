@@ -1,3 +1,11 @@
+/* p14 (2026-12-08): MATCH under the cut line. With the byte store written as a wrap,
+ * `p->b8 = (s32)lerp(...) % 256;` (as matched func_L30_00343E10 / func_L30_003518F0), this C gives 184 of 184 with
+ * `--flags="-mvu0-use-vf0-vf2 @ps2as"`, i.e. under the line of L33_0034F530.c, plus the divs row
+ * 'func_L33_0034F250 0 2 2' in config/levels/divs_nops.txt (14 before). The words that were left (`move $a0, $sp`
+ * issued after the pos.x store, $f4/$f5) came from combine's USE insns at the head of the last block's chain: the
+ * folded `% 256` leaves two of them, they fill scheduler slots and emit nothing. Only the cut is left: the function
+ * is the last of L33_0034E8C0.c (line without -mvu0-use-vf0-vf2 / @ps2as), so L33_0034F530.c has to start at
+ * 0x0034F250 (both ends 8-aligned), with the divs row added. Not made here: file cuts are the maintainers' call. */
 /* r2f (2026-11-30): checked under the cut line with the divs row (14). Tried do { } while (0) around each run of the post-join statements pos.x..func_L33_00344F88 (21 forms, 36 or more), an empty do/while after the pos.x step (39: the label gets alignment), &v through a do/while statement expression (41), the init if inside do/while (102) and &v through a pointer local in a block (14). */
 /* r2d (2026-11-30): rechecked under the cut line with the divs row (14); n = p->hA read before the pos steps (33); &v through a pointer local (14). Same family as func_L30_00347060: retail's first argument move after the init block's join is late. */
 /* w2b (2026-11-30, nobetter): 14 stays (cut line, divs row 0 2 2). Tried the sibling func_L33_00353970's forms: one n for both hA reads (17), raw pointer accesses for the pos/f1C steps (31) and the fC step (17). */
@@ -126,7 +134,7 @@ void func_L33_0034F250(u8 *p_, u8 *q_) {
         f32 lo = (f32)(q->hE & 0xFF);
         f32 hi = (f32)(q->hE >> 8);
         f32 hi2 = D_L33_001DD6E4 * (f32)q->h8 * hi * 0.00390625f;
-        p->b8 = (s32)func_003C4088(lo, lo + hi2, func_L03_0034B148(p->hA, q->h8, 0.0f));
+        p->b8 = (s32)func_003C4088(lo, lo + hi2, func_L03_0034B148(p->hA, q->h8, 0.0f)) % 256;
     }
 }
 /* localdecomp:end func_L33_0034F250 */
