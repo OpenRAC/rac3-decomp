@@ -1,3 +1,12 @@
+/* c8 (2026-12-07): 6 diff (was 11) with an empty `do { } while (0);` right after the declarations, as a scheduler
+ * barrier (rac2 src/core/00124568.c cd_shutdown's construct). It gives retail's whole save order (sd s2, sd s1,
+ * move s2, sd s3..ra, sd s0, lbu s1, li 1). Left: D_L39_0024D760 in $v0 (retail $v1) and the ->f38 load before the
+ * barrier (retail: in the bne delay slot). Splitting them (`g = D_L39_0024D760;` in the declarations, then the
+ * barrier, then `net = g->f38;`) gives retail's order and slot, but the join label after the first block then gets
+ * `.p2align 3` (a NOTE_INSN_LOOP_BEG left before it after sched2 re-emits the loop notes), one nop that shifts the
+ * rest (68): retail's label is not aligned, so retail's barrier was probably not a loop. The net load inside the
+ * do (y2) or after an empty do (y4): 6. File-level flags on the old draft (20 of them, -fno-schedule-insns,
+ * -fno-gcse, -fno-sched-spec ...): 11 or worse. */
 /* w15m (2026-12-03, nobetter): 11 stays; it needs the `id` local reused in the second refresh block (id = net->unk4EC; this->unk2A8 = id;), which matches the id temp of matched sibling func_L39_00692F20; without it 13 (v0 instead of v1 for that copy). Prologue: retail schedules as if a scheduling barrier sits between the D_L39_0024D760 load and lbu 0x2ac: an empty asm volatile after the declarations (banned, test only) gives retail sd order exactly (6 diff left: D in v0, net load before the barrier); wrapping the body in do{}while(0) (loop notes flush sched deps) with net = o->f38 inside gives the same sd order (98 diff, banned). No honest construct found: unused label (deleted, 11), static inline helper for block 1 (182), flag lines -mno-split-addresses/@ps2as/-fno-sched-interblock/vu0 (11), no -fopt-stack (30), volatile unk2AC (95). */
 /* w2 (2026-12-02): 11 diff, prologue schedule only. sched2: the swap comes from sd $s1 (p4) against sd $s0 (p5); sd $s1 gets the anti dependence on lbu $s1. Retail behaves as if sd $s0 were the low one and `li $v0,1` not ready at cycle 2. */
 /* r2d (2026-11-30): sched2 block 0: every sd has p=5 except sd $s1 (p=4, its only successor is the lbu that sets $s1), and li $v0,1 (p=2) is ready at t=1; retail needs sd $s1 ahead and the li late. Tried the net load as a statement after the declarations (11) and unk2AD = unk2AC for the stored 1 (81). */
@@ -89,6 +98,7 @@ void func_L39_00692918(S_00692918 *this) {
     s32 old;
     s32 id;
 
+    do { } while (0);
     if (this->unk2AC == 1) {
         if (net->unk4E4 != 0) {
             return;

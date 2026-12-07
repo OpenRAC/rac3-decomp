@@ -374,7 +374,11 @@ misses of that round.
   - other compiler builds (compiler matrix);
   - compiling as C++ (same code);
   - 42 extra single flags, `-fargument-noalias` included;
-  - `-g`.
+  - `-g`;
+  - the host's heap: SN cc1 run natively on Windows 10 and under Wine gives the same bytes as wibo
+    for every remaining draft (2026-12-07). Its MSVC 7 runtime ignores `__MSVCRT_HEAP_SELECT` on
+    Windows 2000 and later (it never reads the variable). Only Sony's 2.9-ee depends on the heap
+    (`func_L39_004ED888`, issue #228).
 - **Vidcomic join blocks:** in the vidcomic join blocks (`func_L32_003B66A0`,
   `func_L24_003A9C10`, `func_L32_003A7F48`, `func_L30_00343E10`, `func_L31_003AC578`, `func_L33_0034EE00` and
   siblings), retail issues one insn a cycle later than SN cc1's unit model allows. Checked 2026-12-03: SN

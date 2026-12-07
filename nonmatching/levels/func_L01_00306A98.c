@@ -1,3 +1,11 @@
+/* c8 (2026-12-07, nobetter): 9 stays. The -dG dump confirms the mechanism: PRE numbers its reaching registers in
+ * hash-bucket order, (13258 + regno + offset) % 141: i+1 (reg 117) at 122 before pool+0x500 (reg 118) at 133; retail
+ * needs the reverse, i.e. N = 147 (about 12 more RTL insns at gcse time, max_cuid 292-295 against 280-283) or pool's
+ * register at least 9 above i's. Measured (tools/check.py, the file's line, table size): the 16 combinations of
+ * `dst->` / `pool->dst[j].` for the header, colour, uv and func_0038CE20 groups give 135-149 but 147 only with 285
+ * or 322 diff; all 24 declaration orders of i/pool/j/alpha, pool/alpha/j declared in the loop body (pool gets
+ * reg 119-121): 9 at 141; a static inline helper for the four func_0038CE20 calls: 234; 15 small rewrites (ternary
+ * alpha, `+` for `|`, no continue, typed pool index, (j % 2 + 1) * 4, ...): the same RTL count after cse1. */
 /* w13o (2026-12-03): 9 diff (was 318): plain for loop, no colour var, chained colour stores, func_L01_00305F00 row helper, late pos; left: i+1 / pool+0x500 spill slots swapped (gcse table 141 vs 147 buckets). Mixing dst and pool->dst[j] accesses gives 147 and MATCH, rejected by the maintainer as steering. */
 /* func_L01_00306A98, w13o: clean all-dst form, 9 diff (i+1 / pool->u spill slots 0x74/0x78 swapped: gcse table 141 buckets vs retail 147). */
 #include "common.h"
