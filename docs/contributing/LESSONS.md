@@ -364,6 +364,10 @@ misses of that round.
   - A loop's form can move it too: `while (1.0f < a) { a -= 1.0f; }` gives gcse two more insns than
     `for (; 1.0f < a; a -= 1.0f) { }`, and the final code is the same. In NTSC-U `func_L01_00396A20`
     the `for` form takes `N` from 793 to 791 and puts two spill slots back in retail's order (9 to 0).
+  - So can how a narrow value is read. `(s16)q[-1]` costs an insn more than `*(s16 *)(q - 1)` until
+    combine, and three tests of `e[0x20]` one more than the same tests of a `u8 st = e[0x20];`. NTSC-U
+    `func_L19_003D6BB0` needs both in each of its two loops: four insns fewer, `N` from 207 to 205, and
+    two hoisted high halves back in retail's `$s5`/`$s6` (10 to 0). Each form alone leaves `N` at 207.
   - Measure `N` from a `-dG` dump.
   - `-g` doesn't change it (tested).
   - SYMBOL_REF hashes come from the name, so symbol names decide some register rotations
