@@ -1,3 +1,6 @@
+/* c7 (2026-12-06): the tail as one ternary on two reads of pv+0x30 (`x - dt > 0.0f ? x - dt : 0.0f`) 8; the
+ * same as if/else with the stores in the arms 293; xx = x - dt then a ternary into the store 293; cur/nxt/res
+ * in a block with `nxt > 0.0f` 8; res = x - dt then `if (res <= 0.0f) res = 0.0f` 26. Still 5. */
 /* r2b (2026-11-30): retail's tail is `res = 0 (bc1f delay slot); if (0 < diff) res = diff;` with res in f4 and f2 empty: consistent with a second 0.0f pseudo (in f2) for res that reload_cse replaced by the compare's f1 and then deleted. No form tried here kept two zero pseudos (cse merges equal constants in the block). Still 5. */
 /* w2c (2026-11-30): one ternary on two reads of pv+0x30 8, a named zero local 8, f32 *py with a ternary 293, yy -= dt then <= 0 clamp 26, r = 0 first 26, a/b locals with the sub in the test 8: still 5. */
 /* func_L40_004250A0: near miss, 5 diff at every place. 1276 bytes, 10 places (levels 40-45,

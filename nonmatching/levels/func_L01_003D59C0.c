@@ -1,3 +1,11 @@
+/* c7 (2026-12-06): where retail's record copies come from. Not cse (it folds plain copies): combine, after cse,
+ * splits an address `(vars + off) + t` into `vars + t` plus the offset, one new pseudo per store, and reload_cse
+ * then turns the equal sums into copies of the first (as in matched func_L01_003FF4E8, D_L01_001E6850[idx].v[k]).
+ * `p = (u8 *)vars + off; *(vu0_v4 *)(p + index * 0x60) = ...` gives the copies (a1 -> a2, a3, a0), but split as
+ * vars + t where retail has t + vars, and store 0 shares record's pseudo (s0): 82; with record set after the
+ * call 83; no record at all (every field through p + index * 0x60) 77, t then crosses the calls. Retail's li 0x60
+ * in the call's delay slot is reorg filling it from after the call ($s0 is not call-clobbered). Forms where fold
+ * sees the constant (vars + 0x20 + index * 0x60, struct arrays, &field + stride) reassociate it: 83-86. */
 /* r2h (2026-11-30, nobetter, 80 with the divs row): retail's five record stores use five copies of the record pointer
  * (a1, s0, a0, a2, a3); tried: an inline (r, off, src) store helper (81), the record as a struct of five vectors (80),
  * a by-value vector helper (96), one helper storing all five (80), an inline record accessor per store (83) and an
