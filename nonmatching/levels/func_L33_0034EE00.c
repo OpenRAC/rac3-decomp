@@ -1,3 +1,10 @@
+/* p12 (2026-12-07): MATCH under the cut line. With the byte store written as a wrap, `p->b8 = (s32)lerp(...) % 256;`
+ * (as matched func_L30_00343E10 / func_L30_003518F0), the cut form below (the #if 0 block, vec_add_ab / vec_sub_ab)
+ * gives 276 of 276 with `--flags="-mvu0-use-vf0-vf2 @ps2as"`, i.e. under the line of L33_0034F530.c. The 2 words that
+ * were left (lh a1 after the mov.s) came from combine's USE insns: the remainder's quotient part is folded away at
+ * the byte store and combine leaves `(use (reg))` insns at the head of the block, which take scheduler slots and
+ * emit no code. Only the file cut is left: 0x0034EE00 to 0x0034F530 onto L33_0034F530.c's line (@ps2as is needed
+ * for the lui/ori/mtc1 constants, so C alone cannot do it under this file's line: 195 with or without the wrap). */
 /* w4c (2026-11-30, nobetter): under the cut line, the pos copies as vu0_v4 struct assignments (`p->pos = tmp;`, and `tmp = p->pos;` too) instead of the u128_t copies: same 2 diff, so the lh a1 (q->h8) dependence on the sq is not type-based (two argument bases alias in alias.c whatever the types). */
 /* func_L33_0034EE00 (Claude wave 14 r72, 2026-11-28). Replaces the earlier draft of this function (sonnet-b30-j3d near miss (round 19)). */
 /* PAL near miss (wave 14 r72, 2026-11-28): func_L33_0034EE00 (1104 B, level 33 only), a particle's per-frame update
@@ -205,7 +212,7 @@ void func_L33_0034EE00(u8 *a0, u8 *a1) {
     *(vu0_q *)&p->pos = *(vu0_q *)&tmp;
     p->fC = func_003C4088(D_L33_001DD694, c, func_L03_0034B148(p->hA, q->h8, 0.0f));
     p->w4 = func_0038DBD8(q->w18, q->w1C, func_L03_0034B148(p->hA, q->h8, 0.0f));
-    p->b8 = (s32)func_003C4088(lo, lo + hi2, func_L03_0034B148(p->hA, q->h8, 0.0f));
+    p->b8 = (s32)func_003C4088(lo, lo + hi2, func_L03_0034B148(p->hA, q->h8, 0.0f)) % 256;
 }
 /* localdecomp:end func_L33_0034EE00 */
 
@@ -376,7 +383,7 @@ void func_L33_0034EE00(u8 *a0, u8 *a1) {
     *(u128_t *)&p->pos = *(u128_t *)&tmp;
     p->fC = func_003C4088(D_L33_001DD694, c, func_L03_0034B148(p->hA, q->h8, 0.0f));
     p->w4 = func_0038DBD8(q->w18, q->w1C, func_L03_0034B148(p->hA, q->h8, 0.0f));
-    p->b8 = (s32)func_003C4088(lo, lo + hi2, func_L03_0034B148(p->hA, q->h8, 0.0f));
+    p->b8 = (s32)func_003C4088(lo, lo + hi2, func_L03_0034B148(p->hA, q->h8, 0.0f)) % 256;
 }
 /* localdecomp:end func_L33_0034EE00 */
 #endif
