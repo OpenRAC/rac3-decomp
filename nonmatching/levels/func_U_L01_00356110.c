@@ -8,6 +8,16 @@
  * bases. The timing and branch structure otherwise match within the NTSC-U
  * function.
  * The PAL comparison can also print words past the shorter NTSC-U function.
+ *
+ * The swap comes from the size of gcse's expression hash table, which sets
+ * the order of the PRE copies of the two %hi halves. Measured on an NTSC-U
+ * copy of this source with the NTSC-U symbol names (names enter the hash):
+ * it gives 529 buckets (N is half of max_cuid, made odd). Padding the end
+ * of the function with empty asm statements, as a diagnostic only, removes
+ * the swap at 533, 537 and 541 buckets and not at 531, 535, 539, 543 or 545.
+ * The three swing arms written as `if (...animation == 10) spawn = 1;` add
+ * 3 instructions before gcse with the same code; 5 to 8 more are needed for
+ * 533.
  */
 /* localdecomp:start func_L01_00356C98 */
 typedef struct {
