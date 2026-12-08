@@ -1501,3 +1501,4 @@ func_L30_003A7318 1 # NTSC-U counterpart of func_L30_003A8E10
 func_L01_003282D8 2 # NTSC-U counterpart of func_L01_003287D8
 func_L01_00396A20 1 2 # NTSC-U counterpart of func_L01_00397E98
 func_L01_00371430 2 2 # NTSC-U counterpart of func_L01_00372430
+func_L01_00363E98 2 2 1 2 2 2 # NTSC-U counterpart of func_L01_00364C20
