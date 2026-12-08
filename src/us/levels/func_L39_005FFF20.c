@@ -1,0 +1,122 @@
+#include "common.h"
+
+/* NTSC-U counterpart of func_L39_006025F0, which splits a text box's string into lines at the 0x01 bytes
+ * and keeps the widest line's width. NTSC-U has no func_0038E150 calls around the split (PAL sets 1, then
+ * restores the old value). The text is indexed rather than walked with a pointer, and the line starts are
+ * stored through self. */
+
+/* localdecomp:start func_L39_005FFF20 */
+__asm__(".extern D_L39_002412A0, 16");
+extern s32 *D_L39_002412A0;
+__asm__(".extern D_L39_002412D0, 16");
+extern f32 D_L39_002412D0[] __attribute__((section(".sdata")));
+
+typedef struct {
+    u8 *l[30];
+} Lines_005FFF20;
+
+typedef struct {
+    f32 *pos;
+    f32 *scale;
+    u8 pad8[0x80];
+    u8 text[0x100];
+    u8 pad188[0x8];
+    s32 n;
+    u8 pad194[0x4];
+    s32 f198;
+    u8 pad19C[0x8];
+    s32 mode;
+    u8 pad1A8[0xC];
+    s32 maxw;
+    Lines_005FFF20 lines;
+} S_005FFF20;
+
+void func_L39_005FFF20(S_005FFF20 *self, s32 mode, f32 x, f32 y, s32 a4) {
+    extern void *func_0011D534(void *, s32, s32);
+    extern s32 func_L01_00410120(u8 *, s32);
+    extern s32 func_L01_004100D8(u8 *, s32);
+    extern s32 func_L01_0047D218(u8 *, s32, f32);
+    u8 buf[256];
+    s32 w = 1;
+    s32 idx = 0;
+    s32 nobreak = 1;
+    s32 k;
+    s32 c;
+    s32 i;
+
+    self->pos[0] = x;
+    self->pos[1] = y;
+    self->f198 = a4;
+    self->mode = mode;
+    self->text[0xFF] = 0;
+    self->n = 1;
+    self->maxw = 0;
+    func_0011D534(buf, 0, 0x100);
+    func_0011D534(&self->lines, 0, 0x78);
+    self->lines.l[self->n - 1] = self->text;
+    for (i = 0; i < 0xFF && self->text[i] != 0; i++) {
+        c = self->text[i];
+        if ((u8)c == 1) {
+            buf[idx] = 0;
+            self->text[i] = 0;
+            nobreak = 0;
+            self->lines.l[self->n] = &self->text[i + 1];
+            self->n += 1;
+            if (self->mode != 1) {
+                if (self->mode < 2) {
+                    if (self->mode == 0) {
+                        w = func_L01_00410120(buf, -1);
+                    }
+                }
+            } else {
+                k = *D_L39_002412A0;
+                if (k >= 2) {
+                    w = func_L01_0047D218(buf, -1, D_L39_002412D0[k - 1] / D_L39_002412D0[0]);
+                } else {
+                    w = func_L01_004100D8(buf, -1);
+                }
+            }
+            idx = 0;
+            self->maxw = self->maxw < w ? w : self->maxw;
+        } else {
+            buf[idx] = c;
+            idx++;
+        }
+    }
+    if (nobreak != 0) {
+        switch (self->mode) {
+        case 0:
+            self->maxw = func_L01_00410120(buf, -1);
+            break;
+        case 1:
+            k = *D_L39_002412A0;
+            if (k >= 2) {
+                self->maxw = func_L01_0047D218(buf, -1, D_L39_002412D0[k - 1] / D_L39_002412D0[0]);
+            } else {
+                self->maxw = func_L01_004100D8(buf, -1);
+            }
+            break;
+        case 2:
+            break;
+        }
+    } else {
+        switch (self->mode) {
+        case 0:
+            w = func_L01_00410120(buf, -1);
+            break;
+        case 1:
+            k = *D_L39_002412A0;
+            if (k >= 2) {
+                w = func_L01_0047D218(buf, -1, D_L39_002412D0[k - 1] / D_L39_002412D0[0]);
+            } else {
+                w = func_L01_004100D8(buf, -1);
+            }
+            break;
+        case 2:
+            break;
+        }
+        self->maxw = self->maxw < w ? w : self->maxw;
+    }
+    self->scale[0] = 1.0f;
+}
+/* localdecomp:end func_L39_005FFF20 */
