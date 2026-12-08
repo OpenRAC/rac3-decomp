@@ -1263,7 +1263,7 @@ extern s32 D_L32_001DE8A8;
 extern s32 D_L32_001DE8AC;
 extern f32 D_L32_001DE8B0;
 extern f32 D_L32_001DE8D0;
-extern f32 D_L32_001DE8D8;
+extern f32 D_L32_001DE8D8_003A7F48;
 extern u8 D_L32_002A2E40[];
 __asm__(".extern D_L32_001DE8C0, 4");
 __asm__(".extern D_L32_001DE8D4, 4");
@@ -1273,7 +1273,7 @@ __asm__(".extern D_L32_001DE8A8, 4");
 __asm__(".extern D_L32_001DE8AC, 4");
 __asm__(".extern D_L32_001DE8B0, 4");
 __asm__(".extern D_L32_001DE8D0, 4");
-__asm__(".extern D_L32_001DE8D8, 4");
+__asm__(".extern D_L32_001DE8D8_003A7F48, 4");
 extern void func_L02_003BAFA0(void *, void *, void *, void *, f32);
 extern f32 func_003824E0(f32, f32);
 extern s32 func_0038DBD8(s32, s32, f32);
@@ -1342,7 +1342,7 @@ void func_L32_003A7F48(Particle_003A7F48 *a0, Params_003A7F48 *a1) {
                     a0->color = al;
                 }
                 lo = a1->color & 0xFF;
-                x = lo + (lo + D_L32_001DE8D8 * a1->life * (a1->color >> 8) * 0.00390625f);
+                x = lo + (lo + D_L32_001DE8D8_003A7F48 * a1->life * (a1->color >> 8) * 0.00390625f);
                 a0->alpha = (s32)func_003C4088(lo, x, func_L03_0034B148(a0->age, a1->life, 0.0f)) % 256;
             }
         }

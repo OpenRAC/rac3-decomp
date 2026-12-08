@@ -130,6 +130,7 @@ extern S_003BE830 D_L32_001E2590 __attribute__((section(".sdata")));
 extern f32 func_003824E0(f32, f32);
 extern f32 func_0038DB48(f32);
 extern void func_L03_0034B218(void *, s32, s32, f32, s32, void *);
+extern void func_L32_003BE5E0();
 
 void func_L32_003BE830(void *a)
 {

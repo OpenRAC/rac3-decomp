@@ -172,7 +172,7 @@ extern f32 D_L24_001DE46C;
 extern f32 D_L24_001DE470;
 extern f32 D_L24_001DE474;
 extern s32 D_L24_001DE478;
-extern f32 D_L24_001DE47C;
+extern f32 D_L24_001DE47C_003A9C10;
 extern f32 D_L24_001DE480;
 __asm__(".extern D_L24_001DE464, 4");
 __asm__(".extern D_L24_001DE468, 4");
@@ -180,7 +180,7 @@ __asm__(".extern D_L24_001DE46C, 4");
 __asm__(".extern D_L24_001DE470, 4");
 __asm__(".extern D_L24_001DE474, 4");
 __asm__(".extern D_L24_001DE478, 4");
-__asm__(".extern D_L24_001DE47C, 4");
+__asm__(".extern D_L24_001DE47C_003A9C10, 4");
 __asm__(".extern D_L24_001DE480, 4");
 typedef struct { s32 f0, f4; s8 f8; u8 pad9; s16 fA; f32 fC, f10, f14, f18, f1C; } Output_3A9C10;
 typedef struct { u8 *f0; s32 f4; s16 f8; u16 fA; u16 fC; u16 fE; } Input_3A9C10;
@@ -223,7 +223,7 @@ void func_L24_003A9C10(Output_3A9C10 *a, Input_3A9C10 *b) {
         x = func_L03_0034B148(a->fA, b->f8, 0.0f);
         a->f4 = func_0038DBD8(D_L24_001DE478, col, x);
         if (b->fA & 1) {
-            a->fC = func_003824E0(D_L24_001DE480, D_L24_001DE47C);
+            a->fC = func_003824E0(D_L24_001DE480, D_L24_001DE47C_003A9C10);
         }
     }
 }
