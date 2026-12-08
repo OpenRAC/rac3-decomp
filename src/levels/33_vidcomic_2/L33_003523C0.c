@@ -1,26 +1,7 @@
-/* p12 (2026-12-07): MATCH with -mvu0-use-vf0-vf2 on the file's line. With the byte store written as a wrap,
- * `p->f8 = (s32)lerp(...) % 256;` (as matched func_L30_00343E10 / func_L30_003518F0), this C gives 231 of 231 with
- * `--flags=-mvu0-use-vf0-vf2` (5 before; the words that were left came from combine's USE insns at the head of the
- * block). Under the file's own line (no vu0 flag) the vec_add_ab helper does not compile; as one VU0 asm block
- * (`lqc2 $vf1, p->pos / lqc2 $vf2, v / vadd.xyz $vf1, $vf1, $vf2 / sqc2 $vf1, p->pos`, vf1 and vf2 clobbered) it gives
- * 2: retail issues the first lqc2 before the swc1 of v.z, which needs the helper's separate asm insns, i.e. the
- * flag. Left to do: the flag on L33_00350818.c's line (or a cut) and a recheck of the file's other functions. */
-/* s1 (2026-11-30, nobetter): sched2 replay of the bottom block: li.s 128 (422, memory, prio 54) issues at t=7 and mtc1 0 (495, memory+flop, prio 22) at t=9, each alone; retail has each after the next mul.s (381 at t=8, 385 at t=11), i.e. not ready until then. Same pattern as func_L30_003518F0. */
-/* r2b (2026-11-30): sched2 dump: li.s 128 (422) and mtc1 0 (495) are ready from t=1 with nothing else to issue at t=7/t=9; retail issues each in the cycle after a mul.s, so retail had them not ready there (same pattern as func_L31_00349E10). No wording found that delays them. Still 5. */
-/* w2a (2026-11-30), tried without gain: x / 256.0f, the product's operands swapped, the scaled term as a temp, `(u16)q->fC >> 8`, `q->f14 = q->f14 - ...`: 5 or worse; the f4 statement before the pos updates, pos.x before the f14 update: 28-98 (divs row now committed). */
-/* PAL near miss (c51, wave 14c): r65's vec_add_ab version (wr65/out/func_L33_003523C0.vf.c), unchanged, for the line
- * "-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as" (the file's line + -mvu0-use-vf0-vf2; L33_00352A08.c,
- * the next file, and L33_00353970.c have it) plus the divs row 'func_L33_003523C0 0 2'. wc51/chk.py (tools/check.py, line and
- * divs row in memory) --target level_33: 5 diff (wc51/func_L33_003523C0/try-01.log), the vadd now as retail.
- * The whole file L33_00350818.c can take that line: func_L33_00350818, 00352760, 003527C0 and 00352908 each MATCH under it
- * (wc51/func_L33_003523C0/sib-*.log); otherwise the cut is 0x003523C0-0x00352760 (both 8-aligned).
- * Left (5 rows, the bottom block): retail issues li.s 128.0 ($f4) after mul.s $f0,$f0,$f5 and mtc1 $zero,$f12 after
- * mul.s $f2,$f2,$f0; sched1 and sched2 here (wc51/sched.py, sched1-01.log / sched2-01.log) issue both in the cycle before,
- * alone (t7 and t9), since neither has a dependence. The same kind of difference as func_L33_0034F250's move $a0,$sp. */
 #include "common.h"
-#include "vu0.h"
 
 /* localdecomp:start func_L33_003523C0 */
+#include "vu0.h"
 typedef struct {
     u8 pad0[0x60];
     f32 f60;

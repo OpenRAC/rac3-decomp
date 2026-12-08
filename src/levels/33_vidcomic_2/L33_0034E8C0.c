@@ -262,7 +262,3 @@ void func_L33_0034EC28(u8 *p, s32 state) {
     }
 }
 /* localdecomp:end func_L33_0034EC28 */
-
-INCLUDE_ASM("asm/levels", func_L33_0034EE00);
-
-INCLUDE_ASM("asm/levels", func_L33_0034F250);
