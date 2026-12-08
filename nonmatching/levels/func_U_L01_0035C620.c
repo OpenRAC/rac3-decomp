@@ -7,6 +7,14 @@
  * 6 instructions differ because the loop count and texture index occupy
  * opposite saved registers. The frame step and particle lifetime match.
  * The PAL comparison can also print words past the shorter NTSC-U function.
+ *
+ * The swap is global-alloc's order. Measured on an NTSC-U copy (NTSC-U names,
+ * `2 2` div.s padding): the loop count has 7 references over 90 insns (priority
+ * 1555), the texture index 4 over 53 (1509), so the count is allocated first and
+ * takes $s4. Retail's order needs the texture at 51 insns or fewer, the count at
+ * 93 or more, or a fifth texture reference. The texture's conversion is glued
+ * to its call (it reads $f0); the count's initialisation is fourth in the loop
+ * preheader, after three hoisted invariants, and first it would live 93 insns.
  */
 /* localdecomp:start func_L01_0035D358 */
 void func_L01_0035D358(u8 *m, s128 *from, s128 *to) {
