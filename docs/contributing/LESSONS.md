@@ -32,6 +32,11 @@ The evidence for an entry lives in the commit message or in the draft's header u
      data a caller alias (`D_L01_001DD3D8_00348A38`), such a callee `func_U_LNN_XXXXXXXX`, and
      name each `D_XXXXXXXX_sda` from the offset NTSC-U's bytes use: `func_L39_0067AC48` reads
      every slot 0x20 below PAL's.
+     The 60 Hz constants are the PAL ones rescaled: rates x5/6, second-order rates (accelerations,
+     drag steps) x25/36, frame counts x6/5, per-frame factors to the 5/6 power (0.952 -> 0.96).
+     A few are not proportional (`func_L23_00309748` keeps 40% of the glow a frame, PAL 28%). To
+     find them, compile the PAL C at the NTSC-U place and line the `lui`/`ori`/`addiu`/`slti`
+     immediates up against retail's: everything else is the same.
 2. **Start from the draft.** `nonmatching/levels/<func>.c` and `nonmatching/functional/` are the
    brief: the header lists what was tried, so do not repeat it.
 3. **Check the real flags.** A diff that starts in the prologue, or has constants in the wrong
@@ -148,6 +153,7 @@ row can sit ahead of the match. A draft's header should say which row it needs.
 | Retail loads an integer constant once into a saved register and passes it to two calls (`lui $s0` / `ori $s0`, then `move $a3, $s0` twice); here each call loads it again (`lui $a3` / `ori $a3`) | An integer constant costs nothing to cse, so it is folded into every argument move however the local is written (`u32`, `long`, `register`, set twice, an inline helper's parameter). It stays a register only when the variable has two reaching assignments that are separate insns until after cse | The variable is set on both sides of a test and both values are the same: `u32 col = 0x1010FF; if (parent->type == 0x1BF6) { col = 0x1010FF; }` (the sibling picks two different colours the same way). The test itself leaves no code | `func_L05_003BD5E0` |
 | A loop hoists one life-1 constant fewer than retail although the loop is the same | loop.c's threshold for a loop with a call is `1 + n_non_fixed_regs`, minus 3 per moved insn; `-mvu0-use-vf0-vf2` makes three more registers allocatable, so the same loop moves one more constant | Check the file's flag line: a line estimated without `-mvu0-use-vf0-vf2` can be wrong even when the file's other functions match both ways. `-dL` shows `moved` / `not desirable` | `func_L40_0053E1A8` (draft; L40_0053DE38.c's three matched functions match with and without the flag) |
 | You need loop.c's exact budget for one more (or one fewer) hoisted insn | Measured in `-dL` dumps: the threshold of a loop with calls starts at 66 on a `-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as` line (three less without the VU0 flag) and loses 3 per moved insn, in insn order; both runs of the loop pass apply it | Count the movables `-dL` lists before the one you need: a life-1 candidate moves while the threshold left (66 minus 3 per insn already moved) is at least the loop's RTL insn count | `func_L01_00314620` (still open) |
+| The loop is one RTL insn too long for the constant retail hoists (`addiu $fp, $zero, 0x40` before the loop, rebuilt in it here) | `extern u8 func_0013D3E0(void);` (the game's `rand`) narrows `rand() & 2` to QImode, and the zero-extension it leaves in the loop goes away only in combine, after loop.c | Declare the callee the way most of src/ does, `extern s32 func_0013D3E0(void);`: 61 to 60 insns at the second loop pass, and the constant is hoisted | `func_L01_00371430` (44 to 0) |
 | Insns of a loop's tail block (a conversion, the counter step) sit in earlier blocks here; retail keeps each in its own block | sched1's interblock motion; retail's file is built with `-fno-sched-interblock` | Try `--flags=-fno-sched-interblock`; if the file's other functions match both ways, add it to the file's line. Also drop draft-only temporaries first (`odd = k & 1` used in both arms: write `k & 1` in each) | `func_L20_003372C8` (L20_00337140.c) |
 | `slti $v0, $a0, 0` / `bnel $v0, $zero` in retail, `bltzl $a0` here | The lower bound is not a literal at expand time, so the compare is a set-on-less-than that cse later gives the constant 0 | Named bounds for the range check: `s32 lo = 0; s32 hi = 31; if (index < hi) { if (index >= lo) {` (a `const` local folds too early; an inline helper returning 0 / 1 gives other code) | `func_L20_003372C8` |
 | Integer and float argument copies before a `jal` in another order (`move $t2, $zero` against `mov.s $f14, $f23`) | EABI gives integer and float registers independently, so every interleaving of the parameters is the same ABI but another evaluation order | Use the order most other callers declare, and reorder each call the same way | `func_L01_0034EAA0` (`func_L01_0046B458`) |
@@ -355,10 +361,36 @@ misses of that round.
   - A wrong slot order means a different `N`. Natural shapes that add early RTL which jump2 later merges
     can move it: an if/else-if chain of failure tests that each do the same clear, or early-out gotos.
     This is how `func_L01_00370A48` was matched.
+  - A loop's form can move it too: `while (1.0f < a) { a -= 1.0f; }` gives gcse two more insns than
+    `for (; 1.0f < a; a -= 1.0f) { }`, and the final code is the same. In NTSC-U `func_L01_00396A20`
+    the `for` form takes `N` from 793 to 791 and puts two spill slots back in retail's order (9 to 0).
+  - So can how a narrow value is read. `(s16)q[-1]` costs an insn more than `*(s16 *)(q - 1)` until
+    combine, and three tests of `e[0x20]` one more than the same tests of a `u8 st = e[0x20];`. NTSC-U
+    `func_L19_003D6BB0` needs both in each of its two loops: four insns fewer, `N` from 207 to 205, and
+    two hoisted high halves back in retail's `$s5`/`$s6` (10 to 0). Each form alone leaves `N` at 207.
   - Measure `N` from a `-dG` dump.
   - `-g` doesn't change it (tested).
   - SYMBOL_REF hashes come from the name, so symbol names decide some register rotations
     (`func_L09_00316710`).
+- **Loop alignment** (`final.c` `shorten_branches`): the first CODE_LABEL after a `NOTE_INSN_LOOP_BEG`
+  gets `.p2align 3`, so a nop when it sits at an odd word. The search counts the loop's own `LOOP_END`
+  as a nesting level and goes on past it, so for a `do { } while (0)` with no label inside, the label
+  aligned is the next one anywhere after the loop. The extra reference weight such a wrap gives (above)
+  therefore costs a nop unless that label is 8-aligned in retail: `func_L39_0068BAD8`'s
+  `do { s = *state; } while (0);` gives the register order of its NTSC-U counterpart
+  `func_L39_00688ED8` too, but aligns that function's else label at 0x134 (still assembly).
+- **Narrowing a conditional:** `u8 ok = t ? t->f18 >= 0 : 0;` has no `andi 0xff` where retail has one:
+  `convert_to_integer` pushes the u8 conversion into both arms of the `?:`, and each arm is already 0
+  or 1. Merge into an int first and narrow after: an inline `s32 v = 0; if (t) v = t->f18 >= 0; return v;`
+  assigned to the u8 gives the `andi`. The `v = 0; if (t) v = ...;` form also keeps cse on one path
+  through the test, so a register already known to hold 1 stands in for the constant 1 later, as
+  retail does (seen on `func_L39_00688ED8`, the NTSC-U counterpart of `func_L39_0068BAD8`).
+- **A flag load with no branch:** a `lw` of a global and an `li 1` that nothing reads, just before a
+  `+ 0.0f`, come from `(flag == 1 ? z0 : z1)` with `f32 z0 = 0.0f, z1 = 0.0f;`: the branch goes away
+  and the test's loads stay. The frontend writes its widescreen rounding this way
+  (`src/frontbin/3B98A0.c`, NTSC-U `func_L10_003B3798`), and NTSC-U `func_L01_003282D8` rounds its
+  panel the same way (482 to 0).
+  The scheduling around it also needs the rounded values in `s32` locals, converted after the block.
 - **cse** flushes its table about every 1000 RTL insns. In long straight-line functions, which constants
   are reloaded depends on how many RTL insns each source item makes (`func_L39_006BE7E0`).
 - **Argument registers:**

@@ -1,0 +1,24 @@
+#include "common.h"
+
+/* NTSC-U counterpart of func_L39_006B78F8 (src/levels/39_multiplayer_menu/L39_006B72B0.c): the dialog's
+ * float argument is 0.6f where PAL passes 0.0f; everything else is the same. Its line has @ps2as: retail
+ * builds 0.6f with lui/ori/mtc1 (Ps2EeAs's li.s), while PAL's 0.0f is a plain mtc1 of $zero under either
+ * assembler. */
+
+/* localdecomp:start func_L39_006B4EE8 */
+__asm__(".extern D_L39_00247A74_006B4EE8, 16");
+__asm__(".extern D_L39_002492C4, 4");
+extern s32 *D_L39_00247A74_006B4EE8;
+extern s32 D_L39_002492C4;
+s32 func_L39_00685798(s32, s32, s32);
+extern s32 func_0037DF98(s32);
+s32 func_L39_006847C8(s32 *, s32, s32, s32, s32, f32);
+
+s32 func_L39_006B4EE8(void) {
+    func_L39_00685798(0x17, 0, 0);
+    if (func_L39_006847C8(D_L39_00247A74_006B4EE8, 0, func_0037DF98(0x1CAA), 3, 0, 0.6f) == 1) {
+        D_L39_002492C4 = 7;
+    }
+    return 1;
+}
+/* localdecomp:end func_L39_006B4EE8 */

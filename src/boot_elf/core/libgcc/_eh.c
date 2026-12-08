@@ -832,4 +832,4 @@ label:
 }
 /* localdecomp:end func_00127568 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_0012774C);
+LINKER_REMNANT("asm/boot_elf/remnants", func_0012774C);
