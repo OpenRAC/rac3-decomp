@@ -976,4 +976,4 @@ SFtype func_00129728 (DFtype arg_a)
 }
 /* localdecomp:end func_00129728 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_0012977C);
+LINKER_REMNANT("asm/boot_elf/remnants", func_0012977C);

@@ -211,7 +211,7 @@ void func_0012C4B0(Disp_12C4B0 *disp)
 }
 /* localdecomp:end func_0012C4B0 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_0012C56C);
+LINKER_REMNANT("asm/boot_elf/remnants", func_0012C56C);
 
 /* localdecomp:start func_0012C570 */
 extern void *func_0012C078(void);
@@ -296,7 +296,7 @@ int func_0012C638(DrawEnv_12C638 *draw, short psm, short w, short h, short ztest
 }
 /* localdecomp:end func_0012C638 */
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_0012C81C);
+LINKER_REMNANT("asm/boot_elf/remnants", func_0012C81C);
 
 /* localdecomp:start func_0012C820 */
 extern char D_00151588[];
