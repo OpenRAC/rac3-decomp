@@ -110,6 +110,19 @@ The names are filled in as that level has them (catalogue names at their places,
 level NN at its address); a name whose value there is not known is masked. Then the full build
 of the levels: the function counts when every level that has it says `MATCH`.
 
+**A file compiled after another's functions** (`config/levels/joins.txt`). GCC carries state from
+one function to the next in a unit, so some functions match only after the functions retail
+compiled before them. When those differ between levels (a shared function whose neighbours are
+level-03-only copies in level 03 and `shared/L02_003B4A98.c`'s class functions elsewhere), no one
+file can hold both. A file the table lists is compiled in each level after the run before it, in
+that run's file, with that file's flags: its own line in `text_parts.txt` must hold the same
+flags. Its declarations must then agree with both neighbours' (a shared header, declarations
+without a prototype for functions defined there with their own pointer type). `tools/check.py`
+compiles its functions after the same run of their canonical level. The seven Phoenix state
+handlers (`shared/L03_003C0DD8.c` ...) are such files: compiled alone each differs (63 to 184
+lines of the diff), and `func_L02_003B5268`, level 02's handler, is matched in the same file as
+those class functions.
+
 **How the build does it** (rac2-decomp's approach, `Placement.derive` there): `tools/levels.py
 tree` copies a file with C into each level that has its functions (the prelude, the
 declarations of the functions that level lacks, then the level's run of them, the markers
