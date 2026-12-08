@@ -7,3 +7,10 @@
 #
 # The Phoenix state handlers: after shared/L02_003B4A98.c's class functions, and in level 03 after
 # that level's copies of them (03_starship_phoenix/L03_003C0608.c and the six after it).
+src/levels/shared/L03_003C0DD8.c
+src/levels/shared/L03_003C1CF8.c
+src/levels/shared/L03_003C2C18.c
+src/levels/shared/L03_003C3B38.c
+src/levels/shared/L03_003C4A58.c
+src/levels/shared/L03_003C6888.c
+src/levels/shared/L03_003C77A0.c
