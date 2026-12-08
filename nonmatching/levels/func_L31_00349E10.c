@@ -1,3 +1,8 @@
+/* p12 (2026-12-07): MATCH under `-mvu0-use-vf0-vf2 ... @ps2as`. With the byte store written as a wrap,
+ * `m->b8 = (s32)lerp(...) % 256;` (as matched func_L30_00343E10), this C gives 185 of 185 with
+ * `--flags="-mvu0-use-vf0-vf2 @ps2as"` (5 before; the words that were left came from combine's USE insns at the
+ * head of the block). The block now includes vu0.h itself (vu0_q was undeclared in the file's context). Left to do:
+ * the two flags on L31_00349DD0.c's line (or a cut) and a recheck of the file's other functions. */
 /* c7 (2026-12-06, nobetter): of true_dependence's exits, only disjoint alias sets are reachable from C here (two
  * restrict pointers are sibling subsets of float's set, so mems_in_disjoint_alias_sets_p says they cannot alias;
  * one restrict pointer is a child of float's set and still conflicts). Both sums through `f32 *__restrict v =
@@ -35,6 +40,7 @@
 #include "vu0.h"
 
 /* localdecomp:start func_L31_00349E10 */
+#include "vu0.h"
 typedef struct {
     u8 pad0[0x10];
     f32 f10;
@@ -152,7 +158,7 @@ void func_L31_00349E10(M_00349E10 *m, P_00349E10 *p) {
     m->w4 = (m->w4 & 0xFFFFFF) | ((s32)((f32)m->hA * 128.0f / (f32)p->h8) << 24);
     lo = (f32)(p->hE & 0xFF);
     hi = lo + D_L31_001DD10C * (f32)p->h8 * (f32)(p->hE >> 8) * 0.00390625f;
-    m->b8 = (s32)func_003C4088(lo, hi, func_L03_0034B148(m->hA, p->h8, 0.0f));
+    m->b8 = (s32)func_003C4088(lo, hi, func_L03_0034B148(m->hA, p->h8, 0.0f)) % 256;
     m->fC = func_003C4088(D_L31_001DD100, D_L31_001DD0FC, (f32)m->hA / (f32)p->h8);
 }
 /* localdecomp:end func_L31_00349E10 */

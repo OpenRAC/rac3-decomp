@@ -1,3 +1,12 @@
+/* p13 (2026-12-07): MATCH (175/175) under the line '-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
+ * @ps2as' with two changes: the fade stored as a wrap, `a->f8 = (s32)func_003C4088(e, h, x) % 256;` (the family's
+ * lever: combine's (use) insn from the folded % 256 fills a sched slot, 10 -> 6), and the vector add through
+ * vu0.h's vec_add_ba instead of one asm block (6 -> 0). The helper is four insns where the block is one; those
+ * three extra insns lengthen the live ranges of e and g alike, and global alloc's refs/length priority then
+ * puts e (3 refs) ahead of g (2 refs): $f25/$f26 as retail (3/118 against 2/79; with the block 3/115 against
+ * 2/76, the other way round). So the unit was compiled with -mvu0-use-vf0-vf2, and the file's plain line is
+ * the estimate. func_L33_003534E0 (the file's other function) also matches under the two-flag line, so the
+ * whole file can take it, no cut: the line is the user's decision, not changed here. */
 /* r2i (2026-11-30): two new forms, no gain: h = k + e (10), the sum inside the last call as e + k (70); do-while(0) wraps to raise k's/e's reference weight (k def nested twice, e def once) put k > e > g in priority but the loop notes break the schedule (96). Priority needs 3*live(g) > 2*live(e) still. */
 /* w4a (2026-11-30): the swap is priority only (tools/regalloc.py, file line without @ps2as: g 2 refs / 70,
  * e 3 / 109); e takes f25 when 3 * live(g) > 2 * live(e), i.e. 9 more insns inside g's range or 5 fewer
@@ -77,10 +86,7 @@ void func_L33_00353540(Output_353540 *a, Input_353540 *b) {
             t.x = func_0038D098(ang) * rad;
             t.z = func_0038D0B0(ang) * rad;
             t.y = 0.0f;
-            __asm__("lqc2 $vf2, %1\n\tlqc2 $vf1, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-                    : "=m"(*(V_00353540 *)&a->f10)
-                    : "m"(t), "m"(*(V_00353540 *)(c + 0x10))
-                    : "vf1", "vf2");
+            vec_add_ba(&a->f10, c + 0x10, &t);
             a->f14 += func_003824E0(-D_L33_001DDC10, D_L33_001DDC10);
             b->f14 = func_003824E0(0.0f, D_L33_001DDC08);
             b->f18 = func_0038DBD8(D_L33_001DDBE0, D_L33_001DDBDC, func_003824E0(0.0f, one));
@@ -96,7 +102,7 @@ void func_L33_00353540(Output_353540 *a, Input_353540 *b) {
         x = func_L03_0034B148(D_L33_001DDBD0, b->f8 - a->fA, b->f8);
         a->f4 = (a->f4 & 0xFFFFFF) + ((s32)(x * 128.0f) << 24);
         x = func_L03_0034B148(0.0f, a->fA, b->f8);
-        a->f8 = (s32)func_003C4088(e, h, x);
+        a->f8 = (s32)func_003C4088(e, h, x) % 256;
     }
 }
 /* localdecomp:end func_L33_00353540 */

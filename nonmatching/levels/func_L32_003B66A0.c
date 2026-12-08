@@ -1,3 +1,11 @@
+/* p13 (2026-12-07): MATCH (237/237) under the line '-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
+ * @ps2as' with the fade stored as a wrap, `*(u8 *)(a0 + 8) = (s32)func_003C4088(...) % 256;` (the family's lever:
+ * the folded % 256 leaves a combine (use) insn that takes the sched slot, so mov.s $f12 lands one cycle later,
+ * as retail). The draft now carries localdecomp markers (without them tools/match.py --src splices only the
+ * function, vu0.h is lost and vec_add_ab becomes `jal 0`).
+ * The file: func_L32_003B6618 matches under the two-flag line as it is; func_L32_003B6A58 needs one hint there,
+ * `__asm__(".extern D_L32_001DEE70, 4");` (its $gp load under Ps2EeAs), then it matches too. So the whole file
+ * can take the line, no cut. Not done here: the flag line is the user's decision. */
 /* w5c/r_vid (2026-12-02): 2; an 8-aligned cut 0x3B66A0-0x3B6A58 is possible. In retail mov.s issues one cycle later than SN cc1's unit model allows (same in L30_003518F0, L33_0034EE00, L33_003523C0); do{}while(0) around the inner call gives retail's call words but moves add.s before lq (2); no matched precedent of this join block exists in any level */
 /* w2 (2026-12-02): 2 diff under `-mvu0-use-vf0-vf2 ... @ps2as` (needs a cut). sched2: retail's order (mov.s $f12,$f20 in the delay slot) needs the mov.s not ready at t=4, but by retail's own order it would be; the cause is an extra dependence on the $f12 copy in retail's RTL, not ranking. */
 /* r2a (2026-11-30, nobetter): the func_L30_003518F0 forms (the first short read before the copy-back sq, the copy-back inside the first argument, a TImode copy-back) give 2 there (not rerun here; the same 2 words as here). */
@@ -20,6 +28,7 @@
 /* func_L32_003B66A0: 216 diff with --as ps2as (217 with the file's flags; the file needs @ps2as for lui/ori/mtc1 float constants, NEEDS-FLAGS --as ps2as). Structure and call order match; float locals f20-f24 get different registers (retail: f20 angle, f21 zero, f22 rnd, f23 DAB8 result, f24 one) and the early null tests compile to beql instead of beqz. Tried declaration order of locals (no effect). */
 #include "common.h"
 
+/* localdecomp:start func_L32_003B66A0 */
 #include "vu0.h"
 typedef int u128_t __attribute__((mode(TI)));
 extern f32 D_L32_001DEF44; __asm__(".extern D_L32_001DEF44, 4");
@@ -105,7 +114,8 @@ void func_L32_003B66A0(u8 *a0, u8 *a1) {
             *(f32 *)(a0 + 0xC) = func_003C4088(D_L32_001DEF50, f27, func_L03_0034B148(*(s16 *)(a0 + 0xA), *(s16 *)(a1 + 8), fz));
             *(s32 *)(a0 + 4) = func_0038DBD8(func_L03_0034B148(*(s16 *)(a0 + 0xA), *(s16 *)(a1 + 8), fz), *(s32 *)(a1 + 0x18), *(s32 *)(a1 + 0x1C));
             *(s32 *)(a0 + 4) = (*(s32 *)(a0 + 4) & 0xFFFFFF) + ((s32)(func_L03_0034B148(*(s16 *)(a1 + 8) - *(s16 *)(a0 + 0xA), *(s16 *)(a1 + 8), D_L32_001DEF18) * 128.0f) << 24);
-            *(u8 *)(a0 + 8) = (s32)func_003C4088(f25, fs, func_L03_0034B148(*(s16 *)(a0 + 0xA), *(s16 *)(a1 + 8), fz));
+            *(u8 *)(a0 + 8) = (s32)func_003C4088(f25, fs, func_L03_0034B148(*(s16 *)(a0 + 0xA), *(s16 *)(a1 + 8), fz)) % 256;
         }
     }
 }
+/* localdecomp:end func_L32_003B66A0 */

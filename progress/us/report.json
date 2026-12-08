@@ -1,13 +1,13 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 96.906142,
+  "fuzzy_match_percent": 96.981404,
   "total_code": "7481484",
-  "matched_code": "7238276",
-  "matched_code_percent": 96.749201,
+  "matched_code": "7243104",
+  "matched_code_percent": 96.813734,
   "total_functions": 16609,
-  "matched_functions": 16495,
-  "matched_functions_percent": 99.313625,
+  "matched_functions": 16502,
+  "matched_functions_percent": 99.355771,
   "complete_code": "2011288",
   "complete_code_percent": 26.883543,
   "total_units": 594,
@@ -154,13 +154,13 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 96.799964,
+    "fuzzy_match_percent": 96.882253,
     "total_code": "6842616",
-    "matched_code": "6614112",
-    "matched_code_percent": 96.660575,
+    "matched_code": "6618940",
+    "matched_code_percent": 96.731133,
     "total_functions": 13695,
-    "matched_functions": 13593,
-    "matched_functions_percent": 99.255203,
+    "matched_functions": 13600,
+    "matched_functions_percent": 99.306316,
     "complete_code": "1491608",
     "complete_code_percent": 21.798797,
     "total_units": 37,
@@ -171,13 +171,13 @@
    "id": "common",
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 95.597278,
+    "fuzzy_match_percent": 95.711487,
     "total_code": "3883004",
-    "matched_code": "3704888",
-    "matched_code_percent": 95.412933,
+    "matched_code": "3708520",
+    "matched_code_percent": 95.506469,
     "total_functions": 7779,
-    "matched_functions": 7705,
-    "matched_functions_percent": 99.048721,
+    "matched_functions": 7710,
+    "matched_functions_percent": 99.112997,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -188,13 +188,13 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 98.377884,
+    "fuzzy_match_percent": 98.418295,
     "total_code": "2959612",
-    "matched_code": "2909224",
-    "matched_code_percent": 98.29748,
+    "matched_code": "2910420",
+    "matched_code_percent": 98.33789,
     "total_functions": 5916,
-    "matched_functions": 5888,
-    "matched_functions_percent": 99.526707,
+    "matched_functions": 5890,
+    "matched_functions_percent": 99.560514,
     "complete_code": "1491608",
     "complete_code_percent": 50.398768,
     "total_units": 36,
@@ -698,13 +698,13 @@
    "id": "level_32",
    "name": "Level 32: Vid-comic 4",
    "measures": {
-    "fuzzy_match_percent": 91.227506,
+    "fuzzy_match_percent": 93.1491,
     "total_code": "62240",
-    "matched_code": "56780",
-    "matched_code_percent": 91.227506,
+    "matched_code": "57976",
+    "matched_code_percent": 93.1491,
     "total_functions": 126,
-    "matched_functions": 120,
-    "matched_functions_percent": 95.238095,
+    "matched_functions": 122,
+    "matched_functions_percent": 96.825397,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -42083,13 +42083,13 @@
   {
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 95.597278,
+    "fuzzy_match_percent": 95.711487,
     "total_code": "3883004",
-    "matched_code": "3704888",
-    "matched_code_percent": 95.412933,
+    "matched_code": "3708520",
+    "matched_code_percent": 95.506469,
     "total_functions": 7779,
-    "matched_functions": 7705,
-    "matched_functions_percent": 99.048721,
+    "matched_functions": 7710,
+    "matched_functions_percent": 99.112997,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -48633,7 +48633,7 @@
     {
      "name": "func_L30_00343138",
      "size": "884",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "309432",
      "metadata": {
       "virtual_address": "3420472"
@@ -49173,7 +49173,7 @@
     {
      "name": "func_L30_00346EB0",
      "size": "720",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "325168",
      "metadata": {
       "virtual_address": "3436208"
@@ -51468,7 +51468,7 @@
     {
      "name": "func_L30_003509E0",
      "size": "956",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "364896",
      "metadata": {
       "virtual_address": "3475936"
@@ -59685,7 +59685,7 @@
     {
      "name": "func_L24_003A8080",
      "size": "524",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "722944",
      "metadata": {
       "virtual_address": "3833984"
@@ -60108,7 +60108,7 @@
     {
      "name": "func_L31_003AACB0",
      "size": "548",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "734256",
      "metadata": {
       "virtual_address": "3845296"
@@ -63942,7 +63942,7 @@
     {
      "name": "func_L03_003C3B00",
      "size": "1188",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 34.68,
      "address": "836224",
      "metadata": {
       "virtual_address": "3947264"
@@ -81924,7 +81924,7 @@
     {
      "name": "func_L01_004605C0",
      "size": "1628",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 24.0,
      "address": "1477952",
      "metadata": {
       "virtual_address": "4588992"
@@ -135961,13 +135961,13 @@
   {
    "name": "Level 32: Vid-comic 4",
    "measures": {
-    "fuzzy_match_percent": 91.227506,
+    "fuzzy_match_percent": 93.1491,
     "total_code": "62240",
-    "matched_code": "56780",
-    "matched_code_percent": 91.227506,
+    "matched_code": "57976",
+    "matched_code_percent": 93.1491,
     "total_functions": 126,
-    "matched_functions": 120,
-    "matched_functions_percent": 95.238095,
+    "matched_functions": 122,
+    "matched_functions_percent": 96.825397,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -136598,7 +136598,7 @@
     {
      "name": "func_L32_003A66B8",
      "size": "604",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "390888",
      "metadata": {
       "virtual_address": "3827384"
@@ -136913,7 +136913,7 @@
     {
      "name": "func_L32_003BC978",
      "size": "592",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "481704",
      "metadata": {
       "virtual_address": "3918200"

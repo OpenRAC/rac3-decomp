@@ -1,3 +1,30 @@
+/* p14 (2026-12-08): this draft is MATCH 555/555 when the unit is compiled as C++ with debug info
+ * (`ee-gcc2953 -x c++ -g`, the unit inside `extern "C" { }`, file line plus `-mvu0-use-vf0-vf2`), checked
+ * with tools/check.py through a runner wrapper that adds `-x c++ -g` to the compile step only. As C:
+ *   `-mvu0-use-vf0-vf2`                          122
+ *   `-mvu0-use-vf0-vf2 -fno-sched-interblock`     15
+ *   `-mvu0-use-vf0-vf2 -g`                       122
+ *   C++ without -g                               122
+ * What was found:
+ *  1. Retail was built by cc1plus with -g. haifa's find_rgns drops a loop whose blocks span more than
+ *     MAX_RGN_INSNS (100) LUIDs, and LUIDs count every insn AND note between a block's head and end. -g
+ *     leaves a line-number note per statement and the C++ front end leaves block notes for every scope, so a
+ *     loop near the limit stops being an interblock region: the colour loop is 80 LUIDs as C, 93 as C with
+ *     -g and over 100 as C++ with -g; the j loop stays a region. That is retail's mix (decrement kept at the
+ *     colour loop's latch, `la $a1` hoisted to the j loop's head), which neither -fno-sched-interblock nor
+ *     its absence can give. The same holds for the files that carry -fno-sched-interblock: of their 24
+ *     functions that need the flag, 14 match as C with interblock on and -g, and 20 as C++ with -g and
+ *     interblock on (not func_L01_00391EC8, func_L07_003A6EF8, func_L07_003A75E0, func_L07_003B4978).
+ *  2. Else head `lwc1 $f1,D44 / lwc1 $f0,size` (was the last 3 rows): local-alloc sorts exactly three
+ *     quantities with a hand-written sort that compares quantity numbers 0, 1, 2 instead of the order entries,
+ *     and that gave the first-born D44 load $f0. Retail has a fourth quantity in the block: the `lui` temp of
+ *     `&D_001E98E0`, hoisted out of the i loop (loop.c moves the pair only when savings * lifetime * threshold
+ *     reaches the loop's insn count, i.e. when the address lives across the destination address computation).
+ *     Its pseudo gets no hard register, so reload deletes the hoisted pair and rebuilds the address at the use:
+ *     no code changes, only the quantity count. Source: a pointer to the zero vector taken before the
+ *     destination pointer (`src = &D_001E98E0; pp = &...pos; *pp = *src;`).
+ * To score it: this block defines E_003E7C00 (with c24 / c2C named), the D_002A3830 extern and St_003E7C00,
+ * which func_L16_003E7C00's block in the src file also defines; drop those three from the later block first. */
 /* w12d (2026-12-02): 127 -> 125 raw (level 16, line '-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as');
  * with -fno-sched-interblock added to that line 20 -> 18 raw. func_L16_003E7C00 (same file) MATCHes under both lines.
  * Changes: (b) fixed: 0x1003c written as the last call argument (rac2 part_spawn_trail style), no `fl` local: the two luis
@@ -137,6 +164,7 @@ void func_L16_003E7350(u8 *self, void *vec, s32 init) {
     vu0_v4 c;
     s32 i, n, j, k, m, z, flag, fl;
     vu0_v4 *pp;
+    vu0_v4 *src;
     f32 a, b, lim, dz;
 
     if (self[0x20] == 2) {
@@ -189,8 +217,9 @@ void func_L16_003E7350(u8 *self, void *vec, s32 init) {
                 z = func_00382468(D_L16_001DF508) == 0;
                 if (z && func_003D3CB0(&v, &w, 0, 0, 0)) {
                     *(vu0_v4 *)&D_002A3830[st->first + i] = v;
+                    src = &D_001E98E0;
                     pp = &D_002A3830[st->first + i].pos;
-                    *pp = D_001E98E0;
+                    *pp = *src;
                     D_002A3830[st->first + i].f0C = 0.0f;
                     func_L01_0040C7A0(&D_002A3830[st->first + i], &D_L16_001DF560);
                     for (k = 0; k < D_L16_001DF524; k++) {
