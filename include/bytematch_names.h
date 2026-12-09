@@ -4777,7 +4777,6 @@
 #define func_L01_004FC2D0 func_L01_00500188
 #define func_L01_004FC388 func_L01_00500240
 #define func_L01_004FC400 func_L01_005002B8
-#define func_L01_004FC518 func_L01_005003D0
 #define func_L01_00500F10 func_L01_00504E38
 #define func_L01_00501048 func_L01_00504F70
 #define func_L01_00502368 func_L01_00506298
