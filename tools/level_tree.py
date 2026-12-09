@@ -29,8 +29,9 @@ here: the level's functions in address order, each from the src/levels/ file tha
 with its catalogue name replaced by its address in this level (func_XXXXXXXX), as
 tools/build_text.py and splat name functions. A run of functions from one source file becomes
 one file; a run that starts on a 4-mod-8 address joins the run before it (only assembly is
-joined so: a run with C must start 8-aligned). The tree, its file list (src_files.txt), flags
-(text_parts.txt) and tables are generated, never committed.
+joined so: a run with C must start 8-aligned). A run of a file config/levels/joins.txt lists goes
+into the file of the run before it, in every level (see below). The tree, its file list
+(src_files.txt), flags (text_parts.txt) and tables are generated, never committed.
 
 ## C in level code
 
@@ -44,6 +45,14 @@ alignment gets TEXT_PADDING(N) here, per level. Names of front-end functions (ca
 `frontbin` or `boot_elf`) are written `fe_func_XXXXXXXX` in the tree: in a level they are the
 level's copy, somewhere else. What the names the C uses stand for in each level is read from
 the level's own bytes after compiling (tools/level_symbols.py).
+
+## Joined files (config/levels/joins.txt)
+
+Retail compiled some shared functions in the same object as functions of another file before
+them, and their code depends on it: GCC keeps state from one function to the next in a unit. A
+file the table lists is compiled after the run before it in each level that has it, in that run's
+file and with its flags, which must be the same flags as its own line. tools/check.py compiles its
+functions after the same run of their canonical level (function_context).
 """
 import collections
 import os
@@ -193,8 +202,30 @@ def function_context(name, own_src="", rows=None):
         decl = sf.declarations_only(body)
         if decl:
             out.append(decl + "\n")
-    fe = front_end_names(rows or lc.read_catalogue())
+    rows = rows or lc.read_catalogue()
+    fe = front_end_names(rows)
+    if rel in read_joins():
+        out.insert(0, joined_context(name, rel, rows, fe))
     return read_parts().get(rel, BASE_FLAGS).split(), level_names("".join(out), fe)
+
+
+def joined_context(name, rel, rows, fe):
+    """What the unit of `name`'s run holds before it in its canonical level, `name` being in `rel`,
+    a file config/levels/joins.txt lists: the runs before it, as the level's tree has them."""
+    import targets
+    number = int(name[6:8])
+    sources = source_entries()
+    with_c = {f for f, kind in sources.values() if kind == "C"}
+    text_end = targets.LEVELS[levels.target_name(number)].units[0].end
+    runs, _ = level_runs(number, rows, sources, text_end)
+    d = levels.dirname(number)
+    asm_text, remnants = "asm/levels/%s/nonmatching/text" % d, "asm/levels/%s/remnants" % d
+    for _, _, unit in units_of(number, runs, read_parts(), read_joins(), with_c):
+        for i, (owner, _, fns) in enumerate(unit):
+            if owner == rel and any(r[0] == name for _, _, r, _ in fns):
+                return "".join(run_text(o, f, with_c, fe, number, asm_text, remnants)
+                               for o, _, f in unit[:i]).replace(NL, "\n")
+    raise ValueError("%s is not in level %02d" % (name, number))
 
 
 def whole_c_owner(name, rel):
@@ -236,6 +267,19 @@ def source_entries():
 
 
 DIVS_NOPS = os.path.join(ROOT, "config", "levels", "divs_nops.txt")
+JOINS = os.path.join(ROOT, "config", "levels", "joins.txt")
+
+
+def read_joins(path=JOINS):
+    """The src/levels/ files config/levels/joins.txt lists, one per line (# starts a comment)."""
+    out = set()
+    if os.path.exists(path):
+        with open(path) as fh:
+            for line in fh:
+                line = line.split("#", 1)[0].strip()
+                if line:
+                    out.add(line)
+    return out
 
 
 def read_divs_nops(path=DIVS_NOPS):
@@ -291,6 +335,39 @@ def level_runs(number, rows, sources, text_end):
     return runs, places
 
 
+def units_of(number, runs, parts, joins, with_c):
+    """Level `number`'s compile units in link order, [start, owner, runs]: one per run, but a run
+    of a file in `joins` goes into the unit before it, which must be a C file's with the same
+    flags (as a set: the unit is compiled with its first file's line)."""
+    units = []
+    for run in runs:
+        owner, start, _ = run
+        if owner not in joins:
+            units.append([start, owner, [run]])
+            continue
+        before = units[-1][1] if units else None
+        if before not in with_c or owner not in with_c:
+            raise ValueError("%s (config/levels/joins.txt) has no C run before it in level %02d (0x%08X)"
+                             % (owner, number, start))
+        if sorted(parts.get(owner, BASE_FLAGS).split()) != sorted(parts.get(before, BASE_FLAGS).split()):
+            raise ValueError("%s joins %s's unit in level %02d: their lines in config/levels/text_parts.txt "
+                             "must hold the same flags" % (owner, before, number))
+        units[-1][2].append(run)
+    return units
+
+
+def run_text(owner, fns, with_c, fe, number, asm_text, remnants, parsed=None):
+    """The tree's text for one run of `owner`'s functions."""
+    if owner in with_c:
+        source = parsed[owner] if parsed is not None else parse_source(owner)
+        return c_run(owner, source, fns, fe, number, asm_text, remnants)
+    lines = ['#include "common.h"', ""]
+    for a, kind, _, _ in fns:
+        folder = remnants if kind == "LINKER_REMNANT" else asm_text
+        lines += ['%s("%s", func_%08X);' % (kind, folder, a), ""]
+    return NL.join(lines)
+
+
 def build_tree(number, rows=None, sources=None, parts=None):
     import targets
     rows = rows or lc.read_catalogue()
@@ -309,17 +386,18 @@ def build_tree(number, rows=None, sources=None, parts=None):
     runs, places = level_runs(number, rows, sources, text_end)
     fe = front_end_names(rows) if with_c else set()
     parsed = {rel: parse_source(rel) for rel in with_c}
+    try:
+        units = units_of(number, runs, parts, read_joins(), with_c)
+    except ValueError as e:
+        sys.exit(str(e))
     files, flags = [], []
-    for owner, start, fns in runs:
+    for start, owner, unit in units:
         rel = "build/levels/%s/src/%06X.c" % (d, start)
-        if owner in with_c:
-            text = c_run(owner, parsed[owner], fns, fe, number, asm_text, remnants)
-        else:
-            lines = ['#include "common.h"', ""]
-            for a, kind, _, _ in fns:
-                folder = remnants if kind == "LINKER_REMNANT" else asm_text
-                lines += ['%s("%s", func_%08X);' % (kind, folder, a), ""]
-            text = NL.join(lines)
+        text = ""
+        for i, (o, _, fns) in enumerate(unit):
+            if i:
+                text += "/* %s, compiled in this unit (config/levels/joins.txt) */%s" % (o, NL)
+            text += run_text(o, fns, with_c, fe, number, asm_text, remnants, parsed)
         with open(os.path.join(ROOT, rel), "w", newline="") as fh:
             fh.write(text)
         files.append("%s %08X" % (rel, start))
