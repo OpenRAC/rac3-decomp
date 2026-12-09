@@ -1507,3 +1507,5 @@ func_L01_00463A70 2 2 2
 func_L33_0034FC00 0 0 2
 func_L33_0034F250 0 2 2
 func_L01_004FC518 0 2 0
+func_L01_004605C0 2 2 2 # NTSC-U counterpart of func_L01_00463A70
+func_L01_0037E830 0 2 2 2 2 # NTSC-U counterpart of func_L01_0037F948
