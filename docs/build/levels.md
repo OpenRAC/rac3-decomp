@@ -121,7 +121,11 @@ without a prototype for functions defined there with their own pointer type). `t
 compiles its functions after the same run of their canonical level. The seven Phoenix state
 handlers (`shared/L03_003C0DD8.c` ...) are such files: compiled alone each differs (63 to 184
 lines of the diff), and `func_L02_003B5268`, level 02's handler, is matched in the same file as
-those class functions.
+those class functions. Measured on `func_L03_003C0DD8`: compiled after any function with branches
+it matches, after one without branches (or alone) it does not, so what carries over is likely
+GCC's label numbering, which runs across a unit. Their NTSC-U C is compiled
+the same way (`config/us/joins.txt`; [versions.md](versions.md), "Native C compiled after other
+functions").
 
 **How the build does it** (rac2-decomp's approach, `Placement.derive` there): `tools/levels.py
 tree` copies a file with C into each level that has its functions (the prelude, the

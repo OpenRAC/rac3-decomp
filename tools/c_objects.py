@@ -517,6 +517,7 @@ class FileInputs:
                     self.rows.setdefault(words[0], []).append("%s: %s" % (os.path.relpath(path, root),
                                                                           line.rstrip("\n")))
         self.native_rows = vm.Map(os.path.join(root, "config", "us", "map.tsv")).rows
+        self.us_joins, self._joined = vm.us_joins(), {}
         self._earlier = None
         self._earlier_includes, self._header_sums, self._inputs, self._file_lists = None, {}, {}, {}
         import includes
@@ -618,6 +619,17 @@ class FileInputs:
         before = [l for a, l in lines if a <= start]
         return ("core", before[-1:] + [l for a, l in lines if start < a < nxt])
 
+    def joined(self, rel):
+        """(source files, context) a native file config/us/joins.txt lists is compiled after
+        (version_map.native_joined_context()); no files and the reason when it has none."""
+        if rel not in self._joined:
+            import version_map as vm
+            try:
+                self._joined[rel] = vm.native_joined_context(rel)
+            except ValueError as error:
+                self._joined[rel] = [], "<%s>" % error
+        return self._joined[rel]
+
     def inputs(self, program, rel, nat):
         """The files and folders of() read for (PROGRAM, REL, NAT) beyond the tables (global_inputs()):
         the source file (and its folder), every path the header scan looked at (every header, when
@@ -644,6 +656,9 @@ class FileInputs:
                     if r == rel:
                         break
                     out.add(os.path.join(self.root, r))
+            if nat and program == "levels" and rel in self.us_joins:
+                # the files of the C it is compiled after (config/us/joins.txt)
+                out.update(os.path.join(self.root, r) for r in self.joined(rel)[0])
             out.discard(None)
             self._inputs[k] = frozenset(out)
         return self._inputs[k]
@@ -657,6 +672,9 @@ class FileInputs:
             h.update(repr(rel).encode() + b"\0")
             h.update(data if data is not None else b"<missing>")
             h.update(b"\0" + repr(self.flags(program, rel, nat)).encode() + b"\0")
+            if nat and program == "levels" and rel in self.us_joins:
+                # what it is compiled after (config/us/joins.txt): its text, as the check builds it
+                h.update(("joined %s\0" % self.joined(rel)[1]).encode())
             names = set(re.findall(r"\w+", data.decode("latin-1"))) if data else set()
             if nat and program == "levels":
                 import version_map

@@ -80,6 +80,7 @@ def file_inputs(root, **kw):
     f.core_parts, f.core_files = kw.get("core_parts", {}), kw.get("core_files", {})
     f.all_parts, f.rows = kw.get("all_parts", "all"), kw.get("rows", {})
     f.native_rows = kw.get("native_rows", [])
+    f.us_joins, f._joined = kw.get("us_joins", set()), {}
     f._earlier = kw.get("earlier", {})
     import includes
     f._earlier_includes, f._header_sums = kw.get("earlier_includes", {}), {}

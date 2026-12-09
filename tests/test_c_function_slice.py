@@ -119,6 +119,28 @@ class ObjectSliceTest(unittest.TestCase):
             self.slicer.slice_text_function(self.source, self.destination, NAME, 16)
         self.assertFalse(self.destination.exists())
 
+    def test_calls_out_keeps_a_call_to_an_earlier_function_of_the_unit(self):
+        self.source.write_bytes(compiler_fixture(target_symbol=3))
+        self.slicer.slice_text_function(self.source, self.destination, NAME, 16, calls_out=True)
+        obj = level_symbols.read_object(self.destination)
+        self.assertEqual(obj["text"], struct.pack("<4I", *TEXT[4:]))
+        self.assertEqual(obj["relocs"], [(0, 4, "earlier"), (8, 4, "inside")])
+        self.assertEqual(obj["defined"], {NAME: 0, "inside": 12})
+
+    def test_calls_out_declines_a_call_with_an_addend(self):
+        fixture = compiler_fixture(target_symbol=3)
+        at = fixture.index(struct.pack("<I", 0x0C000000))
+        self.source.write_bytes(fixture[:at] + struct.pack("<I", 0x0C000004) + fixture[at + 4:])
+        with self.assertRaisesRegex(ValueError, "outside the isolated function"):
+            self.slicer.slice_text_function(self.source, self.destination, NAME, 16, calls_out=True)
+        self.assertFalse(self.destination.exists())
+
+    def test_calls_out_still_declines_text_section_relative_addends(self):
+        self.source.write_bytes(compiler_fixture(section_relative=True))
+        with self.assertRaisesRegex(ValueError, "outside the isolated function"):
+            self.slicer.slice_text_function(self.source, self.destination, NAME, 16, calls_out=True)
+        self.assertFalse(self.destination.exists())
+
 
 class WholeOwnerCheckTest(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("elftools") and importlib.util.find_spec("capstone"),

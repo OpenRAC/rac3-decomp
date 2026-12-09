@@ -133,7 +133,7 @@ def check_levels(errors):
     configuration and linker script; every shared and level-specific function of the catalogue is
     in src/levels/ exactly once, under its own folder, and nothing else is; every src/levels/ file
     has its one line in config/levels/text_parts.txt; config/levels/joins.txt names only those
-    files."""
+    files; config/us/joins.txt names only native level files NTSC-U has C before in their unit."""
     import level_catalogue as lc
     import level_tree
     import levels
@@ -167,6 +167,16 @@ def check_levels(errors):
         errors.append(f"config/levels/text_parts.txt: {rel} is not a source file of src/levels/")
     for rel in sorted(level_tree.read_joins() - files):
         errors.append(f"config/levels/joins.txt: {rel} is not a source file of src/levels/")
+    # config/us/joins.txt: native level files, each compiled after C NTSC-U has before it in its unit
+    import version_map
+    for rel in sorted(version_map.us_joins()):
+        if not rel.startswith("src/us/levels/") or not (ROOT / rel).is_file():
+            errors.append(f"config/us/joins.txt: {rel} is not a native level file of src/us/levels/")
+            continue
+        try:
+            version_map.native_joined_context(rel)
+        except ValueError as error:
+            errors.append(f"config/us/joins.txt: {rel}: {error}")
 
 
 def check_sources(errors, names=None, compile_=False):
