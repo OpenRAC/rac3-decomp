@@ -1,17 +1,17 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 98.068444,
+  "fuzzy_match_percent": 98.097926,
   "total_code": "7530096",
-  "matched_code": "7384648",
-  "matched_code_percent": 98.068444,
+  "matched_code": "7386868",
+  "matched_code_percent": 98.097926,
   "total_functions": 16594,
-  "matched_functions": 16530,
-  "matched_functions_percent": 99.614318,
-  "complete_code": "2367640",
-  "complete_code_percent": 31.442361,
+  "matched_functions": 16531,
+  "matched_functions_percent": 99.620345,
+  "complete_code": "2414028",
+  "complete_code_percent": 32.058396,
   "total_units": 605,
-  "complete_units": 592
+  "complete_units": 593
  },
  "categories": [
   {
@@ -154,17 +154,17 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 98.089358,
+    "fuzzy_match_percent": 98.121575,
     "total_code": "6890668",
-    "matched_code": "6759012",
-    "matched_code_percent": 98.089358,
+    "matched_code": "6761232",
+    "matched_code_percent": 98.121575,
     "total_functions": 13687,
-    "matched_functions": 13631,
-    "matched_functions_percent": 99.590853,
-    "complete_code": "1750604",
-    "complete_code_percent": 25.405432,
+    "matched_functions": 13632,
+    "matched_functions_percent": 99.598159,
+    "complete_code": "1796992",
+    "complete_code_percent": 26.078633,
     "total_units": 37,
-    "complete_units": 31
+    "complete_units": 32
    }
   },
   {
@@ -188,17 +188,17 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 98.925611,
+    "fuzzy_match_percent": 99.000194,
     "total_code": "2976576",
-    "matched_code": "2944596",
-    "matched_code_percent": 98.925611,
+    "matched_code": "2946816",
+    "matched_code_percent": 99.000194,
     "total_functions": 5898,
-    "matched_functions": 5886,
-    "matched_functions_percent": 99.796541,
-    "complete_code": "1750604",
-    "complete_code_percent": 58.812676,
+    "matched_functions": 5887,
+    "matched_functions_percent": 99.813496,
+    "complete_code": "1796992",
+    "complete_code_percent": 60.371111,
     "total_units": 36,
-    "complete_units": 31
+    "complete_units": 32
    }
   },
   {
@@ -443,17 +443,17 @@
    "id": "level_16",
    "name": "Level 16: Kerwan",
    "measures": {
-    "fuzzy_match_percent": 95.21428,
+    "fuzzy_match_percent": 100.0,
     "total_code": "46388",
-    "matched_code": "44168",
-    "matched_code_percent": 95.21428,
+    "matched_code": "46388",
+    "matched_code_percent": 100.0,
     "total_functions": 71,
-    "matched_functions": 70,
-    "matched_functions_percent": 98.591549,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 71,
+    "matched_functions_percent": 100.0,
+    "complete_code": "46388",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -126826,17 +126826,17 @@
   {
    "name": "Level 16: Kerwan",
    "measures": {
-    "fuzzy_match_percent": 95.21428,
+    "fuzzy_match_percent": 100.0,
     "total_code": "46388",
-    "matched_code": "44168",
-    "matched_code_percent": 95.21428,
+    "matched_code": "46388",
+    "matched_code_percent": 100.0,
     "total_functions": 71,
-    "matched_functions": 70,
-    "matched_functions_percent": 98.591549,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 71,
+    "matched_functions_percent": 100.0,
+    "complete_code": "46388",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -127202,7 +127202,7 @@
     {
      "name": "func_L16_003E7350",
      "size": "2220",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "812104",
      "metadata": {
       "virtual_address": "4092752"
@@ -127480,7 +127480,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/16_kerwan",
     "progress_categories": [
      "level_code",

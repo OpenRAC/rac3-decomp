@@ -17,7 +17,7 @@ extern f32 func_003893C8(f32, f32);
 extern void func_00385B60(s32);
 extern void func_L01_004E9888(s32);
 extern void func_L01_004F12C0(void *, void *, s32, s32);
-extern void func_0039FE80(s32, s32, void *);
+extern s32 func_0039FE80(s32, s32, void *);
 extern void func_L01_003E9588(s32, void *, void *, s32, s32, s32);
 extern void func_L01_003E94A0(s32, void *);
 extern void func_L01_003E9510(s32, void *);

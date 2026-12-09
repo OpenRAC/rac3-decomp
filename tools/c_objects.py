@@ -573,6 +573,15 @@ class FileInputs:
         found = includes.includes_of('#include "common.h"\n')
         if data is not None:
             found |= includes.includes_of(data.decode("latin-1"))
+        if nat and program == "levels" and rel in self.us_joins:
+            # Scan the actual emitted prefix as well as every original source: the latter
+            # retains local/transitive include dependencies even when declarations are extracted.
+            found |= includes.includes_of(self.joined(rel)[1])
+            for src in self.joined(rel)[0]:
+                path = os.path.join(self.root, src)
+                if os.path.isfile(path):
+                    with open(path, "rb") as f:
+                        found |= includes.includes_of(f.read().decode("latin-1"))
         if program in CORE and not nat:
             found |= self.earlier_includes(program, rel)
         if program == "levels" and not nat and rel:
@@ -658,7 +667,9 @@ class FileInputs:
                     out.add(os.path.join(self.root, r))
             if nat and program == "levels" and rel in self.us_joins:
                 # the files of the C it is compiled after (config/us/joins.txt)
-                out.update(os.path.join(self.root, r) for r in self.joined(rel)[0])
+                for r in self.joined(rel)[0]:
+                    p = os.path.join(self.root, r)
+                    out.update((p, os.path.dirname(p)))
             out.discard(None)
             self._inputs[k] = frozenset(out)
         return self._inputs[k]
@@ -675,11 +686,22 @@ class FileInputs:
             if nat and program == "levels" and rel in self.us_joins:
                 # what it is compiled after (config/us/joins.txt): its text, as the check builds it
                 h.update(("joined %s\0" % self.joined(rel)[1]).encode())
+                for src in self.joined(rel)[0]:
+                    p = os.path.join(self.root, src)
+                    original = b"<missing>"
+                    if os.path.isfile(p):
+                        with open(p, "rb") as f:
+                            original = f.read()
+                    h.update(src.encode() + b"\0" + original + b"\0")
+                    h.update(repr(self.flags("levels", src, src.startswith("src/us/"))).encode() + b"\0")
+                    data = (data or b"") + b"\n" + original
+                data = (data or b"") + b"\n" + self.joined(rel)[1].encode()
             names = set(re.findall(r"\w+", data.decode("latin-1"))) if data else set()
             if nat and program == "levels":
                 import version_map
                 inherited = {version_map.native_level_counterpart(n, self.native_rows) for n in names}
                 names.update(n for n in inherited if n is not None)
+                names.update(n[4:] for n in list(names) if re.fullmatch(r"pal_func_L\d\d_[0-9A-F]{8}\w*", n))
             for n in sorted(names & set(self.rows)):
                 h.update(("\n".join(self.rows[n]) + "\n").encode())
             if program in CORE and not nat:

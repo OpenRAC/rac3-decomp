@@ -14,3 +14,9 @@ src/us/levels/func_L03_003C1D00.c
 src/us/levels/func_L03_003C2C08.c
 src/us/levels/func_L03_003C4A08.c
 src/us/levels/func_L03_003C5908.c
+
+# Class 0x1D4D update after the C in its complete original PAL owner.
+src/us/levels/func_L02_003B3118.c
+
+# Class 0x1D53 update after its real initializer and shared pose.
+src/us/levels/func_L03_003C3B00.c

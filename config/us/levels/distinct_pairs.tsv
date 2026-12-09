@@ -11,3 +11,4 @@ func_L01_004E0580	func_L01_004DC870	The blink delay and random delay base are 25
 func_L39_006787B0	func_L39_00675DC8	The three switch cases read the record word at 0x6A8 on PAL and 0x6A4 on NTSC-U.
 func_L01_003DCAA0	func_L01_003DAEA8	The PAL-only four-byte linker remnant func_L01_003DD0F0 follows the RY3NO V2 projectile constructor. The two regional C implementations reproduce 1616 and 1576 bytes in all 34 placements. PAL scales both randomized lifetimes from 60 to 50 Hz.
 func_L01_003DC780	func_L01_003DAB88	The PAL-only four-byte remnant after func_L01_003DCAA0 shifts the anchor count. All six counterparts differ in the two gravity constants (-0.120000005f PAL, -0.10000001f NTSC-U) and relocations.
+func_L02_003B5268	func_L02_003B3118	Class 0x1D4D callback at PAL02:003B5268/03:003BFEB8 and US02:003B3118/03:003BE0E0; equal 1188-byte state update with five 50/60-Hz angular steps, 25->30 and 417->500.

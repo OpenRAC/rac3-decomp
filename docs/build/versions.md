@@ -297,8 +297,11 @@ linked program with the disc.
 
 A PAL file `config/levels/joins.txt` lists is compiled after the functions retail compiled before
 it in its unit ([levels.md](levels.md)): GCC carries state from one function to the next (the
-Phoenix state handlers match only after a function with branches). Their NTSC-U counterparts need
-the same unit. A native
+Phoenix state handlers match only after a function with branches). A function inside a complete
+original PAL C owner can also depend on the C before it. The source prefix through the function
+must contain only C in its actual contiguous catalogue order (`version_map.native_owner_prefix()`);
+it cannot cross an earlier assembly block. Later functions or remnants do not affect that prefix.
+Its preceding functions supply the unit, without adding a PAL join. Their NTSC-U counterparts need the same unit. A native
 level file `config/us/joins.txt` lists is compiled by `tools/check.py --native` after the C NTSC-U
 has right before its function in that unit (`version_map.native_joined_context()`): back from the
 function in its canonical NTSC-U level, each function whose PAL counterpart is in its counterpart's
@@ -308,12 +311,18 @@ they never meet the native file's NTSC-U names). Its line in `config/us/text_par
 same flags as those files'. The check diffs the function in that unit, and the object it keeps for
 the build is the function alone (`c_function_slice.slice_text_function(calls_out=True)`): a call
 to a function compiled before it in the unit stays a reference to its name, which `asm_build.py`
-checks at every placement as any other. The context is in the reuse key of `c_objects.py` and in the
-file's hash in `config/us/map.tsv`.
+checks at every placement as any other. Existing divide/sqrt padding and RA-save rows for a
+shared predecessor follow its emitted `pal_func_...` name on NTSC-U; an exact emitted-name row
+takes precedence. No new counts are inferred from the context. The original predecessor sources,
+their transitive headers, flags and measured metadata are in the reuse key of `c_objects.py` and
+its input watch; the source text and profiles also participate in `config/us/map.tsv`'s hash.
 
 The seven Phoenix state handlers (`src/us/levels/func_L03_003BEFE8.c` ...) are such files: NTSC-U's
 60 Hz values in the PAL C (25.0f and 30.0f, 417 and 500, five turn rates five-sixths of PAL's), each
 compiled after its class's three or four functions (native C, and the twin of the last).
+The Florana class 0x1D4D update (`func_L02_003B3118`) uses three predecessors from the complete
+original owner `L02_003B4A98.c`: two existing native functions followed by shared PAL C, in the
+same order at its two NTSC-U placements. These predecessors retain their separately linked code.
 
 ### Staying in step
 

@@ -1,17 +1,17 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 97.646429,
+  "fuzzy_match_percent": 97.702354,
   "total_code": "7481484",
-  "matched_code": "7296592",
-  "matched_code_percent": 97.528672,
+  "matched_code": "7301188",
+  "matched_code_percent": 97.590104,
   "total_functions": 16609,
-  "matched_functions": 16527,
-  "matched_functions_percent": 99.506292,
-  "complete_code": "2049068",
-  "complete_code_percent": 27.388523,
+  "matched_functions": 16530,
+  "matched_functions_percent": 99.524354,
+  "complete_code": "2096912",
+  "complete_code_percent": 28.028022,
   "total_units": 594,
-  "complete_units": 576
+  "complete_units": 577
  },
  "categories": [
   {
@@ -154,30 +154,30 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 97.609368,
+    "fuzzy_match_percent": 97.670514,
     "total_code": "6842616",
-    "matched_code": "6672428",
-    "matched_code_percent": 97.512823,
+    "matched_code": "6677024",
+    "matched_code_percent": 97.57999,
     "total_functions": 13695,
-    "matched_functions": 13625,
-    "matched_functions_percent": 99.488865,
-    "complete_code": "1529388",
-    "complete_code_percent": 22.350925,
+    "matched_functions": 13628,
+    "matched_functions_percent": 99.51077,
+    "complete_code": "1577232",
+    "complete_code_percent": 23.050132,
     "total_units": 37,
-    "complete_units": 30
+    "complete_units": 31
    }
   },
   {
    "id": "common",
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 96.780718,
+    "fuzzy_match_percent": 96.831298,
     "total_code": "3883004",
-    "matched_code": "3753484",
-    "matched_code_percent": 96.664438,
+    "matched_code": "3755860",
+    "matched_code_percent": 96.725628,
     "total_functions": 7779,
-    "matched_functions": 7726,
-    "matched_functions_percent": 99.318678,
+    "matched_functions": 7728,
+    "matched_functions_percent": 99.344389,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -188,17 +188,17 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 98.696555,
+    "fuzzy_match_percent": 98.771565,
     "total_code": "2959612",
-    "matched_code": "2918944",
-    "matched_code_percent": 98.625901,
+    "matched_code": "2921164",
+    "matched_code_percent": 98.700911,
     "total_functions": 5916,
-    "matched_functions": 5899,
-    "matched_functions_percent": 99.712644,
-    "complete_code": "1529388",
-    "complete_code_percent": 51.675287,
+    "matched_functions": 5900,
+    "matched_functions_percent": 99.729547,
+    "complete_code": "1577232",
+    "complete_code_percent": 53.29185,
     "total_units": 36,
-    "complete_units": 30
+    "complete_units": 31
    }
   },
   {
@@ -443,17 +443,17 @@
    "id": "level_16",
    "name": "Level 16: Kerwan",
    "measures": {
-    "fuzzy_match_percent": 95.35992,
+    "fuzzy_match_percent": 100.0,
     "total_code": "47844",
-    "matched_code": "45624",
-    "matched_code_percent": 95.35992,
+    "matched_code": "47844",
+    "matched_code_percent": 100.0,
     "total_functions": 72,
-    "matched_functions": 71,
-    "matched_functions_percent": 98.611111,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 72,
+    "matched_functions_percent": 100.0,
+    "complete_code": "47844",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -42083,13 +42083,13 @@
   {
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 96.780718,
+    "fuzzy_match_percent": 96.831298,
     "total_code": "3883004",
-    "matched_code": "3753484",
-    "matched_code_percent": 96.664438,
+    "matched_code": "3755860",
+    "matched_code_percent": 96.725628,
     "total_functions": 7779,
-    "matched_functions": 7726,
-    "matched_functions_percent": 99.318678,
+    "matched_functions": 7728,
+    "matched_functions_percent": 99.344389,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -61836,7 +61836,7 @@
     {
      "name": "func_L02_003B3118",
      "size": "1188",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "768152",
      "metadata": {
       "virtual_address": "3879192"
@@ -63942,7 +63942,7 @@
     {
      "name": "func_L03_003C3B00",
      "size": "1188",
-     "fuzzy_match_percent": 34.68,
+     "fuzzy_match_percent": 100.0,
      "address": "836224",
      "metadata": {
       "virtual_address": "3947264"
@@ -126646,17 +126646,17 @@
   {
    "name": "Level 16: Kerwan",
    "measures": {
-    "fuzzy_match_percent": 95.35992,
+    "fuzzy_match_percent": 100.0,
     "total_code": "47844",
-    "matched_code": "45624",
-    "matched_code_percent": 95.35992,
+    "matched_code": "47844",
+    "matched_code_percent": 100.0,
     "total_functions": 72,
-    "matched_functions": 71,
-    "matched_functions_percent": 98.611111,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 72,
+    "matched_functions_percent": 100.0,
+    "complete_code": "47844",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -127031,7 +127031,7 @@
     {
      "name": "func_L16_003E5420",
      "size": "2220",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "805048",
      "metadata": {
       "virtual_address": "4084768"
@@ -127309,7 +127309,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/16_kerwan",
     "progress_categories": [
      "level_code",

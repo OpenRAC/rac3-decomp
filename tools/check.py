@@ -291,6 +291,7 @@ def parse_extern_size(value):
 
 
 def compile_c(src_path, flags, args, name=None):
+    import build_text
     import eeas
     try:
         eeas.check_flags(flags)
@@ -331,7 +332,9 @@ def compile_c(src_path, flags, args, name=None):
     # index 2 swallowed "-S" as the argument of the preceding "-I" and gcc fell
     # through to the link step (ld: built in linker script:1: parse error).
     head = 2 if args.runner else 1
-    cmd = base[:head] + ["-S"] + base[head:] + ["-o", s_path, c_path]
+    source = (c_path if "@ee29" in flags or "@ee296" in flags else
+              build_text.compiler_input(c_path, base[head:], s_path))
+    cmd = base[:head] + ["-S"] + base[head:] + ["-o", s_path, source]
     if "@ee29" in flags:
         # Sony's 2.9-ee driver writes the assembly; the project's assembler (below) assembles it
         import ee29
@@ -379,7 +382,8 @@ def compile_c(src_path, flags, args, name=None):
                 return None
             cmd = p2.args
         else:
-            cmd = base[:head] + ["-c"] + base[head:] + ["-o", o_path, s_path]
+            cmd = (base[:head] + ["-c"] + base[head:] + build_text.assembler_language(base[head:])
+                   + ["-o", o_path, s_path])
             p2 = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
         p = subprocess.CompletedProcess(cmd, p2.returncode, p.stdout + p2.stdout, p.stderr + p2.stderr)
     if p.returncode or not os.path.exists(o_path):

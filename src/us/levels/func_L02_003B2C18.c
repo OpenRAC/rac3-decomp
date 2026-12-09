@@ -2,7 +2,6 @@
 
 /* NTSC-U counterpart of func_L02_003B4D68 (src/levels/shared/L02_003B4A98.c): 8 -> 10; 50 -> 60 */
 typedef int u128_t __attribute__((mode(TI)));
-typedef struct { u8 pad[0x24]; s32 i24; u8 pad28[0x6C - 0x28]; s32 i6C; u8 pad70[6]; s16 h76; u8 pad78[0x94 - 0x78]; s32 i94; s16 h98; u8 pad9A[4]; s16 h9E; } G_003B4D68;
 
 /* localdecomp:start func_L02_003B2C18 */
 #include "vu0.h"
@@ -10,7 +9,7 @@ typedef struct { u8 pad[0x24]; s32 i24; u8 pad28[0x6C - 0x28]; s32 i6C; u8 pad70
 extern u8 D_001A4BE0[];
 extern u8 D_001D5469;
 extern s32 D_L02_001DE35C;
-extern G_003B4D68 D_001CCFD0;
+#include "structs/phoenix_class.h"
 extern void func_003C26C8(void *);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);
@@ -19,7 +18,7 @@ extern f32 func_003893C8(f32, f32);
 extern void func_00385B60(s32);
 extern void func_L02_004BEAD0(s32);
 extern void func_L01_004F12C0(void *, void *, s32, s32);
-extern void func_0039FE80(s32, s32, void *);
+extern s32 func_0039FE80(s32, s32, void *);
 extern void func_L01_003E9588(s32, void *, void *, s32, s32, s32);
 extern void func_L01_003E94A0(s32, void *);
 extern void func_L01_003E9510(s32, void *);

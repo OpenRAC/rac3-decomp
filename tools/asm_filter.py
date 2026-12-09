@@ -270,6 +270,20 @@ def sq_rewrite(lines, ps2as=False):
     return lines
 
 
+def metadata_name(name, table, paired=False):
+    """The emitted name's measured row, or its real PAL context/counterpart row on US."""
+    if name in table:
+        return name
+    import version
+    if version.is_us():
+        if re.fullmatch(r"pal_func_L\d\d_[0-9A-F]{8}\w*", name):
+            return name[4:]
+        if paired and name.startswith("func_U_L"):
+            import version_map
+            return version_map.native_level_counterpart(name)
+    return name
+
+
 def sq_pass(text, ps2as=False):
     funcs = sq_ra_funcs()
     if not funcs:
@@ -278,7 +292,7 @@ def sq_pass(text, ps2as=False):
     for line in text.splitlines(True):
         s = line.strip()
         em = re.match(r"\.ent\s+(\S+)", s)
-        if cur is None and em and em.group(1) in funcs:
+        if cur is None and em and metadata_name(em.group(1), funcs) in funcs:
             cur, buf = em.group(1), [line]
             continue
         if cur is not None:
@@ -363,12 +377,7 @@ def divs_pass(text):
         em = re.match(r"\.ent\s+(\S+)", s)
         if cur is None and em:
             name = em.group(1)
-            counts = table.get(name)
-            if counts is None and name.startswith("func_U_L"):
-                import version
-                import version_map
-                if version.is_us():
-                    counts = table.get(version_map.native_level_counterpart(name))
+            counts = table.get(metadata_name(name, table, paired=True))
             if counts is not None:
                 cur, buf, selected_counts = name, [line], counts
                 continue
