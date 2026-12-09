@@ -87,8 +87,8 @@ void func_L01_0035F480(Moby_0035F480 *m) {
     extern void func_L01_0039B478(void *, void *, s32);
     extern void func_00382580(void *, f32, f32);
     extern void func_L01_00474390(void *, void *, f32, s32, s32, s32, s32, s32, f32, f32, f32);
-    extern u8 *func_L01_0046B458(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
-    extern u8 *func_L01_00470C78(void *, s32, f32, f32, s32, s32, s32, void *, s32, s32, s16, s32);
+    extern u8 *func_L01_0046B458_0035F480(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
+    extern u8 *func_L01_00470C78_0035F480(void *, s32, f32, f32, s32, s32, s32, void *, s32, s32, s16, s32);
     extern s32 func_0038DC20(void *, f32);
     extern void func_0038CF68(void *, void *, f32);
     extern s32 func_003D4D00(void *, s32, void *, void *, f32);
@@ -186,13 +186,13 @@ void func_L01_0035F480(Moby_0035F480 *m) {
                                       1.0f, 2.0f, 0.1f);
                 }
             }
-            func_L01_0046B458(&m->pos, 0x14, 17.5f, 0.1f, c1, 2, 2, D_L01_001D66B0, 0.0f, 1);
-            func_L01_0046B458(&m->pos, 0x14, 12.5f, 0.1f, c2, 2, -2, D_L01_001D66B0, 0.0f, 1);
-            func_L01_0046B458(&m->pos, 0x14, 8.75f, 0.1f, 0xC0FFFFFF, 2, 2, D_L01_001D66B0, 0.0f, 1);
-            func_L01_0046B458(&m->pos, 0x14, 6.25f, 0.1f, 0xB0FFFFFF, 2, -2, D_L01_001D66B0, 0.0f, 1);
-            func_L01_00470C78(&m->pos, 0x14, 2.6999998f, 2.0999999f, 0x46787878, 2, 2, D_L01_001D66B0, 0, 2, 6, 1);
-            func_L01_00470C78(&m->pos, 0x14, 5.1000004f, 2.0999999f, 0x46787878, 2, -1, D_L01_001D66B0, 1, 2, 6, 1);
-            func_L01_00470C78(&m->pos, 0x14, 6.0f, 4.5f, 0x2D787878, 2, 1, D_L01_001D66B0, 1, 2, 6, 1);
+            func_L01_0046B458_0035F480(&m->pos, 0x14, 17.5f, 0.1f, c1, 2, 2, D_L01_001D66B0, 0.0f, 1);
+            func_L01_0046B458_0035F480(&m->pos, 0x14, 12.5f, 0.1f, c2, 2, -2, D_L01_001D66B0, 0.0f, 1);
+            func_L01_0046B458_0035F480(&m->pos, 0x14, 8.75f, 0.1f, 0xC0FFFFFF, 2, 2, D_L01_001D66B0, 0.0f, 1);
+            func_L01_0046B458_0035F480(&m->pos, 0x14, 6.25f, 0.1f, 0xB0FFFFFF, 2, -2, D_L01_001D66B0, 0.0f, 1);
+            func_L01_00470C78_0035F480(&m->pos, 0x14, 2.6999998f, 2.0999999f, 0x46787878, 2, 2, D_L01_001D66B0, 0, 2, 6, 1);
+            func_L01_00470C78_0035F480(&m->pos, 0x14, 5.1000004f, 2.0999999f, 0x46787878, 2, -1, D_L01_001D66B0, 1, 2, 6, 1);
+            func_L01_00470C78_0035F480(&m->pos, 0x14, 6.0f, 4.5f, 0x2D787878, 2, 1, D_L01_001D66B0, 1, 2, 6, 1);
             m->state = 2;
         }
     } else if (m->state == 2) {

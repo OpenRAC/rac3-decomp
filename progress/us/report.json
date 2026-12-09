@@ -3,15 +3,15 @@
  "measures": {
   "fuzzy_match_percent": 97.646429,
   "total_code": "7481484",
-  "matched_code": "7293156",
-  "matched_code_percent": 97.482745,
+  "matched_code": "7296592",
+  "matched_code_percent": 97.528672,
   "total_functions": 16609,
-  "matched_functions": 16523,
-  "matched_functions_percent": 99.482208,
-  "complete_code": "2011288",
-  "complete_code_percent": 26.883543,
+  "matched_functions": 16527,
+  "matched_functions_percent": 99.506292,
+  "complete_code": "2049068",
+  "complete_code_percent": 27.388523,
   "total_units": 594,
-  "complete_units": 575
+  "complete_units": 576
  },
  "categories": [
   {
@@ -156,15 +156,15 @@
    "measures": {
     "fuzzy_match_percent": 97.609368,
     "total_code": "6842616",
-    "matched_code": "6668992",
-    "matched_code_percent": 97.462608,
+    "matched_code": "6672428",
+    "matched_code_percent": 97.512823,
     "total_functions": 13695,
-    "matched_functions": 13621,
-    "matched_functions_percent": 99.459657,
-    "complete_code": "1491608",
-    "complete_code_percent": 21.798797,
+    "matched_functions": 13625,
+    "matched_functions_percent": 99.488865,
+    "complete_code": "1529388",
+    "complete_code_percent": 22.350925,
     "total_units": 37,
-    "complete_units": 29
+    "complete_units": 30
    }
   },
   {
@@ -190,15 +190,15 @@
    "measures": {
     "fuzzy_match_percent": 98.696555,
     "total_code": "2959612",
-    "matched_code": "2915508",
-    "matched_code_percent": 98.509805,
+    "matched_code": "2918944",
+    "matched_code_percent": 98.625901,
     "total_functions": 5916,
-    "matched_functions": 5895,
-    "matched_functions_percent": 99.64503,
-    "complete_code": "1491608",
-    "complete_code_percent": 50.398768,
+    "matched_functions": 5899,
+    "matched_functions_percent": 99.712644,
+    "complete_code": "1529388",
+    "complete_code_percent": 51.675287,
     "total_units": 36,
-    "complete_units": 29
+    "complete_units": 30
    }
   },
   {
@@ -717,15 +717,15 @@
    "measures": {
     "fuzzy_match_percent": 100.0,
     "total_code": "37780",
-    "matched_code": "34344",
-    "matched_code_percent": 90.905241,
+    "matched_code": "37780",
+    "matched_code_percent": 100.0,
     "total_functions": 55,
-    "matched_functions": 51,
-    "matched_functions_percent": 92.727273,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 55,
+    "matched_functions_percent": 100.0,
+    "complete_code": "37780",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -137124,15 +137124,15 @@
    "measures": {
     "fuzzy_match_percent": 100.0,
     "total_code": "37780",
-    "matched_code": "34344",
-    "matched_code_percent": 90.905241,
+    "matched_code": "37780",
+    "matched_code_percent": 100.0,
     "total_functions": 55,
-    "matched_functions": 51,
-    "matched_functions_percent": 92.727273,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 55,
+    "matched_functions_percent": 100.0,
+    "complete_code": "37780",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -137632,7 +137632,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/33_vidcomic_2",
     "progress_categories": [
      "level_code",

@@ -42,7 +42,7 @@ extern void func_L39_005BF490(void);
 extern void func_L39_00597E70(void);
 extern void func_003A92F0(s32);
 extern void func_003A9108(void);
-extern void func_L39_00193590(void);
+extern s32 func_L39_00193590(void);
 extern void func_0038E138(void);
 extern void func_003A9440(s32, unsigned long);
 extern void func_0038AF30(s32, s32, s32, s32, unsigned long);

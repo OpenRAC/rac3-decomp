@@ -12,7 +12,7 @@ extern void func_L01_004CB358(void);
 extern int func_003D3CB0(void *,void *,int,void *,void *);
 extern u8 *D_L21_001E8458[];
 extern void func_L21_003B1280(u8 *arg0);
-extern void func_L01_0032FE90(void *,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,float,float,float,float);
+extern void func_L01_003303B8(void *,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,float,float,float,float);
 void func_L21_003B0F18(u8 *obj) {
     vu0_v4 old; u8 loc[0x30];
     vu0_v4 *op;
@@ -33,7 +33,7 @@ void func_L21_003B0F18(u8 *obj) {
         D_L21_001E8458[0][0x20]=4;
     func_L01_004CB358();
     if(hit) {
-        func_L01_0032FE90(obj+0x10,0,0,5,0,5,5,0,0,0,0,0,0,0,0,0,0xffde5ced,0xffe01fc8,0x407fff,0x20ff,0x8fff,0x3064ff,0x7f60a0ff,0x280000ff,0x3064ff,0,0.75f,0.0f,0.0f,0.0f);
+        func_L01_003303B8(obj+0x10,0,0,5,0,5,5,0,0,0,0,0,0,0,0,0,0xffde5ced,0xffe01fc8,0x407fff,0x20ff,0x8fff,0x3064ff,0x7f60a0ff,0x280000ff,0x3064ff,0,0.75f,0.0f,0.0f,0.0f);
         func_003C2880(obj);
     } else func_L21_003B1280(obj);
 }

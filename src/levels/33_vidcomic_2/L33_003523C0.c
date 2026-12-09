@@ -1,6 +1,7 @@
 #include "common.h"
 
 /* localdecomp:start func_L33_003523C0 */
+/* Caller aliases distinguish NTSC-U objects from other callers' same-name data. */
 #include "vu0.h"
 typedef struct {
     u8 pad0[0x60];
@@ -68,8 +69,8 @@ extern f32 D_L33_001DDBA8;
 __asm__(".extern D_L33_001DDBA8, 4");
 extern f32 D_L33_001DDBAC;
 __asm__(".extern D_L33_001DDBAC, 4");
-extern f32 D_L33_001DDBB0;
-__asm__(".extern D_L33_001DDBB0, 4");
+extern f32 D_L33_001DDBB0_003523C0;
+__asm__(".extern D_L33_001DDBB0_003523C0, 4");
 extern f32 D_L33_001DDBBC;
 __asm__(".extern D_L33_001DDBBC, 4");
 extern f32 D_L33_001DDBC8;
@@ -124,7 +125,7 @@ void func_L33_003523C0(Part_003523C0 *p, Src_003523C0 *q) {
         } else {
             p->f4 = 0x80000000;
         }
-        p->fC = func_003824E0(D_L33_001DDBB0, D_L33_001DDBAC);
+        p->fC = func_003824E0(D_L33_001DDBB0_003523C0, D_L33_001DDBAC);
     }
 
     q->f14 -= D_L33_001DDBBC * ((f32)((q->fC & 0xFF00) >> 8) * 0.00390625f);

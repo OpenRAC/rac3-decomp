@@ -794,7 +794,7 @@ extern void func_003C4E80(void *, void *);
 extern f32 func_0038CE68(void *, void *);
 extern f32 func_0038CEA8(void *);
 extern void func_0038CE20(f32 *, void *, f32);
-extern void func_003C6368(void *, void *, void *, f32, f32, f32);
+extern void fe_func_003C6368(void *, void *, void *, f32, f32, f32);
 extern f32 func_0038CED8(void *);
 extern void func_0038CFB8(void *, void *, f32);
 extern f32 func_0038D160(f32, f32);
@@ -962,7 +962,7 @@ s32 func_L24_00357F70(void *arg0, void *arg1, void *arg2, s32 lvl, s32 anim) {
             func_0038CF68(v40, v30, -x1 * k);
             vec_add_ab(r + 0x80, r + 0x80, v40);
         } else {
-            func_003C6368(obj, dir, dir, 5.0f, 0.7853982f, 4.0f);
+            fe_func_003C6368(obj, dir, dir, 5.0f, 0.7853982f, 4.0f);
             if (func_0038CED8(dir) < 1.0f) {
                 func_0038CFB8(dir, dir, 1.0f);
             }

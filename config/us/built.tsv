@@ -11375,9 +11375,9 @@ levels	func_L33_0034CC38	1	-
 levels	func_L33_0034DE80	1	-
 levels	func_L33_0034E8C0	1	-
 levels	func_L33_0034EC28	1	-
-levels	func_L33_0034EE00	0	level_33: D_L33_001DD6BC is 0x001DD6FC here, 0x001DD6BC for func_L33_0034DE80
-levels	func_L33_0034F250	0	level_33: D_L33_001DD6C4 is 0x001DD704 here, 0x001DD6C4 for func_L33_0034DE80
-levels	func_L33_0034F2C8	0	level_33: D_L33_001DD81C is 0x001DD81C here, 0x001DD85C for func_L33_0034FC00
+levels	func_L33_0034EE00	1	-
+levels	func_L33_0034F250	1	-
+levels	func_L33_0034F2C8	1	-
 levels	func_L33_0034F530	1	-
 levels	func_L33_0034F910	1	-
 levels	func_L33_0034F998	1	-
@@ -11389,7 +11389,7 @@ levels	func_L33_00350378	1	-
 levels	func_L33_00350470	1	-
 levels	func_L33_003505D8	1	-
 levels	func_L33_00352298	1	-
-levels	func_L33_003523C0	0	level_33: D_L33_001DDBB0 is 0x001DDBF0 here, 0x001DDBB0 for func_L33_0034FBF8
+levels	func_L33_003523C0	1	-
 levels	func_L33_00352760	1	-
 levels	func_L33_003527C0	1	-
 levels	func_L33_00352908	1	-

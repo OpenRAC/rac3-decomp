@@ -3,6 +3,7 @@
 
 /* NTSC-U counterpart of func_L33_0034FEE8 (src/levels/33_vidcomic_2/L33_0034FC00.c): level data 0x40/0x80 higher, rate -1/180 for -0.008 */
 /* localdecomp:start func_L33_0034F2C8 */
+/* Caller aliases distinguish NTSC-U objects from other callers' same-name data. */
 extern u8 *func_003BCFB0(s32, s32);
 extern void func_L01_00452E70(u8 *, u8 *);
 extern void func_003C2868(void *);
@@ -28,14 +29,14 @@ extern E_0034FEE8 D_L33_001E1890 __attribute__((section(".sdata")));
 extern E_0034FEE8 D_L33_001E18B0 __attribute__((section(".sdata")));
 extern s32 D_L33_001DD810;
 __asm__(".extern D_L33_001DD810, 4");
-extern s32 D_L33_001DD814;
-__asm__(".extern D_L33_001DD814, 4");
-extern f32 D_L33_001DD81C;
-__asm__(".extern D_L33_001DD81C, 4");
-extern f32 D_L33_001DD820;
-__asm__(".extern D_L33_001DD820, 4");
-extern s32 D_L33_001DD838;
-__asm__(".extern D_L33_001DD838, 4");
+extern s32 D_L33_001DD814_0034F2C8;
+__asm__(".extern D_L33_001DD814_0034F2C8, 4");
+extern f32 D_L33_001DD81C_0034F2C8;
+__asm__(".extern D_L33_001DD81C_0034F2C8, 4");
+extern f32 D_L33_001DD820_0034F2C8;
+__asm__(".extern D_L33_001DD820_0034F2C8, 4");
+extern s32 D_L33_001DD838_0034F2C8;
+__asm__(".extern D_L33_001DD838_0034F2C8, 4");
 extern s32 D_L33_001DD83C;
 __asm__(".extern D_L33_001DD83C, 4");
 extern f32 D_L33_001DD84C_0034F2C8;
@@ -98,9 +99,9 @@ void *func_L33_0034F2C8(void *pos, void *src, void *owner, s32 flag, s32 snd, f3
     m->pos = *(V_0034FEE8 *)pos;
     func_003C2868(m);
     m->flags &= ~5;
-    m->rotX = func_00389410(func_0037E250(-D_L33_001DD81C, D_L33_001DD81C));
+    m->rotX = func_00389410(func_0037E250(-D_L33_001DD81C_0034F2C8, D_L33_001DD81C_0034F2C8));
     m->rotY = func_00389410(func_0037E250(0.0f, 6.2831855f));
-    m->rotZ = func_00389410(func_0037E250(-D_L33_001DD820, D_L33_001DD820));
+    m->rotZ = func_00389410(func_0037E250(-D_L33_001DD820_0034F2C8, D_L33_001DD820_0034F2C8));
     m->scale = scale * *(f32 *)(m->pclass + 0x24);
     m->alpha = (s32)(alpha * 128.0f);
     if (m->alpha < 0x7F) {
@@ -109,7 +110,7 @@ void *func_L33_0034F2C8(void *pos, void *src, void *owner, s32 flag, s32 snd, f3
     v = m->pvars;
     *(vu0_q *)v = *(vu0_q *)src;
     v->f14 = f1;
-    v->f18 = D_L33_001DD814;
+    v->f18 = D_L33_001DD814_0034F2C8;
     v->owner = owner;
     v->f20 = f2;
     v->f24 = -1;
@@ -118,7 +119,7 @@ void *func_L33_0034F2C8(void *pos, void *src, void *owner, s32 flag, s32 snd, f3
     m->f98 = 0;
     func_L01_00441FB8(m, 1, -1);
     if (D_L33_001DD810 == 0) {
-        func_L03_0034A658(D_L33_001E1890.obj, D_L33_001DD838, D_L33_001DD83C, D_L33_001DD84C_0034F2C8, D_L33_001DD850_0034F2C8, (void *)func_L31_003AA4A8);
+        func_L03_0034A658(D_L33_001E1890.obj, D_L33_001DD838_0034F2C8, D_L33_001DD83C, D_L33_001DD84C_0034F2C8, D_L33_001DD850_0034F2C8, (void *)func_L31_003AA4A8);
         func_L03_0034A658(D_L33_001E18B0.obj, D_L33_001DD868, D_L33_001DD86C, D_L33_001DD87C, D_L33_001DD880, (void *)func_L33_0034EFE0);
         D_L33_001DD810 = 1;
         D_L33_001E18B0.val = D_L33_001DD864;
