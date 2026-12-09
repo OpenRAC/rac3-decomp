@@ -2,7 +2,6 @@
 #include "vu0.h"
 
 typedef int u128_t __attribute__((mode(TI)));
-typedef struct { u8 pad[0x24]; s32 i24; u8 pad28[0x6C - 0x28]; s32 i6C; u8 pad70[6]; s16 h76; u8 pad78[0x94 - 0x78]; s32 i94; s16 h98; u8 pad9A[4]; s16 h9E; } G_003B4D68;
 
 typedef struct { s32 pad[0x14 / 4]; s32 i14; s32 i18; } S_003B5060;
 typedef struct { u8 pad[0x42]; u8 f42; u8 pad43[0x25]; S_003B5060 *p68; } O_003B5060;
@@ -123,7 +122,7 @@ void func_L02_003B4A98(S_003BE830 *self) {
 extern u8 D_001A4BE0[];
 extern u8 D_001D5469;
 extern s32 D_L02_001DE2DC;
-extern G_003B4D68 D_001CCFD0;
+#include "structs/phoenix_class.h"
 extern void func_003C7C38(void *);
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);

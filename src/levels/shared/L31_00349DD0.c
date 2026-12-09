@@ -47,5 +47,3 @@ void func_L31_00349DD0(Moby_003491F0 *m, f32 value) {
     h->hist[1] = value;
 }
 /* localdecomp:end func_L31_00349DD0 */
-
-INCLUDE_ASM("asm/levels", func_L31_00349E10);

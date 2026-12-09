@@ -155,11 +155,10 @@ void func_L03_003C2448(S_003BE830 *self) {
 
 /* localdecomp:start func_L03_003C2718 */
 typedef int u128_t __attribute__((mode(TI)));
-typedef struct { u8 pad[0x24]; s32 i24; u8 pad28[0x6C - 0x28]; s32 i6C; u8 pad70[6]; s16 h76; u8 pad78[0x94 - 0x78]; s32 i94; s16 h98; u8 pad9A[4]; s16 h9E; } G_003C2718;
 extern u8 D_001A4BE0[];
 extern u8 D_001D5469;
 extern s32 D_L03_001DF2DC;
-extern G_003C2718 D_001CCFD0;
+#include "structs/phoenix_class.h"
 extern void func_003C7C38(void *);
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);

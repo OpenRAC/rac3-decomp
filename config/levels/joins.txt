@@ -1,0 +1,16 @@
+# Source files compiled in the unit of the run before them, in every level that has them
+# (tools/level_tree.py; docs/build/levels.md, "A file compiled after another's functions").
+# GCC carries state from one function to the next in a unit, and these match only after the
+# functions retail compiled before them, which are not the same in every level. Each file's line
+# in text_parts.txt must hold the same flags as the file it joins; tools/check.py compiles its
+# functions after the same run of their canonical level.
+#
+# The Phoenix state handlers: after shared/L02_003B4A98.c's class functions, and in level 03 after
+# that level's copies of them (03_starship_phoenix/L03_003C0608.c and the six after it).
+src/levels/shared/L03_003C0DD8.c
+src/levels/shared/L03_003C1CF8.c
+src/levels/shared/L03_003C2C18.c
+src/levels/shared/L03_003C3B38.c
+src/levels/shared/L03_003C4A58.c
+src/levels/shared/L03_003C6888.c
+src/levels/shared/L03_003C77A0.c

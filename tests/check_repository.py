@@ -132,7 +132,8 @@ def check_levels(errors):
     """The level code (docs/build/levels.md): every level of config/levels/levels.tsv has its splat
     configuration and linker script; every shared and level-specific function of the catalogue is
     in src/levels/ exactly once, under its own folder, and nothing else is; every src/levels/ file
-    has its one line in config/levels/text_parts.txt."""
+    has its one line in config/levels/text_parts.txt; config/levels/joins.txt names only those
+    files."""
     import level_catalogue as lc
     import level_tree
     import levels
@@ -164,6 +165,8 @@ def check_levels(errors):
         errors.append(f"{rel} has no line in config/levels/text_parts.txt")
     for rel in sorted(set(parts) - files):
         errors.append(f"config/levels/text_parts.txt: {rel} is not a source file of src/levels/")
+    for rel in sorted(level_tree.read_joins() - files):
+        errors.append(f"config/levels/joins.txt: {rel} is not a source file of src/levels/")
 
 
 def check_sources(errors, names=None, compile_=False):
