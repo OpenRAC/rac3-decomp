@@ -287,33 +287,94 @@ def alive(pid):
         return False
 
 
-class CompileOneTest(unittest.TestCase):
+class CompileFixture(unittest.TestCase):
+    """Own the sources and outputs of checks run through the real compile_one()."""
+
+    def setUp(self):
+        import c_objects
+        from unittest.mock import patch
+        directory = tempfile.TemporaryDirectory(prefix="cobj_test_")
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        self.tmp = root / "sandbox" / "sources"
+        self.tmp.mkdir(parents=True)
+        self.out = root / "sandbox" / "cobj"
+        self.native = self.tmp / "native.c"
+        self.shared = self.tmp / "shared.c"
+        write(self.native, "void func_U_00381140(void) { }\n")
+        write(self.shared, "void func_00381140(void) { }\n")
+        self.ITEM = ("frontbin", "func_U_00381140", [("frontbin", 0x381140)], str(self.native), True)
+
+        # Stand in for existing production objects outside the fixture's sandbox. If the
+        # sandbox OUT patch is lost, the invariant catches damage here without risking a build.
+        production = root / "production"
+        for name in ("func_00381140", "func_U_00381140"):
+            write(production / "frontbin" / (name + ".o"), "keep this production object\n")
+
+        def snapshot():
+            return {p.relative_to(production): p.read_bytes() if p.is_file() else None
+                    for p in production.rglob("*")}
+
+        before = snapshot()
+        fallback = patch.object(c_objects, "OUT", str(production))
+        fallback.start()
+        self.addCleanup(fallback.stop)
+        output = patch.object(c_objects, "OUT", str(self.out))
+        output.start()
+        self.addCleanup(output.stop)
+        self.addCleanup(lambda: self.assertEqual(snapshot(), before, "check fixtures changed production outputs"))
+
+
+class CompileOneTest(CompileFixture):
     """c_objects.compile_one() with a check that does not finish: never a stored result."""
 
     def test_timeout_and_a_dead_worker_are_transient_with_their_reason(self):
         import argparse
         import c_objects
         import check_batch
-        item = ("frontbin", "func_U_00381140", [("frontbin", 0x381140)], "src/us/frontbin/x.c", True)
+        item = self.ITEM
         a = argparse.Namespace(toolchain="tc", runner=None, ee29=None, ee296=None, eeas=None)
         for error in (subprocess.TimeoutExpired(["check"], 600), check_batch.WorkerDied("exit -9")):
             def run(args):
                 raise error
             notes = {}
-            result = c_objects.compile_one(item, a, tempfile.gettempdir(), notes, run)
+            result = c_objects.compile_one(item, a, self.tmp, notes, run)
             self.assertEqual(result[1], "-")
             self.assertTrue(notes["transient"])
             self.assertEqual(len(notes["lost"]), 1)
         # killed by a signal (the old way's process): transient too
         notes = {}
-        c_objects.compile_one(item, a, tempfile.gettempdir(), notes, lambda args: (-9, ""))
+        c_objects.compile_one(item, a, self.tmp, notes, lambda args: (-9, ""))
         self.assertTrue(notes["transient"])
         self.assertIn("signal 9", notes["lost"][0])
 
+    def test_failed_checks_remove_only_their_temporary_objects(self):
+        import argparse
+        import c_objects
+        from unittest.mock import patch
+        a = argparse.Namespace(toolchain="tc", runner=None, ee29=None, ee296=None, eeas=None)
+        shared = ("frontbin", "func_00381140", [("frontbin", 0x381140)], str(self.shared), False)
+        for item in (self.ITEM, shared):
+            with self.subTest(name=item[1]):
+                obj = self.out / item[0] / (item[1] + ".o")
+                calls = []
 
-class VerdictTest(unittest.TestCase):
+                def run(args):
+                    self.assertTrue(Path(args[2]).is_file())
+                    # A failed check can leave a partial object; exercise real cleanup.
+                    write(args[args.index("--keep-object") + 1], "partial object\n")
+                    calls.append(args)
+                    return 0, "%s: 2 diff\n" % item[1]
+
+                with patch("version_map.chunk_text", lambda *args, **kw: read(self.shared)):
+                    result = c_objects.compile_one(item, a, self.tmp, {}, run)
+                self.assertEqual(result[1], "-")
+                self.assertEqual(len(calls), 1 if item[4] else 2)
+                self.assertFalse(obj.exists(), "the failed check left its temporary object behind")
+
+
+class VerdictTest(CompileFixture):
     """A result is stored only when its checks ran to a verdict (c_objects.no_verdict())."""
-    ITEM = ("frontbin", "func_U_00381140", [("frontbin", 0x381140)], "src/us/frontbin/x.c", True)
     CMD = "COMPILE ERROR\n/x/wibo-retry /x/bin/ee-gcc2953.exe -S -I include -I . -o /tmp/try_func_ab/t.s /tmp/try_func_ab/t.c\n"
 
     def outcome(self, *answers):
@@ -322,7 +383,7 @@ class VerdictTest(unittest.TestCase):
         a = argparse.Namespace(toolchain="tc", runner=None, ee29=None, ee296=None, eeas=None)
         replies = list(answers)
         notes = {}
-        result = c_objects.compile_one(self.ITEM, a, tempfile.gettempdir(), notes, lambda args: replies.pop(0))
+        result = c_objects.compile_one(self.ITEM, a, self.tmp, notes, lambda args: replies.pop(0))
         return result[1:], notes
 
     def test_a_verdict_is_stored(self):
@@ -361,12 +422,12 @@ class VerdictTest(unittest.TestCase):
         import argparse
         import c_objects
         from unittest.mock import patch
-        item = ("frontbin", "func_00381140", [("frontbin", 0x381140)], "src/frontbin/x.c", False)
+        item = ("frontbin", "func_00381140", [("frontbin", 0x381140)], str(self.shared), False)
         a = argparse.Namespace(toolchain="tc", runner=None, ee29=None, ee296=None, eeas=None)
         replies = [(0, self.CMD), (0, "func_00381140: 2 diff\n")]
         notes = {}
         with patch("version_map.chunk_text", lambda *args, **kw: "void func_00381140(void) { }\n"):
-            result = c_objects.compile_one(item, a, tempfile.mkdtemp(prefix="cobj_test_"), notes,
+            result = c_objects.compile_one(item, a, self.tmp, notes,
                                            lambda args: replies.pop(0))
         self.assertEqual(result[1], "-")
         self.assertTrue(notes["transient"])
