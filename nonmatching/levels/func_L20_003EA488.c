@@ -14,6 +14,18 @@
  * give the same registers).
  * The owning source remains assembly.
  * w3a (2026-11-30): still 14 aligned. A static inline fill helper (col/uv loop) for both i-loops or only the second (162 / 104 aligned), a `u32 *cp = q[i].col` pointer in the second loop (88), the second loop storing `color` set to 0x7F7F7F7F per iteration or before the loop (36 / 40), and an unsigned constant (14, same bytes).
+ * 2026-12-08 (still 14): causes located, no spelling yet.
+ * (1) A count-up `for (count = 0; count < 24; count++)` for the first 24-loop gives retail's
+ *     `addiu $s0,$sp,0x1b0` / `li $s1,0x17` order (loop.c emits the reversed init after the hoisted
+ *     &matrix), but it is one insn more before gcse (308 instead of 307): the expression hash table
+ *     grows from 153 to 155 buckets, PRE creates its pseudos in bucket order and sp+0x40 then comes
+ *     after sp+0x50, which swaps $s6/$s7 (20). Any table size but 155 keeps the order, so the for
+ *     form needs <= 307 or >= 312 insns before gcse.
+ * (2) Second uv loop: retail's registers ($a1 col, $a0 uv1, $a2/$a3 table pointers, `li $t2,0x90`)
+ *     are what sched1 gives when the loop set-up (multiply, table pointers, counter, three sums) is
+ *     scheduled as a block of its own after the four vertex copies, as happens in the first i-loop
+ *     where a call precedes it; sched2 then sees one block. $t2 is the reload round-robin's choice
+ *     when $v0 is free at the multiply. The source of that sched1-only boundary is not known.
  */
 #include "common.h"
 /* localdecomp:start func_L20_003EA488 */
