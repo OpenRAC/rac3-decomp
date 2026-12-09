@@ -496,12 +496,12 @@ class CheckStateTest(unittest.TestCase):
         import check
         check._ADDRS = {"x": 1}
         check.LEVEL.update(places={"f": (1, 2)}, names=object(), context="ctx", fe={"a"}, extra=1)
-        check.US.update(places={"f": (1, 2)}, names=object())
+        check.US.update(places={"f": (1, 2)}, names=object(), context="ctx")
         check.DNAS["plain"] = b"x"
         check.reset()
         self.assertIsNone(check._ADDRS)
         self.assertEqual(check.LEVEL, {"places": {}, "names": None, "context": None, "fe": set()})
-        self.assertEqual(check.US, {"places": {}, "names": None})
+        self.assertEqual(check.US, {"places": {}, "names": None, "context": None})
         self.assertIsNone(check.DNAS["plain"])
 
 

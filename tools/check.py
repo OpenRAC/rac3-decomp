@@ -306,6 +306,13 @@ def compile_c(src_path, flags, args, name=None):
             ctx = LEVEL["context"]
             src = build_text.drop_repeated_typedefs(ctx, src)
             src = '#line 1 "<source file context>"\n' + ctx + '#line 1 "%s"\n' % src_path + src
+    elif US.get("context"):
+        # NTSC-U C of a file config/us/joins.txt lists: after the C before it in its unit
+        # (version_map.native_joined_context)
+        import build_text
+        ctx = US["context"]
+        src = build_text.drop_repeated_typedefs(ctx, src)
+        src = '#line 1 "<source file context>"\n' + ctx + '#line 1 "%s"\n' % src_path + src
     elif name and not args.no_context:
         # Compile in the same context as the full build: earlier #defines,
         # prototypes and .extern hints change code generation.
@@ -620,8 +627,8 @@ def level_function(names, t):
 # --version us: the same C, with its own file's flags, against the NTSC-U disc. A PAL name is
 # checked at its NTSC-U twin (config/us/map.tsv, tools/version_map.py); the names it uses are read
 # as the NTSC-U disc has them (version_map.UsNames); any name whose NTSC-U value is not known is
-# masked.
-US = {"places": {}, "names": None}
+# masked. US["context"]: what a native file config/us/joins.txt lists is compiled after.
+US = {"places": {}, "names": None, "context": None}
 
 
 def us_function(names, t, level=None):
@@ -651,7 +658,7 @@ def reset():
     LEVEL.clear()
     LEVEL.update(places={}, names=None, context=None, fe=set())
     US.clear()
-    US.update(places={}, names=None)
+    US.update(places={}, names=None, context=None)
     DNAS["plain"] = None
 
 
@@ -758,8 +765,16 @@ def main(argv=None):
         if not version.is_us():
             sys.exit("--native is for --version us")
         import version_map
-        args.no_context = True
+        alone, args.no_context = args.no_context, True
         base, args.retail = version_map.native_function(names, t, args.file, US)
+        rel = os.path.relpath(os.path.abspath(args.file), ROOT).replace(os.sep, "/")
+        if rel in version_map.us_joins() and not alone:
+            # compiled after the C before it in its unit (config/us/joins.txt); --no-context: alone
+            try:
+                sources, US["context"] = version_map.native_joined_context(rel)
+            except ValueError as error:
+                sys.exit("%s (config/us/joins.txt): %s" % (rel, error))
+            print("compiled after: %s" % ", ".join(sources))
         m = LEVEL_FUNC.match(version_map.us_name(names[0]))
         if m:
             # a level function pads its div.s / sqrt.s and lays out its sq saves from config/levels/ (the level target)
@@ -809,7 +824,21 @@ def main(argv=None):
         if o and args.keep_object:
             import shutil
             os.makedirs(os.path.dirname(os.path.abspath(args.keep_object)), exist_ok=True)
-            shutil.copy(o, args.keep_object)
+            kept = o
+            if US.get("context") and not args.object:
+                # the build links the function alone: its .text and relocations out of the unit
+                import c_function_slice
+                kept = os.path.join(os.path.dirname(o), "slice.o")
+                try:
+                    c_function_slice.slice_text_function(o, kept, names[0], US["places"][names[0]][1],
+                                                         calls_out=True)
+                except ValueError as error:
+                    print("%s: no object kept: %s" % (names[0], error))
+                    kept = None
+                    if os.path.exists(args.keep_object):
+                        os.remove(args.keep_object)
+            if kept:
+                shutil.copy(kept, args.keep_object)
         if o:
             diff_object(o, names, retail, args.quiet or args.all_modes)
 

@@ -209,23 +209,49 @@ def function_context(name, own_src="", rows=None):
     return read_parts().get(rel, BASE_FLAGS).split(), level_names("".join(out), fe)
 
 
-def joined_context(name, rel, rows, fe):
-    """What the unit of `name`'s run holds before it in its canonical level, `name` being in `rel`,
-    a file config/levels/joins.txt lists: the runs before it, as the level's tree has them."""
+def joined_runs(name, rel, rows):
+    """(level, runs): the runs the unit of `name`'s run holds before it in its canonical level,
+    `name` being in `rel`, a file config/levels/joins.txt lists, as [(owner, functions)] in link
+    order (the functions as level_runs() gives them)."""
     import targets
     number = int(name[6:8])
     sources = source_entries()
     with_c = {f for f, kind in sources.values() if kind == "C"}
     text_end = targets.LEVELS[levels.target_name(number)].units[0].end
     runs, _ = level_runs(number, rows, sources, text_end)
-    d = levels.dirname(number)
-    asm_text, remnants = "asm/levels/%s/nonmatching/text" % d, "asm/levels/%s/remnants" % d
     for _, _, unit in units_of(number, runs, read_parts(), read_joins(), with_c):
         for i, (owner, _, fns) in enumerate(unit):
             if owner == rel and any(r[0] == name for _, _, r, _ in fns):
-                return "".join(run_text(o, f, with_c, fe, number, asm_text, remnants)
-                               for o, _, f in unit[:i]).replace(NL, "\n")
+                return number, [(o, f) for o, _, f in unit[:i]]
     raise ValueError("%s is not in level %02d" % (name, number))
+
+
+def joined_context(name, rel, rows, fe):
+    """What the unit of `name`'s run holds before it in its canonical level, `name` being in `rel`,
+    a file config/levels/joins.txt lists: the runs before it, as the level's tree has them."""
+    number, runs = joined_runs(name, rel, rows)
+    with_c = {f for f, kind in source_entries().values() if kind == "C"}
+    d = levels.dirname(number)
+    asm_text, remnants = "asm/levels/%s/nonmatching/text" % d, "asm/levels/%s/remnants" % d
+    return "".join(run_text(o, f, with_c, fe, number, asm_text, remnants) for o, f in runs).replace(NL, "\n")
+
+
+def c_functions_text(owner, names, fe):
+    """`owner`'s C for its functions `names`, in that order, as one unit holds them with nothing of
+    one level's (no padding, markers as written): the file's prelude, the declarations of its other
+    functions up to the last of them, then their blocks, with the tree's front-end names."""
+    import srcfiles as sf
+    prelude, chunks = parse_source(owner)
+    index = {n: i for i, (n, _, _) in enumerate(chunks)}
+    missing = [n for n in names if n not in index or chunks[index[n]][1] != "C"]
+    if missing:
+        raise ValueError("%s has no C for %s" % (owner, ", ".join(missing)))
+    last = max(index[n] for n in names)
+    decl = [sf.declarations_only(body) for n, _, body in chunks[:last + 1] if n not in names]
+    out = [prelude.rstrip("\r\n") + "\n\n"]
+    out += [x.rstrip("\r\n") + "\n" for x in decl if x]
+    out += [chunks[index[n]][2].rstrip("\r\n") + "\n\n" for n in names]
+    return level_names("".join(out), fe).replace(NL, "\n")
 
 
 def whole_c_owner(name, rel):

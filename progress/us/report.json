@@ -1,13 +1,13 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 97.440946,
+  "fuzzy_match_percent": 97.445435,
   "total_code": "7481484",
-  "matched_code": "7267436",
-  "matched_code_percent": 97.138963,
+  "matched_code": "7275724",
+  "matched_code_percent": 97.249744,
   "total_functions": 16609,
-  "matched_functions": 16509,
-  "matched_functions_percent": 99.397917,
+  "matched_functions": 16516,
+  "matched_functions_percent": 99.440063,
   "complete_code": "2011288",
   "complete_code_percent": 26.883543,
   "total_units": 594,
@@ -154,13 +154,13 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 97.384699,
+    "fuzzy_match_percent": 97.389608,
     "total_code": "6842616",
-    "matched_code": "6643272",
-    "matched_code_percent": 97.086728,
+    "matched_code": "6651560",
+    "matched_code_percent": 97.207852,
     "total_functions": 13695,
-    "matched_functions": 13607,
-    "matched_functions_percent": 99.35743,
+    "matched_functions": 13614,
+    "matched_functions_percent": 99.408543,
     "complete_code": "1491608",
     "complete_code_percent": 21.798797,
     "total_units": 37,
@@ -171,13 +171,13 @@
    "id": "common",
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 96.405086,
+    "fuzzy_match_percent": 96.413736,
     "total_code": "3883004",
-    "matched_code": "3728840",
-    "matched_code_percent": 96.029775,
+    "matched_code": "3737128",
+    "matched_code_percent": 96.243218,
     "total_functions": 7779,
-    "matched_functions": 7713,
-    "matched_functions_percent": 99.151562,
+    "matched_functions": 7720,
+    "matched_functions_percent": 99.241548,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -42083,13 +42083,13 @@
   {
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 96.405086,
+    "fuzzy_match_percent": 96.413736,
     "total_code": "3883004",
-    "matched_code": "3728840",
-    "matched_code_percent": 96.029775,
+    "matched_code": "3737128",
+    "matched_code_percent": 96.243218,
     "total_functions": 7779,
-    "matched_functions": 7713,
-    "matched_functions_percent": 99.151562,
+    "matched_functions": 7720,
+    "matched_functions_percent": 99.241548,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -63465,7 +63465,7 @@
     {
      "name": "func_L03_003BEFE8",
      "size": "1188",
-     "fuzzy_match_percent": 95.96,
+     "fuzzy_match_percent": 100.0,
      "address": "817000",
      "metadata": {
       "virtual_address": "3928040"
@@ -63483,7 +63483,7 @@
     {
      "name": "func_L03_003BFEF0",
      "size": "1188",
-     "fuzzy_match_percent": 95.96,
+     "fuzzy_match_percent": 100.0,
      "address": "820848",
      "metadata": {
       "virtual_address": "3931888"
@@ -63591,7 +63591,7 @@
     {
      "name": "func_L03_003C0DF8",
      "size": "1188",
-     "fuzzy_match_percent": 95.96,
+     "fuzzy_match_percent": 100.0,
      "address": "824696",
      "metadata": {
       "virtual_address": "3935736"
@@ -63672,7 +63672,7 @@
     {
      "name": "func_L03_003C1D00",
      "size": "1188",
-     "fuzzy_match_percent": 95.96,
+     "fuzzy_match_percent": 100.0,
      "address": "828544",
      "metadata": {
       "virtual_address": "3939584"
@@ -63771,7 +63771,7 @@
     {
      "name": "func_L03_003C2C08",
      "size": "1164",
-     "fuzzy_match_percent": 95.88,
+     "fuzzy_match_percent": 100.0,
      "address": "832392",
      "metadata": {
       "virtual_address": "3943432"
@@ -64284,7 +64284,7 @@
     {
      "name": "func_L03_003C4A08",
      "size": "1184",
-     "fuzzy_match_percent": 95.95,
+     "fuzzy_match_percent": 100.0,
      "address": "840072",
      "metadata": {
       "virtual_address": "3951112"
@@ -64581,7 +64581,7 @@
     {
      "name": "func_L03_003C5908",
      "size": "1188",
-     "fuzzy_match_percent": 95.96,
+     "fuzzy_match_percent": 100.0,
      "address": "843912",
      "metadata": {
       "virtual_address": "3954952"

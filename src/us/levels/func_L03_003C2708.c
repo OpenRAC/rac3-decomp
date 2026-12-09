@@ -5,11 +5,10 @@
 
 /* localdecomp:start func_L03_003C2708 */
 typedef int u128_t __attribute__((mode(TI)));
-typedef struct { u8 pad[0x24]; s32 i24; u8 pad28[0x6C - 0x28]; s32 i6C; u8 pad70[6]; s16 h76; u8 pad78[0x94 - 0x78]; s32 i94; s16 h98; u8 pad9A[4]; s16 h9E; } G_003C4558;
+#include "structs/phoenix_class.h"
 extern u8 D_001A4BE0[];
 extern u8 D_001D5469;
 extern s32 D_L03_001DF35C;
-extern G_003C4558 D_001CCFD0;
 extern void func_003C26C8(void *);
 extern f32 func_00388960(f32);
 extern f32 func_00388978(f32);

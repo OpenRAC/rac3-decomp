@@ -293,6 +293,28 @@ The cached object, compiler flags and PAL alignment stay the same, as do
 placements already aligned to eight bytes. NTSC-U still compares the complete
 linked program with the disc.
 
+### Native C compiled after other functions
+
+A PAL file `config/levels/joins.txt` lists is compiled after the functions retail compiled before
+it in its unit ([levels.md](levels.md)): GCC carries state from one function to the next (the
+Phoenix state handlers match only after a function with branches). Their NTSC-U counterparts need
+the same unit. A native
+level file `config/us/joins.txt` lists is compiled by `tools/check.py --native` after the C NTSC-U
+has right before its function in that unit (`version_map.native_joined_context()`): back from the
+function in its canonical NTSC-U level, each function whose PAL counterpart is in its counterpart's
+unit, in order, and has C on NTSC-U, up to the first that is not; a native file's text, or a twin's
+PAL C as one unit holds it (`level_tree.c_functions_text()`, its level names spelled `pal_...` so
+they never meet the native file's NTSC-U names). Its line in `config/us/text_parts.txt` holds the
+same flags as those files'. The check diffs the function in that unit, and the object it keeps for
+the build is the function alone (`c_function_slice.slice_text_function(calls_out=True)`): a call
+to a function compiled before it in the unit stays a reference to its name, which `asm_build.py`
+checks at every placement as any other. The context is in the reuse key of `c_objects.py` and in the
+file's hash in `config/us/map.tsv`.
+
+The seven Phoenix state handlers (`src/us/levels/func_L03_003BEFE8.c` ...) are such files: NTSC-U's
+60 Hz values in the PAL C (25.0f and 30.0f, 417 and 500, five turn rates five-sixths of PAL's), each
+compiled after its class's three or four functions (native C, and the twin of the last).
+
 ### Staying in step
 
 `tools/version_map.py --check` (run by `tools/progress.py --check`, by

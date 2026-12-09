@@ -269,6 +269,109 @@ def native_sources_by_us_name():
     return sources
 
 
+US_JOINS = version.cfg("joins.txt", v="us")
+
+
+def us_joins():
+    """The src/us/levels/ files config/us/joins.txt lists (the format of config/levels/joins.txt)."""
+    import level_tree
+    return level_tree.read_joins(US_JOINS)
+
+
+def c_run_before(places, at, pal_of, unit, has_c):
+    """The names of the NTSC-U functions right before places[at] (a level's [(address, name)] in
+    address order) that were compiled before it in its unit, in address order: back from it while a
+    function's PAL counterpart (pal_of(name)) is in `unit` (the PAL names the counterpart's unit holds
+    before it, in order), before the one found last, and the function has C on NTSC-U (has_c)."""
+    out, limit = [], len(unit)
+    for _, name in reversed(places[:at]):
+        pal = pal_of(name)
+        if pal not in unit[:limit] or not has_c(name):
+            break
+        limit = unit.index(pal)
+        out.append(name)
+    return out[::-1]
+
+
+def native_joined_context(rel, m=None):
+    """(sources, context) of a native level file config/us/joins.txt lists (docs/build/versions.md,
+    "Native C compiled after other functions"): its PAL counterpart is in a file config/levels/joins.txt
+    lists, compiled after the functions before it in its unit. On NTSC-U the context is the C right
+    before the function in its canonical level that belongs to that unit (c_run_before()): a twin's
+    PAL C (level_tree.c_functions_text(), as one unit holds it), a native file's text. `sources`: the
+    files it comes from. A ValueError says why the file has none."""
+    import level_catalogue as lc
+    import level_tree
+    m = m or load()
+    symbol = next((s for (p, s), r in us_sources().items() if r == rel and p == "levels"), None)
+    if symbol is None:
+        raise ValueError("%s defines no NTSC-U level function" % rel)
+    raw = us_name(symbol)
+    rows = lc.read_catalogue(cat_path("us"))
+    row = next((r for r in rows if r[0] == raw), None)
+    if row is None:
+        raise ValueError("%s is not in config/us/levels/functions.tsv" % raw)
+    number, address = row[5][0]
+    pals = {r["pal"] for r in m.rows if r["program"] == "levels" and r["us"] == raw
+            and r["pal"] != "-" and r["state"] != "near"}
+    pal = next(iter(pals)) if len(pals) == 1 else None
+    sources = level_tree.source_entries()
+    owner = sources.get(pal, (None, None))[0] if pal else None
+    if owner not in level_tree.read_joins():
+        raise ValueError("%s: its PAL counterpart (%s) is not in a file config/levels/joins.txt lists"
+                         % (raw, pal or "none"))
+    if int(pal[6:8]) != number:
+        raise ValueError("%s is first in level %02d, its PAL counterpart %s in another" % (raw, number, pal))
+    pal_rows = lc.read_catalogue(cat_path("pal"))
+    _, runs = level_tree.joined_runs(pal, owner, pal_rows)
+    unit = [r[0] for _, fns in runs for _, _, r, _ in fns]
+    counterpart, twin = collections.defaultdict(set), {}
+    for r in m.rows:
+        if r["program"] == "levels" and r["pal"] != "-" and r["us"] != "-" and r["state"] != "near":
+            counterpart[r["us"]].add(r["pal"])
+            if r["status"] == "match" and sources.get(r["pal"], (None, None))[1] == "C":
+                twin[r["us"]] = r["pal"]
+    native = native_sources_by_us_name()
+    places = sorted((a, r[0]) for r in rows for n, a in r[5] if n == number)
+    before = c_run_before(places, places.index((address, raw)),
+                          lambda n: next(iter(counterpart[n])) if len(counterpart[n]) == 1 else None,
+                          unit, lambda n: n in twin or ("levels", n) in native)
+    if not before:
+        raise ValueError("%s: NTSC-U has no C right before it in its unit (level %02d)" % (raw, number))
+    flags = us_parts().get(rel)
+    if flags is None:
+        raise ValueError("%s has no line in config/us/text_parts.txt" % rel)
+    groups = []                     # [(source file, [names])]: the runs before it
+    for n in before:
+        src = native[("levels", n)][1] if ("levels", n) in native else sources[twin[n]][0]
+        if groups and groups[-1][0] == src:
+            groups[-1][1].append(n)
+        else:
+            groups.append((src, [n]))
+    import build_text
+    fe = level_tree.front_end_names(pal_rows)
+    parts, text = level_tree.read_parts(), []
+    for src, names in groups:
+        line = us_parts().get(src) if src.startswith("src/us/") else parts.get(src, level_tree.BASE_FLAGS)
+        if sorted((line or "").split()) != sorted(flags.split()):
+            raise ValueError("%s is compiled after %s on NTSC-U: their lines in config/%s must hold "
+                             "the same flags" % (rel, src, "us/text_parts.txt" if src.startswith("src/us/")
+                                                 else "levels/text_parts.txt and config/us/text_parts.txt"))
+        if src.startswith("src/us/"):
+            with open(os.path.join(ROOT, src)) as fh:
+                piece = fh.read().rstrip("\n") + "\n\n"
+        else:
+            # PAL's level names spelled apart (pal_): they never meet the native file's NTSC-U names,
+            # which can spell another value the same way; the context's code is not kept
+            piece = PAL_LEVEL_NAME.sub(r"pal_\1", level_tree.c_functions_text(src, [twin[n] for n in names], fe))
+        # one unit: a typedef an earlier file defines the same way is defined once (C allows one)
+        text.append(build_text.drop_repeated_typedefs("".join(text), piece))
+    return [src for src, _ in groups], "".join(text)
+
+
+PAL_LEVEL_NAME = re.compile(r"\b((?:func|D|jtbl)_L\d\d_[0-9A-F]{8}\w*)")
+
+
 class NativeNames:
     """NTSC-U C's names (src/us/): func_U_/D_U_XXXXXXXX are NTSC-U addresses, plain func_/D_ names
     the resident engine core's."""
@@ -454,6 +557,13 @@ def file_hashes():
                         # random words (tools/dnas.py): a table written again is a change to carry
                         h.update(dnas_tables())
                     out[rel] = h
+    # a native file config/us/joins.txt lists also depends on the C it is compiled after
+    for rel in us_joins():
+        if rel in out:
+            try:
+                out[rel].update(native_joined_context(rel)[1].encode())
+            except ValueError as error:
+                out[rel].update(("<%s>" % error).encode())
     # a core file's flags are its text_parts.txt line at its start address
     import srcfiles as sf
     import targets

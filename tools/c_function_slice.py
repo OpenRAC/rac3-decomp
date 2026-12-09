@@ -16,11 +16,21 @@ def verify_placement(obj, retail, address, gp, known):
             raise ValueError("%s resolves to 0x%08X, expected 0x%08X" % (name, value, expected))
 
 
-def slice_text_function(source, destination, name, size):
+# relocation types whose field holds no addend when it is zero: R_MIPS_32, R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16
+NO_ADDEND = {2: 0xFFFFFFFF, 4: 0x03FFFFFF, 5: 0xFFFF, 6: 0xFFFF}
+
+
+def slice_text_function(source, destination, name, size, calls_out=False):
     """Keep an isolated .text symbol with its relocation addends unchanged.
 
     Decline a slice with allocated data or relocations that depend on bytes
     outside the function, including .text section-relative addends.
+
+    CALLS_OUT (a native NTSC-U function compiled after others of its unit,
+    config/us/joins.txt): a relocation against a global function defined
+    elsewhere in the object, whose field holds no addend, stays a reference to
+    that symbol, undefined in the slice; the build resolves it by name, as any
+    other external, and checks its value at every placement.
     """
     with open(source, "rb") as stream:
         elf = ELFFile(stream)
@@ -61,6 +71,7 @@ def slice_text_function(source, destination, name, size):
             raise ValueError("another exported symbol or function shares the requested .text span")
 
         retained_relocations = {}
+        text_data = text.data()
         for index, sec in enumerate(sections):
             if not isinstance(sec, RelocationSection):
                 continue
@@ -79,7 +90,15 @@ def slice_text_function(source, destination, name, size):
                 if target["st_shndx"] == text_index and (target["st_info"]["type"] == "STT_SECTION"
                         or not begin <= target["st_value"] < end
                         or target["st_value"] + target["st_size"] > end):
-                    raise ValueError("a relocation depends on .text outside the isolated function")
+                    field = struct.unpack_from("<I", text_data, address)[0]
+                    outside_call = (calls_out and target["st_info"]["type"] == "STT_FUNC"
+                                    and target["st_info"]["bind"] != "STB_LOCAL"
+                                    and (target["st_value"] + target["st_size"] <= begin
+                                         or target["st_value"] >= end)
+                                    and rel["r_info_type"] in NO_ADDEND
+                                    and field & NO_ADDEND[rel["r_info_type"]] == 0)
+                    if not outside_call:
+                        raise ValueError("a relocation depends on .text outside the isolated function")
                 retained += struct.pack("<II", address-begin, rel["r_info"])
             retained_relocations[index] = retained
 

@@ -1,0 +1,16 @@
+# NTSC-U C compiled after the C before it in its unit (docs/build/versions.md, "Native C compiled
+# after other functions"; tools/version_map.py, native_joined_context). The NTSC-U counterpart, in
+# src/us/levels/, of a function of a file config/levels/joins.txt lists: retail compiled it after the
+# functions before it in its unit, and its code depends on them (GCC carries state from one function
+# to the next). tools/check.py --native compiles it after the C NTSC-U has right before it in that
+# unit, in its canonical level, and keeps the function alone for the build. Its line in
+# config/us/text_parts.txt must hold the same flags as the file of that C.
+#
+# The Phoenix state handlers (config/levels/joins.txt).
+src/us/levels/func_L03_003BEFE8.c
+src/us/levels/func_L03_003BFEF0.c
+src/us/levels/func_L03_003C0DF8.c
+src/us/levels/func_L03_003C1D00.c
+src/us/levels/func_L03_003C2C08.c
+src/us/levels/func_L03_003C4A08.c
+src/us/levels/func_L03_003C5908.c
