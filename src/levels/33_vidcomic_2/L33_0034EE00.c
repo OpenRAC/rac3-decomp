@@ -1,6 +1,7 @@
 #include "common.h"
 
 /* localdecomp:start func_L33_0034EE00 */
+/* Caller aliases distinguish NTSC-U objects from other callers' same-name data. */
 #include "vu0.h"
 typedef int u128_t __attribute__((mode(TI)));
 
@@ -51,34 +52,34 @@ extern f32 D_L33_001DD68C;
 __asm__(".extern D_L33_001DD68C, 4");
 extern f32 D_L33_001DD6AC;
 __asm__(".extern D_L33_001DD6AC, 4");
-extern f32 D_L33_001DD6BC;
-__asm__(".extern D_L33_001DD6BC, 4");
+extern f32 D_L33_001DD6BC_0034EE00;
+__asm__(".extern D_L33_001DD6BC_0034EE00, 4");
 extern f32 D_L33_001DD6B8;
 __asm__(".extern D_L33_001DD6B8, 4");
 extern f32 D_L33_001DD6A4;
 __asm__(".extern D_L33_001DD6A4, 4");
-extern f32 D_L33_001DD6C0;
-__asm__(".extern D_L33_001DD6C0, 4");
+extern f32 D_L33_001DD6C0_0034EE00;
+__asm__(".extern D_L33_001DD6C0_0034EE00, 4");
 extern f32 D_L33_001DD580;
 __asm__(".extern D_L33_001DD580, 4");
 extern f32 D_L33_001DD584;
 __asm__(".extern D_L33_001DD584, 4");
-extern s32 D_L33_001DD660[2];
-__asm__(".extern D_L33_001DD660, 8");
-extern s32 D_L33_001DD670[2];
-__asm__(".extern D_L33_001DD670, 8");
-extern s32 D_L33_001DD640[2];
-__asm__(".extern D_L33_001DD640, 8");
-extern s32 D_L33_001DD650[2];
-__asm__(".extern D_L33_001DD650, 8");
+extern s32 D_L33_001DD660_0034EE00[2];
+__asm__(".extern D_L33_001DD660_0034EE00, 8");
+extern s32 D_L33_001DD670_0034EE00[2];
+__asm__(".extern D_L33_001DD670_0034EE00, 8");
+extern s32 D_L33_001DD640_0034EE00[2];
+__asm__(".extern D_L33_001DD640_0034EE00, 8");
+extern s32 D_L33_001DD650_0034EE00[2];
+__asm__(".extern D_L33_001DD650_0034EE00, 8");
 extern f32 D_L33_001DD598;
 __asm__(".extern D_L33_001DD598, 4");
-extern f32 D_L33_001DD5E0;
-__asm__(".extern D_L33_001DD5E0, 4");
-extern f32 D_L33_001DD5E4;
-__asm__(".extern D_L33_001DD5E4, 16");
-extern f32 D_L33_001DD5E8;
-__asm__(".extern D_L33_001DD5E8, 16");
+extern f32 D_L33_001DD5E0_0034EE00;
+__asm__(".extern D_L33_001DD5E0_0034EE00, 4");
+extern f32 D_L33_001DD5E4_0034EE00;
+__asm__(".extern D_L33_001DD5E4_0034EE00, 16");
+extern f32 D_L33_001DD5E8_0034EE00;
+__asm__(".extern D_L33_001DD5E8_0034EE00, 16");
 extern s32 D_L33_001DD634;
 __asm__(".extern D_L33_001DD634, 4");
 extern f32 D_L33_001DD70C;
@@ -124,21 +125,21 @@ void func_L33_0034EE00(u8 *a0, u8 *a1) {
         f32 ang2;
 
         ang1 = func_0038DAB8(*(f32 *)(pv + 0xA0), func_003824E0(-D_L33_001DD6AC, D_L33_001DD6AC));
-        spd = func_003824E0(D_L33_001DD6BC, D_L33_001DD6B8);
+        spd = func_003824E0(D_L33_001DD6BC_0034EE00, D_L33_001DD6B8);
         ang2 = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
         func_003C2F58(m, 1, &p->pos);
         v.x = func_0038D098(ang2) * D_L33_001DD6A4;
         v.z = func_0038D0B0(ang2) * D_L33_001DD6A4;
         v.y = 0.0f;
         vec_add_ab(&p->pos, &p->pos, &v);
-        p->pos.y += D_L33_001DD6C0;
+        p->pos.y += D_L33_001DD6C0_0034EE00;
         q->f10 = spd * func_0038D098(ang1);
         if (fabs_asm(func_0038DB00(D_L33_001DD580, *(f32 *)(m + 0xF8))) < fabs_asm(func_0038DB00(D_L33_001DD584, *(f32 *)(m + 0xF8)))) {
             q->f10 = -q->f10;
         }
         q->f14 = spd * func_0038D0B0(ang1);
-        q->w18 = func_L30_0034DBA0(D_L33_001DD670[*(s32 *)(pv + 0xA4)], D_L33_001DD660[*(s32 *)(pv + 0xA4)]);
-        *(s32 *)((u8 *)q + 0x1C) = func_L30_0034DBA0(D_L33_001DD650[*(s32 *)(pv + 0xA4)], D_L33_001DD640[*(s32 *)(pv + 0xA4)]);
+        q->w18 = func_L30_0034DBA0(D_L33_001DD670_0034EE00[*(s32 *)(pv + 0xA4)], D_L33_001DD660_0034EE00[*(s32 *)(pv + 0xA4)]);
+        *(s32 *)((u8 *)q + 0x1C) = func_L30_0034DBA0(D_L33_001DD650_0034EE00[*(s32 *)(pv + 0xA4)], D_L33_001DD640_0034EE00[*(s32 *)(pv + 0xA4)]);
         p->hA = q->h8 = q->h8 + (s32)(D_L33_001DD598 / spd);
     }
 
@@ -152,9 +153,9 @@ void func_L33_0034EE00(u8 *a0, u8 *a1) {
         tmp.x = p->pos.x + t;
         tmp.z = (p->pos.y <= D_L33_001E9600.f24) ? z - t : z + t;
         func_L33_00344F88(&v, q->w1C);
-        v.x += D_L33_001DD5E0;
-        v.y += D_L33_001DD5E4;
-        v.z += D_L33_001DD5E8;
+        v.x += D_L33_001DD5E0_0034EE00;
+        v.y += D_L33_001DD5E4_0034EE00;
+        v.z += D_L33_001DD5E8_0034EE00;
         func_L33_003453C8(&q->w1C, &v);
         vec_sub_ab(&w, &tmp, &p->pos);
         if (D_L33_001DD634 < ((u8 *)p)[7]) {
@@ -169,6 +170,7 @@ void func_L33_0034EE00(u8 *a0, u8 *a1) {
 /* localdecomp:end func_L33_0034EE00 */
 
 /* localdecomp:start func_L33_0034F250 */
+/* Caller aliases distinguish NTSC-U objects from other callers' same-name data. */
 #include "vu0.h"
 typedef struct {
     u8 pad0[4];
@@ -208,14 +210,14 @@ extern f32 D_L33_001DD700;
 __asm__(".extern D_L33_001DD700, 4");
 extern f32 D_L33_001DD6F8;
 __asm__(".extern D_L33_001DD6F8, 4");
-extern s32 D_L33_001DD6C4;
-__asm__(".extern D_L33_001DD6C4, 4");
+extern s32 D_L33_001DD6C4_0034F250;
+__asm__(".extern D_L33_001DD6C4_0034F250, 4");
 extern s32 D_L33_001DD6C8;
 __asm__(".extern D_L33_001DD6C8, 4");
 extern s32 D_L33_001DD760;
 __asm__(".extern D_L33_001DD760, 4");
-extern f32 D_L33_001DD6E8;
-__asm__(".extern D_L33_001DD6E8, 4");
+extern f32 D_L33_001DD6E8_0034F250;
+__asm__(".extern D_L33_001DD6E8_0034F250, 4");
 extern f32 D_L33_001DD6EC;
 __asm__(".extern D_L33_001DD6EC, 4");
 extern f32 D_L33_001DD6D4;
@@ -262,8 +264,8 @@ void func_L33_0034F250(u8 *p_, u8 *q_) {
         vec_add_ab(&p->pos, &p->pos, &a);
         q->f18 = s * func_0038D098(ang1);
         q->f1C = s * func_0038D0B0(ang1);
-        p->w4 = func_L30_0034DBA0(D_L33_001DD6C4, D_L33_001DD6C8);
-        p->fC = func_003C4088(D_L33_001DD6E8, D_L33_001DD6EC, (f32)*(s32 *)(pv + 0xA8) / (f32)D_L33_001DD760);
+        p->w4 = func_L30_0034DBA0(D_L33_001DD6C4_0034F250, D_L33_001DD6C8);
+        p->fC = func_003C4088(D_L33_001DD6E8_0034F250, D_L33_001DD6EC, (f32)*(s32 *)(pv + 0xA8) / (f32)D_L33_001DD760);
     }
 
     p->pos.x += q->f18;
