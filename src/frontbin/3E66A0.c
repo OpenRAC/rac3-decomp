@@ -103,7 +103,6 @@ extern s32 D_001DA930_003E6920;
 typedef struct { u8 p[0x1C]; } E_3E13D0;
 extern void **func_003F2208(void **);
 extern void func_116FD0();
-extern void func_003E6888();
 s32 func_003E6920(s32 idx) {
     s32 i;
     E_3E13D0 *p;
@@ -116,7 +115,7 @@ s32 func_003E6920(s32 idx) {
             p++;
         } while (i != -1);
         D_001DA930_003E6920 = 1;
-        func_116FD0((u8 *)func_003E6888 + 0x38);
+        func_116FD0(func_003E68C0);
     }
     return (s32)&((E_3E13D0 *)&D_001DA8F8_003E6920)[idx];
 }

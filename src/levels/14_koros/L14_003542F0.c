@@ -141,7 +141,7 @@ extern s32 func_L01_00447490(void *, s32, s32);
 extern s32 func_003A52A0(s32, s32, void *);
 extern void func_L01_00451FE0(void *, s32, u8 *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
 extern void func_L02_003E2E38(void *, void *, f32, void *, s32, s32, f32, f32, f32, f32, s32);
-extern s32 func_L01_0032FE90(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern s32 func_L01_003303B8(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void func_L01_00451E78(void *, s32, f32);
 extern void func_L01_00459C50(s32);
@@ -183,7 +183,7 @@ void func_L14_003547F8(unsigned char *a0) {
   func_0038CE20(&b,&b,*(float *)(a0+0x2c));
   func_0038D000(&b,&b,a0+0xc0);
   vec_add_ab(&b,&b,a0+0x10);
-  func_L01_0032FE90(&b,0,0,0,0,2,5,0,0.70000005f,0.0f,0.0f,0.0f,
+  func_L01_003303B8(&b,0,0,0,0,2,5,0,0.70000005f,0.0f,0.0f,0.0f,
     0,1,0,0,0,0,0x1000000,0,0x27B2F3,0xBDFFF,0,0,0,0,0x7F27B2F3,0x280BDFFF,0,0);
   D_L14_001D67B8_003537D8=D_L14_001D67B8_003537D8+1;
   if(D_L14_001D67B8_003537D8>=100)func_L01_00459C50(17);
