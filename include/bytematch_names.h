@@ -5420,7 +5420,6 @@
 #define func_L03_003B1308 func_L03_003B2E38
 #define func_L03_003B4090 func_L03_003B5C78
 #define func_L03_003B4598 func_L03_003B6180
-#define func_L03_003B4788 func_L03_003B6370
 #define func_L03_003B4CD0 func_L03_003B68D8
 #define func_L03_003B51F0 func_L03_003B6DF8
 #define func_L03_003B5580 func_L01_003D4BB0
