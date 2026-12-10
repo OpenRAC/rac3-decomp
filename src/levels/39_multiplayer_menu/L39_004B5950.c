@@ -858,10 +858,10 @@ s32 func_L39_004B8150(void) {
 
 /* localdecomp:start func_L39_004B8190 */
 extern s32 func_L39_004B8208(void);
-extern void func_L39_004B8A30();
-extern void func_L39_004B9078();
+extern s32 func_L39_004B8A30();
+extern s32 func_L39_004B9078();
 extern void func_L39_004B92B8();
-extern void func_L39_004B9350();
+extern s32 func_L39_004B9350();
 extern void func_L39_004B93F8();
 extern void func_L39_004B9570();
 extern void func_L39_004B96D0();
@@ -1029,3 +1029,320 @@ out:
     return ret;
 }
 /* localdecomp:end func_L39_004B8208 */
+
+/* localdecomp:start func_L39_004B87B0 */
+typedef struct {
+    u8 sin_len;
+    u8 sin_family;
+    u16 sin_port;
+    u8 sin_addr[4];
+    u8 sin_zero[8];
+} S_004B87B0_sa;
+
+typedef struct {
+    char *h_name;
+    char **h_aliases;
+    s32 h_addrtype;
+    u32 h_length;
+    char **h_addr_list;
+} S_004B87B0_he;
+
+extern s32 D_L39_00464774;
+extern s32 D_L39_00464780;
+extern void func_001262B0(s32);
+extern u16 func_L39_00518928(u16);
+extern s32 func_L01_004127E8(char *, void *);
+extern S_004B87B0_he *func_L01_004127C0(char *);
+extern s32 *func_L01_004028B0(void);
+extern s32 func_L39_004B9640(s32);
+extern s32 *func_L01_003E4008(void);
+extern s32 func_L39_004B95C0(s32);
+extern s32 func_L01_00422FE0(s32, s32);
+extern s32 func_L01_00423000(s32, s32, s32);
+extern s32 func_L01_00412E30(s32, void *, s32);
+
+static __inline__ void bzero_004B87B0(void *p, u32 n) {
+    u8 *c = p;
+    u32 k;
+    for (k = 0; k < n; k++) {
+        c[k] = 0;
+    }
+}
+
+static __inline__ void bcopy_004B87B0(void *src, void *dst, u32 n) {
+    u8 *s = src;
+    u8 *d = dst;
+    u32 k;
+    for (k = 0; k < n; k++) {
+        d[k] = s[k];
+    }
+}
+
+s32 func_L39_004B87B0(char *host, u16 port) {
+    S_004B87B0_sa sa;
+    S_004B87B0_he *h;
+    s32 numeric;
+    s32 i;
+    s32 ret;
+    s32 giveup;
+
+    h = 0;
+    giveup = 0;
+    bzero_004B87B0(&sa, 16);
+    sa.sin_family = 2;
+    sa.sin_port = func_L39_00518928(port);
+    numeric = func_L01_004127E8(host, sa.sin_addr);
+    i = 0;
+    if (!numeric) {
+        func_00126280(D_L39_00464780);
+        h = func_L01_004127C0(host);
+        func_001262B0(D_L39_00464780);
+        if (h == 0) {
+            ret = func_L39_004B9640(*func_L01_004028B0());
+            goto out;
+        }
+        if (h->h_length > 4) {
+            ret = -0x267;
+            goto out;
+        }
+        bcopy_004B87B0(h->h_addr_list[0], sa.sin_addr, 4);
+        i = 0;
+    }
+    for (;;) {
+        D_L39_00464774 = -1;
+        D_L39_00464774 = func_L01_00423000(2, 1, 0);
+        if (D_L39_00464774 < 0) {
+            goto fail;
+        }
+        if (func_L01_00412E30(D_L39_00464774, &sa, 16) == 0) {
+            break;
+        }
+        if (func_L39_004B95C0(*func_L01_003E4008()) == -0x259 || numeric != 0 || h->h_addr_list[++i] == 0) {
+            giveup = 1;
+            break;
+        }
+        func_L01_00422FE0(D_L39_00464774, 0);
+        bzero_004B87B0(&sa, 16);
+        sa.sin_family = 2;
+        sa.sin_port = func_L39_00518928(port);
+        bcopy_004B87B0(h->h_addr_list[i], sa.sin_addr, 4);
+    }
+    if (giveup <= 0) {
+        return 0;
+    }
+fail:
+    ret = func_L39_004B95C0(*func_L01_003E4008());
+out:
+    if (D_L39_00464774 >= 0) {
+        func_L01_00422FE0(D_L39_00464774, 0);
+        D_L39_00464774 = -1;
+    }
+    return ret;
+}
+/* localdecomp:end func_L39_004B87B0 */
+
+/* localdecomp:start func_L39_004B8A30 */
+/* Connects to the DNAS server: through the proxy (a CONNECT request built inside DNAS block 0) or
+ * straight to the host, then the SSL handshake loop. The connection record D_L39_00453FB0 is read
+ * through this view (func_L39_004B80D8 declares the same global as S_004B80D8). The switch lists
+ * SSL_get_error's codes 0-7, which gives retail's jump table. */
+typedef struct {
+    u8 pad0[0x204];
+    char host[0x200];
+    s32 proxy;
+    u16 port;
+} S_004B8A30_cfg;
+
+/* the first library's driver: driver(block, k1, k2, k3) (include/dnas.h) */
+extern void func_L39_004BD350(s32, s32, s32, u32);
+extern void func_00120D28(void *, void *, s32);
+extern void func_001209C0(void *, void *, s32);
+extern s32 func_00128BA8(char *, s32, char *, ...);
+extern s32 func_00120884(char *);
+extern long func_L01_0047C518(s32, u8 *, s32, s32);
+extern s32 func_L39_004B9720(s32);
+extern s32 func_L39_004C3F68(void *, s32, s32, s32);
+extern void *func_L39_004C37E0(void *);
+extern void func_L39_004C4EC0(void *, void *);
+extern void func_L39_004C4EC8(void *, void *, s32);
+extern void func_L39_004C4BD0(void *);
+extern void *func_L39_004BB4C0(s32, s32);
+extern void func_L39_004BB490(void *, void *);
+extern void func_L39_004C3BB8(void *, void *, void *);
+extern s32 func_L39_004C4B30(void *);
+extern s32 func_L39_004C4998(void *, s32);
+extern s32 *func_L01_003E4008(void);
+extern s32 func_L39_004B95C0(s32);
+extern s32 func_L39_004B9350(void);
+extern s32 func_L39_004D0C78(void);
+extern void func_L39_004B9C88(void *);
+extern s32 func_L39_004BA208();
+extern long func_L39_004BB1E8(void *, s32, u8 *, s32, long, long);
+extern s32 D_L39_00464778;
+extern s32 D_L39_00464774;
+extern s32 D_L39_00464788;
+extern void *D_L39_0046478C;
+extern void *D_L39_00464790;
+extern char D_L39_00442C50[];
+extern u16 D_L39_00442E50;
+extern char D_L39_00442E58[];
+extern char D_L39_00474B18[];
+
+static __inline__ void wipe_004B8A30(u8 *buf, u32 n) {
+    u32 i;
+
+    for (i = 0; i < n; i++) {
+        buf[i] = (u32)(((f32)func_L39_004D0C78() / 2147483520.0f) * 256.0f);
+    }
+}
+
+s32 func_L39_004B8A30(void) {
+    char req[9];
+    char tail[0x12];
+    char *s;
+    s32 lock;
+    s32 ret;
+    s32 done;
+    void *bio;
+    s32 st;
+    char *buf;
+
+    done = 0;
+    if (D_L39_00464778 != 0) {
+        return -1;
+    }
+    lock = func_L39_004B80D8();
+    if (((S_004B8A30_cfg *)&D_L39_00453FB0)->proxy != 0) {
+        ret = func_L39_004B87B0(((S_004B8A30_cfg *)&D_L39_00453FB0)->host, ((S_004B8A30_cfg *)&D_L39_00453FB0)->port);
+        if (ret < 0) {
+            if (lock >= 0) {
+                func_L39_004B8150();
+            }
+            return ret;
+        }
+        DNAS_BEGIN(func_L39_004B8A30, 0, func_L39_004BD350);
+        s = DNAS_STRING("CONNECT ");
+        func_00120D28(req, s, 9);
+        s = DNAS_STRING(":443 HTTP/1.0");
+        func_00120D28(tail, s, 0x12);
+        s = DNAS_STRING("\r\n");
+        func_001209C0(tail, s, 0x12);
+        func_001209C0(tail, s, 0x12);
+        DNAS_END(func_L39_004B8A30, 0, func_L39_004BD350);
+        func_00128BA8(D_L39_00442E58, 0x21A, D_L39_00474B18, req, D_L39_00442C50, tail);
+        wipe_004B8A30(req, sizeof(req));
+        wipe_004B8A30(tail, sizeof(tail));
+        buf = D_L39_00442E58;
+        if (func_L01_0047C518(D_L39_00464774, (u8 *)buf, func_00120884(buf), 0) < 0) {
+            wipe_004B8A30(buf, 0x21A);
+            goto err;
+        }
+        wipe_004B8A30(buf, 0x21A);
+        st = func_L39_004B9720(D_L39_00464774);
+        if (st != 200) {
+            if (st > 0) {
+                ret = -0x25A;
+            } else {
+                ret = st;
+            }
+            goto fail;
+        }
+    } else {
+        s = D_L39_00442C50;
+        ret = func_L39_004B87B0(s, D_L39_00442E50);
+        if (ret < 0) {
+            if (lock >= 0) {
+                func_L39_004B8150();
+            }
+            return ret;
+        }
+    }
+    D_L39_00464778 = 1;
+    if (D_L39_00464788 != 0) {
+        ret = -0x262;
+        func_L39_004C3F68(D_L39_0046478C, 0x20, 0x40000, 0);
+        D_L39_00464790 = func_L39_004C37E0(D_L39_0046478C);
+        if (D_L39_00464790 == 0) {
+            goto fail;
+        }
+        func_L39_004C4EC0(D_L39_00464790, func_L39_004B9C88);
+        func_L39_004C4EC8(D_L39_00464790, func_L39_004BA208, 0);
+        func_L39_004C4BD0(D_L39_00464790);
+        bio = func_L39_004BB4C0(D_L39_00464774, 0);
+        if (bio == 0) {
+            goto fail;
+        }
+        func_L39_004BB490(bio, func_L39_004BB1E8);
+        func_L39_004C3BB8(D_L39_00464790, bio, bio);
+        do {
+            switch (func_L39_004C4998(D_L39_00464790, func_L39_004C4B30(D_L39_00464790))) {
+            case 0:
+                done = 1;
+                break;
+            case 6:
+                break;
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 7:
+            default:
+                if (*func_L01_003E4008() == 0x71) {
+                    goto err;
+                }
+                ret = -0x262;
+                goto fail;
+            }
+        } while (!done);
+    }
+    if (lock >= 0) {
+        func_L39_004B8150();
+    }
+    return 0;
+err:
+    ret = func_L39_004B95C0(*func_L01_003E4008());
+fail:
+    if (lock > 0) {
+        func_L39_004B8150();
+    }
+    func_L39_004B9350();
+    return ret;
+}
+/* localdecomp:end func_L39_004B8A30 */
+
+/* localdecomp:start func_L39_004B9078 */
+extern s32 func_L39_004B80D8(void);
+extern s32 func_L39_004B8150(void);
+extern s32 func_L39_004C3D60(void *, u8 *, s32);
+extern long func_L01_0047C518(s32, u8 *, s32, s32);
+extern s32 D_L39_00464788;
+extern void *D_L39_00464790;
+
+/* write len bytes of buf to the connection (SSL_write on a secure one, send otherwise) */
+s32 func_L39_004B9078(u8 *buf, s32 len) {
+    s32 lock;
+    s32 r;
+
+    lock = func_L39_004B80D8();
+    if (D_L39_00464788 != 0) {
+        r = func_L39_004C3D60(D_L39_00464790, buf, len);
+        if (r < 0) {
+            if (*func_L01_003E4008() == 0x71) {
+                r = func_L39_004B95C0(*func_L01_003E4008());
+            } else {
+                r = -0x262;
+            }
+        }
+    } else {
+        r = func_L01_0047C518(D_L39_00464774, buf, len, 0);
+        if (r < 0) {
+            r = func_L39_004B95C0(*func_L01_003E4008());
+        }
+    }
+    if (lock >= 0) {
+        func_L39_004B8150();
+    }
+    return r;
+}
+/* localdecomp:end func_L39_004B9078 */
