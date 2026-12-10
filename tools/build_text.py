@@ -122,7 +122,7 @@ def compiler_input(cpath, options, spath):
         return cpath
     path = spath + '.c-linkage.cpp'
     source = os.path.abspath(cpath).replace(os.sep, '/')
-    text = 'extern "C" {\n#include %s\n}\n' % json.dumps(source)
+    text = 'extern "C" {\n#include %s\n}\n' % json.dumps(source, ensure_ascii=False)
     # The reuse-only pass and the real compile prepare the same file. Do not change
     # its state between taking a cache key and keeping the compiler output.
     try:

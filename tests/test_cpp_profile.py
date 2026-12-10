@@ -74,6 +74,23 @@ class ProfileTest(unittest.TestCase):
         self.assertNotIn('_Z', symbols)
         self.assertIn(self.source.name, self.assembly.read_text())
 
+    @unittest.skipUnless(HOST_CPP, 'needs a host C++ compiler, no game toolchain')
+    def test_complete_input_compiles_from_non_ascii_source_and_output_paths(self):
+        source_dir = self.root / 'Jos\u00e9 source'
+        shutil.copytree(self.srcdir, source_dir)
+        source = source_dir / self.source.name
+        output_dir = self.root / 'r\u00e9sultats'
+        output_dir.mkdir()
+        assembly = output_dir / 'unit.s'
+        obj = output_dir / 'unit.o'
+        # Positive control: this compiler can open the real source and its local headers.
+        subprocess.run([HOST_CPP, '-S'] + CPP + ['-o', str(output_dir / 'direct.s'), str(source)],
+                       check=True, capture_output=True, text=True)
+        with contextlib.redirect_stdout(io.StringIO()):
+            build_text._compile(HOST_CPP, CPP, CPP, [], [], str(source), str(assembly), 'Unicode path')
+            build_text._assemble(HOST_CPP, CPP, CPP, [], [], str(assembly), str(obj), 'Unicode path')
+        self.assertGreater(obj.stat().st_size, 0)
+
     def test_compile_and_assembly_reuse_follow_original_source_and_nested_header(self):
         self.assembly.write_text('.text\n')
         with patch.object(build_text.CACHE, 'enabled', True), \
