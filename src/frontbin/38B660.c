@@ -74,9 +74,9 @@ extern s32 D_001DA050;
 extern s32 D_001D4BD0_0038B850, D_001D4BD4_0038B850;
 extern s32 D_001DA050;
 
-s32 func_0038B850(s32 u, s32 v, s32 w, s32 h,
-                  long *c, long t1, s32 flag,
-                  f32 x, f32 y, f32 fw, f32 fh) {
+s32 func_0038B850(f32 x, f32 y, f32 fw, f32 fh,
+                  s32 u, s32 v, s32 w, s32 h,
+                  long *c, long t1, s32 flag) {
     s32 u1 = u + w;
     s32 v1 = v + h;
     s32 x0 = (s32)(x * 16.0f) + D_001D4BD0_0038B850 - 8;

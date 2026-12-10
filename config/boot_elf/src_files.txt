@@ -281,6 +281,7 @@ src/boot_elf/text/38E530.c 0038E530
 src/boot_elf/text/38E5A8.c 0038E5A8
 src/boot_elf/text/38E5C8.c 0038E5C8
 src/boot_elf/text/38E7A0.c 0038E7A0
+src/boot_elf/text/38EBC8.c 0038EBC8
 src/boot_elf/text/38FDF8.c 0038FDF8
 src/boot_elf/text/390768.c 00390768
 src/boot_elf/text/390FD8.c 00390FD8
