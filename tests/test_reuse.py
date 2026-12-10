@@ -89,6 +89,66 @@ def file_inputs(root, **kw):
     return f
 
 
+class JoinedContextKeyTest(unittest.TestCase):
+    def test_actual_predecessor_sources_headers_profiles_and_metadata_are_inputs(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as d:
+            rel = "src/us/levels/target.c"
+            predecessors = ["src/us/levels/one.c", "src/us/levels/two.c", "src/levels/shared/three.c"]
+            names = ["func_L02_00400000", "func_U_L02_00400008", "pal_func_L02_00300010"]
+            write(os.path.join(d, rel), "void func_L02_00400018(void) {}\n")
+            write(os.path.join(d, "include/common.h"), "")
+            write(os.path.join(d, "include/context.h"), '#include "nested.h"\n')
+            write(os.path.join(d, "include/nested.h"), "typedef int context_type;\n")
+            originals = ["/* source one */\n", "/* source two */\n", '#include "context.h"\n']
+            for src, text in zip(predecessors, originals):
+                write(os.path.join(d, src), text)
+            # Emitted declarations can omit source text; the true inputs must still count.
+            context = "".join("void %s(void) {}\n" % n for n in names)
+            us_parts = {src: "-O2" for src in [rel] + predecessors[:2]}
+            level_parts = {predecessors[2]: "-O2"}
+            rows = {"func_L02_00300010": ["config/levels/divs_nops.txt: func_L02_00300010 2"],
+                    "func_L02_00300008": ["config/levels/sq_ra_funcs.txt: func_L02_00300008"]}
+            pairs = [dict(program="levels", pal="func_L02_00300008", us="func_L02_00400008", state="C")]
+
+            def inputs(**kw):
+                f = file_inputs(d, us_joins={rel}, rows=kw.get("rows", rows), native_rows=pairs,
+                                us_parts=kw.get("us_parts", us_parts), level_parts=kw.get("level_parts", level_parts))
+                f._joined[rel] = predecessors, context
+                return f
+
+            def key(**kw):
+                return inputs(**kw).of("levels", rel, True)
+
+            base = key()
+            self.assertEqual(key(), base)
+            for src, original in zip(predecessors, originals):
+                with self.subTest(source=src):
+                    write(os.path.join(d, src), original + "/* changed source */\n")
+                    self.assertNotEqual(key(), base)
+                    write(os.path.join(d, src), original)
+                    self.assertEqual(key(), base)
+            write(os.path.join(d, "include/nested.h"), "typedef long context_type;\n")
+            self.assertNotEqual(key(), base)
+            write(os.path.join(d, "include/nested.h"), "typedef int context_type;\n")
+            for name in rows:
+                self.assertNotEqual(key(rows=dict(rows, **{name: rows[name] + ["changed"]})), base)
+            for src in predecessors[:2]:
+                self.assertNotEqual(key(us_parts=dict(us_parts, **{src: "-O1"})), base)
+            self.assertNotEqual(key(level_parts={predecessors[2]: "-O1"}), base)
+            write(os.path.join(d, "include/unrelated.h"), "typedef int unused;\n")
+            write(os.path.join(d, "src/us/levels/unrelated.c"), "void unused(void) {}\n")
+            self.assertEqual(key(rows=dict(rows, unrelated=["changed"])), base)
+            paths = inputs().inputs("levels", rel, True)
+            for src in predecessors + ["include/context.h", "include/nested.h"]:
+                self.assertIn(os.path.join(d, src), paths)
+            watch = c_objects.Watch()
+            with patch.object(c_objects.Watch, "RACY_NS", 0):
+                watched = [watch.note(path) for path in paths]
+            write(os.path.join(d, "include/nested.h"), "typedef short context_type;\n")
+            self.assertIsNotNone(watch.changed(watched))
+
+
 class CObjectsKeyTest(unittest.TestCase):
     ITEM = ("levels", "func_L01_00300000", [("level_01", 0x300100)], "src/levels/01/a.c", False)
 

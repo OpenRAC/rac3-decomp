@@ -33,6 +33,7 @@ Usage (from the repo root, normally via the Makefile):
   python tools/build_text.py --cc CC --ld LD --cflags "..." -o build/src/text.c.o [--base]
 """
 import argparse
+import json
 import os
 import re
 import shlex
@@ -96,6 +97,48 @@ def expand_flags(flags, cc):
         else:
             out.append(f)
     return out
+
+
+def input_language(options):
+    """The driver's last explicit -x language, or None for suffix-based selection."""
+    language = None
+    it = iter(options)
+    for option in it:
+        if option == '-x':
+            language = next(it, None)
+        elif option.startswith('-x'):
+            language = option[2:]
+    return None if language == 'none' else language
+
+
+def compiler_input(cpath, options, spath):
+    """Keep ordinary C linkage for the COMPLETE input of an opt-in C++ profile.
+
+    Include the original file instead of copying it: quoted includes and source/debug
+    locations must still belong to that file. The wrapper lives beside the assembly,
+    never in src/. Default C commands keep their original input path.
+    """
+    if input_language(options) != 'c++':
+        return cpath
+    path = spath + '.c-linkage.cpp'
+    source = os.path.abspath(cpath).replace(os.sep, '/')
+    text = 'extern "C" {\n#include %s\n}\n' % json.dumps(source, ensure_ascii=False)
+    # The reuse-only pass and the real compile prepare the same file. Do not change
+    # its state between taking a cache key and keeping the compiler output.
+    try:
+        with open(path) as f:
+            if f.read() == text:
+                return path
+    except FileNotFoundError:
+        pass
+    with open(path, 'w', newline='\n') as f:
+        f.write(text)
+    return path
+
+
+def assembler_language(options):
+    """Override a source profile's explicit language only for the assembly stage."""
+    return ['-x', 'assembler'] if input_language(options) is not None else []
 
 
 def part_index(parts, addr):
@@ -263,9 +306,10 @@ def compile_errors(rel, text, parts, gcc_cmd, cflags, tmpdir):
         elif ee296.wanted(fl):
             r = ee296.to_asm(fl, pc, cpath, spath, capture=True)
         else:
-            r = subprocess.run(gcc_cmd + ['-S'] + pflags + pc + ['-o', spath, cpath],
+            source = compiler_input(cpath, pflags + pc, spath)
+            r = subprocess.run(gcc_cmd + ['-S'] + pflags + pc + ['-o', spath, source],
                                capture_output=True, text=True)
-        for p in (cpath, spath):
+        for p in (cpath, spath, spath + '.c-linkage.cpp'):
             try:
                 os.remove(p)
             except OSError:
@@ -322,10 +366,15 @@ def compile_key(cc, flags, pcflags, pflags, asflags, cpath, spath):
         key.tree('ee296', ee296.root(EE296))
         key.text('command', (list(flags), list(pcflags), cpath, spath))
     else:
-        cmd = [cc, '-S'] + pflags + pcflags + asflags + ['-o', spath, cpath]
+        source = compiler_input(cpath, pflags + pcflags + asflags, spath)
+        cmd = [cc, '-S'] + pflags + pcflags + asflags + ['-o', spath, source]
         key.text('compiler', 'sn')
         _sn_tools(key, cc, cmd)
         key.text('command', cmd)
+        if source != cpath:
+            key.file('compiler input', source)
+    # A Windows drive include in the wrapper is unscannable. Always hash and
+    # scan the original source independently of that generated include.
     key.file('source', cpath)
     with open(cpath, 'rb') as f:
         text = f.read().decode('latin-1')
@@ -333,7 +382,7 @@ def compile_key(cc, flags, pcflags, pflags, asflags, cpath, spath):
     return key
 
 
-def assemble_key(cc, flags, pcflags, pflags, asflags, spath, opath):
+def assemble_key(cc, flags, pcflags, pflags, asflags, spath, opath, cpath=None):
     """The key of assembling SPATH (as tools/asm_filter.py left it) into OPATH (step 3), or None."""
     if not CACHE.enabled or not objcache.standard_includes(list(pcflags)):
         return None
@@ -347,10 +396,18 @@ def assemble_key(cc, flags, pcflags, pflags, asflags, spath, opath):
         key.tree('eeas', program)
         key.text('command', (list(flags), list(pcflags), spath, opath))
     else:
-        cmd = [cc, '-c'] + pflags + pcflags + asflags + ['-o', opath, spath]
+        options = pflags + pcflags + asflags
+        cmd = [cc, '-c'] + options + assembler_language(options) + ['-o', opath, spath]
         key.text('assembler', 'sn')
         _sn_tools(key, cc, cmd)
         key.text('command', cmd)
+        if cpath is not None and input_language(options) == 'c++':
+            source = compiler_input(cpath, options, spath)
+            key.file('compiler input', source)
+            key.file('source', cpath)
+            with open(cpath, 'rb') as f:
+                text = f.read().decode('latin-1')
+            objcache.add_headers(key, text, os.path.dirname(os.path.abspath(cpath)), _system_dirs())
     with open(spath, 'rb') as f:
         data = f.read()
     key.text('assembly', data)
@@ -412,7 +469,7 @@ def compile_one(cc, flags, cflags, cpath, spath, opath, label, reuse_only=False)
         _compile(cc, flags, pflags, pcflags, asflags, cpath, spath, label)
         _keep(key, spath)
     stext = _filter(flags, spath)
-    key = assemble_key(cc, flags, pcflags, pflags, asflags, spath, opath)
+    key = assemble_key(cc, flags, pcflags, pflags, asflags, spath, opath, cpath)
     if not _reused(key, opath, reuse_only):
         _assemble(cc, flags, pflags, pcflags, asflags, spath, opath, label)
         _keep(key, opath)
@@ -430,7 +487,8 @@ def _compile(cc, flags, pflags, pcflags, asflags, cpath, spath, label):
         if ee296.to_asm(flags, pcflags, cpath, spath, path=EE296).returncode != 0:
             raise SystemExit(f'build_text: {label} failed to compile (2.96-ee)')
     else:
-        cmd = [cc, '-S'] + pflags + pcflags + asflags + ['-o', spath, cpath]
+        source = compiler_input(cpath, pflags + pcflags + asflags, spath)
+        cmd = [cc, '-S'] + pflags + pcflags + asflags + ['-o', spath, source]
         print(' '.join(cmd), flush=True)
         if subprocess.run(cmd).returncode != 0:
             raise SystemExit(f'build_text: {label} failed to compile')
@@ -480,7 +538,8 @@ def _assemble(cc, flags, pflags, pcflags, asflags, spath, opath, label):
         if not ok:
             raise SystemExit(f'build_text: {label} failed to assemble (ee-as 2.10-ee)')
     else:
-        cmd = [cc, '-c'] + pflags + pcflags + asflags + ['-o', opath, spath]
+        options = pflags + pcflags + asflags
+        cmd = [cc, '-c'] + options + assembler_language(options) + ['-o', opath, spath]
         print(' '.join(cmd), flush=True)
         if subprocess.run(cmd).returncode != 0:
             raise SystemExit(f'build_text: {label} failed to assemble')

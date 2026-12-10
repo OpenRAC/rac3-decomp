@@ -1,6 +1,9 @@
 import sys
 import unittest
+import tempfile
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 
@@ -82,6 +85,104 @@ class NativeRunBeforeTest(unittest.TestCase):
 
     def test_it_keeps_the_unit_order(self):
         self.assertEqual(self.before(["p_c", "p_b", "p_a"]), ["u_c"])
+
+
+class NativeOwnerContextTest(unittest.TestCase):
+    def setUp(self):
+        import level_catalogue
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.root = Path(self.directory.name)
+        self.owner = "src/levels/shared/unit.c"
+        self.native = "src/us/levels/update.c"
+        self.pal = ["func_L02_00300000", "func_L02_00300008", "func_L02_00300010"]
+        self.us = ["func_L02_00400000", "func_L02_00400008", "func_L02_00400010"]
+        self.write(self.owner, self.blocks(self.pal))
+        self.write(self.native, self.blocks(self.us[-1:]))
+        self.first = "src/us/levels/first.c"
+        self.write(self.first, self.blocks(self.us[:1]))
+        self.rows = [dict(program="levels", pal=p, us=u, state="C", status="match")
+                     for p, u in zip(self.pal, self.us)]
+        self.parts = {self.native: LINE, self.first: LINE}
+        catalogues = {
+            "pal": [(n, "shared", 8, "", False, [(2, 0x300000 + i * 8)]) for i, n in enumerate(self.pal)],
+            "us": [(n, "shared", 8, "", False, [(2, 0x400000 + i * 8)]) for i, n in enumerate(self.us)]}
+        for target, name, value in [
+            (lt, "ROOT", str(self.root)), (lt, "SRC", str(self.root / "src/levels")),
+            (vm, "ROOT", str(self.root)), (vm, "us_sources", lambda: {
+                ("levels", self.us[0]): self.first, ("levels", self.us[-1]): self.native}),
+            (vm, "us_parts", lambda: self.parts),
+            (vm, "distinct_level_pairs", lambda: [(self.pal[-1], self.us[-1])]),
+            (lt, "read_joins", lambda: set()), (lt, "read_parts", lambda: {self.owner: LINE}),
+            (level_catalogue, "read_catalogue", lambda path: catalogues["us" if "/us/" in str(path) else "pal"])]:
+            patcher = patch.object(target, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.catalogues = catalogues
+
+    def write(self, rel, text):
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, newline="\n")
+
+    @staticmethod
+    def blocks(names):
+        return "".join("/* localdecomp:start %s */\nvoid %s(void) {}\n/* localdecomp:end %s */\n"
+                       % (n, n, n) for n in names)
+
+    def context(self):
+        return vm.native_joined_context(self.native, SimpleNamespace(rows=self.rows))
+
+    def test_real_complete_owner_prefix_and_new_documented_pair(self):
+        # The generated map need not contain the new target's pair yet.
+        self.rows.pop()
+        sources, text = self.context()
+        self.assertEqual(sources, [self.first, self.owner])
+        self.assertLess(text.index(self.us[0] + "(void)"), text.index("pal_" + self.pal[1] + "(void)"))
+        self.assertNotIn("void pal_" + self.pal[-1], text)
+
+    def test_missing_assembly_or_noncontiguous_original_unit_is_rejected(self):
+        original = self.blocks(self.pal)
+        for text in (self.blocks(self.pal[-1:]), self.blocks(self.pal[:-1]), original.replace(self.blocks(self.pal[:1]),
+                     'INCLUDE_ASM("asm/levels", %s);\n' % self.pal[0]), self.blocks(self.pal[::-1])):
+            with self.subTest(text=text):
+                self.write(self.owner, text)
+                with self.assertRaisesRegex(ValueError, "no joined or complete"):
+                    self.context()
+        self.write(self.owner, original)
+        self.catalogues["pal"].insert(1, ("func_L02_00300004", "shared", 4, "", False, [(2, 0x300004)]))
+        with self.assertRaisesRegex(ValueError, "no joined or complete"):
+            self.context()
+
+    def test_real_c_prefix_and_equal_profiles_are_required(self):
+        self.rows[1]["status"] = "nomatch"
+        with self.assertRaisesRegex(ValueError, "no C right before"):
+            self.context()
+        self.rows[1]["status"] = "match"
+        self.parts[self.first] = LINE + " -g"
+        with self.assertRaisesRegex(ValueError, "same flags"):
+            self.context()
+        self.parts[self.first] = self.parts[self.native] = LINE + " -g"
+        with self.assertRaisesRegex(ValueError, "complete PAL owner.*same flags"):
+            self.context()
+
+    def test_a_later_remnant_does_not_invalidate_the_real_c_prefix(self):
+        before = self.context()
+        self.write(self.owner, self.blocks(self.pal) +
+                   'LINKER_REMNANT("asm/levels", func_L02_00300018);\n')
+        self.catalogues["pal"].append(("func_L02_00300018", "shared", 8, "", True, [(2, 0x300018)]))
+        self.assertEqual(self.context(), before)
+
+
+class ExistingNativeJoinsTest(unittest.TestCase):
+    def test_all_seven_existing_joined_file_contexts_remain_valid(self):
+        for suffix in ("003BEFE8", "003BFEF0", "003C0DF8", "003C1D00", "003C2C08", "003C4A08", "003C5908"):
+            rel = "src/us/levels/func_L03_%s.c" % suffix
+            with self.subTest(rel=rel):
+                self.assertIn(rel, vm.us_joins())
+                sources, text = vm.native_joined_context(rel)
+                self.assertTrue(sources)
+                self.assertIn("localdecomp:start", text)
 
 
 if __name__ == "__main__":

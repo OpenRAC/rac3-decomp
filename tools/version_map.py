@@ -293,11 +293,34 @@ def c_run_before(places, at, pal_of, unit, has_c):
     return out[::-1]
 
 
+def native_owner_prefix(name, owner, rows):
+    """The real contiguous C before NAME in its original owner, without crossing assembly.
+
+    Later chunks cannot affect the compiler state before NAME, even if they are remnants.
+    The prefix must follow the canonical catalogue exactly; no arbitrary source concatenation.
+    """
+    import level_tree
+    if level_tree.source_entries().get(name) != (owner, "C"):
+        return None
+    _, chunks = level_tree.parse_source(owner)
+    at = next((i for i, (n, _, _) in enumerate(chunks) if n == name), None)
+    if at is None or at == 0 or any(kind != "C" for _, kind, _ in chunks[:at + 1]):
+        return None
+    names = [n for n, _, _ in chunks[:at + 1]]
+    number = int(name[6:8])
+    places = sorted((a, r[0]) for r in rows for level, a in r[5] if level == number)
+    for i, (address, first) in enumerate(places):
+        if first == names[0]:
+            return names[:-1] if address % 8 == 0 and [n for _, n in places[i:i + len(names)]] == names else None
+    return None
+
+
 def native_joined_context(rel, m=None):
     """(sources, context) of a native level file config/us/joins.txt lists (docs/build/versions.md,
-    "Native C compiled after other functions"): its PAL counterpart is in a file config/levels/joins.txt
-    lists, compiled after the functions before it in its unit. On NTSC-U the context is the C right
-    before the function in its canonical level that belongs to that unit (c_run_before()): a twin's
+    "Native C compiled after other functions"): its PAL counterpart is in a joined file or a
+    real original C prefix, compiled after the functions before it in its unit. On NTSC-U the
+    context is the C right before the function in its canonical level that belongs to that unit
+    (c_run_before()): a twin's
     PAL C (level_tree.c_functions_text(), as one unit holds it), a native file's text. `sources`: the
     files it comes from. A ValueError says why the file has none."""
     import level_catalogue as lc
@@ -314,17 +337,22 @@ def native_joined_context(rel, m=None):
     number, address = row[5][0]
     pals = {r["pal"] for r in m.rows if r["program"] == "levels" and r["us"] == raw
             and r["pal"] != "-" and r["state"] != "near"}
+    # A newly documented regional counterpart may not have a generated map row yet.
+    pals.update(p for p, u in distinct_level_pairs() if u == raw)
     pal = next(iter(pals)) if len(pals) == 1 else None
     sources = level_tree.source_entries()
     owner = sources.get(pal, (None, None))[0] if pal else None
-    if owner not in level_tree.read_joins():
-        raise ValueError("%s: its PAL counterpart (%s) is not in a file config/levels/joins.txt lists"
+    joined = owner in level_tree.read_joins()
+    pal_rows = lc.read_catalogue(cat_path("pal"))
+    unit = native_owner_prefix(pal, owner, pal_rows) if owner and not joined else None
+    if not joined and unit is None:
+        raise ValueError("%s: its PAL counterpart (%s) has no joined or complete original C prefix"
                          % (raw, pal or "none"))
     if int(pal[6:8]) != number:
         raise ValueError("%s is first in level %02d, its PAL counterpart %s in another" % (raw, number, pal))
-    pal_rows = lc.read_catalogue(cat_path("pal"))
-    _, runs = level_tree.joined_runs(pal, owner, pal_rows)
-    unit = [r[0] for _, fns in runs for _, _, r, _ in fns]
+    if joined:
+        _, runs = level_tree.joined_runs(pal, owner, pal_rows)
+        unit = [r[0] for _, fns in runs for _, _, r, _ in fns]
     counterpart, twin = collections.defaultdict(set), {}
     for r in m.rows:
         if r["program"] == "levels" and r["pal"] != "-" and r["us"] != "-" and r["state"] != "near":
@@ -341,6 +369,8 @@ def native_joined_context(rel, m=None):
     flags = us_parts().get(rel)
     if flags is None:
         raise ValueError("%s has no line in config/us/text_parts.txt" % rel)
+    if not joined and sorted(flags.split()) != sorted(level_tree.read_parts().get(owner, "").split()):
+        raise ValueError("%s and its complete PAL owner %s must hold the same flags" % (rel, owner))
     groups = []                     # [(source file, [names])]: the runs before it
     for n in before:
         src = native[("levels", n)][1] if ("levels", n) in native else sources[twin[n]][0]
@@ -558,10 +588,14 @@ def file_hashes():
                         h.update(dnas_tables())
                     out[rel] = h
     # a native file config/us/joins.txt lists also depends on the C it is compiled after
+    source_hashes = {rel: h.digest() for rel, h in out.items()}
     for rel in us_joins():
         if rel in out:
             try:
-                out[rel].update(native_joined_context(rel)[1].encode())
+                sources, context = native_joined_context(rel)
+                out[rel].update(context.encode())
+                for src in sources:
+                    out[rel].update(src.encode() + b"\0" + source_hashes[src])
             except ValueError as error:
                 out[rel].update(("<%s>" % error).encode())
     # a core file's flags are its text_parts.txt line at its start address

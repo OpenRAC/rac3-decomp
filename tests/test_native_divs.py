@@ -19,6 +19,25 @@ PAIR = {"program": "levels", "pal": PAL, "us": RAW, "state": "C"}
 
 
 class NativeDivsTest(unittest.TestCase):
+    def test_real_pal_context_padding_and_sq_rows_follow_namespace_only_on_us(self):
+        context = "pal_" + PAL
+        text = (f".ent {context}\n{context}:\n sd $31,0($sp)\n"
+                f" div.s $f0, $f0, $f1\n ld $31,0($sp)\n.end {context}\n")
+        with patch.object(asm_filter, "divs_table", return_value={PAL: [2]}), \
+             patch.object(asm_filter, "sq_ra_funcs", return_value={PAL}):
+            with patch.object(version, "V", "us"):
+                self.assertEqual(asm_filter.divs_pass(text).count(".word 0x00000000"), 2)
+                saved = asm_filter.sq_pass(text)
+                self.assertIn("sq $31,0($sp)", saved)
+                self.assertIn("lq $31,0($sp)", saved)
+            with patch.object(version, "V", "pal"):
+                self.assertEqual(asm_filter.divs_pass(text), text)
+                self.assertEqual(asm_filter.sq_pass(text), text)
+        # An explicit emitted row wins over inherited PAL counts, including zero.
+        with patch.object(version, "V", "us"), \
+             patch.object(asm_filter, "divs_table", return_value={PAL: [2], context: [0]}):
+            self.assertEqual(asm_filter.divs_pass(text).count(".word 0x00000000"), 0)
+
     def test_only_a_unique_real_level_counterpart_is_inherited(self):
         self.assertEqual(version_map.native_level_counterpart(NATIVE, [PAIR]), PAL)
         self.assertIsNone(version_map.native_level_counterpart(RAW, [PAIR]))
