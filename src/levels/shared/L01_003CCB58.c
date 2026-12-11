@@ -1071,6 +1071,7 @@ u8 *func_L01_003CE780(void *parent,void *position,u8 *direction,int kind,int oth
 /* localdecomp:end func_L01_003CE780 */
 
 /* localdecomp:start func_L01_003CE8A8 */
+/* Qualify the regional data references and the small-data vector declaration used by this caller. */
 typedef struct {
     u8 pad0[0x10];
     f32 phase;      /* 0x10 */
@@ -1090,23 +1091,23 @@ typedef struct {
     vu0_v4 rot[3];  /* 0xC0 */
 } M_003CE8A8;
 
-extern V4_3C41F0 D_L01_001E29C0 __attribute__((section(".sdata")));
+extern vu0_v4 D_L01_001E29C0_003CE8A8 __attribute__((section(".sdata")));
 extern s32 D_L01_001DBCA0;
 extern s32 D_L01_001DF250;
 __asm__(".extern D_L01_001DF250, 4");
 extern s32 D_L01_001DF254;
 __asm__(".extern D_L01_001DF254, 4");
-extern f32 D_L01_001DF20C;
-__asm__(".extern D_L01_001DF20C, 4");
-extern f32 D_L01_001DF1FC;
-__asm__(".extern D_L01_001DF1FC, 4");
-extern f32 D_L01_001DF200;
-__asm__(".extern D_L01_001DF200, 4");
-extern f32 D_L01_001DF210[2];
-__asm__(".extern D_L01_001DF210, 8");
-extern f32 D_L01_001DF214[] __attribute__((section(".sdata")));
-extern f32 D_L01_001DF230[2];
-__asm__(".extern D_L01_001DF230, 8");
+extern f32 D_L01_001DF20C_003CE8A8;
+__asm__(".extern D_L01_001DF20C_003CE8A8, 4");
+extern f32 D_L01_001DF1FC_003CE8A8;
+__asm__(".extern D_L01_001DF1FC_003CE8A8, 4");
+extern f32 D_L01_001DF200_003CE8A8;
+__asm__(".extern D_L01_001DF200_003CE8A8, 4");
+extern f32 D_L01_001DF210_003CE8A8[2];
+__asm__(".extern D_L01_001DF210_003CE8A8, 8");
+extern f32 D_L01_001DF214_003CE8A8[] __attribute__((section(".sdata")));
+extern f32 D_L01_001DF230_003CE8A8[2];
+__asm__(".extern D_L01_001DF230_003CE8A8, 8");
 extern f32 D_L01_001DF234[] __attribute__((section(".sdata")));
 extern f32 D_L01_001E22A0[] __attribute__((section(".sdata")));
 extern f32 D_L01_001E22A4[] __attribute__((section(".sdata")));
@@ -1146,23 +1147,23 @@ void func_L01_003CE8A8(M_003CE8A8 *self) {
     if ((u32)(a & 0xFF000000) > 0x80000000 || (u32)(b & 0xFF000000) > 0x80000000) {
         D_L01_001DBCA0 |= 1;
     }
-    s = vars->phase + D_L01_001DF20C;
+    s = vars->phase + D_L01_001DF20C_003CE8A8;
     vars->phase = s - (f32)(s32)s;
     func_003A9440(8, 0);
     func_003A9440(0x14, 0xFF9000000260);
     func_003A9440(0x47, 0x513F1);
     func_0038C750();
-    dist = func_0038CF00(&self->pos, &D_L01_001E29C0);
-    if (dist < D_L01_001DF1FC) {
-        scale = D_L01_001DF200 + dist / D_L01_001DF1FC * (1.0f - D_L01_001DF200);
+    dist = func_0038CF00(&self->pos, &D_L01_001E29C0_003CE8A8);
+    if (dist < D_L01_001DF1FC_003CE8A8) {
+        scale = D_L01_001DF200_003CE8A8 + dist / D_L01_001DF1FC_003CE8A8 * (1.0f - D_L01_001DF200_003CE8A8);
     } else {
         scale = 1.0f;
     }
     f20 = vars->f24 * scale;
     f21 = f20 * vars->f20;
     for (i = 0; i < 4; i++) {
-        func_0038CE20(&v, &self->rot[0], D_L01_001DF210[i + i] * f21);
-        func_0038CE20(&t, &self->rot[1], D_L01_001DF214[i + i] * f20);
+        func_0038CE20(&v, &self->rot[0], D_L01_001DF210_003CE8A8[i + i] * f21);
+        func_0038CE20(&t, &self->rot[1], D_L01_001DF214_003CE8A8[i + i] * f20);
         vec_add_ab(&v, &t, &v);
         vec_add_ab(&v, &v, &self->pos);
         cy = v.y;
@@ -1172,7 +1173,7 @@ void func_L01_003CE8A8(M_003CE8A8 *self) {
         D_L01_001E22A4[i * 3] = cy;
         D_L01_001E22A8[i * 3] = c;
         D_L01_001E22D0[i] = -1;
-        D_L01_001E22E0[i + i] = D_L01_001DF230[i + i];
+        D_L01_001E22E0[i + i] = D_L01_001DF230_003CE8A8[i + i];
         D_L01_001E22E4[i + i] = D_L01_001DF234[i + i];
     }
     func_003A9440(6, func_00389598(0x3A));
@@ -1201,7 +1202,7 @@ void func_L01_003CE8A8(M_003CE8A8 *self) {
             D_L01_001E22A4[i * 3] = cy;
             D_L01_001E22A8[i * 3] = c;
             D_L01_001E22D0[i] = -1;
-            D_L01_001E22E0[i + i] = D_L01_001DF230[i + i];
+            D_L01_001E22E0[i + i] = D_L01_001DF230_003CE8A8[i + i];
             D_L01_001E22E4[i + i] = D_L01_001DF234[i + i];
         }
         func_003A9440(0x42, 0x800000006A);
