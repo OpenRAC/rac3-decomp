@@ -3054,3 +3054,4 @@ memset = 0x0011A264;
 strcmp = 0x0011B610;
 free = 0x00119540;
 strlen = 0x0011B868;
+func_003AA6D8_00395858 = 0x003AA6D8;

@@ -7,6 +7,7 @@ extern void (*D_00226800[])(s32);
 extern void (*D_00226C00[])(s32);
 extern void (*D_00226E00[])(s32);
 extern void (*D_00226A00[])(s32);
+extern s32 func_00396968(s32, s32);
 extern s32 func_00396968();
 /* --- end of declarations from other files --- */
 

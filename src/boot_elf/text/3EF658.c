@@ -8,8 +8,8 @@ extern void (*D_00226C00[])(s32);
 extern void (*D_00226E00[])(s32);
 extern void (*D_00226A00[])(s32);
 extern f32 func_0038DF28(f32);
-extern s32 func_00396D48();
 extern s32 func_00396D48(s32, s32);
+extern s32 func_00396D48();
 void func_003F0250(void *, s32);
 /* --- end of declarations from other files --- */
 
