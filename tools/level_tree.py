@@ -571,18 +571,40 @@ def text_padding(address, size, nxt):
     return max(0, (nxt - aligned) // 4)
 
 
+def other_declarations(chunks, mine):
+    """Keep a later extern from preceding its own typedef in a retained block.
+
+    For example, level 19 keeps the block that defines V4_3C41F0 and declares
+    its vector, but omits a later block that redeclares it with a section hint.
+    Only the first declaration belongs in this run.
+    """
+    import srcfiles as sf
+    last = max((i for i, (name, _, _) in enumerate(chunks) if name not in mine), default=-1)
+    types, local = set(), set()
+    for name, _, body in chunks[:last + 1]:
+        for stmt in sf.declaration_statements(body):
+            # Limit this to simple objects. A prototype or a multi-declarator
+            # statement can introduce other names the run still needs.
+            obj = re.fullmatch(r"extern\s+(\w+)\s+(\w+)(?:\s+__attribute__\s*\(\([^,]*\)\))?\s*;", stmt)
+            if name in mine:
+                if stmt.startswith("typedef "):
+                    types.update(sf.declared_names(stmt))
+                elif obj and obj[1] in types:
+                    local.add(obj.groups())
+            elif not obj or obj.groups() not in local:
+                yield stmt
+
+
 def c_run(owner, source, fns, fe, number, asm_text, remnants):
     """A level's file for a run of functions from `owner`, a src/levels/ file with C: its prelude,
     the declarations of its functions this run does not have, then the run's functions in the
     level's order, with this level's names."""
-    import srcfiles as sf
     prelude, chunks = source
     index = {name: i for i, (name, _, _) in enumerate(chunks)}
     mine = {r[0] for _, _, r, _ in fns}
     last = max(index.get(r[0], -1) for _, _, r, _ in fns)
     out = [level_names(prelude.rstrip("\r\n"), fe) + NL + NL]
-    decl = [sf.declarations_only(body) for name, _, body in chunks[:last + 1] if name not in mine]
-    decl = [x for x in decl if x]
+    decl = list(other_declarations(chunks[:last + 1], mine))
     if decl:
         out.append("/* declarations of %s's other functions */%s%s%s%s" % (
             owner, NL, level_names(NL.join(x.replace("\n", NL) for x in decl), fe), NL, NL))

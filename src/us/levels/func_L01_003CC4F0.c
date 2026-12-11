@@ -5,6 +5,7 @@ typedef struct M_3CC220 M_3CC220;
 #include "vu0.h"
 
 /* localdecomp:start func_L01_003CC4F0 */
+/* The same address names in PAL func_L01_003CE8A8 refer to different slots. */
 typedef int u128_003CDDD8 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003CDDD8;
 __asm__(".extern D_L01_001DF1E0, 4");
@@ -13,13 +14,13 @@ __asm__(".extern D_L01_001DF1EC, 4");
 __asm__(".extern D_L01_001DF1F0, 4");
 __asm__(".extern D_L01_001DF1F4, 4");
 __asm__(".extern D_L01_001DF1F8, 4");
-__asm__(".extern D_L01_001DF1FC, 4");
-__asm__(".extern D_L01_001DF200, 4");
+__asm__(".extern D_L01_001DF1FC_003CC4F0, 4");
+__asm__(".extern D_L01_001DF200_003CC4F0, 4");
 __asm__(".extern D_L01_001DF204, 4");
 __asm__(".extern D_L01_001DF208, 4");
-__asm__(".extern D_L01_001DF20C, 4");
-__asm__(".extern D_L01_001DF210, 4");
-__asm__(".extern D_L01_001DF214, 4");
+__asm__(".extern D_L01_001DF20C_003CC4F0, 4");
+__asm__(".extern D_L01_001DF210_003CC4F0, 4");
+__asm__(".extern D_L01_001DF214_003CC4F0, 4");
 extern s32 D_L01_001DF1E0;
 extern s32 D_L01_001DF1E4;
 extern s32 D_L01_001DF1E8;
@@ -27,13 +28,13 @@ extern f32 D_L01_001DF1EC;
 extern f32 D_L01_001DF1F0;
 extern f32 D_L01_001DF1F4;
 extern f32 D_L01_001DF1F8;
-extern f32 D_L01_001DF1FC;
-extern f32 D_L01_001DF200;
+extern f32 D_L01_001DF1FC_003CC4F0;
+extern f32 D_L01_001DF200_003CC4F0;
 extern f32 D_L01_001DF204;
 extern f32 D_L01_001DF208;
-extern f32 D_L01_001DF20C;
-extern f32 D_L01_001DF210;
-extern f32 D_L01_001DF214;
+extern f32 D_L01_001DF20C_003CC4F0;
+extern f32 D_L01_001DF210_003CC4F0;
+extern f32 D_L01_001DF214_003CC4F0;
 extern V4_003CDDD8 D_L01_001E2A40_003CC4F0;
 extern V4_003CDDD8 D_001A4EC0_003CC4F0;
 extern u8 *D_L01_00221118[];
@@ -86,15 +87,15 @@ void func_L01_003CC4F0(void *p, s32 n2, s32 n1, s32 flag, M_3CC220 *unused, s32 
             func_00389158(&vel, func_0037E250(-1.0471976f, 1.0471976f), &dir, &axis);
             func_00388830((f32 *)&vel, &vel, func_0037E250(D_L01_001DF1EC, D_L01_001DF1F0) * 0.0166666675f);
             vel.z = func_0037E250(D_L01_001DF1F4, D_L01_001DF1F8) * 0.0166666675f;
-            func_L01_00467DA8((u8 *)&a, 60, func_0037E250(D_L01_001DF200, D_L01_001DF204), D_L01_001DF204,
-                              D_L01_001DF1E8, 0, spin, &vel, D_L01_001DF1FC, 0);
+            func_L01_00467DA8((u8 *)&a, 60, func_0037E250(D_L01_001DF200_003CC4F0, D_L01_001DF204), D_L01_001DF204,
+                              D_L01_001DF1E8, 0, spin, &vel, D_L01_001DF1FC_003CC4F0, 0);
         }
     }
     for (j = 0; j < n2; j++) {
         {
             func_003886E8(&a, &D_001A4EC0_003CC4F0, -(func_0037E250(0.1f, 1.5f) * 0.0166666675f));
             k = (s32)func_L01_00440918(1.0f, 2.0f);
-            sz = func_0037E250(D_L01_001DF210, D_L01_001DF214) * 210000.0f;
+            sz = func_0037E250(D_L01_001DF210_003CC4F0, D_L01_001DF214_003CC4F0) * 210000.0f;
             c.x = pos->x + func_L01_00440918(0.0f, 0.1f);
             c.y = pos->y + func_L01_00440918(0.0f, 0.1f);
             c.z = pos->z + func_L01_00440918(0.0f, 0.1f);
@@ -119,7 +120,7 @@ void func_L01_003CC4F0(void *p, s32 n2, s32 n1, s32 flag, M_3CC220 *unused, s32 
             vec_sub_ab(&c, &D_L01_001E2A40_003CC4F0, pos);
             func_00388830((f32 *)&c, &c, 0.3f);
             vec_add_ba(pos, pos, &c);
-            sz = func_0037E250(D_L01_001DF208, D_L01_001DF20C);
+            sz = func_0037E250(D_L01_001DF208, D_L01_001DF20C_003CC4F0);
             d.x = pos->x + func_L01_00440918(0.0f, 0.02f);
             d.y = pos->y + func_L01_00440918(0.0f, 0.02f);
             d.z = pos->z + func_L01_00440918(0.01f, 0.05f);
