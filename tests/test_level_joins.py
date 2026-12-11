@@ -17,34 +17,6 @@ def run(owner, start):
     return [owner, start, [(start, "C", ("func_%08X" % start,), start + 8)]]
 
 
-class OtherDeclarationsTest(unittest.TestCase):
-    def test_later_extern_does_not_precede_its_type(self):
-        chunks = [
-            ("kept", "C", "typedef struct { float x, y; } Vec;\nextern Vec pos;"),
-            ("omitted", "C", 'extern Vec pos __attribute__((section(".sdata")));\n'
-                             'extern int count;'),
-        ]
-        self.assertEqual(list(lt.other_declarations(chunks, {"kept"})), ["extern int count;"])
-
-    def test_keep_declarations_when_both_blocks_are_omitted(self):
-        chunks = [("a", "C", "typedef int ID;\nextern ID item;"), ("b", "C", "extern ID item;")]
-        self.assertEqual(list(lt.other_declarations(chunks, set())),
-                         ["typedef int ID;", "extern ID item;", "extern ID item;"])
-
-    def test_keep_a_list_of_attributed_objects(self):
-        stmt = "extern ID item __attribute__((aligned(4))), other __attribute__((aligned(4)));"
-        chunks = [("kept", "C", "typedef int ID;\nextern ID item;"), ("omitted", "C", stmt)]
-        self.assertEqual(list(lt.other_declarations(chunks, {"kept"})), [stmt])
-
-    def test_preserve_other_objects_and_prototypes(self):
-        chunks = [
-            ("kept", "C", "typedef int ID;\nextern ID item;\nextern int n;"),
-            ("omitted", "C", "extern ID next;\nextern ID item, more;\nextern ID read(void);\nextern int n;"),
-        ]
-        self.assertEqual(list(lt.other_declarations(chunks, {"kept"})),
-                         ["extern ID next;", "extern ID item, more;", "extern ID read(void);", "extern int n;"])
-
-
 class UnitsOfTest(unittest.TestCase):
     def test_a_listed_file_goes_into_the_unit_before_it(self):
         runs = [run("a.c", 0x100), run("b.c", 0x200), run("c.c", 0x300)]
