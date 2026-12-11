@@ -79,7 +79,224 @@ void func_L01_00363E68(void *position, s32 texture, f32 size, f32 offset, f32 an
 }
 /* localdecomp:end func_L01_00363E68 */
 
-INCLUDE_ASM("asm/levels", func_L01_00364180);
+/* localdecomp:start func_L01_00364180 */
+#include "vu0.h"
+typedef int s128 __attribute__((mode(TI)));
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+} __attribute__((aligned(16))) S_38C110v;
+extern void func_0038D328(s128 *, S_38C110v *);
+typedef struct {
+    vu0_v4 pos[4];
+    s32 col[4];
+    f32 uv[8];
+    long w70, w78, w80, w88;
+} Pkt_00364180;
+/* The quad packet and the scratch rows share one frame object, as Work_00363E68 above does: the rows'
+ * addresses are then frame-pointer sums, which keeps retail's order of the hoisted &m[i]. */
+typedef struct {
+    Pkt_00364180 p;
+    vu0_v4 m[4];
+} Work_00364180;
+typedef struct { u8 b0; u8 b1; u8 pad[0xEE]; } Row_00364180;
+extern s32 D_L01_001DD760;
+extern s32 D_L01_001DD764;
+extern s32 D_L01_001DD768;
+extern s32 D_L01_001DD76C;
+extern s32 D_L01_001DD770;
+extern f32 D_L01_001DD77C;
+extern f32 D_L01_001DD780;
+extern f32 D_L01_001DD784;
+extern f32 D_L01_001DD7AC;
+extern f32 D_L01_001DD7B0;
+extern s32 D_L01_001DD7B4;
+extern f32 D_L01_001DD7B8;
+extern f32 D_L01_001DD7BC;
+extern f32 D_L01_001DD7C0;
+extern f32 D_L01_001DD7C4;
+extern f32 D_L01_001DD7C8;
+extern f32 D_L01_001DD7CC;
+extern f32 D_L01_001DD7D0;
+extern f32 D_L01_001DD7D4;
+__asm__(".extern D_L01_001DD760, 4");
+__asm__(".extern D_L01_001DD764, 4");
+__asm__(".extern D_L01_001DD768, 4");
+__asm__(".extern D_L01_001DD76C, 4");
+__asm__(".extern D_L01_001DD770, 4");
+__asm__(".extern D_L01_001DD77C, 4");
+__asm__(".extern D_L01_001DD780, 4");
+__asm__(".extern D_L01_001DD784, 4");
+__asm__(".extern D_L01_001DD7AC, 4");
+__asm__(".extern D_L01_001DD7B0, 4");
+__asm__(".extern D_L01_001DD7B4, 4");
+__asm__(".extern D_L01_001DD7B8, 4");
+__asm__(".extern D_L01_001DD7BC, 4");
+__asm__(".extern D_L01_001DD7C0, 4");
+__asm__(".extern D_L01_001DD7C4, 4");
+__asm__(".extern D_L01_001DD7C8, 4");
+__asm__(".extern D_L01_001DD7CC, 4");
+__asm__(".extern D_L01_001DD7D0, 4");
+__asm__(".extern D_L01_001DD7D4, 4");
+extern s32 D_L01_001DD7DC;
+__asm__(".extern D_L01_001DD7DC, 4");
+extern s32 D_L01_001D673C;
+__asm__(".extern D_L01_001D673C, 16");
+extern u8 D_001425C0[];
+extern u8 *D_001A71A0[];
+extern Row_00364180 D_L01_002C5600_00364180[];
+extern s16 D_L01_001E1B10_00364180[] __attribute__((section(".sdata")));
+extern f32 D_L01_001E1B30[] __attribute__((section(".sdata")));
+extern vu0_v4 D_L01_001E29C0_00364180;
+extern vu0_v4 D_L01_001E2DC0;
+extern vu0_v4 D_L01_0028E3A0[];
+extern vu0_v4 D_L01_0028E440[][20];
+
+static __inline__ void qcopy_00364180(vu0_v4 *d, vu0_v4 *s) { *d = *s; }
+
+void func_L01_00364180(void)
+{
+    extern s32 func_00389598(s32);
+    extern f32 func_003824E0(f32, f32);
+    extern f32 func_0038DAB8(f32, f32);
+    extern f32 func_0038D160(f32, f32);
+    extern void func_0038CF68(void *, void *, f32);
+    extern f32 func_0038CE68(void *, void *);
+    extern f32 func_0038CED8(void *);
+    extern s32 func_0038DC20(void *, f32);
+    extern void func_L01_00363E68(void *position, s32 texture, f32 size, f32 offset, f32 angle, f32 stretch);
+    extern void func_L01_003660B0(S_38C110v *, void *, f32, f32, f32, f32, s32, f32, s32, f32);
+    Work_00364180 w;
+    vu0_v4 rot;
+    vu0_v4 dir;
+    f32 step, vstep, u, unext, v, t;
+    s32 j, k, k1, i, lvl, base, val;
+    Row_00364180 *row;
+
+    w.p.w78 = func_00389598(D_L01_001DD770);
+    u = D_L01_001DD77C;
+    w.p.w80 = 0x8000000260L;
+    w.p.w88 = (long)D_L01_001DD760 | ((long)D_L01_001DD764 << 2) | ((long)D_L01_001DD768 << 4) |
+              ((long)D_L01_001DD76C << 6) | 0x8000000000L;
+    w.p.w70 = 0;
+    t = u + 0.001f;
+    D_L01_001DD77C = t;
+    if (7.0f < t) {
+        D_L01_001DD77C = t - 7.0f;
+    }
+    step = 0.3f;
+    vstep = 0.05f;
+    u = u + step;
+    for (j = 1; j < 10; j++) {
+        v = D_L01_001DD780;
+        t = v + D_L01_001DD784;
+        D_L01_001DD780 = t;
+        if (7.0f < t) {
+            D_L01_001DD780 = t - 7.0f;
+        }
+        row = D_L01_002C5600_00364180 + D_001425C0[0x87];
+        lvl = row->b1;
+        base = 0x404040;
+        if (lvl >= 2) base = 0x406080;
+        unext = u + step;
+        for (k = 0; k < 20; k++) {
+            k1 = (k + 1) % 20;
+            qcopy_00364180(&w.p.pos[0], D_L01_0028E440[j] + k);
+            qcopy_00364180(&w.p.pos[1], D_L01_0028E440[j] + k1);
+            qcopy_00364180(&w.p.pos[2], D_L01_0028E440[j - 1] + k);
+            qcopy_00364180(&w.p.pos[3], D_L01_0028E440[j - 1] + k1);
+            vec_sub_ba(&w.m[0], &w.p.pos[0], &w.p.pos[1]);
+            vec_sub_ab(&w.m[1], &w.p.pos[2], &w.p.pos[1]);
+            func_0038CE90(&w.m[2], &w.m[1], &w.m[0]);
+            vec_sub_ab(&w.m[3], &w.p.pos[1], &D_L01_001E29C0_00364180);
+            if (0.0f <= func_0038CE68(&w.m[2], &w.m[3])) {
+                v = v + vstep;
+            } else {
+                val = D_L01_001E1B10_00364180[j];
+                for (i = 0; i < 2; i++) {
+                    if (val < 0) {
+                        val = 0;
+                    }
+                    if (val > 0x20) {
+                        val = 0x20;
+                    }
+                    val = (val << 24) | base;
+                    w.p.col[i * 2] = val;
+                    w.p.col[i * 2 + 1] = val;
+                    val = D_L01_001E1B10_00364180[j - 1];
+                }
+                if (j == 1) {
+                    w.p.col[3] = 0x20404040;
+                    w.p.col[2] = 0x20404040;
+                } else if (j == 9) {
+                    w.p.col[1] = 0x404040;
+                    w.p.col[0] = 0x404040;
+                }
+                w.p.uv[0] = u;
+                w.p.uv[1] = v;
+                w.p.uv[2] = u;
+                w.p.uv[3] = v + vstep;
+                w.p.uv[4] = u - step;
+                w.p.uv[5] = v;
+                w.p.uv[6] = u - step;
+                w.p.uv[7] = v + vstep;
+                v += vstep;
+                func_003D2DA0(&w.p, 0, 0);
+            }
+        }
+        u = unext;
+    }
+    func_003A9440(0x47, 0x5360B);
+    t = *(f32 *)&D_L01_001DD7DC + 1.0f;
+    *(f32 *)&D_L01_001DD7DC = t;
+    if (30.0f < t && D_L01_001D673C == 0) {
+        D_L01_001DD7B8 = func_0038DAB8(D_L01_001DD7B8, func_003824E0(-1.5f, -3.0f) * 0.017453292f);
+        D_L01_001DD7BC = func_0038DAB8(D_L01_001DD7BC, func_003824E0(-3.5f, -6.0f) * 0.017453292f);
+        D_L01_001DD7C0 = func_0038DAB8(D_L01_001DD7C0, func_003824E0(-1.5f, -6.5f) * 0.017453292f);
+        D_L01_001DD7C4 = func_0038DAB8(D_L01_001DD7C4, func_003824E0(-3.5f, -6.0f) * 0.017453292f);
+        D_L01_001DD7C8 = func_0038DAB8(D_L01_001DD7C8, func_003824E0(-4.5f, -6.0f) * 0.017453292f);
+        D_L01_001DD7CC = func_0038DAB8(D_L01_001DD7CC, func_003824E0(-5.0f, -8.0f) * 0.017453292f);
+        D_L01_001DD7D0 -= 0.008f;
+        if (D_L01_001DD7D0 < 0.7f) {
+            D_L01_001DD7D0 = 1.7f;
+        }
+        D_L01_001DD7D4 -= 0.008f;
+        if (D_L01_001DD7D4 < 0.7f) {
+            D_L01_001DD7D4 = 1.7f;
+        }
+        if (0.4f < func_0038CE68(&D_L01_001E2DC0, D_001A71A0[0] + 0xC0)) {
+            func_L01_00363E68(&D_L01_0028E3A0[1], 0x36, 0.7f, 0.0f, D_L01_001DD7B8, 0.8f);
+            func_L01_00363E68(&D_L01_0028E3A0[1], 0x36, 0.7f, 0.0f, D_L01_001DD7BC, 0.8f);
+        }
+        *(vu0_q *)&w.m[0] = *(vu0_q *)&D_L01_0028E3A0[4];
+        w.m[0].w = 0.5f;
+        if (func_0038DC20(&w.m[0], 96.0f) > 0) {
+            func_L01_00363E68(&D_L01_0028E3A0[3], 0x36, 1.0f, 0.0f, D_L01_001DD7C0, 0.8f);
+            func_L01_00363E68(&D_L01_0028E3A0[3], 0x36, 1.0f, 0.0f, D_L01_001DD7C4, 0.8f);
+            func_L01_00363E68(&D_L01_0028E3A0[5], 0x36, 1.4f, 0.0f, D_L01_001DD7C8, 0.8f);
+            func_L01_00363E68(&D_L01_0028E3A0[5], 0x36, 1.4f, 0.0f, D_L01_001DD7CC, 0.8f);
+        }
+    }
+    D_L01_001DD7AC = func_0038DAB8(D_L01_001DD7AC, func_003824E0(-1.0f, -2.0f) * 0.017453292f);
+    D_L01_001DD7B0 = func_0038DAB8(D_L01_001DD7B0, func_003824E0(-2.0f, -4.0f) * 0.017453292f);
+    for (j = 1; j < 10 && D_L01_001E1B10_00364180[j] > 0x20; j++) {
+        f32 *angle = &D_L01_001E1B30[j];
+
+        *angle = func_0038DAB8(*angle, func_003824E0(17.0f, 25.0f) * 0.017453292f);
+        vec_sub_ab(&dir, &D_L01_0028E3A0[j], &D_L01_0028E3A0[j - 1]);
+        func_0038CF68(&dir, &dir, 1.0f);
+        rot.x = 0.0f;
+        rot.y = func_0038D160(func_0038CED8(&dir), dir.z) + -1.5707964f;
+        rot.z = func_0038D160(dir.x, dir.y);
+        rot.w = 1.0f;
+        func_0038D328((s128 *)w.m, (S_38C110v *)&rot);
+        func_L01_003660B0((S_38C110v *)&D_L01_0028E3A0[j], w.m, *angle, (f32)j * 0.17f + 0.35f, 15.0f, 35.0f, D_L01_001DD7B4,
+                          D_L01_001DD7AC, 0x20604040, func_003824E0(40.0f, 150.0f));
+    }
+}
+/* localdecomp:end func_L01_00364180 */
 
 /* localdecomp:start func_L01_003649E8 */
 #include "vu0.h"
@@ -601,21 +818,12 @@ void func_L01_00365E28(s128_365E28 *matrix, f32 span, f32 from_lat, f32 to_lat, 
 /* localdecomp:end func_L01_00365E28 */
 
 /* localdecomp:start func_L01_003660B0 */
-typedef int s128 __attribute__((mode(TI)));
-
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} __attribute__((aligned(16))) S_38C110v;
-
-extern void func_0038D328(s128 *, S_38C110v *);
+/* s128, S_38C110v and func_0038D328 are declared above, with func_L01_00364180. */
 extern void func_0038D640(s128 *, void *, s128 *);
 extern void func_0038CE20(s128 *, s128 *, f32);
 extern void func_L01_00365E28(s128 *, f32, f32, f32, s32, f32, s32, s32);
 
-void func_L01_003660B0(S_38C110v *a0, void *a1, s32 a2, s32 a3, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16, f32 f17) {
+void func_L01_003660B0(S_38C110v *a0, void *a1, f32 f12, f32 f13, f32 f14, f32 f15, s32 a2, f32 f16, s32 a3, f32 f17) {
     S_38C110v v;
     s128 m1[4];
     s128 m2[4];
