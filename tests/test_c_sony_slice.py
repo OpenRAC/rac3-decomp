@@ -19,7 +19,8 @@ RO_ADDRESS = 0x00400100
 JAL = 0x0C000000
 
 
-def fixture(*, callee=0, unrelocated=0, table_addend=16, complete=True, ro_data=0, rela=False, first=32, last=40):
+def fixture(*, callee=0, unrelocated=0, table_addend=16, complete=True, ro_data=0, rela=False, first=32, last=40,
+            owns_table=True):
     names = b"\0" + SIBLING.encode() + b"\0" + NAME.encode() + b"\0"
     payloads = [
         b"",
@@ -44,6 +45,13 @@ def fixture(*, callee=0, unrelocated=0, table_addend=16, complete=True, ro_data=
         (".shstrtab", 3, 0, 0, 0, 1, 0), (".rel.text", 9, 0, 3, 1, 4, 8),
         (".rel.rodata", 9, 0, 3, 2, 4, 8), (".rela.text", 4, 0, 3, 1, 4, 12),
     ]
+    if not owns_table:
+        words = list(struct.unpack("<12I", payloads[1]))
+        words[8:10] = [0, 0]
+        payloads[1] = struct.pack("<12I", *words)
+        payloads[2] = struct.pack("<2I", 4, first if first != 32 else 8)
+        payloads[6] = payloads[6][:-16]
+        payloads[7] = payloads[7][:16]
     labels = b"".join(n.encode() + b"\0" for n, *_ in sections)
     payloads[5] = labels
     blob = bytearray(52)
@@ -95,6 +103,18 @@ class SonySliceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing canonical twin"):
             self.slice(approved=lambda symbol, offset: False)
 
+    def test_omits_verified_table_owned_only_by_another_function(self):
+        obj = self.slice(owns_table=False)
+        self.assertEqual(obj["rodata"], [])
+        self.assertEqual(obj["extra"], [])
+        self.assertEqual(obj["text"], struct.pack("<8I", JAL, 0, 0x3C040000, 0x24840010,
+                                               0, 0, 0x03E00008, 0))
+        self.assertEqual(obj["relocs"], [(0, 4, SIBLING), (8, 5, "§.text"), (12, 6, "§.text")])
+
+    def test_omitted_table_cannot_target_the_selected_function(self):
+        with self.assertRaisesRegex(ValueError, "target from the wrong function"):
+            self.slice(owns_table=False, first=32 + 4)
+
     def test_declines_call_to_sibling_interior(self):
         with self.assertRaisesRegex(ValueError, "outside call target"):
             self.slice(callee=4)
@@ -145,7 +165,43 @@ class SonySliceTest(unittest.TestCase):
         self.assertFalse(self.out.exists())
 
 
+class SelectedRelocationsTest(unittest.TestCase):
+    def test_preserves_existing_section_pair_order(self):
+        from c_sony_slice import selected_relocations, HI16, LO16
+        records = [(0, HI16, "section"), (8, LO16, "section"), (4, 4, "callee")]
+        self.assertEqual(selected_relocations(records, bytes(12), 0, 12), records)
+
+    def test_reorders_only_an_equivalent_named_pair(self):
+        from c_sony_slice import selected_relocations, HI16, LO16
+        records = [(4, LO16, "global"), (0, HI16, "global"), (8, LO16, "global")]
+        text = struct.pack("<3I", 0x3C020000, 0x24420010, 0x24420010)
+        self.assertEqual(selected_relocations(records, text, 0, 8),
+                         [(0, HI16, "global"), (4, LO16, "global")])
+
+    def test_rejects_a_different_original_addend(self):
+        from c_sony_slice import selected_relocations, HI16, LO16
+        records = [(4, LO16, "global"), (0, HI16, "global"), (8, LO16, "global")]
+        text = struct.pack("<3I", 0x3C020000, 0x24420010, 0x24420014)
+        with self.assertRaisesRegex(ValueError, "change its original relocation addend"):
+            selected_relocations(records, text, 0, 8)
+
+    def test_rejects_a_high_half_with_no_selected_low_half(self):
+        from c_sony_slice import selected_relocations, HI16, LO16
+        with self.assertRaisesRegex(ValueError, "no equivalent LO16"):
+            selected_relocations([(0, HI16, "global"), (4, LO16, "global")], bytes(8), 0, 4)
+
+
 class SonyContextOwnerTest(unittest.TestCase):
+    def test_complete_protected_c_owner_is_eligible_but_ordinary_crypto_is_not(self):
+        import level_tree
+
+        owner = "src/levels/39_multiplayer_menu/owner.c"
+        with patch.object(level_tree, "parse_source", return_value=("", [("fn", "C", "DNAS_BEGIN(fn, 0); ")])):
+            self.assertTrue(level_tree.sony_context_owner(owner, ["@ee296", "@eeas", "-O2"]))
+            self.assertFalse(level_tree.sony_context_owner(owner, ["@ee29", "@eeas", "-O2"]))
+        with patch.object(level_tree, "parse_source", return_value=("", [("fn", "C", "return 0;")])):
+            self.assertFalse(level_tree.sony_context_owner(owner, ["@ee296", "@eeas", "-O2"]))
+
     def test_declines_foreign_marker_before_generating_source(self):
         import level_tree
 

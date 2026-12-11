@@ -690,6 +690,8 @@ boot_elf	func_0038E5C8	1	-
 boot_elf	func_0038E7A0	1	-
 boot_elf	func_0038E7A8	1	-
 boot_elf	func_0038E928	1	-
+boot_elf	func_0038EBC8	1	-
+boot_elf	func_0038F458	1	-
 boot_elf	func_0038FDC0	1	-
 boot_elf	func_00390768	1	-
 boot_elf	func_00390FD8	1	-
@@ -2168,6 +2170,8 @@ frontbin	func_0038E1E8	1	-
 frontbin	func_0038E3C0	1	-
 frontbin	func_0038E3C8	1	-
 frontbin	func_0038E548	1	-
+frontbin	func_0038E7E8	1	-
+frontbin	func_0038F078	1	-
 frontbin	func_0038F9E0	1	-
 frontbin	func_00390388	1	-
 frontbin	func_00390BF8	1	-
@@ -3616,6 +3620,7 @@ levels	func_L01_00305D30	34	-
 levels	func_L01_00305F00	34	-
 levels	func_L01_00306628	34	-
 levels	func_L01_00306658	34	-
+levels	func_L01_00306A98	34	-
 levels	func_L01_00306F68	34	-
 levels	func_L01_00307058	51	-
 levels	func_L01_003075F8	34	-
@@ -5425,6 +5430,7 @@ levels	func_L01_0042AE30	51	-
 levels	func_L01_0042AEC0	51	-
 levels	func_L01_0042AF50	51	-
 levels	func_L01_0042B068	34	-
+levels	func_L01_0042B4F8	34	-
 levels	func_L01_0042BC68	34	-
 levels	func_L01_0042BDE0	34	-
 levels	func_L01_0042C1F8	34	-
@@ -11602,6 +11608,7 @@ levels	func_L39_004B59D8	1	-
 levels	func_L39_004B5BE8	1	-
 levels	func_L39_004B5F68	1	-
 levels	func_L39_004B6108	1	-
+levels	func_L39_004B6808	0	level_39: no object of the block alone checks MATCH
 levels	func_L39_004B7418	1	-
 levels	func_L39_004B76F8	1	-
 levels	func_L39_004B7748	1	-
@@ -11614,6 +11621,7 @@ levels	func_L39_004B8150	1	-
 levels	func_L39_004B8190	1	-
 levels	func_L39_004B8208	1	-
 levels	func_L39_004B87B0	1	-
+levels	func_L39_004B8A30	0	level_39: no object of the block alone checks MATCH
 levels	func_L39_004B9078	1	-
 levels	func_L39_004B9160	1	-
 levels	func_L39_004B9218	1	-
@@ -13727,6 +13735,7 @@ levels	func_L39_005A4078	17	-
 levels	func_L39_005A40D8	17	-
 levels	func_L39_005A4170	17	-
 levels	func_L39_005A4228	17	-
+levels	func_L39_005A4290	17	-
 levels	func_L39_005A42D8	17	-
 levels	func_L39_005A43D8	17	-
 levels	func_L39_005A4BE8	17	-

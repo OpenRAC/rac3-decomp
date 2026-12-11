@@ -18,8 +18,9 @@ def verify_view(obj, offset, size, table_span, address, retail, target_gp, known
     """Verify the selected bytes in the original object or its rebased slice."""
     base, text, data = retail
     origin = address - offset
-    relocs = [(at-offset, kind, symbol) for at, kind, symbol in obj["relocs"]
-              if offset <= at < offset + size]
+    import c_sony_slice
+    relocs = [(at-offset, kind, symbol) for at, kind, symbol in
+              c_sony_slice.selected_relocations(obj["relocs"], obj["text"], offset, offset + size)]
     original = obj["text"][offset:offset + size]
     reference = text[address - base:address - base + size]
     if len(original) != size or len(reference) != size:

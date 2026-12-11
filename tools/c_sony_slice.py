@@ -23,6 +23,33 @@ def signed_half(half):
     return (half & 0x7FFF) - (half & 0x8000)
 
 
+def selected_relocations(records, text, begin, end):
+    """Preserve record order, moving only orphan HI16s to an equivalent selected LO16.
+
+    GNU as can pair a HI16 with another function's equivalent LO16. Preserve its
+    original addend when that other function is omitted, without separating
+    existing section-relative pairs.
+    """
+    selected = [r for r in records if begin <= r[0] < end]
+    for index, record in enumerate(records):
+        at, kind, symbol = record
+        if kind != HI16 or not begin <= at < end:
+            continue
+        original = next((r for r in records[index + 1:] if r[1:] == (LO16, symbol)), None)
+        position = selected.index(record)
+        paired = next((r for r in selected[position + 1:] if r[1:] == (LO16, symbol)), None)
+        if original is not None and paired is None:
+            paired = next((r for r in selected if r[1:] == (LO16, symbol)), None)
+            if paired is not None:
+                selected.remove(record)
+                selected.insert(selected.index(paired), record)
+        if original is None or paired is None:
+            raise ValueError("selected HI16/LO16 pair has no equivalent LO16 inside its function")
+        if signed_half(word(text, original[0]) & LOW16) != signed_half(word(text, paired[0]) & LOW16):
+            raise ValueError("selected HI16 would change its original relocation addend")
+    return selected
+
+
 def select_jump_table(relocs, rodata, text_section_symbol, begin, end, alignment,
                       text_relocs, text, ro_symbol):
     if any(at % 4 or at + 4 > len(rodata) or (kind, sym) != (R32, text_section_symbol)
@@ -54,9 +81,10 @@ def select_jump_table(relocs, rodata, text_section_symbol, begin, end, alignment
     if not starts or starts[0] != 0:
         raise ValueError("read-only data has no first jump table reference")
     selected = [(first, owners) for first, owners in references.items() if True in owners]
-    if len(selected) != 1 or selected[0][1] != {True}:
+    if len(selected) > 1 or (selected and selected[0][1] != {True}):
         raise ValueError("selected function must own one jump table exclusively")
-    selected_start = selected[0][0]
+    selected_start = selected[0][0] if selected else None
+    selected_span = None
     for first, after in zip(starts, starts[1:] + [len(rodata)]):
         entries = sorted(at for at in touched if first <= at < after)
         limit = entries[-1] + 4 if entries else first
@@ -138,7 +166,7 @@ def isolate(source, destination, name, size, sibling_is_known, verify_original=N
             indexed_relocs[target] = (i, [(r["r_offset"], r["r_info_type"], r["r_info_sym"])
                                            for r in sec.iter_relocations()])
         text_reloc_id, all_text_relocs = indexed_relocs[text_id]
-        relocs = [(at, kind, sym) for at, kind, sym in all_text_relocs if begin <= at < end]
+        relocs = selected_relocations(all_text_relocs, text.data(), begin, end)
         if len({at for at, _, _ in relocs}) != len(relocs) or any(at % 4 for at, _, _ in relocs):
             raise ValueError("duplicate or unaligned relocation")
         if any(kind not in (R26, HI16, LO16) or sym >= len(symbols) for _, kind, sym in relocs):
@@ -238,7 +266,16 @@ def isolate(source, destination, name, size, sibling_is_known, verify_original=N
             write_relocations(ro_reloc_id, [(at - first, kind, sym) for at, kind, sym in ro_relocs
                                             if first <= at < limit])
         elif ro_id is not None and sections[ro_id]["sh_size"]:
-            raise ValueError("read-only section has no selected jump table")
+            # All tables were verified above, but none belongs to the selected function.
+            # A named data reference was already rejected while checking its relocations.
+            set_section(ro_id, sections[ro_id]["sh_offset"], 0)
+            write_relocations(ro_reloc_id, [])
+            for i, symbol in enumerate(symbols):
+                if symbol["st_shndx"] == ro_id and symbol["st_info"]["type"] != "STT_SECTION":
+                    at = symtab["sh_offset"] + i * 16
+                    struct.pack_into("<II", data, at + 4, 0, 0)
+                    section = 0xFFF1 if symbol["st_info"]["bind"] == "STB_LOCAL" else 0
+                    struct.pack_into("<H", data, at + 14, section)
         set_section(text_id, text_file_begin + begin, size)
         write_relocations(text_reloc_id, output)
         for i, s in definitions.items():

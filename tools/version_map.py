@@ -582,6 +582,9 @@ def file_hashes():
                     h = hashlib.sha1(data)
                     h.update(parts.get(rel, "").encode())
                     h.update(us_parts().get(rel, "").encode())
+                    if rel.startswith("src/levels/") and sony_level_check_owner(rel, parts.get(rel, "")):
+                        # Old rows checked a temporary isolated block, not this owner.
+                        h.update(SONY_LEVEL_CHECK_CONTEXT)
                     if b"DNAS_BEGIN(" in data:
                         # C with protected DNAS blocks also depends on both discs' tables of their
                         # random words (tools/dnas.py): a table written again is a change to carry
@@ -1083,6 +1086,29 @@ def ps2as(program, rel):
     return False
 
 
+SONY_LEVEL_CHECK_CONTEXT = b"\0sony-level-owner-check-v1"
+
+
+def sony_level_check_owner(rel, flags=None):
+    """Keep protected C-only Sony runs intact; mixed runs use the existing fallback."""
+    import level_tree
+    flags = level_tree.read_parts().get(rel, "") if flags is None else flags
+    if not level_tree.sony_context_owner(rel, flags.split()):
+        return False
+    _, chunks = level_tree.parse_source(rel)
+    return bool(chunks) and all(kind == "C" for _, kind, _ in chunks)
+
+
+def level_check_source(rel, name, temporary):
+    """Keep Sony owners intact: their prelude and earlier definitions affect code generation."""
+    if sony_level_check_owner(rel):
+        return os.path.join(ROOT, rel)
+    path = os.path.join(temporary, "levels_%s.c" % name)
+    with open(path, "w") as fh:
+        fh.write(chunk_text("levels", rel, name))
+    return path
+
+
 def run_check(program, names, path, a, extra=()):
     """{name: (MATCH?, diffs)} of functions on NTSC-U through tools/check.py --version us; a name
     with no result maps to (None, the output's tail)."""
@@ -1228,9 +1254,7 @@ def write(a):
                 fh.write(chunk_text(r["program"], r["rel"], r["pal"], block_only=True))
             jobs.append(([r], r["program"], [r["pal"]], path, []))
         else:
-            path = os.path.join(tmp, "%s_%s.c" % (r["program"], r["pal"]))
-            with open(path, "w") as fh:
-                fh.write(chunk_text(r["program"], r["rel"], r["pal"]))
+            path = level_check_source(r["rel"], r["pal"], tmp)
             jobs.append(([r], r["program"], [r["pal"]], path, []))
     ents = {p: entries_of(p) for p in CORE}
     for (program, rel), rs in whole.items():

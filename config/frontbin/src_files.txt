@@ -28,6 +28,7 @@ src/frontbin/38E150.c 0038E150
 src/frontbin/38E1C8.c 0038E1C8
 src/frontbin/38E1E8.c 0038E1E8
 src/frontbin/38E3C0.c 0038E3C0
+src/frontbin/38E7E8.c 0038E7E8
 src/frontbin/38FA18.c 0038FA18
 src/frontbin/390388.c 00390388
 src/frontbin/390BF8.c 00390BF8

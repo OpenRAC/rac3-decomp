@@ -74,9 +74,9 @@ extern s32 D_001DA050;
 extern s32 D_001D4BD0_0038B850, D_001D4BD4_0038B850;
 extern s32 D_001DA050;
 
-s32 func_0038B850(s32 u, s32 v, s32 w, s32 h,
-                  long *c, long t1, s32 flag,
-                  f32 x, f32 y, f32 fw, f32 fh) {
+s32 func_0038B850(f32 x, f32 y, f32 fw, f32 fh,
+                  s32 u, s32 v, s32 w, s32 h,
+                  long *c, long t1, s32 flag) {
     s32 u1 = u + w;
     s32 v1 = v + h;
     s32 x0 = (s32)(x * 16.0f) + D_001D4BD0_0038B850 - 8;
@@ -126,8 +126,8 @@ extern s32 D_001D4BD4_0038BA30;
 extern s32 D_001D4BD0_0038BA30;
 extern s32 D_001D4BD4_0038BA30;
 extern s32 D_001DA050;
-s32 func_0038BA30(s32 x, s32 y, s32 w, s32 h, long t0, long t1, long t2, s32 snap,
-                  f32 sx, f32 sy, f32 sw, f32 sh, f32 dx, f32 dy) {
+s32 func_0038BA30(f32 sx, f32 sy, f32 sw, f32 sh, f32 dx, f32 dy, s32 x, s32 y, s32 w, s32 h,
+                  long t0, long t1, long t2, s32 snap) {
     s32 x2, y2;
     s32 U0, U1, V0, V1, U0d, U1d, V0d, V1d;
     long clamp;

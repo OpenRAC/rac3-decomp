@@ -445,11 +445,15 @@ def build_tree(number, rows=None, sources=None, parts=None):
 
 
 def sony_context_owner(rel, flags=None):
-    """The mixed Sony source file format supported by the whole-run check."""
+    """Sony mixed runs and complete protected C owners supported by the whole-run check."""
     if not rel.startswith("src/levels/39_multiplayer_menu/"):
         return False
     flags = read_parts().get(rel, "").split() if flags is None else flags
-    return {"@ee296", "@eeas"} <= set(flags) and any(kind != "C" for _, kind, _ in parse_source(rel)[1])
+    if not {"@ee296", "@eeas"} <= set(flags):
+        return False
+    _, chunks = parse_source(rel)
+    return bool(chunks) and (any(kind != "C" for _, kind, _ in chunks)
+                             or any("DNAS_BEGIN(" in body for _, _, body in chunks))
 
 
 def sony_context_asm(rel):
@@ -471,8 +475,8 @@ def sony_context_source(name, rel, target):
     if len(containing) != 1:
         raise ValueError("Sony context requires one canonical PAL run")
     (owner, start, fns), = containing
-    if owner != rel or not any(kind != "C" for _, kind, _, _ in fns):
-        raise ValueError("Sony context requires the real mixed PAL run")
+    if owner != rel:
+        raise ValueError("Sony context requires its real PAL run")
     if any(sources.get(row[0], (None, None))[0] != rel for _, _, row, _ in fns):
         raise ValueError("Sony context cannot include another source owner's marker")
     text = c_run(rel, parse_source(rel), fns, front_end_names(rows), 39,
