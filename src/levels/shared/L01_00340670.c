@@ -653,9 +653,9 @@ extern u8 D_00142DE0[];
 /* .sdata: rac2's MACRO_ADDR (retail's unsplit la), as this file's D_L01_001E1950. */
 extern u8 D_L01_001D66B0[] __attribute__((section(".sdata")));
 extern u8 *D_L01_001EEA80[];
-extern s32 D_L01_001E1950[];
+extern s32 D_L01_001E1950[] __attribute__((section(".sdata")));
 extern s32 D_L01_001E1970[] __attribute__((section(".sdata")));
-extern s16 D_L01_001E1990[];
+extern s16 D_L01_001E1990[] __attribute__((section(".sdata")));
 extern s16 D_L01_001E19A0[] __attribute__((section(".sdata")));
 extern s16 D_L01_001E19B0[] __attribute__((section(".sdata")));
 extern vu0_v4 D_L01_00279480[][10];
@@ -680,7 +680,6 @@ void func_L01_00341910(u8 *self) {
     extern void func_L01_004C94B0(void);
     extern s32 func_L01_004AA710(u8 *, s32);
     extern f32 func_L01_004C93D8(void);
-    extern s32 func_L01_003415F8(s32);
     extern s32 func_L01_00343850(f32 t);
     extern s32 func_0038CB00(void *);
     extern s32 func_0038CAD0(void *);
@@ -921,13 +920,40 @@ void func_L01_00341910(u8 *self) {
 /* func_L01_00341910 as levels 13, 16, 18, 22 and 26 have it: it calls their own copy of func_L01_004C93D8,
    func_L13_004A9378 (config/levels/split_places.tsv). */
 /* localdecomp:start func_L13_0033A4A8 */
+__asm__(".extern D_L01_001DD240, 4");
+__asm__(".extern D_L01_001DD248, 4");
+__asm__(".extern D_L01_001DD258, 4");
+__asm__(".extern D_L01_001DD25C, 4");
+__asm__(".extern D_L01_001DD260, 4");
+__asm__(".extern D_L01_001DD278, 4");
+__asm__(".extern D_L01_001DD27C, 4");
+__asm__(".extern D_L01_001DD280, 4");
+__asm__(".extern D_L01_001DD284, 4");
+__asm__(".extern D_L01_001DD288, 4");
+__asm__(".extern D_L01_001DD28C, 4");
+__asm__(".extern D_L01_001DD294, 4");
+__asm__(".extern D_L01_001DD298, 4");
+/* this block's own copies of func_L01_00341910's inline helpers: the two functions never share a
+   level, so a level's generated unit holds only one of the two blocks (tools/level_tree.py) */
+static __inline__ void vcopy_0033A4A8(vu0_v4 *d, vu0_v4 *v)
+{
+    *d = *v;
+}
+static __inline__ void stop_0033A4A8(u8 *self, Vars_00341910 *v) {
+    extern void func_003A4F28(s32);
+    if (v->slot != -1) {
+        u8 *rec = D_001A30B0 + (v->slot << 7);
+        if (*(u8 **)(rec + 0xDC) == self && rec[0xD0] != 0)
+            func_003A4F28(v->slot);
+    }
+    v->slot = -1;
+}
 void func_L13_0033A4A8(u8 *self) {
     extern s32 func_003A52A0(s32, s32, void *);
     extern void func_L01_004C93B0(void);
     extern void func_L01_004C94B0(void);
     extern s32 func_L01_004AA710(u8 *, s32);
     extern f32 func_L13_004A9378(void);
-    extern s32 func_L01_003415F8(s32);
     extern s32 func_L01_00343850(f32 t);
     extern s32 func_0038CB00(void *);
     extern s32 func_0038CAD0(void *);
@@ -959,14 +985,14 @@ void func_L13_0033A4A8(u8 *self) {
         if (func_L01_004AA710(self, v->slot) == 0)
             v->slot = func_003A52A0(3, 4, self);
     } else if (func_L01_004AA710(self, v->slot) != 0) {
-        stop_00341910(self, v);
+        stop_0033A4A8(self, v);
     }
     level = (D_L01_002C5600 + D_001425C0[0x16])->b;
     if (level >= 4 && *(s16 *)(self + 0xAA) == 0xA5C && func_L13_004A9378() == 0.0f) {
         s32 saved = D_L01_001DD298;
         D_L01_001DD298 = 0;
         if (func_L01_003415F8(level)) {
-            stop_00341910(self, v);
+            stop_0033A4A8(self, v);
             func_003A52A0(2, 0, self);
             D_L01_001DD298 = 0;
             func_003C2880((Obj *)self);
@@ -976,7 +1002,7 @@ void func_L13_0033A4A8(u8 *self) {
     }
     t = func_L13_004A9378();
     if (func_L01_00343850(t) == 0 || D_L01_001DD25C == 0x28) {
-        stop_00341910(self, v);
+        stop_0033A4A8(self, v);
         D_L01_001DD25C = 0;
         func_L01_004C94B0();
         func_003A52A0(2, 0, self);
@@ -1149,7 +1175,7 @@ void func_L13_0033A4A8(u8 *self) {
             D_L01_001E19B0[i] = life;
             D_L01_001E19A0[i] = 0x40;
             func_00382580(&dir, D_L01_001DD28C, D_L01_001DD28C);
-            vcopy_00341910(&D_L01_00279480[i][0], &p);
+            vcopy_0033A4A8(&D_L01_00279480[i][0], &p);
             D_L01_00279480[i][0].w = 0.04f;
             for (j = 1; j < 10; j++) {
                 vec_sub_ab(&rel, &D_L01_00279480[i][j - 1], &D_L01_001E29C0);
