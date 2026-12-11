@@ -813,7 +813,6 @@ extern f32 func_0038D248(void *, void *);
 extern f32 func_0038D288(void *);
 extern void func_0038D200(f32 *, void *, f32);
 extern s32 func_003A41C8_003A4688(void *, void *, void *, void *);
-extern s32 func_003A4228(void *, void *);
 extern u8 D_1A30B0[];
 static __inline__ void copy_3A(V4_3A *d, V4_3A *s) {
     *d = *s;
@@ -1063,7 +1062,7 @@ s32 func_003A4688(void) {
             s32 a9 = sl[i].s14;
             s32 mode = 1;
             if ((flags[i] & 2) && !(sl[i].flags & 0x100)) {
-                a7 = func_003A4228(&sl[i], &sl[i].pos);
+                a7 = func_003A4228((O_3A40E8 *)&sl[i], (u128_t *)&sl[i].pos);
                 mode = 7;
             }
             if (flags[i] & 4) {
