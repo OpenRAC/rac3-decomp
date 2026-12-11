@@ -90,7 +90,6 @@ function NTSC-U has and src/us/ has no C for.
 | `func_L01_00353EA0` | levels | no twin; sibling func_L01_00350750 (0.50); m2c draft (Sonnet w7) | 7,908 B, 2 switches, 21 VU0 ops: near miss only |
 | `func_L01_003A0778` | levels | from asm (Opus, no twin) | 2834 of 2834 instructions, 2823 rows with registers: case 11's spilled +0x430 pointer is scheduled first; needs its own file with `-mvu0-use-vf0-vf2 ... @ps2as` (header) |
 | `func_L01_003A4320` | levels | p2 from asm (entity scan family) | level 08 stores at +0x2D8 not +0x2E8 (false fold) |
-| `func_L01_00320088` | levels | Claude wave 14 r64 near miss (2026-11-28); replaces the draft from k8 Opus near miss (2026-11-26) | w7a (2026-12-02): 788 diff (was 1031), 1375 words as retail; open: $s0 hi pick, loop hoists, stack slots |
 | `func_L01_004360B8` | levels | hand draft | matches L01-L38; L39-L53 use offsets 0x4de0/0x4de4 and another gp slot |
 | `func_L01_0049C950` | levels | level 1 draft (shared L01 pass) | 0 diff with `-mno-split-addresses` (`check.py --mode N`), 3 diff in the file's split mode (singleton pointer loaded after the `move $a0,$v0`); needs a file cut at 0x49C950 with its own N line |
 | `func_L01_00436070` | levels | level 1 draft (shared L01 pass) | MATCH with `@ps2as` and the plain scalar `D_L01_001D67C8` at the 34 places in levels 1-36 (the file's other two C blocks also match under `@ps2as`); false fold: levels 39-53 use 0x24DE0/0x24DE4 instead of 0x24E10/0x24E14 (2 diff there), like func_L01_004D2470 |
