@@ -1,3 +1,19 @@
+/* k9 b13 retake4 (2026-12-10, released; draft unchanged, 20 under stock wibo): why no C spelling can fix this, read
+ * from the 2.9-ee loop.c (~/RACSwarm/permute-rac2/cwork/src/gcc/loop.c, 2.9-ee-991111b). scan_loop sizes
+ * reg_single_usage once per loop: nregs = max_reg_num () + loop_mems_idx + 16 (line 750), zeroed, filled by
+ * count_loop_regs_set. strength_reduce's biv-increment conversion (lines 4163-4200) then makes one gen_reg_rtx per
+ * converted increment and grows set_in_loop / n_times_set / may_not_optimize but NOT reg_single_usage. Those new
+ * registers are the DEST_REG givs that combine_givs (line 6922) tests: `single_use = reg_single_usage[REGNO
+ * (g1->dest_reg)]; if (single_use && single_use != const0_rtx) continue;`. In bounds the entry is always 0 (the new
+ * reg was never counted), so g1 may combine: that is what stock wibo gives for the overflowing ones too. Retail
+ * skipped them, which only a non-zero read past the array does (Windows HeapAlloc: the next block's header). The
+ * main loop's inner body converts 16 data++ and 4 p++ increments (about 20 new regs) against a slack of
+ * loop_mems_idx + 16 (loop_mems_idx is small: (mem:QI data) and (mem:DI p)), so the last few overflow.
+ * Consequences: (1) making the array bigger (more loop MEMs, fewer conversions) only brings the giv in bounds and
+ * reads 0, the wibo result; (2) no source pseudo plays that role, since the givs are loop.c's own registers;
+ * (3) a host-independent result would need the varray (16 + 4 * nregs bytes) in the CRT small-block heap
+ * (<= 1016 bytes, nregs <= 250), far below this function's pseudo count. So this stays toolchain work
+ * (a HeapAlloc-faithful wibo, or a wrapper that pads calloc'd blocks with non-zero bytes), as a3/b2 said. */
 /* c9 (2026-12-07): compiled inside its owner file (src/levels/39_multiplayer_menu/L39_004ECE38.c with this draft in
  * place of the INCLUDE_ASM, so the functions before it run through the same cc1 first), wibo gives the same assembly
  * as for the draft alone (labels renumbered): the heap left by the earlier functions does not change the result. */

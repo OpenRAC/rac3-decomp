@@ -1,3 +1,36 @@
+/* a4 (k9 retake4 past the limit, 2026-12-10, still 14): reload/global research on issue (2), from the
+ * gcc 2.95.3 sources (reload1.c order_regs_for_reload/find_reload_regs/choose_reload_regs, global.c).
+ * - The `li $t2,0x90` is an input reload of the hoisted 0x90 pseudo (483, REG_EQUIV const, unallocated).
+ *   2.95.3 picks it per insn: find_reload_regs takes the first reg in REG_ALLOC_ORDER (numeric on MIPS)
+ *   with no allocated pseudo live before/after the insn and no live hard reg, and choose_reload_regs may
+ *   only use that chain's used_spill_regs (reload_reg_unavailable), so no round-robin is involved here.
+ *   Retail's $t2 therefore needs $a0..$t1 all occupied at the mult in sched1 order. Retail's $a0 (uv1)
+ *   and $a1 (col) are computed from that mult's $v1, so with the draft's RTL (one mult feeding all three
+ *   givs) no sched1 order can give $t2: at most DF260/DF264/count/i+1 can be live there. Retail's RTL
+ *   before reload must differ (e.g. more than one i*0x90 product/reload, or col/uv1 not fed by this mult).
+ * - loop.c (-dL): the k-loop givs are reduced in combine order uv1 (481), DF264 (487), uv0 (495),
+ *   DF260 (501), col (514); strength_reduce emits one `li 0x90; mult` per i-dependent giv, the rerun
+ *   hoists the three li as one movable (483, savings 3) and cse2 merges the mults into one (1090).
+ * - global.c: all givs have refs 11, so priority is live length: later sched1 birth = allocated first.
+ *   Retail's uv1 $a0 < col $a1 < DF260 $a2 < DF264 $a3 < count $t0 needs births DF264, DF260, col, uv1
+ *   in that order (ours: DF264, col, uv1, uv0, DF260, so DF260 is allocated first and takes $a0).
+ *   uv0 keeps $v1 through its hard-reg preference (it is set where the product in $v1 dies).
+ * - A do-while(0) right before the k-loop (40) gives col $a0, uv1 $v1, uv0 $v0, DF260 $a1, DF264 $a2,
+ *   count $a3 and the reload in $v1: retail is that order with uv1 moved in front because $v0/$v1 are
+ *   busy (TI copy, product).
+ * - Swept, no `li $t2`: k as while / do-while / function-scope / u32 (85) / `u32 c` local / cast (14),
+ *   count-down k (99), Q pointer p->col (349), flat uv[0][k*2] (354), k step 2 (331), uv store first (20).
+ */
+/* b6 (k9 retake4, 2026-12-10, nobetter, 14): measured (sched_explain -dG): the count-up first 24-loop
+ * (`for (count = 0; count < 24; count++)`, 20) has a 155-bucket expression table; every count-up shape tried
+ * (!= 24, <= 23, 1..24, do/while ++count < 24, while + count++) is also 155, and the count-down forms
+ * (count = 24 ... --count, for count > 0) are 153 but keep the wrong order (15). Diagnostic probe (NOT
+ * committable): count-up plus loop-carried dead pairs in the first i loop (157 buckets) gives 12 for every
+ * size tried, so issue (1) is solved by count-up plus +4 or more pre-gcse insns (or -1), leaving only issue (2).
+ * No natural +4/-1 found yet: the phase update as a ternary or `phase +=` (20/59), fade clamp as a ternary,
+ * without else, or reordered (56/324/330), loop 2 without fi or loop 1 with fi (20), k -> j (27), split phase
+ * read (23), 0.75f * phase (20); second-loop shapes with the count-up first loop: 20-45. Next: a spelling with a
+ * cross-block recomputation that PRE deletes (as matched func_L01_00306A98 with pool->dst[j] arms). */
 /* r2g (2026-11-30, no closer): the first 24-count loop with i reused as its counter (do/while --i >= 0, or for (i = 23; i >= 0; i--): 14, same rows), count = 24 with --count > 0 or != 0 (15), for (j = 0; j < 24; j++) (307). The hoisted &matrix still lands after the count init. */
 /* PAL near miss: 14 aligned rows with the owning file's flags (was 20; 27 before a separate counter
  * for the second UV/colour loop).

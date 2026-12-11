@@ -1,3 +1,8 @@
+/* k9 a1 retake2 (2026-12-10): still 5. -dl/-dg: ours has dt (271) f0 and the compare's zero (272) f1 as block-local
+ * qtys and yy (131, load and result) as a global user var in f2; retail's load (f3) and result (f4) are two values, with
+ * something of higher priority holding f2 across the load. Tried 8 more (all 5-293): res = 0.0f before the load (26), a
+ * named zero local used for both (26), res in an if/else with `xx > 0.0f` (8), dt copied into a local first (5), a
+ * f32 *py with res = 0 then `xx > res` (26), the ternary into res or straight into the store (8/293), yy -= dt (26). */
 /* c7 (2026-12-06): the tail as one ternary on two reads of pv+0x30 (`x - dt > 0.0f ? x - dt : 0.0f`) 8; the
  * same as if/else with the stores in the arms 293; xx = x - dt then a ternary into the store 293; cur/nxt/res
  * in a block with `nxt > 0.0f` 8; res = x - dt then `if (res <= 0.0f) res = 0.0f` 26. Still 5. */

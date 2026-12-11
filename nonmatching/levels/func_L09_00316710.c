@@ -1,3 +1,48 @@
+/* k9 a5 retake4 (2026-12-10): 572 diff, 9 masked rows, 44 register-only (was 577 / 9 / 61), under
+ * '-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as' at level 09 (the file's line needs @ps2as).
+ * Changes, each checked alone: (1) the vtable-object pointer and the point pointer of case 1 and the bottom share
+ * one variable (vt): its priority then beats z's in global_alloc, so z gets s1 and the shared pseudo s0 as in
+ * retail, and arm B's point is a0; (2) z->f8 and the f6BC test index the moby array as a 256-byte struct
+ * (M_316710), which gives retail's (shift + base) addu order (rows 122, 272-276); (3) D_001426A0 is an s16
+ * array (`[0] < 2`): retail's v1 for its high (rows 814-815); (4) arm B takes the flag byte's address from a
+ * block-local base (`b = &D_001426E0; fl = b + z->f74`): base tied with the high, address with the index.
+ * Left: (a) the s5/s7 swap of the hoisted highs (gcse bucket order; the four PRE pseudos tie at priority 0
+ * because local-alloc doubles REG_LIVE_LENGTH once per REG_EQUIV set, 18-20 sets, so they sort by regno);
+ * (b) case 2's second test: retail's `beql v0, zero` is an unthreaded (eq on 0); this cc1 never folds
+ * (ne on 1) to (eq on 0) across blocks (combine ignores cross-block nonzero_bits: checked with small test
+ * functions), and a plain (eq on 0) after the label is threaded away by thread_jumps after cse2, so retail's
+ * form needs something that keeps b2 unthreaded until after cse2 (no second branch targets that label in retail);
+ * (c) arm A's bnel slot: in sched2 block 61 all stores and li v0,1 have priority 10, li wins on depend count
+ * (4 vs 3); retail's sw f74 must have had one more dependent or higher priority. */
+/* k9/b3 retake4 (2026-12-10): symbol-name lever checked offline with a1's hash (it reproduces a1's feasible
+ * N 399/509/515). At N = 453 none of the 16 combinations of plain and per-function `_00316710` address names
+ * for the four hoisted highs, each with D_00143D70 also tried as (D_00142BA0 + 0x11D0), gives retail's bucket
+ * order 142BA0 < 1F2EC0 < 143D70 < 1BBC40, so the rotation still needs M to move. Draft unchanged. */
+/* retake3 (k9 a1, 2026-12-10): 577 diff, 9 register-masked aligned rows (61 register-only), under
+ * '-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as' at level 09 (w8c below: 618 / 24). Changes:
+ * (1) case 5's two `r = ...; sv20 = r[0x30]; sv30 = r[0x70]` arms are written out in both branches of the
+ * f2 test (jump2's crossjump merges the tails, as retail does), which gives retail's lui placement and index
+ * temp. (2) case 2's (D_00142BA0 bit 0x97) test goes through an inline `game_bit(n)` helper (word n>>2, mask
+ * 1 << (n & 0x1F), `!= 0`) and `if (on == 0) {...} else if (on == 1) {...}`: with a non-constant mask at
+ * expand time do_store_flag can't turn it into sra/andi, so retail's and+sltu survives and is tested twice.
+ * (3) the D_001426E0.f1C four-byte count loop uses its own counter `j`, which fixes rows 261-271.
+ * Left: the 4 hoisted highs rotate (see below); case 2's second test is bnel v1,v0 with li 1 in the bnez
+ * slot where retail has beql v0,zero (combine doesn't know the cross-block sltu value is 0/1, so (ne x 1)
+ * is never (eq x 0)); arm A's bnel slot (sched2 hoists the li above sw f74, and sched2 runs before
+ * crossjump); one addu operand order (row 123); z->f8's load register (272-276); arm B's q in s0 not a0
+ * (423-439); 2 jump-table reloc rows (jtcheck).
+ * gcse research (GCC 2.9-ee gcse.c, checked against -dG dumps): the expression table has N = (M/2)|1
+ * buckets, M = INSN/JUMP/CALL insns at gcse entry (notes and labels excluded). HIGH (SYMBOL_REF name)
+ * hashes to (7933 + h(name)) mod 2^32 mod N, h += (h<<7) + c over the name; 7933 = (SYMBOL_REF 61 << 7) +
+ * HIGH 119 + SImode 6. An offset form (CONST (PLUS sym k)) is 6404 + k + h(base). PRE's reaching_reg
+ * pseudos are numbered in bucket order, their live lengths overflow (priority 0), so global_alloc hands
+ * out s5, s6, s7, fp in that order; retail needs bucket order 142BA0 < 1F2EC0 < 143D70 < 1BBC40.
+ * Feasible N with plain names: 399, 509, 515, ...; with D_00143D70 written as D_00142BA0+0x11D0 (it sits
+ * inside that struct): 437 (M 872..875) and 475. Here N = 453, M = 905. Writing D_00142BA0 as
+ * D_001426E0+0x4C0 (N 463) is out: cse then shares the base with D_001426E0 in the act chain. M is robust:
+ * inline helpers, for/while/do loops, +=, ++, operand swaps and extra locals leave it alone or change
+ * the code; only arms that crossjump later merges add insns before gcse. No natural lever reached a
+ * feasible window. */
 /* w8c (2026-12-02): 24 masked rows / 119 exact rows (aligned, under '-O2 -G8 -fopt-stack -mno-check-zero-division
  * @ps2as', level 09; was 65 / 126). Changes: (1) bottom && chain is a flag: `act = 1; if (F2EC0 != 2 || f3D || A71A4 ==
  * 0x74 || !(flags & 0x400000) || func_L01_004BA800()) act = 0; if (act) ...` -> retail's s0 materialization exactly
@@ -83,6 +128,8 @@ typedef struct Z_316710 {
     s32 f74;
 } Z_316710;
 typedef struct { u8 pad[0x18]; f32 f18; } F18_316710;
+typedef struct { u8 pad[0x6BC]; s32 f6BC; } V_316710;
+typedef struct { u8 pad[0x68]; V_316710 *vars; u8 pad6C[0x94]; } M_316710;
 typedef struct X_316710 { u8 pad[0x3C]; s16 h3C; u8 pad3E[0xA]; s16 h48; } X_316710;
 typedef struct K_316710 { u8 pad[0x18]; u8 f18; u8 f19; u8 pad1A[2]; u8 f1C[4]; u8 pad20[0x1D]; u8 f3D; u8 pad3E[0x94]; u8 fD2; } K_316710;
 
@@ -94,7 +141,7 @@ extern H_316710 D_001A4BE0;
 extern K_316710 D_001426E0;
 extern struct { u8 pad[0x94]; u32 flags, next; } D_00142BA0;
 extern s32 D_00143D70[];
-extern s16 D_001426A0;
+extern s16 D_001426A0[];
 extern X_316710 D_001CCFD0;
 extern s32 D_L09_001F2EC0[4];
 extern u8 *D_L09_001E009C;
@@ -157,6 +204,10 @@ extern void func_L09_003175C8(void);
 extern void func_L09_00317798(void);
 extern void func_L09_003177B8(void *, void *);
 
+static __inline__ s32 game_bit(s32 n) {
+    u32 w = ((u32 *)&D_00142BA0)[(u32)n >> 2];
+    return (w & (1 << (n & 0x1F))) != 0;
+}
 void func_L09_00316710(u8 *obj) {
     Z_316710 *z = *(Z_316710 **)(obj + 0x68);
     VT_316710 *vt;
@@ -197,7 +248,7 @@ void func_L09_00316710(u8 *obj) {
         }
         vt = func_L01_0043B568(0x1ADD, 0, 0x68);
         if (vt->f4C(D_L09_001E009C + (z->f60 << 8)) != 0 && (D_001BBC40[z->f50 + D_001D545C * 16] & 0x80) != 0 &&
-            *(s32 *)(*(u8 **)(D_L09_001E009C + (z->f60 << 8) + 0x68) + 0x6BC) == 3)
+            ((M_316710 *)D_L09_001E009C)[z->f60].vars->f6BC == 3)
             vt->f2C(D_L09_001E009C + (z->f60 << 8));
         func_L01_00456230(obj, z->f0);
         if (z->f0 == 2) {
@@ -216,11 +267,11 @@ void func_L09_00316710(u8 *obj) {
                 if (func_L01_003ECA10(z->fC) == 0)
                     break;
                 z->f0 = 0;
-                q = D_L09_001E0180 + (z->f34 << 7);
+                vt = (VT_316710 *)(D_L09_001E0180 + (z->f34 << 7));
                 D_001DFC10.b = 2;
-                if (10000.0f < func_L01_0040E548(D_L09_0016C580[0] + 0x10, q + 0x30)) {
-                    *(u128_t *)(D_L09_0016C580[0] + 0x10) = *(u128_t *)(q + 0x30);
-                    *(u128_t *)(D_L09_0016C580[0] + 0xF0) = *(u128_t *)(q + 0x70);
+                if (10000.0f < func_L01_0040E548(D_L09_0016C580[0] + 0x10, (u8 *)vt + 0x30)) {
+                    *(u128_t *)(D_L09_0016C580[0] + 0x10) = *(u128_t *)((u8 *)vt + 0x30);
+                    *(u128_t *)(D_L09_0016C580[0] + 0xF0) = *(u128_t *)((u8 *)vt + 0x70);
                     func_0038D308(D_L09_0016C580[0] + 0xC0, D_L09_0016C580[0] + 0xF0);
                     D_001D98E0 = *(f32 *)(D_L09_0016C580[0] + 0x18) + 0.4f;
                     func_003C6680(D_L09_0016C580[0], D_L09_00239C40, 0, 0, D_001D98A0, D_001D98B0, D_001D9870, D_001D98D0, D_001D98C0, D_001D9880, D_001D9890);
@@ -237,15 +288,17 @@ void func_L09_00316710(u8 *obj) {
                 func_L01_004450F0(obj, 4, -1);
                 break;
             }
+            {
+            s32 j;
             fl = D_001426E0.f1C;
-            for (i = 0; i < 4; i++) {
+            for (j = 0; j < 4; j++) {
                 if (*fl != 0)
                     z->f0++;
                 fl++;
             }
+            }
         }
-        i = z->f8;
-        if (i != -1 && (D_L09_001E009C + (i << 8))[0x20] == 3) {
+        if (z->f8 != -1 && ((M_316710 *)D_L09_001E009C)[z->f8].pad[0x20] == 3) {
             if (z->f64 == 0) {
                 vt = func_L01_0043B568(0x1ADD, 0, 0x68);
                 vt->f28(D_L09_001E009C + (z->f60 << 8), 0, 0);
@@ -258,10 +311,11 @@ void func_L09_00316710(u8 *obj) {
         }
         func_L01_00456230(obj, z->f0 + 2);
         if (z->f0 == 4 && z->f1 != 0 && D_001A4BE0.f2850 > 0 && D_001A4BE0.f25C4 != 0x6A && D_001A4BE0.f25C4 != 0x7D) {
-            if ((D_00142BA0.flags & 0x800000) == 0) {
+            s32 on = game_bit(0x97);
+            if (on == 0) {
                 if (z->f1C != -1)
                     func_L01_00456230(D_L09_001E009C + (z->f1C << 8), 1);
-            } else if (func_L01_004BA800() == 0) {
+            } else if (on == 1) { if (func_L01_004BA800() == 0) {
                 for (i = 0; i < 2; i++)
                     ((F18_316710 *)(D_L09_001E009C + (z->f10[i] << 8)))->f18 = ((F18_316710 *)(D_L09_001E009C + (z->f10[i] << 8)))->f18 - 20.0f;
                 if (z->f6C != -1)
@@ -280,17 +334,21 @@ void func_L09_00316710(u8 *obj) {
                 func_L01_004A3610(D_001A4C60, D_001A4C60 + 0x10);
                 func_L01_004450F0(obj, 4, -1);
             }
+            }
         } else if (z->f1 != 0 && D_001A4BE0.f2850 > 0 && D_001A4BE0.f25C4 != 0x6A && D_001A4BE0.f25C4 != 0x7D) {
             if (z->f6C != -1)
                 func_L01_0043B510(z->f6C);
-            fl = (u8 *)&D_001426E0;
-            if (fl[z->f74] == 0) {
-                fl[z->f74] = 1;
+            {
+            u8 *b = (u8 *)&D_001426E0;
+            fl = b + z->f74;
+            }
+            if (*fl == 0) {
+                *fl = 1;
                 func_0039EF28();
             }
             if (z->f70 != -1) {
-                q = D_L09_001E0180 + (z->f70 << 7);
-                func_L01_004A3610(q + 0x30, q + 0x70);
+                u8 *q2 = D_L09_001E0180 + (z->f70 << 7);
+                func_L01_004A3610(q2 + 0x30, q2 + 0x70);
             } else {
                 func_L01_004A3610(D_001A4BE0.f80, D_001A4BE0.f90);
             }
@@ -321,13 +379,15 @@ void func_L09_00316710(u8 *obj) {
             if (1.0f <= D_L09_001DF9D0) {
                 D_L09_001DF9D0 = 1.5f;
                 obj[0xBC] = obj[0xBC] + 1;
-                if (z->f2 == 0)
-                    s0 = z->f28;
-                else
-                    s0 = z->f2C;
-                r = D_L09_001E0180 + (s0 << 7);
-                *(u128_t *)sv20 = *(u128_t *)(r + 0x30);
-                *(u128_t *)sv30 = *(u128_t *)(r + 0x70);
+                if (z->f2 == 0) {
+                    r = D_L09_001E0180 + (z->f28 << 7);
+                    *(u128_t *)sv20 = *(u128_t *)(r + 0x30);
+                    *(u128_t *)sv30 = *(u128_t *)(r + 0x70);
+                } else {
+                    r = D_L09_001E0180 + (z->f2C << 7);
+                    *(u128_t *)sv20 = *(u128_t *)(r + 0x30);
+                    *(u128_t *)sv30 = *(u128_t *)(r + 0x70);
+                }
                 func_L01_0042B068(z->f2, 0);
                 vt = func_L01_0043B568(0x1A5B, 0, 4);
                 if (vt != 0) {
@@ -397,21 +457,21 @@ act = 1; if (D_L09_001F2EC0[0] != 2 || D_001426E0.f3D != 0 || D_001A71A4[0] == 0
     if (D_00143D70[D_001D545C] == 3 && func_L01_00513EF0() == 0 && (u32)((D_001D4C38 * 5 + 2) / 6 - D_001A7DD0[0]) > 0x2BF20 &&
         (D_001A8420[0] & (1 << D_001D545C)) == 0)
         func_L01_0041A5B0(0xCD7, 0x80);
-    if (D_00143D70[D_001D545C] == 5 && D_001426A0 < 2 && (D_001A8AE0[0] & (1 << D_001D545C)) == 0)
+    if (D_00143D70[D_001D545C] == 5 && D_001426A0[0] < 2 && (D_001A8AE0[0] & (1 << D_001D545C)) == 0)
         func_L01_0041A5B0(0x140E, 0x110);
     if (z->f5C != -1 && func_L01_00456500(D_001A4C60, z->f5C) != 0 && (D_001A7F28[0] & (1 << D_001D545C)) == 0)
         func_L01_0041A5B0(0xB42, 0x16);
     if ((D_00142BA0.next & 0x1000000) != 0 && func_L01_004BA800() == 0 && (D_001A8D08[0] & (1 << D_001D545C)) == 0)
         func_L01_0041A5B0(0x169B, 0x13E);
     if (z->f38 != -1 && (D_001BBC40[z->f38 + D_001D545C * 16] & 0x80) != 0) {
-        q = D_L09_001E0180 + (z->f3C << 7);
+        vt = (VT_316710 *)(D_L09_001E0180 + (z->f3C << 7));
         pt = D_L09_001E0180 + (z->f40 << 7);
         func_L09_004C6668(pt + 0x30, *(f32 *)(pt + 0x78), z->f44, z->f48, z->f4C);
         if (D_L09_001DFBC0 < 5) {
             if (D_L09_00236780[0] == 0) {
                 if (D_L09_001F2EC0[0] != 2)
                     func_L01_0042B068(2, 0);
-                func_L01_004F50C8(q + 0x30, q + 0x70, 0, 1);
+                func_L01_004F50C8((u8 *)vt + 0x30, (u8 *)vt + 0x70, 0, 1);
             }
         }
         z->f38 = -1;

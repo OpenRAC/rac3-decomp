@@ -1,17 +1,48 @@
-/* PAL near miss (wave 13 r26), the first draft of func_L39_006A0E80 (fresh entry; from the functional C and
- * retail, in the style of the level's other menu builders): the four option arrays built in a temporary and
- * copied, the selects/text/labels/spin/cells as inline constructors over func_L39_0068CD28, a 13-entry root.
- * Nested blocks give retail's stack layout (the option temporaries at 0x30/0x40/0x60/0x90 freed and reused,
- * the one-entry array at 0x7E0 after the root). 467 diff under the file's line: retail builds its ~45 float
- * constants with lui/ori/mtc1 (Ps2EeAs li.s, an @ps2as line) where this line's GNU as loads them from the gp
- * literal pool (1 row instead of 3 each, which shifts all later rows). Besides those: the %hi of
- * D_L39_002485E0 is hoisted to the prologue in retail, the spill slots of color / &l0 / &l1 are in another
- * order (retail 0x7EC / 0x7E4 / 0x7E8), the cells store tex/v0/v1/color through their pointer register where
- * this stores color sp-relative, and a few temporaries of the struct copies use other registers.
- * w6c (2026-11-30): `.extern D_001DCED0_sda, 1` added: without it Ps2EeAs expands the item text
- * address as lui/addiu where retail has `addiu $a1, $gp, 0x620` (difflib rows 196 -> 189 under @ps2as).
- * Tried: the cells written in place as func_L39_006B32A8's matched cells (pointer p, kind/u0/u1 by
- * name, tex/v0/v1/color through p): worse, 245 rows. */
+/* PAL near miss, func_L39_006A0E80: 2 diff (ck1.sh, level 39) under `-O2 -G8 -fopt-stack
+ * -mno-check-zero-division @ps2as` (needs that line for L39_006A0E68.c; func_L39_006A1730 matches under it).
+ * Left: the spin's kind 5 is rematerialised by reload into $a1 (`addiu $a1, $zero, 5` / `sw $a1, 0x420($sp)`)
+ * where retail has $v0. Everything else matches.
+ * k9 a1 retake4 (2026-12-10), from 159 rows (k9/c4 draft) to 2:
+ * - Option lists as array initialisers with the calls inside (`char *a[11] = { func_00381FF0(0xFBF), ... }`):
+ *   2.95's safe_from_p fails on the calls, so expand builds a temporary and block-copies it: retail's
+ *   tmp + ldl/ldr/sdl/sdr copy (159 -> 140; L39_006B2120.c/L39_006A4510.c use the same form).
+ * - `extern void *func_L39_006CC120(void *)` and `void *func_L39_00688388(void *)` (constructors return this):
+ *   puts self + 0x1644 in $v1 as retail.
+ * - `char *const empty = D_L39_002485E0;` at the top, used for the one-entry option list: c-decl's
+ *   decl_constant_value folds the use to the address, but the init still expands first, and its
+ *   HIGH(D_L39_002485E0) stays in cse's table after the LO_SUM dies; the later use shares that HIGH, which
+ *   crosses the calls into $s0 and sched2 hoists `lui $s0, 0x25` into the prologue as retail. A plain
+ *   variable (118) or the list hoisted to the top (116) don't share it. (A dead `str = ""` init gives the
+ *   same; this const form is used, not dead.)
+ * - The spin's kind as a parameter (`spin(..., 5, 12, -1)`): the inline parameter copy of 5 is one more
+ *   floating insn in sched1 ahead of the label call, which moves the colour's `lui $a2, 0x706e` after it
+ *   as retail (29 -> 2). Its cost is the last 2 rows: the parameter pseudo crosses the base call, gets no
+ *   register, and reload rematerialises it from its REG_EQUIV; the reload-register rotation (last_spill_reg
+ *   over v0/v1/a0/a1/a2) lands on $a1. A plain `p->b.kind = 5` loses the colour placement (29).
+ * Tried without effect on the 2: kind stored at each position of the spin's stores (positions 1-3 give 2,
+ * later 15, first 410), kind first/last in the parameter list, label/text order, u8/s16/int kind, max or
+ * sel as constants (2 / 385), kind passed through a base helper for the spin or all widgets (410/453),
+ * kind as a parameter of the other widgets (no change). Next lever: what retail does to make the 5 a
+ * $v0 reload (one reload more or fewer before insn 657 shifts the rotation), e.g. the colour's
+ * spill/reload chain (lw/ori/sw at 0x7EC) in another order before reload.
+ * k9 a1 eighth shift (2026-12-10), pass research, still 2:
+ * - Reload here is the 2.9-ee/2.95 hybrid: one function-wide spill set {v0,v1,a0,a1,a2} with round-robin
+ *   last_spill_reg, limited per insn to regs not live (finish_spills / choose_reload_regs). Reload order
+ *   before the spin: ... a0 (insn 1023, the 0x7e8 store); kind 5 (1026) takes a1, the spin's 12 (1029) a2,
+ *   the cell's 12 (1032, cse-merged into the spin's n pseudo) v0. Retail's v0 for kind with a2 for 12 is
+ *   what a NON-reload kind gives: a local pseudo after the base call gets v0 from local-alloc, and 12 then
+ *   skips a1 (live: the next call's $a1 is set before insn 660) to a2. So retail's kind is most likely a
+ *   plain constant store, and the colour lui placement comes from something else.
+ * - sched1 (haifa, 2-issue): the floaters (constant sets with no deps) fill the single-issue cycles in
+ *   priority order. Free slots t=8,10,11,12 then t=18; with kind as a param: 5 (prio 39), 12 (38), -1 (36),
+ *   0xED26 (32) take them and the colour lui (31) lands at t=18 as retail. With kind constant the lui gets
+ *   t=12 (29 rows). Retail needs a fourth alu floater with priority > 31 that leaves no trace after reload
+ *   and does not consume a reload register.
+ * - Zero-valued parameters (s32 or f32) for any of f48/f4C/f58/f5C/f64 do not float: cse folds 0 into the
+ *   store before sched1 (45 + 45 variants, all 29). Sweep of param-vs-constant for spin kind/n/sel and cell
+ *   kind/id/colour/uv (128 variants): 2 only when spin kind and sel are params; everything else 29 or more.
+ * - Open: an invisible floater candidate (a non-zero constant whose use reload can rewrite without a
+ *   register), or a shape that fills one of the t=8..12 single-issue cycles with a chain insn. */
 #include "common.h"
 
 /* localdecomp:start func_L39_006A0E80 */
@@ -63,8 +94,8 @@ extern char D_L39_00248600[];
 extern char D_L39_00248608[];
 extern char D_L39_00248610[];
 extern char D_L39_00248618[];
-extern void func_L39_00688388(void *);
-extern void func_L39_006CC120(void *);
+extern void *func_L39_00688388(void *);
+extern void *func_L39_006CC120(void *);
 extern char *func_00381FF0(s32);
 extern void func_00120D28(void *, void *, s32);
 extern void func_L39_0068CD28(void *, char *, f32, f32, f32, f32);
@@ -96,29 +127,27 @@ static __inline__ Text_006A0E80 *text_006A0E80(Text_006A0E80 *p, char *label, f3
     } else p->text[0] = 0;
     return p;
 }
-static __inline__ Spin_006A0E80 *spin_006A0E80(Spin_006A0E80 *p, char *label) {
-    base_006A0E80(&p->b, &D_001DCED0_sda, 0.716f, 0.52f, 0.36f, 0.6f);
-    p->b.kind = 5;
+static __inline__ void spin_006A0E80(Spin_006A0E80 *p, char *text, char *label, f32 x, f32 y, f32 w, f32 h, s32 kind, s32 n, s32 sel) {
+    base_006A0E80(&p->b, text, x, y, w, h);
     p->label = label;
+    p->b.kind = kind;
     p->f48 = 0;
     p->f4C = 0;
-    p->max = 12;
+    p->max = n;
     p->f58 = 0;
     p->f5C = 0;
-    p->sel = -1;
+    p->sel = sel;
     p->f64 = 0;
-    return p;
 }
-static __inline__ Cell_006A0E80 *cell_006A0E80(Cell_006A0E80 *p, f32 x, u32 color) {
-    base_006A0E80(&p->b, &D_001DCED0_sda, x, 0.50883335f, 0.03f, 0.04f);
+static __inline__ void cell_006A0E80(Cell_006A0E80 *p, char *text, f32 x, f32 y, f32 w, f32 h, s32 id, u32 color, f32 u0, f32 u1) {
+    base_006A0E80(&p->b, text, x, y, w, h);
     p->b.kind = 12;
-    p->u0 = 0.0f;
-    p->v0 = 1.0f;
-    p->u1 = 0.0f;
-    p->v1 = 1.0f;
-    p->tex = 0xED26;
+    p->tex = id;
+    p->u0 = u0;
+    p->u1 = u0;
+    p->v0 = u1;
+    p->v1 = u1;
     p->color = color;
-    return p;
 }
 static __inline__ void root_006A0E80(Root_006A0E80 *p) {
     base_006A0E80(&p->b, 0, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -131,8 +160,7 @@ static __inline__ void root_006A0E80(Root_006A0E80 *p) {
 }
 
 void *func_L39_006A0E80(u8 *self) {
-    Strings11_006A0E80 a;
-
+    char *const empty = D_L39_002485E0;
     func_L39_00688388(self);
     *(void **)(self + 0x60) = D_L39_0047D730;
     func_L39_006CC120(self + 0x10C4);
@@ -140,112 +168,60 @@ void *func_L39_006A0E80(u8 *self) {
     func_L39_006CC120(self + 0x146C);
     *(void **)(self + 0x2A4) = self + 0x1644;
     {
-        Strings11_006A0E80 tmp;
+        char *a[11] = { func_00381FF0(0xFBF), func_00381FF0(0xBB1), func_00381FF0(0xBB2), func_00381FF0(0xDA),
+                        func_00381FF0(0xBB4), func_00381FF0(0xD8), func_00381FF0(0xD4), func_00381FF0(0x18C4),
+                        func_00381FF0(0x18C5), func_00381FF0(0x18C6), func_00381FF0(0x18C7) };
+        char *d[4] = { func_00381FF0(0xFBF), func_00381FF0(0x1024), func_00381FF0(0x10E2), func_00381FF0(0x1026) };
+        char *e[2] = { func_00381FF0(0x116C), func_00381FF0(0xF67) };
+        char *one[1] = { empty };
+        char *g[8] = { func_00381FF0(0xFBF), D_L39_002485E8, D_L39_002485F0, D_L39_002485F8, D_L39_00248600,
+                       D_L39_00248608, D_L39_00248610, D_L39_00248618 };
+        Select_006A0E80 s0;
+        Select_006A0E80 s1;
+        Select_006A0E80 s2;
+        Text_006A0E80 t;
+        Select_006A0E80 s3;
+        Select_006A0E80 s4;
+        Small_006A0E80 l0;
+        Small_006A0E80 l1;
+        Spin_006A0E80 sp;
+        Cell_006A0E80 c0;
+        Cell_006A0E80 c1;
+        Cell_006A0E80 c2;
+        Cell_006A0E80 c3;
+        Root_006A0E80 root;
 
-        tmp.s[0] = func_00381FF0(0xFBF);
-        tmp.s[1] = func_00381FF0(0xBB1);
-        tmp.s[2] = func_00381FF0(0xBB2);
-        tmp.s[3] = func_00381FF0(0xDA);
-        tmp.s[4] = func_00381FF0(0xBB4);
-        tmp.s[5] = func_00381FF0(0xD8);
-        tmp.s[6] = func_00381FF0(0xD4);
-        tmp.s[7] = func_00381FF0(0x18C4);
-        tmp.s[8] = func_00381FF0(0x18C5);
-        tmp.s[9] = func_00381FF0(0x18C6);
-        tmp.s[10] = func_00381FF0(0x18C7);
-        a = tmp;
-    }
-    {
-        Strings4_006A0E80 d;
+        select_006A0E80(&s0, func_00381FF0(0xFEA), 0.20383331f, 2, e);
+        select_006A0E80(&s1, func_00381FF0(0xFBA), 0.3055f, 11, a);
+        select_006A0E80(&s2, func_00381FF0(0xFBB), 0.40716666f, 4, d);
+        text_006A0E80(&t, func_00381FF0(0x160B), 0.10500002f, 0.50883335f, 0.39f, 0.05f,
+                      func_00381FF0(0xFBF));
+        select_006A0E80(&s3, func_00381FF0(0xFB8), 0.6105f, 8, g);
+        select_006A0E80(&s4, func_00381FF0(0x116C), 0.71216667f, 1, one);
+        small_006A0E80(&l0, func_00381FF0(0x10E9), 0.3f, 0.82f, 0.39f, 0.05f);
+        small_006A0E80(&l1, func_00381FF0(0x10EA), 0.715f, 0.19f, 1.0f, 1.0f);
+        spin_006A0E80(&sp, &D_001DCED0_sda, func_00381FF0(0x1016), 0.716f, 0.52f, 0.36f, 0.6f, 5, 12, -1);
+        cell_006A0E80(&c0, &D_001DCED0_sda, 0.48f, 0.50883335f, 0.03f, 0.04f, 0xED26, 0x706EC8FF, 0.0f, 1.0f);
+        cell_006A0E80(&c1, &D_001DCED0_sda, 0.445f, 0.50883335f, 0.03f, 0.04f, 0xED26, 0x706EC8FF, 0.0f, 1.0f);
+        cell_006A0E80(&c2, &D_001DCED0_sda, 0.405f, 0.50883335f, 0.03f, 0.04f, 0xED26, 0x706EC8FF, 0.0f, 1.0f);
+        cell_006A0E80(&c3, &D_001DCED0_sda, 0.37f, 0.50883335f, 0.03f, 0.04f, 0xED26, 0x706EC8FF, 0.0f, 1.0f);
+        root_006A0E80(&root);
+        root.count = 13;
+        root.children[0] = &s0;
+        root.children[1] = &s1;
+        root.children[2] = &s2;
+        root.children[3] = &t;
+        root.children[4] = &s3;
+        root.children[5] = &s4;
+        root.children[6] = &l0;
+        root.children[7] = &l1;
+        root.children[8] = &sp;
+        root.children[9] = &c0;
+        root.children[10] = &c1;
+        root.children[11] = &c2;
+        root.children[12] = &c3;
+        func_L39_00689670(self, &root);
 
-        {
-            Strings4_006A0E80 tmp;
-
-            tmp.s[0] = func_00381FF0(0xFBF);
-            tmp.s[1] = func_00381FF0(0x1024);
-            tmp.s[2] = func_00381FF0(0x10E2);
-            tmp.s[3] = func_00381FF0(0x1026);
-            d = tmp;
-        }
-        {
-            Strings2_006A0E80 e;
-
-            {
-                Strings2_006A0E80 tmp;
-
-                tmp.s[0] = func_00381FF0(0x116C);
-                tmp.s[1] = func_00381FF0(0xF67);
-                e = tmp;
-            }
-            {
-                Strings8_006A0E80 g;
-                Strings1_006A0E80 one;
-
-                one.s[0] = D_L39_002485E0;
-                {
-                    Strings8_006A0E80 tmp;
-
-                    tmp.s[0] = func_00381FF0(0xFBF);
-                    tmp.s[1] = D_L39_002485E8;
-                    tmp.s[2] = D_L39_002485F0;
-                    tmp.s[3] = D_L39_002485F8;
-                    tmp.s[4] = D_L39_00248600;
-                    tmp.s[5] = D_L39_00248608;
-                    tmp.s[6] = D_L39_00248610;
-                    tmp.s[7] = D_L39_00248618;
-                    g = tmp;
-                }
-                {
-                    Select_006A0E80 s0;
-                    Select_006A0E80 s1;
-                    Select_006A0E80 s2;
-                    Text_006A0E80 t;
-                    Select_006A0E80 s3;
-                    Select_006A0E80 s4;
-                    u32 color;
-                    Small_006A0E80 l0;
-                    Small_006A0E80 l1;
-                    Spin_006A0E80 sp;
-                    Cell_006A0E80 c0;
-                    Cell_006A0E80 c1;
-                    Cell_006A0E80 c2;
-                    Cell_006A0E80 c3;
-                    Root_006A0E80 root;
-
-                    select_006A0E80(&s0, func_00381FF0(0xFEA), 0.20383331f, 2, &e);
-                    select_006A0E80(&s1, func_00381FF0(0xFBA), 0.3055f, 11, &a);
-                    select_006A0E80(&s2, func_00381FF0(0xFBB), 0.40716666f, 4, &d);
-                    text_006A0E80(&t, func_00381FF0(0x160B), 0.10500002f, 0.50883335f, 0.39f, 0.05f,
-                                  func_00381FF0(0xFBF));
-                    select_006A0E80(&s3, func_00381FF0(0xFB8), 0.6105f, 8, &g);
-                    select_006A0E80(&s4, func_00381FF0(0x116C), 0.71216667f, 1, &one);
-                    color = 0x706EC8FF;
-                    small_006A0E80(&l0, func_00381FF0(0x10E9), 0.3f, 0.82f, 0.39f, 0.05f);
-                    small_006A0E80(&l1, func_00381FF0(0x10EA), 0.715f, 0.19f, 1.0f, 1.0f);
-                    spin_006A0E80(&sp, func_00381FF0(0x1016));
-                    cell_006A0E80(&c0, 0.48f, color);
-                    cell_006A0E80(&c1, 0.445f, color);
-                    cell_006A0E80(&c2, 0.405f, color);
-                    cell_006A0E80(&c3, 0.37f, color);
-                    root_006A0E80(&root);
-                    root.count = 13;
-                    root.children[0] = &s0;
-                    root.children[1] = &s1;
-                    root.children[2] = &s2;
-                    root.children[3] = &t;
-                    root.children[4] = &s3;
-                    root.children[5] = &s4;
-                    root.children[6] = &l0;
-                    root.children[7] = &l1;
-                    root.children[8] = &sp;
-                    root.children[9] = &c0;
-                    root.children[10] = &c1;
-                    root.children[11] = &c2;
-                    root.children[12] = &c3;
-                    func_L39_00689670(self, &root);
-                }
-            }
-        }
     }
     self[0x2A8] = 0;
     *(s32 *)(self + 0x2B0) = 0;

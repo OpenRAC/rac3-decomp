@@ -1,3 +1,37 @@
+/* k9/b2 retake3 (2026-12-10): ck1 530 diff at level_01, but masked diff (sp offsets masked, difflib) 215 vs the 419
+ * draft's 226 and the length is now retail's 922 (was 926). Changes: no collide helper; one `hit` in the caller,
+ * each arm spelled `if (FB640()) hit = 1; else hit = FA5F0() != 0;`, then `if (hit) { class filter -> hit = 0;
+ * if (hit) explode(); }`. That gives retail's shared FA5F0 tail and the filter after the merge; the raw count rises
+ * only because the PRE spill slots rotate again (&vB0 now first at 0x124; retail 0x11C=&tmp110, 0x120=&tmp114,
+ * 0x124=self+0xC0, 0x128=self+0xE0, 0x12C=self+0x10, 0x130=&vB0). Restore the collide helper to get back 419.
+ * Findings:
+ *  - Slot rotation is about 15 rows: a probe padding the RTL count (dead pairs in the last trail loop) gives 404-420
+ *    with period 16 (gcse expression-table size max_cuid/2 picks the bucket order). Not usable (dead code).
+ *  - First trail loop: `v->trail[k] = (&v->trail[k])[-1];` gives retail's pointer loop (len 920) but flips global's
+ *    order: self (75 refs, live 800, prio 5625) beats k (28 refs, live 204, 5490), so k/self swap $s3/$s4. k needs
+ *    >= 29 refs or live <= 199. Init-loop and loop-test spellings and separate counters did not help.
+ *  - Target loop: `u8 *h = D_001A4BE0;` gives retail's lui/addiu + lw 0x25C0 and beqz/beq shape, but h is
+ *    rematerialised instead of held in $s1 across func_004C8258 (455).
+ *  - First hit arm: retail `beqz v0 -> FA5F0; a1 = 1; b join; nop`, hit in $a1; ours `bnez -> join; a2 = 1`. Tried
+ *    the 16 combos of if/else, inverted if, `hit = 1; if (!x)`, and `else if (FA5F0) hit = 1` per arm: none better.
+ *  - Explode loop: retail keeps three separate func_00446760 calls (weave, unk_81, else; the first two identical,
+ *    f12 = unk_74 loaded before the weave test) and does not hoist 0x1ADA; ours cross-jumps arms 1/2 and hoists
+ *    0x1ADA into $s5. Tried: unk_74 into a local first (217), nested else (215), &info through a pointer (222).
+ *  - Texture copy: packed, aligned(2), union, __builtin_memcpy, memcpy all leave the ldl/ldr base as %hi/%lo pairs. */
+/* k9/c3 foundation (2026-12-10): 419 diff at all 34 places (ckall, same at every place); the draft compiles on today's base
+ * (extern vu0_q D_001A4C60 + func_003C2880(void *)). Counterpart: rac2 UpdateTargetSeekingProjectile_pal
+ * (src/pal/levels/shared/L00_003CD850-cc.c:147, 0.657) for trail/wobble/hit/steer; the weave, explode and texture-puff
+ * parts are rac3-only. No div.s in the function (no divs_nops row needed). Texture copy: retail
+ * `lui $3,%hi(D_001DD2A0)` (hoisted into the delay slot of the bnez on func_0038CAD0's result, shared by both
+ * paths into the block), `addiu $5,$3,%lo`, ldl/ldr 7/0($5), sdl/sdr to 0xE0($sp). Tried, all still 419 (no row
+ * moved, so the tex form is not what the 419 rows hang on): `Tex *tp = &D; tex = *tp;`, `(Tex*)(s32*)` cast copy,
+ * __builtin_memcpy(&tex, &D, 8), static const pointer; field-by-field copy through a pointer is worse (742).
+ * Most promising for the Opus agent: the trail-loop strength reduction (item 3 below) and the PRE spill order. */
+/* k9/b2 (2026-12-10): still 419 at level_01 (the draft now compiles on this base: extern vu0_q D_001A4C60, (void *) for
+ * func_003C2880). rac2 twin: UpdateTargetSeekingProjectile_pal in rac2's src/pal/levels/shared/L00_003CD850-cc.c:147
+ * (no weave/explode/texture parts; same trail, wobble, hit and steer logic). Its forms tried here: the tether flag read
+ * into a local before trail_timer (419), the init trail loop as trail[k + 1] = trail[k] + step from k = 0 (422), its
+ * trailing empty for (i = 2; i >= 0; i--); loop (497). */
 /* w8d (2026-12-02): 850 -> 419 diff (check.py, level 01; same 419 at 02/09/30), 926 insns vs retail 922,
  * 390 aligned diff rows (was 636). File line unchanged. What changed and why:
  *  - Frame/slots: gcc 2.95 never frees block-scope locals here (scratch test: `{ H a; } { V4 b; }` gets two
@@ -78,6 +112,7 @@ typedef struct { vu0_v4 dir; u8 *source; s32 w14; u8 b18; u8 b19; u16 h1A; f32 f
 extern s32 D_L01_001D673C;
 __asm__(".extern D_L01_001D673C, 4");
 extern s32 D_L01_001D6740;
+extern vu0_q D_001A4C60;
 extern s32 D_L01_001DAFEC;
 extern u8 *D_L01_001EAA18[];
 extern u8 D_L01_001EAA30[];
@@ -127,22 +162,6 @@ extern void func_L01_004C8598(s32);
 extern void func_L01_004C8688(s32, void *, s32);
 extern void func_L01_00404A10(void (*)(void *), void *);
 extern void func_L01_00344C78(char *);
-
-static __inline__ s32 collide_00343BD8(u8 *self, vu0_v4 *oldpos) {
-    s32 hit;
-    if (func_L01_003FB640(0.25f, self + 0x10, 0x10, self) != 0) {
-        hit = 1;
-    } else {
-        hit = func_003D3CB0(oldpos, self + 0x10, 0x10, self, 0) != 0;
-    }
-    if (hit && D_L01_001EAA18[0] != 0) {
-        u16 hc = *(u16 *)(D_L01_001EAA18[0] + 0xAA);
-        if (hc == 0x1366 || hc == 0x1367 || (s16)hc == 0x1ADA || (s16)hc == 0 || (s16)hc == 0x1853) {
-            hit = 0;
-        }
-    }
-    return hit;
-}
 
 static __inline__ void explode_00343BD8(u8 *self, Missile_00343BD8 *v) {
     s32 n, k;
@@ -302,13 +321,29 @@ void func_L01_00343BD8(u8 *self) {
     hit = 0;
     if (v->weave != 0) {
         if (*(u16 *)(self + 0x96) >= 0xD) {
-            hit = collide_00343BD8(self, &oldpos);
+            if (func_L01_003FB640(0.25f, self + 0x10, 0x10, self) != 0) {
+                hit = 1;
+            } else {
+                hit = func_003D3CB0(&oldpos, self + 0x10, 0x10, self, 0) != 0;
+            }
         }
     } else {
-        hit = collide_00343BD8(self, &oldpos);
+        if (func_L01_003FB640(0.25f, self + 0x10, 0x10, self) != 0) {
+                hit = 1;
+            } else {
+                hit = func_003D3CB0(&oldpos, self + 0x10, 0x10, self, 0) != 0;
+            }
     }
     if (hit) {
-        explode_00343BD8(self, v);
+        if (D_L01_001EAA18[0] != 0) {
+            u16 hc = *(u16 *)(D_L01_001EAA18[0] + 0xAA);
+            if (hc == 0x1366 || hc == 0x1367 || (s16)hc == 0x1ADA || (s16)hc == 0 || (s16)hc == 0x1853) {
+                hit = 0;
+            }
+        }
+        if (hit) {
+            explode_00343BD8(self, v);
+        }
     }
     /* 3444C0: speed and steering */
     {
@@ -401,7 +436,7 @@ void func_L01_00343BD8(u8 *self) {
     case 2:
         func_L01_004C8668(v->light_h);
         func_L01_004C8598(D_001A71A0[0]);
-        func_003C2880((Obj *)self);
+        func_003C2880((void *)self);
         return;
     }
     if (self != 0 && self[0x20] != 0xFE && self[0x20] != 0xFD) {

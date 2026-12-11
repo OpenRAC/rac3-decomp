@@ -1,3 +1,79 @@
+/* k9/a2 retake4, past the limit (2026-12-10): still 16 at all 34 (b14's draft below, with its header's
+ * "void * / s32 / u8 *" fixed: the old spelling closed the comment and broke the compile). Checked with the
+ * cut's line `-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2` on L01_00304C48.c.
+ * New this round, from the matched rac2 twin (rac2 src/levels/shared/L00_00412928-shots-g8.c,
+ * lava_gun_update_blobs: same loop, per-arm `nextIndex = index - 1;`, `index = nextIndex; if (nextIndex < 0)
+ * index = 0x22;`, a per-iteration `hero` pointer for the 0x2290 compare, `target = 0;` closing the k-loop body):
+ *  - Explicit per-arm nx = idx - 1 (rac2's shape; retail has the lw 0xE4 / addiu -1 copy in every arm): gcse
+ *    already makes the same copies from the single join statement, so the code is the same as the PRE form:
+ *    18 with the do-while(0), 31 without (both join spellings, nx before or after i++).
+ *  - A hero pointer for D_001A4BE0 (loop top, before the loop, before the target test; x25C0 and shift
+ *    through it or not): 24-378. Retail's la + 0x25c0 form already comes out of the direct struct access.
+ *  - rac2's k-loop shape, the table entry in a local (`tg = D_L01_001EEA80[k];` with `!=` or `continue`), with or
+ *    without its closing `tg = 0;`: 224-236 (with/without the do-while). Holding the entry in a variable changes the
+ *    k loop's giv/biv set (retail counts n down in $s1 and steps the table pointer in $s6), so the draft's direct
+ *    D_L01_001EEA80[k] reads stay.
+ */
+/* k9 b14 retake4 (2026-12-10): still 16 (same draft as a4's f2f24358/e39f5d32). loop.c research on the 8 preheader rows:
+ * - Threshold measured exactly: T0 = 66 (n_non_fixed_regs 65, loop with calls), -3 per moved insn (forced ones too);
+ *   moved iff T*savings*life >= insn_count (pass 1: 690, pass 2: 615). Bounds: insn 609 moves at T0-27 (T0 >= 65.3),
+ *   the floats (life 12) stay at T0-9 when mat is not moved (T0 <= 66).
+ * - life/savings in pass 1 come from REGNO_FIRST/LAST_UID of the reg_scan run BEFORE gcse (toplev: reg_scan after
+ *   purge_addressof, gcse does not rerun it), and luids count every insn and non-line note, but deleted insns are gone.
+ * - Retail's order (0x10, 0x80, 0x40 at reload; reload regs round-robin a0, a1, v0) needs sp+0x80 (reg 258, st==3 arm)
+ *   moved in PASS 1 and mat (0x40) moved only in PASS 2. Probe confirming it: three copies of the 446978 call (258 life
+ *   18) + mat assigned after v30.z plus two stores (life 12: 57*12 < 690 in pass 1, 54*12 >= 622 in pass 2) gives
+ *   retail's addiu order and spill-store order (only `sw $a0, 0xe8` still before the f22 constant).
+ * - Why no source found: 258's span is the st==3 arm itself (510..548 = 12 luids, savings 1) and it must stay in its
+ *   block (maybe_never + reg_in_basic_block_p). Before 510 pass 1 always moves 120/121 (EAA00+0x20 hi/lo), 130 (0x10)
+ *   and 273/274, 277/278, 280 (D_001425C0, D_L01_002C5600, 0xf0, combined over ~7 copies): T at 510 = 42, so 258 needs
+ *   savings*life >= 17. Either 5 more real insns in the arm at loop time that vanish later, a second set-once sp+0x80
+ *   movable in the arm (combines: S=2), or 120/121 and 273..280 not moving before 510 (then 57*12 = 684 needs
+ *   insn_count <= 684). Tried: pointer h = &d80 at 6 places (264-700: h set before the arm is used by the C arm or
+ *   stops being movable), h = &d80 copy after the first call (cse1 folds it into 258: 16, same numbers), switch on st[0xE]
+ *   (16, same), a do { } while (0) between the condition and the st==3 test (LOOP_END ends cse1's block, the arm reloads
+ *   the row constants: 258 life 19 and moves in pass 1, but the extra movables reshuffle allocation: 676), mat assigned
+ *   after v30.x/.y (16, mat life 13-15 moves in pass 1 after the floats), after v30.z (696, mat never moves).
+ * - k-loop 0038CF68(&db0, &db0, 1.0f) rows: sched2 ready list at that cycle is 1204 (f12) < 1200 (a0) < 1202 (a1); a1
+ *   wins on priority (output dep into the D_001425C0 reload that reuses $a1), a0 then beats f12 on luid. Retail needs
+ *   f12 ranked above a0. Callee return type f32: 16 (same); void * / s32 / u8 *: 27.
+ * - One root cause would explain two residues at once: if retail's pass 1 did NOT hoist the row constants
+ *   (273/274 D_001425C0, 277/278 D_L01_002C5600, 280 0xf0 and their ~7 matched copies), then (a) T at 510 stays >= 57
+ *   and 258 (life 12) can move in pass 1 if insn_count <= 684 or 120/121 do not move, and (b) the copies in the C arm
+ *   and k loop stay as local HIGH/LO_SUM/li insns at sched1 (reload rematerializes the hoisted ones after sched1, same
+ *   final code), lengthening the &db0 PRE pseudo's doubled live range: i beats &db0 for $s7 once ~13 such insns sit in
+ *   &db0's range (116/(572+k) > 76/(358+2k) for k > 12.5), without the do-while(0). The constants can only stay unmoved
+ *   if cse1 carries the after-matrix check's regs out of their block (maybe_never + !reg_in_basic_block_p with the
+ *   pre-gcse REGNO_LAST_UID); 66-3k never drops below 43 before 273, so "not desirable" is impossible. Next: find the
+ *   source shape of the after-matrix effect block (same code as the %22 arm's, likely one helper) that lets cse1's
+ *   path reach the next row test.
+ */
+/* k9/a4 retake3 (2026-12-10): 16 diff at all 34 places (was 31), same line and cut as below.
+ * The i vs &db0 priority race is settled by a do { } while (0) around the %11 arm's i++ (rac2
+ * src/pal/game/0034F068-menu-g8.c is the precedent: loop notes make flow weight the ref one loop
+ * level deeper). i's refs go 29 -> 31: 4*31/572 = 0.2168 beats the &db0 PRE pseudo's 4*19/358 = 0.2123,
+ * so i takes $s7 and &db0 $fp as in retail. A sweep of the same do-while at every statement boundary
+ * of every i++ arm (29 spots) gives 16 only in the %11 arm; 26 before the k loop; 39-694 elsewhere.
+ * Left (16):
+ *  - %11 arm (4 rows, caused by the do-while): its LOOP_END note makes the rand call a sched1 barrier
+ *    (haifa sched_analyze_insn: reg_pending_sets_all), so the PRE copy idx-1 (r641) can no longer issue
+ *    beside the call; it ties with the 0xb pseudo after it and loses on priority, so reload takes a0 for
+ *    idx instead of v1. do { i++; r = rand(); } while (0): 35; do-while after the if: 43.
+ *  - preheader (8 rows): retail hoists sp+0x80 (&d80, the st==3 arm's pseudo, life 12, savings 1) before
+ *    sp+0x40 (m40/mat). The spill slots (0x40 -> 0xEC, 0x80 -> 0xF0) follow regno order and match; the
+ *    a1/v0 reload regs follow the preheader order, so retail moved 0x80 in loop pass 1 and 0x40 in pass 2.
+ *    loop.c move_movables: threshold = 1 + n_non_fixed_regs (~66, call loop), -3 per moved insn
+ *    (forced ones too), moved iff threshold*savings*lifetime >= insn_count (690 in pass 1, 615 in pass 2).
+ *    Ours: 0x40 moves in pass 1 (life 27), 0x80 only in pass 2 (at T ~39: 39*12 < 690). For retail's order
+ *    0x80 needs savings*life >= ~17 at pass 1 (or <= 2 moves before it), and 0x40 life 10-12 (pass 2 only;
+ *    mat assigned after the v30 calls gives life 10 = never hoisted, 697). A scoped pointer to d80 set
+ *    early is cprop'd away by gcse (694). No source form found that combines the 0x80 movable.
+ *  - k-loop preheader (2 rows): the D_001A4BE0 high (local qty, life 1-2) takes v0 before the
+ *    D_L01_001EEA80 high (life 18, born first, lo_sum = biv init at the end), which gets a0; retail v0.
+ *    Swapping the k-loop comparison operands moves 1A4BE0 first but the overlap stays (17).
+ *  - k-loop func_0038CF68(&db0, &db0, 1.0f) (2 rows): sched2 issues a1, a0 then f12, retail a1, f12, a0
+ *    (a0 into the jal slot). Same in the 31 draft.
+ */
 /* func_L01_00304C48 (2900 B, 34 places): NOT matched. w11b (2026-12-02): 31 diff at all 34 places (was 608), 725 vs 725 insns.
  * Line: needs a FILE CUT at 0x304C48..0x3057A0 with "-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2"
  * (S mode; N mode with vf0-vf2 is 652). func_L01_003057A0 is 49 diff under that line: keep it on the N line in its own
@@ -303,7 +379,10 @@ void func_L01_00304C48(u8 *self) {
                             }
                     }
                 } else {
-                    i++;
+                    /* do-while(0): rac2 src/pal/game/0034F068-menu-g8.c precedent (loop notes deepen i's refs) */
+                    do {
+                        i++;
+                    } while (0);
                     if (func_0013D3E0() % 11 == 0) {
                         func_L01_00306628((s32)self, &D_L01_001EAA00.v20.x, &v10, &v30);
                     }

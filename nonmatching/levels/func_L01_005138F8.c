@@ -1,3 +1,50 @@
+/* k9 a5 retake4 continuation (2026-12-10): still 53 (b1's draft below, unchanged; this file now carries it).
+   Of the 53 rows only 15 are real; the rest are branch offsets after the tail, which is 2 words short.
+   - The rows at the second is_weapon test (mult/addu/lbu registers, beqz against beql) come from global
+     priorities. The row address (reg 431, 6 refs over 5 insns at -dl) loses to the is_weapon byte (433, 6 refs
+     over 3 insns), so is_weapon takes $v0 and the address $v1. Retail has them the other way round. The
+     product's register is a reload scratch of *mul_acc_si_r5900 (four scratch clobbers), so its $a0 against
+     retail's $v1 follows from that. A `row` pointer for the guard, the inline and the level test (three
+     placements), or `!is_weapon` as the guard: all 53, with the same code.
+   - Tail: retail's `move $v1, $v0` before the slti means the func_L01_00418D48 result survived combine as a
+     pseudo that did not get $v0. None of these gave the move:
+     - the result assigned to level_cap, i, k, nano, t or max_health, or to a new local (s32, long, s8, s16 or
+       u8). A u8 target gives andi + sltiu (49). s8, s16 and max_health (addressable, stored to the stack)
+       give 15 only because they add exactly two words, which realigns the offsets; that is no progress;
+     - s8, u8, s16, u16 or u32 as the callee's return type (all 53, and s64 does not compile: "unsupported
+       wide integer operation");
+     - an inline gun_ok(e, item) returning s32 or u8, with an if/return or an r variable (53);
+     - an inline lvl_ok(lv) or lvl_lt(lv) around the result (51, 53);
+     - `<= 1` or `2 >` in place of `< 2` (53), the arms swapped with `!= 0 && >= 2` (58), `t = 0` set before
+       the test (78), `t = 1` set before the test (75), and an else-if or nested if around the call (52, 53).
+*/
+/* b1 retake3, later (2026-12-10): 53 check.py diff in level 01, 13 aligned rows. On top of the 62 form below:
+   the D_L01_001DFD34[1] = 1 / func_L01_004C94C0 / D_L01_001DC088 = 50 / D_L01_001DFD34[1] = 0 arm wrapped in
+   do { ... } while (0) (a statement macro; rac2 precedent src/pal/game/0034F068-menu-g8.c: the loop notes
+   deepen REG_N_REFS), and only the SECOND ok test as `ok != 1`. flow weights refs by loop depth, so the store
+   inside the phony loop counts more, and one compare is enough to give the 1 priority over the base. The
+   first ok test is `!ok` again and now has retail's andi 0xff + bnez. Wrapping only the store: 105; wrap with
+   the first test as `ok != 1`: 62; wrap with no `!= 1`: 103. Left: the second ok test (bnel against $s7, retail
+   andi + beql $zero; the offsets after it move by 2 words), the madd-row registers at the second is_weapon
+   test, beqz/beql there, and retail's move $v1,$v0 before slti. */
+/* b1 retake3 (2026-12-10): 62 check.py diff in level 01 (was 76), 17 aligned rows (was 37; scratch al.py).
+   Changes from the 76 draft: a1's `static __inline__ is_weapon_5138F8(e) { return e->is_weapon != 0; }` in
+   the level >= 2 value (retail's branchy value and second is_weapon test stay), and both ok tests written
+   `ok != 1` (u8, s8 or s32 ok, or testing t directly, all give 62).
+   Why it works (-dL/-df dumps): the item loop has 158 insns and a call, so loop.c's threshold is about
+   1 + n_non_fixed_regs minus 3 per insn already moved, and a lone `D_L01_001DFD34[1] = 1` (life 1,
+   savings 1) is "not desirable". Each `ok != 1` forces a 1 into a pseudo that combine_movables matches
+   with the store's 1 (savings and lifetimes add), so loop.c hoists it. Global then has to prefer it over the
+   hoisted D_L01_002C5600 base (reg 470: refs 5 over 139 insns, priority 2*5/139): with both tests it has refs
+   7 over 142 insns and gets $s7, the base gets no register and reload rematerialises it at each use with
+   lui/addiu/mtlo/madd. That is retail's prologue to the loop ($s7 = 1, $s5 = 50, $fp = 240) and its madd
+   sites. One `ok != 1` alone: refs 5, it loses to the base (103). A dead partner store (an existing local,
+   `((s32 *)&velocity)[0] = 1` overwritten at once) also hoists it but loses the same way (103), so retail's
+   1 had at least two in-loop references at flow1 that are gone from the final code.
+   Left: the two ok tests are beq/bnel against $s7 here; retail has andi 0xff + bnez/beql $zero (its
+   compare is against 0 but it still had the extra refs). Then the madd row registers (mult $a0 against
+   $ac3, $v1/$v0 swapped around the is_weapon reload), beqz where retail has beql with the move in the slot,
+   and retail's move $v1,$v0 before slti after func_L01_00418D48. */
 /* w16p (2026-12-03): 76 check.py diff at all 34 places (was 92 in level 01, 99-102 elsewhere; 81 aligned
    lines, was 93). The old 46 was a different metric and did not depend on a steering form.
    - D_L01_001DFD38 is D_L01_001DFD34[1] in small data, as func_L01_003D0D48 declares it. Small data at
@@ -112,6 +159,10 @@ extern void func_L01_0046C470(Vec4 *pos, f32 *velocity, s32 colour, s32 life, u8
    at D_001426B0, plus the levels his XP reaches), the Nano-pak's refill below a tenth of it,
    and each gun's level-up by XP: in hand and on the ground through weapon_upgrade_start, else
    at once with weapon_level_message. Sixty frames between (level_up_cooldown). */
+static __inline__ s32 is_weapon_5138F8(W_5138F8 *e) {
+    return e->is_weapon != 0;
+}
+
 void func_L01_005138F8(void) {
     s32 max_health;
     s32 i;
@@ -235,10 +286,12 @@ void func_L01_005138F8(void) {
                 continue;
             }
             if (item != 0x7F && item != 9) {
-                D_L01_001DFD34[1] = 1;
-                func_L01_004C94C0(item, ((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].next_row);
-                D_L01_001DC088 = 50;
-                D_L01_001DFD34[1] = 0;
+                do {
+                    D_L01_001DFD34[1] = 1;
+                    func_L01_004C94C0(item, ((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].next_row);
+                    D_L01_001DC088 = 50;
+                    D_L01_001DFD34[1] = 0;
+                } while (0);
             } else {
                 func_L01_00418C90(item, 0);
                 func_L01_00419318(item);
@@ -251,7 +304,7 @@ void func_L01_005138F8(void) {
             if (((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].is_weapon == 0) {
                 continue;
             }
-            if (((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].is_weapon == 0 || ((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].level < 2) {
+            if (!is_weapon_5138F8(&((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]]) || ((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].level < 2) {
                 t = 0;
             } else {
                 t = 1;
@@ -266,7 +319,7 @@ void func_L01_005138F8(void) {
                 t = 1;
             }
             ok = t;
-            if (!ok) {
+            if (ok != 1) {
                 continue;
             }
         }

@@ -1,55 +1,95 @@
-/* Wave 13 (r28, 2026-11-28) replaces the earlier draft of this function (k4 Sonnet first pass). */
-/* w6c (2026-11-30): D_001A5810 as a struct with a u8 bA4[] member, read as D_001A5810.bA4[p->idx] (the form of the
- * matched func_L39_00656F28 and func_L39_006487E8): retail's lui/addiu, addu idx, lbu 0xA4 now match (506 -> 501).
- * Left: the register allocation (p in $fp where retail has $s6) and the spill slots below. */
-/* PAL near miss (wave 13 r28, 2026-11-28): 506 diff under the file's line (the k4 draft below was 597). Changed: the
- * D_001A5810 test is a byte-offset access ((D_001A5810 + p->idx)[0xA4]: retail adds idx unscaled, the draft's 0xA5-byte
- * struct gave a mult), and obj + 0x5C8 is written in both calls of the first if/else (retail computes it in the bnez
- * delay slot instead of keeping it in a saved register). Still different: retail folds 0xA4 into the lbu, not into
- * the symbol (3 wordings tried, all fold); register allocation (p in  with the loop-1 next value in , ours
- * the reverse) and the spill slots (&D_L39_0024BD48[pl] 0x28, pl*4 0x70, &c0/&c1/&c2 0x54/0x58/0x60; ours
- * 0x2C/0x34/0x5C..0x64); later retail keeps obj + 0x5C8 / 0x5F8 in / across calls. Contract: this block comes
- * before func_L39_006068A0's, which declares func_L39_0061BF38 as returning P_006068A0 * and D_L39_0024BD48 as
- * R_006068A0 **[]; the u8 * / R_00605EF8 forms here conflict with those, so an exact version needs those typedefs
- * (or the declarations) above this function. */
-/*
- * func_L39_00605EF8 -- k4 Sonnet first pass, 2472 B (618 instructions), shared at 15 places (39:00605EF8 ... 53:004DE7F8).
- * Result: NEAR, far. `tools/check.py scratch/f.c func_L39_00605EF8` (file flags `-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as`):
- * 597 diff of 618 positional, about 36% of retail's instructions in common by LCS (623 of mine). Shape and every call are right,
- * register allocation, spill slots and some CSE'd addresses are not.
- * What the function is: per-player (arg1) HUD refresh of the multiplayer object (arg0, same family as func_L39_006068A0 just below in
- * this file): sets the colour/alpha words (func_L39_006010E0 returns the word pointer; every write is `(*r & 0xFFFFFF) | hi`), switches
- * the 8 slot widgets on/off from the 0x1C-byte records `**D_L39_0024BD48[pl]` (w0 at +0, id at +0x18), reads two protected values
- * (DecB 0x81/D_L39_0049C340 at p+id+0x1A62 in loop 1, Dec2 0xD1/D_L39_00483A00 at p+id+0x1A52 and p+0x1A41 in loop 2: helpers as in
- * docs/game/protected-values.md and src/levels/shared/L39_005DADF8.c), then fades slots by `hi >> 24`, clamps two alphas with the
- * min of a third, and counts down obj+0xB38 to switch the widgets off (func_003AD590 x6 then func_L01_004CF3A0 x6).
- * Differences, in order of importance for the next attempt:
- *  1. Frame: retail 0xD0 (mine 0xD0 too after splitting the two locals sets), but retail keeps `p` in $s6, the loop-1 counter in $s2 and
- *     the next counter value in $fp (`addiu $fp,$s2,1` before the body; `move $s2,$fp` at the end), the player-record array pointer
- *     `&D_L39_0024BD48[pl]` in a stack slot 0x28 (sp28) and `pl*4` in 0x70, and the three `&c0/&c1/&c2` addresses in 0x54/0x58/0x60
- *     (stored before the first branch AND again after it). Mine puts p in $fp and reloads D_L39_0024BD48[pl] each time. Tried a
- *     `R ***rp = &D_L39_0024BD48[pl]` local for loop 1 and a second one for the body (h2 variant): no gain. The `i+1` in $fp suggests the
- *     original loop was `for (i = 0; i < 8; i = n)`-like with a named next value, or the loop var is used by an inline.
- *  2. `mult` operands: retail loads the stride constants into registers (`addiu $a1,$zero,0x1C ; mult $s1,$s2,$a1`; `addiu $a2,0x30`), as mine
- *     does for most, but the register choice follows from (1).
- *  3. Loop 2 (`prev = i-1 < 0 ? 7 : i-1` as slt/movz) and the tail (min of two alphas via sltu/movn) are in the right shape.
- *  4. The discarded Dec2 of p+0x1A41 (retail keeps the whole decode loop and the divu; value unused) is reproduced by calling the inline
- *     without using the result; not yet compared in detail.
- * Prototypes (confidence high; names via config/levels/functions.tsv column 7): func_003AAF00(void*,s32)=00601128, func_003AB988(void*,s32,s32)=00601C60,
- * func_003AB530(void*,s32,s32)=006017A0, func_003ABBE0/BE8(void*,s32)=00601EB8/EC0, func_003AD590(void*,s32)=00603FE8,
- * func_L01_004CF3A0(void*)=00603F40, func_L01_004CF498(void*,s32)=00604038, func_L01_004D25D0=00607488 (2 real args; its a2 is leftover),
- * func_L39_00648AE0(u8*,s32). E_00605EF8 is the 0x80-byte D_L39_0049C890 record (b8 flag, h1E, b21 index).
- * Next steps: iterate on (1) first (name the player-record pointer and the loop-next value, try `R **rec = *rp` hoisted), then diff by block.
- * Profile: -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as. Check: ~/RACSwarm/k4-check.sh with this file as the snippet body.
+/* k9 b12 retake4 (2026-12-10): 282 -> 270 (level 39; 173 -> 164 rows of a macro-normalised difflib alignment).
+ * Change: loop 2's flag test written directly, `if (id > 0 && D_L39_0049C890[id].b8 != 0)` (no `f` local), with the
+ * h1E test re-reading (*D_L39_0024BD48[pl])[k].id as retail does after the call. Measured all 64 combinations of six
+ * loop-2 spellings (slot pointer, id local, pp local, f local, re-read id in the h1E test, rac2's
+ * `prev = k; prev--; if (prev < 0) prev = 7;`): this is the only one below 282; the rac2 prev form is retail's exact
+ * code there but costs 30-60 positional rows in every combination.
+ * Allocation numbers (-dl/-dg): pl = reg 117, 14 refs / 465 insns -> 3*14/465 = 0.090; p = reg 118, 7 / 200 -> 0.070,
+ * with loop.c's two hoisted loop-2 constants (regs 518 0.085, 420 0.084) in between. Retail gives p $s6 and pl $s7,
+ * i.e. p first: p needs one more ref (8 -> 0.12) or pl <= 10 refs. Retail's loop 2 has no hoisted constants (0x1C,
+ * 0x3C, 0xD1, D_L39_0049C890 rebuilt in the loop; k+1 computed at the top; (slotWord >> 24) spilled at 0x74), which
+ * also removes regs 518/420 from global's list; so the loop.c threshold for loop 2 (a bigger body at loop time, cf.
+ * the gcse table note below) is the first thing to move. */
+/* k9 b2 retake3 (2026-12-10): still 282 (all 15 places, file line). Pass research, for the next holder:
+ *  - rac2's twin func_0034CEA0 (src/game/0034CEA0-menu-g8.c, UpdateItemStatusHud) only matches with eleven
+ *    per-unit compiler rules (rac2 docs/build/compiler-notes.md "Eleven rules of func_0034CEA0"), among them
+ *    fitted PRE hash offsets/table size (-frac2-gcse-hash-fp-54/-parm-85/-415) and
+ *    -frac2-equiv-const-keep-length (update_equiv_regs not doubling a constant pseudo's live length), and is a
+ *    FAKEMATCH unit. The spill-slot rows here are the same PRE bucket-order symptom, so stock SN cc1 may not
+ *    reach retail's order from any C: treat item 1 below as possibly toolchain work, not spelling.
+ *  - Dead-insn probe (diagnostic only, never commit): +20..+48 loop-carried dead pairs in loop 1 move the
+ *    table from 313 towards retail's ~352 buckets but only take 282 -> 262 (slot rows 92 -> 72); in loop 2 or
+ *    the colour loop they perturb loop.c and give 333-370. So the table size alone does not decide it.
+ *  - Retail's loop 2 looks untouched by loop.c: 0x1C/0x3C reloaded in the loop, k*0x1C by mult each time,
+ *    0xFFFFFF and (slotWord >> 24) << 24 computed in the loop's last block and reused after it, only
+ *    &D_L39_0024BD48[pl] ($fp) outside (PRE can hoist that one; constants are not gcse expressions). Here
+ *    loop.c pass 1 moves five invariants (regs 420/429/450/512/518; the loop is 187 real insns and the
+ *    threshold test passes with T >= 5), so retail's loop 2 was not a loop.c loop at all (multiple entry
+ *    points, or not a syntactic loop). Written as `k = 0; loop2: ... if (++k < 8) goto loop2;` (experiment
+ *    only; a goto loop has no precedent) the loop-2 code takes retail's shape (constants and srl in the
+ *    loop, 0x74 spill) but the whole function goes to 344. -fno-thread-jumps and -fno-gcse on the line
+ *    leave 282 unchanged; -fno-rerun-loop-opt 318, -fno-strength-reduce 339 (diagnostics only).
  */
+/* func_L39_00605EF8 -- k9 a3 redraft (2026-12-10): 282 diff at all 15 places under the file's line
+ * (-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as); the w6c draft it replaces was 501.
+ * Shape is rac2's UpdateItemStatusHud (rac2 src/game/0034CEA0-menu-g8.c, without its FAKEMATCH sites):
+ * H_00605EF8 is the HUD object, slots[] at 0x664 (0x30), slotColors[] at 0x2BC (0x3C), hide[] at 0x7E8 (0x88).
+ * What closed diffs (501 -> 282):
+ *  - struct HUD with array members (`&self->slots[i]`): retail's `mult; addiu 0x664; addu self` order.
+ *  - a separate counter per loop (i, j, k): with one shared `i`, loop.c strength-reduces loop 1, retail does not.
+ *  - the decode helpers take `Enc *` (`u8 *q = &e->key`), as matched func_L39_005DAEB8: retail's
+ *    `lbu; bnel; lbu` reload of the key and the zero path laid out first; no outer `if (*q)` test.
+ *  - the clamp is `if (v >= 4) v = 3;` (slti/movz), `sel` reuses the 0x478 variable (movz $s0).
+ *  - a block-local `s32 *c` per colour update (retail uses $v0 directly, no `move $a2, $v0`).
+ *  - `hi`/`col` declared in a block after loop 1: retail's spill slots 0x28 (&D[pl]), 0x2C (hi), 0x30 (col)
+ *    are in pseudo order, so both are block-scoped variables created after loop 1's temporaries.
+ *  - loop 2's `if (k == 0) prev = 7;` keeps a jump in the loop at loop.c time, so `(hi >> 24)` is no longer
+ *    hoisted (retail computes it in the loop and spills it at 0x74). Retail's own code tests prev
+ *    (`slt -1, prev; movz prev, 7`); `if (prev < 0) prev = 7;` gives that exact code but 333 diff.
+ * Still different:
+ *  1. gcse's hash table is bigger in retail: the order of the obj+N spill slots (0x34..0x6C) fits a table of
+ *     351-353 buckets for retail, 313-314 here (brute-forced over (C + N) mod S). gcse sizes it from max_cuid,
+ *     so retail's function has roughly 70-150 more RTL insns at gcse time than this draft, with the same final
+ *     code. Find that source (dead or later-merged code, a bigger helper) and most slot rows follow.
+ *  2. loop 2: loop.c still hoists 0x1C, 0x3C, D_L39_0049C890 (+0x1E folded into the h1E load) out of loop 2,
+ *     retail hoists only &D_L39_0024BD48[pl] ($fp). Consistent with (1): a bigger loop body at loop.c time.
+ *  3. pl in $s6 and p in $s7 (retail the reverse): pl's priority (14 refs over 465 insns) beats p's (7/200);
+ *     one more use of p would flip it.
+ *  4. Colour loop: retail `sll $s3; move $s4, $s3`, here `sll $s4; move $s3, $s4` (alpha2 vs the loop copy).
+ * Contract for landing: this block comes before func_L39_006068A0's, which declares func_L39_0061BF38 as
+ * returning P_006068A0 * and D_L39_0024BD48 as R_006068A0 **[]; hoist one set of those declarations.
+ * Check: ~/RACSwarm/k9/ck1.sh with this file as the snippet. */
 #include "common.h"
-
-/* localdecomp:start func_L39_00605EF8 */
-typedef struct { s32 w0; u8 pad4[0x14]; s32 id; u8 pad1C[0]; } R_00605EF8;
-typedef struct { u8 pad[0x2544]; s32 idx; } P_00605EF8;
+typedef struct { s32 w0; u8 pad4[0x14]; s32 id; } R_00605EF8;
+typedef struct { u8 key; } Enc_00605EF8;
+typedef struct { u8 pad[0x478]; s32 w478; u8 pad47C[0x1A41 - 0x47C]; Enc_00605EF8 h1A41; u8 pad1A42[0x10]; Enc_00605EF8 h1A52[0x10]; Enc_00605EF8 h1A62[0x10]; u8 pad1A72[0x2544 - 0x1A72]; s32 idx; } P_00605EF8;
 typedef struct { u8 pad0[8]; u8 b8; u8 pad9[0x15]; s16 h1E; u8 pad20[1]; s8 b21; u8 pad22[0x5E]; } E_00605EF8;
 typedef union { u8 b[8]; u32 w[2]; u16 h[4]; } Buf_00605EF8;
-extern u8 *func_L39_0061BF38(s32);
+typedef struct { u8 d[0x30]; } W30_00605EF8;
+typedef struct { u8 d[0x3C]; } W3C_00605EF8;
+typedef struct { u8 d[0x88]; } W88_00605EF8;
+typedef struct {
+    u8 limit[0xD0];
+    u8 ammoIcon[0x40];
+    u8 selectedIcon[0x134];
+    u8 background[0x3C];
+    u8 alphaSource[0x3C];
+    W3C_00605EF8 slotColors[8];
+    u8 pad49C[0x5C8 - 0x49C];
+    W30_00605EF8 w5C8;
+    W30_00605EF8 w5F8;
+    u8 prompt[0x3C];
+    W30_00605EF8 slots[8];
+    u8 pad7E4[4];
+    W88_00605EF8 hide[6];
+    u8 padB18[0xB38 - 0xB18];
+    s32 hideTimer;
+    s32 hidden;
+    u8 selectionMode;
+    u8 padB41[3];
+    s32 selected;
+} H_00605EF8;
+extern P_00605EF8 *func_L39_0061BF38(s32);
 extern R_00605EF8 **D_L39_0024BD48[] __attribute__((section(".sdata")));
 extern E_00605EF8 D_L39_0049C890[];
 typedef struct { u8 pad[0xA4]; u8 bA4[4]; } G_00605EF8;
@@ -60,7 +100,7 @@ extern u8 *D_L39_00242A50;
 __asm__(".extern D_L39_00242A50, 16");
 extern s32 *func_L39_006010E0(void *);
 extern void func_L39_00602258(s32, s32, u32 *, u32 *, u32 *);
-extern s32 func_L39_00648AE0(u8 *, s32);
+extern s32 func_L39_00648AE0(P_00605EF8 *, s32);
 extern void func_003AAF00(void *, s32);
 extern void func_003AB988(void *, s32, s32);
 extern void func_003AB530(void *, s32, s32);
@@ -71,8 +111,9 @@ extern void func_003AD590(void *, s32);
 extern void func_L01_004CF498(void *, s32);
 extern u8 *func_L01_004D25D0(u8 *, s32);
 
-static inline u16 DecB_00605EF8(u8 *q) {
+static __inline__ u16 DecB_00605EF8(Enc_00605EF8 *e) {
     Buf_00605EF8 buf;
+    u8 *q = &e->key;
     u32 a;
     u32 b;
     s32 n;
@@ -98,8 +139,9 @@ static inline u16 DecB_00605EF8(u8 *q) {
     return buf.h[2];
 }
 
-static inline u16 Dec2_00605EF8(u8 *q) {
+static __inline__ u16 Dec2_00605EF8(Enc_00605EF8 *e) {
     Buf_00605EF8 buf;
+    u8 *q = &e->key;
     u32 a;
     u32 b;
     s32 n;
@@ -125,173 +167,174 @@ static inline u16 Dec2_00605EF8(u8 *q) {
     return buf.h[2];
 }
 
-void func_L39_00605EF8(u8 *obj, s32 pl) {
-    u8 *p;
+void func_L39_00605EF8(H_00605EF8 *self, s32 pl) {
+    P_00605EF8 *p;
     s32 i;
-    s32 sel;
     s32 prev;
     u32 c0, c1, c2;
-    u32 col;
-    u32 hi;
-    u32 alpha;
-    u32 s0, s1, s2;
-    u8 *e;
-    u8 *a;
-    s32 *r;
-    s32 t;
+    u32 w;
+    u32 alpha, alpha2, limit;
+    s32 sel;
+    E_00605EF8 *e;
+    W3C_00605EF8 *widget;
 
     p = func_L39_0061BF38(pl);
     if (D_L39_0024BD48[pl] != 0 && p != 0) {
-        if (D_001A5810.bA4[((P_00605EF8 *)p)->idx] == 0) {
-            func_003AAF00(obj + 0x5C8, 1);
-            func_003AAF00(obj + 0x5F8, 0);
+        if (D_001A5810.bA4[p->idx] == 0) {
+            func_003AAF00(&self->w5C8, 1);
+            func_003AAF00(&self->w5F8, 0);
         } else {
-            func_003AAF00(obj + 0x5C8, 0);
-            func_003AAF00(obj + 0x5F8, 1);
+            func_003AAF00(&self->w5C8, 0);
+            func_003AAF00(&self->w5F8, 1);
         }
         for (i = 0; i < 8; i++) {
             if ((*D_L39_0024BD48[pl])[i].w0 == 0) {
-                func_003AAF00(obj + i * 0x30 + 0x664, 0);
+                func_003AAF00(&self->slots[i], 0);
             } else {
-                e = obj + i * 0x30 + 0x664;
-                func_003AAF00(e, 1);
-                func_003AB988(e, (*D_L39_0024BD48[pl])[i].w0, 0);
+                func_003AAF00(&self->slots[i], 1);
+                func_003AB988(&self->slots[i], (*D_L39_0024BD48[pl])[i].w0, 0);
             }
-            func_003AAF00(func_L01_004D25D0(D_L39_00242A50 + 0x1FCA8, pl) + i * 0x3C, 0);
+            func_003AAF00((W3C_00605EF8 *)func_L01_004D25D0(D_L39_00242A50 + 0x1FCA8, pl) + i, 0);
             if ((*D_L39_0024BD48[pl])[i].id > 0) {
-                u32 d0 = 0, d1 = 0, d2 = 0;
-                func_L39_00602258(pl, (*D_L39_0024BD48[pl])[i].id, &d0, &d1, &d2);
-                r = func_L39_006010E0(obj + i * 0x30 + 0x664);
-                *r = (*r & 0xFF000000) | (d2 & 0xFFFFFF);
-                e = func_L01_004D25D0(D_L39_00242A50 + 0x1FCA8, pl) + i * 0x3C;
-                func_003AAF00(e, 1);
-                func_003AB530(e, d0, d1);
-                func_003ABBE0(e, 100);
-                func_003ABBE8(e, 100);
+                u32 x = 0, y = 0, color = 0;
+                func_L39_00602258(pl, (*D_L39_0024BD48[pl])[i].id, &x, &y, &color);
+                {
+                    s32 *c = func_L39_006010E0(&self->slots[i]);
+                    *c = (*c & 0xFF000000) | (color & 0xFFFFFF);
+                }
+                widget = (W3C_00605EF8 *)func_L01_004D25D0(D_L39_00242A50 + 0x1FCA8, pl) + i;
+                func_003AAF00(widget, 1);
+                func_003AB530(widget, x, y);
+                func_003ABBE0(widget, 100);
+                func_003ABBE8(widget, 100);
                 if (D_L39_0049C890[(*D_L39_0024BD48[pl])[i].id].b8 != 0) {
-                    func_003ABBE0(e, 5);
-                    {
-                        u8 *q = p + (*D_L39_0024BD48[pl])[i].id + 0x1A62;
-                        s16 v;
-                        if (*q != 0) {
-                            v = DecB_00605EF8(q);
-                        } else {
-                            v = 0;
-                        }
-                        func_003ABBE8(e, v >= 4 ? 3 : v);
+                    s16 v;
+                    func_003ABBE0(widget, 5);
+                    v = DecB_00605EF8(&p->h1A62[(*D_L39_0024BD48[pl])[i].id]);
+                    if (v >= 4) {
+                        v = 3;
                     }
+                    func_003ABBE8(widget, v);
                 }
             }
         }
     }
-    s0 = *(s32 *)(p + 0x478);
-    if (func_L39_00648AE0(p, s0) != 0) {
-        e = (u8 *)&D_L39_0049C890[D_L39_0049C890[s0].b21];
+    sel = p->w478;
+    if (func_L39_00648AE0(p, sel) != 0) {
+        e = &D_L39_0049C890[D_L39_0049C890[sel].b21];
     } else {
-        e = (u8 *)&D_L39_0049C890[s0];
+        e = &D_L39_0049C890[sel];
     }
-    sel = (((E_00605EF8 *)e)->h1E == 0) ? 0 : s0;
-    if (obj[0xB40] != 0) {
-        sel = *(s32 *)(obj + 0xB44);
+    if (e->h1E == 0) {
+        sel = 0;
+    }
+    if (self->selectionMode != 0) {
+        sel = self->selected;
     }
     c0 = 0;
     c1 = 0;
     c2 = 0;
     func_L39_00602258(pl, sel, &c0, &c1, &c2);
-    *func_L39_006010E0(obj + 0x110) = c2;
-    func_L01_004CF498(obj + 0x7E8, 1);
-    func_L01_004CF498(obj + 0x870, 1);
-    func_L01_004CF498(obj + 0x8F8, 1);
-    func_L01_004CF498(obj + 0x980, 1);
-    func_L01_004CF498(obj + 0xA08, 1);
-    s1 = *(u8 *)((u8 *)func_L39_006010E0(obj + 0x664) + 3) << 24;
-    for (i = 6; i >= 0; i--) {
-        r = func_L39_006010E0(obj + 0x694 + (6 - i) * 0x30);
-        *r = (*r & 0xFFFFFF) | s1;
+    *func_L39_006010E0(self->selectedIcon) = c2;
+    func_L01_004CF498(&self->hide[0], 1);
+    func_L01_004CF498(&self->hide[1], 1);
+    func_L01_004CF498(&self->hide[2], 1);
+    func_L01_004CF498(&self->hide[3], 1);
+    func_L01_004CF498(&self->hide[4], 1);
+    w = *func_L39_006010E0(&self->slots[0]);
+    alpha2 = (w >> 24) << 24;
+    {
+    s32 j;
+    for (j = 1; j < 8; j++) {
+        {
+            s32 *c = func_L39_006010E0(&self->slots[j]);
+            *c = (*c & 0xFFFFFF) | ((w >> 24) << 24);
+        }
     }
-    r = func_L39_006010E0(obj + 0x5C8);
-    *r = (*r & 0xFFFFFF) | s1;
+    }
+    {
+    u32 slotWord;
+    u32 col;
+
+    {
+        s32 *c = func_L39_006010E0(&self->w5C8);
+        *c = (*c & 0xFFFFFF) | alpha2;
+    }
     col = 0x331465B7;
-    r = func_L39_006010E0(obj + 0x5F8);
-    *r = (*r & 0xFFFFFF) | s1;
-    func_L01_004CF498(obj + 0xA90, 1);
-    hi = *func_L39_006010E0(obj + 0x2BC) & 0xFF000000;
-    for (i = 0; i < 8; i++) {
-        prev = i - 1;
-        if (prev <= -1) {
+    {
+        s32 *c = func_L39_006010E0(&self->w5F8);
+        *c = (*c & 0xFFFFFF) | alpha2;
+    }
+    func_L01_004CF498(&self->hide[5], 1);
+    slotWord = *func_L39_006010E0(&self->slotColors[0]) & 0xFF000000;
+    {
+    s32 k;
+    for (k = 0; k < 8; k++) {
+        prev = k - 1;
+        if (k == 0) {
             prev = 7;
         }
-        alpha = hi >> 24;
-        if (D_L39_0024BD48[pl] != 0) {
-            if ((*D_L39_0024BD48[pl])[i].w0 != 0) {
-                u8 *pp = func_L39_0061BF38(pl);
-                s32 id = (*D_L39_0024BD48[pl])[i].id;
-                s32 f = 0;
-                if (id > 0) {
-                    f = D_L39_0049C890[id].b8 != 0;
-                }
-                if (f != 0) {
-                    u8 *q = pp + id + 0x1A52;
-                    u16 v;
-                    if (*q != 0) {
-                        v = Dec2_00605EF8(q);
-                    } else {
-                        v = 0;
-                    }
-                    if (v == 0 && D_L39_0049C890[(*D_L39_0024BD48[pl])[i].id].h1E != 0) {
-                        *func_L39_006010E0(obj + prev * 0x3C + 0x2BC) = 0x70202080;
-                    } else {
-                        *func_L39_006010E0(obj + prev * 0x3C + 0x2BC) = col;
-                    }
-                    if (pp[0x1A41] != 0) {
-                        Dec2_00605EF8(pp + 0x1A41);
-                    }
+        if (D_L39_0024BD48[pl] != 0 && (*D_L39_0024BD48[pl])[k].w0 != 0) {
+            P_00605EF8 *pp = func_L39_0061BF38(pl);
+            s32 id = (*D_L39_0024BD48[pl])[k].id;
+            if (id > 0 && D_L39_0049C890[id].b8 != 0) {
+                if (Dec2_00605EF8(&pp->h1A52[id]) == 0 && D_L39_0049C890[id].h1E != 0) {
+                    *func_L39_006010E0(&self->slotColors[prev]) = 0x70202080;
                 } else {
-                    *func_L39_006010E0(obj + prev * 0x3C + 0x2BC) = col;
+                    *func_L39_006010E0(&self->slotColors[prev]) = col;
                 }
+                Dec2_00605EF8(&pp->h1A41);
+            } else {
+                *func_L39_006010E0(&self->slotColors[prev]) = col;
             }
         }
-        r = func_L39_006010E0(obj + prev * 0x3C + 0x2BC);
-        *r = (*r & 0xFFFFFF) | (alpha << 24);
-    }
-    r = func_L39_006010E0(obj + 0x244);
-    *r = (*r & 0xFFFFFF) | (alpha << 24);
-    s0 = *func_L39_006010E0(obj + 0x280) & 0xFF000000;
-    r = func_L39_006010E0(obj + 0x628);
-    *r = (*r & 0xFFFFFF) | s0;
-    s1 = *func_L39_006010E0(obj + 0xD0) & 0xFF000000;
-    s2 = *func_L39_006010E0(obj + 0x110) & 0xFF000000;
-    s0 = *func_L39_006010E0(obj) & 0xFF000000;
-    if (s0 < s1) {
-        s1 = s0;
-    }
-    r = func_L39_006010E0(obj + 0xD0);
-    *r = (*r & 0xFFFFFF) | s1;
-    if (s0 < s2) {
-        s2 = s0;
-    }
-    r = func_L39_006010E0(obj + 0x110);
-    *r = (*r & 0xFFFFFF) | s2;
-    t = *(s32 *)(obj + 0xB38);
-    if (t != 0) {
-        t--;
-        *(s32 *)(obj + 0xB38) = t;
-        if (t == 0 && *(s32 *)(obj + 0xB3C) != 1) {
-            *(s32 *)(obj + 0xB3C) = 1;
-            func_003AAF00(obj + 0x628, 0);
-            func_003AD590(obj + 0x7E8, -1);
-            func_003AD590(obj + 0x870, -1);
-            func_003AD590(obj + 0x8F8, -1);
-            func_003AD590(obj + 0x980, -1);
-            func_003AD590(obj + 0xA08, -1);
-            func_003AD590(obj + 0xA90, -1);
-            func_L01_004CF3A0(obj + 0x7E8);
-            func_L01_004CF3A0(obj + 0x870);
-            func_L01_004CF3A0(obj + 0x8F8);
-            func_L01_004CF3A0(obj + 0x980);
-            func_L01_004CF3A0(obj + 0xA08);
-            func_L01_004CF3A0(obj + 0xA90);
+        {
+            s32 *c = func_L39_006010E0(&self->slotColors[prev]);
+            *c = (*c & 0xFFFFFF) | ((slotWord >> 24) << 24);
         }
     }
+    }
+    {
+        s32 *c = func_L39_006010E0(self->background);
+        *c = (*c & 0xFFFFFF) | ((slotWord >> 24) << 24);
+    }
+    alpha = *func_L39_006010E0(self->alphaSource) & 0xFF000000;
+    {
+        s32 *c = func_L39_006010E0(self->prompt);
+        *c = (*c & 0xFFFFFF) | alpha;
+    }
+    alpha = *func_L39_006010E0(self->ammoIcon) & 0xFF000000;
+    alpha2 = *func_L39_006010E0(self->selectedIcon) & 0xFF000000;
+    limit = *func_L39_006010E0(self) & 0xFF000000;
+    if (limit < alpha) {
+        alpha = limit;
+    }
+    {
+        s32 *c = func_L39_006010E0(self->ammoIcon);
+        if (limit < alpha2) {
+            alpha2 = limit;
+        }
+        *c = (*c & 0xFFFFFF) | alpha;
+    }
+    {
+        s32 *c = func_L39_006010E0(self->selectedIcon);
+        *c = (*c & 0xFFFFFF) | alpha2;
+    }
+    if (self->hideTimer != 0 && --self->hideTimer == 0 && self->hidden != 1) {
+        self->hidden = 1;
+        func_003AAF00(self->prompt, 0);
+        func_003AD590(&self->hide[0], -1);
+        func_003AD590(&self->hide[1], -1);
+        func_003AD590(&self->hide[2], -1);
+        func_003AD590(&self->hide[3], -1);
+        func_003AD590(&self->hide[4], -1);
+        func_003AD590(&self->hide[5], -1);
+        func_L01_004CF3A0(&self->hide[0]);
+        func_L01_004CF3A0(&self->hide[1]);
+        func_L01_004CF3A0(&self->hide[2]);
+        func_L01_004CF3A0(&self->hide[3]);
+        func_L01_004CF3A0(&self->hide[4]);
+        func_L01_004CF3A0(&self->hide[5]);
+    }
+    }
 }
-/* localdecomp:end func_L39_00605EF8 */
