@@ -449,6 +449,10 @@ misses of that round.
 3. **Uninitialised reads** where retail reads an unset local: only with a rac2 precedent for the
    same pattern, cited in a comment. Precedent: rac2 `src/pal/game/002C19C0-flags.c`
    `part_update_fading_split_spark_pal` scales an unset stack struct in place.
+   **Dead stores** follow the same rule as a last resort: only when no live form can produce
+   retail's code (show which pass removes it) and a matched rac2 file uses a dead store for the
+   same effect, cited in a comment. Precedent: rac2 `src/pal/levels/06_notak/L06_00405FA8-hz.c`
+   (`velocity[2] = 0.0f;` gives the constant a second use); in rac3, `func_L05_0032A4D8`.
 4. **No permuter artifacts.** Reject duplicated calls in both branches, dead stores,
    uninitialised reads and casts that no human would write. Accept only plausible C.
 5. **No inline asm** except `.extern` hints, the helpers in `include/vu0.h` and `include/cpu.h`,
