@@ -758,6 +758,7 @@ boot_elf	func_00393A70	1	-
 boot_elf	func_00393BE8	1	-
 boot_elf	func_00393F38	1	-
 boot_elf	func_00394A00	1	-
+boot_elf	func_00395858	1	-
 boot_elf	func_00396658	1	-
 boot_elf	func_003967A0	1	-
 boot_elf	func_00396A70	1	-
@@ -2238,6 +2239,7 @@ frontbin	func_00393690	1	-
 frontbin	func_00393808	1	-
 frontbin	func_00393B58	1	-
 frontbin	func_00394620	1	-
+frontbin	func_00395478	1	-
 frontbin	func_00396278	1	-
 frontbin	func_003963C0	1	-
 frontbin	func_00396690	1	-
@@ -4251,6 +4253,7 @@ levels	func_L01_00363DD0	34	-
 levels	func_L01_00363E10	34	-
 levels	func_L01_00363E68	34	-
 levels	func_L01_00363E98	34	-
+levels	func_L01_00364180	0	level_01: D_L01_001DD764 is 0x001DD7A4 here, 0x001DD764 for func_L01_0035FCB8;level_02: D_L01_001DD764 is 0x001DD154 here, 0x001DD114 for func_L01_0035FCB8;level_03: D_L01_001DD764 is 0x001DD7C4 here, 0x001DD784 for func_L01_0035FCB8;level_04: D_L01_001DD764 is 0x001DD944 here, 0x001DD904 for func_L01_0035FCB8;level_05: D_L01_001DD764 is 0x001DDBF4 here, 0x001DDBB0 for func_L01_0035FCB8;level_06: D_L01_001DD764 is 0x001DD564 here, 0x001DD524 for func_L01_0035FCB8;level_07: D_L01_001DD764 is 0x001DD814 here, 0x001DD7D8 for func_L01_0035FCB8;level_08: D_L01_001DD764 is 0x001DD494 here, 0x001DD454 for func_L01_0035FCB8;level_09: D_L01_001DD764 is 0x001DD944 here, 0x001DD904 for func_L01_0035FCB8;level_10: D_L01_001DD764 is 0x001DD9B4 here, 0x001DD974 for func_L01_0035FCB8;level_11: D_L01_001DD764 is 0x001DD4D4 here, 0x001DD494 for func_L01_0035FCB8;level_12: D_L01_001DD764 is 0x001DD6C4 here, 0x001DD684 for func_L01_0035FCB8;level_13: D_L01_001DD764 is 0x001DD694 here, 0x001DD654 for func_L01_0035FCB8;level_14: D_L01_001DD764 is 0x001DDB74 here, 0x001DDB30 for func_L01_0035FCB8;level_16: D_L01_001DD764 is 0x001DDB84 here, 0x001DDB48 for func_L01_0035FCB8;level_17: D_L01_001DD764 is 0x001DD5D4 here, 0x001DD594 for func_L01_0035FCB8;level_18: D_L01_001DD764 is 0x001DD974 here, 0x001DD934 for func_L01_0035FCB8;level_19: D_L01_001DD764 is 0x001DDA34 here, 0x001DD9F4 for func_L01_0035FCB8;level_20: D_L01_001DD764 is 0x001DD6E4 here, 0x001DD6A4 for func_L01_0035FCB8;level_21: D_L01_001DD764 is 0x001DD504 here, 0x001DD4C4 for func_L01_0035FCB8;level_22: D_L01_001DD764 is 0x001DD6D4 here, 0x001DD694 for func_L01_0035FCB8;level_23: D_L01_001DD764 is 0x001DD3B4 here, 0x001DD374 for func_L01_0035FCB8;level_24: D_L01_001DD764 is 0x001DD7C4 here, 0x001DD784 for func_L01_0035FCB8;level_26: D_L01_001DD764 is 0x001DD824 here, 0x001DD7E4 for func_L01_0035FCB8;level_27: D_L01_001DD764 is 0x001DD3F4 here, 0x001DD3B4 for func_L01_0035FCB8;level_28: D_L01_001DD764 is 0x001DD114 here, 0x001DD0D4 for func_L01_0035FCB8;level_29: D_L01_001DD764 is 0x001DD4A4 here, 0x001DD464 for func_L01_0035FCB8;level_30: D_L01_001DD764 is 0x001DDD64 here, 0x001DDD24 for func_L01_0035FCB8;level_31: D_L01_001DD764 is 0x001DDBC4 here, 0x001DDB84 for func_L01_0035FCB8;level_32: D_L01_001DD764 is 0x001DD964 here, 0x001DD924 for func_L01_0035FCB8;level_33: D_L01_001DD764 is 0x001DDFE4 here, 0x001DDFA4 for func_L01_0035FCB8;level_34: D_L01_001DD764 is 0x001DDD34 here, 0x001DDCF4 for func_L01_0035FCB8;level_35: D_L01_001DD764 is 0x001DDCA4 here, 0x001DDC64 for func_L01_0035FCB8;level_36: D_L01_001DD764 is 0x001DDE44 here, 0x001DDE04 for func_L01_0035FCB8
 levels	func_L01_003649E8	34	-
 levels	func_L01_00365678	34	-
 levels	func_L01_00365E28	34	-
@@ -4386,6 +4389,7 @@ levels	func_L01_003851F8	34	-
 levels	func_L01_00385220	34	-
 levels	func_L01_003856B0	34	-
 levels	func_L01_00385EA0	34	-
+levels	func_L01_00386148	34	-
 levels	func_L01_00386AD8	34	-
 levels	func_L01_003877D8	34	-
 levels	func_L01_00387BF0	34	-
@@ -4425,6 +4429,7 @@ levels	func_L01_0038E4D0	34	-
 levels	func_L01_0038E720	34	-
 levels	func_L01_0038E930	34	-
 levels	func_L01_0038E968	34	-
+levels	func_L01_0038EB80	34	-
 levels	func_L01_0038EE78	34	-
 levels	func_L01_0038EF90	34	-
 levels	func_L01_0038F678	34	-
@@ -5764,6 +5769,7 @@ levels	func_L01_00457588	51	-
 levels	func_L01_00457638	34	-
 levels	func_L01_004577D0	51	-
 levels	func_L01_00457E08	51	-
+levels	func_L01_00457F20	21	-
 levels	func_L01_00458C98	21	-
 levels	func_L01_00458D50	21	-
 levels	func_L01_00458F98	17	-
@@ -5980,6 +5986,7 @@ levels	func_L01_0046F548	51	-
 levels	func_L01_0046F808	34	-
 levels	func_L01_0046FA88	51	-
 levels	func_L01_0046FB00	34	-
+levels	func_L01_0046FB40	51	-
 levels	func_L01_0046FD18	51	-
 levels	func_L01_0046FE70	34	-
 levels	func_L01_00470000	51	-
@@ -11349,6 +11356,7 @@ levels	func_L32_003B8230	1	-
 levels	func_L32_003B8390	1	-
 levels	func_L32_003BCCF8	1	-
 levels	func_L32_003BE008	1	-
+levels	func_L32_003BE098	1	-
 levels	func_L32_003BE498	1	-
 levels	func_L32_003BE4E8	1	-
 levels	func_L32_003BE5E0	1	-

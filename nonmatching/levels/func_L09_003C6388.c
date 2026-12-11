@@ -1,3 +1,15 @@
+/* a2 retake5 (2026-12-10): 2 stays. The box2 permuter's score-3 outputs (base 4) all hinge on
+ * `func_L09_003DF890(m, &origin, ...)`: under check.py that is 180, one extra `move $s2,$s3` (gcse's hoisted copy)
+ * shifts every later branch offset, which the permuter's scorer counts as one insertion; its other edits are
+ * inline_fn/new_var noise. do { } while (0) barriers in block 19 (sched1 block of the call): after the first call
+ * 4, around both calls 4, after the second call 4, around the target copy 4, before the first call or empty 2.
+ * Why none can split the tie: the insn after a loop note depends on every register's whole reg_last_uses list,
+ * so `$4=r116` (391) and `$6=r117` (395) gain the same dependent (r116's list holds 391, r117's 395) and stay
+ * equal on deps (4/4 after the second call; dump shows 391 {414,400,397}, 395 {414,402,397} without it). The
+ * argument moves are always emitted a0, a1, a2 (MIPS has no PUSH_ROUNDING, so calls.c leaves PUSH_ARGS_REVERSED
+ * undefined and load_register_parameters runs i = 0..n), so luid always favours a0. Priority (11 via the call),
+ * weight (+1 each: po lives on, as retail's $s3 does for func_L09_003DF890) and class (both independent of the
+ * last-issued constant) cannot differ with this block's insns either. */
 /* p7 (2026-12-07): the draft no longer compiled in its file (L09_003C5E78.c now declares func_00382348 as f32 *(void *),
  * func_L09_003DF890 as void (void *, void *, void *, s32, f32) and func_L01_00448728 as returning f32; tools/match.py takes
  * those as context). With those prototypes it is 7 (tools/match.py, level 09): the 2 below plus a $v0/$v1 swap in the three

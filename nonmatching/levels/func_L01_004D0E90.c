@@ -1,3 +1,61 @@
+/* k9/a5 retake3 (2026-12-10): 247 positional at all 34 places (was 250), file line, no divs row needed (retail's two
+ * divs nops still want 'func_L01_004D0E90 2' once the rest lines up). Change: loop 1's row block without the `rec`
+ * local (ITEM_004D0E90(w)->active/level/max re-taken each time), the same spelling b5 used for loop 3.
+ * Findings (RTL dumps, -dG; no match):
+ * (1) gcse bucket fit, made exact. For (plus reg K) PRE hashes (13258 + regno + K) % N; stack addresses at gcse
+ *     time are on the soft frame pointer (reg 1), not sp (29); ASHIFT adds 12, LSHIFTRT 15. PRE reaching pseudos
+ *     are numbered in bucket order and spill slots follow pseudo order. Retail's slot order fits only N = 281 in
+ *     201..399 (self = r116). Ours is 261 with every spelling tried (inline ITEM, inline set-alpha helper, chained
+ *     zeroing, ternary selected, e5 temp-word, C++ via -x c++: 261, regnos +1). Flags: -fno-cse-skip-blocks +6
+ *     buckets, with -fno-cse-follow-jumps +8, the rest 0 (diagnostic only; the file line stays).
+ * (2) The slot-word byte (retail slot 0x70) is the PRE pseudo for (lshiftrt X 24). It sorts after the 0x280
+ *     bucket (245) only when X's regno is 156..190 or 437..471 (mod 281); block-scoped slot_word gives X = 399,
+ *     top-level 372. Probe pz55 (55 dummy locals before a block-scoped slot_word + 20 dead pairs in loop 3, not
+ *     committable) puts it at 0x70 and drops the normalized diff to 59 rows. So retail made ~40-70 more pseudos
+ *     before slot_word's declaration (more verbose or inlined code), or slot_word is a top-level local after 38+
+ *     others. `present` (slot 0x24) has a regno after loop 1's 0x10000 temp, so it is block-scoped.
+ * (3) loop.c: the invariant threshold here is 61 (savings 1, life 1 moves when insn_count <= 61; loops are done
+ *     last-first, the rerun after delete_trivially_dead_insns). Retail keeps pages + idx*4 inside loop 3, so its
+ *     loop 3 had >= 62 insns at the rerun. Measured reruns: this draft 60; rac2-shaped loop 3 (below) 61; with
+ *     inline ITEM 61; one dead probe 62 (stops the hoist).
+ * (4) Loop 3 in rac2's shape (Slot *slot = &pages[idx]->slots[i]; rec = ITEM(item); test rec->active &&
+ *     !D_001427F0[item] && rec->x84; colour written through a `w = &self->slotColors[previous]` local) gives
+ *     retail's mult+addu instead of mtlo+madd: normalized 80 rows against 90, but 364 positional, so not kept.
+ *     madd comes from combine's *mul_acc_si_r5900 when the addend is a rematerialised REG_EQUIV constant.
+ * (5) Left under the pz55 probe: prologue order of the idx spill and swc1 $f20; entry order of the sp+C/10/14
+ *     hoists; loop 1 x/y/colour store/load scheduling (sched1 treats insns after loop notes as depending on all
+ *     before), bnel, the 0x20 reload; loop 2's alignment nop; loop 3 constant registers (retail 0x3C s2,
+ *     0x331465B7 s3, 0x70202080 s6); the two divs nops.
+ * Tried, no gain: do { } while (0) around loop 1's x/y/colour (nested loop, loop 1 grows to 153); rac2's
+ * do { } while (0) on the 0x70202080 store (no effect); purge_addressof's `x = 0` (+6 insns, not where needed).
+ */
+/* k9/b5 retake2 (2026-12-10): 250 positional at all 34 places (was 367), file line, no divs row needed (same count
+ * with it). Change: loop 3 without the `rec` local, `ITEM_004D0E90(item)->active ... ITEM_004D0E90(item)->x84`
+ * (the x84 arm recomputes the ITEM address after the D_001427F0 branch, a cross-block recomputation for gcse).
+ * Measured as 32 combinations of loop 3's spellings (slot local / rec local / w local / color locals) x the final
+ * block's `r = ITEM(selected)` local: only rec matters with the color locals kept (250); dropping the color locals
+ * gives 489-495; slot, w and r locals change nothing. Caveat: op-aligned this is 86 (full 199) where the 367 draft
+ * is 75 (full 183), so the positional gain is partly layout; and b6's dead-pair probe (20 pairs at the end of loop 3,
+ * 181 positional) still leaves 142 full-aligned rows, mostly first-loop scheduling and register picks
+ * (sp+0x10/0x14 address stores, lui $a1/$a2, the 0x20($sp) spill of 0x1FCA8), so the gcse table is not the only
+ * open issue. The probe on top of this draft gives 334-489 (it also adds two early pseudos). */
+/* func_L01_004D0E90 (k9 b6, 2026-12-10): 367 diffs at all 34 places (was 378 without the divs row), file line.
+ * Change: loop 3 indexes a local `pages = D_L01_001DFD68` (declared with the other locals). With &D already in a
+ * pseudo the plus (idx*4 + pages) is a lone savings-1 movable that loop.c finds "not desirable", so it stays in
+ * the loop as retail's lw 0x58 / lui+addiu / addu (the &D constant rematerialises there).
+ * Findings (diagnostic probes only, NOT committable): (1) the gcse hash theory below is confirmed. Adding
+ * ~40 dead loop-carried insns (`d1 = d2 + k; d2 = d1 ^ i;` x20, which survive to gcse and die in flow) at the end
+ * of loop 3's body gives the 281-bucket table, and then every PRE spill slot from 0x24 to 0x74 lands where
+ * retail has it (`selected` moves to $fp, the selection block matches retail's beqz/nop/b/lw $fp). Only the
+ * slot_word byte stays at 0x68 (retail 0x70). That probe + pages = 181 diffs (aligned ~165). The same probe in
+ * loop 1 gives 182-244 and in loop 2 375, so the missing source sits in or after loop 3, or is position-neutral.
+ * (2) Not the extra insns: ITEM as an inline function, a set-alpha inline helper (copies die in cse1, table
+ * stays 261), -x c++ -g -fno-exceptions (261), rac2's do { } while (0) on 0x70202080 (worse under the probe),
+ * slot_word as bytes[3] (worse). gcse runs one PRE pass (the second SET table is the final cprop), so the
+ * extra ~40 insns must exist before PRE pass 1 and be gone by the end: cross-block redundancy PRE removes,
+ * copies cprop kills, or code behind a flag only gcse's final cprop folds. Not found.
+ * Earlier header (w12h) follows.
+ */
 /* func_L01_004D0E90 (w12h, 2026-12-02): 380 diffs at all 34 places (was 498), file line, divs row 'func_L01_004D0E90 2'.
  * Rewritten after rac2's same HUD function (src/pal/game/0034F068-menu-g8.c update_item_status_hud_pal): Hud struct
  * fields, ITEM() macro, separate block-scoped loop counters (loop 1 i spilled, loop 3 i in s1 as retail), rac2's
@@ -86,6 +144,7 @@ void func_L01_004D0E90(Hud_004D0E90 *self, s32 idx) {
     W3C_004D0E90 *widget;
     f32 scale, width;
     u32 slot_word;
+    List_004D0E90 **pages = D_L01_001DFD68;
 
     self->alternateBolts = func_L01_004526F8();
     if (D_L01_001DFD68[0]) {
@@ -115,23 +174,19 @@ void func_L01_004D0E90(Hud_004D0E90 *self, s32 idx) {
             func_003ABBE8(widget, 100);
             {
                 s32 w = D_L01_001DFD68[0]->slots[i].weapon;
-                Weapon_004D0E90 *rec = ITEM_004D0E90(w);
-                if (rec->active) {
-                    s32 level = rec->level;
+                if (ITEM_004D0E90(w)->active) {
+                    s32 level = ITEM_004D0E90(w)->level;
                     s32 enabled = level != 0;
-                    s32 capacity = rec->max;
+                    s32 capacity = ITEM_004D0E90(w)->max;
                     if (capacity || enabled) {
                         s32 saved = 0;
                         if (level) {
                             func_L01_00418DE0(w, level - 1);
-                            rec = ITEM_004D0E90(w);
-                            saved = rec->max;
+                            saved = ITEM_004D0E90(w)->max;
                             func_L01_00418DE0(w, level);
                         }
-                        rec = ITEM_004D0E90(w);
-                        func_003ABBE0(widget, rec->max - saved);
-                        rec = ITEM_004D0E90(w);
-                        if (rec->max > 0)
+                        func_003ABBE0(widget, ITEM_004D0E90(w)->max - saved);
+                        if (ITEM_004D0E90(w)->max > 0)
                             func_003ABBE8(widget, (D_00142DE0[w] >> 5) - saved);
                     }
                 }
@@ -177,15 +232,11 @@ void func_L01_004D0E90(Hud_004D0E90 *self, s32 idx) {
             previous = i;
             previous--;
             if (previous < 0) previous = 7;
-            if (D_L01_001DFD68[idx] && D_L01_001DFD68[idx]->slots[i].name) {
-                Slot_004D0E90 *slot = &D_L01_001DFD68[idx]->slots[i];
-                Weapon_004D0E90 *rec;
-                item = slot->weapon;
-                rec = ITEM_004D0E90(item);
-                if (rec->active && !D_001427F0[item] && rec->x84) {
-                    W3C_004D0E90 *w = &self->slotColors[previous];
+            if (pages[idx] && pages[idx]->slots[i].name) {
+                item = pages[idx]->slots[i].weapon;
+                if (ITEM_004D0E90(item)->active && !D_001427F0[item] && ITEM_004D0E90(item)->x84) {
                     u32 color = 0x70202080;
-                    func_L01_004CC758(w)->word = color;
+                    func_L01_004CC758(&self->slotColors[previous])->word = color;
                 } else {
                     u32 color = 0x331465B7;
                     func_L01_004CC758(&self->slotColors[previous])->word = color;

@@ -3029,7 +3029,52 @@ void func_L01_0046FA88(Obj *o) {
 }
 /* localdecomp:end func_L01_0046FA88 */
 
-INCLUDE_ASM("asm/levels", func_L01_0046FB40);
+/* localdecomp:start func_L01_0046FB40 */
+extern void func_L01_0046FD18(u8 *);
+/* Retail saves $s3 with a 128-bit sq. SN cc1's register_precision attribute sets that save
+   width, as rac2 src/levels/shared/L01_00324550-narrowsave.c does for $ra. */
+u8 *func_L01_0046FB40(u128_t *src, f32 *pos, s32 life, s32 color, s32 b15, s32 alpha, s32 alpha2, s32 w,
+                      f32 size, f32 size2, f32 f2C) __attribute__((register_precision(s3, 128)));
+extern u8 *D_L01_00221098[];
+extern s32 func_00382468(s32);
+extern S_467288 *func_L01_004618E0(s32 size);
+extern void func_L01_0046FD18(u8 *);
+u8 *func_L01_0046FB40(u128_t *src, f32 *pos, s32 life, s32 color, s32 b15, s32 alpha, s32 alpha2, s32 w,
+                      f32 size, f32 size2, f32 f2C) {
+    u8 *o;
+    f32 n;
+    f32 t;
+    u8 *q;
+
+    o = (u8 *)func_L01_004618E0(0x55);
+    if (o != 0) {
+        *(u128_t *)(o + 0x10) = *src;
+        *(f32 *)(o + 0x1C) = (f32)w;
+        *(s32 *)(o + 4) = (alpha << 24) | color;
+        o[9] = 0x44;
+        o[3] = 0x48;
+        o[1] = 0;
+        *(f32 *)(o + 0xC) = size;
+        o[8] = func_00382468(0xFF);
+        o[2] = D_L01_00221098[0x55][0];
+        n = (f32)life;
+        t = (f32)(alpha2 - alpha) / n * 0.05f;
+        q = o + 0x20;
+        *(f32 *)(q + 0) = pos[0];
+        *(f32 *)(q + 4) = pos[1];
+        *(f32 *)(q + 8) = pos[2];
+        *(f32 *)(q + 0xC) = f2C;
+        q[0x15] = b15;
+        if (t > 1.0f) t = 1.0f;
+        *(f32 *)(q + 0x18) = (f32)alpha;
+        *(s16 *)(q + 0x16) = t * 32767.0f;
+        *(f32 *)(q + 0x10) = (size2 - size) / n;
+        *(s16 *)(o + 0xA) = abs_asm(life);
+        *(void **)(q + 0x1C) = func_L01_0046FD18;
+    }
+    return o;
+}
+/* localdecomp:end func_L01_0046FB40 */
 
 /* localdecomp:start func_L01_0046FD18 */
 #include "vu0.h"

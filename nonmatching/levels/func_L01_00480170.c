@@ -1,3 +1,15 @@
+/* k9/b5 retake3 (2026-12-10): unchanged at 63 (b1's b1246bc4 draft, cut line). Our loop: s2 = row biv (fields
+ * and the true arm's lw 8(s2)), s4 = a second &D[i] giv for the check call, s5 = i*24, fp = D. Retail: one giv
+ * s2 for the check call and the fields, s5 = D+8 giv only for the true arm's arg, s4 = i*24, s6 = D.
+ * Tried: init stores in retail's order 1C,20,24,28 (71) or 24,1C,28,20 (67); `row = &D[i]` at the top of the
+ * body instead of the row++ biv (164; with the fields through row-> 197, plus the false arm's arg 237);
+ * fields through row-> with the biv (180); the false arm's arg as row->arg (180, 188 with retail's store order);
+ * *&D[i].arg in the true arm (63, folds the same). */
+/* k9 b1 (2026-12-10): still 63 under @ps2as (L01_0047FDC0.c set to the cut line). Retail's row loop:
+ * s22 = &D_L01_002EA230 and s20 = i*24, with the check test read as lw 0x10(s22 + s20); s18 = the row pointer
+ * (fields 0x0/0x4/0x8/0x10 for the call/0xC/0xD); s21 = &D[i].arg as its own giv (lui/addiu D+8 before the loop),
+ * read by the true arm's print; in the false arm, &D[i].arg is s20 + (D+8), computed into s17 before the
+ * func_00381FF0(0x1BF) call. All four step by 24 at the loop tail and s19 = i steps by 1. */
 /* w12w (2026-12-02): 220 -> 63 positional (37 aligned rows each side, adiffl). Changes, all checked under
  * '-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as' (the cut line, as before):
  *  - row fields read as D_L01_002EA230[i].x (loop.c makes one giv, retail s2); only the check call stays on the

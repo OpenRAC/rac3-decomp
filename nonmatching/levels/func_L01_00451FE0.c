@@ -1,3 +1,20 @@
+/* a4 (k9 retake4 past the limit, 2026-12-10, still 15 on the file's own line): 2 of b5's 15 rows are not the
+ * c6 runs but a register_precision codegen error: the stack parameters h and k are read at 0x140/0x148($sp)
+ * (retail 0x190/0x198), i.e. cc1 computes the incoming-argument offset from the 8-byte-save frame (10 regs x 8
+ * bytes short) while the prologue uses the 0x190 sq frame. Those loads hit the $f22/$f23 save slots, so this
+ * route compiles wrong code and cannot reach 0; the cut without -fopt-stack plus the sq_ra_funcs row (13, c6)
+ * stays the route. */
+/* b5 k9 retake4 (2026-12-10): 15 at all 49 places under the file's OWN line (no cut, no sq_ra row needed).
+ * SN cc1's register_precision attribute (rac2 src/levels/shared/L01_00324550-narrowsave.c; rac3 11e2fecb) on
+ * the prototype, s0-s7/fp/ra at 128 bits (first list entry is ignored by cc1, so s0 is repeated last), gives
+ * retail's sq saves, the 0x190 frame and the $ra slot at 0x120. What is left is exactly the two c6 runs:
+ * (1) retail `daddu $20,$0,$0 ... daddu $19,$20,$0` (count = 0, i copied from it): the -da dumps show cse1
+ *     folds `i = count` to `(const_int 0)` (REG_EQUAL 0) in every spelling, so sched2 has two free constant
+ *     moves and puts sq $20 after sq $17/$18; seven init spellings (for (i = count = 0;..), for (i = count;..),
+ *     declaration orders, count = 0 / i = count as statements before or after type = e): all 15.
+ * (2) li.s 0.02f into $f24 after `sw $5,0x78` (retail before): sched1 issues the stack-parameter loads of h, k
+ *     (luid 15/16, p=2) at t=1/t=2 and the hoisted constant (luid 20, p=2) at t=3 (tools/sched_explain.py).
+ * Only this function and func_L01_004C48D0 have sq callee saves among the queue's INCLUDE_ASM functions. */
 /* c6 (2026-12-06), still 13 (sq_ra row + -fno-opt-stack). Retail's `move $s4,$zero ... move $s3,$s4` (count zeroed,
  * i copied from it) is the only zero-then-copy between two $s registers in straight-line code across all level
  * functions (whole-catalogue scan of the retail images). In SN cc1 every C path folds it: cse prefers const_int 0
@@ -38,6 +55,10 @@ extern u8 *func_L01_003F79D8(void *, s32, s32, s32, void *, void *, void *, f32,
 typedef void (*Fn_00451FE0)(s32, s32 *, s32, s32, s32, f32, f32);
 extern Fn_00451FE0 *func_L01_0043B548(s32, s32);
 extern void func_L01_003D4C08(s32, s32 *, s32, s32, s32, f32);
+
+void func_L01_00451FE0(void *m, s32 a, void *b, f32 x1, f32 x2, f32 x3, f32 x4, s32 e,
+                          f32 x5, f32 x6, s32 f, s32 g, s32 c, s32 d, f32 x0, f32 one,
+                          s32 h, s32 k) __attribute__((register_precision(s0, 128), register_precision(s1, 128), register_precision(s2, 128), register_precision(s3, 128), register_precision(s4, 128), register_precision(s5, 128), register_precision(s6, 128), register_precision(s7, 128), register_precision(fp, 128), register_precision(ra, 128), register_precision(s0, 128)));
 
 void func_L01_00451FE0(void *m, s32 a, void *b, f32 x1, f32 x2, f32 x3, f32 x4, s32 e,
                           f32 x5, f32 x6, s32 f, s32 g, s32 c, s32 d, f32 x0, f32 one,

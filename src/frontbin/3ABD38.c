@@ -7,9 +7,9 @@ extern void (*D_00226800[])(s32);
 extern void (*D_00226C00[])(s32);
 extern void (*D_00226E00[])(s32);
 extern void (*D_00226A00[])(s32);
+extern s32 func_003ABDD8(u8 *, s32);
 extern void func_003ABF48();
 extern void *func_003ABEB8();
-extern s32 func_003ABDD8(u8 *, s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003ABD38 */

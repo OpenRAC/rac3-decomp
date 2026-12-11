@@ -1,3 +1,50 @@
+/* k9/a4 retake4 (2026-12-10): 341 (L01) / 339 (the other 33 places) positional, LCS rows 122 -> 96 at level 01, under
+ * c1's cut + divs row below. __attribute__((register_precision(s0, 128))) on the prototype gives retail's sq $s0 save and
+ * the 0xA0 frame (blocker (1) below is gone); the function is alone in its cut file, so the unit-wide mode touches nothing
+ * else. 10 of the 96 rows are the unresolved soft-double jal targets (checker artifact).
+ * Left: (2) the dead lbu e[n].b17 after func_00396968 with a fresh lui/addiu of D_L01_002446C0 (and the e[n] address
+ * mult there); an if/else on e[n].b17 with identical rgb arms (any placement/negation) is folded before flow: no lbu, and
+ * the e[n] address is then CSE'd into $s5 via madd (420, LCS 139). The conditional must survive to reload (arms that
+ * only become equal after register allocation) for jump2 to leave the load dead. (3) the D_L01_002446C0 base: retail
+ * keeps it in $fp and rematerialises the lui for the offset block; ours keeps $s1. (4) const-load order before the
+ * first jal and the pulse block (sll/andi interleave).
+ */
+/* k9 foundation c1 (2026-12-10), func_L01_004BED50: 353 / 351 (levels 02..36) under the cut below; ckall with the file's
+ * current line (no cut, vu0 flag) is 473, so the cut is part of the route. Counterparts: xgame_index -> rac2
+ * func_002F9C80 / func_PAL_002FACD0 (0.56, src/pal/game/002FACD0-cc.c:34-89, a smaller menu list) and the matched rac3
+ * sister func_L01_004C3EB8 (L01_004C21D0.c:938-990, 0.54, the model of this draft); rac2 func_L00_003769C0 (0.49);
+ * no NTSC-U twin in C (config/us/map.tsv 'differs'); sister_twins: nothing.
+ * TO CHECK THIS FILE: cut src/levels/shared/L01_004BEC88.c after func_L01_004BEC88 into L01_004BED50.c (this function,
+ * `#include "common.h"` + INCLUDE_ASM / this draft with `extern Menu_004BED50 D_L01_002446C0;`) and L01_004BF4D0.c (the rest),
+ * with text_parts lines '-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as' for L01_004BED50.c and the old
+ * '-O2 -G8 -fopt-stack -mno-check-zero-division' for L01_004BF4D0.c, and divs row 'func_L01_004BED50 0 2 0 0'.
+ * (Snippet checks fail to compile in the uncut file: its context declares D_L01_002446C0 as S_00244740[].)
+ * Round result: count unchanged (353) but aligned distance (my difflib over the two columns) 231 -> 203 and opcode-only
+ * distance 67 -> 63: `mid` computed before `kind`, and colors[] stored in index order 0,1,2,3 (retail's sw order is
+ * 2,3,0,1 after scheduling, so the order in the source is not the store order).
+ * Tried without effect (353 unless noted): offset block through D.offset directly / local s32 *o / local copy (353-420),
+ * m= before the offset block (410), pulse folded into one expression, rgb set after the b/a shifts (442), rgb as an if/else
+ * or ternary on b17 with identical arms (434, 353 for the ternary which folds), a/b clamp order, d = -d, yy not reused,
+ * func_00396968 / func_0038DBD8 as u32, loop with y += 56 at the bottom, a hoisted D_00143950 local, `selected`/`count` through
+ * m-> (317 positional but i falls to $fp: structure worse, ops 112), -fno-gcse on the cut (417: the early lui is rematerialised
+ * as retail, but loop.c then hoists lui 0x14 / 0x24 into $s regs), -fopt-stack off.
+ * LEFT, in order of cost: (1) sq $s0 (frame 0xA0, saves shifted by 8/16: this alone moves ~200 rows; the b8 notes
+ * below: a TImode global pseudo in $s0, no plain-C route found). Note that sq saves the pair $s0/$s1 (then retail also sd's
+ * $s1 at 0x30), so retail's abs operand is a 128-bit pseudo live across calls; the sister's abs result lives in $v0 and has no sq.
+ * (2) retail's dead `lbu $a0,0x151($v0)` through a fresh lui/addiu of D_L01_002446C0 after func_00396968 (b17 read whose
+ * branch folded after reload), with 0x66CCFF built after it. (3) m / o pointers: retail re-does `lui` for m after the offset
+ * block (gcse shares it in ours; with -fno-gcse it does rematerialise). (4) schedule of the const loads before the first jal.
+ * ROUTE FOR OPUS: (1) first (everything else is aligned and small after it), then (2)+(3) together: they are the same
+ * mechanism (a conditional on b17 whose arms became equal after reload; gcse off for the offset block only is not honest).
+ */
+/* k9 b8 (2026-12-10): baseline reconfirmed at 353 (snippet with 'extern Menu_004BED50 D_L01_002446C0;'
+ * in place of the casts, file cut + divs row as above). sq $s0 research on toy functions (same flags):
+ * the save turns into sq exactly when a TImode pseudo is *global*-allocated to the register (lives across a
+ * call/blocks); a TImode asm output that stays block-local in $16 ("=r"(ti) : "0"(int)) keeps sd. Every way
+ * back to int costs instructions: (int)t -> dsll32/dsra32 (+ por when global), (long)t is free but leaves
+ * DImode arithmetic (daddu); unions and *(int *)& go to memory (sq/lw); long long is TImode here and its
+ * arithmetic is "unsupported wide integer operation". __builtin_abs/labs/ternaries give bltzl/subu.
+ * Still no plain-C route to retail's sq with the bare blezl/neg; blocker unchanged. */
 /* w12n (2026-12-02): rewritten in the style of the matched sister func_L01_004C3EB8 (L01_004C21D0.c).
  * Needs the line '-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as' (file cut 0x4BED50-0x4BF4D0, 8-aligned at all 34
  * places) and divs row 'func_L01_004BED50 0 2 0 0'. check.py: 353 (L01) / 351 (L02, L14, L36); was 449. Aligned diff
@@ -23,6 +70,7 @@
 typedef struct { s32 type; u8 b4; u8 p5[11]; u8 b16; u8 b17; u8 b18; u8 b19; } E_004BED50;
 typedef struct { u8 p0[4]; s32 timer; u8 p8[0x64]; s32 offset; u8 p70[0x10]; s32 selected; u8 p84[0xBC]; E_004BED50 e[76]; u8 p730[0x10]; s32 count; } Menu_004BED50;
 typedef struct { u8 p0[0x38]; u16 f38; u8 p3A[0xB6]; } Info_004BED50;
+extern Menu_004BED50 D_L01_002446C0;
 extern f32 D_L01_001E0FD0;
 extern f32 D_L01_001DC0E8;
 extern f32 D_L01_001DC0EC;
@@ -35,6 +83,9 @@ extern s32 D_00143950[];
 extern s32 D_001D4BC0, D_001D4BC4;
 extern u8 D_001425C0[];
 extern Info_004BED50 D_L01_002C5600[];
+/* Retail saves $s0 with a 128-bit sq (frame 0xA0): SN cc1's register_precision attribute sets that save width
+   (rac2 src/levels/shared/L01_00324550-narrowsave.c; func_L01_0046FB40 in L01_0046A938.c). */
+void func_L01_004BED50(void) __attribute__((register_precision(s0, 128)));
 void func_L01_004BED50(void) {
     extern void func_003A9500(s32,s32,s32,s32);
     extern s32 func_0038DBD8(s32,s32,f32);
@@ -54,10 +105,10 @@ void func_L01_004BED50(void) {
     f64 d;
     func_003A9500(58,456,(s32)(D_L01_001E0FD0*299.0f+0.5f),
        (s32)(D_L01_001E0FD0*361.0f+0.5f)+(*(s32 *)D_00143950?4:0));
-    { Menu_004BED50 *o=(Menu_004BED50 *)&D_L01_002446C0;
+    { Menu_004BED50 *o=&D_L01_002446C0;
     if(o->offset<0) o->offset+=4;
     else if(o->offset>0) o->offset-=4; }
-    m=(Menu_004BED50 *)&D_L01_002446C0;
+    m=&D_L01_002446C0;
     pulse=abs_asm(((m->timer*4)&63)-32);
     pulse+=64;
     col=func_0038DBD8(0x331465B7,0,0.8f);
@@ -65,12 +116,12 @@ void func_L01_004BED50(void) {
     func_L01_00415A58(231,(s32)(D_L01_001E0FD0*306.0f+0.5f)+(*(s32 *)D_00143950?4:0),283,(s32)(D_L01_001E0FD0*358.0f+0.5f)+(*(s32 *)D_00143950?4:0),D_001D4BC0,D_001D4BC4,col);
     y=m->offset-44;
     for(i=-5;i<7;i++,y+=56) {
-        s32 n=i+((Menu_004BED50 *)&D_L01_002446C0)->selected;
-        if(n>=0 && n<((Menu_004BED50 *)&D_L01_002446C0)->count) {
+        s32 n=i+D_L01_002446C0.selected;
+        if(n>=0 && n<D_L01_002446C0.count) {
             u32 rgb;
-            if(((Menu_004BED50 *)&D_L01_002446C0)->e[n].b18) id=0xED41;
-            else if(((Menu_004BED50 *)&D_L01_002446C0)->e[n].b19) id=0x755D;
-            else id=(D_L01_002C5600+D_001425C0[((Menu_004BED50 *)&D_L01_002446C0)->e[n].type])->f38;
+            if(D_L01_002446C0.e[n].b18) id=0xED41;
+            else if(D_L01_002446C0.e[n].b19) id=0x755D;
+            else id=(D_L01_002C5600+D_001425C0[D_L01_002446C0.e[n].type])->f38;
             text=func_00396968(id,0);
             rgb=0x66CCFF;
             yy=y+2;
@@ -84,14 +135,14 @@ void func_L01_004BED50(void) {
             if(a<0) a=0;
             a<<=24;
             b<<=24;
-            kind=((Menu_004BED50 *)&D_L01_002446C0)->e[n].b4?1:5;
             mid=((b+a)>>1)&0xFF000000;
-            colors[2]=a|rgb;
-            colors[3]=b|rgb;
+            kind=D_L01_002446C0.e[n].b4?1:5;
             colors[0]=a|rgb;
             colors[1]=b|rgb;
+            colors[2]=a|rgb;
+            colors[3]=b|rgb;
             func_00396E50(text,yy,kind+(*(s32 *)D_00143950?4:0)+(s32)(D_L01_001E0FD0*308.0f+0.5f),38,(s32)(D_L01_001E0FD0*38.0f+0.5f),colors);
-            if(((Menu_004BED50 *)&D_L01_002446C0)->e[n].b17) {
+            if(D_L01_002446C0.e[n].b17) {
                 s=func_00381FF0(0x583);
                 w=func_L01_004127C0_004BED50(s,0.75f,-1);
                 func_0038E150(1);
@@ -100,7 +151,7 @@ void func_L01_004BED50(void) {
                 fx=(f32)x/D_L01_001DC0E8;
                 fy=(*(s32 *)D_00143950?(f32)(ty+4):(f32)ty)/D_L01_001DC0EC;
                 func_0038E7E8((u32)(mid|0x66CCFF),s,-1,1,0,0x80808080,(f32)(s32)(fx*D_L01_001DC0E8),(f32)(s32)((fy-D_L01_001DC104*0.75f)*D_L01_001DC0EC),0.75f,0.80769235f,0.0f,0.0f);
-            } else if(((Menu_004BED50 *)&D_L01_002446C0)->e[n].b4==1) {
+            } else if(D_L01_002446C0.e[n].b4==1) {
                 str=func_00381FF0(0x178);
                 func_L01_004127C0_004BED50(str,0.75f,-1);
                 func_0038E150(1);

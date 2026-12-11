@@ -1,3 +1,16 @@
+/* a2 retake4 (2026-12-10): 13 stays; the blocker is regmove, not gcse's insertion order. A function-scope
+ * `u8 g` (or s32) with `g = m[0x21]; p = *(D_L04_0021C9A0 + g);` in each setup and a later use of g (e.g. reused
+ * for the join's m[0x30] copy) outlives gcse's ze copy, so cse2's make_regs_eqv keeps g as the class head and
+ * cse2 gives exactly retail's RTL: `305 = g; 303 = hi(D); 306 = subreg:QI g` (dumps -da, insns 899/902/905).
+ * With the QI copy reading the lbu register, sched1's register-weight rank (g dies there) would put it first,
+ * giving retail's QI, hi | ze-in-delay-slot order, so w18d's "QI load was the first occurrence" is not needed.
+ * But regmove's optimize_reg_copy_1 (regmove.c 1941, run under -fexpensive-optimizations) then sees the
+ * pseudo copy `305 = g` followed in the same block by g's death in 905 and rewrites 905 to `subreg:QI 305`, so
+ * the output is again `move $t0, $a3` (25-37: g's long life also moves the allocation). Retail therefore had
+ * the lbu register still live after the QI copy, or no REG-REG ze copy before it; nothing natural found for
+ * either. Also tried: -fno-gcse in place (278), the +0x94 = 0 store moved into each arm (47-251, kills the
+ * PRE of the loads), k locals for the <= / index / head uses (25-229), inline getters (18-260), a QI guard
+ * before the setup (extra lbu). */
 /* w18d (2026-12-03): 13 differences at levels 04 and 18 with the do { } while (0) now cited (rac2
  * src/game/0034CEA0-menu-g8.c, accepted form): it lifts reg 302 (the lui copy of D_L04_0021C9A0) to 12 refs, so it
  * gets $t1 before the +0x90 copy, as retail. All 13 left are the m[0x21] copies. Mechanism (dumps -dG -dt): gcse PRE

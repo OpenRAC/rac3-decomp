@@ -1,3 +1,12 @@
+/* k9 a4 (2026-12-10, eighth shift): still 6. The Mac permuter's best (output-2-192, "2" in its units) is 63 under
+ * ck1: it wraps the first block's state update in `if (D_L39_0024D760) { X } else { X }` with the same X in both
+ * arms (a duplicated call; cross-jumping merges the arms, so no test is left) plus a `new_var = this` alias (no
+ * effect). What it shows is the same as the split-g form above (68): with D_L39_0024D760's value kept live past
+ * the barrier, the ->f38 load lands in the bne delay slot and D goes to $v1, so the head matches retail through
+ * 0x6929a8, but the join label at 0x6929ac (4 mod 8) is the first label after the do-while's LOOP_BEG and gets
+ * `.p2align 3`, one nop. Without the do-while the permuter form is 11. SN cc1 rejects -falign-loops/-labels=N,
+ * so no file flag turns the loop alignment off. A match needs a barrier that is not a loop note.
+ */
 /* c8 (2026-12-07): 6 diff (was 11) with an empty `do { } while (0);` right after the declarations, as a scheduler
  * barrier (rac2 src/core/00124568.c cd_shutdown's construct). It gives retail's whole save order (sd s2, sd s1,
  * move s2, sd s3..ra, sd s0, lbu s1, li 1). Left: D_L39_0024D760 in $v0 (retail $v1) and the ->f38 load before the

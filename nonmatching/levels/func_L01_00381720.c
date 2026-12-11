@@ -1,3 +1,22 @@
+/* k9 b8 (2026-12-10, retake): 20 reconfirmed. Allocation order from the -dl/-dg dumps (file context, file line):
+ * s0 users, then i (pseudo 142, 9 refs / 52 insns, 0.519) takes $s1 in global's pass 1 (lowest free saved reg);
+ * the hero base (320, 8 / 92, 0.261) comes later and gets $s3, the paint-loop pointer giv (846) $s3 too.
+ * Retail is consistent with the hero base allocated BEFORE i: it takes $s1, i then conflicts with it (one-insn
+ * overlap at the loop start, where the base is copied to $s5) and gets $s3, and the giv reuses $s1. That needs
+ * the hero base's priority above i's (factor 2: i live >= 104 insns, or the base at 16+ refs), not reachable by
+ * statement order. */
+/* k9 a1 (2026-12-10): 295 -> 20 at all 34 places (file line). Changes: (1) the weapon row through an inline
+ * accessor row_00381720() (`return D_L01_002C5600 + D_001425C0[0x97];`) at every use: the address now reaches
+ * loop.c with the lo_sum set after the mult (life 2, not 3), so the shot loop no longer hoists &D_L01_002C5600
+ * (threshold 66 * 1 * 3 >= 146 insns moved it) and the loop is retail's length; (2) func_L01_0040E050 returns s32
+ * (as L01_00314158.c / L01_0032B408.c declare it): retail's v0/v1 picks and the bnel with the 0x25C4 reload at the
+ * top; (3) the identical-arms `if (level != 0)` after the shot loop (w9c's 37), now with its rac2 precedent cited.
+ * Left (20): (a) hero base pseudo (s1 in retail, s3 here) vs the paint loop's i (s3 / s1): global allocates i
+ * (refs 9 / span 52) before the hero base (8 / 92) and the list giv, retail the other way; sharing counters
+ * between loops, while form, pointer locals: no change; (b) sched2 issues `mov.s $f15, $f13` for the
+ * func_L01_004501E8 call by luid before $a2..$t1, retail after $t1 (a local for 1.3962634f: same); (c) in the
+ * identical arms retail stores D_L01_001E1E94 before `addiu $a0, -1`. Return types of the other void callees:
+ * no gain. */
 /* w9c (2026-12-02): 295 honest at level 01 (was 714), 888 insns region; the same draft with an identical-arms `if (level != 0) {...} else {...}` after the shot loop gives 37/36 at all 34 places (retail reads the weapon level there and never uses it; the arms survive to jump2) but identical arms are steering: not used. Fixes: no .extern hints for D_L01_001D6694/673C/1E1E90/1E1E94, D_L01_001D66B0 in .sdata, hero as a struct, a counter per loop, the pos call in each aim arm, prototypes from matched callers, func_L01_00383FB8 through func_L01_00383FB8_00381720, off set after the shots test; removed an uninitialised hero read. */
 /* func_L01_00381720 (Claude wave 14 r60, 2026-11-28). First draft kept here. */
 #include "common.h"
@@ -86,8 +105,13 @@ extern s32 D_L01_001E1E90;
 extern s32 D_L01_001E1E94_00381720;
 extern struct { u8 pad[0x18]; u8 *moby; } D_L01_001EAA00_00381720;
 
+static __inline__ struct WeaponRow *row_00381720(void)
+{
+    return D_L01_002C5600 + D_001425C0[0x97];
+}
+
 void func_L01_00381720(u8 *m) {
-    extern void func_L01_0040E050(void *);
+    extern s32 func_L01_0040E050(void *);
     extern void func_L01_005003D0(s32, s32);
     extern s32 func_0038CAD0(void *);
     extern void func_0038CB00(void *);
@@ -182,7 +206,7 @@ void func_L01_00381720(u8 *m) {
     if (D_001A4BE0_00381720.w1430 != 0) {
         D_001A4BE0_00381720.wBD8 = D_001A4BE0_00381720.w1430;
     }
-    t = (D_L01_002C5600 + D_001425C0[0x97])->level;
+    t = row_00381720()->level;
     if (t == 3) {
         *(s16 *)(m + 0x7C) = 7;
     }
@@ -209,7 +233,7 @@ void func_L01_00381720(u8 *m) {
     func_L01_004C84D8(m);
     best = -1;
     range = 48.0f;
-    t = (D_L01_002C5600 + D_001425C0[0x97])->level;
+    t = row_00381720()->level;
     if (t >= 4) {
         range = 60.0f;
     }
@@ -296,27 +320,27 @@ void func_L01_00381720(u8 *m) {
             shots = 8;
             func_0038D000(&muzzle, D_L01_001DDCE0_00381720, m + 0xC0);
             vec_add_ba(&muzzle, m + 0x10, &muzzle);
-            if ((D_L01_002C5600 + D_001425C0[0x97])->level != 0) {
+            if (row_00381720()->level != 0) {
                 shots = 0x10;
             }
             *(Q_00381720 *)&off = *(Q_00381720 *)&D_L01_001D66B0_00381720;
-            if ((D_L01_002C5600 + D_001425C0[0x97])->level >= 4) {
+            if (row_00381720()->level >= 4) {
                 func_0038CE20(&off, D_001A4BE0_00381720.moby + 0xC0, 10.0f);
                 func_L01_004C7D98(&D_001A4BE0_00381720.v80, &side);
                 func_0038CE20(&side, &side, 3.0f);
                 vec_add_ba(&off, &D_001A4BE0_00381720.vE0, &off);
                 vec_add_ab(&off, &off, &side);
             }
-            if ((D_L01_002C5600 + D_001425C0[0x97])->level != 0) {
+            if (row_00381720()->level != 0) {
                 func_003A52A0(3, 0, m);
-                if ((D_L01_002C5600 + D_001425C0[0x97])->level >= 4) {
+                if (row_00381720()->level >= 4) {
                     func_L01_004AAC98(1, 0, D_001A4BE0_00381720.moby, 500);
                 }
             } else {
                 func_003A52A0(1, 0, m);
             }
             for (k = 0; k < shots; k++) {
-                first = (D_L01_002C5600 + D_001425C0[0x97])->level >= 4 && k == 0;
+                first = row_00381720()->level >= 4 && k == 0;
                 if (tgt == 0) {
                     found = 0;
                     tgt = func_L01_004C83D0(m, list, count, &found, -1);
@@ -334,17 +358,17 @@ void func_L01_00381720(u8 *m) {
                         hp = stats[4];
                     }
                 }
-                if ((D_L01_002C5600 + D_001425C0[0x97])->level >= 4) {
+                if (row_00381720()->level >= 4) {
                     D_001A4BE0_00381720.wBD8 = 0;
                     tgt = 0;
                 }
                 if (D_001A4BE0_00381720.wBD8 != 0) {
-                    if ((D_L01_002C5600 + D_001425C0[0x97])->level != 0) {
+                    if (row_00381720()->level != 0) {
                         r = func_L01_003DCAA0(m, &muzzle, hp, 2.0f, 5.0f, 0.6f, D_001A4BE0_00381720.wBD8, &D_L01_001D66B0_00381720, &off, first);
                     } else {
                         r = func_L01_00383FB8_00381720(m, &muzzle, D_001A4BE0_00381720.wBD8, &D_L01_001D66B0_00381720, hp, 2.0f, 5.0f, 0.6f);
                     }
-                } else if ((D_L01_002C5600 + D_001425C0[0x97])->level != 0) {
+                } else if (row_00381720()->level != 0) {
                     r = func_L01_003DCAA0(m, &muzzle, hp, 2.0f, 5.0f, 0.6f, tgt, &D_L01_001D66B0_00381720, &off, first);
                 } else {
                     r = func_L01_00383FB8_00381720(m, &muzzle, tgt, &D_L01_001D66B0_00381720, hp, 2.0f, 5.0f, 0.6f);
@@ -354,9 +378,18 @@ void func_L01_00381720(u8 *m) {
                 }
                 tgt = 0;
             }
-            D_L01_001E1E94_00381720 = 8;
-            func_L01_005118D0(-1, 1);
-            D_L01_001E1E90 = 1;
+            /* Identical arms: retail reads the weapon level here and never uses it, the dead load
+               jump2's cross-jump leaves (same construct for the same effect as rac2's matched
+               src/pal/levels/shared/L00_002B2230-own.c, record->flag). */
+            if (row_00381720()->level != 0) {
+                D_L01_001E1E94_00381720 = 8;
+                func_L01_005118D0(-1, 1);
+                D_L01_001E1E90 = 1;
+            } else {
+                D_L01_001E1E94_00381720 = 8;
+                func_L01_005118D0(-1, 1);
+                D_L01_001E1E90 = 1;
+            }
         } else if ((*(u32 *)((u8 *)D_001D52FC_sda + 0x1A4) & D_001A4BE0_00381720.buttons) != 0 || D_L01_001E1E90 == 1) {
             func_003A52A0(2, 0, m);
             D_L01_001E1E90 = 0;
@@ -366,10 +399,10 @@ void func_L01_00381720(u8 *m) {
             v->sound = -1;
             func_L01_004EAA80();
         }
-        if ((D_L01_002C5600 + D_001425C0[0x97])->level == 0) {
-            v->rate = 1.0f / (D_L01_002C5600 + D_001425C0[0x97])->shots_per_second;
+        if (row_00381720()->level == 0) {
+            v->rate = 1.0f / row_00381720()->shots_per_second;
         } else {
-            v->rate = 1.0f / (D_L01_002C5600 + D_001425C0[0x97])->shots_per_second * 1.3f;
+            v->rate = 1.0f / row_00381720()->shots_per_second * 1.3f;
         }
     }
 tail:

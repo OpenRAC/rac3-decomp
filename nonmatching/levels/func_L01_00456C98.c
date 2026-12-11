@@ -13,7 +13,68 @@
  *   strictly ahead; else-path statement order, param order with ints in between, -fno-gcse: no help);
  *   mode == 0 arm local regs (kind2 v1 vs v0, hero load v0 vs v1, sw target late) and so the mode != 0 call merges into
  *   the best call's tail instead of fully into the mode == 0 call (retail). A `return out->valid;` at the end of the mode != 0 arm
- *   over-merges (376 insns) until those arm regs match. */
+ *   over-merges (376 insns) until those arm regs match. * k9/a5 (2026-12-10), still 42 at level 01 under the cut line + sq_ra row (checked with text_parts line 446 minus
+ *   -fopt-stack and a sq_ra_funcs row; neither committed). `out->kind = kind` (s32 kind) gives the same bytes as the cast.
+ *   Findings, so the next attempt can skip them:
+ *   - f21/f22: wrapping the id-path call in `do { item = func_L01_00456910_00456C98(...); } while (0);` (rac2
+ *     0034F068-menu-g8.c precedent) fixes all 12 f21/f22 rows (scale 10 refs > height 9) but bumps mode (also an
+ *     argument) past best (s5/s4 swap): 52. The same wrap on the hero-block 004566F8 call fixes the f regs without
+ *     touching mode, but the loop label lands a .p2align 3 (two nops): 262. A height copy `h` (any form) or a scale copy:
+ *     no help. Scale's arg position in 00456910 only lengthens its live range (pos 0 = 207, the minimum).
+ *   - Store orders (12, mode == 0 arm): vkkt 42, kvtk/ktvk 45, tvkk 51 (tvkk is retail's order, regs wrong). Field
+ *     types of target/moby (void *, s32, struct ptr): no effect.
+ *   - Cross-jumping (the call/add merges) happens in jump2, which runs AFTER sched2 in this compiler (dump order
+ *     greg, flow2, sched2, jump2, dbr), so it compares scheduled insns. With B (mode == 0) written add-first, B's call
+ *     falls into the id-return label and flow adds `(use (const_int 0))` after it, which stops A's call cross-jumping
+ *     into B's; A then merges into the best tail's call. With B call-first (`if (D) call; else add;`), A's call does
+ *     merge into B's (retail shape for A, e.g. A `if (D) call; else { add; return out->valid; }`, B y0: 94), but in a
+ *     later pass, after the id-return lh merges with the else-path lh, B's call shares the tail call's label and
+ *     merges into it. All 125 D-test/return-placement combos of A, B and tail x 2 store orders, and 256 with the
+ *     add written `x = v + x`: nothing under 42. Retail keeps B's and the tail's calls apart, so something makes
+ *     their last two scheduled insns or their labels differ there.
+
+ * k9/a3 retake2 (2026-12-10), draft code unchanged (42); pass research for the next holder:
+ *   - f21/f22 is global.c allocno_compare: int((floor_log2(refs)*refs/live_length)*10000), ties -> lower allocno.
+ *     lreg: radius 124 8 refs/208, height 125 9/207, scale 126 9/207 -> 1304 each, so height (lower pseudo) gets f21.
+ *     Per-insn liveness (flow dump) of the three differs only at the entry copies (ABI order), height's
+ *     `height = 60.0f` block (dead before the set) and scale's one insn in the id path (arg move at position 0).
+ *     No statement order moves this; scale needs one more weighted ref (loop depth, the do-while precedent) or one
+ *     insn less, or height one more live insn.
+ *   - Cross-jumping (jump.c find_cross_jump, jump2 after sched2): flow inserts (use (const_int 0)) after a call that
+ *     falls into a label. A call followed by that USE never matches a call followed directly by a jump (INSN vs
+ *     CALL_INSN at the first compare); stream 1 stops at a CODE_LABEL. The tail's call is "call; jump" (no USE).
+ *     Retail (A into B, B kept, all adds into the tail add) therefore needs USE after B's call (B add-first, as
+ *     here) AND after A's call, plus A's own call label (target of A's D test) still present when A merges, so
+ *     the merge stops at mtc1. A's USE needs a surviving label after A's call: `return out->valid;` at the end of
+ *     the mode != 0 arm gives it (both calls get the USE), but A then merges late, after A's add merged into the
+ *     tail add and the jump-around-jump dropped A's call label: A merges from the kind store on (317, with B's regs
+ *     equal to A's there). Test-only probes on that form: A's add written -= gives exactly retail's A/B/tail call
+ *     and add layout (A bnez D -> B's call, B beql -> tail add with its own call); B's add -= gives the A/B merge at
+ *     mtc1 but A's D test inverted. So the shape is A add-first + A-arm return + B add-first + tail call-first,
+ *     and what is left is jump2 pass timing: something must keep A's add from merging before the A/B call merge.
+ *   - B block regs (tvkk order, retail's): ours valid v0, lui v1, kind2 v1, hero v0; retail v1, v0, v0, v1 (kind1
+ *     v0 in both). The lui is a reload of global pseudo 336 (high D_001A4BE0, REG_EQUIV, 5 refs/438 insns, crosses
+ *     9 calls, no hard reg); local-alloc takes hero (life 2) first into v0, so retail's sched1 order must keep v0
+ *     busy over the hero load. Retail B also loads `same` into v0 where A uses v1.
+ * k9/a4 retake4 (2026-12-10): 42 -> 30 at all 27 places (same cut line `-O2 -G8 -mno-check-zero-division @ps2as
+ *   -mvu0-use-vf0-vf2` + sq_ra row; neither committed). Checked as text_parts line 446 plus --flags=-fno-opt-stack.
+ *   - Fixed f21/f22 (all 12 rows): the body of the type-0xCB moby loop (best_kind = 2) wrapped in `do { ... } while (0);`,
+ *     the do-while precedent of rac2 src/pal/game/0034F068-menu-g8.c. Its LOOP notes give scale one more loop-weighted
+ *     ref, so scale beats height, and mode/best stay as they were (unlike a5's id-path wrap, 52). No nop: SN final puts
+ *     `.p2align 3` on the first CODE_LABEL after any NOTE_INSN_LOOP_BEG, and here that label (0x368) is already 8-aligned
+ *     (a5's hero-block wrap hit an unaligned one: 262). The same wrap on the best_kind = 4 loop instead: also 30.
+ *   - register_precision (the lever the lead named, rac2 L01_00324550-narrowsave.c): no use here. SN cc1 drops the
+ *     first attribute on the prototype; written twice it gives retail's sq save slots but moves the stack-argument
+ *     offsets (0xa8 instead of 0xf8), so the stack args (radius onwards) all load wrong. The sq_ra row already gives
+ *     retail's all-sq saves; keep that route.
+ *   - Left (30): the A (mode != 0) / B (mode == 0) / best-tail cross-jump layout plus B's store regs (a3's notes above
+ *     still hold). Swept 592 variants on top of this draft (D-test polarity of A/B/tail, early-out vs nested ifs,
+ *     returns after add or call, store orders, `x = v + x`): best 85, nothing under 30. The a0b0t0 shape (A, B and
+ *     tail all call-first) gives retail's A block exactly, but B's call then merges into the tail call. In jump.c
+ *     terms, retail needs A's call (with its USE) to cross-jump into B's call in a jump2 pass strictly before A's add
+ *     merges into the tail add; once A's add merges first, the jump-around-jump inversion of A's bnez runs before
+ *     follow_jumps can retarget it, and A's call label is gone. No source shape found that orders those two merges.
+ */
 #include "common.h"
 
 /* localdecomp:start func_L01_00456C98 */
@@ -64,7 +125,7 @@ s32 func_L01_00456C98(u8 *obj, s32 id, void *position, s32 force, s32 mode, s32 
                     && !(same && *(s16 *)(item + 0xAA) == *(s16 *)(obj + 0xAA))) {
                     out->target = item;
                     out->valid = 1;
-                    out->kind = *(u16 *)&kind;
+                    out->kind = kind;
                     if (item != ((H_00456C98 *)&D_001A4BE0)->moby) {
                         out->pos = *(Q_00456C98 *)(item + 0x10);
                         vars = func_00382348((M_453408 *)item);
@@ -77,8 +138,8 @@ s32 func_L01_00456C98(u8 *obj, s32 id, void *position, s32 force, s32 mode, s32 
             } else {
                 if (!(same && *(s16 *)(item + 0xAA) == *(s16 *)(obj + 0xAA))) {
                     out->valid = 1;
-                    out->kind = *(u16 *)&kind;
-                    out->kind = *(u16 *)&kind;
+                    out->kind = kind;
+                    out->kind = kind;
                     out->target = item;
                     if (item != ((H_00456C98 *)&D_001A4BE0)->moby) {
                         out->pos = *(Q_00456C98 *)(item + 0x10);
@@ -109,8 +170,11 @@ s32 func_L01_00456C98(u8 *obj, s32 id, void *position, s32 force, s32 mode, s32 
                 item = D_L01_001E001C + (D_L01_001E0180_00456270[i] << 8);
                 if (item && *(s16 *)(item + 0xAA) == 203 && item[0x20] != 254 && item[0x20] != 253 && item[0x20] == 3) {
                     if (func_L01_00456B40(item, (u8 *)origin, radius, height)) {
-                        score = func_L01_004566F8_00456C98((M_453408 *)obj, (M_453408 *)item, scale, mode, 0, ray, extra);
-                        if (score < distance) { best = item; best_kind = 2; distance = score; }
+                        /* do-while(0): rac2 src/pal/game/0034F068-menu-g8.c precedent; fixes f21/f22 */
+                        do {
+                            score = func_L01_004566F8_00456C98((M_453408 *)obj, (M_453408 *)item, scale, mode, 0, ray, extra);
+                            if (score < distance) { best = item; best_kind = 2; distance = score; }
+                        } while (0);
                     }
                 }
             }

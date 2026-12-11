@@ -1,3 +1,21 @@
+/* k9/b3 (2026-12-10): 4 diff (was 30) under @ee29 -O2 -G0, which 0x0012B300 needs as its config/boot_elf/text_parts.txt row (not changed here: a match commit carries it)
+ * (the row had the SN line between two @ee29 -O2 -G0 rows; the file holds only this function).
+ * From rac2's matched sceCdInit (rac2 src/core/00124C98.c): there several libcdvd state words are volatile (the
+ * thread-shared init stores; "making any one other init store volatile gives the same bytes") and the counter's
+ * ++ comes late in the init block. Here D_0013F938 (the `= 0` init word, rac2's 63B4) volatile too, and
+ * D_0013F95C++ after the D_0013F938 store: retail's load after the D_0013F924 store and its s4/s5 %hi pair.
+ * Left: %hi(D_0013F950) / %hi(D_0013F938) take $t0/$t1, retail $t1/$t0. local-alloc (-dl): 950's lui lives 22
+ * insns, 938's 24, so 950 is allocated first; retail needs 938's range the shorter. Tried: 48 orders of the init
+ * stores (938 before 950 gives the registers but moves the ++ store ahead of 950's: 4), one more volatile word
+ * (948/94C/93C/954/950/958: 8-9+), rac2's for spin loops and reply-buffer assignment after the flush (4), a
+ * volatile alias for the ++ only (rac2's r1_D_001363AC_v form: 29). */
+/* k9 a1 (2026-12-10): still 30 under @ee29 -O2 -G0 (draft unchanged). Retail's D_0013F95C load truly depends
+ * on the D_0013F924 = 1 store (the store is scheduled first because the load's chain hangs on it), so it is a
+ * dependence, not a priority tie: moving D_0013F95C++ to any of the nine positions in the init block gives 30-33
+ * (the load is still hoisted above the volatile store: 2.9-ee orders a volatile store only against volatile
+ * memory). Volatile D_0013F95C gives the dependence (load after the store, its store late as retail) but the
+ * in-loop printf read then gets its own lui instead of sharing the init's %hi (104). One struct for
+ * D_0013F924..D_0013F95C (with 924 volatile or not) shares one %hi for every field: 166. */
 /* c9 (2026-12-07): under its @ee29 -O2 -G0 line the draft gives 30 both under wibo and with 2.9-ee run natively on
  * Windows (the earlier host comparison used the file's SN line), so its bytes do not depend on the heap. */
 /* Wave 13 (c44, 2026-11-28) replaces the earlier draft of this function (Codex wave 7 near miss). */
@@ -19,7 +37,7 @@ typedef struct {
 } Cd_12B300;
 
 extern volatile s32 D_0013F924;
-extern s32 D_0013F938;
+extern volatile s32 D_0013F938;
 extern s32 D_0013F944;
 extern s32 D_0013F948;
 extern s32 D_0013F94C;
@@ -50,7 +68,6 @@ s32 func_0012B300(s32 mode) {
         return 0;
     }
     func_00121FE8(0);
-    D_0013F95C++;
     D_0013F924 = 1;
     D_0013F948 = -1;
     D_0013F94C = -1;
@@ -58,6 +75,7 @@ s32 func_0012B300(s32 mode) {
     D_0013F954 = -1;
     D_0013F950 = -1;
     D_0013F938 = 0;
+    D_0013F95C++;
     D_0013F958 = -1;
     while (1) {
         r = func_00122630(&D_15A368, 0x80000592, 0);

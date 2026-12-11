@@ -2994,7 +2994,75 @@ void func_L01_00385EE0(struct Moby *m) {
 }
 /* localdecomp:end func_L01_00385EE0 */
 
-INCLUDE_ASM("asm/levels", func_L01_00386148);
+/* localdecomp:start func_L01_00386148 */
+/* Fading ribbon: the second strip of rac2's DrawFadingDualRibbon. The loop keeps
+ * 1.0f and the 0x2F2FAF mask inside it only because loop.c's pass-2 insn count
+ * reaches its move threshold (66 here); the colour packing below is written the
+ * way that count requires. */
+typedef struct {
+    vu0_q pos[4];
+    s32 color[4];
+    f32 uv[4][2];
+    u8 data[32];
+} Packet_00386148;
+extern vu0_v4 D_L01_001E29C0_00386148;
+void func_L01_00386148(void *pts, s32 texture, s32 texture2, s32 count, s32 color2, s32 color,
+    f32 unused, f32 scale, f32 scroll) {
+    extern void func_003D93B0(void *, s32, s32, s32);
+    vu0_v4 *points = pts;
+    Packet_00386148 a;
+    vu0_v4 normal, offset, camera, direction;
+    f32 start, end, fade, len;
+    s32 i, alpha, fa;
+    s32 c;
+    func_003D93B0(&a, texture2, 1, 128);
+    alpha = (u32)color >> 24;
+    *(s32 *)&a.uv[0][0] = 0;
+    a.color[3] = color;
+    a.color[2] = color;
+    a.color[1] = color;
+    a.color[0] = color;
+    *(s32 *)&a.uv[0][1] = 0;
+    a.uv[1][1] = 1.0f;
+    *(s32 *)&a.uv[2][1] = 0;
+    a.uv[3][1] = 1.0f;
+    end = scroll + 1.0f;
+    start = scroll + a.uv[0][0];
+    a.uv[1][0] = start;
+    a.uv[3][0] = end;
+    a.uv[2][0] = end;
+    a.uv[0][0] = start;
+    vec_sub_ab(&camera, &points[0], &D_L01_001E29C0_00386148);
+    vec_sub_ab(&direction, &points[1], &points[0]);
+    func_0038CE90(&normal, &direction, &camera);
+    func_0038CF68(&offset, &normal, points[0].w);
+    func_0038CE20((u128_384E68 *)&offset, (u128_384E68 *)&offset, scale);
+    vec_add_ba(&a.pos[0], &points[0], &offset);
+    vec_sub_ab(&a.pos[1], &points[0], &offset);
+    for (i = 1; i < count; i++) {
+        vec_sub_ab(&camera, &points[i], &D_L01_001E29C0_00386148);
+        vec_sub_ab(&direction, &points[i], &points[i - 1]);
+        func_0038CE90(&normal, &direction, &camera);
+        len = points[i].w;
+        func_0038CF68(&offset, &normal, len);
+        func_0038CE20((u128_384E68 *)&offset, (u128_384E68 *)&offset, scale);
+        fade = 1.0f;
+        fade -= (f32)i / (f32)count;
+        fa = (s32)((f32)(alpha & 0xFF) * fade);
+        vec_add_ba(&a.pos[2], &points[i], &offset);
+        vec_sub_ab(&a.pos[3], &points[i], &offset);
+        c = color & 0x2F2FAF;
+        c = func_0038DBD8(0x2020FF, c, fade) | ((fa << 24) & 0xFF000000);
+        a.color[3] = c;
+        a.color[2] = c;
+        func_003D2DA0(&a, 0, 0);
+        a.pos[0] = a.pos[2];
+        a.pos[1] = a.pos[3];
+        a.color[0] = a.color[2];
+        a.color[1] = a.color[3];
+    }
+}
+/* localdecomp:end func_L01_00386148 */
 
 /* localdecomp:start func_L01_00386410 */
 extern vu0_v4 D_L01_001E29C0_00386410;

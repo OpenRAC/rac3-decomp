@@ -7,9 +7,9 @@ extern void (*D_00226800[])(s32);
 extern void (*D_00226C00[])(s32);
 extern void (*D_00226E00[])(s32);
 extern void (*D_00226A00[])(s32);
+extern s32 func_003AC190(u8 *, s32);
 extern void func_003AC300();
 extern void *func_003AC270();
-extern s32 func_003AC190(u8 *, s32);
 /* --- end of declarations from other files --- */
 
 /* declarations of 3ABF50.c's earlier functions (tools/port_from_us.py) */

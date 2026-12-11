@@ -10,6 +10,8 @@ extern void (*D_00226E00[])(s32);
 extern void (*D_00226A00[])(s32);
 extern void func_003A5430(void);
 extern s32 func_003A53E8(u32, s32);
+extern void func_003A5550();
+extern void func_003A5508();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003A53E8 */

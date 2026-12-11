@@ -165,6 +165,7 @@ class SonySliceTest(unittest.TestCase):
         self.assertFalse(self.out.exists())
 
 
+@unittest.skipUnless(importlib.util.find_spec("elftools"), "ELF slicing needs pyelftools")
 class SelectedRelocationsTest(unittest.TestCase):
     def test_preserves_existing_section_pair_order(self):
         from c_sony_slice import selected_relocations, HI16, LO16
