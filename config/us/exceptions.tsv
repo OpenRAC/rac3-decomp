@@ -2,3 +2,5 @@
 # reports them without failing, and fails once one matches: then remove its line).
 # program	PAL name	why
 levels	func_L01_004F45F0	NTSC-U's twin (func_L01_004F07E8) has the same bytes but this C checks 6 instructions off there; needs a fix or its own src/us/ C
+levels	func_L39_004B5BE8	NTSC-U's twin (func_L39_004B59E8) has the same bytes; check.py --version us gives MATCH, but the carry's batch check records nomatch; needs a look at the @ee296 @eeas batch path
+levels	func_L39_005A4290	NTSC-U's twin (func_L39_005A2628) has the same bytes but this C checks 589 instructions off there; needs a fix or its own src/us/ C
