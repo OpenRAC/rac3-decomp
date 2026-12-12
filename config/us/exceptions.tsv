@@ -2,4 +2,3 @@
 # reports them without failing, and fails once one matches: then remove its line).
 # program	PAL name	why
 levels	func_L01_004F45F0	NTSC-U's twin (func_L01_004F07E8) has the same bytes but this C checks 6 instructions off there; needs a fix or its own src/us/ C
-levels	func_L39_004B5BE8	NTSC-U's twin (func_L39_004B59E8) has the same bytes and this C checks MATCH there compiled in its whole file; the map checks it as a block in its file's context, without the four functions before it compiled, where ee-gcc 2.96 gives bnel for retail's bnez (1 difference), and the whole-level slice refuses a file with allocated data

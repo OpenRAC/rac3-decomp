@@ -1,4 +1,4 @@
-"""Compile and verify a selected symbol in its original mixed Sony PAL run."""
+"""Compile and verify a selected symbol in its original Sony PAL run."""
 from pathlib import Path
 from shutil import copyfile
 import tempfile
@@ -7,6 +7,7 @@ import dnas
 import ee296
 import eeas
 import gp
+import level_catalogue
 import level_symbols
 import level_tree
 import levels
@@ -16,10 +17,12 @@ import version_map
 
 def verify_view(obj, offset, size, table_span, address, retail, target_gp, known):
     """Verify the selected bytes in the original object or its rebased slice."""
+    import c_sony_slice
+
     base, text, data = retail
     origin = address - offset
-    relocs = [(at-offset, kind, symbol) for at, kind, symbol in obj["relocs"]
-              if offset <= at < offset + size]
+    selected = c_sony_slice.function_relocations(obj["relocs"], obj["text"], offset, offset + size)
+    relocs = [(at-offset, kind, symbol) for at, kind, symbol in selected]
     original = obj["text"][offset:offset + size]
     reference = text[address - base:address - base + size]
     if len(original) != size or len(reference) != size:
@@ -63,7 +66,9 @@ def check_and_slice(args, name, rel, flags, size, sites, mapping, build_as_optio
         raise ValueError("Sony context requires a single Level 39 placement on each disc")
     start, source, siblings = level_tree.sony_context_source(name, rel, target)
     pal_address = siblings[name]
-    pal_names = level_symbols.Level(39, gp=target.gp)
+    # This check runs under --version us, where the default catalogue is NTSC-U's.
+    pal_names = level_symbols.Level(39, rows=level_catalogue.read_catalogue(version_map.cat_path("pal")),
+                                    gp=gp.gp_of("level_39", "pal"))
     us_names = version_map.UsNames(mapping, "levels", 39)
     us_address = sites[39]
     with tempfile.TemporaryDirectory(prefix="try_func_") as tmp:

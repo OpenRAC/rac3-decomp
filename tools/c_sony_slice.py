@@ -8,6 +8,7 @@ from elftools.elf.relocation import RelocationSection
 R32, R26, HI16, LO16 = 2, 4, 5, 6
 LOW16 = 0xFFFF
 LOW26 = 0x3FFFFFF
+TABLE_LOW_OPS = (9, 0x23)  # addiu or lw
 
 
 def word(blob, at):
@@ -21,6 +22,47 @@ def replace_word_field(blob, at, mask, value):
 
 def signed_half(half):
     return (half & 0x7FFF) - (half & 0x8000)
+
+
+def function_relocations(records, text, begin, end, sections=()):
+    """Keep a HI16 before its equivalent LO16 when ee-as paired it across functions."""
+    # MIPS REL takes the low addend of each HI16 from the next LO16 for
+    # that symbol in relocation order. ee-as can interleave uses of a
+    # global across a unit. Only substitute a local low with the same addend.
+    next_low = {}
+    kept = []
+    pending = {}
+    for rec in reversed(records):
+        at, kind, symbol = rec
+        if kind == LO16:
+            next_low[symbol] = at
+        if not begin <= at < end:
+            continue
+        if kind == HI16:
+            low = next_low.get(symbol)
+            if low is None:
+                raise ValueError("incomplete HI16/LO16 pair in original object")
+            if not begin <= low < end:
+                if symbol in sections or low % 4 or not 0 <= low <= len(text) - 4:
+                    raise ValueError("invalid cross-function HI16/LO16 pair")
+                pending.setdefault(symbol, []).append((rec, word(text, low) & LOW16))
+                continue
+        kept.append(rec)
+    kept.reverse()
+    if not pending:
+        return kept
+    ordered = []
+    for rec in kept:
+        at, kind, symbol = rec
+        if kind == LO16 and symbol in pending:
+            for high, addend in reversed(pending.pop(symbol)):
+                if word(text, at) & LOW16 != addend:
+                    raise ValueError("cross-function HI16 has a different low addend")
+                ordered.append(high)
+        ordered.append(rec)
+    if pending:
+        raise ValueError("cross-function HI16 lacks a local LO16")
+    return ordered
 
 
 def select_jump_table(relocs, rodata, text_section_symbol, begin, end, alignment,
@@ -42,7 +84,7 @@ def select_jump_table(relocs, rodata, text_section_symbol, begin, end, alignment
     for i in sorted(remaining):
         if i not in remaining:
             continue
-        hi, lo, start = section_pair(text_relocs, i, text, ".rodata", low_ops=(9, 0x23))
+        hi, lo, start = section_pair(text_relocs, i, text, ".rodata", low_ops=TABLE_LOW_OPS)
         if start % alignment or not 0 <= start < len(rodata):
             raise ValueError("misaligned jump table reference")
         if (begin <= hi < end) != (begin <= lo < end):
@@ -54,9 +96,12 @@ def select_jump_table(relocs, rodata, text_section_symbol, begin, end, alignment
     if not starts or starts[0] != 0:
         raise ValueError("read-only data has no first jump table reference")
     selected = [(first, owners) for first, owners in references.items() if True in owners]
-    if len(selected) != 1 or selected[0][1] != {True}:
+    if selected and (len(selected) != 1 or selected[0][1] != {True}):
         raise ValueError("selected function must own one jump table exclusively")
-    selected_start = selected[0][0]
+    # A sibling can be the only function with a switch. Still check every
+    # table and reject any target that would enter the selected function.
+    selected_start = selected[0][0] if selected else None
+    selected_span = None
     for first, after in zip(starts, starts[1:] + [len(rodata)]):
         entries = sorted(at for at in touched if first <= at < after)
         limit = entries[-1] + 4 if entries else first
@@ -138,7 +183,8 @@ def isolate(source, destination, name, size, sibling_is_known, verify_original=N
             indexed_relocs[target] = (i, [(r["r_offset"], r["r_info_type"], r["r_info_sym"])
                                            for r in sec.iter_relocations()])
         text_reloc_id, all_text_relocs = indexed_relocs[text_id]
-        relocs = [(at, kind, sym) for at, kind, sym in all_text_relocs if begin <= at < end]
+        section_ids = {i for i, s in enumerate(symbols) if s["st_info"]["type"] == "STT_SECTION"}
+        relocs = function_relocations(all_text_relocs, text.data(), begin, end, section_ids)
         if len({at for at, _, _ in relocs}) != len(relocs) or any(at % 4 for at, _, _ in relocs):
             raise ValueError("duplicate or unaligned relocation")
         if any(kind not in (R26, HI16, LO16) or sym >= len(symbols) for _, kind, sym in relocs):
@@ -147,6 +193,8 @@ def isolate(source, destination, name, size, sibling_is_known, verify_original=N
         ro_layout = None
         if ro_id is not None and sections[ro_id]["sh_size"]:
             ro = sections[ro_id]
+            if any(s["st_shndx"] == ro_id and s["st_info"]["type"] != "STT_SECTION" for s in symbols):
+                raise ValueError("named read-only symbols are unsupported")
             if ro["sh_type"] != "SHT_PROGBITS" or ro["sh_flags"] != 2 or ro["sh_addralign"] < 4:
                 raise ValueError("unsupported read-only section")
             ro_reloc_id, ro_relocs = indexed_relocs.get(ro_id, (None, ()))
@@ -196,13 +244,14 @@ def isolate(source, destination, name, size, sibling_is_known, verify_original=N
                         matches = [(id_, s.name) for id_, s in definitions.items()
                                    if s["st_value"] == addend and s["st_info"]["bind"] == "STB_GLOBAL"
                                    and s["st_info"]["type"] == "STT_FUNC"]
-                        if (instruction >> 26 != 3 or len(matches) != 1
-                                or not sibling_is_known(matches[0][1], addend)):
+                        # Both jal and a tail j can target a sibling's entry.
+                        if len(matches) != 1 or not sibling_is_known(matches[0][1], addend):
                             raise ValueError("unsupported outside call target or missing canonical twin")
                         sym_id = matches[0][0]
                         change(at, LOW26, 0)
                 elif section == text_id or (ro_layout and section == ro_id):
-                    hi, low, addend = section_pair(relocs, i, payload, sections[section].name)
+                    low_ops = TABLE_LOW_OPS if section == ro_id else (9,)
+                    hi, low, addend = section_pair(relocs, i, payload, sections[section].name, low_ops)
                     if section == text_id:
                         if not begin <= addend < end:
                             raise ValueError("section-relative address leaves the selected function")
@@ -230,15 +279,14 @@ def isolate(source, destination, name, size, sibling_is_known, verify_original=N
             if table_references != 1:
                 raise ValueError("expected one reference to the selected jump table")
             first, limit = ro_layout
-            if any(s["st_shndx"] == ro_id and s["st_info"]["type"] != "STT_SECTION" for s in symbols):
-                raise ValueError("named read-only symbols are unsupported")
             for at in range(first, limit, 4):
                 replace_word_field(data, ro["sh_offset"] + at, 0xFFFFFFFF, word(ro.data(), at) - begin)
             set_section(ro_id, ro["sh_offset"] + first, limit - first)
             write_relocations(ro_reloc_id, [(at - first, kind, sym) for at, kind, sym in ro_relocs
                                             if first <= at < limit])
         elif ro_id is not None and sections[ro_id]["sh_size"]:
-            raise ValueError("read-only section has no selected jump table")
+            set_section(ro_id, ro["sh_offset"], 0)
+            write_relocations(ro_reloc_id, [])
         set_section(text_id, text_file_begin + begin, size)
         write_relocations(text_reloc_id, output)
         for i, s in definitions.items():

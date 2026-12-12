@@ -1,6 +1,8 @@
 #include "common.h"
 
 /* NTSC-U counterpart of func_L32_003BE960 (src/levels/32_vidcomic_4/L32_003BE960.c) */
+/* The PAL code carried from func_L32_003BE098 binds the unsuffixed 1DF200, 1DF268
+ * and 1DF280 names 0x40 bytes higher on this disc. */
 /* localdecomp:start func_L32_003BCCF8 */
 #include "vu0.h"
 extern s32 func_L01_00452EC8(void *);
@@ -25,8 +27,8 @@ __asm__(".extern D_L32_001DF1F4, 4");
 extern f32 D_L32_001DF1F4;
 __asm__(".extern D_L32_001DF1F8, 4");
 extern f32 D_L32_001DF1F8;
-__asm__(".extern D_L32_001DF200, 4");
-extern f32 D_L32_001DF200;
+__asm__(".extern D_L32_001DF200_003BCCF8, 4");
+extern f32 D_L32_001DF200_003BCCF8;
 __asm__(".extern D_L32_001DF204, 4");
 extern f32 D_L32_001DF204;
 __asm__(".extern D_L32_001DF208, 4");
@@ -49,8 +51,8 @@ __asm__(".extern D_L32_001DF260, 4");
 extern f32 D_L32_001DF260;
 __asm__(".extern D_L32_001DF264, 4");
 extern s32 D_L32_001DF264;
-__asm__(".extern D_L32_001DF268, 4");
-extern s32 D_L32_001DF268;
+__asm__(".extern D_L32_001DF268_003BCCF8, 4");
+extern s32 D_L32_001DF268_003BCCF8;
 __asm__(".extern D_L32_001DF26C, 4");
 extern f32 D_L32_001DF26C;
 __asm__(".extern D_L32_001DF270, 4");
@@ -61,8 +63,8 @@ __asm__(".extern D_L32_001DF278, 4");
 extern f32 D_L32_001DF278;
 __asm__(".extern D_L32_001DF27C, 4");
 extern f32 D_L32_001DF27C;
-__asm__(".extern D_L32_001DF280, 4");
-extern f32 D_L32_001DF280;
+__asm__(".extern D_L32_001DF280_003BCCF8, 4");
+extern f32 D_L32_001DF280_003BCCF8;
 __asm__(".extern D_L32_001DF284, 4");
 extern f32 D_L32_001DF284;
 __asm__(".extern D_L32_001DF288, 4");
@@ -108,7 +110,7 @@ void func_L32_003BCCF8(u8 *o) {
     } else {
         scale = 1.0f;
     }
-    h = D_L32_001DF200 * scale;
+    h = D_L32_001DF200_003BCCF8 * scale;
     if (D_L32_001DF208 - D_L32_001DF20C < v->f04) {
         for (i = 0; i < 3; i++) {
             p = *(V4_003BE960 *)(o + 0x10);
@@ -141,11 +143,11 @@ void func_L32_003BCCF8(u8 *o) {
             p.x += func_0037E250(-D_L32_001DF204, D_L32_001DF204);
         }
         func_003BF6A8(&p, D_L32_001DF26C);
-        q.x = func_0037E250(D_L32_001DF280, D_L32_001DF27C);
+        q.x = func_0037E250(D_L32_001DF280_003BCCF8, D_L32_001DF27C);
         q.y = func_0037E250(0.0f, 0.0166666675f);
         q.z = func_0037E250(D_L32_001DF288, D_L32_001DF284);
         n2 = func_0037E208(0, 2) - 1;
-        n1 = func_0037E208(D_L32_001DF268, D_L32_001DF264);
+        n1 = func_0037E208(D_L32_001DF268_003BCCF8, D_L32_001DF264);
         c = func_003894A0(D_L32_001DF258, D_L32_001DF25C, func_0037E250(0.0f, 1.0f));
         r = func_0037E250(D_L32_001DF274, D_L32_001DF270);
         func_L01_0046C468(&p, &q, n1, c, n2, D_L32_001DF254, 0, 0, r, D_L32_001DF278 * r, D_L32_001DF260);
