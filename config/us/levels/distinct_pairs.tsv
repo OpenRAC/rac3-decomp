@@ -1,4 +1,4 @@
-# PAL function	NTSC-U function	Evidence for the regional correspondence and the differing code
+# PAL function	NTSC-U function	Evidence for the regional correspondence and the differing code	Optional anchor pair 1	Optional anchor pair 2
 func_L16_003CB420	func_L16_003C9AA0	Timer increment at +0x100 is 8 on PAL and 10 on NTSC-U
 func_L23_003B0978	func_L23_003AF078	Timeout at +0x78 is 150 on PAL and 180 on NTSC-U
 func_L23_003BB7C8	func_L23_003B9CE8	Timeout at +0x90 is 300 on PAL and 360 on NTSC-U
@@ -12,3 +12,4 @@ func_L39_006787B0	func_L39_00675DC8	The three switch cases read the record word 
 func_L01_003DCAA0	func_L01_003DAEA8	The PAL-only four-byte linker remnant func_L01_003DD0F0 follows the RY3NO V2 projectile constructor. The two regional C implementations reproduce 1616 and 1576 bytes in all 34 placements. PAL scales both randomized lifetimes from 60 to 50 Hz.
 func_L01_003DC780	func_L01_003DAB88	The PAL-only four-byte remnant after func_L01_003DCAA0 shifts the anchor count. All six counterparts differ in the two gravity constants (-0.120000005f PAL, -0.10000001f NTSC-U) and relocations.
 func_L02_003B5268	func_L02_003B3118	Class 0x1D4D callback at PAL02:003B5268/03:003BFEB8 and US02:003B3118/03:003BE0E0; equal 1188-byte state update with five 50/60-Hz angular steps, 25->30 and 417->500.
+func_L39_005A4290	func_L39_005A2628	The relocated direct call selects func_L01_003EDD80 on PAL and func_L01_003EC6F8 on NTSC-U (the twin of PAL's func_L01_003EE638) at every placement. The four-byte linker remnant before it is paired in another position in level 39, so two anchors place the pair.	func_L01_0042AF50=func_L01_004281A8	func_L39_005A4BE8=func_L39_005A2F80

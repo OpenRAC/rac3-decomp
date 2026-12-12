@@ -210,6 +210,43 @@ class RelocatedLevelPairTest(unittest.TestCase):
                 self.assertNotIn(key, counterparts)
                 self.assertFalse(supplemental)
 
+    def test_documented_anchors_place_a_distinct_pair_its_neighbours_do_not(self):
+        import inventory
+        import level_catalogue
+        import version_map
+
+        pal = self.anchored_catalogue(0x500000, (39, 40), "same-masked-code")
+        us = self.anchored_catalogue(0x510000, (39, 40, 54), "same-masked-code")
+        left, right = pal[1][0], us[1][0]
+        catalogues = {version_map.cat_path("pal"): pal, version_map.cat_path("us"): us}
+        inventory_rows = {name: [] for name in version_map.CORE}
+        prefix = f"{left}\t{right}\tThe relocated direct call differs"
+        anchors = [f"{pal[i][0]}={us[i][0]}" for i in (0, 2)]
+        cfg = version_map.version.cfg
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "distinct_pairs.tsv"
+            with (patch.object(version_map.version, "cfg",
+                               side_effect=lambda *p, **kw: path if p[-1] == path.name else cfg(*p, **kw)),
+                  patch.object(level_catalogue, "read_catalogue", side_effect=catalogues.__getitem__),
+                  patch.object(inventory, "read_inventory", return_value=inventory_rows),
+                  patch.object(version_map, "core_twins", return_value={}),
+                  patch.object(version_map, "level_twins", return_value={}),
+                  patch.object(version_map, "distinct_core_pairs", return_value={}),
+                  patch.object(version_map, "relocated_level_pairs", return_value=[]),
+                  patch.object(version_map, "native_sources_by_us_name", return_value={})):
+                path.write_text(prefix + "\n", encoding="utf-8")
+                self.assertEqual(version_map.distinct_level_pairs(), [(left, right)])
+                with self.assertRaisesRegex(SystemExit, "do not pair by position"):
+                    version_map.pair_versions({})
+                path.write_text("\t".join((prefix, anchors[0], f"{pal[0][0]}={us[2][0]}")) + "\n",
+                                encoding="utf-8")
+                with self.assertRaisesRegex(SystemExit, "do not pair by position"):
+                    version_map.pair_versions({})
+                path.write_text("\t".join((prefix, *anchors)) + "\n", encoding="utf-8")
+                _, twins, counterparts, _ = version_map.pair_versions({})
+                self.assertFalse(twins)
+                self.assertEqual(counterparts, {("levels", left): (right, "39:00510010", 16)})
+
     def test_anchor_proof_rejects_missing_ambiguous_and_displaced_anchors(self):
         import version_map
 
