@@ -19,14 +19,15 @@ RO_ADDRESS = 0x00400100
 JAL = 0x0C000000
 
 
-def fixture(*, callee=0, unrelocated=0, table_addend=16, complete=True, ro_data=0, rela=False, first=32, last=40):
+def fixture(*, callee=0, unrelocated=0, table_addend=16, complete=True, ro_data=0, rela=False, first=32, last=40,
+            jump=JAL, table_op=0x24420000, sibling_only=False, sibling_target=4):
     names = b"\0" + SIBLING.encode() + b"\0" + NAME.encode() + b"\0"
     payloads = [
         b"",
         struct.pack("<12I", 0x3C030000, 0x24630000, 0x03E00008, 0,
-                    JAL | callee >> 2, unrelocated, 0x3C040000, 0x24840020,
-                    0x3C020000, 0x24420000 | table_addend, 0x03E00008, 0),
-        struct.pack("<6I", 4, 8, ro_data, 0, first, last),
+                    jump | callee >> 2, unrelocated, 0x3C040000, 0x24840020,
+                    0x3C020000, table_op | table_addend, 0x03E00008, 0),
+        struct.pack("<6I", sibling_target, 8, ro_data, 0, first, last),
         b"".join(struct.pack("<IIIBBH", *row) for row in (
             (0, 0, 0, 0, 0, 0), (0, 0, 0, 3, 0, 1), (0, 0, 0, 3, 0, 2),
             (1, 0, 16, 0x12, 0, 1), (names.index(NAME.encode()), 16, 32, 0x12, 0, 1))),
@@ -38,6 +39,12 @@ def fixture(*, callee=0, unrelocated=0, table_addend=16, complete=True, ro_data=
         b"".join(struct.pack("<II", at, 1 << 8 | 2) for at in (0, 4, 16, 20)),
         struct.pack("<III", 16, (1 << 8) | 4, 0) if rela else b"",
     ]
+    if sibling_only:
+        # Remove the second table, its address load, and both pairs of relocations.
+        payloads[1] = payloads[1][:32] + bytes(8) + payloads[1][40:]
+        payloads[2] = payloads[2][:8]
+        payloads[6] = payloads[6][:-16]
+        payloads[7] = payloads[7][:-16]
     sections = [
         ("", 0, 0, 0, 0, 1, 0), (".text", 1, 6, 0, 0, 8, 0), (".rodata", 1, 2, 0, 0, 16, 0),
         (".symtab", 2, 0, 4, 3, 4, 16), (".strtab", 3, 0, 0, 0, 1, 0),
@@ -95,6 +102,42 @@ class SonySliceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing canonical twin"):
             self.slice(approved=lambda symbol, offset: False)
 
+    def test_relocates_tail_jump_only_to_canonical_sibling(self):
+        jump = 0x08000000
+        obj = self.slice(jump=jump)
+        self.assertEqual(obj["relocs"][0], (0, 4, SIBLING))
+        self.assertEqual(obj["text"][:4], struct.pack("<I", jump))
+        with self.assertRaisesRegex(ValueError, "missing canonical twin"):
+            self.slice(jump=jump, approved=lambda symbol, offset: False)
+
+    def test_rebases_table_load(self):
+        obj = self.slice(table_op=0x8C420000)
+        self.assertEqual(obj["text"][20:24], struct.pack("<I", 0x8C420000))
+        self.assertEqual(obj["relocs"][-1], (20, 6, "§.rodata"))
+
+    def test_omits_sibling_table_but_checks_its_targets(self):
+        obj = self.slice(sibling_only=True)
+        self.assertFalse(obj["rodata"])
+        self.assertEqual(len(obj["relocs"]), 3)
+        with self.assertRaisesRegex(ValueError, "target from the wrong function"):
+            self.slice(sibling_only=True, sibling_target=24)
+
+    def test_pairs_interleaved_global_only_with_equivalent_low(self):
+        from c_sony_slice import function_relocations
+
+        high, low = (0, 5, "global"), (4, 6, "global")
+        outside = (8, 6, "global")
+        records = [low, high, outside]
+        text = struct.pack("<III", 0x3C020000, 0x2442FFF8, 0x8C43FFF8)
+        self.assertEqual(function_relocations(records, text, 0, 8), [high, low])
+        self.assertEqual(function_relocations(records, text, 0, 12), records)
+        with self.assertRaisesRegex(ValueError, "different low addend"):
+            function_relocations(records, text[:8] + bytes(4), 0, 8)
+        with self.assertRaisesRegex(ValueError, "lacks a local LO16"):
+            function_relocations([high, outside], text, 0, 8)
+        with self.assertRaisesRegex(ValueError, "invalid cross-function"):
+            function_relocations(records, text, 0, 8, sections={"global"})
+
     def test_declines_call_to_sibling_interior(self):
         with self.assertRaisesRegex(ValueError, "outside call target"):
             self.slice(callee=4)
@@ -146,6 +189,34 @@ class SonySliceTest(unittest.TestCase):
 
 
 class SonyContextOwnerTest(unittest.TestCase):
+    def test_all_c_sony_owner_needs_multiple_functions_and_both_flags(self):
+        import level_tree
+
+        owner = "src/levels/39_multiplayer_menu/L39_004B5950.c"
+        flags = ["@ee296", "@eeas", "-O2", "-G0"]
+        chunks = [(NAME, "C", ""), (SIBLING, "C", "")]
+        with patch.object(level_tree, "parse_source", return_value=("", chunks)):
+            self.assertTrue(level_tree.sony_context_owner(owner, flags))
+            self.assertFalse(level_tree.sony_context_owner(owner, flags[1:]))
+            self.assertFalse(level_tree.sony_context_owner(owner, ["@ee296"]))
+        with patch.object(level_tree, "parse_source", return_value=("", chunks[:1])):
+            self.assertFalse(level_tree.sony_context_owner(owner, flags))
+
+    def test_declines_partial_all_c_run(self):
+        import level_tree
+
+        owner = "src/levels/39_multiplayer_menu/L39_004B5950.c"
+        functions = [(0, "C", (SIBLING,), 16), (16, "C", (NAME,), 48)]
+        target = SimpleNamespace(level=39, units=[SimpleNamespace(end=48)])
+        with (
+            patch.object(level_tree.lc, "read_catalogue", return_value=[]),
+            patch.object(level_tree, "source_entries", return_value={n: (owner, "C") for n in (SIBLING, NAME)}),
+            patch.object(level_tree, "level_runs", return_value=([(owner, 0, functions)], [])),
+            patch.object(level_tree, "whole_c_owner", return_value=False),
+        ):
+            with self.assertRaisesRegex(ValueError, "complete contiguous C owner"):
+                level_tree.sony_context_source(NAME, owner, target)
+
     def test_declines_foreign_marker_before_generating_source(self):
         import level_tree
 

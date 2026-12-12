@@ -2154,7 +2154,6 @@
 #define func_L01_00356020 func_L01_00356BA8
 #define func_L01_00356100 func_L01_00356C88
 #define func_L01_00356108 func_L01_00356C90
-#define func_L01_00356110 func_L01_00356C98
 #define func_L01_003572B0 func_L01_00357E70
 #define func_L01_003574D0 func_L01_00358090
 #define func_L01_00357678 func_L01_00358238
@@ -7221,10 +7220,8 @@
 #define func_L23_003B7E90 func_L23_003B98A8
 #define func_L23_003B7F28 func_L23_003B9940
 #define func_L23_003B80A8 func_L23_003B9AC0
-#define func_L23_003B8170 func_L23_003B9B88
 #define func_L23_003B8970 func_L23_003BA3E8
 #define func_L23_003B8B60 func_L23_003BA5D8
-#define func_L23_003B8BF8 func_L23_003BA670
 #define func_L23_003B93F0 func_L23_003BAEC8
 #define func_L23_003B95E0 func_L23_003BB0B8
 #define func_L23_003B9A30 func_L23_003BB510

@@ -54,18 +54,21 @@ NTSC-U has 51 levels: PAL's 49 and two more split-screen multiplayer maps, 54 (M
 44's and 45's: they add no distinct function.
 
 Level 39 functions compiled with Sony's 2.96-ee compiler can need earlier
-definitions in the same PAL build run. When a mixed C and assembly run is
-needed, `check.py --version us --whole-level` generates the canonical PAL
-run, compiles it with its file's flags, and checks only the selected C
-function. The PAL assembly setup must be available for the run's existing
-assembly markers. The check verifies both discs with their own DNAS
-protection data when the compiler emits protected blocks.
+definitions in the same PAL build run. `check.py --version us --whole-level`
+generates the original PAL run, compiles it with its file's flags, and checks
+the selected C function. An all-C file must form one contiguous run. A mixed
+run needs the generated PAL assembly for its assembly markers. The check
+verifies both discs with their own DNAS protection data when the compiler
+emits protected blocks.
 
-The selected object preserves internal addresses and relocates calls to
-other functions through their known catalogue counterparts. A switch
-table can carry with the function when its complete span belongs to that
-function. The checker compares the original and isolated instructions,
-bindings, and table against retail before the NTSC-U build uses the object.
+The selected object preserves internal addresses and relocates calls and tail
+jumps to other functions through their known catalogue counterparts. When
+ee-as pairs a global's HI16 relocation with a LO16 in another function, the
+slice needs a local LO16 for the same symbol with the same addend. A switch
+table carries with the function only when its complete span belongs to that
+function. Tables belonging to siblings must have no targets in the slice.
+The checker compares the original and isolated instructions, bindings, and
+table against retail before the NTSC-U build uses the object.
 
 ### Building it
 
