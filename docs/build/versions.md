@@ -241,6 +241,10 @@ the branch's delay slot, as retail does.
    `config/us/distinct_core_pairs.tsv` and `config/us/levels/distinct_pairs.tsv` record
    proven scalar differences that the fingerprints mask. The generator checks that
    each recorded pair still has the same addresses under the positional pairing.
+   A distinct level pair that its neighbours do not place (the function before it is
+   an identical linker remnant paired in another position) can name the two
+   `PAL_anchor=NTSC-U_anchor` columns described below after its evidence; they are
+   checked in the same way.
    `config/us/levels/relocated_pairs.tsv` records equal-sized positional counterparts
    whose separate fingerprints come from an address operand. Each entry identifies
    the relocation evidence. Where the PAL source already has a twin elsewhere, the
