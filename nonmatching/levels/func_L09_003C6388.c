@@ -1,3 +1,6 @@
+/* 2026-12-12. A typed third parameter to func_003C2F58 leaves the two argument
+ * moves in the same order. Inlining the joint lookup at both sites gives 59
+ * differences. Inlining it only at the second site after setting po gives 2. */
 /* a2 retake5 (2026-12-10): 2 stays. The box2 permuter's score-3 outputs (base 4) all hinge on
  * `func_L09_003DF890(m, &origin, ...)`: under check.py that is 180, one extra `move $s2,$s3` (gcse's hoisted copy)
  * shifts every later branch offset, which the permuter's scorer counts as one insertion; its other edits are

@@ -1,3 +1,8 @@
+/* 2026-12-12. A local blend time of 10 leaves the result live for 35
+ * instructions. Splitting the fallback animation call across the null
+ * and random-test paths gives 42 and puts the record in $s7, but adds four
+ * instructions to the function. Sharing s21 with the result loses the
+ * existing stack spill. */
 /* NTSC-U near miss for func_L01_003320A0, based on func_L01_003326A8 in
  * src/levels/shared/L01_003326A8.c.
  *

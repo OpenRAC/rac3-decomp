@@ -1,3 +1,7 @@
+/* 2026-12-12. A while loop gives the same six differences. Counting down
+ * from pieces raises the count to eight references over 96 instructions,
+ * so it still outranks the texture. A float texture converted at the call
+ * moves the conversion past the intervening calls. */
 /* NTSC-U near miss for n60 ember trail, based on func_L01_0035D358 in
  * src/levels/shared/L01_0035C8D0.c.
  *

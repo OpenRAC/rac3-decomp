@@ -3,6 +3,10 @@
  * func_L39_006A1730, matches under both lines) or cut it at 0x006A0E80. Earlier versions used a steering local and
  * a second name for the empty string; the honesty review found that plain literal "" uses give the same bytes, and
  * this file is that plain version. Not moved to src/ yet: it needs an independent review. */
+/* 2026-12-12. Passing the string id to the inline spinner and looking it up
+ * inside gives 18 differences. Looking it up in the caller gives 2 with kind
+ * passed in, 29 with a constant kind. Separate cell UV pairs also give 29
+ * with a constant kind. */
 /* PAL near miss, func_L39_006A0E80: 2 diff (ck1.sh, level 39) under `-O2 -G8 -fopt-stack
  * -mno-check-zero-division @ps2as` (needs that line for L39_006A0E68.c; func_L39_006A1730 matches under it).
  * Left: the spin's kind 5 is rematerialised by reload into $a1 (`addiu $a1, $zero, 5` / `sw $a1, 0x420($sp)`)
