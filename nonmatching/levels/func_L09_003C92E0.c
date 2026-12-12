@@ -1,3 +1,16 @@
+/* 2026-12-12: 12 differences at all 5 PAL places (levels 09, 18, 20, 24, 29; was 1139 with divs_nops, 1145 without)
+ * with the file's line and `divs_nops.txt` row `func_L09_003C92E0 1 2` (checked with `--no-context`; 1254/1266
+ * instructions match). Changes from k9 a3: (1) reorder the four hero/global loads before func_0038D5B0 to
+ * `vel, m, a, yawp`: this keeps `lw $s2, D_001D52FC` out of the jal delay slot (so ps2as expands it to retail's
+ * lui/lw) and also settles the GCSE spill-slot order (`0xe4($sp)` / `0xe8($sp)`). (2) use `__builtin_fabsf(c->f138)`
+ * in the fourth func_L09_003C8740 call: this puts `lw $t2, 0xf0($sp)` into the jal delay slot as in retail.
+ * Left (12 diffs, both the same sched1 REG_DEAD tie-breaker):
+ * (1) 7 rows before func_0038D5B0: in VMAY `lw $s2` schedules before `lq $v1` and `lwc1 $f20` lands in the delay slot
+ *     (retail puts `sq $v1, 0x40($sp)` in the delay slot after `lui/lw $s2`; in VYAM/VAYM sched1 prefers `sq` over
+ *     `lw $s2` because `$v1` dies in `sq`).
+ * (2) 5 rows in the fourth func_L09_003C8740 call: `move $a0, $s4` still schedules after `a1/a2/f13/f14` because
+ *     `$s6/$s7/$f20/$f21` carry REG_DEAD there while `$s4` lives on into `vec_add_ab` (the matched sibling
+ *     func_L39_0052EE60 also schedules `move $a0` after `$f14` under ee-gcc2953). */
 /* k9 a3 (2026-12-10): rewritten after the matched sibling func_L39_0052EE60 (src/levels/shared/L39_0052DF20.c,
  * same flags). 1266/1266 instructions, 17 opcode rows and 25 aligned rows left (adiff), the same at all
  * five places (levels 09, 18, 20, 24, 29). Fixed against the w6b draft: frame 0x190 with `neg` spilled to
@@ -283,9 +296,9 @@ void func_L09_003C92E0(u8 *a0) {
         func_003C7C38(((H_003C92E0 *)D_001A4BE0)->f25C0);
     }
     *(vu0_q *)&vel = *(vu0_q *)&((H_003C92E0 *)D_001A4BE0)->vel;
-    yawp = &((H_003C92E0 *)D_001A4BE0)->yaw;
-    a = ((H_003C92E0 *)D_001A4BE0)->f2838;
     m = (M_003C92E0 *)D_001D52FC;
+    a = ((H_003C92E0 *)D_001A4BE0)->f2838;
+    yawp = &((H_003C92E0 *)D_001A4BE0)->yaw;
     func_0038D5B0(c, o->mtx);
     if (c->f138 < 0.0f) {
         neg = 1;
@@ -517,7 +530,7 @@ void func_L09_003C92E0(u8 *a0) {
     g->f7AF |= ((Probe_003C92E0)func_L09_003C8740)(a0, &o->pos, &c->vel, &v10, fabs_asm(c->f138), 0.2f, &out, 1.5f, 0, &outv[0]);
     g->f7AF |= ((Probe_003C92E0)func_L09_003C8740)(a0, &o->pos, &c->vel, &v10, fabs_asm(c->f138), 0.2f, &out, 1.5f, 1, &outv[1]) << 1;
     g->f7AF |= ((Probe_003C92E0)func_L09_003C8740)(a0, &o->pos, &c->vel, &v10, fabs_asm(c->f138), 0.2f, &out, 1.5f, 2, &outv[2]) << 2;
-    g->f7AF |= ((Probe_003C92E0)func_L09_003C8740)(a0, &o->pos, &c->vel, &v10, fabs_asm(c->f138), 0.2f, &out, 1.5f, 3, &outv[3]) << 3;
+    g->f7AF |= ((Probe_003C92E0)func_L09_003C8740)(a0, &o->pos, &c->vel, &v10, __builtin_fabsf(c->f138), 0.2f, &out, 1.5f, 3, &outv[3]) << 3;
     vec_add_ab(&o->pos, &o->pos, &c->vel);
     func_L09_003C8158((u8 *)g);
     if (c->f128) {
