@@ -442,6 +442,7 @@ boot_elf	func_00136D50	1	-
 boot_elf	func_00137450	1	-
 boot_elf	func_00137620	1	-
 boot_elf	func_00137CC8	1	-
+boot_elf	func_00139A70	1	-
 boot_elf	func_00139E50	1	-
 boot_elf	func_00139F80	1	-
 boot_elf	func_00139F90	1	-
@@ -6173,6 +6174,7 @@ levels	func_L01_004800B8	35	-
 levels	func_L01_004800D8	34	-
 levels	func_L01_00480130	34	-
 levels	func_L01_00480160	34	-
+levels	func_L01_00480170	34	-
 levels	func_L01_00480800	34	-
 levels	func_L01_004809E8	34	-
 levels	func_L01_00480A78	51	-
@@ -12443,6 +12445,7 @@ levels	func_L39_004EC7C8	1	-
 levels	func_L39_004EC7D8	1	-
 levels	func_L39_004EC800	1	-
 levels	func_L39_004EC830	1	-
+levels	func_L39_004EC870	1	-
 levels	func_L39_004ECA10	1	-
 levels	func_L39_004ECAB8	1	-
 levels	func_L39_004ECAD8	1	-
