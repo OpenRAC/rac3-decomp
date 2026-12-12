@@ -1,3 +1,8 @@
+/* k11 (2026-12-11, Opus 5.5): 116 differences at all 15 places (270 before) with the file's line. Two do { } while
+ * (0) in loop 2 (precedent rac2 src/game/0034CEA0-menu-g8.c), the `.extern D_L39_00242A50, 16` hint and .sdata on
+ * D_L39_0024BD48. In the file it must come before func_L39_006068A0's block, which declares func_L39_0061BF38 and
+ * D_L39_0024BD48 with other types. Left: 56 spill-slot rows from gcse's hash table size (max_cuid 630 here;
+ * retail's slot order fits about 704, so about 72 more insns at gcse time) and about 60 others. */
 /* k9 b12 retake4 (2026-12-10): 282 -> 270 (level 39; 173 -> 164 rows of a macro-normalised difflib alignment).
  * Change: loop 2's flag test written directly, `if (id > 0 && D_L39_0049C890[id].b8 != 0)` (no `f` local), with the
  * h1E test re-reading (*D_L39_0024BD48[pl])[k].id as retail does after the call. Measured all 64 combinations of six
@@ -63,7 +68,10 @@
 typedef struct { s32 w0; u8 pad4[0x14]; s32 id; } R_00605EF8;
 typedef struct { u8 key; } Enc_00605EF8;
 typedef struct { u8 pad[0x478]; s32 w478; u8 pad47C[0x1A41 - 0x47C]; Enc_00605EF8 h1A41; u8 pad1A42[0x10]; Enc_00605EF8 h1A52[0x10]; Enc_00605EF8 h1A62[0x10]; u8 pad1A72[0x2544 - 0x1A72]; s32 idx; } P_00605EF8;
-typedef struct { u8 pad0[8]; u8 b8; u8 pad9[0x15]; s16 h1E; u8 pad20[1]; s8 b21; u8 pad22[0x5E]; } E_00605EF8;
+/* D_L39_0049C890's 0x80-byte record: the f32 at 0x34 is the siblings' (Ent_00522328, Tab_0051F740,
+ * Ent_0051E370), so the record is 4-aligned; expr.c then keeps the h1E offset in the load
+ * (`lh 0x1e(reg)` as retail) instead of folding it into the table address (-0x3752). */
+typedef struct { u8 pad0[8]; u8 b8; u8 pad9[0x15]; s16 h1E; u8 pad20[1]; s8 b21; u8 pad22[0x34 - 0x22]; f32 f34; u8 pad38[0x80 - 0x38]; } E_00605EF8;
 typedef union { u8 b[8]; u32 w[2]; u16 h[4]; } Buf_00605EF8;
 typedef struct { u8 d[0x30]; } W30_00605EF8;
 typedef struct { u8 d[0x3C]; } W3C_00605EF8;
@@ -111,7 +119,7 @@ extern void func_003AD590(void *, s32);
 extern void func_L01_004CF498(void *, s32);
 extern u8 *func_L01_004D25D0(u8 *, s32);
 
-static __inline__ u16 DecB_00605EF8(Enc_00605EF8 *e) {
+static __inline__ s16 DecB_00605EF8(Enc_00605EF8 *e) {
     Buf_00605EF8 buf;
     u8 *q = &e->key;
     u32 a;
@@ -130,7 +138,8 @@ static __inline__ u16 DecB_00605EF8(Enc_00605EF8 *e) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 24; i += 3) {
-        *d++ = D_L39_0049C340[m + ((k + i) & 7) * 129];
+        s32 j = m + ((k + i) & 7) * 129;
+        *d++ = D_L39_0049C340[j];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -139,7 +148,7 @@ static __inline__ u16 DecB_00605EF8(Enc_00605EF8 *e) {
     return buf.h[2];
 }
 
-static __inline__ u16 Dec2_00605EF8(Enc_00605EF8 *e) {
+static __inline__ s16 Dec2_00605EF8(Enc_00605EF8 *e) {
     Buf_00605EF8 buf;
     u8 *q = &e->key;
     u32 a;
@@ -158,7 +167,8 @@ static __inline__ u16 Dec2_00605EF8(Enc_00605EF8 *e) {
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 24; i += 3) {
-        *d++ = D_L39_00483A00[((k + i) & 7) * 209 + m];
+        s32 j = ((k + i) & 7) * 209 + m;
+        *d++ = D_L39_00483A00[j];
     }
     a = buf.w[0] ^ (u32)q;
     b = buf.w[1] ^ a;
@@ -173,7 +183,8 @@ void func_L39_00605EF8(H_00605EF8 *self, s32 pl) {
     s32 prev;
     u32 c0, c1, c2;
     u32 w;
-    u32 alpha, alpha2, limit;
+    u32 limit;
+    u32 slotAlpha;
     s32 sel;
     E_00605EF8 *e;
     W3C_00605EF8 *widget;
@@ -242,13 +253,13 @@ void func_L39_00605EF8(H_00605EF8 *self, s32 pl) {
     func_L01_004CF498(&self->hide[3], 1);
     func_L01_004CF498(&self->hide[4], 1);
     w = *func_L39_006010E0(&self->slots[0]);
-    alpha2 = (w >> 24) << 24;
+    slotAlpha = (w >> 24) << 24;
     {
     s32 j;
     for (j = 1; j < 8; j++) {
         {
             s32 *c = func_L39_006010E0(&self->slots[j]);
-            *c = (*c & 0xFFFFFF) | ((w >> 24) << 24);
+            *c = (*c & 0xFFFFFF) | slotAlpha;
         }
     }
     }
@@ -258,27 +269,49 @@ void func_L39_00605EF8(H_00605EF8 *self, s32 pl) {
 
     {
         s32 *c = func_L39_006010E0(&self->w5C8);
-        *c = (*c & 0xFFFFFF) | alpha2;
+        *c = (*c & 0xFFFFFF) | slotAlpha;
     }
     col = 0x331465B7;
     {
         s32 *c = func_L39_006010E0(&self->w5F8);
-        *c = (*c & 0xFFFFFF) | alpha2;
+        *c = (*c & 0xFFFFFF) | slotAlpha;
     }
     func_L01_004CF498(&self->hide[5], 1);
     slotWord = *func_L39_006010E0(&self->slotColors[0]) & 0xFF000000;
     {
     s32 k;
     for (k = 0; k < 8; k++) {
-        prev = k - 1;
-        if (k == 0) {
-            prev = 7;
-        }
+        /* FAKEMATCH: do { } while (0) adds loop notes, so flow counts k's and prev's refs one loop level
+         * deeper (k: 13 -> 14 weighted refs, global priority 0.1875 -> 0.2039); global then takes k before
+         * the colour loop's copy of slotAlpha (precedent: rac2's twin src/game/0034CEA0-menu-g8.c, same
+         * loop, same pass). 188 -> 149 together with the do-while below. k11: still needed with the
+         * colour loop reading slotAlpha (prev 16 -> 20 refs; global orders loop 1's temporaries as retail),
+         * without it 161 instead of 116. */
+        do {
+            prev = k - 1;
+            if (prev < 0) {
+                prev = 7;
+            }
+        } while (0);
         if (D_L39_0024BD48[pl] != 0 && (*D_L39_0024BD48[pl])[k].w0 != 0) {
-            P_00605EF8 *pp = func_L39_0061BF38(pl);
-            s32 id = (*D_L39_0024BD48[pl])[k].id;
+            P_00605EF8 *pp;
+            s32 id;
+            s32 f;
+            /* FAKEMATCH: do { } while (0) adds loop notes, so flow counts the id read's use of
+             * &D_L39_0024BD48[pl] one loop level deeper (7 -> 8 weighted refs, global priority 0.083 -> 0.143);
+             * global then gives it a callee-saved register before loop.c's hoisted 0x3C, which reload
+             * rematerialises as retail does (precedent: rac2's twin src/game/0034CEA0-menu-g8.c). 351 -> 188.
+             * k11: without it 317 instead of 116. */
+            do {
+                pp = func_L39_0061BF38(pl);
+                f = 0;
+                id = (*D_L39_0024BD48[pl])[k].id;
+            } while (0);
             if (id > 0 && D_L39_0049C890[id].b8 != 0) {
-                if (Dec2_00605EF8(&pp->h1A52[id]) == 0 && D_L39_0049C890[id].h1E != 0) {
+                f = 1;
+            }
+            if (f) {
+                if (Dec2_00605EF8(&pp->h1A52[id]) == 0 && D_L39_0049C890[(*D_L39_0024BD48[pl])[k].id].h1E != 0) {
                     *func_L39_006010E0(&self->slotColors[prev]) = 0x70202080;
                 } else {
                     *func_L39_006010E0(&self->slotColors[prev]) = col;
@@ -298,27 +331,32 @@ void func_L39_00605EF8(H_00605EF8 *self, s32 pl) {
         s32 *c = func_L39_006010E0(self->background);
         *c = (*c & 0xFFFFFF) | ((slotWord >> 24) << 24);
     }
-    alpha = *func_L39_006010E0(self->alphaSource) & 0xFF000000;
     {
-        s32 *c = func_L39_006010E0(self->prompt);
-        *c = (*c & 0xFFFFFF) | alpha;
-    }
-    alpha = *func_L39_006010E0(self->ammoIcon) & 0xFF000000;
-    alpha2 = *func_L39_006010E0(self->selectedIcon) & 0xFF000000;
-    limit = *func_L39_006010E0(self) & 0xFF000000;
-    if (limit < alpha) {
-        alpha = limit;
-    }
-    {
-        s32 *c = func_L39_006010E0(self->ammoIcon);
-        if (limit < alpha2) {
-            alpha2 = limit;
+        u32 promptAlpha = *func_L39_006010E0(self->alphaSource) & 0xFF000000;
+        {
+            s32 *c = func_L39_006010E0(self->prompt);
+            *c = (*c & 0xFFFFFF) | promptAlpha;
         }
-        *c = (*c & 0xFFFFFF) | alpha;
     }
     {
-        s32 *c = func_L39_006010E0(self->selectedIcon);
-        *c = (*c & 0xFFFFFF) | alpha2;
+        u32 alpha, alpha2;
+        alpha = *func_L39_006010E0(self->ammoIcon) & 0xFF000000;
+        alpha2 = *func_L39_006010E0(self->selectedIcon) & 0xFF000000;
+        limit = *func_L39_006010E0(self) & 0xFF000000;
+        if (limit < alpha) {
+            alpha = limit;
+        }
+        {
+            s32 *c = func_L39_006010E0(self->ammoIcon);
+            if (limit < alpha2) {
+                alpha2 = limit;
+            }
+            *c = (*c & 0xFFFFFF) | alpha;
+        }
+        {
+            s32 *c = func_L39_006010E0(self->selectedIcon);
+            *c = (*c & 0xFFFFFF) | alpha2;
+        }
     }
     if (self->hideTimer != 0 && --self->hideTimer == 0 && self->hidden != 1) {
         self->hidden = 1;

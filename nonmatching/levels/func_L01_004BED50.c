@@ -1,3 +1,9 @@
+/* k11 (2026-12-11, Opus 5.5): 8 differences at every place (341 before) with the cut 0x4BED50 / 0x4BF4D0 (line
+ * `-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as` for the function's file) and the divs_nops row
+ * `func_L01_004BED50 0 2 0 0`. It uses register_precision(s0, 128) on the prototype (retail's sq $s0 save and 0xA0
+ * frame; precedents rac2 L01_00324550-narrowsave.c and rac3 func_L01_0046FB40) and a dead store `if (e[n].b17)
+ * kind = 2; else kind = D_001425C0[e[n].type];` that leaves retail's dead lbu 0x151. Left: local-alloc on block
+ * 19: the -1 pseudo tied with the b-clamp flag outranks the a-clamp flag, so the two flags take $v1/$a0 swapped. */
 /* k9/a4 retake4 (2026-12-10): 341 (L01) / 339 (the other 33 places) positional, LCS rows 122 -> 96 at level 01, under
  * c1's cut + divs row below. __attribute__((register_precision(s0, 128))) on the prototype gives retail's sq $s0 save and
  * the 0xA0 frame (blocker (1) below is gone); the function is alone in its cut file, so the unit-wide mode touches nothing
@@ -65,6 +71,7 @@
  * reload; identical arms / ternaries fold away earlier (434). (3) the lui of D_L01_002446C0 is rematerialized
  * after the offset if/else in retail (ours keeps the high part in $s1). (4) kind + 4 vs v308 + 4 in the PAL
  * offset arms; D_00143950 load placement; loop register choice follows from (2). */
+#include "common.h"
 /* localdecomp:start func_L01_004BED50 */
 #include "vu0.h"
 typedef struct { s32 type; u8 b4; u8 p5[11]; u8 b16; u8 b17; u8 b18; u8 b19; } E_004BED50;
@@ -75,6 +82,7 @@ extern f32 D_L01_001E0FD0;
 extern f32 D_L01_001DC0E8;
 extern f32 D_L01_001DC0EC;
 extern f32 D_L01_001DC104;
+/* .extern size hints: gas sees 4-byte objects and keeps retail's $gp-relative lw under -G8. */
 __asm__(".extern D_L01_001DAD9C, 4");
 __asm__(".extern D_L01_001DADA0, 4");
 extern s32 D_L01_001DAD9C;
@@ -95,13 +103,13 @@ void func_L01_004BED50(void) {
     extern char *func_00381FF0(s32);
     extern s32 func_L01_004127C0_004BED50(char *, f32, s32);
     extern void func_0038E150(s32);
-    extern void func_0038E7E8(unsigned long, char *, s32, s32, s32, unsigned long, f32, f32, f32, f32, f32, f32);
+    /* argument order of the matched callers (L39_0066FC08.c, L39_006702A0.c, L39_005E31D8.c): load_register_parameters
+       emits the moves in prototype order, which gives retail's move order in both arms. */
+    extern void func_0038E7E8(f32, f32, unsigned long, char *, s32, f32, f32, s32, s32, unsigned long, f32, f32);
     Menu_004BED50 *m;
-    s32 id, pulse, col, i, y, text, a, b, kind, w, x, yy, ty;
+    s32 id, pulse, col, i, y, text, a, b, kind, yy, sy;
     u32 mid;
     u32 colors[4];
-    char *s, *str;
-    f32 fx, fy, sy;
     f64 d;
     func_003A9500(58,456,(s32)(D_L01_001E0FD0*299.0f+0.5f),
        (s32)(D_L01_001E0FD0*361.0f+0.5f)+(*(s32 *)D_00143950?4:0));
@@ -109,6 +117,7 @@ void func_L01_004BED50(void) {
     if(o->offset<0) o->offset+=4;
     else if(o->offset>0) o->offset-=4; }
     m=&D_L01_002446C0;
+    /* abs_asm (include/vu0.h): retail's blezl/neg. */
     pulse=abs_asm(((m->timer*4)&63)-32);
     pulse+=64;
     col=func_0038DBD8(0x331465B7,0,0.8f);
@@ -123,6 +132,11 @@ void func_L01_004BED50(void) {
             else if(D_L01_002446C0.e[n].b19) id=0x755D;
             else id=(D_L01_002C5600+D_001425C0[D_L01_002446C0.e[n].type])->f38;
             text=func_00396968(id,0);
+            /* Dead store (kind is set again below): the rac2 twin's kind (src/pal/game/002FACD0-cc.c), whose colour use
+               rac3 dropped. flow1 deletes both stores; the branch survives to jump2, and delete_computation after sched2
+               removes only the jump, so retail's lbu 0x151 stays. Precedents: func_L01_004E1638 (L01_004DF428.c),
+               rac2 src/pal/game/00335118-g8.c. */
+            if(D_L01_002446C0.e[n].b17) kind=2; else kind=D_001425C0[D_L01_002446C0.e[n].type];
             rgb=0x66CCFF;
             yy=y+2;
             d=256.0f-(f32)yy;
@@ -131,6 +145,9 @@ void func_L01_004BED50(void) {
             d=256.0f-(f32)(y+40);
             if(d<0.0) d=0.0-d;
             b=128-(s32)(d*0.75);
+            /* sy = the twin's screen_y(308) without the PAL +4, computed before the clamps (sched1 LUID tie-breaks
+               give retail's slt/movz order); the PAL +4 is added in the call: kind + (sy + (D_00143950 ? 4 : 0)). */
+            sy=(s32)(D_L01_001E0FD0*308.0f+0.5f);
             if(b<0) b=0;
             if(a<0) a=0;
             a<<=24;
@@ -141,8 +158,12 @@ void func_L01_004BED50(void) {
             colors[1]=b|rgb;
             colors[2]=a|rgb;
             colors[3]=b|rgb;
-            func_00396E50(text,yy,kind+(*(s32 *)D_00143950?4:0)+(s32)(D_L01_001E0FD0*308.0f+0.5f),38,(s32)(D_L01_001E0FD0*38.0f+0.5f),colors);
+            func_00396E50(text,yy,kind+(sy+(*(s32 *)D_00143950?4:0)),38,(s32)(D_L01_001E0FD0*38.0f+0.5f),colors);
+            /* per-arm locals as in the rac2 twin (char *text; int tx; per arm): block-local pseudos for local-alloc. */
             if(D_L01_002446C0.e[n].b17) {
+                char *s;
+                s32 w, x, ty;
+                f32 fx, fy;
                 s=func_00381FF0(0x583);
                 w=func_L01_004127C0_004BED50(s,0.75f,-1);
                 func_0038E150(1);
@@ -150,8 +171,11 @@ void func_L01_004BED50(void) {
                 ty=(s32)((f32)(D_L01_001DADA0+0x134)*D_L01_001E0FD0+0.5f);
                 fx=(f32)x/D_L01_001DC0E8;
                 fy=(*(s32 *)D_00143950?(f32)(ty+4):(f32)ty)/D_L01_001DC0EC;
-                func_0038E7E8((u32)(mid|0x66CCFF),s,-1,1,0,0x80808080,(f32)(s32)(fx*D_L01_001DC0E8),(f32)(s32)((fy-D_L01_001DC104*0.75f)*D_L01_001DC0EC),0.75f,0.80769235f,0.0f,0.0f);
+                func_0038E7E8((f32)(s32)(fx*D_L01_001DC0E8),(f32)(s32)((fy-D_L01_001DC104*0.75f)*D_L01_001DC0EC),(u32)(mid|0x66CCFF),s,-1,0.75f,0.80769235f,1,0,0x80808080,0.0f,0.0f);
             } else if(D_L01_002446C0.e[n].b4==1) {
+                char *str;
+                s32 x, ty;
+                f32 fx, fy;
                 str=func_00381FF0(0x178);
                 func_L01_004127C0_004BED50(str,0.75f,-1);
                 func_0038E150(1);
@@ -159,7 +183,7 @@ void func_L01_004BED50(void) {
                 ty=(s32)((f32)(D_L01_001DADA0+0x134)*D_L01_001E0FD0+0.5f);
                 fx=(f32)x/D_L01_001DC0E8;
                 fy=(f32)(*(s32 *)D_00143950?ty+2:ty-2)/D_L01_001DC0EC;
-                func_0038E7E8((u32)(mid|0x66CCFF),str,-1,1,0,0x80808080,(f32)(s32)(fx*D_L01_001DC0E8),(f32)(s32)((fy-D_L01_001DC104*0.75f)*D_L01_001DC0EC),0.75f,0.80769235f,0.0f,0.0f);
+                func_0038E7E8((f32)(s32)(fx*D_L01_001DC0E8),(f32)(s32)((fy-D_L01_001DC104*0.75f)*D_L01_001DC0EC),(u32)(mid|0x66CCFF),str,-1,0.75f,0.80769235f,1,0,0x80808080,0.0f,0.0f);
             }
         }
     }

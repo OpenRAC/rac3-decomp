@@ -1,3 +1,8 @@
+/* k11 (2026-12-11, Opus 5.5): 4 differences (frontbin, the file's line; 6 before), 4 also for the boot_elf twin
+ * func_003EEB18 with --as ps2as. It uses do { } while (0) around `half = 0.5f;`: flow counts those refs one loop
+ * level deeper, so local-alloc gives 0.5 $f0 and 0.01 $f1 as retail (10 without). Left: one sched1 tie in block 0
+ * (rank_for_schedule): the vtable store issues before the copy `$2 = r116`, so local-alloc gives the vtable
+ * address $v0 where retail has $a0. */
 /* k9 a3 retake4 (2026-12-10, stopped at wind-down; no new C tried beyond one C++ ctor check):
  * - Correction to b8's weight model (haifa-sched.c find_insn_reg_weight): reg_weight++ for EVERY SET,
  *   memory stores included, then -1 per REG_DEAD/REG_UNUSED note. So the vtable store and the copy
@@ -54,46 +59,19 @@ extern void func_003ED988(void);
 extern unsigned char D_001D9738[];
 
 void *func_003EE760(unsigned char *object) {
+    float half;
+
     func_003ED988();
-    *(float *)(object + 0x18) = 0.5f;
-    *(int *)(object + 0x2C) = 0;
-    *(float *)(object + 0x34) = 0.01f;
-    *(float *)(object + 0x1C) = 0.5f;
+    do {
+        half = 0.5f;
+    } while (0);
     *(void **)(object + 8) = D_001D9738;
     *(int *)(object + 0x30) = 0x80F00000;
+    *(float *)(object + 0x18) = half;
+    *(float *)(object + 0x1C) = half;
+    *(float *)(object + 0x34) = 0.01f;
     *(float *)(object + 0x38) = 0.01f;
+    *(int *)(object + 0x2C) = 0;
     return object;
 }
 /* localdecomp:end func_003EE760 */
-
-/* The US draft's form, as Flavius imported it in e923010e (rac3-uya-decomp 13cf5c5): register
-   pins and asm barriers, so a study aid only, never matched C and not a candidate here:
-
-extern void func_003ED988(void);
-extern unsigned char D_001D9738[];
-
-void *func_003EE760(unsigned char *object) {
-    register float half __asm__("$f0");
-    register float small __asm__("$f1");
-    register void *vtable __asm__("$4");
-    register void *result __asm__("$2");
-    register int color __asm__("$3");
-
-    func_003ED988();
-    half = 0.5f;
-    vtable = D_001D9738;
-    small = 0.01f;
-    color = 0x80F00000;
-    result = object;
-    __asm__ volatile("" : "+r"(result));
-    *(void **)(object + 8) = vtable;
-    *(int *)(object + 0x30) = color;
-    *(float *)(object + 0x18) = half;
-    *(float *)(object + 0x34) = small;
-    *(float *)(object + 0x1C) = half;
-    *(float *)(object + 0x38) = small;
-    *(int *)(object + 0x2C) = 0;
-    __asm__ volatile("" : "+r"(object));
-    return result;
-}
-*/

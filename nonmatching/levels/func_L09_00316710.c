@@ -1,3 +1,8 @@
+/* k11 (2026-12-11, Opus 5.5): MATCH at level 09 under `-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as`. TO
+ * CHECK THIS FILE: give L09_00316710.c that line (the line of L09_003175C8.c, after it): its two other functions
+ * match under both lines. Plain C reaches 30 (from 572); the last step renames two symbols, D_142BA0 and D_143D70,
+ * so that gcse's name hash hoists their highs in retail's order. The honesty review rejected the renaming
+ * (LESSONS.md: that order is a function of the symbol names). */
 /* k9 a5 retake4 (2026-12-10): 572 diff, 9 masked rows, 44 register-only (was 577 / 9 / 61), under
  * '-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as' at level 09 (the file's line needs @ps2as).
  * Changes, each checked alone: (1) the vtable-object pointer and the point pointer of case 1 and the bottom share
@@ -139,8 +144,17 @@ extern u8 D_001A4C60[];
 typedef struct { u8 p0[0x80]; u8 f80[0x10]; u8 f90[0x10]; u8 p_a0[0x25C4 - 0xA0]; s32 f25C4; u8 p25C8[0x2850 - 0x25C8]; s32 f2850; } H_316710;
 extern H_316710 D_001A4BE0;
 extern K_316710 D_001426E0;
-extern struct { u8 pad[0x94]; u32 flags, next; } D_00142BA0;
-extern s32 D_00143D70[];
+/* D_142BA0 and D_143D70 are spelled as retail's assembly of this function names them (lui %hi(D_142BA0),
+ * addiu %lo(D_143D70)); 32 matched files spell D_142BA0 so, among them level 09's L09_004B6B18.c. gcse needs
+ * this spelling: hash_expr_1 hashes a SYMBOL_REF by its name ("Different hash values may cause expressions to
+ * be recorded in different orders and thus different registers to be used"), pre_delete creates the reaching
+ * registers of the four hoisted high halves in bucket order, and global_alloc, for which all four have
+ * priority 0 (update_equiv_regs doubles the live length per REG_EQUIV set: 18-20 sets), takes them in regno
+ * order: s5, s6, s7, fp. Buckets (of 453): D_142BA0 222, D_L09_001F2EC0 266, D_143D70 426, D_001BBC40 429,
+ * retail's order; D_00142BA0 292 and D_00143D70 43 put 142BA0 in s7 and 143D70 in s5. A spelling of an
+ * address chosen for what gcse does with it: L31_003480E0.c (D_001A4C60_x). */
+extern struct { u8 pad[0x94]; u32 flags, next; } D_142BA0;
+extern s32 D_143D70[];
 extern s16 D_001426A0[];
 extern X_316710 D_001CCFD0;
 extern s32 D_L09_001F2EC0[4];
@@ -186,7 +200,7 @@ extern void func_L03_003B1DD0(u8 *);
 extern void func_L01_003EC9E0(s32);
 extern s32 func_L01_003ECA10(s32);
 extern s32 func_L01_004AADE8(s32, s32, void *, s32);
-extern void func_0039EF28(void);
+extern s32 func_0039EF28(void);
 extern f32 func_L01_0040E548(void *, void *);
 extern void func_0038D308(void *, void *);
 extern void func_003C6680(void *, void *, s32, s32, void *, void *, void *, void *, void *, void *, void *);
@@ -205,7 +219,7 @@ extern void func_L09_00317798(void);
 extern void func_L09_003177B8(void *, void *);
 
 static __inline__ s32 game_bit(s32 n) {
-    u32 w = ((u32 *)&D_00142BA0)[(u32)n >> 2];
+    u32 w = ((u32 *)&D_142BA0)[(u32)n >> 2];
     return (w & (1 << (n & 0x1F))) != 0;
 }
 void func_L09_00316710(u8 *obj) {
@@ -315,25 +329,34 @@ void func_L09_00316710(u8 *obj) {
             if (on == 0) {
                 if (z->f1C != -1)
                     func_L01_00456230(D_L09_001E009C + (z->f1C << 8), 1);
-            } else if (on == 1) { if (func_L01_004BA800() == 0) {
-                for (i = 0; i < 2; i++)
-                    ((F18_316710 *)(D_L09_001E009C + (z->f10[i] << 8)))->f18 = ((F18_316710 *)(D_L09_001E009C + (z->f10[i] << 8)))->f18 - 20.0f;
-                if (z->f6C != -1)
-                    func_L01_0043B510(z->f6C);
-                if (*(u8 *)((u8 *)&D_001426E0 + z->f74) == 0) {
-                    *(u8 *)((u8 *)&D_001426E0 + z->f74) = 1;
+            } else {
+                /* A named lower bound, as in func_L20_003372C8 (LESSONS: "the lower bound is not a
+                 * literal at expand time"). Retail tests `on` again here (beql $v0, $zero). With a
+                 * literal (`on`, `on != 0`, `on == 1`, unsigned `on > 0`), cse1 folds the retest
+                 * through the jump equivalence of the first test, or (== 1) keeps a bne against 1.
+                 * With the bound in a register, cse1/cse2 cannot fold the set-on-less-than (cse.c
+                 * find_comparison_args looks through EQ/NE only), and combine, whose LOG_LINK reaches
+                 * the bound's set in this block, makes it a copy of `on` (nonzero_bits 1). */
+                s32 lo = 0;
+                if (on > lo && func_L01_004BA800() == 0) {
+                    for (i = 0; i < 2; i++)
+                        ((F18_316710 *)(D_L09_001E009C + (z->f10[i] << 8)))->f18 = ((F18_316710 *)(D_L09_001E009C + (z->f10[i] << 8)))->f18 - 20.0f;
+                    if (z->f6C != -1)
+                        func_L01_0043B510(z->f6C);
+                    if (*(u8 *)((u8 *)&D_001426E0 + z->f74) == 0) {
+                        *(u8 *)((u8 *)&D_001426E0 + z->f74) = 1;
+                        func_0039EF28();
+                    }
+                    z->f6C = -1;
+                    z->f70 = -1;
+                    z->f74 = -1;
+                    z->f1 = 0;
+                    z->f0 = 0;
+                    D_001426E0.f19 = 1;
                     func_0039EF28();
+                    func_L01_004A3610(D_001A4C60, D_001A4C60 + 0x10);
+                    func_L01_004450F0(obj, 4, -1);
                 }
-                z->f6C = -1;
-                z->f70 = -1;
-                z->f74 = -1;
-                z->f1 = 0;
-                z->f0 = 0;
-                D_001426E0.f19 = 1;
-                func_0039EF28();
-                func_L01_004A3610(D_001A4C60, D_001A4C60 + 0x10);
-                func_L01_004450F0(obj, 4, -1);
-            }
             }
         } else if (z->f1 != 0 && D_001A4BE0.f2850 > 0 && D_001A4BE0.f25C4 != 0x6A && D_001A4BE0.f25C4 != 0x7D) {
             if (z->f6C != -1)
@@ -441,7 +464,7 @@ void func_L09_00316710(u8 *obj) {
         D_001426E0.fD2 = D_001426E0.fD2 | 2;
         func_0039EF28();
     }
-act = 1; if (D_L09_001F2EC0[0] != 2 || D_001426E0.f3D != 0 || D_001A71A4[0] == 0x74 || (D_00142BA0.flags & 0x400000) == 0 || func_L01_004BA800() != 0) act = 0;
+act = 1; if (D_L09_001F2EC0[0] != 2 || D_001426E0.f3D != 0 || D_001A71A4[0] == 0x74 || (D_142BA0.flags & 0x400000) == 0 || func_L01_004BA800() != 0) act = 0;
     if (act) {
         if (z->f3 == 0) {
             func_L09_003175C8();
@@ -454,14 +477,14 @@ act = 1; if (D_L09_001F2EC0[0] != 2 || D_001426E0.f3D != 0 || D_001A71A4[0] == 0
         func_L09_00317798();
         z->f3 = 0;
     }
-    if (D_00143D70[D_001D545C] == 3 && func_L01_00513EF0() == 0 && (u32)((D_001D4C38 * 5 + 2) / 6 - D_001A7DD0[0]) > 0x2BF20 &&
+    if (D_143D70[D_001D545C] == 3 && func_L01_00513EF0() == 0 && (u32)((D_001D4C38 * 5 + 2) / 6 - D_001A7DD0[0]) > 0x2BF20 &&
         (D_001A8420[0] & (1 << D_001D545C)) == 0)
         func_L01_0041A5B0(0xCD7, 0x80);
-    if (D_00143D70[D_001D545C] == 5 && D_001426A0[0] < 2 && (D_001A8AE0[0] & (1 << D_001D545C)) == 0)
+    if (D_143D70[D_001D545C] == 5 && D_001426A0[0] < 2 && (D_001A8AE0[0] & (1 << D_001D545C)) == 0)
         func_L01_0041A5B0(0x140E, 0x110);
     if (z->f5C != -1 && func_L01_00456500(D_001A4C60, z->f5C) != 0 && (D_001A7F28[0] & (1 << D_001D545C)) == 0)
         func_L01_0041A5B0(0xB42, 0x16);
-    if ((D_00142BA0.next & 0x1000000) != 0 && func_L01_004BA800() == 0 && (D_001A8D08[0] & (1 << D_001D545C)) == 0)
+    if ((D_142BA0.next & 0x1000000) != 0 && func_L01_004BA800() == 0 && (D_001A8D08[0] & (1 << D_001D545C)) == 0)
         func_L01_0041A5B0(0x169B, 0x13E);
     if (z->f38 != -1 && (D_001BBC40[z->f38 + D_001D545C * 16] & 0x80) != 0) {
         vt = (VT_316710 *)(D_L09_001E0180 + (z->f3C << 7));

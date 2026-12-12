@@ -1,3 +1,8 @@
+/* k11 (2026-12-11, Opus 5.5): MATCH (boot_elf, the file's own line @ee29 -O2 -G0, with its context; func_00123B10
+ * still matches in the same file). Not moved to src/: it rests on two dead stores of the local `slot` (`slot =
+ * D_0013DC00_00123840;` after func_0011EE60 and `slot = D_155840_00123840;` in the else arm). cse1 keeps them
+ * because slot is read, and gcse's PRE then takes their high parts as the reaching expressions; flow deletes them.
+ * That C has had no honesty review yet. Without the two stores the earlier draft gives 4 (two luid ties). */
 /* k9 a4 (2026-12-10, retake4 after b9): 9 -> 4 with this code. Taken from b9's nested form: `do { i = 0; do { async =
  *   flags & 0x8000; } while (0); } while (0);` mirrors rac2 src/pal/game/002CD520-hud-g8.c (line 229: a statement, then
  *   an inner do-while(0), in an outer one, for allocation weight), so it counts as plausible. It fixes the async/s swap
@@ -98,7 +103,7 @@ s32 func_00123840(s32 fd, void *buf, s32 size) {
     s32 async;
     s32 i;
     s32 t;
-    s32 sema;
+    s32 *slot;
     P_123840 *p = &D_154C00_00123840;
 
     f = func_00122C58(fd);
@@ -120,7 +125,15 @@ s32 func_00123840(s32 fd, void *buf, s32 size) {
     p->x0 = s;
     if (flags & 0x8000) {
         func_0011EE60(D_0013DC94_00123840[0]);
-        do { /* nested do-while(0) groups weight the async copy (allocation priority), as rac2 src/pal/game/002CD520-hud-g8.c */
+        /* Dead initialisation: slot is set again in the loop and flow deletes this store. Until then its
+         * high(D_0013DC00) is the first one after the call, and gcse's PRE reuses it for the loop test that
+         * jump.c copies above the loop, so the lui leads i = 0 as in retail. Dead initialisers kept for
+         * gcse/cse: rac3 func_L01_0036B670 (#254), func_L05_0032A4D8. */
+        slot = D_0013DC00_00123840;
+        do { /* nested do-while(0) groups: their loop notes keep the async copy below the call and after
+              * i = 0 (sched1/sched2 barriers; reorg then fills the first bne slot with it) and weight its
+              * references for global.c's priority (async in $s2, s in $s3), as in rac2
+              * src/pal/game/002CD520-hud-g8.c */
             i = 0;
             do {
                 async = flags & 0x8000;
@@ -128,14 +141,20 @@ s32 func_00123840(s32 fd, void *buf, s32 size) {
         } while (0);
         for (; i < 0x20; i++) {
             if (D_0013DC00_00123840[i] == -1) {
+                slot = &D_0013DC00_00123840[i];
                 t = p->x0;
-                D_0013DC00_00123840[i] = t;
+                *slot = t;
                 p->x0 = -t;
                 break;
             }
         }
         func_0011EE40(D_0013DC94_00123840[0]);
     } else {
+        /* Dead store (flow deletes it): high(D_155840) computed here, before async = 0, is what gcse's PRE
+         * copies for the receive buffer of func_00122B68 below. Without it PRE inserts that high part on
+         * the edge into the join, after async = 0, and the schedulers' LUID tie-break keeps async = 0 first.
+         * A dead store kept for a pass: rac2 src/pal/levels/06_notak/L06_00405FA8-hz.c. */
+        slot = D_155840_00123840;
         async = 0;
     }
     if (!(flags & 0x20000000)) {

@@ -1,3 +1,9 @@
+/* k11 (2026-12-11, Opus 5.5): 6 differences at every place (16 before) with the cut 0x304C48..0x3057A0 and the
+ * line `-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2` (func_L01_003057A0 keeps the file's
+ * line). Plain C: three inline helpers named after the function, plus the earlier .extern hint and .sdata
+ * attributes. Left: in sched1's block 2 retail stores `sw $a0,0xe8($sp)` after the +0.785 constant and ours before
+ * it (the four loop-hoisted high/lo_sum pairs outrank the float constants in rank_for_schedule), and one register
+ * choice. */
 /* k9/a2 retake4, past the limit (2026-12-10): still 16 at all 34 (b14's draft below, with its header's
  * "void * / s32 / u8 *" fixed: the old spelling closed the comment and broke the compile). Checked with the
  * cut's line `-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2` on L01_00304C48.c.
@@ -217,6 +223,28 @@ static __inline__ s32 scale_00304C48(s32 n) {
     return (f32)n * ((D_001D545C == 7 && D_0014275B[0]) ? D_L01_001DAA34 : D_L01_002F1600[D_001D545C]);
 }
 
+static __inline__ s32 slot_00304C48(s32 w) {
+    return D_001425C0[w];
+}
+
+static __inline__ Row_00304C48 *row_00304C48(s32 w) {
+    return D_L01_002C5600 + slot_00304C48(w);
+}
+
+static __inline__ void xyzero_00304C48(vu0_v4 *v) {
+    v->x = 0;
+    v->y = 0;
+    v->z = 0;
+}
+
+static __inline__ void hitdesc_00304C48(void *h, void *self, void *d, f32 dmg) {
+    if (row_00304C48(0x11)->b1 >= 4) {
+        func_L01_00446760(h, self, 0x11010000, d, dmg);
+    } else {
+        func_L01_00446760(h, self, 0x1110000, d, dmg);
+    }
+}
+
 void func_L01_00304C48(u8 *self) {
     State_00304C48 *s;
     s32 idx;
@@ -227,8 +255,6 @@ void func_L01_00304C48(u8 *self) {
     vu0_v4 v20;
     vu0_v4 v30;
     vu0_v4 m40[4];
-    Src_00304C48 d80;
-    Src_00304C48 db0;
     u8 *t;
     u8 *st;
     u8 *m;
@@ -241,7 +267,7 @@ void func_L01_00304C48(u8 *self) {
     }
     s = *(State_00304C48 **)(self + 0x68);
     idx = s->w48;
-    for (i = 0; i < s->w44; ) {
+    for (i = 0; i < s->w44; i++) {
         e = &D_L01_001DC5C4[idx];
         if (i != 0) {
             func_L01_004CAB30(e, e);
@@ -261,18 +287,13 @@ void func_L01_00304C48(u8 *self) {
                 e->w38 = -1;
                 e->q20 = *(vu0_q *)&v10;
                 func_0038CF68(&v20, &v10, 0.01f);
-                {
-                    vu0_v4 *mat = m40;
-                    v30.x = func_003824E0(-0.7853982f, 0.7853982f);
-                    v30.y = func_003824E0(-0.7853982f, 0.7853982f);
-                    v30.z = func_003824E0(-0.7853982f, 0.7853982f);
-                    func_0038D328(mat, &v30);
-                    m40[3].x = 0;
-                    m40[3].y = 0;
-                    m40[3].z = 0;
-                    func_0038D028(&v20, &v20, mat);
-                }
-                if ((D_L01_002C5600 + D_001425C0[0x11])->b1 >= 4) {
+                v30.x = func_003824E0(-0.7853982f, 0.7853982f);
+                v30.y = func_003824E0(-0.7853982f, 0.7853982f);
+                v30.z = func_003824E0(-0.7853982f, 0.7853982f);
+                func_0038D328(m40, &v30);
+                xyzero_00304C48(&m40[3]);
+                func_0038D028(&v20, &v20, m40);
+                if (row_00304C48(0x11)->b1 >= 4) {
                     if ((func_0013D3E0() & 1) != 0) {
                         func_L01_004739D8(e, &v20, (func_00382498(0x40, 0x64) << 16) | 0x64004040, func_003824E0(0.1f, 0.2f) * 210000.0f, 0xFF0A0A, (func_00382498(0x14, 0x50) * 5 + 2) / 6, 0);
                     }
@@ -283,12 +304,13 @@ void func_L01_00304C48(u8 *self) {
                 t = D_L01_001EAA00.w18;
                 if (t != 0 && t != D_001A4BE0.x25C0 && ((*(u16 *)(t + 0x34) & 0x1000) != 0 || (*(u8 **)(t + 0x24))[0x46] == 5)) {
                     st = func_00382348(t);
-                    if (st != 0 && *(f32 *)st <= (D_L01_002C5600 + D_001425C0[0x11])->f6C && (D_L01_002C5600 + D_001425C0[0x11])->b1 >= 4 && func_003C4B50(D_L01_001EAA00.w18) == 0) {
+                    if (st != 0 && *(f32 *)st <= row_00304C48(0x11)->f6C && row_00304C48(0x11)->b1 >= 4 && func_003C4B50(D_L01_001EAA00.w18) == 0) {
                         if (st[0xE] == 3) {
-                            func_L01_00446748(&d80, D_L01_001EAA00.w18, 0x10010000, (D_L01_002C5600 + D_001425C0[0x11])->f6C);
-                            d80.b18 = 9;
-                            func_L01_00446978(D_L01_001EAA00.w18, &d80);
-                            i++;
+                            Src_00304C48 hit;
+                            func_L01_00446748(&hit, D_L01_001EAA00.w18, 0x10010000, row_00304C48(0x11)->f6C);
+                            hit.b18 = 9;
+                            func_L01_00446978(D_L01_001EAA00.w18, &hit);
+                            nx = idx - 1;
                         } else {
                             s32 bonus;
                             s32 bits;
@@ -311,26 +333,24 @@ void func_L01_00304C48(u8 *self) {
                                 reward = scale_00304C48(reward);
                             }
                             D_00142DE0.w44 += reward + bonus;
-                            i++;
+                            nx = idx - 1;
                         }
                     } else {
-                        vec_sub_ba(&d80, D_L01_001EAA00.w18 + 0x10, self + 0x10);
-                        func_0038CF68(&d80, &d80, 1.0f);
-                        func_0038CF68(&db0, &db0, 1.0f);
-                        if ((D_L01_002C5600 + D_001425C0[0x11])->b1 >= 4) {
-                            func_L01_00446760(&db0, self, 0x11010000, &d80, (D_L01_002C5600 + D_001425C0[0x11])->f6C);
-                        } else {
-                            func_L01_00446760(&db0, self, 0x1110000, &d80, (D_L01_002C5600 + D_001425C0[0x11])->f6C);
-                        }
-                        db0.v0 = d80.v0;
-                        ((f32 *)&db0.v0)[3] = 5627.925f;
-                        db0.w20 = 1;
-                        db0.b18 = 9;
-                        db0.b19 = 1;
-                        db0.h1A = *(u16 *)(D_L01_001EAA00.w18 + 0xAA);
-                        func_L01_00446978(D_L01_001EAA00.w18, &db0);
+                        vu0_v4 dir;
+                        Src_00304C48 hit;
+                        vec_sub_ba(&dir, D_L01_001EAA00.w18 + 0x10, self + 0x10);
+                        func_0038CF68(&dir, &dir, 1.0f);
+                        func_0038CF68(&hit, &hit, 1.0f);
+                        hitdesc_00304C48(&hit, self, &dir, row_00304C48(0x11)->f6C);
+                        hit.v0 = *(vu0_q *)&dir;
+                        ((f32 *)&hit.v0)[3] = 5627.925f;
+                        hit.w20 = 1;
+                        hit.b18 = 9;
+                        hit.b19 = 1;
+                        hit.h1A = *(u16 *)(D_L01_001EAA00.w18 + 0xAA);
+                        func_L01_00446978(D_L01_001EAA00.w18, &hit);
                         if (s->w68 == 0) {
-                            if ((D_L01_002C5600 + D_001425C0[0x11])->b1 >= 4) {
+                            if (row_00304C48(0x11)->b1 >= 4) {
                                 s->w68 = 7;
                                 func_L01_004AAC98(1, 0, self, 0xC59);
                             } else {
@@ -340,7 +360,7 @@ void func_L01_00304C48(u8 *self) {
                         }
                         n = func_003D4D00(D_L01_001EAA00.w18 + 0x10, 0x10, self, 0, 1.5f);
                         if (s->w68 == 0) {
-                            if ((D_L01_002C5600 + D_001425C0[0x11])->b1 >= 4) {
+                            if (row_00304C48(0x11)->b1 >= 4) {
                                 s->w68 = 7;
                                 func_L01_004AAC98(1, 0, self, 0xC59);
                             } else {
@@ -348,63 +368,55 @@ void func_L01_00304C48(u8 *self) {
                                 func_L01_004AAC98(1, 0, self, 0x5C9);
                             }
                         }
-                        i++;
-                            for (k = 0; k < n; k++) {
-                                if (D_L01_001EEA80[k] != D_001A4BE0.x25C0) {
-                                    vec_sub_ab(&d80, D_L01_001EEA80[k] + 0x10, self + 0x10);
-                                    func_0038CF68(&d80, &d80, 1.0f);
-                                    func_0038CF68(&db0, &db0, 1.0f);
-                                    if ((D_L01_002C5600 + D_001425C0[0x11])->b1 >= 4) {
-                                        func_L01_00446760(&db0, self, 0x11010000, &d80, (D_L01_002C5600 + D_001425C0[0x11])->f70);
+                        nx = idx - 1;
+                        for (k = 0; k < n; k++) {
+                            if (D_L01_001EEA80[k] != D_001A4BE0.x25C0) {
+                                vec_sub_ab(&dir, D_L01_001EEA80[k] + 0x10, self + 0x10);
+                                func_0038CF68(&dir, &dir, 1.0f);
+                                func_0038CF68(&hit, &hit, 1.0f);
+                                hitdesc_00304C48(&hit, self, &dir, row_00304C48(0x11)->f70);
+                                hit.v0 = *(vu0_q *)&dir;
+                                ((f32 *)&hit.v0)[3] = 5627.925f;
+                                hit.w20 = 1;
+                                hit.b18 = 9;
+                                hit.b19 = 1;
+                                hit.h1A = *(u16 *)(D_L01_001EEA80[k] + 0xAA);
+                                func_L01_00446978(D_L01_001EEA80[k], &hit);
+                                if (s->w68 == 0) {
+                                    if (row_00304C48(0x11)->b1 >= 4) {
+                                        s->w68 = 7;
+                                        func_L01_004AAC98(1, 0, self, 0xC59);
                                     } else {
-                                        func_L01_00446760(&db0, self, 0x1110000, &d80, (D_L01_002C5600 + D_001425C0[0x11])->f70);
-                                    }
-                                    db0.v0 = d80.v0;
-                                    ((f32 *)&db0.v0)[3] = 5627.925f;
-                                    db0.w20 = 1;
-                                    db0.b18 = 9;
-                                    db0.b19 = 1;
-                                    db0.h1A = *(u16 *)(D_L01_001EEA80[k] + 0xAA);
-                                    func_L01_00446978(D_L01_001EEA80[k], &db0);
-                                    if (s->w68 == 0) {
-                                        if ((D_L01_002C5600 + D_001425C0[0x11])->b1 >= 4) {
-                                            s->w68 = 7;
-                                            func_L01_004AAC98(1, 0, self, 0xC59);
-                                        } else {
-                                            s->w68 = 7;
-                                            func_L01_004AAC98(1, 0, self, 0x5C9);
-                                        }
+                                        s->w68 = 7;
+                                        func_L01_004AAC98(1, 0, self, 0x5C9);
                                     }
                                 }
                             }
+                        }
                     }
                 } else {
-                    /* do-while(0): rac2 src/pal/game/0034F068-menu-g8.c precedent (loop notes deepen i's refs) */
-                    do {
-                        i++;
-                    } while (0);
+                    nx = idx - 1;
                     if (func_0013D3E0() % 11 == 0) {
                         func_L01_00306628((s32)self, &D_L01_001EAA00.v20.x, &v10, &v30);
                     }
                 }
             } else {
                 func_L01_004C7D40(e, &e->vel, 0.006f);
-                i++;
+                nx = idx - 1;
             }
         } else {
-            i++;
+            nx = idx - 1;
         }
-        nx = idx - 1;
-        if (nx < 0) nx = 0x22;
-        idx = nx;
         vec_add_ab(e, e, &e->vel);
+        idx = nx;
+        if (nx < 0) idx = 0x22;
         if (func_0013D3E0() % 7 == 0) {
             func_0038CF68(&v10, &e->vel, 0.05f);
             func_L01_00305970(self, e, &e->vel);
         }
         if (func_0013D3E0() % 22 == 0) {
             func_0038CF68(&v10, &e->vel, 0.05f);
-            if ((D_L01_002C5600 + D_001425C0[0x11])->b1 >= 4) {
+            if (row_00304C48(0x11)->b1 >= 4) {
                 if ((func_0013D3E0() & 1) != 0) {
                     func_L01_004739D8(e, &v10, (func_00382498(0x40, 0x64) << 16) | 0x64004040, func_003824E0(0.1f, 0.2f) * 210000.0f, 0xFF0A0A, (func_00382498(0x14, 0x50) * 5 + 2) / 6, 0);
                 }

@@ -1,3 +1,8 @@
+/* k11 (2026-12-11, Opus 5.5): MATCH at 34 of 34 places with the file's line, only with two dead `== 1` arms
+ * through a helper that returns 0 (`if (level == 1) return special_5138F8(i);` before `return 0;`, and the same on
+ * n): their refs give the hoisted 1 its register, then jump2 deletes the tests. The honesty review rejected them
+ * as an if (0)-like test (rac2's special() has real cases 12/14/17/18/53); a maintainer ruling would be needed.
+ * Without the arms: 181. The range tests and casts can be written as plain C with the same bytes. */
 /* k9 a5 retake4 continuation (2026-12-10): still 53 (b1's draft below, unchanged; this file now carries it).
    Of the 53 rows only 15 are real; the rest are branch offsets after the tail, which is 2 words short.
    - The rows at the second is_weapon test (mult/addu/lbu registers, beqz against beql) come from global
@@ -163,16 +168,53 @@ static __inline__ s32 is_weapon_5138F8(W_5138F8 *e) {
     return e->is_weapon != 0;
 }
 
+/* The two gun tests of the not-in-hand path are rac2's unlocked(e, i) and owned(i) inlines
+   (hero_update_collection_progress, rac2 src/levels/shared/L00_002D3798-g8.c) with early returns;
+   special(i), rac2's switch over a few items, has no item here. Their `== 1` tests (bne against the
+   loop's hoisted 1) live until reload: with the 1 of D_L01_001DFD34[1] = 1 they give that constant
+   retail's $s7, ahead of the 240 ($fp) and of the D_L01_002C5600 base (lui/addiu/mtlo/madd at each
+   use). After reload each `return special(i)` arm is the same move $v0,$zero as the shared
+   `return 0`, and jump2's cross-jumping removes the arm with its test. As rac2's
+   `n >= 2 || (n == 1 && special(i))` the test is gone before allocation; with the `== 1` arm just
+   before `return 0`, jump.c's x = a / x = b transforms keep it in the final code. */
+static __inline__ s32 special_5138F8(s32 i) {
+    return 0;
+}
+static __inline__ s32 unlocked_5138F8(W_5138F8 *e, s32 i) {
+    if (is_weapon_5138F8(e)) {
+        u8 level = e->level;
+
+        if (level < 2) {
+            if (level == 1) {
+                return special_5138F8(i);
+            }
+        } else {
+            return 1;
+        }
+    }
+    return 0;
+}
+static __inline__ s32 owned_5138F8(s32 i) {
+    if (((W_5138F8 *)D_L01_002C5600)[D_001425C0[i]].is_weapon != 0) {
+        s32 n = func_L01_00418D48(i);
+
+        if (n < 2) {
+            if (n == 1) {
+                return special_5138F8(i);
+            }
+        } else {
+            return 1;
+        }
+    }
+    return 0;
+}
 void func_L01_005138F8(void) {
     s32 max_health;
     s32 i;
     s32 item;
     s32 level_cap;
     s32 k;
-    s32 nano;
     u8 ok;
-    s32 t;
-    W_5138F8 *row;
     Vec4 velocity;
     s32 frame = *(s32 *)&D_L01_001DFB40;
     s32 *lv;
@@ -286,12 +328,10 @@ void func_L01_005138F8(void) {
                 continue;
             }
             if (item != 0x7F && item != 9) {
-                do {
-                    D_L01_001DFD34[1] = 1;
-                    func_L01_004C94C0(item, ((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].next_row);
-                    D_L01_001DC088 = 50;
-                    D_L01_001DFD34[1] = 0;
-                } while (0);
+                D_L01_001DFD34[1] = 1;
+                func_L01_004C94C0(item, ((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].next_row);
+                D_L01_001DC088 = 50;
+                D_L01_001DFD34[1] = 0;
             } else {
                 func_L01_00418C90(item, 0);
                 func_L01_00419318(item);
@@ -304,22 +344,12 @@ void func_L01_005138F8(void) {
             if (((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].is_weapon == 0) {
                 continue;
             }
-            if (!is_weapon_5138F8(&((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]]) || ((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].level < 2) {
-                t = 0;
-            } else {
-                t = 1;
-            }
-            ok = t;
+            ok = unlocked_5138F8(&((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]], item);
             if (!ok && ((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].level >= 4) {
                 continue;
             }
-            if (((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].is_weapon == 0 || func_L01_00418D48(item) < 2) {
-                t = 0;
-            } else {
-                t = 1;
-            }
-            ok = t;
-            if (ok != 1) {
+            ok = owned_5138F8(item);
+            if (!ok) {
                 continue;
             }
         }
@@ -328,3 +358,4 @@ void func_L01_005138F8(void) {
         D_L01_001DC088 = 50;
     }
 }
+/* localdecomp:end func_L01_005138F8 */

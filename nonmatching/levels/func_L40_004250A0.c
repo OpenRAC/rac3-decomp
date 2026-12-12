@@ -1,3 +1,11 @@
+/* k11 (2026-12-11, Opus 5.5): MATCH at 10 of 10 places under `-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-
+ * zero-division @ps2as` (the line of L40_00424920.c). TO CHECK THIS FILE: give L40_00424F88.c that line (its four
+ * other functions match under it) or cut it at 0x004250A0. It needs one dead test after the health store, `if (hp
+ * > cap) { hp = cap; }` with `cap = (f32)*(s16 *)(pv + 0x34)`: flow deletes the store, but the branch keeps yy one
+ * block-local pseudo until global-alloc, which then gives retail's $f3/$f4 (8 without it). The bound compared is
+ * arbitrary (many values give the same bytes), as in func_L01_003AC000. This is the version cleaned in review
+ * (callee prototype in its definition's order, no unused local); not moved to src/ yet: it needs an independent
+ * review. */
 /* k9 a1 retake2 (2026-12-10): still 5. -dl/-dg: ours has dt (271) f0 and the compare's zero (272) f1 as block-local
  * qtys and yy (131, load and result) as a global user var in f2; retail's load (f3) and result (f4) are two values, with
  * something of higher priority holding f2 across the load. Tried 8 more (all 5-293): res = 0.0f before the load (26), a
@@ -55,7 +63,7 @@ extern void func_0038CE20(void *, void *, f32);
 extern s32 func_L39_005BE900(void *, s32, f32);
 extern void func_L39_005F33E0(s32, s32, void *);
 extern s32 func_L01_003303B8(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_L01_00452310(void *, f32, s32, f32, void *, f32, s32, f32, s32, f32, s32, f32, f32, s32, s32);
+extern void func_L01_00452310(void *, s32, void *, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32);
 extern void func_L39_005F2FF8(void *, s32);
 extern void func_L40_004897A8(void *, s32);
 
@@ -75,14 +83,11 @@ void func_L40_004250A0(u8 *m, u32 *msg) {
     u8 *e;
     u8 *e2;
     u8 *e3;
-    s32 i;
     s32 idx;
     u32 nv;
     vu0_v4 v;
     vu0_v4 sph;
     f32 dt;
-    f32 xx;
-    f32 yy;
 
     *(s32 *)(pv + 0x2A0) = 0;
     switch (msg[0] & 0xF) {
@@ -136,7 +141,7 @@ void func_L40_004250A0(u8 *m, u32 *msg) {
                 func_L01_003303B8(pos, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.0f, 0.0f, 0.0f, 2.0f,
                                   1, 1, 1, 0, 1, 1, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                                   0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-                func_L01_00452310(m, -1.0f, 0x1FF, 3.0f, D_L40_00242930, 7.0f, 1, 6.0f, 0x23, 12.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0);
+                func_L01_00452310(m, 0x1FF, D_L40_00242930, 1, 0x23, -1.0f, 3.0f, 7.0f, 6.0f, 12.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0);
             }
             func_L01_004450F0(m, 5, -1);
         }
@@ -182,14 +187,33 @@ void func_L40_004250A0(u8 *m, u32 *msg) {
         acc8((u8 *)&v);
         if (*(s32 *)(s + 8) == 0) {
             if ((s32)msg[1] > *(s32 *)(s + 0xC)) {
-                yy = *(f32 *)(pv + 0x30);
-                xx = yy - dt;
-                if (0.0f < xx) {
-                    yy = xx;
+                f32 hp = *(f32 *)(pv + 0x30);
+                f32 cap = (f32)*(s16 *)(pv + 0x34);
+                f32 left = hp - dt;
+                f32 res;
+                if (0.0f < left) {
+                    res = left;
                 } else {
-                    yy = 0.0f;
+                    res = 0.0f;
                 }
-                *(f32 *)(pv + 0x30) = yy;
+                *(f32 *)(pv + 0x30) = res;
+                /* Dead store (hp is not read again), and the only use of cap, the s16 at vars + 0x34
+                 * (func_L40_00424E68 compares the damage it sends with 0.05 of it). flow deletes `hp = cap`;
+                 * the emptied branch, its compare and cap's lh/cvt stay until after allocation. In global-alloc
+                 * cap holds $f2 and the compare keeps hp live past the result, so hp takes $f3 and res $f4:
+                 * retail's lwc1 $f3 / swc1 $f4 with $f2 unused. flow2 deletes the branch, the compare and the
+                 * loads, so none of them is in the output. Retail's empty $f2 needs a float value that is
+                 * allocated and then deleted after reload, which no live form gives. Retail does not show which
+                 * value the original compared: any float read before the clamp and compared with the old health
+                 * gives the same code; this one is a field the class has. Precedents:
+                 * rac2 src/levels/11_joba/L11_004456A0-g8.c and src/game/00326A10-g8.c (a value read only for a
+                 * dead test: "its load and compare go at flow2, after allocation", leaving a register unused);
+                 * rac3 func_L05_0032A4D8 and func_L01_003AC000 (dead clamps whose branch and compare go after
+                 * allocation; in func_L01_003AC000 the compare keeps a value live so global.c picks another
+                 * register). */
+                if (hp > cap) {
+                    hp = cap;
+                }
             }
         }
         break;
