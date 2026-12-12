@@ -1,3 +1,10 @@
+/* k11 (2026-12-11, Opus 5.5): MATCH at 15 of 15 places (with and without context). TO CHECK THIS FILE: cut
+ * src/levels/shared/L39_005598D8.c at 0x00559A38 (8-aligned at all 15 places) into L39_00559A38.c on the existing
+ * line `-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as`, and add the divs_nops row
+ * `func_L39_00559A38 2`. The honesty review turned leftover steering locals into literals (this file). Two points
+ * stay open before src/: the helper steer_00559A38 works at the two 0x109D sites through a dead test (a folded `g
+ * != 0.0f` compare that lives until flow), and spread_00559A38 takes a parameter copy of k; each needs another
+ * form or a stated, plain-C reason. */
 /* k9 a3 retake4 (2026-12-10): probes on top of a1's draft below (op-aligned 20 / full 64), same cut, line and divs
  * row; the body is left as a1's because both levers found need constructs that are not acceptable as they stand.
  * - Zero rows (retail `mov.s $f12,$f26`, ours `mtc1 $zero,$f12` at both func_0038DAB8 calls): retail's 0.0 is a
@@ -103,7 +110,6 @@ extern f32 func_0038CF38(u8 *, u8 *);
 extern void func_0038CF68(u8 *, u8 *, f32);
 extern void func_L39_00559980(u8 *);
 #include "vu0.h"
-typedef int Q_00559A38 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00559A38;
 typedef struct VD_00559A38 {
     u8 pad0[0x254];
@@ -188,7 +194,14 @@ __asm__(".extern D_L39_0024B2F4, 4");
 extern f32 D_L39_0024B2C8[];
 extern s32 D_L39_0024112C;
 
-static inline void spread_00559A38(G_00559A38 *v, M_00559A38 *m, VD_00559A38 *mv, VD_00559A38 *d8C, s32 i, s32 k, V_00559A38 *pt0, V_00559A38 *pt50, V_00559A38 *pt60, f32 half) {
+/* Spreads a 0x109D moby around the target's aim point when k (func_L39_00559740) is
+   set; pt0/pt50/pt60 are the caller's work vectors. Retail needs k to reach these two
+   tests as a copy (the inline parameter): the first thread_jumps then does not thread
+   the caller's `k == 0` jump past them and cse1 keeps the test on the k == 0 path
+   (k9 a1/b5). Written in place: 406 rows; in place with a block-local copy of k for
+   the two tests it matches too. LESSONS "Static inline helpers and hoisting"
+   (func_L01_00348A98: a helper whose parameter copy is retail's move). */
+static inline void spread_00559A38(G_00559A38 *v, M_00559A38 *m, VD_00559A38 *mv, VD_00559A38 *d8C, s32 i, s32 k, V_00559A38 *pt0, V_00559A38 *pt50, V_00559A38 *pt60) {
     extern f32 func_0038D160(f32, f32);
     if (k != 0) {
         func_0038CF68((u8 *)pt0, (u8 *)pt0, (f32)i * D_L39_0024B39C + func_0038CF38((u8 *)&d8C->aim, (u8 *)&v->base));
@@ -197,14 +210,40 @@ static inline void spread_00559A38(G_00559A38 *v, M_00559A38 *m, VD_00559A38 *mv
         *pt50 = m->pos;
         *pt60 = mv->tgt;
         if (4.0f < m->pos.z - v->f7C) {
-            pt60->z = m->pos.z + half;
+            pt60->z = m->pos.z + 0.5f;
         } else if (4.0f < v->f7C - m->pos.z) {
-            pt50->z = v->f7C + half;
+            pt50->z = v->f7C + 0.5f;
         }
         mv->heading = func_0038D160(pt60->x - pt50->x, pt60->y - pt50->y);
         if (k != 1) {
             v->x78 = 0;
         }
+    }
+}
+
+/* Turns *heading by g (func_0038DAB8) and, when g is not zero, puts the target
+   3 units ahead along the new heading; t is the caller's work vector. The 0x109D
+   arms call it with 0.0f. There the inlined `g != 0.0f` test is decided at
+   inlining, but its $fcc0 compare of g's copy (a hard-register set) stays until
+   flow; that use keeps the copy `g = 0.0` alive past jump1 (which deletes a copy
+   nothing uses), so cse1 passes g instead of the constant in the call's block and
+   loop.c hoists the copy out of the loop, the function's other 0.0 sets merged with
+   it, into $f26, as retail does (`mov.s $f12,$f26`).
+   The literal 0.0f at those calls, or a helper that only makes the call: 511 rows.
+   A local vector in place of t takes a stack slot of its own (94 rows, offsets):
+   the caller's vector is reused as scratch, as func_L01_0038BB10 reuses its hit
+   record (LESSONS, "A struct reused as scratch space"). */
+static inline void steer_00559A38(f32 g, f32 *heading, V_00559A38 *tgt, M_00559A38 *m, V_00559A38 *t) {
+    extern f32 func_0038DAB8(f32, f32);
+    extern f32 func_0038D098(f32);
+    extern f32 func_0038D0B0(f32);
+    *heading = func_0038DAB8(g, *heading);
+    if (g != 0.0f) {
+        t->x = func_0038D098(*heading) * 3.0f;
+        t->y = func_0038D0B0(*heading) * 3.0f;
+        t->z = 0.0f;
+        vec_add_ab(t, &m->pos, t);
+        *tgt = *t;
     }
 }
 
@@ -247,8 +286,6 @@ void func_L39_00559A38(u8 *obj) {
     s32 k;
     s32 i;
     s32 j;
-    f32 zero;
-    f32 half;
 
     func_L39_005596B0(obj);
     if (v->player == 0 || *(u8 **)(v->player + 0x2558) == 0) {
@@ -342,8 +379,6 @@ void func_L39_00559A38(u8 *obj) {
     }
     k = func_L39_00559740(obj);
     for (i = 0; i < v->count; i++) {
-        half = 0.5f;
-        zero = 0.0f;
         m = v->mobys[i];
         if (m->hAA == 0x109D) {
             mv = m->vars;
@@ -355,9 +390,9 @@ void func_L39_00559A38(u8 *obj) {
                 t20 = m2->pos;
                 t30 = d8C->tgt;
                 if (4.0f < m2->pos.z - v->f7C) {
-                    t30.z = m2->pos.z + half;
+                    t30.z = m2->pos.z + 0.5f;
                 } else if (4.0f < v->f7C - m2->pos.z) {
-                    t20.z = v->f7C + half;
+                    t20.z = v->f7C + 0.5f;
                 }
                 d8C->heading = func_0038D160(t30.x - t20.x, t30.y - t20.y);
                 if (v->player == 0 || *(s16 *)(v->player + 0x2D8) == 0) {
@@ -375,11 +410,18 @@ void func_L39_00559A38(u8 *obj) {
                     break;
                 }
                 if (d8C->valid == 1) {
-                    d8C->heading = func_0038DAB8(zero, d8C->heading);
-                    v->out[i] = mv->tgt;
+                    steer_00559A38(0.0f, &d8C->heading, &d8C->tgt, m, &t40);
+                    *(v->out + i) = mv->tgt;
                 } else {
                     v->x78 = 0;
                 }
+                /* Dead store, deleted by flow after gcse: it keeps a join block
+                   between this if/else and the continue, where gcse PRE inserts
+                   i + 1 as in retail. Without it PRE puts i + 1 at the end of both
+                   arms and jump2 cross-jumps the else arm with the 0x109F
+                   `v->x78 = 0; continue;` (587 diff). Precedent: LESSONS
+                   func_L01_0033AC78 (`ok = 0;`), rac3 func_L01_0036B670. */
+                mv = 0;
                 continue;
             }
             if (func_L39_00558DB8(v->player, m, &t20) != 0) {
@@ -392,12 +434,9 @@ void func_L39_00559A38(u8 *obj) {
                 f32 f;
                 f32 ang;
                 f32 tab;
-                s32 hit;
-                f32 back;
 
                 vec_sub_ab(&t0, &d8C->aim, &v->base);
                 f = 1.0f;
-                back = 1.5f;
                 ang = func_0038DAB8(func_0038D160(t0.x, t0.y), D_L39_0024B310[i] * 0.017453292f);
                 tab = D_L39_0024B2F4[i];
                 do {
@@ -417,9 +456,9 @@ void func_L39_00559A38(u8 *obj) {
                     t40.z = 0.0f;
                     if (1.0f <= f) {
                         if (func_L39_00558D80(&t30, &t40) == 1) {
-                            if (func_0038CF38((u8 *)&m->pos, (u8 *)&mv->tgt) < zero) {
-                                mv->tgt.x = func_0038D098(m->fF8) * back;
-                                mv->tgt.y = func_0038D0B0(m->fF8) * back;
+                            if (func_0038CF38((u8 *)&m->pos, (u8 *)&mv->tgt) < 0.0f) {
+                                mv->tgt.x = func_0038D098(m->fF8) * 1.5f;
+                                mv->tgt.y = func_0038D0B0(m->fF8) * 1.5f;
                                 mv->tgt.z = 0.0f;
                                 vec_add_ab(&mv->tgt, &mv->tgt, &m->pos);
                             }
@@ -435,14 +474,14 @@ void func_L39_00559A38(u8 *obj) {
                 t50 = m->pos;
                 t60 = mv->tgt;
                 if (4.0f < m->pos.z - v->f7C) {
-                    t60.z = m->pos.z + half;
+                    t60.z = m->pos.z + 0.5f;
                 } else if (4.0f < v->f7C - m->pos.z) {
-                    t50.z = v->f7C + half;
+                    t50.z = v->f7C + 0.5f;
                 }
                 if (k == 0) {
                     mv->heading = func_0038D160(t60.x - t50.x, t60.y - t50.y);
                 }
-                spread_00559A38(v, m, mv, d8C, i, k, &t0, &t50, &t60, half);
+                spread_00559A38(v, m, mv, d8C, i, k, &t0, &t50, &t60);
                 if (v->player == 0 || *(s16 *)(v->player + 0x2D8) == 0) {
                     mv->tgt.z = v->f7C + D_L39_0024B2FC + func_L39_005B4410(D_L39_0024B3A8, D_L39_0024B3AC);
                 } else {
@@ -455,8 +494,8 @@ void func_L39_00559A38(u8 *obj) {
                     mv->tgt = m->pos;
                 }
                 if (mv->valid == 1) {
-                    mv->heading = func_0038DAB8(zero, mv->heading);
-                    v->out[i] = mv->tgt;
+                    steer_00559A38(0.0f, &mv->heading, &mv->tgt, m, &t40);
+                    *(v->out + i) = mv->tgt;
                 } else {
                     v->x78 = 0;
                 }
@@ -466,7 +505,6 @@ void func_L39_00559A38(u8 *obj) {
             f32 ang;
             f32 f;
             f32 r;
-            s32 key;
             VF_00559A38 *mv;
 
             mv = m->vars;
@@ -488,13 +526,16 @@ void func_L39_00559A38(u8 *obj) {
             t = t / 0.14000001f;
             if (1.0f < t) {
                 t = 1.0f;
-            } else if (t < zero) {
+            } else if (t < 0.0f) {
                 t = 0.0f;
             }
-            key = (s32)m >> 8;
-            f = 1.0f;
-            ang = func_0038DAB8(ang, ((D_L39_0024B330[i] - D_L39_0024B350[i]) + t * D_L39_0024B350[i]) * 0.017453292f);
+            t = (D_L39_0024B330[i] - D_L39_0024B350[i]) + t * D_L39_0024B350[i];
+            ang = func_0038DAB8(ang, t * 0.017453292f);
             func_0038CF38((u8 *)&m->pos, (u8 *)&v->base);
+            /* f is set after the call: with the call right before the loop
+               label, flow adds a (use (const_int 0)) after it and sched1 orders
+               the preheader differently (2 diff). */
+            f = 1.0f;
             do {
                 r = f * D_L39_0024B2F8;
                 t30.x = func_0038D098(ang) * r;
@@ -532,25 +573,23 @@ void func_L39_00559A38(u8 *obj) {
                 t60 = m->pos;
                 t70 = mv->tgt;
                 if (4.0f < v->f7C - t60.z) {
-                    t60.z = v->f7C + half;
+                    t60.z = v->f7C + 0.5f;
                 } else if (4.0f < t60.z - v->f7C) {
-                    t70.z = t60.z + half;
+                    t70.z = t60.z + 0.5f;
                 }
+                *(v->out + i) = mv->tgt;
+            } else {
+                *(v->out + i) = mv->tgt;
             }
-            v->out[i] = mv->tgt;
+            /* The two stores above are one in retail (jump2 cross-jumps the
+               identical tails after reload); written once after the if/else,
+               the register choices differ (17 diff). The stagger test below
+               is moved by gcse PRE to the end of the loop preheader, after
+               mv + 0x310, as in retail. */
             if (mv->valid == 1) {
-                f32 g = func_L39_00558A58(mv->heading, m, (u8 *)&mv->x3A0, v->player);
-
-                mv->heading = func_0038DAB8(g, mv->heading);
-                if (g != zero) {
-                    t40.x = func_0038D098(mv->heading) * 3.0f;
-                    t40.y = func_0038D0B0(mv->heading) * 3.0f;
-                    t40.z = 0.0f;
-                    vec_add_ab(&t40, &m->pos, &t40);
-                    mv->tgt = t40;
-                }
+                steer_00559A38(func_L39_00558A58(mv->heading, m, (u8 *)&mv->x3A0, v->player), &mv->heading, &mv->tgt, m, &t40);
             }
-            if ((D_L39_0024112C & 0x3F) == (key & 0x3F)) {
+            if ((D_L39_0024112C & 0x3F) == (((s32)m >> 8) & 0x3F)) {
                 func_L39_00558CA0(m, (u8 *)&mv->x3A0, obj);
             }
             if (i == 1) {

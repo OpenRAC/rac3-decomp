@@ -1,3 +1,10 @@
+/* k11 (2026-12-11, Opus 5.5): MATCH at level 20 with the file's line, and the file's other functions still match
+ * with it in place. It names three constant call arguments (`s32 mode = 1; s32 nfix = 3; s32 alpha = 0x80;`):
+ * gcse's cprop folds them, but they bring the insn count to 312, so the expression table has 157 buckets and PRE
+ * orders sp+0x40/sp+0x50 as retail (155 buckets swap $s6/$s7). The same construct for the same effect is in
+ * matched func_L20_003E90C0. The honesty review removed two undeclared constructs a first version had
+ * (`(s32)matrix` casts, a temporary reused for the next phase: rac2's ternary gives the same bytes); this file is
+ * that cleaned version. Not moved to src/ yet: it needs an independent review. */
 /* a4 (k9 retake4 past the limit, 2026-12-10, still 14): reload/global research on issue (2), from the
  * gcc 2.95.3 sources (reload1.c order_regs_for_reload/find_reload_regs/choose_reload_regs, global.c).
  * - The `li $t2,0x90` is an input reload of the hoisted 0x90 pseudo (483, REG_EQUIV const, unallocated).
@@ -61,8 +68,27 @@
  *     when $v0 is free at the multiply. The source of that sched1-only boundary is not known.
  */
 #include "common.h"
-/* localdecomp:start func_L20_003EA488 */
 #include "vu0.h"
+/* localdecomp:start func_L20_003EA488 */
+/* Builds three quads around the object (q[], GS packets on the stack) and draws them 24 times, turning the
+ * matrix a step each time (func_0038D5F0, func_003D2DA0): first with a colour faded by func_0038DBD8, then,
+ * after func_003D93B0 on each quad, with a fixed 0x7F7F7F7F colour.
+ *
+ * The second pass counts with its own n. With i reused, gcse's PRE makes one register for the i + 1 of both
+ * passes; with n, the second one (retail's `addiu $t1,$s1,1`) is a register of its own. sched1 then issues
+ * it first after the b.y call, in place of the 0.75f load, so that load and the first vertex copy's lq come
+ * one cycle later and the 0x90 multiply goes before the lq into $v0. Reload's round robin then gives retail's
+ * `li $t2,0x90`, and the uv loop's table pointers are set before its col and uv1 sums, which global.c turns
+ * into retail's $a0..$a3 (with i: 12 rows, the 0x90 in $a0 and those registers shifted).
+ *
+ * The rotation loops count up: loop.c reverses them and emits the reversed counter init after the hoisted
+ * &matrix, so the first loop sets $s0 = &matrix before $s1 = 0x17 as retail does (counting down with a
+ * do-while gives the other order). mode (func_003D2DA0's draw mode), blend and fix (func_003D93B0's blend
+ * index and FIX) hold constant call arguments, as lo, seg, split ... in func_L20_003E90C0: gcse's constant
+ * propagation folds each into its argument register, so the code is the same as with literals, but each
+ * is an insn when gcse sizes its expression hash table (insns / 2, made odd). The count-up loops alone
+ * give 309 insns before gcse (155 buckets), and PRE then creates the reaching registers of sp+0x40 and
+ * sp+0x50 in the other order ($s6/$s7 swapped); with the three constants it is 312 (157 buckets). */
 typedef struct {
     vu0_v4 v[4];
     u32 col[4];
@@ -72,6 +98,13 @@ typedef struct {
     unsigned long u80;
     unsigned long gif;
 } Q_003EA488;
+/* The size hints make the assembler address these from $gp, as retail does (without any one of them, 20 to
+ * 97 rows of lui pairs); the file's other functions declare their D_L20_001DF2xx externs the same way.
+ * D_L20_001DF264 is in .sdata, as D_L20_001E2640 in L20_003D65D0.c: cc1 then takes its address from $gp in
+ * one insn (without it, 306 rows). The uv table is declared as its two columns, D_L20_001DF260 and
+ * D_L20_001DF264, as the rac2 twin (L12_0041AEF0-g8.c) declares D_L12_001B1CD0 and D_L12_001B1CD4. Declared
+ * once as a { u, v } table with the hint and .sdata, as func_L20_003E90C0 declares its UV table, the code is
+ * the same, but gcse sees 310 insns (155 buckets, $s6/$s7 swapped). */
 extern f32 D_L20_001DF23C;
 extern s32 D_L20_001DF244, D_L20_001DF248, D_L20_001DF24C, D_L20_001DF250, D_L20_001DF254;
 extern f32 D_L20_001DF258;
@@ -95,15 +128,18 @@ void func_L20_003EA488(void *obj) {
     extern f32 func_L01_00443A18(f32, f32);
     extern s32 func_0038DBD8(s32, s32, f32);
     void func_0038D5F0(void *, void *, void *);
-    extern void func_003D2DA0(void *, s32, s32);
+    extern void func_003D2DA0(void *, void *, s32);
     extern void func_003D93B0(void *, s32, s32, s32);
     Q_003EA488 q[3];
     vu0_v4 matrix[4], rotation[4];
     vu0_v4 axis, a,b;
     u8 *m = obj;
     u8 *vars = *(u8 **)(m+0x68);
-    f32 fade, phase, angle, nextAngle, radius;
-    s32 i,j,count,color;
+    f32 fade, phase;
+    s32 i,j,k,count,color,n;
+    s32 mode = 1;
+    s32 blend = 3;
+    s32 fix = 0x80;
     *(vu0_q *)&axis = 0;
     axis.z = 0.2617994f;
     func_0038D570(matrix, *(u8 **)(m+0xB8)+0xC0);
@@ -146,23 +182,19 @@ void func_L20_003EA488(void *obj) {
             q[i].uv[j][0] = D_L20_001DF260[j*2];
             q[i].uv[j][1] = D_L20_001DF264[j*2];
         }
-        if (phase >= 0.666f) off = phase + -0.666f;
-        else off = phase + 0.333f;
-        phase = off;
+        phase = phase >= 0.666f ? phase + -0.666f : phase + 0.333f;
     }
-    count = 23;
-    do {
+    for (count = 0; count < 24; count++) {
         func_0038D5F0(matrix,matrix,rotation);
-        func_003D2DA0(&q[0],(s32)matrix,1);
-        func_003D2DA0(&q[1],(s32)matrix,1);
-        func_003D2DA0(&q[2],(s32)matrix,1);
-    } while (--count >= 0);
-    for (i=0;i<3;i++) {
-        f32 fi, off;
-        func_003D93B0(&q[i],D_L20_001DF24C,3,0x80);
-        fi = i;
-        radius = *(f32 *)(vars+0x1C) - fi * 0.05f;
-        angle = fi * 0.08726646f;
+        func_003D2DA0(&q[0],matrix,mode);
+        func_003D2DA0(&q[1],matrix,mode);
+        func_003D2DA0(&q[2],matrix,mode);
+    }
+    for (n=0;n<3;n++) {
+        f32 angle, nextAngle, radius, off;
+        func_003D93B0(&q[n],D_L20_001DF24C,blend,fix);
+        radius = *(f32 *)(vars+0x1C) - n * 0.05f;
+        angle = n * 0.08726646f;
         nextAngle = func_0038DAB8(angle,0.2617994f);
         a.x = func_0038D098(angle)*radius;
         a.y = func_0038D0B0(angle)*radius;
@@ -173,31 +205,26 @@ void func_L20_003EA488(void *obj) {
         b.z = 0;
         b.w = 1;
         off = phase * 0.75f;
-        *(vu0_q *)&q[i].v[0] = *(vu0_q *)&a;
-        q[i].v[0].z = off;
-        *(vu0_q *)&q[i].v[1] = *(vu0_q *)&a;
-        q[i].v[1].z = -off;
-        *(vu0_q *)&q[i].v[2] = *(vu0_q *)&b;
-        q[i].v[2].z = off;
-        *(vu0_q *)&q[i].v[3] = *(vu0_q *)&b;
-        q[i].v[3].z = -off;
-        { s32 k;
+        *(vu0_q *)&q[n].v[0] = *(vu0_q *)&a;
+        q[n].v[0].z = off;
+        *(vu0_q *)&q[n].v[1] = *(vu0_q *)&a;
+        q[n].v[1].z = -off;
+        *(vu0_q *)&q[n].v[2] = *(vu0_q *)&b;
+        q[n].v[2].z = off;
+        *(vu0_q *)&q[n].v[3] = *(vu0_q *)&b;
+        q[n].v[3].z = -off;
         for (k=0;k<4;k++) {
-            q[i].col[k] = 0x7F7F7F7F;
-            q[i].uv[k][0] = D_L20_001DF260[k*2];
-            q[i].uv[k][1] = D_L20_001DF264[k*2];
+            q[n].col[k] = 0x7F7F7F7F;
+            q[n].uv[k][0] = D_L20_001DF260[k*2];
+            q[n].uv[k][1] = D_L20_001DF264[k*2];
         }
-        }
-        if (phase >= 0.666f) off = phase + -0.666f;
-        else off = phase + 0.333f;
-        phase = off;
+        phase = phase >= 0.666f ? phase + -0.666f : phase + 0.333f;
     }
-    count = 23;
-    do {
+    for (count = 0; count < 24; count++) {
         func_0038D5F0(matrix,matrix,rotation);
-        func_003D2DA0(&q[0],(s32)matrix,1);
-        func_003D2DA0(&q[1],(s32)matrix,1);
-        func_003D2DA0(&q[2],(s32)matrix,1);
-    } while (--count >= 0);
+        func_003D2DA0(&q[0],matrix,mode);
+        func_003D2DA0(&q[1],matrix,mode);
+        func_003D2DA0(&q[2],matrix,mode);
+    }
 }
 /* localdecomp:end func_L20_003EA488 */

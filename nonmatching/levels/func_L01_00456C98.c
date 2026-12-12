@@ -1,3 +1,9 @@
+/* k11 (2026-12-11, Opus 5.5): 7 differences at all 27 places (30 before) with the cut 0x456C98-0x4572B0, the line
+ * `-O2 -G8 -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2` (no -fopt-stack) and the sq_ra_funcs row
+ * `func_L01_00456C98`. func_L01_004566F8 takes scale 3rd and func_L01_00456910 scale 1st (their definitions to
+ * change). Two do { } while (0) groups for global-alloc priorities (precedent rac2
+ * src/pal/game/0034F068-menu-g8.c). Left: the mode == 0 arm's stores: local-alloc (qty_compare, find_free_reg)
+ * gives the `valid` constant $v0 where retail has $v1. */
 /* func_L01_00456C98 (w13g, 2026-12-03): 42 diff at all 27 places with the cut line
  * -O2 -G8 -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2 + sq_ra row (74 with the file's -fopt-stack line; was 308/325).
  * Changes vs the wave-14 draft:
@@ -123,30 +129,41 @@ s32 func_L01_00456C98(u8 *obj, s32 id, void *position, s32 force, s32 mode, s32 
             if (mode) {
                 if (item != ((H_00456C98 *)&D_001A4BE0)->moby
                     && !(same && *(s16 *)(item + 0xAA) == *(s16 *)(obj + 0xAA))) {
-                    out->target = item;
-                    out->valid = 1;
-                    out->kind = kind;
+                    /* do-while(0): flow1 weights these refs by loop depth, so global-alloc's allocno priority of
+                       `out` stays above the else-path loop counter ($s1/$s2); rac2 src/pal/game/0034F068-menu-g8.c */
+                    do {
+                        out->target = item;
+                        out->valid = 1;
+                        out->kind = kind;
+                    } while (0);
                     if (item != ((H_00456C98 *)&D_001A4BE0)->moby) {
                         out->pos = *(Q_00456C98 *)(item + 0x10);
                         vars = func_00382348((M_453408 *)item);
                         if (vars) {
-                            if (!D_L01_001D673C_004566F8) *(f32 *)((u8 *)out + 8) += *(f32 *)((u8 *)vars + 0x10);
-                            else func_L01_00450E48(item, out, 0.0f, 0.0f, *(f32 *)((u8 *)vars + 0x10));
+                            if (!D_L01_001D673C_004566F8) {
+                            add:
+                                *(f32 *)((u8 *)out + 8) += *(f32 *)((u8 *)vars + 0x10);
+                            } else func_L01_00450E48(item, out, 0.0f, 0.0f, *(f32 *)((u8 *)vars + 0x10));
+                            best = item; /* dead store (flow1 deletes it): keeps the label after the call until flow1,
+                               which then adds the call's USE that jump2 needs; rac3 func_L01_0036B670 (#254, L01_0036B670.c) */
                         }
                     }
                 }
             } else {
                 if (!(same && *(s16 *)(item + 0xAA) == *(s16 *)(obj + 0xAA))) {
-                    out->valid = 1;
-                    out->kind = kind;
-                    out->kind = kind;
+                    /* do-while(0): LOOP notes = sched1 barrier and doubled refs for local-alloc; same precedent */
+                    do {
+                        out->valid = 1;
+                    } while (0);
                     out->target = item;
+                    out->kind = kind;
+                    out->kind = kind;
                     if (item != ((H_00456C98 *)&D_001A4BE0)->moby) {
                         out->pos = *(Q_00456C98 *)(item + 0x10);
                         vars = func_00382348((M_453408 *)item);
                         if (vars) {
-                            if (!D_L01_001D673C_004566F8) *(f32 *)((u8 *)out + 8) += *(f32 *)((u8 *)vars + 0x10);
-                            else func_L01_00450E48(item, out, 0.0f, 0.0f, *(f32 *)((u8 *)vars + 0x10));
+                            if (!D_L01_001D673C_004566F8) goto add; /* shares the add above: jump2 order, see header */
+                            func_L01_00450E48(item, out, 0.0f, 0.0f, *(f32 *)((u8 *)vars + 0x10));
                         }
                     }
                 }

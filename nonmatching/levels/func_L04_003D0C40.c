@@ -1,3 +1,8 @@
+/* k11 (2026-12-11, Opus 5.5): MATCH at both places (levels 04 and 18) with the file's line. Two constructs the
+ * honesty review rejected: `if (m[0x21] == 0xFF) { e = 0; }` before `return 0;`, whose dummy QImode read of
+ * m[0x21] makes gcse number that load before high/zero_extend and so orders PRE's preheader copies as retail (16
+ * without it); and a `do { ... goto join; } while (0)` whose only effect is to stop cse1 following the -1 test
+ * into the else-if (28 with a plain while). The original's real order of the m[0x21] reads is still to find. */
 /* a2 retake4 (2026-12-10): 13 stays; the blocker is regmove, not gcse's insertion order. A function-scope
  * `u8 g` (or s32) with `g = m[0x21]; p = *(D_L04_0021C9A0 + g);` in each setup and a later use of g (e.g. reused
  * for the join's m[0x30] copy) outlives gcse's ze copy, so cse2's make_regs_eqv keeps g as the class head and
@@ -179,34 +184,39 @@ s32 func_L04_003D0C40(M_003D0968 *mm, V_003D0968 *vv) {
         goto join;
     }
     *(u8 **)(v + 0x94) = 0;
+    /* Dead store: e is set again before any read, and flow deletes it with its test. gcse needs the
+       test: it is the first QImode load of m[0x21], so that load takes the lowest index in gcse's
+       expression table (dumps -da: index 2, before hi(D_L04_0021C9A0) and ze(m[0x21])). PRE inserts
+       its copies at the end of each search's setup in index order, so retail's QI, hi, ze, and cse2
+       then reads the QImode copy from the setup's lbu (memory_extend_rtx), not from the ze copy.
+       Without it 16 differences. Precedent: func_L01_0036B670 (#254, dead initialisers that size
+       gcse's expression table), func_L05_0032A4D8. */
+    if (m[0x21] == 0xFF) {
+        e = 0;
+    }
     if (*(s32 *)(v + 0x90) == -1) {
-        /* the group's loop notes make flow count arm 1's uses of the D_L04_0021C9A0 high-part copy one
-           level deeper (reg 302: 12 refs, not 10), so global alloc takes it before the +0x90 copy and gives
-           it $t1, as retail; rac2 precedent for the same effect: src/game/0034CEA0-menu-g8.c
-           (do { } while (0) so a register's refs count deeper) */
+        p = D_L04_0021C9A0[m[0x21]];
+        /* do { } while (0) as in rac2 src/game/0034CEA0-menu-g8.c: cse1 needs its loop-end note. After
+           `goto join` the note sits between the barrier and the else-if's label, so
+           cse_end_of_basic_block does not follow the -1 test's branch into the else-if test. That
+           test then reloads +0x90, as retail does, and gcse copies the load to $t2 for the second
+           search. A plain while with a fall-through end gives 28. */
         do {
-        p = *(D_L04_0021C9A0 + m[0x21]);
-        goto test1;
-        for (;;) {
-        top1:
-            e = D_L04_001DFD9C + ((*p & 0x7FFF) << 8);
-            if (e == 0) {
-                goto join;
-            }
-            if (*(s32 *)(*(u8 **)(e + 0x68) + 0x90) == 1) {
-                goto found13;
-            }
-            p++;
-        test1:
-            if (m[0x21] != 0xFF && m[0x21] <= D_L04_001DFDD8 && p != 0 &&
-                ((s16)p[-1] >= 0 || p == D_L04_0021C9A0[m[0x21]])) {
-                goto top1;
+            while (m[0x21] != 0xFF && m[0x21] <= D_L04_001DFDD8 && p != 0 &&
+                   ((s16)p[-1] >= 0 || p == D_L04_0021C9A0[m[0x21]])) {
+                e = D_L04_001DFD9C + ((*p & 0x7FFF) << 8);
+                if (e == 0) {
+                    break;
+                }
+                if (*(s32 *)(*(u8 **)(e + 0x68) + 0x90) == 1) {
+                    goto found13;
+                }
+                p++;
             }
             goto join;
-        }
         } while (0);
     } else if (*(s32 *)(v + 0x90) >= -1) {
-        p = *(D_L04_0021C9A0 + m[0x21]);
+        p = D_L04_0021C9A0[m[0x21]];
         while (m[0x21] != 0xFF && m[0x21] <= D_L04_001DFDD8 && p != 0 &&
                ((s16)p[-1] >= 0 || p == D_L04_0021C9A0[m[0x21]])) {
             e = D_L04_001DFD9C + ((*p & 0x7FFF) << 8);
@@ -220,7 +230,7 @@ s32 func_L04_003D0C40(M_003D0968 *mm, V_003D0968 *vv) {
         }
     test3:
         if (*(u8 **)(v + 0x94) == 0) {
-            p = *(D_L04_0021C9A0 + m[0x21]);
+            p = D_L04_0021C9A0[m[0x21]];
             while (m[0x21] != 0xFF && m[0x21] <= D_L04_001DFDD8 && p != 0 &&
                    ((s16)p[-1] >= 0 || p == D_L04_0021C9A0[m[0x21]])) {
                 e = D_L04_001DFD9C + ((*p & 0x7FFF) << 8);

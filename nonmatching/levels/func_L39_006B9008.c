@@ -1,3 +1,7 @@
+/* k11 (2026-12-11, Opus 5.5): 30 differences at level 39 (59 before) with the file's line, plain C (the parameter
+ * as `const s32 arg` with `u8 *self = (u8 *)arg;`, the shape of matched func_L39_0068FFD8, func_L39_0068E160 and
+ * func_L39_0069EB18). Left: local-alloc priority (qty_compare): big7's address pseudo has 4 refs over 560 insns,
+ * so it is placed after big8..quad1 and only global-alloc gives it $fp. */
 /* k9/a3 retake4 (2026-12-10), still 59 (32 aligned rows: 30 register rows + the self reload's 2). Pass research, from
  * -da dumps of this draft and GCC 2.95 local-alloc.c / cse.c / haifa-sched.c:
  * (1) Exact local-alloc priorities (floor_log2(refs)*refs*10000/(death-birth), luids from the .lreg insn order):
@@ -120,7 +124,8 @@ static __inline__ void root_006B9008(Root_006B9008 *p) {
     p->b.h = 1.0f;
 }
 
-void *func_L39_006B9008(u8 *self) {
+void *func_L39_006B9008(const s32 arg) {
+    u8 *self = (u8 *)arg;
     extern void func_L39_00688388(void *);
     extern u8 *func_00381FF0(s32);
     extern void func_L39_00689670(void *, void *);

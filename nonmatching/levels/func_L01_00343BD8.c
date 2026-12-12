@@ -1,3 +1,10 @@
+/* k11 (2026-12-11, Opus 5.5): MATCH at 34 of 34 places with the file's line, and the file's other functions still
+ * match with it in place. A first version declared D_L01_001DD2A0 as an unknown-size array to keep it out of small
+ * data; the honesty review rejected that (docs/build/globals.md: give the real type and the attribute) and rewrote
+ * it as the real 8-byte type with section(".data"), which is this file. Not moved to src/ yet: the rewrite needs
+ * its own independent review, and two comments are still to write: on `(cls = hc) == 0x1ADA || cls == 0 || cls ==
+ * 0x1853` (retail tests the sign-extended class) and on the `flag = D_L01_001D673C;` snapshot (its only effect is
+ * gcse's table size). */
 /* k9/b2 retake3 (2026-12-10): ck1 530 diff at level_01, but masked diff (sp offsets masked, difflib) 215 vs the 419
  * draft's 226 and the length is now retail's 922 (was 926). Changes: no collide helper; one `hit` in the caller,
  * each arm spelled `if (FB640()) hit = 1; else hit = FA5F0() != 0;`, then `if (hit) { class filter -> hit = 0;
@@ -106,11 +113,14 @@ typedef struct {
     f32 weave_phase;      /* 0x84 */
     f32 weave_rate;       /* 0x88 */
 } Missile_00343BD8;
-typedef f32 FVec_00343BD8[4];
 typedef struct { s32 v[2]; } Tex_00343BD8;
 typedef struct { vu0_v4 dir; u8 *source; s32 w14; u8 b18; u8 b19; u16 h1A; f32 f1C; s32 w20; } Hit_00343BD8;
+typedef union {
+    struct { vu0_v4 a; vu0_v4 aim; vu0_v4 dir; } v;
+    struct { vu0_v4 a; Hit_00343BD8 hit; } h;
+    struct { vu0_v4 a; Tex_00343BD8 pair; } t;
+} Info_00343BD8;
 extern s32 D_L01_001D673C;
-__asm__(".extern D_L01_001D673C, 4");
 extern s32 D_L01_001D6740;
 extern vu0_q D_001A4C60;
 extern s32 D_L01_001DAFEC;
@@ -118,8 +128,9 @@ extern u8 *D_L01_001EAA18[];
 extern u8 D_L01_001EAA30[];
 extern s32 D_001A71A0[];
 extern s16 D_001A4F48[];
-extern Tex_00343BD8 D_L01_001DD2A0;
+extern Tex_00343BD8 D_L01_001DD2A0 __attribute__((section(".data")));
 extern u8 D_001A4BE0[];
+typedef struct { u8 pad[0x25C0]; u8 *player; } Hero_00343BD8;
 extern u8 *D_L01_001EEA80[];
 extern s32 func_0013D3E0(void);
 extern void func_L01_004C84D8(s32);
@@ -163,59 +174,16 @@ extern void func_L01_004C8688(s32, void *, s32);
 extern void func_L01_00404A10(void (*)(void *), void *);
 extern void func_L01_00344C78(char *);
 
-static __inline__ void explode_00343BD8(u8 *self, Missile_00343BD8 *v) {
-    s32 n, k;
-    Hit_00343BD8 info;
-
-    n = func_003D4D00(self + 0x10, 0, 1.0f, self, 0);
-    for (k = 0; k < n; k++) {
-        u16 fl = *(u16 *)(D_L01_001EEA80[k] + 0x34);
-        s16 cls;
-        if (!(fl & 0x1000)) {
-            if (!(fl & 0x4000)) {
-                continue;
-            }
-            cls = *(s16 *)(D_L01_001EEA80[k] + 0xAA);
-            if (cls == 0x1ADA || cls == 0 || cls == 0x1853) {
-                continue;
-            }
-        }
-        if (v->weave != 0) {
-            func_L01_00446760(&info, *(void **)(self + 0xB8), 0x110000, v, v->unk_74);
-        } else if (v->unk_81 != 0) {
-            func_L01_00446760(&info, *(void **)(self + 0xB8), 0x110000, v, v->unk_74);
-        } else {
-            func_L01_00446760(&info, self, 0x110000, v, v->unk_74);
-        }
-        info.b18 = 5;
-        info.b19 = 3;
-        info.h1A = *(u16 *)(self + 0xAA);
-        func_L01_00446978(D_L01_001EEA80[k], &info);
-        if (v->weave == 0) {
-            func_L01_0034C9F0(D_L01_001EEA80[k], 0xA2, *(u8 **)(self + 0xB8));
-        }
-    }
-    if (v->weave != 0) {
-        func_003A52A0(0, 0, self);
-        func_L01_003303B8(D_L01_001EAA30, 0, 1, 1, 1, 1, 1, 0, 0.4f, 0.0f, 0.0f, 2.0f,
-                          0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,
-                          0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-    } else {
-        func_L01_0044BB30(self, D_L01_001EAA30, 0, 1.0f, 13.0f);
-    }
-    self[0x20] = 2;
-    *(u16 *)(self + 0x34) |= 0x41;
-}
-
 void func_L01_00343BD8(u8 *self) {
     Missile_00343BD8 *v = *(Missile_00343BD8 **)(self + 0x68);
     vu0_v4 oldpos;
     vu0_v4 vA0 = { 0.0f, 0.0f, 1.0f, 0.0f };
     vu0_v4 vB0 = { -0.3f };
-    vu0_v4 tmpC0, tmpD0;
-    s32 state, tmp110, tmp114, tmp118;
-    s32 k, n, hit, flag;
-    f32 d, len;
+    vu0_v4 tmpC0;
+    Info_00343BD8 info;
+    s32 tmp110, tmp114, tmp118;
+    s32 k, hit, flag;
+    f32 d, len, travelled;
 
     vB0.w = 1.0f;
     func_L01_004C84D8((s32)self);
@@ -225,7 +193,7 @@ void func_L01_00343BD8(u8 *self) {
         s32 r;
         self[0x20] = 1;
         r = func_0013D3E0();
-        *(s32 *)&v->phase64 = 0;
+        v->phase64 = 0.0f;
         v->light = r % 2;
         func_0038CF68(self + 0xC0, v, 1.0f);
         func_0038CE90(self + 0xD0, self + 0xC0, &vA0);
@@ -254,13 +222,14 @@ void func_L01_00343BD8(u8 *self) {
                 v->target = 0;
             }
             if (v->target == 0) {
+                s32 cnt, i;
                 if (v->weave != 0 && *(u16 *)(self + 0x96) >= 0x33) {
-                    n = func_003D4D00(self + 0x10, 0, 30.0f, self, 0);
+                    cnt = func_003D4D00(self + 0x10, 0, 30.0f, self, 0);
                 } else {
-                    n = func_003D4D00(self + 0x10, 0, 15.0f, self, 0);
+                    cnt = func_003D4D00(self + 0x10, 0, 15.0f, self, 0);
                 }
-                for (k = 0; k < n; k++) {
-                    u8 *obj = D_L01_001EEA80[k];
+                for (i = 0; i < cnt; i++) {
+                    u8 *obj = D_L01_001EEA80[i];
                     s16 cls;
                     if (!(*(u16 *)(obj + 0x34) & 0x1000)) {
                         continue;
@@ -269,14 +238,14 @@ void func_L01_00343BD8(u8 *self) {
                     if (cls == 0xA7E || cls == 0x1ADA || cls == 0 || cls == 0x1853) {
                         continue;
                     }
-                    if (obj == *(u8 **)(D_001A4BE0 + 0x25C0)) {
+                    if (obj == ((Hero_00343BD8 *)D_001A4BE0)->player) {
                         continue;
                     }
                     if ((*(u8 **)(obj + 0x24))[0x46] != 5) {
                         continue;
                     }
-                    if (func_L01_004C8258(*(s32 *)(D_001A4BE0 + 0x25C0), obj) != 0) {
-                        func_L01_004C81F0(*(s32 *)(D_001A4BE0 + 0x25C0), obj, 0xC8);
+                    if (func_L01_004C8258((s32)((Hero_00343BD8 *)D_001A4BE0)->player, obj) != 0) {
+                        func_L01_004C81F0((s32)((Hero_00343BD8 *)D_001A4BE0)->player, obj, 0xC8);
                         v->target = obj;
                         break;
                     }
@@ -292,9 +261,9 @@ void func_L01_00343BD8(u8 *self) {
     if (v->weave != 0) {
         f32 k1 = 0.017453292f;
         len = func_0038CEA8(v);
-        tmpD0 = *(vu0_v4 *)(self + 0xC0);
+        info.v.a = *(vu0_v4 *)(self + 0xC0);
         v->weave_phase = func_0038DAB8(v->weave_phase, v->weave_rate * k1);
-        func_0038D890(v, &tmpD0, self + 0xD0, v->weave_phase * k1);
+        func_0038D890(v, &info.v.a, self + 0xD0, v->weave_phase * k1);
         func_0038D890(v, v, self + 0xE0, v->weave_phase * k1);
         func_0038CF68(v, v, len);
     }
@@ -326,24 +295,70 @@ void func_L01_00343BD8(u8 *self) {
             } else {
                 hit = func_003D3CB0(&oldpos, self + 0x10, 0x10, self, 0) != 0;
             }
+            if (hit && D_L01_001EAA18[0] != 0) {
+                u16 hc = *(u16 *)(D_L01_001EAA18[0] + 0xAA);
+                s16 cls;
+                if (hc == 0x1366 || hc == 0x1367 || (cls = hc) == 0x1ADA || cls == 0 || cls == 0x1853) {
+                    hit = 0;
+                }
+            }
         }
     } else {
         if (func_L01_003FB640(0.25f, self + 0x10, 0x10, self) != 0) {
-                hit = 1;
-            } else {
-                hit = func_003D3CB0(&oldpos, self + 0x10, 0x10, self, 0) != 0;
-            }
-    }
-    if (hit) {
-        if (D_L01_001EAA18[0] != 0) {
+            hit = 1;
+        } else {
+            hit = func_003D3CB0(&oldpos, self + 0x10, 0x10, self, 0) != 0;
+        }
+        if (hit && D_L01_001EAA18[0] != 0) {
             u16 hc = *(u16 *)(D_L01_001EAA18[0] + 0xAA);
-            if (hc == 0x1366 || hc == 0x1367 || (s16)hc == 0x1ADA || (s16)hc == 0 || (s16)hc == 0x1853) {
+            s16 cls;
+            if (hc == 0x1366 || hc == 0x1367 || (cls = hc) == 0x1ADA || cls == 0 || cls == 0x1853) {
                 hit = 0;
             }
         }
-        if (hit) {
-            explode_00343BD8(self, v);
+    }
+    if (hit) {
+        s32 cnt, i;
+        cnt = func_003D4D00(self + 0x10, 0, 1.0f, self, 0);
+        for (i = 0; i < cnt; i++) {
+            u16 fl = *(u16 *)(D_L01_001EEA80[i] + 0x34);
+            s16 cls;
+            f32 dmg;
+            if (!(fl & 0x1000)) {
+                if (!(fl & 0x4000)) {
+                    continue;
+                }
+                cls = *(s16 *)(D_L01_001EEA80[i] + 0xAA);
+                if (cls == 0x1ADA || cls == 0 || cls == 0x1853) {
+                    continue;
+                }
+            }
+            dmg = v->unk_74;
+            if (v->weave != 0) {
+                func_L01_00446760(&info.h.hit, *(void **)(self + 0xB8), 0x110000, v, dmg);
+            } else if (v->unk_81 != 0) {
+                func_L01_00446760(&info.h.hit, *(void **)(self + 0xB8), 0x110000, v, dmg);
+            } else {
+                func_L01_00446760(&info.h.hit, self, 0x110000, v, dmg);
+            }
+            info.h.hit.b18 = 5;
+            info.h.hit.b19 = 3;
+            info.h.hit.h1A = *(u16 *)(self + 0xAA);
+            func_L01_00446978(D_L01_001EEA80[i], &info.h.hit);
+            if (v->weave == 0) {
+                func_L01_0034C9F0(D_L01_001EEA80[i], 0xA2, *(u8 **)(self + 0xB8));
+            }
         }
+        if (v->weave != 0) {
+            func_003A52A0(0, 0, self);
+            func_L01_003303B8(D_L01_001EAA30, 0, 1, 1, 1, 1, 1, 0, 0.4f, 0.0f, 0.0f, 2.0f,
+                              0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,
+                              0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
+        } else {
+            func_L01_0044BB30(self, D_L01_001EAA30, 0, 1.0f, 13.0f);
+        }
+        self[0x20] = 2;
+        *(u16 *)(self + 0x34) |= 0x41;
     }
     /* 3444C0: speed and steering */
     {
@@ -357,60 +372,45 @@ void func_L01_00343BD8(u8 *self) {
     }
     v->speed = v->speed + v->accel * 1.44f;
     if (v->target != 0) {
-        vu0_v4 aim, tmp;
         u8 *r = func_00382348(v->target);
-        func_L01_00451290(v->target, &tmpD0, 1);
+        func_L01_00451290(v->target, &info.v.a, 1);
         flag = D_L01_001D673C;
         if (r != 0 && flag == 0) {
-            func_0038CE20(&aim, v->target + 0xE0, *(f32 *)(r + 0x10));
-            vec_add_ab(&aim, &aim, v->target + 0x10);
+            func_0038CE20(&info.v.aim, v->target + 0xE0, *(f32 *)(r + 0x10));
+            vec_add_ab(&info.v.aim, &info.v.aim, v->target + 0x10);
         } else if (flag != 0) {
-            func_L01_004512E8(self, &tmp);
-            func_0038CF68(&tmp, &tmp, 1.0f);
-            vec_add_ab(&aim, &tmp, v->target + 0x10);
+            func_L01_004512E8(self, &info.v.dir);
+            func_0038CF68(&info.v.dir, &info.v.dir, 1.0f);
+            vec_add_ab(&info.v.aim, &info.v.dir, v->target + 0x10);
         } else {
-            aim = *(vu0_v4 *)(v->target + 0x10);
+            info.v.aim = *(vu0_v4 *)(v->target + 0x10);
         }
-        d = func_0038CF00(self + 0x10, &aim);
-        {
-            f32 lim = 0.25f;
-            if (v->rgba[3] != 0) {
-                lim = 1.5f;
-            }
-            if (d < lim) {
+        d = func_0038CF00(self + 0x10, &info.v.aim);
+        if (v->rgba[3] != 0) {
+            if (d < 1.5f) {
                 d = 0.0f;
             }
+        } else if (d < 0.25f) {
+            d = 0.0f;
         }
         if (D_L01_001D673C == 0 && D_L01_001D6740 == 0 && D_001A4F48[0] == 0) {
-            {
-                f32 sn = func_0038D0B0(v->wander_b);
-                f32 w = d * 0.749f;
-                aim.y += 0.749f < w ? sn * 0.749f : sn * w;
-            }
-            {
-                f32 sn = func_0038D098(v->wander_b);
-                f32 w = d * 0.751f;
-                aim.x -= 0.751f < w ? sn * 0.751f : sn * w;
-            }
-            {
-                f32 sn = func_0038D0B0(v->wander_a) + 1.0f;
-                f32 w = d * 0.5f;
-                aim.z += 0.5f < w ? sn * 0.5f : sn * w;
-            }
+            info.v.aim.y += func_0038D0B0(v->wander_b) * (d * 0.749f > 0.749f ? 0.749f : d * 0.749f);
+            info.v.aim.x -= func_0038D098(v->wander_b) * (d * 0.751f > 0.751f ? 0.751f : d * 0.751f);
+            info.v.aim.z += (func_0038D0B0(v->wander_a) + 1.0f) * (d * 0.5f > 0.5f ? 0.5f : d * 0.5f);
         }
         if (v->rgba[3] != 0) {
-            func_L01_0044C3C0(self + 0x10, v, &aim, &v->unk_54, &tmpD0, 0, 0.036000002f, 0.24000001f, 0.0f, 1.0f);
+            func_L01_0044C3C0(self + 0x10, v, &info.v.aim, &v->unk_54, &info.v.a, 0, 0.036000002f, 0.24000001f, 0.0f, 1.0f);
         } else {
-            func_L01_0044C3C0(self + 0x10, v, &aim, &v->unk_54, &tmpD0, 0, 0.036000002f, 0.24000001f, 0.0f, 0.25f);
+            func_L01_0044C3C0(self + 0x10, v, &info.v.aim, &v->unk_54, &info.v.a, 0, 0.036000002f, 0.24000001f, 0.0f, 0.25f);
         }
     }
-    d = func_0038CF00(self + 0x10, &oldpos);
-    tmpD0.w = -1.0f;
+    travelled = func_0038CF00(self + 0x10, &oldpos);
+    info.v.a.w = -1.0f;
     tmp114 = v->rgba[2];
     if (func_0038CAD0(&tmp114) != 0 || v->rgba[2] == 0) {
-        Tex_00343BD8 tex = D_L01_001DD2A0;
+        info.t.pair = D_L01_001DD2A0;
         if (!(v->weave != 0 && func_L01_0040E548(self + 0x10, &D_001A4C60) > 900.0f) && func_L01_004CB2D8() == 0) {
-            func_L01_00473268(self, (u8 *)&tmpD0, tex.v[v->light % 2], v->rgba[0], v->rgba[1], d * 0.5f);
+            func_L01_00473268(self, (u8 *)&info.v.a, info.t.pair.v[v->light % 2], v->rgba[0], v->rgba[1], travelled * 0.5f);
         }
         v->light = v->light + 1;
     }
@@ -420,8 +420,9 @@ void func_L01_00343BD8(u8 *self) {
     tmp118 = v->trail_timer;
     if (D_L01_001DAFEC != 0) {
         for (k = 3; k > 0; k--) {
-            v->trail[k] = v->trail[k - 1];
-            func_L01_004CAB30(&v->trail[k], &v->trail[k]);
+            vu0_v4 *p = &v->trail[k];
+            p[0] = p[-1];
+            func_L01_004CAB30(p, p);
         }
         v->trail[0] = vB0;
     } else if (func_0038CAD0(&tmp118) != 0) {

@@ -1,3 +1,8 @@
+/* k11 (2026-12-11, Opus 5.5): 201 differences at every place (247 before) with the file's line and the divs_nops
+ * row `func_L01_004D0E90 2`. One do { } while (0) around loop 3's colour store gives that loop's constants
+ * retail's registers (precedent rac2 src/pal/game/0034F068-menu-g8.c). Left: retail needs loop 3 to have at least
+ * 66 insns when loop.c runs again (ours 59/60), together with the mult+addu form of the record address; no
+ * plausible C found for both. */
 /* k9/a5 retake3 (2026-12-10): 247 positional at all 34 places (was 250), file line, no divs row needed (retail's two
  * divs nops still want 'func_L01_004D0E90 2' once the rest lines up). Change: loop 1's row block without the `rec`
  * local (ITEM_004D0E90(w)->active/level/max re-taken each time), the same spelling b5 used for loop 3.
@@ -229,8 +234,7 @@ void func_L01_004D0E90(Hud_004D0E90 *self, s32 idx) {
     {
         int i;
         for (i = 0; i < 8; i++) {
-            previous = i;
-            previous--;
+            previous = i - 1;
             if (previous < 0) previous = 7;
             if (pages[idx] && pages[idx]->slots[i].name) {
                 item = pages[idx]->slots[i].weapon;
@@ -238,8 +242,9 @@ void func_L01_004D0E90(Hud_004D0E90 *self, s32 idx) {
                     u32 color = 0x70202080;
                     func_L01_004CC758(&self->slotColors[previous])->word = color;
                 } else {
-                    u32 color = 0x331465B7;
-                    func_L01_004CC758(&self->slotColors[previous])->word = color;
+                    /* do { } while (0) group as rac2 src/pal/game/0034F068-menu-g8.c: register order of the colour constants */
+                    do { u32 color = 0x331465B7;
+                    func_L01_004CC758(&self->slotColors[previous])->word = color; } while (0);
                 }
             }
             {

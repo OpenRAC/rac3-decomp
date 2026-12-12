@@ -1,3 +1,8 @@
+/* k11 (2026-12-11, Opus 5.5): MATCH at level 39 with the file's line, only with a dead initialiser that reads
+ * memory retail never reads: `s32 count = (net->unk4E8 != 0) ? net->unk4F0 : 0;`. Its load reserves $v0 in local-
+ * alloc (so D_L39_0024D760 gets $v1) and its branch label splits the head into two sched2 blocks. The honesty
+ * review rejected it (a register pin and a scheduling barrier; the cited dead initialisers do something else).
+ * Without it: 6. */
 /* k9 a4 (2026-12-10, eighth shift): still 6. The Mac permuter's best (output-2-192, "2" in its units) is 63 under
  * ck1: it wraps the first block's state update in `if (D_L39_0024D760) { X } else { X }` with the same X in both
  * arms (a duplicated call; cross-jumping merges the arms, so no test is left) plus a `new_var = this` alias (no
@@ -27,7 +32,6 @@
 #include "common.h"
 /* localdecomp:start func_L39_00692918 */
 __asm__(".extern D_L39_0024D760, 16");
-
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x1C];
@@ -90,8 +94,9 @@ typedef struct {
     /* 0x745 */ u8 unk745;
 } S_00692918;
 
-extern void func_L39_006D2500(Net_00692918 *, s32, s32);
-extern char *func_L39_006D31B8(Net_00692918 *, s32, s32);
+/* No prototypes: func_L39_00692C38, later in the file, declares both with its own Net type. */
+extern void func_L39_006D2500();
+extern char *func_L39_006D31B8();
 extern void *func_001206F4(void *, void *);
 extern s32 func_00120884(char *);
 extern void func_L39_005958F8(char *, char *, s32);
@@ -101,7 +106,21 @@ void func_L39_00692918(S_00692918 *this) {
     char bufs[16][0x50];
     Net_00692918 *net = (Net_00692918 *)D_L39_0024D760->f38;
     List_00692918 *list;
-    s32 count;
+    /* Dead initialiser: count is set again from list->count below before anything reads it. Jump turns
+     * the ?: into `count = 0; if (net->unk4E8 != 0) count = net->unk4F0;` (the load may trap, so no
+     * conditional set) and flow deletes both stores, so retail keeps no trace of it, but the test's branch
+     * stays until flow2 with nothing left to skip. Its load (->unk4E8, read nowhere else) lives one insn:
+     * local-alloc takes it first and, for -fschedule-insns2, keeps $v0 for it from the insn before, the
+     * ->f38 load, where D_L39_0024D760's value dies; that value then gets $v1, as in retail. Flow2 deletes
+     * the branch (its only successor is the next block) and the load but keeps the label, so sched2
+     * schedules the saves with the ->f38 load apart from the unk2AC test (lbu, li 1), as in retail; jump2
+     * then deletes the label and reorg fills the bne delay slot with the ->f38 load, which `li $v0,1` no
+     * longer blocks. Without the test: 11 (the saves schedule as in func_L39_00692C38); an empty do-while
+     * gives the same two blocks but its loop note aligns the next label (one nop); a test without a load
+     * (net != 0): 6, D_L39_0024D760 in $v0. Precedent: func_L05_0032A4D8 (src/levels/shared/L05_0032A4D8.c,
+     * `f32 sp = (f < 20.0f) ? f : 20.0f;`, a dead ?: initialiser whose branch and compare go after
+     * reload), after rac2 src/pal/levels/06_notak/L06_00405FA8-hz.c. */
+    s32 count = (net->unk4E8 != 0) ? net->unk4F0 : 0;
     s32 cur;
     s32 sel;
     s32 i;
@@ -109,7 +128,6 @@ void func_L39_00692918(S_00692918 *this) {
     s32 old;
     s32 id;
 
-    do { } while (0);
     if (this->unk2AC == 1) {
         if (net->unk4E4 != 0) {
             return;

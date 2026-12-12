@@ -1,3 +1,10 @@
+/* k11 (2026-12-11, Opus 5.5): MATCH under `@ee29 -O2 -G0` (also NTSC-U boot_elf 0x0012B300). TO CHECK THIS FILE:
+ * the config/boot_elf/text_parts.txt row 0x0012B300 must take that line, the line of its neighbours 0x0012B138 and
+ * 0x0012B5E8 (check.py --flags appends, and 2.9-ee rejects -fopt-stack). The match needs `extern volatile s32
+ * D_0013F938;` and `extern volatile s32 D_0013F924;`, which the honesty review rejected: nothing writes 0x13F938
+ * asynchronously and its volatile only orders two stores for sched1 (any other init word made volatile gives the
+ * same bytes); 0x13F924 is only read by the SIF handler, and func_0012AE20 matches only with it plain. Plain: 30
+ * (0x13F938) and 156 (0x13F924). */
 /* k9/b3 (2026-12-10): 4 diff (was 30) under @ee29 -O2 -G0, which 0x0012B300 needs as its config/boot_elf/text_parts.txt row (not changed here: a match commit carries it)
  * (the row had the SN line between two @ee29 -O2 -G0 rows; the file holds only this function).
  * From rac2's matched sceCdInit (rac2 src/core/00124C98.c): there several libcdvd state words are volatile (the
@@ -69,14 +76,14 @@ s32 func_0012B300(s32 mode) {
     }
     func_00121FE8(0);
     D_0013F924 = 1;
-    D_0013F948 = -1;
     D_0013F94C = -1;
     D_0013F93C = -1;
     D_0013F954 = -1;
     D_0013F950 = -1;
+    D_0013F958 = -1;
+    D_0013F948 = -1;
     D_0013F938 = 0;
     D_0013F95C++;
-    D_0013F958 = -1;
     while (1) {
         r = func_00122630(&D_15A368, 0x80000592, 0);
         if (r < 0) {
@@ -84,15 +91,16 @@ s32 func_0012B300(s32 mode) {
                 func_00121760_0012B1A8(D_00151458, r, D_0013F95C);
             }
             i = 0x100000;
-            while (--i != -1) {
-            }
+            do {
+                i--;
+            } while (i != -1);
             continue;
         }
         if (D_15A368.serve != 0) {
-            rb = D_00140B00;
-            D_15A3C0 = mode;
             D_0013F958 = 0;
+            D_15A3C0 = mode;
             func_00121F38(&D_15A3C0, 4);
+            rb = D_00140B00;
             if (func_00122810(&D_15A368, 0, 0, &D_15A3C0, 4, rb, 0x10, 0, 0) < 0) {
                 D_0013F924 = 0;
                 return 0;
@@ -100,8 +108,9 @@ s32 func_0012B300(s32 mode) {
             break;
         }
         i = 0x100000;
-        while (--i != -1) {
-        }
+        do {
+            i--;
+        } while (i != -1);
     }
     a = *(s32 *)((u32)&rb[1] | 0x20000000);
     b = *(s32 *)((u32)&rb[2] | 0x20000000);
