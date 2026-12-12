@@ -445,15 +445,18 @@ def build_tree(number, rows=None, sources=None, parts=None):
 
 
 def sony_context_owner(rel, flags=None):
-    """The mixed Sony source file format supported by the whole-run check."""
+    """Level 39 Sony units that need the whole-run check, including all-C units."""
     if not rel.startswith("src/levels/39_multiplayer_menu/"):
         return False
     flags = read_parts().get(rel, "").split() if flags is None else flags
-    return {"@ee296", "@eeas"} <= set(flags) and any(kind != "C" for _, kind, _ in parse_source(rel)[1])
+    if not {"@ee296", "@eeas"} <= set(flags):
+        return False
+    _, chunks = parse_source(rel)
+    return len(chunks) > 1
 
 
 def sony_context_asm(rel):
-    """PAL assembly dependencies of a supported mixed owner, by canonical name."""
+    """PAL assembly dependencies of a supported Sony owner, by canonical name."""
     for name, kind, _ in parse_source(rel)[1]:
         if kind != "C":
             folder = "remnants" if kind == "LINKER_REMNANT" else "nonmatchings/text"
@@ -471,8 +474,10 @@ def sony_context_source(name, rel, target):
     if len(containing) != 1:
         raise ValueError("Sony context requires one canonical PAL run")
     (owner, start, fns), = containing
-    if owner != rel or not any(kind != "C" for _, kind, _, _ in fns):
-        raise ValueError("Sony context requires the real mixed PAL run")
+    if owner != rel or len(fns) < 2:
+        raise ValueError("Sony context requires the original multi-function PAL run")
+    if all(kind == "C" for _, kind, _, _ in fns) and not whole_c_owner(name, rel):
+        raise ValueError("Sony context requires a complete contiguous C owner")
     if any(sources.get(row[0], (None, None))[0] != rel for _, _, row, _ in fns):
         raise ValueError("Sony context cannot include another source owner's marker")
     text = c_run(rel, parse_source(rel), fns, front_end_names(rows), 39,
