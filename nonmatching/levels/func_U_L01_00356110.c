@@ -1,3 +1,6 @@
+/* 2026-12-12. Explicit spawn tests in all three arms, separate early returns
+ * and spelling out levels 0/1 and 2/3 still give 529 gcse buckets and the
+ * same four differences within the NTSC-U function. */
 /* NTSC-U near miss for plasma whip update, based on func_L01_00356C98 in
  * src/levels/shared/L01_00356C88.c.
  *
