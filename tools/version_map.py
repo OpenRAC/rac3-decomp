@@ -948,11 +948,22 @@ def relocated_level_pairs():
     return read_level_pairs("relocated_pairs.tsv")
 
 
+def level_anchors(filename):
+    """Optional PAL=NTSC-U anchor columns after each pair's evidence in a level pair table."""
+    return {(pal, us): evidence.split("\t")[1:]
+            for pal, us, evidence in read_level_pairs(filename, include_evidence=True)
+            if "\t" in evidence}
+
+
 def relocated_level_anchors():
     """Optional PAL=NTSC-U anchor columns after each relocated pair's evidence."""
-    return {(pal, us): evidence.split("\t")[1:]
-            for pal, us, evidence in read_level_pairs("relocated_pairs.tsv", include_evidence=True)
-            if "\t" in evidence}
+    return level_anchors("relocated_pairs.tsv")
+
+
+def distinct_level_anchors():
+    """Optional anchor columns of a distinct pair that its neighbours do not place, for example
+    when the function before it is an identical linker remnant paired in another position."""
+    return level_anchors("distinct_pairs.tsv")
 
 
 def relocated_anchors_agree(pal, us, anchors, pal_rows, us_rows):
@@ -1001,9 +1012,22 @@ def pair_versions(states):
     for key, us in distinct_core.items():
         if different.get(key, (None,))[0] != us:
             sys.exit("%s %s and %s are named in distinct_core_pairs.tsv but do not pair by position" % (*key, us))
+    anchored = distinct_level_anchors()
     for pal, us in distinct:
-        if different.get(("levels", pal), (None,))[0] != us:
-            sys.exit("%s and %s are named in distinct_pairs.tsv but do not pair by position" % (pal, us))
+        key = "levels", pal
+        if different.get(key, (None,))[0] == us:
+            continue
+        proof = anchored.get((pal, us))
+        taken = {row[0] for (program, _), row in different.items() if program == "levels"}
+        if proof and key not in different and us not in taken:
+            import level_catalogue as lc
+            pal_rows = {row[0]: row for row in lc.read_catalogue(cat_path("pal"))}
+            us_rows = {row[0]: row for row in lc.read_catalogue(cat_path("us"))}
+            if relocated_anchors_agree(pal, us, proof, pal_rows, us_rows):
+                level = pal_rows[pal][5][0][0]
+                different[key] = us, "%02d:%08X" % (level, dict(us_rows[us][5])[level]), us_rows[us][2]
+                continue
+        sys.exit("%s and %s are named in distinct_pairs.tsv but do not pair by position" % (pal, us))
     relocated = relocated_level_pairs()
     supplemental = {}
     if relocated:
