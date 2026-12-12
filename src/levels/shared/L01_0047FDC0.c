@@ -224,4 +224,3 @@ s32 func_L01_00480160(void) {
 }
 /* localdecomp:end func_L01_00480160 */
 
-INCLUDE_ASM("asm/levels", func_L01_00480170);
