@@ -401,8 +401,11 @@ publish_reports() {
         echo "already current"
         return 0
     fi
-    git -C "$dir" -c user.name="Crow CI" -c user.email=ci@openrac.dev \
-        commit -q -m "progress @ ${sha::7}"
+    # The author of the published commit (the merge queue's: who clicked merge) makes it too.
+    local name email
+    name=$(git log -1 --format=%an "$sha")
+    email=$(git log -1 --format=%ae "$sha")
+    git -C "$dir" -c user.name="$name" -c user.email="$email" commit -q -m "progress @ ${sha::7}"
     git_forge -C "$dir" push -q origin "HEAD:refs/heads/$progress_branch"
     echo "published progress @ ${sha::7}"
 }
