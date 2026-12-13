@@ -214,6 +214,20 @@ setup_pixi() {
     python3 --version
 }
 
+# --- the forge ---
+
+# git with the bot's token when the job has it (publish). The OpenRAC repositories are visible only
+# to signed-in users, so after the clone even a fetch needs it. The token reaches git only through
+# its environment: never its command line, the remote's address, .git or the log.
+git_forge() {
+    if [ -n "$forgejo_repo_token" ]; then
+        GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_1=http.extraHeader \
+            GIT_CONFIG_VALUE_1="Authorization: token $forgejo_repo_token" git "$@"
+    else
+        git "$@"
+    fi
+}
+
 # --- pull requests and the merge queue ---
 
 event=${CI_PIPELINE_EVENT:-manual}
@@ -225,7 +239,12 @@ merge_target() {
     local head target=${CI_COMMIT_TARGET_BRANCH:?no target branch} depth
     local ref="+refs/heads/$target:refs/remotes/origin/$target"
     head=$(git rev-parse HEAD)
-    git fetch -q --no-tags origin "$ref"
+    if ! git fetch -q --no-tags origin "$ref" 2> "$out/fetch.log"; then
+        cat "$out/fetch.log" >&2
+        echo "cannot read $target: a pull request job has no forge sign-in, so the repository" \
+            "must be public on the forge (.crow/README.md)" >&2
+        exit 1
+    fi
     # The clone is shallow: deepen both sides until they meet.
     for depth in 50 200 1000; do
         git merge-base HEAD "origin/$target" > /dev/null 2>&1 && break
@@ -275,7 +294,7 @@ check_reports() {
     # The reports last published, to compare with. A missing branch compares with itself.
     rm -rf "$out/published"
     mkdir -p "$out/published"
-    if git fetch -q --no-tags --depth=1 origin "+refs/heads/$progress_branch:refs/remotes/origin/$progress_branch" 2> /dev/null; then
+    if git_forge fetch -q --no-tags --depth=1 origin "+refs/heads/$progress_branch:refs/remotes/origin/$progress_branch" 2> /dev/null; then
         git archive "origin/$progress_branch" | tar -x -C "$out/published"
     fi
     say "Progress (change since the published reports)"
@@ -283,12 +302,12 @@ check_reports() {
 }
 
 # The staged reports on the progress branch, one commit per change, as Lombyte does. Only from
-# the base branch's newest commit; a later push publishes its own. The token reaches git only
-# for the push: never its command line, the remote's address, .git or the log.
+# the base branch's newest commit; a later push publishes its own. git reads and pushes with the
+# bot's token (git_forge).
 publish_reports() {
-    local sha dir=$out/publish auth
+    local sha dir=$out/publish
     sha=$(git rev-parse HEAD)
-    git fetch -q --no-tags --depth=1 origin "+refs/heads/$base_branch:refs/remotes/origin/$base_branch"
+    git_forge fetch -q --no-tags --depth=1 origin "+refs/heads/$base_branch:refs/remotes/origin/$base_branch"
     if [ "$(git rev-parse "origin/$base_branch")" != "$sha" ]; then
         say "$base_branch moved on: its own run publishes"
         return 0
@@ -297,11 +316,18 @@ publish_reports() {
     rm -rf "$dir"
     git init -q "$dir"
     git -C "$dir" remote add origin "$(git remote get-url origin)"
-    if git -C "$dir" fetch -q --no-tags --depth=1 origin "$progress_branch" 2> /dev/null; then
+    # ls-remote: 0 the branch is there, 2 it is not; anything else is an error.
+    local found=0
+    git_forge ls-remote --exit-code origin "refs/heads/$progress_branch" > /dev/null || found=$?
+    if [ "$found" = 0 ]; then
+        git_forge -C "$dir" fetch -q --no-tags --depth=1 origin "$progress_branch"
         git -C "$dir" checkout -q -b "$progress_branch" FETCH_HEAD
         git -C "$dir" rm -q -r --ignore-unmatch .
-    else
+    elif [ "$found" = 2 ]; then
         git -C "$dir" checkout -q --orphan "$progress_branch"
+    else
+        echo "cannot read the $progress_branch branch" >&2
+        exit 1
     fi
     cp -a "$reports/." "$dir/"
     {
@@ -317,9 +343,7 @@ publish_reports() {
     fi
     git -C "$dir" -c user.name="Crow CI" -c user.email=ci@openrac.dev \
         commit -q -m "progress @ ${sha::7}"
-    auth="Authorization: token $forgejo_repo_token"
-    GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_1=http.extraHeader GIT_CONFIG_VALUE_1=$auth \
-        git -C "$dir" push -q origin "HEAD:refs/heads/$progress_branch"
+    git_forge -C "$dir" push -q origin "HEAD:refs/heads/$progress_branch"
     echo "published progress @ ${sha::7}"
 }
 

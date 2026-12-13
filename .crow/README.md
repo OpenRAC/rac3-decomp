@@ -94,6 +94,8 @@ The token is `FORGEJO_REPO_TOKEN`: the `openrac-ci` bot's Forgejo token, from th
 organization secret `forgejo_repo_token` in Crow (events push, tag, cron, manual; never pull
 requests), the same in every OpenRAC repository. The bot needs write access here. Only
 `publish` names it, and the repository does not need to be trusted in Crow. The token reaches
-git only for the push, never the tools the job runs, its command line or the log.
+git only for publish's fetches and push, never the tools the job runs, its command line or the
+log. The repositories are visible only to signed-in users, so a pull request job, which has no
+sign-in after the clone, cannot read the target branch unless the repository is public.
 
 `.github/workflows/wiki-sync.yml` still copies `docs/wiki/` to the GitHub wiki.
