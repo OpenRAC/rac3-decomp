@@ -1,0 +1,12 @@
+{
+  "default": "SCES_524.56",
+  "versions": {
+    "SCES_524.56": {
+      "report": "report.json",
+      "functional": "functional.tsv"
+    },
+    "SCUS_973.53": {
+      "report": "us/report.json"
+    }
+  }
+}
