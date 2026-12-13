@@ -232,34 +232,21 @@ git_forge() {
 
 event=${CI_PIPELINE_EVENT:-manual}
 
-# A pull request: its head merged into the target branch. A conflict fails the check. A push to
-# the merge queue's branch (queue/<base>) is already merged.
+# A pull request: the clone step merged it into its target branch (progress.yaml), as only that
+# step can read the repository. A push to the merge queue's branch (queue/<base>) is already merged.
 merge_target() {
     [ "$event" = pull_request ] || return 0
-    local head target=${CI_COMMIT_TARGET_BRANCH:?no target branch} depth
-    local ref="+refs/heads/$target:refs/remotes/origin/$target"
-    head=$(git rev-parse HEAD)
-    if ! git fetch -q --no-tags origin "$ref" 2> "$out/fetch.log"; then
-        cat "$out/fetch.log" >&2
-        echo "cannot read $target: a pull request job has no forge sign-in, so the repository" \
-            "must be public on the forge (.crow/README.md)" >&2
+    local target=${CI_COMMIT_TARGET_BRANCH:?no target branch}
+    if ! git merge-base --is-ancestor "origin/$target" HEAD 2> /dev/null; then
+        echo "the clone step did not merge $target: its merge_pull_request setting is off" >&2
         exit 1
     fi
-    # The clone is shallow: deepen both sides until they meet.
-    for depth in 50 200 1000; do
-        git merge-base HEAD "origin/$target" > /dev/null 2>&1 && break
-        git fetch -q --no-tags --deepen="$depth" origin "$head" "$ref"
-    done
-    git merge-base HEAD "origin/$target" > /dev/null 2>&1 \
-        || git fetch -q --no-tags --unshallow origin "$head" "$ref"
-    git checkout -q --detach "origin/$target"
-    if ! git -c user.name="Crow CI" -c user.email=ci@openrac.dev \
-        merge -q --no-ff --no-edit -m "Merge pull request into $target" "$head" > "$out/merge.log" 2>&1; then
-        cat "$out/merge.log" >&2
-        echo "the pull request does not merge cleanly into $target: merge $target into it" >&2
-        exit 1
+    if git rev-parse -q --verify HEAD^2 > /dev/null; then
+        say "Checking $(git rev-parse --short=10 HEAD^2) merged into $target" \
+            "($target at $(git rev-parse --short=10 HEAD^1))"
+    else
+        say "Checking $(git rev-parse --short=10 HEAD), which already holds $target"
     fi
-    say "Checking ${head::10} merged into $target ($target at $(git rev-parse --short=10 HEAD^1))"
 }
 
 # --- progress reports ---
@@ -291,14 +278,26 @@ check_reports() {
         echo "$report: valid"
     done < <(python3 .crow/scripts/reports.py paths "$reports")
 
-    # The reports last published, to compare with. A missing branch compares with itself.
+    # The reports to compare with: a pull request's target branch, staged the same way, else the
+    # last published ones. A missing branch compares with itself.
     rm -rf "$out/published"
     mkdir -p "$out/published"
-    if git_forge fetch -q --no-tags --depth=1 origin "+refs/heads/$progress_branch:refs/remotes/origin/$progress_branch" 2> /dev/null; then
+    if [ "$event" = pull_request ]; then
+        git worktree add -q --detach "$out/target" "origin/$CI_COMMIT_TARGET_BRANCH"
+        (cd "$out/target" && reports=$out/published && stage_reports) > /dev/null 2>&1 \
+            || echo "the target branch's reports could not be staged: no comparison"
+        git worktree remove --force "$out/target"
+    elif git_forge fetch -q --no-tags --depth=1 origin "+refs/heads/$progress_branch:refs/remotes/origin/$progress_branch" 2> /dev/null; then
         git archive "origin/$progress_branch" | tar -x -C "$out/published"
     fi
-    say "Progress (change since the published reports)"
+    if [ "$event" = pull_request ]; then
+        say "Progress (change against $CI_COMMIT_TARGET_BRANCH)"
+    else
+        say "Progress (change since the published reports)"
+    fi
     python3 .crow/scripts/reports.py summary "$reports" "$out/published"
+    # The merge queue's tick posts these lines as a comment on the pull request.
+    [ "$event" != pull_request ] || python3 .crow/scripts/reports.py comment "$reports" "$out/published"
 }
 
 # The staged reports on the progress branch, one commit per change, as Lombyte does. Only from
