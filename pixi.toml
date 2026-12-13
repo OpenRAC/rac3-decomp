@@ -1,0 +1,12 @@
+# The tools CI needs, at fixed versions, from conda-forge: `pixi install --locked` puts them in
+# one folder, the same on every agent (pixi.lock pins each package). Crow CI uses it (.crow/).
+# Building the game is not here: it needs SN's tools and the retail programs (docs/build/).
+[workspace]
+name = "rac3-decomp"
+channels = ["conda-forge"]
+platforms = [{ name = "linux-x64", subdir = "linux-64", glibc = "2.35" }]
+
+[dependencies]
+python = "3.12.*"
+git = "*"
+curl = "*"

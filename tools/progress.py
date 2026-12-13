@@ -33,7 +33,8 @@ Units and categories are rac1-decomp's: one unit per source file of the core pro
 ("frontbin/381080", "boot_elf/core/116F80"), one "Shared level code" unit and one unit per level
 ("Level 01: Veldin") with that level's own functions. Categories: "core" and each core program
 and code section; "level_code", "common" (shared), "levels" (level-specific) and level_NN.
-.github/workflows/progress.yml uploads the report to ByteMatch on every push to master.
+Crow CI's publish workflow (.crow/) puts the report on the progress branch for ByteMatch on
+every push to master.
 """
 import argparse
 import collections
