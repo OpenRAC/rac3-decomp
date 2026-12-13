@@ -35,12 +35,15 @@ command, the line, and the free disk and memory.
 pixi itself and objdiff's command-line tool are downloaded at fixed versions and checked by
 SHA-256. To change a version, edit `pixi.toml`, run `pixi lock` and commit both files.
 
-`build` runs in rac1-decomp's build image, `ghcr.io/openrac/rac1-build` (32-bit Debian with Wine,
-splat and Python). The job adds MinGW there, only in its throwaway container, to build the
-2.9-ee-991111-01 back end. The toolchains are the ones docs/build/versions.md (Machines) lists:
+`build` runs in 32-bit Debian (`i386/debian`, a fixed digest) with `tools/requirements.txt` and
+MinGW (for the 2.9-ee-991111-01 back end). The toolchains are the ones docs/build/versions.md (Machines) lists:
 SN's ee-gcc 2.95.3 v1.36, the `sce_ps2_sdk_24` mirror's `ee/gcc` (with `ee-as` patched by
 `tools/eeas.py --patch`), ee-gcc 2.96, wibo 1.2.0 and the `-01` back end built from source with
 Bison 1.28 (docs/build/ee29-01.md). Each is checked by SHA-256 or fetched at a fixed commit.
+
+The Debian packages (`ci.sh`, `debian_packages`) come from snapshot.debian.org at the date in
+`lib.sh` (`debian_snapshot`), so every run gets the same ones. The .deb files and the Python
+environment stay in the cache. pixi has nothing 32-bit, so this step does not use it.
 
 ## Discs
 
@@ -79,7 +82,7 @@ them (without them they make their own in the workspace).
 
 `publish` puts the reports on the `progress` branch, one commit per change, as Lombyte does.
 ByteMatch reads them there. Only master's newest commit publishes. A pull request's log shows
-its change against that branch.
+its change against its target branch.
 
 `reports.json` on that branch lists every version: its ByteMatch id, its objdiff report and, if
 there is one, its functional C list. ByteMatch reads it the same way in every decomp repository.
@@ -94,6 +97,8 @@ The token is `FORGEJO_REPO_TOKEN`: the `openrac-ci` bot's Forgejo token, from th
 organization secret `forgejo_repo_token` in Crow (events push, tag, cron, manual; never pull
 requests), the same in every OpenRAC repository. The bot needs write access here. Only
 `publish` names it, and the repository does not need to be trusted in Crow. The token reaches
-git only for the push, never the tools the job runs, its command line or the log.
+git only for publish's fetches and push, never the tools the job runs, its command line or the
+log. The repositories are visible only to signed-in users, so a pull request's
+clone step, the only one signed in, merges it into its target branch.
 
 `.github/workflows/wiki-sync.yml` still copies `docs/wiki/` to the GitHub wiki.
