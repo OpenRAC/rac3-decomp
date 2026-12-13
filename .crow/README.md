@@ -35,12 +35,15 @@ command, the line, and the free disk and memory.
 pixi itself and objdiff's command-line tool are downloaded at fixed versions and checked by
 SHA-256. To change a version, edit `pixi.toml`, run `pixi lock` and commit both files.
 
-`build` runs in rac1-decomp's build image, `ghcr.io/openrac/rac1-build` (32-bit Debian with Wine,
-splat and Python). The job adds MinGW there, only in its throwaway container, to build the
-2.9-ee-991111-01 back end. The toolchains are the ones docs/build/versions.md (Machines) lists:
+`build` runs in 32-bit Debian (`i386/debian`, a fixed digest) with `tools/requirements.txt` and
+MinGW (for the 2.9-ee-991111-01 back end). The toolchains are the ones docs/build/versions.md (Machines) lists:
 SN's ee-gcc 2.95.3 v1.36, the `sce_ps2_sdk_24` mirror's `ee/gcc` (with `ee-as` patched by
 `tools/eeas.py --patch`), ee-gcc 2.96, wibo 1.2.0 and the `-01` back end built from source with
 Bison 1.28 (docs/build/ee29-01.md). Each is checked by SHA-256 or fetched at a fixed commit.
+
+The Debian packages (`ci.sh`, `debian_packages`) come from snapshot.debian.org at the date in
+`lib.sh` (`debian_snapshot`), so every run gets the same ones. The .deb files and the Python
+environment stay in the cache. pixi has nothing 32-bit, so this step does not use it.
 
 ## Discs
 

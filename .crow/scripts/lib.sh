@@ -155,6 +155,67 @@ container_packages() {
     fi
 }
 
+# --- the 32-bit build system ---
+
+# rac1 to rac4 build with 32-bit programs (SN ProDG under Wine, 32-bit Linux compilers), and pixi
+# has nothing 32-bit. So their build step runs in i386/debian (build.yaml) and gets its packages
+# here, from snapshot.debian.org at one date: every run and agent gets the same ones, as the old
+# build images did. The .deb files and the Python environment stay in the cache.
+debian_snapshot=20261201T000000Z
+
+# Debian's PACKAGES and pip's REQUIREMENTS file, for the build step only.
+setup_debian() {
+    local requirements=$1 debs=$cache/debian-$debian_snapshot venv key
+    shift
+    say "tools from Debian bookworm ($debian_snapshot)"
+    if [ "$(dpkg --print-architecture 2> /dev/null)" != i386 ] || [ "$(id -u)" != 0 ]; then
+        echo "the build step needs build.yaml's i386/debian image, as root" >&2
+        exit 1
+    fi
+    # Plain http: apt checks every file against Debian's signed lists, and the image has no
+    # certificates yet.
+    rm -f /etc/apt/sources.list.d/* /etc/apt/apt.conf.d/docker-clean
+    {
+        echo "deb http://snapshot.debian.org/archive/debian/$debian_snapshot bookworm main"
+        echo "deb http://snapshot.debian.org/archive/debian/$debian_snapshot bookworm-updates main"
+        echo "deb http://snapshot.debian.org/archive/debian-security/$debian_snapshot bookworm-security main"
+    } > /etc/apt/sources.list
+    mkdir -p "$debs/archives/partial" "$debs/lists/partial"
+    local apt=(env DEBIAN_FRONTEND=noninteractive apt-get -q -o Acquire::Retries=3
+        -o Acquire::Check-Valid-Until=false -o Dir::Cache::archives="$debs/archives"
+        -o Dir::State::lists="$debs/lists")
+    lock debian
+    quiet apt-update "${apt[@]}" update
+    quiet apt-install "${apt[@]}" install -y --no-install-recommends "$@"
+    unlock
+    echo "Debian packages: $*"
+
+    # pip's packages in a virtual environment, one per requirements file and snapshot.
+    key=$({ echo "$debian_snapshot"; cat "$requirements"; } | sha256sum | cut -c1-16)
+    venv=$cache/venv-$key
+    lock_cache
+    if [ ! -e "$venv/.done" ]; then
+        rm -rf "$venv"
+        python3 -m venv "$venv"
+        quiet pip "$venv/bin/pip" install --no-cache-dir -r "$requirements"
+        touch "$venv/.done"
+    fi
+    # Environments of older requirements beyond the newest three.
+    # shellcheck disable=SC2012
+    ls -dt "$cache"/venv-*/ 2> /dev/null | tail -n +4 | while IFS= read -r old; do rm -rf "$old"; done
+    unlock_cache
+    export VIRTUAL_ENV=$venv PATH=$venv/bin:$PATH
+    echo "Python packages: $requirements (venv-$key)"
+
+    # A fresh Wine prefix in the workspace, for the SN tools.
+    if command -v wineboot > /dev/null; then
+        export WINEDEBUG=-all WINEPREFIX=$out/wine
+        rm -rf "$WINEPREFIX"
+        quiet wineboot sh -c 'wineboot -i && wineserver -w'
+        echo "Wine prefix made"
+    fi
+}
+
 # curl and certificates to fetch pixi and the build's tools with. A plain Ubuntu image has
 # neither.
 bootstrap_download_tools() {
