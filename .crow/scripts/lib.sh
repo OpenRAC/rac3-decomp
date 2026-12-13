@@ -349,7 +349,7 @@ check_reports() {
             || echo "the target branch's reports could not be staged: no comparison"
         git worktree remove --force "$out/target"
     elif git_forge fetch -q --no-tags --depth=1 origin "+refs/heads/$progress_branch:refs/remotes/origin/$progress_branch" 2> /dev/null; then
-        git archive "origin/$progress_branch" | tar -x -C "$out/published"
+        git_forge archive "origin/$progress_branch" | tar -x -C "$out/published"
     fi
     if [ "$event" = pull_request ]; then
         say "Progress (change against $CI_COMMIT_TARGET_BRANCH)"
