@@ -12,6 +12,16 @@ What makes SN ee-gcc 2.95.3 produce retail's exact code, collected from the ~140
 
 Every frontbin and boot_elf range already builds with `-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division`, so `$s` registers saved with `sd` in 8-byte slots and `div` without the trap come out right on their own. The VU0 flag (since 2026-10-07, see [VU0 j-form](#vu0-j-form-one-asm-statement-per-instruction)) also changes ordinary loop code, so measure drafts with it. What varies per function is how globals are declared, split vs no-split addresses, and which assembler runs.
 
+## Loop constants hoisted in the wrong order
+
+When only the order of loop-invariant loads differs, compare the first loop pass
+with `-dL` under `cc1` and `cc1plus`. In `func_L01_00304C48`, the C++ front end
+leaves two extra instruction notes between three calls. The loop pass counts
+those notes when measuring the lifetime of the argument constants. That changes
+the lifetime from 12 to 14 and moves the loads ahead of the matrix address.
+The existing C++ file profile reproduces this order with direct assignments.
+See [Matching lessons](../contributing/LESSONS.md) for the threshold calculation.
+
 ## Globals: gp vs lui
 
 `-G8` lets the compiler address any object of 8 bytes or less relative to `$gp`. Retail only did that for some variables. Match each global's declaration to how retail reaches it:
