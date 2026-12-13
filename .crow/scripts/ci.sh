@@ -75,6 +75,10 @@ job_progress() {
 
 # --- build ---
 
+# The build step's Debian packages and Python requirements (lib.sh, setup_debian).
+debian_packages=(ca-certificates curl git make patch xz-utils gcc g++ python3 python3-venv python3-dev gcc-mingw-w64-i686 flex m4)
+debian_requirements=tools/requirements.txt
+
 # The toolchains, the layout docs/build/versions.md (Machines) gives rac3-toolchains. All public;
 # each download is checked by SHA-256 or fetched at a fixed commit.
 sn_url=https://github.com/AngheloAlf/SN-Systems-ProDG_for_PS2_3.01/releases/download/1/eegcc_2.95.3_sn_v1.36.tar.gz
@@ -114,8 +118,7 @@ make_toolchains() {
     mv "$work/src/sdk/local/sce/ee/gcc" "$work/sn-prodg-24-ee/gcc"
     # Sony's ee-as 2.10-ee with its overlapping copy fixed (docs/wiki/Toolchain-and-Build.md).
     python3 tools/eeas.py --patch "$work/sn-prodg-24-ee/gcc/bin/ee-as"
-    # The -01 back end needs MinGW, which the image lacks, and Bison 1.28.
-    command -v i686-w64-mingw32-gcc > /dev/null || container_packages gcc-mingw-w64-i686 flex m4
+    # The -01 back end needs MinGW (debian_packages) and Bison 1.28.
     fetch "$bison_url" "$work/src/bison.tar.gz" "$bison_sha256"
     tar -xzf "$work/src/bison.tar.gz" -C "$work/src"
     (
@@ -229,7 +232,7 @@ case $job in
         setup_pixi
         ;;
     checks | progress) setup_pixi ;;
-    build) ;;
+    build) setup_debian "$debian_requirements" "${debian_packages[@]}" ;;
     *)
         echo "unknown job: $job" >&2
         exit 2
