@@ -1,17 +1,17 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 99.035808,
+  "fuzzy_match_percent": 99.112661,
   "total_code": "7481484",
-  "matched_code": "7403532",
-  "matched_code_percent": 98.958068,
+  "matched_code": "7410220",
+  "matched_code_percent": 99.047462,
   "total_functions": 16609,
-  "matched_functions": 16570,
-  "matched_functions_percent": 99.765188,
-  "complete_code": "2375960",
-  "complete_code_percent": 31.75787,
+  "matched_functions": 16574,
+  "matched_functions_percent": 99.789271,
+  "complete_code": "2517732",
+  "complete_code_percent": 33.652842,
   "total_units": 595,
-  "complete_units": 584
+  "complete_units": 585
  },
  "categories": [
   {
@@ -154,30 +154,30 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 98.969987,
+    "fuzzy_match_percent": 99.054015,
     "total_code": "6842616",
-    "matched_code": "6767040",
-    "matched_code_percent": 98.89551,
+    "matched_code": "6773728",
+    "matched_code_percent": 98.993251,
     "total_functions": 13695,
-    "matched_functions": 13663,
-    "matched_functions_percent": 99.766338,
-    "complete_code": "1843220",
-    "complete_code_percent": 26.937358,
+    "matched_functions": 13667,
+    "matched_functions_percent": 99.795546,
+    "complete_code": "1984992",
+    "complete_code_percent": 29.009256,
     "total_units": 37,
-    "complete_units": 33
+    "complete_units": 34
    }
   },
   {
    "id": "common",
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 98.883422,
+    "fuzzy_match_percent": 98.91309,
     "total_code": "3883004",
-    "matched_code": "3835664",
-    "matched_code_percent": 98.780841,
+    "matched_code": "3836816",
+    "matched_code_percent": 98.810509,
     "total_functions": 7779,
-    "matched_functions": 7757,
-    "matched_functions_percent": 99.717187,
+    "matched_functions": 7758,
+    "matched_functions_percent": 99.730042,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -188,17 +188,17 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 99.083559,
+    "fuzzy_match_percent": 99.238909,
     "total_code": "2959612",
-    "matched_code": "2931376",
-    "matched_code_percent": 99.045956,
+    "matched_code": "2936912",
+    "matched_code_percent": 99.233008,
     "total_functions": 5916,
-    "matched_functions": 5906,
-    "matched_functions_percent": 99.830967,
-    "complete_code": "1843220",
-    "complete_code_percent": 62.27911,
+    "matched_functions": 5909,
+    "matched_functions_percent": 99.881677,
+    "complete_code": "1984992",
+    "complete_code_percent": 67.069332,
     "total_units": 36,
-    "complete_units": 33
+    "complete_units": 34
    }
   },
   {
@@ -511,17 +511,17 @@
    "id": "level_20",
    "name": "Level 20: Final Boss",
    "measures": {
-    "fuzzy_match_percent": 98.933499,
+    "fuzzy_match_percent": 100.0,
     "total_code": "141772",
-    "matched_code": "140260",
-    "matched_code_percent": 98.933499,
+    "matched_code": "141772",
+    "matched_code_percent": 100.0,
     "total_functions": 136,
-    "matched_functions": 135,
-    "matched_functions_percent": 99.264706,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 136,
+    "matched_functions_percent": 100.0,
+    "complete_code": "141772",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -783,13 +783,13 @@
    "id": "level_39",
    "name": "Level 39: Multiplayer Menu",
    "measures": {
-    "fuzzy_match_percent": 97.390957,
+    "fuzzy_match_percent": 97.758054,
     "total_code": "840580",
-    "matched_code": "817536",
-    "matched_code_percent": 97.25856,
+    "matched_code": "821560",
+    "matched_code_percent": 97.737277,
     "total_functions": 3039,
-    "matched_functions": 3031,
-    "matched_functions_percent": 99.736756,
+    "matched_functions": 3033,
+    "matched_functions_percent": 99.802567,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -42110,13 +42110,13 @@
   {
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 98.883422,
+    "fuzzy_match_percent": 98.91309,
     "total_code": "3883004",
-    "matched_code": "3835664",
-    "matched_code_percent": 98.780841,
+    "matched_code": "3836816",
+    "matched_code_percent": 98.810509,
     "total_functions": 7779,
-    "matched_functions": 7757,
-    "matched_functions_percent": 99.717187,
+    "matched_functions": 7758,
+    "matched_functions_percent": 99.730042,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -58083,7 +58083,7 @@
     {
      "name": "func_L01_003989D8",
      "size": "1152",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "659800",
      "metadata": {
       "virtual_address": "3770840"
@@ -128923,17 +128923,17 @@
   {
    "name": "Level 20: Final Boss",
    "measures": {
-    "fuzzy_match_percent": 98.933499,
+    "fuzzy_match_percent": 100.0,
     "total_code": "141772",
-    "matched_code": "140260",
-    "matched_code_percent": 98.933499,
+    "matched_code": "141772",
+    "matched_code_percent": 100.0,
     "total_functions": 136,
-    "matched_functions": 135,
-    "matched_functions_percent": 99.264706,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 136,
+    "matched_functions_percent": 100.0,
+    "complete_code": "141772",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -129434,7 +129434,7 @@
     {
      "name": "func_L20_003E8548",
      "size": "1512",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "729656",
      "metadata": {
       "virtual_address": "4097352"
@@ -130162,7 +130162,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/20_final_boss",
     "progress_categories": [
      "level_code",
@@ -138931,13 +138931,13 @@
   {
    "name": "Level 39: Multiplayer Menu",
    "measures": {
-    "fuzzy_match_percent": 97.390957,
+    "fuzzy_match_percent": 97.758054,
     "total_code": "840580",
-    "matched_code": "817536",
-    "matched_code_percent": 97.25856,
+    "matched_code": "821560",
+    "matched_code_percent": 97.737277,
     "total_functions": 3039,
-    "matched_functions": 3031,
-    "matched_functions_percent": 99.736756,
+    "matched_functions": 3033,
+    "matched_functions_percent": 99.802567,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -160196,7 +160196,7 @@
     {
      "name": "func_L39_0069E670",
      "size": "2212",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "2013040",
      "metadata": {
       "virtual_address": "6940272"
@@ -160637,7 +160637,7 @@
     {
      "name": "func_L39_006A5108",
      "size": "1812",
-     "fuzzy_match_percent": 51.78,
+     "fuzzy_match_percent": 100.0,
      "address": "2040328",
      "metadata": {
       "virtual_address": "6967560"

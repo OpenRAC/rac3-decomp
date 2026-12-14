@@ -360,7 +360,151 @@ void func_L20_003EA258(u8 *obj) {
 }
 /* localdecomp:end func_L20_003EA258 */
 
-INCLUDE_ASM("asm/levels", func_L20_003EA488);
+/* localdecomp:start func_L20_003EA488 */
+/* Three quads rotate through 24 steps, first with a fading colour and then
+ * with a fixed colour. Each pass has its own quad index. The draw mode,
+ * blend and FIX arguments follow the pattern in func_L20_003E90C0. */
+typedef struct {
+    vu0_v4 v[4];
+    u32 col[4];
+    f32 uv[4][2];
+    unsigned long u70;
+    unsigned long u78;
+    unsigned long u80;
+    unsigned long gif;
+} Q_003EA488;
+/* Two interleaved UV columns. The assembler uses the size hint for
+ * the first column while the compiler addresses the second via $gp. */
+extern f32 D_L20_001DF23C;
+/* The unsuffixed names also refer to different NTSC-U globals. */
+extern s32 D_L20_001DF244_003EA488, D_L20_001DF24C_003EA488;
+extern s32 D_L20_001DF248, D_L20_001DF250, D_L20_001DF254;
+extern f32 D_L20_001DF258;
+extern f32 D_L20_001DF260[];
+__asm__(".extern D_L20_001DF260, 4");
+extern f32 D_L20_001DF264[] __attribute__((section(".sdata")));
+__asm__(".extern D_L20_001DF23C, 4");
+__asm__(".extern D_L20_001DF244_003EA488, 4");
+__asm__(".extern D_L20_001DF248, 4");
+__asm__(".extern D_L20_001DF24C_003EA488, 4");
+__asm__(".extern D_L20_001DF250, 4");
+__asm__(".extern D_L20_001DF254, 4");
+__asm__(".extern D_L20_001DF258, 4");
+
+void func_L20_003EA488(void *obj) {
+    void func_0038D570(void *, void *);
+    void func_0038D328(void *, void *);
+    unsigned long func_00389598(s32);
+    extern f32 func_0038DAB8(f32, f32);
+    extern f32 func_0038D098(f32);
+    extern f32 func_0038D0B0(f32);
+    extern f32 func_L01_00443A18(f32, f32);
+    extern s32 func_0038DBD8(s32, s32, f32);
+    void func_0038D5F0(void *, void *, void *);
+    extern void func_003D2DA0(void *, void *, s32);
+    extern void func_003D93B0(void *, s32, s32, s32);
+    Q_003EA488 q[3];
+    vu0_v4 matrix[4], rotation[4];
+    vu0_v4 axis, a, b;
+    u8 *m = obj;
+    u8 *vars = *(u8 **)(m + 0x68);
+    f32 fade, phase;
+    s32 i, j, k, count, color, n;
+    s32 mode = 1;
+    s32 blend = 3;
+    s32 fix = 0x80;
+
+    *(vu0_q *)&axis = 0;
+    axis.z = 0.2617994f;
+    func_0038D570(matrix, *(u8 **)(m + 0xB8) + 0xC0);
+    *(vu0_q *)&matrix[3] = *(vu0_q *)(m + 0x10);
+    matrix[3].w = 1.0f;
+    func_0038D328(rotation, &axis);
+    fade = (D_L20_001DF23C - *(f32 *)(vars + 0x1C)) * 0.5f;
+    phase = *(f32 *)(vars + 0x20) - (s32)*(f32 *)(vars + 0x20);
+    if (fade > 1.0f) fade = 1.0f;
+    else if (fade < 0.0f) fade = 0.0f;
+    for (i = 0; i < 3; i++) {
+        f32 angle, nextAngle, radius, off;
+        q[i].u78 = func_00389598(D_L20_001DF24C_003EA488);
+        q[i].u80 = 0xFF9000000260UL;
+        q[i].u70 = 5;
+        q[i].gif = ((unsigned long)D_L20_001DF250 << 2) | ((unsigned long)D_L20_001DF254 << 6) | (0x8000UL << 24);
+        radius = *(f32 *)(vars + 0x1C) - i * 0.05f;
+        angle = i * 0.08726646f;
+        nextAngle = func_0038DAB8(angle, 0.2617994f);
+        a.x = func_0038D098(angle) * radius;
+        a.y = func_0038D0B0(angle) * radius;
+        a.z = 0;
+        a.w = 1;
+        b.x = func_0038D098(nextAngle) * radius;
+        b.y = func_0038D0B0(nextAngle) * radius;
+        b.z = 0;
+        b.w = 1;
+        off = phase * (D_L20_001DF258 + func_L01_00443A18(0.2f, 0.6f));
+        *(vu0_q *)&q[i].v[0] = *(vu0_q *)&a;
+        q[i].v[0].z = off;
+        *(vu0_q *)&q[i].v[1] = *(vu0_q *)&a;
+        q[i].v[1].z = -off;
+        *(vu0_q *)&q[i].v[2] = *(vu0_q *)&b;
+        q[i].v[2].z = off;
+        *(vu0_q *)&q[i].v[3] = *(vu0_q *)&b;
+        q[i].v[3].z = -off;
+        color = func_0038DBD8(D_L20_001DF248, D_L20_001DF244_003EA488, (1.0f - phase) * fade);
+        for (j = 0; j < 4; j++) {
+            q[i].col[j] = color;
+            q[i].uv[j][0] = D_L20_001DF260[j * 2];
+            q[i].uv[j][1] = D_L20_001DF264[j * 2];
+        }
+        phase = phase >= 0.666f ? phase + -0.666f : phase + 0.333f;
+    }
+
+    for (count = 0; count < 24; count++) {
+        func_0038D5F0(matrix, matrix, rotation);
+        func_003D2DA0(&q[0], matrix, mode);
+        func_003D2DA0(&q[1], matrix, mode);
+        func_003D2DA0(&q[2], matrix, mode);
+    }
+
+    for (n = 0; n < 3; n++) {
+        f32 angle, nextAngle, radius, off;
+        func_003D93B0(&q[n], D_L20_001DF24C_003EA488, blend, fix);
+        radius = *(f32 *)(vars + 0x1C) - n * 0.05f;
+        angle = n * 0.08726646f;
+        nextAngle = func_0038DAB8(angle, 0.2617994f);
+        a.x = func_0038D098(angle) * radius;
+        a.y = func_0038D0B0(angle) * radius;
+        a.z = 0;
+        a.w = 1;
+        b.x = func_0038D098(nextAngle) * radius;
+        b.y = func_0038D0B0(nextAngle) * radius;
+        b.z = 0;
+        b.w = 1;
+        off = phase * 0.75f;
+        *(vu0_q *)&q[n].v[0] = *(vu0_q *)&a;
+        q[n].v[0].z = off;
+        *(vu0_q *)&q[n].v[1] = *(vu0_q *)&a;
+        q[n].v[1].z = -off;
+        *(vu0_q *)&q[n].v[2] = *(vu0_q *)&b;
+        q[n].v[2].z = off;
+        *(vu0_q *)&q[n].v[3] = *(vu0_q *)&b;
+        q[n].v[3].z = -off;
+        for (k = 0; k < 4; k++) {
+            q[n].col[k] = 0x7F7F7F7F;
+            q[n].uv[k][0] = D_L20_001DF260[k * 2];
+            q[n].uv[k][1] = D_L20_001DF264[k * 2];
+        }
+        phase = phase >= 0.666f ? phase + -0.666f : phase + 0.333f;
+    }
+
+    for (count = 0; count < 24; count++) {
+        func_0038D5F0(matrix, matrix, rotation);
+        func_003D2DA0(&q[0], matrix, mode);
+        func_003D2DA0(&q[1], matrix, mode);
+        func_003D2DA0(&q[2], matrix, mode);
+    }
+}
+/* localdecomp:end func_L20_003EA488 */
 
 /* localdecomp:start func_L20_003EAA70 */
 typedef struct M_003EAA70 {
