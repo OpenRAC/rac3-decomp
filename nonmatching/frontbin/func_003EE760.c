@@ -1,3 +1,8 @@
+/* 2026-12-12 (note only; C body below kept at 4 diffs): under `-x c++ -fno-rtti -fno-exceptions` (SN cc1plus),
+ * GNU C++ named return value (`void *func_003EE760(void *object) return r { r = object; ... }` with `do { } while (0)`
+ * around `half = 0.5f;`) drops frontbin `func_003EE760` from 4 to 2 differences: `$v0` is set early enough that
+ * local-alloc gives the vtable address `$a0` instead of `$v0` as in retail, leaving only a 2-row swap between
+ * `move $v0, $s0` and `lui $v1, 0x80f0`. Kept as a note since the file compiles as C. */
 /* k11 (2026-12-11, Opus 5.5): 4 differences (frontbin, the file's line; 6 before), 4 also for the boot_elf twin
  * func_003EEB18 with --as ps2as. It uses do { } while (0) around `half = 0.5f;`: flow counts those refs one loop
  * level deeper, so local-alloc gives 0.5 $f0 and 0.01 $f1 as retail (10 without). Left: one sched1 tie in block 0
