@@ -52,5 +52,3 @@ void func_L39_00559980(u8 *a0) {
     }
 }
 /* localdecomp:end func_L39_00559980 */
-
-INCLUDE_ASM("asm/levels", func_L39_00559A38);

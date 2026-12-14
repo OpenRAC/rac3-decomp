@@ -98,4 +98,5 @@ segments:
       # instruction-boundary analysis will locate individual functions inside it once
       # this first split succeeds; can be broken into more/named subsegments later.
 
+  - {name: trailer, type: bin, start: 0x21DD40}
   - [0x21deec]

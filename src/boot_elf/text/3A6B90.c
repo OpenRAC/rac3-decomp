@@ -77,8 +77,6 @@ void func_003A6B90(void *p) {
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_003A6BD0);
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/text", func_003A6C00);
-
 /* localdecomp:start func_003A6C08 */
 typedef struct { u8 pad[0x30]; s32 f30; u8 pad2[0x38]; s32 f6C; } S_225780;
 typedef struct { s32 v[0x53]; } E_160C40;

@@ -92,4 +92,4 @@ s32 func_003F23A8(s32 *p) {
 }
 /* localdecomp:end func_003F23A8 */
 
-INCLUDE_ASM("asm/nonmatchings/text", func_003F23B8);
+LINKER_REMNANT("asm/remnants", func_003F23B8);

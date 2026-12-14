@@ -105,7 +105,7 @@ TARGETS = {
         objdiff_dirs={"text": "frontbin"},
         objdiff_categories={"text": ["menu", "frontend"]},
         # raw byte ranges of the file that aren't code or data: (asm name, start, end)
-        raw_blobs=[("header", 0x0, 0x1000)],
+        raw_blobs=[("header", 0x0, 0x1000), ("trailer", 0x21DD40, 0x21DEEC)],
         splat_src="src",
         # data segments holding switch jump tables: {segment: unit that uses them}
         jtbl_segments={"data": "text"},

@@ -133,6 +133,12 @@ SECTIONS
     text_ROM_END = __romPos;
     text_VRAM_END = .;
 
+    /* .shstrtab and the section header table (file 0x21DD40..0x21DEEC), raw bytes. Its address is arbitrary; objcopy places it by file offset. */
+    .trailer 0x2000000 : AT(0x21DD40)
+    {
+        build/asm/trailer.s.o(.data);
+    }
+
     /DISCARD/ :
     {
         *(*);

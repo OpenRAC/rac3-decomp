@@ -370,8 +370,6 @@ def compile_one(item, a, tmp, notes=None, run=check_process):
         if re.search(r"^%s: MATCH" % re.escape(name), stdout, re.M) and os.path.exists(obj):
             import level_symbols
             if nat and program == "levels" and any(address % 8 == 4 for _, address in places):
-                if any(address % 8 != 4 for _, address in places):
-                    return item, "-", "the C object's 4-mod-8 placements differ across levels"
                 import c_text_align
                 import level_catalogue as lc
 
@@ -379,8 +377,14 @@ def compile_one(item, a, tmp, notes=None, run=check_process):
                 row = next((row for row in lc.read_catalogue(vm.cat_path("us")) if row[0] == raw_name), None)
                 if row is None:
                     return item, "-", "native function missing from the level catalogue"
+                # placed both 8-aligned and 4 mod 8: only an exact-size object (a multiple of 8
+                # bytes, no compiler padding) fits both; asm_build.py aligns a copy per placement
+                mixed = any(address % 8 != 4 for _, address in places)
+                if mixed and row[2] % 8:
+                    return item, "-", "the C object's 4-mod-8 placements differ across levels"
                 try:
-                    c_text_align.trim_four_aligned_function(obj, name, row[2])
+                    if not mixed:
+                        c_text_align.trim_four_aligned_function(obj, name, row[2])
                 except (OSError, ValueError) as error:
                     if isinstance(error, OSError) and notes is not None:   # the disk's, not the object's
                         notes["transient"] = True

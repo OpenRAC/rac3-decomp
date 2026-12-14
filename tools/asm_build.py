@@ -428,7 +428,7 @@ def c_pieces(target, secs):
         for t, addr in places:
             if t != target:
                 continue
-            if addr % 4 or (addr % 8 and nat and prog != "levels"):
+            if addr % 4:
                 dropped.append((addr, name, "starts on a 4-mod-8 address here; C starts 8-aligned"))
             else:
                 cand.append((addr, name, os.path.join(ROOT, built[(prog, name)]), nat))
@@ -463,7 +463,17 @@ def c_pieces(target, secs):
                 else:
                     obj = aligned
                     o = ls.read_object(obj)
-        if addr % 8 and native and (o.get("text_align", 8) != 4 or len(o["text"]) % 8 != 4):
+        if addr % 8 and native and o.get("text_align", 8) != 4 and len(o["text"]) % 8 == 0:
+            # an exact-size object also placed 8-aligned elsewhere: an aligned copy for this placement
+            aligned = os.path.join(ROOT, build_root(), target, "align4", name + ".o")
+            try:
+                c_text_align.copy_four_aligned_function(obj, aligned, name, len(o["text"]))
+            except ValueError as error:
+                dropped.append((addr, name, "starts on a 4-mod-8 address here; " + str(error)))
+                continue
+            obj = aligned
+            o = ls.read_object(obj)
+        if addr % 8 and native and (o.get("text_align", 8) != 4 or len(o["text"]) % 8 not in (0, 4)):
             dropped.append((addr, name, "4-mod-8 C needs its compiler padding removed and .text aligned to 4"))
             continue
         try:
@@ -497,12 +507,14 @@ def c_pieces(target, secs):
             continue
         if addr % 8 and not native:
             row = m.by_pal.get((program, name))
-            if row is None or len(o["text"]) != row["size"]:
+            # NTSC-U's own C (no PAL twin): its object's size, whose bytes derive() just checked
+            size = row["size"] if row else len(o["text"]) if o["text"] and len(o["text"]) % 8 == 0 else None
+            if size is None or len(o["text"]) != size:
                 dropped.append((addr, name, "starts on a 4-mod-8 address here; C starts 8-aligned"))
                 continue
             aligned = os.path.join(ROOT, build_root(), target, "align4", name + ".o")
             try:
-                c_text_align.copy_four_aligned_function(obj, aligned, name, row["size"])
+                c_text_align.copy_four_aligned_function(obj, aligned, name, size)
             except ValueError as error:
                 dropped.append((addr, name, "starts on a 4-mod-8 address here; " + str(error)))
                 continue

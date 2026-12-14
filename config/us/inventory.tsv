@@ -395,7 +395,8 @@ frontbin	.text	00395E10	4	remnant
 frontbin	.text	00395E18	140	function
 frontbin	.text	00395EA8	12	remnant
 frontbin	.text	00395EB8	296	function
-frontbin	.text	00395FE0	16	function
+frontbin	.text	00395FE0	4	remnant
+frontbin	.text	00395FE8	8	function
 frontbin	.text	00395FF0	268	function
 frontbin	.text	00396100	32	function
 frontbin	.text	00396120	292	function
@@ -496,7 +497,8 @@ frontbin	.text	0039ABB0	588	function
 frontbin	.text	0039AE08	732	function
 frontbin	.text	0039B0E8	12	remnant
 frontbin	.text	0039B0F8	156	function
-frontbin	.text	0039B198	72	function
+frontbin	.text	0039B198	4	remnant
+frontbin	.text	0039B1C0	32	function
 frontbin	.text	0039B200	56	function
 frontbin	.text	0039B240	152	function
 frontbin	.text	0039B2DC	8	function
@@ -3199,7 +3201,8 @@ boot_elf	.text	0039FE10	588	function
 boot_elf	.text	003A0068	732	function
 boot_elf	.text	003A0348	12	remnant
 boot_elf	.text	003A0358	156	function
-boot_elf	.text	003A03F8	40	function
+boot_elf	.text	003A03F8	4	remnant
+boot_elf	.text	003A0400	32	function
 boot_elf	.text	003A0440	56	function
 boot_elf	.text	003A0480	152	function
 boot_elf	.text	003A0518	140	function

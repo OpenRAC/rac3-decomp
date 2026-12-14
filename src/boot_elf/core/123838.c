@@ -396,7 +396,124 @@ extern char D_00150B08[];
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_00123838);
 
-INCLUDE_ASM("asm/boot_elf/nonmatchings/core", func_00123840);
+/* localdecomp:start func_00123840 */
+typedef struct {
+    s32 x0;
+    void *x4;
+    s32 x8;
+    s32 xC;
+    void *x10;
+    s32 x14;
+    s32 x18;
+    s32 x1C;
+} P_123840;
+typedef struct {
+    s32 count;
+    s32 max;
+    s32 init;
+    s32 wait;
+    u32 attr;
+    void *option;
+} Q_123840;
+extern s32 func_0011EE20_00123840(Q_123840 *);
+extern s32 func_001230D8_00123840(s32);
+extern P_123840 D_154C00_00123840;
+extern s32 D_0013DC00_00123840[];
+extern s32 D_0013DC94_00123840[];
+extern s32 D_155840_00123840[];
+extern char D_00150B38[];
+
+s32 func_00123840(s32 fd, void *buf, s32 size) {
+    F_1236C0 *f;
+    Q_123840 q;
+    s32 res;
+    s32 s;
+    s32 r;
+    s32 flags;
+    s32 async;
+    s32 i;
+    s32 t;
+    s32 *slot;
+    P_123840 *p = &D_154C00_00123840;
+
+    f = func_00122C58(fd);
+    func_001230D8_00123840(2);
+    if (D_0013DC84[0] == 0 || f == 0 || (flags = f->x4) == 0) {
+        func_00123108();
+        return -9;
+    }
+    p->xC = f->x0;
+    p->x1C = f - D_156100_001236C0;
+    q.max = 1;
+    q.option = D_00150B38;
+    p->x10 = buf;
+    p->x14 = size;
+    q.init = 0;
+    s = func_0011EE20_00123840(&q);
+    p->x4 = &res;
+    p->x8 = 4;
+    p->x0 = s;
+    if (flags & 0x8000) {
+        func_0011EE60(D_0013DC94_00123840[0]);
+        /* Dead initialisation: slot is set again in the loop and flow deletes this store. Until then its
+         * high(D_0013DC00) is the first one after the call, and gcse's PRE reuses it for the loop test that
+         * jump.c copies above the loop, so the lui leads i = 0 as in retail. Dead initialisers kept for
+         * gcse/cse: rac3 func_L01_0036B670 (#254), func_L05_0032A4D8. */
+        /* FAKEMATCH: dead store of slot; gcse PRE reuses its high(D_0013DC00) so the lui leads i = 0 */
+        slot = D_0013DC00_00123840;
+        /* FAKEMATCH: nested do { } while (0) groups keep the async copy below the call (sched barriers) */
+        do { /* nested do-while(0) groups: their loop notes keep the async copy below the call and after
+              * i = 0 (sched1/sched2 barriers; reorg then fills the first bne slot with it) and weight its
+              * references for global.c's priority (async in $s2, s in $s3), as in rac2
+              * src/pal/game/002CD520-hud-g8.c */
+            i = 0;
+            do {
+                async = flags & 0x8000;
+            } while (0);
+        } while (0);
+        for (; i < 0x20; i++) {
+            if (D_0013DC00_00123840[i] == -1) {
+                slot = &D_0013DC00_00123840[i];
+                t = p->x0;
+                *slot = t;
+                p->x0 = -t;
+                break;
+            }
+        }
+        func_0011EE40(D_0013DC94_00123840[0]);
+    } else {
+        /* Dead store (flow deletes it): high(D_155840) computed here, before async = 0, is what gcse's PRE
+         * copies for the receive buffer of func_00122B68 below. Without it PRE inserts that high part on
+         * the edge into the join, after async = 0, and the schedulers' LUID tie-break keeps async = 0 first.
+         * A dead store kept for a pass: rac2 src/pal/levels/06_notak/L06_00405FA8-hz.c. */
+        /* FAKEMATCH: dead store of slot; its high(D_155840) comes before async = 0 for gcse PRE */
+        slot = D_155840_00123840;
+        async = 0;
+    }
+    if (!(flags & 0x20000000)) {
+        func_00121F38(buf, size);
+    }
+    func_00121F38(p, 0x20);
+    if (func_00122B68(D_156300, 2, 0, &D_154C00_00123840, 0x20, D_155840_00123840, 4, 0, 0, async) < 0) {
+        func_0011EE30(s);
+        func_00123108();
+        return -11;
+    }
+    r = *(s32 *)((u32)D_155840_00123840 | 0x20000000);
+    func_00123108();
+    if (r == 0) {
+        func_0011EE30(s);
+        return -11;
+    }
+    if (async) {
+        func_0011EE30(s);
+        return 0;
+    }
+    func_0011EE60(s);
+    func_0011EE30(s);
+    return res;
+}
+/* localdecomp:end func_00123840 */
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_00123AB0);
 

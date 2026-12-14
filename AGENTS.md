@@ -129,8 +129,17 @@ Ps2EeAs cannot read the assembler macros its `.s` uses
 
 - **Plain C.** No inline assembly for ordinary EE instructions, no register pins, no artificial
   barriers, no `#define` aliases and no hardcoded addresses (except the hardware ones under `volatile`
-  below). A function that matches only with one of
-  these stays a near miss in `nonmatching/`. Asm is allowed in six cases only:
+  below). Exception, last resort only: a function that no plain-C or ordinary FAKEMATCH form can
+  close (the stop rule reached) may use register pins (`register T x __asm__("$N")`) and empty
+  `__asm__ volatile("")` barriers, each site marked `/* FAKEMATCH: reason */` and listed in
+  `config/fakematch.tsv` (`tools/fakematch.py`). When even pins and barriers cannot close it,
+  the few instructions that stay wrong may be written as an `__asm__ volatile` block of real
+  instructions inside the C function, marked the same way (an asm-body FAKEMATCH); the rest of
+  the function stays C. Only when no smaller block can match, the whole function may be a
+  file-scope asm body of retail's instructions with symbol names (no hardcoded addresses), with
+  one `/* FAKEMATCH: asm body: whole function ... */` header giving the reason and the best C
+  version kept above it under `#if 0` (`tools/fakematch.py` skips `#if 0` code). Anything else that matches only with one of these stays a near miss in
+  `nonmatching/`. Asm is allowed in six cases only:
   - the size hint `__asm__(".extern X, N");`;
   - **the vector-library helpers in `include/vu0.h`** (`qzero`, `fabs_asm`, `sqrt_asm`,
     `fmax_asm`, `abs_asm`, `plzcw_asm`, `pextlh_asm`, `psraw_asm`): small macros that retail proves were asm in the original (the

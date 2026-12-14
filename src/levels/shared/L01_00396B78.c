@@ -1203,7 +1203,115 @@ void func_L01_00399DE8(u8 *a0) {
 }
 /* localdecomp:end func_L01_00399DE8 */
 
-INCLUDE_ASM("asm/levels", func_L01_00399E80);
+/* localdecomp:start func_L01_00399E80 */
+#include "vu0.h"
+/* Four jagged lightning strands (rac2's lightning_strands_update, rac2 src/levels/shared/L00_004096B0-g8.c):
+ * when a strand's timer runs out it gets a new cubic curve from the object to a jittered point (its
+ * period scaled by (n * 5 + 2) / 6, as func_L01_0039A320's timer), otherwise its points drift a
+ * little; strands 1-3 then copy strand 0's middle points with jitter.
+ * Copies: every quadword copy goes through a plain-C helper, as the twin has qcopy at each of them
+ * (the same helper as qcopy_00383E48 in src/boot_elf/text/383E48.c). loop.c needs it: the helper's
+ * destination is a variable that `&points[g][i]` is computed into in two steps (row offset, then
+ * + the array's address), so record_giv cannot prove that giv replaceable and final_giv_value emits
+ * its final value after the i loop. That use of the array's lo_sum outside the loop's preheader
+ * keeps loop's second pass (scan_loop: used outside its block, set in the if-arm) from hoisting
+ * it, and combine keeps retail's mult + addu for the row address; with direct *(vu0_q *) copies it
+ * is hoisted and becomes a madd (280 diff). Same construct and effect: func_L01_00342640's head
+ * store (docs/wiki/Matching-Patterns.md, "A head store through an inline copy helper gets its own
+ * row product").
+ * Counters: both else-arm loops count with j, one variable for two loops over the same points (the
+ * twin reuses i the same way). global.c's find_reg gives a pseudo that crosses calls only
+ * call-saved registers: as one variable the counter crosses the first loop's three calls and is
+ * retail's $s3 in the second loop too, which has no call (the twin's calls FastVecAdd there); a
+ * separate k crosses none, gets $a3, and the reloads around it move (14 diff).
+ * Names: the points array is read as 4 x 10 vectors and func_L01_0039A860 below declares it as
+ * bytes, so this block uses its own alias (docs/contributing/LESSONS.md, "Conflicting types"). The
+ * timer tables are 8-byte small data that cc1 passes as `la` macros; Ps2EeAs expands those as
+ * retail's lui/addiu because cc1 writes its `.extern X, 8` only after the function (an early
+ * `.extern D_L01_001E2040, 8` gives $gp: 269 diff), so they get no hint. */
+extern s16 D_L01_001E2040[4];
+extern s16 D_L01_001E2048[4];
+extern s16 D_L01_001E2050[4];
+extern vu0_v4 D_L01_002A1BF0_00399E80[][10];
+/* The step length and the jitter (rac2's g_lightning_strand_step_length, g_lightning_strand_jitter)
+ * are read $gp-relative. cc1 emits unsplit l.s macros and its own `.extern X, 4` only after the
+ * function, so the hints before the first use let Ps2EeAs give retail's $gp loads (without them
+ * lui $at + lwc1, 128 diff); the file's D_L01_001DE0E0/E4 in func_L01_0039A320 have the same hints. */
+extern f32 D_L01_001DE0E8;
+__asm__(".extern D_L01_001DE0E8, 4");
+extern f32 D_L01_001DE0EC;
+__asm__(".extern D_L01_001DE0EC, 4");
+extern s32 func_0038CB00(void *);
+extern f32 func_003824E0(f32, f32);
+extern f32 func_L01_00443A18(f32, f32);
+extern void func_L01_00445208(void *, void *, void *, void *, void *, f32);
+
+/* the engine's quadword copy (rac2-decomp's qcopy) */
+static __inline__ void qcopy_00399E80(void *d, void *s) {
+    *(vu0_q *)d = *(vu0_q *)s;
+}
+
+void func_L01_00399E80(u8 *obj) {
+    /* declared in the function, as func_L01_0039A320 and func_L01_003973F8 declare it: later
+     * blocks of this file declare func_0038CF68 with their own vector types */
+    extern void func_0038CF68(void *, void *, f32);
+    vu0_v4 p, delta, out, diffs[10];
+    u8 *vars = *(u8 **)(obj + 0x68);
+    s32 g, i, j, l, n;
+
+    for (g = 0; g < 4; g++) {
+        if (func_0038CB00(&D_L01_001E2040[g])) {
+            D_L01_001E2048[g] = 0;
+            D_L01_001E2040[g] = (D_L01_001E2050[g] * 5 + 2) / 6;
+            qcopy_00399E80(&p, vars + 0x30);
+            p.x += func_003824E0(-0.5f, 0.5f);
+            p.y += func_003824E0(-0.5f, 0.5f);
+            p.z += func_003824E0(-0.5f, 0.5f);
+            vec_sub_ba(&delta, &p, obj + 0x10);
+            func_0038CF68(&delta, &delta, D_L01_001DE0E8);
+            vec_add_ab(&delta, &p, &delta);
+            for (i = 0; i < 10; i++) {
+                f32 t = i * 0.1f;
+                if (i == 9)
+                    t = 1.0f;
+                func_L01_00445208(&out, obj + 0x10, &p, vars + 0x40, &delta, t);
+                qcopy_00399E80(&D_L01_002A1BF0_00399E80[g][i], &out);
+            }
+        } else {
+            for (j = 1; j < 10; j++) {
+                vec_sub_ab(&diffs[j], &D_L01_002A1BF0_00399E80[g][j], &D_L01_002A1BF0_00399E80[g][j - 1]);
+                diffs[j].x += func_L01_00443A18(0.0f, 0.05f);
+                diffs[j].y += func_L01_00443A18(0.0f, 0.05f);
+                diffs[j].z += func_L01_00443A18(0.0f, 0.05f);
+            }
+            qcopy_00399E80(&D_L01_002A1BF0_00399E80[g][0], obj + 0x10);
+            for (j = 1; j < 10; j++)
+                vec_add_ab(&D_L01_002A1BF0_00399E80[g][j], &D_L01_002A1BF0_00399E80[g][j - 1], &diffs[j]);
+        }
+        for (l = 2; l < 9; l++) {
+            qcopy_00399E80(&p, &D_L01_002A1BF0_00399E80[0][l]);
+            p.x += func_L01_00443A18(0.0f, D_L01_001DE0EC);
+            p.y += func_L01_00443A18(0.0f, D_L01_001DE0EC);
+            p.z += func_L01_00443A18(0.0f, D_L01_001DE0EC);
+            qcopy_00399E80(&D_L01_002A1BF0_00399E80[1][l], &p);
+        }
+        for (n = 2; n < 9; n++) {
+            qcopy_00399E80(&p, &D_L01_002A1BF0_00399E80[0][n]);
+            p.x += func_L01_00443A18(0.0f, D_L01_001DE0EC);
+            p.y += func_L01_00443A18(0.0f, D_L01_001DE0EC);
+            p.z += func_L01_00443A18(0.0f, D_L01_001DE0EC);
+            qcopy_00399E80(&D_L01_002A1BF0_00399E80[2][n], &p);
+        }
+        for (i = 2; i < 9; i++) {
+            qcopy_00399E80(&p, &D_L01_002A1BF0_00399E80[0][i]);
+            p.x += func_L01_00443A18(0.0f, D_L01_001DE0EC);
+            p.y += func_L01_00443A18(0.0f, D_L01_001DE0EC);
+            p.z += func_L01_00443A18(0.0f, D_L01_001DE0EC);
+            qcopy_00399E80(&D_L01_002A1BF0_00399E80[3][i], &p);
+        }
+    }
+}
+/* localdecomp:end func_L01_00399E80 */
 
 /* localdecomp:start func_L01_0039A320 */
 #include "vu0.h"

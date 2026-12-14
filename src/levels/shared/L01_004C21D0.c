@@ -1138,7 +1138,139 @@ void func_L01_004C47A0(void) {
 }
 /* localdecomp:end func_L01_004C47A0 */
 
-INCLUDE_ASM("asm/levels", func_L01_004C48D0);
+/* localdecomp:start func_L01_004C48D0 */
+#include "vu0.h"
+typedef struct { s32 f0; u8 p4[0x18]; u32 rgb; u8 p20[4]; } Entry_004C48D0;
+typedef struct { u8 p0[4]; s32 timer; u8 p8[0x64]; s32 offset; u8 p70[0x10]; s32 selected; u8 p84[0xBC]; Entry_004C48D0 entries[42]; u8 p7A8[0x740 - 0x140 - 42 * 0x24]; s32 count; } Menu_004C48D0;
+extern f32 D_L01_001E0FD0;
+extern s32 D_001D4BC0, D_001D4BC4;
+extern s32 D_L01_001DAE44[];
+void func_L01_004C48D0(void) __attribute__((register_precision(s0, 128)));
+void func_L01_004C48D0(void) {
+    extern void func_003A9500(s32,s32,s32,s32);
+    extern s32 func_0038DBD8(s32,s32,f32);
+    extern void func_L01_00415A58(s32,s32,s32,s32,s32,s32,s32);
+    extern s32 func_00396968(s32,s32);
+    extern void func_00396E50(s32,s32,s32,s32,s32,u32 *);
+    Menu_004C48D0 *m;
+    s32 pulse, col, i, y, text, a, b;
+    s32 *py;
+    u32 rgb;
+    u32 colors[4];
+    f64 d;
+    func_003A9500(58,456,(s32)(D_L01_001E0FD0*292.0f+0.5f),
+       (s32)(D_L01_001E0FD0*382.0f+0.5f)+(*(s32 *)D_00143950 ? 4:0));
+    { Menu_004C48D0 *o=(Menu_004C48D0 *)&D_L01_002446C0;
+    if(o->offset<0) o->offset+=4;
+    else if(o->offset>0) o->offset-=4; }
+    m=(Menu_004C48D0 *)&D_L01_002446C0;
+    pulse=abs_asm(((m->timer*4)&63)-32);
+    pulse+=64;
+    rgb=0x66CCFF;
+    col=func_0038DBD8(0x331465B7,0,0.8f);
+    func_L01_00415A58(229,(s32)(D_L01_001E0FD0*297.0f+0.5f)+(*(s32 *)D_00143950?4:0),285,(s32)(D_L01_001E0FD0*353.0f+0.5f)+(*(s32 *)D_00143950?4:0),D_001D4BC0,D_001D4BC4,(pulse*0x10202)|0x80000000);
+    func_L01_00415A58(231,(s32)(D_L01_001E0FD0*299.0f+0.5f)+(*(s32 *)D_00143950?4:0),283,(s32)(D_L01_001E0FD0*351.0f+0.5f)+(*(s32 *)D_00143950?4:0),D_001D4BC0,D_001D4BC4,col);
+    py=D_L01_001DAE44;
+    /* FAKEMATCH: statement-expression pin of m->offset to $v0 (retail's y temp; py's hidden HIGH took $v0) */
+    y=({ register s32 t __asm__("$2") = m->offset; t; })-45;
+    for(i=-5;i<7;i++,y+=56) {
+        s32 n=i+((Menu_004C48D0 *)&D_L01_002446C0)->selected;
+        if(n>=0 && n<((Menu_004C48D0 *)&D_L01_002446C0)->count) {
+            Entry_004C48D0 *e=&((Menu_004C48D0 *)&D_L01_002446C0)->entries[n];
+            /* FAKEMATCH: y+2 pinned to $s4, so e gets $s3 as in retail and the shadow arm can use rac2's shape */
+            register s32 y2 __asm__("$20")=y+2;
+            text=func_00396968(0xEA97,e->f0);
+            d=256.0f-(f32)(y2);
+            if(d<0.0) d=0.0-d;
+            a=128-(s32)(d*0.75);
+            d=256.0f-(f32)(y+40);
+            if(d<0.0) d=0.0-d;
+            b=128-(s32)(d*0.75);
+            if(a<0) a=0;
+            if(b<0) b=0;
+            a<<=24;
+            b<<=24;
+            if(e->f0==0) {
+                s32 shadow;
+                rgb=((Menu_004C48D0 *)&D_L01_002446C0)->entries[n].rgb;
+                shadow=func_00396968(0xEA97,1);
+{
+                    /* FAKEMATCH: asm body: retail issues the colors[2]/[0] stores and the shadow arg move before
+                     * lui %hi(D_00143950); sched2 here sees the stack stores as aliasing *py and hoists the lui
+                     * (pins below keep the asm operands in retail's registers; the C between the asm blocks
+                     * keeps the FP ops in their retail slots with their real latencies).
+                     * C version:
+                     *   u32 c0=a|rgb, c1=b|rgb; colors[0]=c0; colors[2]=c0; colors[1]=c1; colors[3]=c1;
+                     *   func_00396E50(shadow,y2,(s32)((f32)(*py)*D_L01_001E0FD0+0.5f)+(*(s32 *)D_00143950?4:0),
+                     *                 40,(s32)(D_L01_001E0FD0*40.0f+0.5f),colors);
+                     */
+                    register u32 c0 __asm__("$3")=a|rgb;
+                    register f32 p __asm__("$f1")=(f32)(*py);
+                    register f32 d __asm__("$f0")=D_L01_001E0FD0;
+                    register f32 w __asm__("$f2");
+                    register s32 a0 __asm__("$4");
+                    register s32 hi __asm__("$5");
+                    register s32 fl __asm__("$10");
+                    register u32 c1 __asm__("$5");
+                    /* FAKEMATCH: asm body: colors[2]=c0 issued before the D*40 mul */
+                    __asm__ volatile("sw %1,%0" : "=m"(colors[2]) : "r"(c0) : "memory");
+                    w=d*40.0f;
+                    /* FAKEMATCH: asm body: shadow arg move, colors[0]=c0, then lui %hi(D_00143950) into $a1 */
+                    __asm__ volatile(
+                        "move %1,%4\n\t"
+                        "sw %3,%0\n\t"
+                        "lui %2,%%hi(D_00143950)"
+                        : "=m"(colors[0]), "=&r"(a0), "=&r"(hi)
+                        : "r"(c0), "r"(shadow), "f"(w)
+                        : "memory");
+                    p=p*d;
+                    {
+                    register u32 rh __asm__("$18");
+                    /* FAKEMATCH: asm body: flag load and w+0.5f, with c1 ($a1) and rgb's new high ($s2) after it */
+                    __asm__ volatile(
+                        "lw %0,%%lo(D_00143950)(%2)\n\t"
+                        "add.s %1,%1,%3"
+                        : "=r"(fl), "+f"(w)
+                        : "r"(hi), "f"(0.5f));
+                    __asm__ volatile(
+                        "or %1,%3,%4\n\t"
+                        "sw %1,%0\n\t"
+                        "lui %2,0xf0"
+                        : "=m"(colors[3]), "=r"(c1), "=r"(rh)
+                        : "r"(b), "r"(rgb)
+                        : "memory");
+                    p=p+0.5f;
+                    /* FAKEMATCH: asm body: colors[1]=c1 after p+0.5f */
+                    __asm__ volatile("sw %1,%0" : "=m"(colors[1]) : "r"(c1) : "memory");
+                    {
+                    register s32 wi __asm__("$8")=(s32)w;
+                    register s32 a1v __asm__("$5")=y2;
+                    register s32 a3v __asm__("$7")=40;
+                    register u32 *t1v __asm__("$9")=colors;
+                    /* FAKEMATCH: call args pinned to $a1/$a3/$t1 behind an empty barrier, so their moves come before cvt.w.s of p as in retail */
+                    __asm__ volatile("" : "+r"(a1v), "+r"(a3v), "+r"(t1v));
+                    func_00396E50(a0,a1v,(s32)p+(fl?4:0),a3v,wi,t1v);
+                    }
+                    rgb=rh|0xF0B0;
+                    }
+                }
+            }
+            {
+                /* FAKEMATCH: c0/c1 pinned to $v0/$v1 (retail computes a|rgb first into $v0; stores come out 8,c,0,4) */
+                register u32 c0 __asm__("$2")=a|rgb;
+                register u32 c1 __asm__("$3")=b|rgb;
+                /* FAKEMATCH: empty asm on y2 ($s4, no copy) fills the sched2 slot beside the last store, so move $a0/$a1 land one cycle later as in retail */
+                __asm__("" : "+r"(y2));
+                colors[0]=c0;
+                colors[1]=c1;
+                colors[2]=c0;
+                colors[3]=c1;
+            }
+            func_00396E50(text,y2,(s32)((f32)(*py)*D_L01_001E0FD0+0.5f)+(*(s32 *)D_00143950?4:0),40,(s32)(D_L01_001E0FD0*40.0f+0.5f),colors);
+        }
+    }
+}
+/* localdecomp:end func_L01_004C48D0 */
 
 /* localdecomp:start func_L01_004C4D90 */
 extern s32 func_L01_00516AA0(s32, s32, s32);

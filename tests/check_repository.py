@@ -229,6 +229,12 @@ def check_names(errors):
     errors += ["names: " + e for e in names.check(names.read_table())]
 
 
+def check_fakematch(errors):
+    """config/fakematch.tsv lists every FAKEMATCH comment, each with a reason (tools/fakematch.py)."""
+    import fakematch
+    errors += ["fakematch: " + e for e in fakematch.check()]
+
+
 def main() -> int:
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -243,6 +249,7 @@ def main() -> int:
     check_progress(errors)
     check_nonmatching(errors)
     check_names(errors)
+    check_fakematch(errors)
     check_sources(errors, None if a.target == "all" else [a.target], a.compile)
     if errors:
         print(f"\n{len(errors)} problem(s):", file=sys.stderr)

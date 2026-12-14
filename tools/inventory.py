@@ -54,6 +54,16 @@ FILL = 0xCDCDCDCD
 AFTER_FILL = {("boot_elf", "core.text")}
 import version  # noqa: E402
 INVENTORY = version.cfg("inventory.tsv")
+# NTSC-U function starts no rule above finds: a linker remnant with no padding after it to cut at
+# (and, in frontbin, linker fill, which AFTER_FILL leaves alone there), so the remnant and the next
+# function come out as one entry. Each start is the function after the remnant:
+#   frontbin 0x395FE8: after the remnant `daddu $2, $10, $0` + nop (PAL LINKER_REMNANT func_0039ADD0),
+#     the empty function PAL has as C func_0039ADD8 (its twin);
+#   frontbin 0x39B1C0: after the remnant `addiu $sp, $sp, 0xB0` + nop and eight fill words (PAL
+#     func_003A0130), the hand-written SPR-DMA leaf (PAL's ASM_FUNC func_003A0138 without its fill);
+#   boot_elf 0x3A0400: after the same remnant (PAL func_003A0510; no fill on NTSC-U), the same leaf
+#     (PAL's ASM_FUNC func_003A0540).
+US_EXTRA = {"frontbin": {0x00395FE8, 0x0039B1C0}, "boot_elf": {0x003A0400}}
 
 
 def words(b):
@@ -426,7 +436,8 @@ def core_inventory():
     for prog, names in CORE.items():
         proven = proven_extents(prog)
         for s in program_sections(prog, levels.core_elf_path(prog), names):
-            for addr, size, kind in s.entries(proven=proven):
+            extra = US_EXTRA.get(prog, set()) if version.is_us() else set()
+            for addr, size, kind in s.entries(extra=extra, proven=proven):
                 rows.append((prog, s.name, addr, size, kind))
     return rows
 

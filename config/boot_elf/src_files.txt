@@ -615,6 +615,8 @@ src/boot_elf/text/3EE290.c 003EE290
 src/boot_elf/text/3EE310.c 003EE310
 src/boot_elf/text/3EE3F0.c 003EE3F0
 src/boot_elf/text/3EE518.c 003EE518
+src/boot_elf/text/3EEB18.c 003EEB18
+src/boot_elf/text/3EEB80.c 003EEB80
 src/boot_elf/text/3EEBB8.c 003EEBB8
 src/boot_elf/text/3EEBF8.c 003EEBF8
 src/boot_elf/text/3EF658.c 003EF658

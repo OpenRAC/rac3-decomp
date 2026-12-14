@@ -509,7 +509,261 @@ void func_L01_00513800(s32 *out, s32 *total, s32 *acc) {
 }
 /* localdecomp:end func_L01_00513800 */
 
-INCLUDE_ASM("asm/levels", func_L01_005138F8);
+/* localdecomp:start func_L01_005138F8 */
+typedef struct {
+    u8 pad0[0x8];
+    s32 max_health;                /* 0x08: 0x142668, 10 on a new game */
+} P_5138F8;
+typedef struct {
+    u8 is_weapon;                  /* 0x00 */
+    u8 level;                      /* 0x01: 0-7, V1 ... Omega */
+    u8 pad02[0x08 - 0x02];
+    s32 slot;                      /* 0x08: 0 hand, 1 feet, 3 back, 4 body */
+    u8 pad0C[0x46 - 0x0C];
+    s16 next_row;                  /* 0x46 */
+    u8 pad48[0x68 - 0x48];
+    s32 xp_next;                   /* 0x68: total XP (1/32 points) to leave the level */
+    u8 pad6C[0xF0 - 0x6C];
+} W_5138F8;
+typedef struct {
+    u8 pad0[0x360];
+    s32 ground_frames;             /* 0x360: 0 in the air */
+    u8 pad364[0x1228 - 0x364];
+    s32 held_item;                 /* 0x1228 */
+    u8 pad122C[0x2850 - 0x122C];
+    s32 health;                    /* 0x2850 */
+} H_5138F8;
+extern u8 D_001425C0[];
+extern s32 D_L01_001DFB40_005138F8;
+extern s32 D_L01_001DC088;
+__asm__(".extern D_L01_001DC088, 4");
+extern s32 D_L01_001DFD34[] __attribute__((section(".sdata")));   /* [1]: set around weapon_upgrade_start, as func_L01_003D0D48 does */
+__asm__(".extern D_L01_001DFB40_005138F8, 4");
+extern s32 D_001A7498[];
+extern u8 D_001426B0[];
+extern u8 D_001426E0[];
+extern u16 D_001A7E18[];
+extern s32 D_001D4C40[] __attribute__((section(".sdata")));
+extern s32 D_00142DE0[];
+extern Vec4 D_001A4CC0;
+extern s32 func_L01_00418D48(s32 item);
+extern void func_L01_00418C90(s32 item, s32 show);
+extern void func_L01_00419318(s32 item);
+extern void func_L01_004C94C0(s32 item, s32 next_row);
+extern void func_L01_00451F60(s32 msg, s32 frames, s32 line);
+extern void func_L01_0041BE28(s32 msg, s32 help);
+extern void func_L01_00318408(void);
+extern void func_L01_00391610(void);
+extern void func_L01_0047B470(s32 a0);
+extern void func_L01_0047B388(s32 frames);
+extern void func_L01_004AAD58(s32 a0, s32 a1, s32 a2);
+extern void func_L01_0040DFC0(s32 *timer);
+extern void func_L01_00443C30(f32 *v, f32 a, f32 b);
+extern s32 func_L01_00443948(s32 n);
+extern void func_L01_0046C470(Vec4 *pos, f32 *velocity, s32 colour, s32 life, u8 roll, s32 t1, s32 t2,
+                              s32 t3, f32 size);
+
+/* xp_level_check: each frame but one in sixteen, the hero's max health (10, plus the flags
+   at D_001426B0, plus the levels his XP reaches), the Nano-pak's refill below a tenth of it,
+   and each gun's level-up by XP: in hand and on the ground through weapon_upgrade_start, else
+   at once with weapon_level_message. Sixty frames between (level_up_cooldown). */
+static __inline__ s32 is_weapon_5138F8(W_5138F8 *e) {
+    return e->is_weapon != 0;
+}
+
+/* The two gun tests of the not-in-hand path are rac2's unlocked(e, i) and owned(i) inlines
+   (hero_update_collection_progress, rac2 src/levels/shared/L00_002D3798-g8.c) with early returns;
+   special(i), rac2's switch over a few items, has no item here. Their `== 1` tests (bne against the
+   loop's hoisted 1) live until reload: with the 1 of D_L01_001DFD34[1] = 1 they give that constant
+   retail's $s7, ahead of the 240 ($fp) and of the D_L01_002C5600 base (lui/addiu/mtlo/madd at each
+   use). After reload each `return special(i)` arm is the same move $v0,$zero as the shared
+   `return 0`, and jump2's cross-jumping removes the arm with its test. As rac2's
+   `n >= 2 || (n == 1 && special(i))` the test is gone before allocation; with the `== 1` arm just
+   before `return 0`, jump.c's x = a / x = b transforms keep it in the final code. */
+static __inline__ s32 special_5138F8(s32 i) {
+    return 0;
+}
+static __inline__ s32 unlocked_5138F8(W_5138F8 *e, s32 i) {
+    if (is_weapon_5138F8(e)) {
+        u8 level = e->level;
+
+        if (level < 2) {
+            /* FAKEMATCH: dead arm (special_5138F8 is always 0); its refs give the loop's hoisted 1 retail's register */
+            if (level == 1) {
+                return special_5138F8(i);
+            }
+        } else {
+            return 1;
+        }
+    }
+    return 0;
+}
+static __inline__ s32 owned_5138F8(s32 i) {
+    if (((W_5138F8 *)D_L01_002C5600)[D_001425C0[i]].is_weapon != 0) {
+        s32 n = func_L01_00418D48(i);
+
+        if (n < 2) {
+            /* FAKEMATCH: dead arm (special_5138F8 is always 0); its refs give the loop's hoisted 1 retail's register */
+            if (n == 1) {
+                return special_5138F8(i);
+            }
+        } else {
+            return 1;
+        }
+    }
+    return 0;
+}
+void func_L01_005138F8(void) {
+    s32 max_health;
+    s32 i;
+    s32 item;
+    s32 level_cap;
+    s32 k;
+    u8 ok;
+    Vec4 velocity;
+    s32 frame = *(s32 *)&D_L01_001DFB40;
+    s32 *lv;
+
+    if ((frame & 0xF) == 1 && frame != 1) {
+        return;
+    }
+    lv = D_001A7498;
+    max_health = 10;
+    func_L01_00513800(lv, lv - 1, &max_health);
+    for (i = 0; i < 10; i++) {
+        if (D_001426B0[i] != 0) {
+            max_health++;
+        }
+    }
+    if (((P_5138F8 *)&D_00142660)->max_health != max_health) {
+        if (D_L01_001DFB40_005138F8 >= 11 && ((P_5138F8 *)&D_00142660)->max_health < max_health) {
+            if (D_001A7E18[0] == 0) {
+                func_L01_0041BE28(0x7AF, 0);
+            }
+            func_L01_00318408();
+            func_L01_0047B388(300);
+            func_L01_004AAD58(6, 0, 0);
+            if (max_health == 200) {
+                func_L01_00451F60(0x12B2, -1, 0);
+            } else {
+                func_L01_00451F60(0x6C8, -1, 0);
+            }
+        }
+        ((P_5138F8 *)&D_00142660)->max_health = max_health;
+        if (D_001426E0[0xBB] == 0 && max_health >= 200) {
+            func_L01_00451F60(0x12B2, -1, 0);
+            D_001426E0[0xBB] = 1;
+        }
+    }
+
+    /* the Nano-pak: below a tenth of max health, it refills him from its reserve */
+    if (((H_5138F8 *)&D_001A4BE0)->health <= (s32)((f32)((P_5138F8 *)&D_00142660)->max_health * 0.1f)) {
+        if (D_001426E0[0xD3] != 0) {
+            s32 missing;
+
+            if (D_001426E0[0xD3] >= (missing = ((P_5138F8 *)&D_00142660)->max_health - ((H_5138F8 *)&D_001A4BE0)->health)) {
+                ((H_5138F8 *)&D_001A4BE0)->health = ((P_5138F8 *)&D_00142660)->max_health;
+                D_001426E0[0xD3] = D_001426E0[0xD3] - missing;
+            } else {
+                ((H_5138F8 *)&D_001A4BE0)->health = ((H_5138F8 *)&D_001A4BE0)->health + D_001426E0[0xD3];
+                D_001426E0[0xD3] = 0;
+            }
+            func_L01_0047B470(0);
+            for (k = 39; k >= 0; k--) {
+                func_L01_00443C30(velocity.f, 0.020000001f, 0.040000003f);
+                func_L01_0046C470(&D_001A4CC0, velocity.f, 0x50804040, 60,
+                                  (u8)func_L01_00443948(0xFF), 1, 64, 0, 0.5f);
+                func_L01_0046C470(&D_001A4CC0, velocity.f, 0x407F7F7F, 60,
+                                  (u8)func_L01_00443948(0xFF), 1, 64, 0, 0.25f);
+            }
+        }
+    }
+
+    /* the wrench's row (item 9) follows max health */
+    if ((u32)(((P_5138F8 *)&D_00142660)->max_health - 15) < 25) {
+        D_001425C0[9] = 0xA4;
+    } else if ((u32)(((P_5138F8 *)&D_00142660)->max_health - 40) < 20) {
+        D_001425C0[9] = 0xA5;
+    } else if ((u32)(((P_5138F8 *)&D_00142660)->max_health - 60) < 20) {
+        D_001425C0[9] = 0xC6;
+    } else if ((u32)(((P_5138F8 *)&D_00142660)->max_health - 80) < 25) {
+        D_001425C0[9] = 0xC7;
+    } else if ((u32)(((P_5138F8 *)&D_00142660)->max_health - 105) < 35) {
+        D_001425C0[9] = 0xC8;
+    } else if ((u32)(((P_5138F8 *)&D_00142660)->max_health - 140) < 40) {
+        D_001425C0[9] = 0xC9;
+    } else if (((P_5138F8 *)&D_00142660)->max_health >= 180) {
+        D_001425C0[9] = 0xCA;
+    }
+
+    func_L01_0040DFC0(&D_L01_001DC088);
+    for (item = 0; item < 156; item++) {
+        level_cap = func_L01_00418D48(item);
+        if (func_L01_0041A4F0() == 0) {
+            if (level_cap >= 5) {
+                level_cap = 4;
+            }
+        }
+        if (((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].is_weapon != 0 && ((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].level == level_cap) {
+            continue;
+        }
+        if (func_L01_0041A4F0() != 0 && ((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].level == 7) {
+            continue;
+        }
+        if (func_L01_00418D48(item) <= 0) {
+            continue;
+        }
+        if (D_L01_001DC088 != 0) {
+            continue;
+        }
+        if ((D_00142DE0[item] >> 5) < ((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].xp_next) {
+            continue;
+        }
+        if (((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].xp_next <= 0) {
+            continue;
+        }
+        if (item == 9) {
+            continue;
+        }
+        if (((H_5138F8 *)&D_001A4BE0)->held_item == item) {
+            if (((H_5138F8 *)&D_001A4BE0)->ground_frames == 0) {
+                continue;
+            }
+            if (D_001D4C40[((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].slot] != item) {
+                continue;
+            }
+            if (item != 0x7F && item != 9) {
+                D_L01_001DFD34[1] = 1;
+                func_L01_004C94C0(item, ((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].next_row);
+                D_L01_001DC088 = 50;
+                D_L01_001DFD34[1] = 0;
+            } else {
+                func_L01_00418C90(item, 0);
+                func_L01_00419318(item);
+                D_L01_001DC088 = 50;
+                func_L01_00391610();
+            }
+            continue;
+        }
+        if (func_L01_0041A4F0() != 0) {
+            if (((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].is_weapon == 0) {
+                continue;
+            }
+            ok = unlocked_5138F8(&((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]], item);
+            if (!ok && ((W_5138F8 *)D_L01_002C5600)[D_001425C0[item]].level >= 4) {
+                continue;
+            }
+            ok = owned_5138F8(item);
+            if (!ok) {
+                continue;
+            }
+        }
+        func_L01_00418C90(item, 0);
+        func_L01_00419318(item);
+        D_L01_001DC088 = 50;
+    }
+}
+/* localdecomp:end func_L01_005138F8 */
 
 /* localdecomp:start func_L01_00513EF0 */
 typedef struct {

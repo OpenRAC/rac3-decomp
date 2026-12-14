@@ -8,7 +8,6 @@ extern void (*D_00226C00[])(s32);
 extern void (*D_00226E00[])(s32);
 extern void (*D_00226A00[])(s32);
 extern void func_003EE518(void *p, s32, s32);
-extern void *func_003EEB18();
 extern void func_003EE7C0(u8 *, f32, f32, f32, f32);
 /* --- end of declarations from other files --- */
 
@@ -206,21 +205,3 @@ s32 func_003EEAE0(s32 p, s32 k) {
 /* localdecomp:end func_003EEAE0 */
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_003EEB10);
-
-extern void func_003EDD40(void);
-extern unsigned char D_001D9738[];
-INCLUDE_ASM("asm/boot_elf/nonmatchings/text", func_003EEB18);
-
-/* localdecomp:start func_003EEB80 */
-extern s32 D_001D9730_g;
-extern s32 func_003EDF60(s32, s32);
-s32 func_003EEB80(s32 p, s32 k) {
-    if (k != D_001D9730_g) return func_003EDF60(p, k);
-    return 1;
-}
-/* localdecomp:end func_003EEB80 */
-
-/* localdecomp:start func_003EEBB0 */
-extern s32 D_001D9730_g;
-s32 func_003EEBB0(void) { return D_001D9730_g; }
-/* localdecomp:end func_003EEBB0 */
