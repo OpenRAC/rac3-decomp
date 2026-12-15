@@ -33,8 +33,8 @@ assembly (OpenRAC's hostgen "candidates"); the matching build never does.
 `--levels` does the same for the 51 levels (config/us/levels/names.tsv: level number, name, value):
 every global a level's C uses (the D_ names, the level-prefixed D_Lnn_ ones among them) with the
 value the level's NTSC-U build reads from the disc, from build/us/level_NN/level_NN.ld. Functions
-are config/us/map.tsv's (its levels rows); a name that is its own address (the resident core) is
-left out.
+are config/us/map.tsv's (its levels rows); a name of the resident core that is its own address
+is left out.
 
 A name has one value per program (one per level in a level). Functions are in config/us/map.tsv (PAL name, NTSC-U name and
 place); a global none of these place has no NTSC-U value yet.
@@ -55,6 +55,7 @@ OUT = os.path.join(ROOT, "config", "us", "names.tsv")
 PROGRAMS = ("frontbin", "boot_elf", "i5bootn")
 LINE = re.compile(r"^([A-Za-z_]\w*) = 0x([0-9A-Fa-f]+);$")
 GLOBAL = re.compile(r"\bD_([0-9A-F]{8})\b")
+LEVEL_DATA = 0x1D5680  # the resident core ends here; a level's own data can keep its PAL address too
 GP = 0x1DC8B0  # both discs' $gp in every core program (config/gp.tsv)
 STORE_OR_LOAD = inventory.MEM | {0x09}  # loads, stores and addiu: base + offset
 
@@ -230,7 +231,7 @@ def levels_table():
                 continue            # functions are config/us/map.tsv's (its levels rows)
             name, value = x.group(1), int(x.group(2), 16)
             same = re.match(r"^D_([0-9A-F]{8})$", name)
-            if same and int(same.group(1), 16) == value:
+            if same and int(same.group(1), 16) == value < LEVEL_DATA:
                 continue            # a resident name: its own address
             rows.append((int(m.group(1)), name, value))
     return LEVELS_HEADER + "".join("%02d\t%s\t%08X\n" % r for r in sorted(rows))
