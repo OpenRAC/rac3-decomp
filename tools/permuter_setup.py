@@ -104,7 +104,15 @@ def reattach(attrs_path, c_path):
     attrs = json.load(open(attrs_path))
     if not attrs:
         return
-    text = open(c_path).read()
+    text = reattach_text(attrs, open(c_path).read())
+    open(c_path, "w").write(text)
+
+
+def reattach_text(attrs, text):
+    """TEXT with the recorded attributes ({name: [attribute, ...]}) put back on its typedef and
+    extern declarations."""
+    if not attrs:
+        return text
     out, last = [], 0
     for st in _statements(text):
         k = text.index(st, last)
@@ -117,7 +125,7 @@ def reattach(attrs_path, c_path):
             out.append(text[last:k] + st)
         last = k + len(st)
     out.append(text[last:])
-    open(c_path, "w").write("".join(out))
+    return "".join(out)
 
 
 def default_cpp(toolchain=None, runner=None):

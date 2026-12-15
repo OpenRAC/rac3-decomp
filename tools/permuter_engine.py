@@ -395,6 +395,9 @@ class Job:
                             st["timeline"].append([st["elapsed"], score])
                             self._event("base", score=score)
                         if src:
+                            if self.cfg.get("attrs"):
+                                import permuter_setup as psu
+                                src = psu.reattach_text(self.cfg["attrs"], src)
                             self.base_source = src
                         if st["status"] == "starting":
                             st["status"] = "running"
@@ -414,6 +417,13 @@ class Job:
                             self._event("try", worker=wid, pass_=pas, score=sc)
                     elif kind == "found":
                         _, wid, score, src, pas = msg
+                        # the candidate is base.c's preprocessed text, with __attribute__ defined
+                        # away: put the typedef and extern attributes back, or the source written
+                        # out has `typedef int vu0_q;` in place of mode(TI) and its VU0 code no
+                        # longer compiles (or compiles to different code) when checked
+                        if src and self.cfg.get("attrs"):
+                            import permuter_setup as psu
+                            src = psu.reattach_text(self.cfg["attrs"], src)
                         h = hashlib.sha256((src or "").encode()).hexdigest()
                         if h not in self._seen:
                             self._seen.add(h)
