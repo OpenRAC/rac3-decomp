@@ -24,6 +24,9 @@ byte for byte that of a build with `--no-cache`.
    2.9-ee-991111, separately from the game: a run of such functions is a file of its own with
    `@ee29` flags, and libgcc's members are rebuilt from GCC's own source (src/libgcc/README.md).
    The boot timer and its neighbours use the [991111-01 revision](ee29-01.md) for their whole file.
+   Its Windows `cc1` runs from a copy with one missing bounds check added (`tools/ee29.py`,
+   `fixed_cc1`): as shipped it read past an array, so a loop's code could depend on the host's
+   heap; the copy gives what Windows, and so retail, has.
    Level 39's DNAS2 library is Sony's ee-gcc 2.96-ee-001003-1 (`@ee296`). Sony assembled its
    objects with its own assembler, ee-as 2.10-ee-001003-1: `@eeas` on the file's line
    (tools/eeas.py) assembles the file with it instead of with one of SN's. Like any flag, it

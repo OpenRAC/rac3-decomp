@@ -3,6 +3,7 @@
   python3 -m unittest discover -s tests
 """
 import importlib.util
+import hashlib
 import os
 import re
 import sys
@@ -161,6 +162,24 @@ class FlagTableTest(unittest.TestCase):
                     with patch.dict(os.environ, {"UYA_EE29_RUNNER": "alternate-runner"}):
                         self.assertEqual(ee29.command(d, "regular-runner")[0], "alternate-runner")
                         self.assertNotEqual(build_text.compile_key(*inputs).hexdigest(), regular)
+
+    def test_ee29_fixed_cc1_is_a_copy_and_only_of_the_known_compiler(self):
+        with tempfile.TemporaryDirectory() as d:
+            lib, out = Path(d) / "lib", Path(d) / "out"
+            lib.mkdir()
+            self.assertIsNone(ee29.fixed_cc1(str(lib), str(out)))
+            before = b"head" + ee29.CC1_OLD + b"tail"
+            after = b"head" + ee29.CC1_NEW + b"tail"
+            (lib / "cc1.exe").write_bytes(before)
+            self.assertIsNone(ee29.fixed_cc1(str(lib), str(out)))
+            with patch.object(ee29, "CC1_OFFSET", 4), \
+                    patch.object(ee29, "CC1_ORIGINAL_SHA1", hashlib.sha1(before).hexdigest()), \
+                    patch.object(ee29, "CC1_FIXED_SHA1", hashlib.sha1(after).hexdigest()):
+                folder = Path(ee29.fixed_cc1(str(lib), str(out)))
+                self.assertEqual(ee29.fixed_cc1(str(lib), str(out)), str(folder))
+            self.assertEqual((folder / "cc1.exe").read_bytes(), after)
+            self.assertEqual((lib / "cc1.exe").read_bytes(), before)
+            self.assertEqual([p.name for p in folder.iterdir()], ["cc1.exe"])
 
     def test_ee29_revision_01_preprocesses_before_using_the_selected_compiler(self):
         with tempfile.TemporaryDirectory() as d:

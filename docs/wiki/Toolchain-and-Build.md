@@ -66,6 +66,8 @@ gcc uses the last `-B` on its command line, so a range's assembler choice wins o
 
 The Windows 2.9-ee `cpp` rejects `#line 1 "file"` (it writes `# 0`, which its `cc1` refuses); `tools/ee29.py` turns those into `#line 2`, so compiler messages in that stretch are one line late. `regalloc.py` takes it in `--flags` (`--flags "@ee29 -O2 -G0"`).
 
+The Windows `cc1` reads past the end of an array in its loop optimizer (`combine_givs`, `reg_single_usage`), so what it made of a loop with many pointer steps depended on the heap of the machine: Windows and Wine gave retail's code for `func_L39_004ED888` (OpenSSL's `SHA1_Update`), stock wibo 20 other words. `tools/ee29.py` runs a copy with the missing bounds check (`fixed_cc1`, written to `build/ee29-cc1/` by itself; your toolchain folder is not changed), which gives retail's code on every host. There is nothing to set up, and no patched wibo or Wine is needed.
+
 Set `UYA_EE29_RUNNER=wine` on Linux to run the Windows Sony 2.9 compiler through Wine while keeping `--runner wibo` for the other Windows tools, including the linker. The setting takes precedence over the general runner when launching `@ee29`. Windows and the native Linux compiler launch directly.
 
 `@ee296` is for the code Sony's ee-gcc 2.96-ee-001003-1 built: level 39's DNAS2 library (`PsIIdnas2no 300`, population B in [Matching patterns](Matching-Patterns#code-from-another-compiler-sibcall)), and by the same test i5bootn's newlib `exit()` and boot_elf's newlib region. Measured 2026-11-14 with `-O2 -G0`: `exit()` (`func_008006E0`), `atexit()` (`func_00116FD0`) and six DNAS functions byte-identical, and 17 of the 35 DNAS functions held for "another compiler" with their workers' C unchanged.

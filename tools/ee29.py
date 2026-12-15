@@ -37,6 +37,7 @@ driver as they are, so write only options it knows on an @ee29 line (no
 -fopt-stack, -mvu0-use-vf0-vf2, ...). The project's -B options (SN's
 assembler) are dropped for the compile step.
 """
+import hashlib
 import os
 import re
 import shutil
@@ -75,9 +76,77 @@ def gcc_lib(path=None):
     return os.path.join(base, vers[0])
 
 
+# The Windows cc1 has a bug that makes its output depend on the machine: combine_givs (loop.c) reads
+# reg_single_usage[REGNO (g1->dest_reg)] without a bounds check, and strength_reduce's
+# biv-increment conversion can have made more registers than scan_loop left room for. What lies
+# past the array then decides whether the giv may combine: on Windows the next heap block's header
+# (not zero: it may not), under wibo zeros (it may). func_L39_004ED888, OpenSSL's SHA1_Update, has
+# such a loop, and retail has the code Windows gives. fixed_cc1() compares the register with the
+# array's own num_elements and treats one past the end as used once, so every host and heap
+# gives that code. The test's end is written shorter to make room; nothing else moves.
+CC1_ORIGINAL_SHA1 = "401245d4d6e54dd8028ee7e799ca97e3d8de18a1"
+CC1_FIXED_SHA1 = "1ff8195a38053eadb3a002207ed33aaa66d878f7"
+CC1_OFFSET = 0x8B8E1           # file offset of 0x0048B8E1, in combine_givs
+CC1_OLD = bytes.fromhex(
+    "83780c01751c"             # cmp [eax+0xc],DEST_REG; jne may_combine
+    "8b48108b3d8c7e5c008b4908"  # ecx = REGNO (g1->dest_reg); edi = reg_single_usage
+    "8b4c8f1085c97408"         # ecx = its element; zero: may_combine
+    "81f9c0085e007568"         # not const0_rtx: the next giv
+    "8b48348b5028f6c5088955087406"  # may_combine: this_benefit = g1->benefit, and one more for
+    "8bca41894d08")            # g1->no_const_addval
+CC1_NEW = bytes.fromhex(
+    "83780c017520"
+    "8b48108b3d8c7e5c008b4908"
+    "3b0f7374"                 # cmp ecx,[edi] (num_elements); jae the next giv
+    "8b4c8f1085c97408"
+    "81f9c0085e007564"
+    "8b5028f6403508740142895508"
+    "909090")
+FIXED_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "build", "ee29-cc1")
+
+
+def fix_cc1(data):
+    """The Windows cc1's bytes with combine_givs' bounds check (above)."""
+    if hashlib.sha1(data).hexdigest() != CC1_ORIGINAL_SHA1:
+        raise ValueError("not the cc1.exe of ee-gcc 2.9-ee-991111")
+    end = CC1_OFFSET + len(CC1_OLD)
+    assert data[CC1_OFFSET:end] == CC1_OLD and len(CC1_NEW) == len(CC1_OLD)
+    fixed = data[:CC1_OFFSET] + CC1_NEW + data[end:]
+    assert hashlib.sha1(fixed).hexdigest() == CC1_FIXED_SHA1
+    return fixed
+
+
+def fixed_cc1(lib, out=FIXED_DIR):
+    """The folder with the fixed copy of LIB's cc1.exe, written when it is not there yet (the
+    toolchain itself is left as it is), or None when LIB has another cc1 or none."""
+    folder = os.path.join(out, CC1_FIXED_SHA1[:12])
+    target = os.path.join(folder, "cc1.exe")
+    try:
+        with open(os.path.join(lib, "cc1.exe"), "rb") as f:
+            data = f.read()
+    except OSError:
+        return None
+    if hashlib.sha1(data).hexdigest() != CC1_ORIGINAL_SHA1:
+        return None
+    if not os.path.isfile(target):
+        os.makedirs(folder, exist_ok=True)
+        # Compiles run side by side: each writes its own file and renames it into place.
+        fd, tmp = tempfile.mkstemp(dir=folder)
+        with os.fdopen(fd, "wb") as f:
+            f.write(fix_cc1(data))
+        os.chmod(tmp, 0o755)
+        try:
+            os.replace(tmp, target)
+        except PermissionError:  # Windows: another compile already runs the one it wrote
+            os.unlink(tmp)
+            if not os.path.isfile(target):
+                raise
+    return folder
+
+
 def command(path=None, runner=None):
     """The driver command as a list, with its -B and -I options:
-    [runner,] ee-gcc(.exe), -B<gcc-lib>/, [-I <gcc-lib>/include]."""
+    [runner,] ee-gcc(.exe), -B<gcc-lib>/, [-B<the fixed cc1's folder>/,] [-I <gcc-lib>/include]."""
     r = root(path)
     exe = os.path.join(r, "bin", "ee-gcc.exe")
     native = os.path.join(r, "bin", "ee-gcc")
@@ -90,6 +159,9 @@ def command(path=None, runner=None):
         cmd.append(native)
     lib = gcc_lib(path)
     cmd.append("-B" + lib.replace("\\", "/").rstrip("/") + "/")
+    fixed = fixed_cc1(lib) if exe in cmd else None
+    if fixed:
+        cmd.append("-B" + fixed.replace("\\", "/") + "/")  # the driver takes the last -B's cc1
     inc = os.path.join(lib, "include")
     if os.path.isdir(inc):
         cmd += ["-I", inc]
