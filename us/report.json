@@ -1,17 +1,17 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 99.980271,
+  "fuzzy_match_percent": 100.0,
   "total_code": "7481440",
-  "matched_code": "7479964",
-  "matched_code_percent": 99.980271,
+  "matched_code": "7481440",
+  "matched_code_percent": 100.0,
   "total_functions": 16612,
-  "matched_functions": 16611,
-  "matched_functions_percent": 99.99398,
-  "complete_code": "6640860",
-  "complete_code_percent": 88.764462,
+  "matched_functions": 16612,
+  "matched_functions_percent": 100.0,
+  "complete_code": "7481440",
+  "complete_code_percent": 100.0,
   "total_units": 594,
-  "complete_units": 593
+  "complete_units": 594
  },
  "categories": [
   {
@@ -154,17 +154,17 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 99.978429,
+    "fuzzy_match_percent": 100.0,
     "total_code": "6842616",
-    "matched_code": "6841140",
-    "matched_code_percent": 99.978429,
+    "matched_code": "6842616",
+    "matched_code_percent": 100.0,
     "total_functions": 13695,
-    "matched_functions": 13694,
-    "matched_functions_percent": 99.992698,
-    "complete_code": "6002036",
-    "complete_code_percent": 87.715517,
+    "matched_functions": 13695,
+    "matched_functions_percent": 100.0,
+    "complete_code": "6842616",
+    "complete_code_percent": 100.0,
     "total_units": 37,
-    "complete_units": 36
+    "complete_units": 37
    }
   },
   {
@@ -188,17 +188,17 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 99.950129,
+    "fuzzy_match_percent": 100.0,
     "total_code": "2959612",
-    "matched_code": "2958136",
-    "matched_code_percent": 99.950129,
+    "matched_code": "2959612",
+    "matched_code_percent": 100.0,
     "total_functions": 5916,
-    "matched_functions": 5915,
-    "matched_functions_percent": 99.983097,
-    "complete_code": "2119032",
-    "complete_code_percent": 71.598304,
+    "matched_functions": 5916,
+    "matched_functions_percent": 100.0,
+    "complete_code": "2959612",
+    "complete_code_percent": 100.0,
     "total_units": 36,
-    "complete_units": 35
+    "complete_units": 36
    }
   },
   {
@@ -783,17 +783,17 @@
    "id": "level_39",
    "name": "Level 39: Multiplayer Menu",
    "measures": {
-    "fuzzy_match_percent": 99.824407,
+    "fuzzy_match_percent": 100.0,
     "total_code": "840580",
-    "matched_code": "839104",
-    "matched_code_percent": 99.824407,
+    "matched_code": "840580",
+    "matched_code_percent": 100.0,
     "total_functions": 3039,
-    "matched_functions": 3038,
-    "matched_functions_percent": 99.967094,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 3039,
+    "matched_functions_percent": 100.0,
+    "complete_code": "840580",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -138931,17 +138931,17 @@
   {
    "name": "Level 39: Multiplayer Menu",
    "measures": {
-    "fuzzy_match_percent": 99.824407,
+    "fuzzy_match_percent": 100.0,
     "total_code": "840580",
-    "matched_code": "839104",
-    "matched_code_percent": 99.824407,
+    "matched_code": "840580",
+    "matched_code_percent": 100.0,
     "total_functions": 3039,
-    "matched_functions": 3038,
-    "matched_functions_percent": 99.967094,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 3039,
+    "matched_functions_percent": 100.0,
+    "complete_code": "840580",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -147416,7 +147416,7 @@
     {
      "name": "func_L39_004ED688",
      "size": "1476",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "239496",
      "metadata": {
       "virtual_address": "5166728"
@@ -166297,7 +166297,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/39_multiplayer_menu",
     "progress_categories": [
      "level_code",
