@@ -122,6 +122,8 @@ def clear_asm(t):
 def normalize_data_words(t):
     """splat symbolizes data words that point at functions; the project's data .s files use literals."""
     ddir = os.path.join(t.path("asm_root"), "data")
+    if t is targets.MP_CORE and not os.path.isdir(ddir):  # currently a code-only split
+        return
     rx = re.compile(r"\.word func_([0-9A-F]{8})\b")
     for f in os.listdir(ddir):
         if not f.endswith(".s"):
@@ -488,6 +490,18 @@ def main():
     force = "--force" in sys.argv
     t = targets.from_argv(allow_all="elf")
     elf = t.path("elf")
+    if t is targets.MP_CORE:
+        import levels
+        loader = targets.TARGETS["i5bootn"].path("elf")
+        if not os.path.isfile(loader):
+            sys.exit("mp_core needs your PAL baserom/i5bootn.elf")
+        try:
+            image = levels.mp_core_image(rd(loader))
+        except ValueError as exc:
+            sys.exit("mp_core: %s" % exc)
+        if not os.path.exists(elf):
+            with open(elf, "xb") as out:
+                out.write(image)
     if not os.path.exists(elf):
         sys.exit("%s not found (put your own copy in baserom/; see docs/wiki/Setup.md, step 2)" % t.elf)
     h = hashlib.sha1(rd(elf)).hexdigest()

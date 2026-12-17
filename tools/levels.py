@@ -256,6 +256,24 @@ def boot_elf_image(entry, sections):
     return bytes(image)
 
 
+def mp_core_image(loader):
+    """Build the PAL multiplayer ELF from I5BOOTN's own compressed records."""
+    import targets
+    import unpack_wad
+    if hashlib.sha1(loader).hexdigest() != targets.TARGETS["i5bootn"].sha1:
+        raise ValueError("expected the PAL I5BOOTN.ELF (SCES-52456)")
+    payload = unpack_wad.decompress(loader, unpack_wad.find_wad(loader))
+    if hashlib.sha1(payload).hexdigest() != targets.MP_CORE.disc_sha1:
+        raise ValueError("unexpected PAL multiplayer payload")
+    entry, sections, used = parse_records(payload)
+    if used != len(payload) or len(sections) != len(BOOT_SECTIONS):
+        raise ValueError("incomplete PAL multiplayer program")
+    image = boot_elf_image(entry, sections)
+    if records(*read_core_elf(image)) != payload:
+        raise ValueError("multiplayer ELF does not reproduce the loader records")
+    return image
+
+
 def read_core(iso_path=None):
     """{program: (ELF bytes, the program as the disc stores it, entry)} of the three core programs:
 

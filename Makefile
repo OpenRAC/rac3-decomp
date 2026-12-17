@@ -271,6 +271,31 @@ $(I5_BIN): $(I5_TARGET) tools/elf2bin.py
 check-i5bootn: $(I5_BIN)
 	python tools/check_match.py --target i5bootn "$(I5_BIN)" baserom/i5bootn.elf config/splat/i5bootn.yaml
 
+# The PAL multiplayer program inside I5BOOTN.ELF. Set up with
+# python tools/setup_asm.py --target mp_core before building it.
+ifneq ($(wildcard asm/mp_core/before.s),)
+check: check-mp_core
+endif
+MP_BUILD := $(BUILD_DIR)/mp_core
+MP_SRC := $(MP_BUILD)/src/core.c.o
+MP_ASM := $(MP_BUILD)/asm/mp_core/before.s.o $(MP_BUILD)/asm/mp_core/after.s.o
+
+$(MP_BUILD)/asm/mp_core/%.s.o: asm/mp_core/%.s
+	@if not exist "$(subst /,\,$(dir $@))" mkdir "$(subst /,\,$(dir $@))"
+	"$(AS)" $(ASFLAGS) -o "$@" "$<"
+
+$(MP_SRC): include/common.h include/include_asm.h $(wildcard src/mp_core/*.c config/mp_core/*.txt asm/mp_core/nonmatchings/core/*.s) tools/build_text.py tools/asm_filter.py tools/targets.py
+	@if not exist "$(subst /,\,$(dir $@))" mkdir "$(subst /,\,$(dir $@))"
+	$(PYTHON) tools/build_text.py --target mp_core --cc "$(CC)" --ld "$(LD)" --cflags "$(CFLAGS)" -o "$@"
+
+$(MP_BUILD)/mp_core.elf: $(MP_ASM) $(MP_SRC) linker_scripts/mp_core.ld config/mp_core/symbol_addrs_resolved.txt
+	"$(LD)" -T linker_scripts/mp_core.ld -o "$@"
+
+.PHONY: check-mp_core
+check-mp_core: $(MP_BUILD)/mp_core.elf
+	$(PYTHON) tools/elf2bin.py "$<" $(MP_BUILD)/mp_core.bin
+	$(PYTHON) tools/check_match.py --target mp_core $(MP_BUILD)/mp_core.bin baserom/mp_core.elf config/splat/mp_core.yaml
+
 # objdiff: build/objdiff/{target,base}/i5bootn/<file>.o, one unit per source file
 I5_OBJDIFF_T := $(BUILD_DIR)/objdiff/target/i5bootn.o
 I5_OBJDIFF_B := $(BUILD_DIR)/objdiff/base/i5bootn.o

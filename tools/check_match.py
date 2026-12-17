@@ -11,12 +11,19 @@ import hashlib, os, re, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import targets  # noqa: E402
 
-targets.from_argv()
+target = targets.from_argv()
 built, retail, yaml = sys.argv[1:4]
 b = open(built, "rb").read()
 want = re.search(r"^sha1:\s*([0-9A-Fa-f]{40})", open(yaml).read(), re.M).group(1).lower()
 got = hashlib.sha1(b).hexdigest()
 if got == want:
+    if target is targets.MP_CORE:
+        import levels
+        payload = levels.records(*levels.read_core_elf(b))
+        digest = hashlib.sha1(payload).hexdigest()
+        if digest != target.disc_sha1:
+            sys.exit("NO MATCH: mp_core loader records sha1 %s, expected %s" % (digest, target.disc_sha1))
+        print(f"MATCH: mp_core loader records sha1 {digest} (0x{len(payload):X} bytes)")
     print(f"MATCH: {built} sha1 {got} (0x{len(b):X} bytes)")
     sys.exit(0)
 

@@ -1,0 +1,2 @@
+# PAL multiplayer core, in link order. First split: DME's receive callbacks.
+src/mp_core/198A38.c 00198A38

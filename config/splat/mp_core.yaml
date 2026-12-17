@@ -1,0 +1,32 @@
+name: mp_core
+sha1: 9ba8c749b45e1c512c3318d8620f389b1d10c595
+options:
+  basename: mp_core
+  target_path: baserom/mp_core.elf
+  base_path: ../..
+  build_path: build
+  asset_path: build/mp_core/splat_assets
+  asm_path: asm/mp_core
+  src_path: src/mp_core
+  ld_script_path: linker_scripts/mp_core.splat.ld
+  compiler: EEGCC
+  platform: ps2
+  global_vram_start: 0x100000
+  global_vram_end: 0x800000
+  symbol_addrs_path:
+    - config/mp_core/symbol_addrs.txt
+  asm_function_macro: glabel
+  asm_data_macro: dlabel
+  generate_asm_macros_files: False
+  undefined_funcs_auto_path: config/mp_core/undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/mp_core/undefined_syms_auto.txt
+segments:
+  - {name: before, type: bin, start: 0x0}
+  - name: core
+    type: code
+    start: 0x9A9B8
+    vram: 0x198A38
+    subsegments:
+      - [0x9A9B8, c, core]
+  - {name: after, type: bin, start: 0x9AFD0}
+  - [0x20CE64]

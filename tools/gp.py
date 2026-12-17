@@ -121,6 +121,9 @@ def gp_of(program, version="pal"):
     global _TABLE
     if _TABLE is None:
         _TABLE = read_table()
+    # The multiplayer executable and the overlays it loads share the same $gp.
+    if program == "mp_core" and version == "pal":
+        program = "level_39"
     return _TABLE.get((version, program), STORY_GP)
 
 

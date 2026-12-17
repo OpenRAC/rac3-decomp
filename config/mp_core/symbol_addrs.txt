@@ -1,0 +1,3 @@
+// PAL multiplayer globals. Function starts come from the source file.
+D_001A5CD0 = 0x001A5CD0;
+D_002405E8 = 0x002405E8;

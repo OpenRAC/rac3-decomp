@@ -18,7 +18,7 @@
 
 <p align="center">
   A matching decompilation of <i>Ratchet &amp; Clank: Up Your Arsenal</i> (2004) for PlayStation 2.<br>
-  Three core programs and 49 levels, rebuilt as C that matches retail byte for byte.
+  Three core programs and 49 levels, plus the first split of the PAL multiplayer program.
 </p>
 
 > [!IMPORTANT]
@@ -36,6 +36,8 @@
 Progress is tracked on [ByteMatch](https://bytematch.dev/OpenRAC/rac3-decomp), one badge per version below.
 `python3 tools/progress.py` prints the counts by program; how they are made is in [docs/build/building.md](docs/build/building.md).
 
+The [PAL multiplayer program](docs/build/targets.md#pal-multiplayer-program) inside the loader has its own build target, `mp_core`. Its partial split is tracked separately from the badge totals.
+
 ## Supported versions
 
 | Release | Region | Disc | Code | Notes |
@@ -50,7 +52,7 @@ PAL disc image (`baserom/SCES_524.56.iso`):
 5593eab45eac8814ce4b95fa1c23510fc0a21ebf
 ```
 
-The three core programs, their hashes and how the versions fit together: [docs/build/targets.md](docs/build/targets.md)
+The core programs, their hashes and how the versions fit together are documented in [docs/build/targets.md](docs/build/targets.md)
 and [docs/build/versions.md](docs/build/versions.md).
 
 ## Quick setup
@@ -68,7 +70,7 @@ python3 tools/setup_asm.py --target all
 python3 tools/build.py --target all -j 8 --toolchain <SN ee-gcc dir> --runner <wibo> --ee29 <2.9-ee dir>
 ```
 
-It ends with one `MATCH` line per program. Windows, the levels and every step in detail:
+It checks each program, including the PAL multiplayer ELF and its loader records. Windows, the levels and every step in detail:
 [docs/build/building.md](docs/build/building.md).
 
 ## Contributing

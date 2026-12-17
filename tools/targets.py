@@ -203,6 +203,37 @@ TARGETS = {
     ),
 }
 
+# A PAL-only program carried inside the loader. Its core shares addresses with
+# boot_elf. Keep this partial split out of the two-disc inventory and reports.
+MP_CORE = Target(
+    "mp_core",
+    elf="baserom/mp_core.elf",
+    sha1="9ba8c749b45e1c512c3318d8620f389b1d10c595",
+    disc_sha1="ab3b93c1291ec9b844bf22bd52c8907ce2d84eee",
+    yaml="config/splat/mp_core.yaml",
+    ld="linker_scripts/mp_core.ld",
+    build_dir="build/mp_core",
+    bin_name="mp_core.bin",
+    files="config/mp_core/src_files.txt",
+    parts="config/mp_core/text_parts.txt",
+    divs_nops="config/mp_core/divs_nops.txt",
+    sq_ra_funcs="config/mp_core/sq_ra_funcs.txt",
+    localdecomp_flags="config/mp_core/localdecomp_flags.txt",
+    symbol_addrs="config/mp_core/symbol_addrs.txt",
+    symbols_resolved="config/mp_core/symbol_addrs_resolved.txt",
+    asm_root="asm/mp_core",
+    handwritten="asm/mp_core/handwritten",
+    remnants="asm/mp_core/remnants",
+    gp=_gp.gp_of("mp_core"),
+    units=[Unit("core", 0x198A38, 0x199050, "src/mp_core", "asm/mp_core/nonmatchings/core", "core.text")],
+    raw_blobs=[("before", 0, 0x9A9B8), ("after", 0x9AFD0, 0x20CE64)],
+    splat_src="src/mp_core",
+    jtbl_segments={},
+    base_flags="-O2 -G8 -fopt-stack -mno-check-zero-division",
+    flatten="elf2bin",
+    label="mp_core (PAL multiplayer program)",
+)
+EXECUTABLES = dict(TARGETS, mp_core=MP_CORE)
 
 
 def _levels():
@@ -246,15 +277,19 @@ def _levels():
 # the level programs, apart from TARGETS (the three core programs) so that every loop over the
 # core programs stays as it is; get() and from_argv() take either
 LEVELS = _levels()
-ALL = dict(TARGETS, **LEVELS)
+ALL = dict(EXECUTABLES, **LEVELS)
 
 DEFAULT = "frontbin"
 
 
 def get(name=None):
     name = name or os.environ.get("UYA_TARGET") or DEFAULT
+    if name == MP_CORE.name:
+        import version
+        if version.is_us():
+            sys.exit("mp_core is currently available for PAL only")
     if name not in ALL:
-        sys.exit(f"unknown target {name!r}; known: {', '.join(TARGETS)}, level_NN ({', '.join(LEVELS)})")
+        sys.exit(f"unknown target {name!r}; known: {', '.join(EXECUTABLES)}, level_NN ({', '.join(LEVELS)})")
     return ALL[name]
 
 
@@ -269,12 +304,17 @@ def run_for_all(argv, elf_only=False):
     exit with the worst exit code. Targets that aren't set up are skipped (with
     elf_only, only the retail ELF has to be there: setup_asm.py makes the rest)."""
     import subprocess
+    import version
     worst = 0
-    for t in TARGETS.values():
+    for t in EXECUTABLES.values():
+        if t is MP_CORE and version.is_us():
+            continue
         print("=== %s ===" % t.name, flush=True)
-        if not (os.path.exists(t.path("elf")) if elf_only else is_set_up(t)):
+        # Setup derives the multiplayer ELF from the loader supplied by the player.
+        source = TARGETS["i5bootn"] if elf_only and t is MP_CORE else t
+        if not (os.path.exists(source.path("elf")) if elf_only else is_set_up(t)):
             print("skipped: %s or its asm/ folder is missing (python tools/setup_asm.py --target %s)"
-                  % (t.elf, t.name), flush=True)
+                  % (source.elf, t.name), flush=True)
             continue
         env = dict(os.environ, UYA_TARGET=t.name)
         r = subprocess.run([sys.executable, argv[0], "--target", t.name] + argv[1:], env=env)
@@ -304,7 +344,7 @@ def from_argv(argv=None, allow_all=False):
         i += 1
     if name == "all":
         if not allow_all:
-            sys.exit("--target all isn't supported by this tool; name one of: %s" % ", ".join(TARGETS))
+            sys.exit("--target all isn't supported by this tool; name one of: %s" % ", ".join(EXECUTABLES))
         run_for_all(argv, elf_only=(allow_all == "elf"))
     t = get(name)
     os.environ["UYA_TARGET"] = t.name
@@ -313,7 +353,7 @@ def from_argv(argv=None, allow_all=False):
 
 def for_function_address(addr):
     """Every target whose code contains `addr` (names are only unique per target)."""
-    return [t for t in TARGETS.values() if t.unit_for(addr)]
+    return [t for t in EXECUTABLES.values() if t.unit_for(addr)]
 
 
 def is_level(t):

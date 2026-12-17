@@ -1,0 +1,2 @@
+# One set of SN flags for the whole file.
+0x00198A38    -O2 -G8 -fopt-stack -mno-check-zero-division

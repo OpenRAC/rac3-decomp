@@ -10,7 +10,7 @@ This is the main pre-commit check; tools/pr_check.py is the per-program engine b
 keeps working on its own (`--obj`, `--no-git`, ...).
 
 1. Every program's source checks: tools/pr_check.py --target NAME --no-compile --no-git
-   for frontbin, boot_elf and i5bootn (files, markers, duplicates, extern-only variables,
+   for frontbin, boot_elf, i5bootn and mp_core (files, markers, duplicates, extern-only variables,
    typedefs, aliases, jump tables, @ps2as ranges). With the retail ELF present it also runs
    the sq_ra check; without it (CI) that check is skipped by pr_check itself.
 2. Every path tools/targets.py names for a program's tables exists, and the flag tables parse.
@@ -106,7 +106,7 @@ def check_line_endings(errors):
 
 
 def check_tables(errors):
-    for t in targets.TARGETS.values():
+    for t in targets.EXECUTABLES.values():
         for attr in ("files", "parts", "divs_nops", "sq_ra_funcs", "symbol_addrs",
                      "symbols_resolved", "yaml", "ld"):
             rel = getattr(t, attr)
@@ -180,7 +180,7 @@ def check_levels(errors):
 
 
 def check_sources(errors, names=None, compile_=False):
-    for name in names or targets.TARGETS:
+    for name in names or targets.EXECUTABLES:
         r = subprocess.run([sys.executable, str(ROOT / "tools" / "pr_check.py"), "--target", name, "--no-git"]
                            + ([] if compile_ else ["--no-compile"]), cwd=ROOT, capture_output=True, text=True)
         lines = (r.stdout + r.stderr).splitlines()
@@ -238,7 +238,7 @@ def check_fakematch(errors):
 def main() -> int:
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--target", choices=list(targets.TARGETS) + ["all"], default="all")
+    ap.add_argument("--target", choices=list(targets.EXECUTABLES) + ["all"], default="all")
     ap.add_argument("--compile", action="store_true", help="also compile every file (needs the toolchain)")
     a = ap.parse_args()
     errors: list = []
