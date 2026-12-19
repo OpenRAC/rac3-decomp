@@ -126,7 +126,43 @@ s32 func_0015AAD8(TreeContext *stack, TreeNode **out) {
 }
 /* localdecomp:end func_0015AAD8 */
 
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_0015AB90);
+/* localdecomp:start func_0015AB90 */
+extern void *func_0011D380(void *dst, const void *src, u32 size);
+extern const char D_001B87E0[];
+extern const char D_001B8A80[];
+extern const char D_001B8A98[];
+
+s32 func_0015AB90(void *heap, TreeNode *node, TreeNode *child) {
+    TreeNode **children = 0;
+    s32 status;
+
+    if (!heap) {
+        func_0011E718(D_001B8690, D_001B86C8, 0x3D6, D_001B8750);
+        return 3;
+    }
+    if (!node) {
+        func_0011E718(D_001B8690, D_001B86C8, 0x3D7, D_001B8A80);
+        return 3;
+    }
+    if (!child) {
+        func_0011E718(D_001B8690, D_001B86C8, 0x3D8, D_001B8A98);
+        return 3;
+    }
+    status = func_00159460(heap, (void **)&children, (node->childCount + 1) * 4);
+    if (status) {
+        func_0011E718(D_001B8690, D_001B86C8, 0x3DD, D_001B87E0);
+        return status;
+    }
+    func_0011D380(children, node->children, node->childCount * 4);
+    children[node->childCount] = child;
+    node->childCount++;
+    if (func_001595A0(heap, (void **)&node->children)) {
+        func_0011E718(D_001B8690, D_001B86C8, 0x3E8, D_001B87E0);
+    }
+    node->children = children;
+    return 0;
+}
+/* localdecomp:end func_0015AB90 */
 
 extern s32 func_0015AAD8(TreeContext *, TreeNode **);
 extern s32 func_0015AA28(TreeContext *, TreeNode *);

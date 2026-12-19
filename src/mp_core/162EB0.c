@@ -1,7 +1,7 @@
 #include "structs/mp_dme_item.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
-extern void func_00162EB0();
+extern s32 func_00162EB0();
 extern s32 func_00162F70();
 extern s32 func_00162FD0();
 extern s32 func_00163050();
@@ -12,7 +12,39 @@ extern s32 func_00166198(void *, u32 *, s32 *);
 extern s32 func_00166100(DmeEndpointState *, u32 *, s32 *);
 extern s32 func_00165ED0(void *, DmeRemote *, s32, u32 *, u32 *, u32 *);
 
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_00162EB0);
+/* localdecomp:start func_00162EB0 */
+s32 func_00162EB0(DmeService *svc, u32 index, s32 which, u32 *outFirst, u32 *outSecond)
+{
+    if (svc == 0) {
+        return 2;
+    }
+    if (index >= svc->count) {
+        return 8;
+    }
+    if (which == 0) {
+        if (svc->entries[index].first != 0) {
+            if (func_001661F8(svc->context, svc->entries[index].first, outFirst, outSecond) != 0) {
+                return 7;
+            }
+        } else {
+            *outFirst = svc->entries[index].valueA;
+            *outSecond = svc->entries[index].valueB;
+        }
+    } else if (which == 1) {
+        if (svc->entries[index].second != 0) {
+            if (func_001661F8(svc->context, svc->entries[index].second, outFirst, outSecond) != 0) {
+                return 7;
+            }
+        } else {
+            *outFirst = svc->entries[index].valueA;
+            *outSecond = svc->entries[index].valueB;
+        }
+    } else {
+        return 2;
+    }
+    return 0;
+}
+/* localdecomp:end func_00162EB0 */
 /* localdecomp:start func_00162F70 */
 s32 func_00162F70(DmeService *svc, s32 which, u32 *address, s32 *port)
 {

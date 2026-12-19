@@ -44,4 +44,22 @@ s32 func_001371F8(void) {
     return id > 0 ? 0 : id;
 }
 /* localdecomp:end func_001371F8 */
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_001372E8);
+/* localdecomp:start func_001372E8 */
+s32 func_001372E8(s32 mode) {
+    s32 result = 0;
+
+    if (!(mode & 2) && D_001CABAC) {
+        if (func_0012BF88(D_001CABA8, 0, 0, &result) < 0)
+            goto out;
+        result = func_0012C190(D_001CABA8);
+        if (result >= 0) {
+            D_001CABAC = 0;
+            result = 0;
+        }
+        return result;
+    }
+    return 0;
+out:
+    return result;
+}
+/* localdecomp:end func_001372E8 */

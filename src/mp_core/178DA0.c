@@ -1,6 +1,8 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern s32 func_00178DA0(void);
+extern s32 func_00178DA8(void);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00178DA0 */

@@ -9,7 +9,7 @@ typedef struct {
     u8 pad_48[4];
     u32 second;
 } SearchKey;
-extern void func_00162EB0(DmeService *, u32, s32, u32 *, u32 *);
+extern s32 func_00162EB0(DmeService *, u32, s32, u32 *, u32 *);
 
 /* localdecomp:start func_001645D0 */
 s32 func_001645D0(DmeService *list, const SearchKey *key, s32 *index) {

@@ -21,7 +21,7 @@ typedef struct {
 
 typedef struct {
     SessionApi base;
-    s32 ids[64];
+    void *ids[64];
     Field_1741A8 fields[0x400];
     Group_1741A8 groups[16];
 } Session_1741A8;
@@ -158,4 +158,19 @@ s32 func_00174408(s32 *out, u8 *name, s32 count) {
     return 0;
 }
 /* localdecomp:end func_00174408 */
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_001745C0);
+/* localdecomp:start func_001745C0 */
+s32 func_001745C0(s32 *out, void *value) {
+    Session_1741A8 *session;
+    s32 index;
+
+    if (out == 0) {
+        return 0x17;
+    }
+    session = D_001A1B70;
+    index = session->base.fieldd4;
+    *out = index;
+    session->ids[index] = value;
+    D_001A1B70->base.fieldd4++;
+    return 0;
+}
+/* localdecomp:end func_001745C0 */

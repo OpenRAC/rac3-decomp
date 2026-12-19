@@ -1,6 +1,7 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern void func_0015F690(u32 *, const u32 *);
 /* --- end of declarations from other files --- */
 
 extern void *func_0011D380(void *, const void *, u32);

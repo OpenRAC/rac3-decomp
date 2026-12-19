@@ -314,8 +314,12 @@ typedef struct DmeEndpointState {
     void *context;
 } DmeEndpointState;
 
+/* What a peer slot holds: nothing, a connection this side opened (func_00163788), or a peer
+   added by address (func_00163560). */
+typedef enum { DME_PEER_UNUSED, DME_PEER_CONNECTED, DME_PEER_ADDED } DmePeerType;
+
 typedef struct {
-    s32 type;
+    DmePeerType type;
     DmeRemote *first;
     DmeRemote *second;
     s32 primaryEnabled;
@@ -325,7 +329,7 @@ typedef struct {
     u8 pad1c[0xC];
     u32 valueA;
     u32 valueB;
-    u8 pad30[4];
+    s32 client;
 } DmePeerRef;
 
 typedef struct {
@@ -340,9 +344,12 @@ typedef struct {
     u32 count;
     u8 pad18c[4];
     void *second;
-    u8 pad194[0xC];
+    s32 pending;
+    DmeTime pendingTimer;
     s32 active;
-    u8 pad1a4[0x20];
+    u8 pad1a4[8];
+    s32 connectValue;
+    u8 pad1b0[0x14];
     void (*callback)(void *, s32, s32);
 } DmeService;
 
@@ -737,6 +744,19 @@ typedef struct {
     s32 status;
     LobbyRecord data;
 } LobbyReply;
+
+/* A session's pool of remotes as 001674C8 scans it: a slot is free while `active` is 0. */
+typedef struct {
+    u32 active;
+    u8 data[0x80];
+} PoolEntry;
+
+typedef struct {
+    u8 pad0[4];
+    PoolEntry *entries;
+    u8 pad8[0x44];
+    u32 count;
+} DmePool;
 
 typedef void (*LobbyEventCallback)(void *, void *);
 

@@ -152,7 +152,8 @@ typedef struct SessionApi {
     s32 leaving;
     void (*onLeave)(SessionEvent *);
     void *leaveUser;
-    u8 padf8[8];
+    void (*onClientLeave)(void *event); /* a ClientLeaveEvent (001725C0) */
+    void *clientLeaveUser;
     void (*onHostChange)(void *event); /* a HostEvent (00172898) */
     void *hostUser;
     s32 running;

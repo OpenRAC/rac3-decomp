@@ -11,7 +11,7 @@ typedef struct {
     void (*shutdown)();
     s32 (*resolve)();
     s32 (*getRoute)();
-    void (*getEndpoint)();
+    s32 (*getEndpoint)();
     s32 (*getAddress)();
     s32 (*getClient)();
     s32 (*slot1C)();
@@ -35,7 +35,7 @@ extern s32 func_00162B28();
 extern void func_00162D70();
 extern s32 func_00162DF0();
 extern s32 func_00162E40();
-extern void func_00162EB0();
+extern s32 func_00162EB0();
 extern s32 func_00162F70();
 extern s32 func_00162FD0();
 extern s32 func_00163050();

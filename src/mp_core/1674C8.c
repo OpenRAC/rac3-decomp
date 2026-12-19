@@ -1,18 +1,9 @@
-#include "common.h"
+#include "structs/mp_dme_item.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern PoolEntry *func_001674C8(DmePool *);
 /* --- end of declarations from other files --- */
 
-typedef struct {
-    u32 active;
-    u8 data[0x80];
-} PoolEntry;
-typedef struct {
-    u8 pad0[4];
-    PoolEntry *entries;
-    u8 pad8[0x44];
-    u32 count;
-} DmePool;
 extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start func_001674C8 */

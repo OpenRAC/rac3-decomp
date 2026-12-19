@@ -20,7 +20,116 @@ extern s32 func_0016C5D8(u32);
 extern void *func_0016C630(u32);
 extern s32 func_0016C6A0(s32);
 
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_0016C1F8);
+/* localdecomp:start func_0016C1F8 */
+/* The key at 0x5C of a TransportConnection (inside its padding). */
+typedef struct {
+    u8 pad00[0x5C];
+    s32 key;
+} TransportConnectionKey;
+
+/* The type and key words of a new transport peer. */
+typedef struct {
+    s32 type;
+    u8 pad04[8];
+    s32 key;
+} TransportPeerKey;
+
+extern u32 D_001A2AAC;
+extern s32 func_00152150(void *, unsigned long);
+extern void *func_0011D380(void *, const void *, u32);
+extern s32 func_0016A6C8(void);
+extern TransportPeer *func_0016C110(u32, u32, u32);
+extern s32 func_0016E588(u32 size);
+
+s32 func_0016C1F8(s32 *outId, u32 mode, u32 incomingSize, u32 outgoingSize)
+{
+    void **table = 0;
+    TransportConnection *conn;
+    TransportPeer *peer;
+    u32 i = 0;
+    u32 count;
+    s32 result;
+
+    if (mode >= 2) {
+        return 2;
+    }
+    if (incomingSize == 0) {
+        return 2;
+    }
+    if (outgoingSize == 0) {
+        return 2;
+    }
+    if (D_001A2AAC != 0) {
+        for (i = 0; i < D_001A2AAC; i++) {
+            if (D_001A2AB0[i] == 0) {
+                break;
+            }
+        }
+    } else {
+        i = 0;
+    }
+    if (i == D_001A2AAC) {
+        count = i + 10;
+        table = 0;
+        if (func_00152150(&table, count * 4) != 0) {
+            return 8;
+        }
+        if (D_001A2AB0 != 0) {
+            func_0011D380(table, D_001A2AB0, D_001A2AAC * 4);
+            func_001521C0(&D_001A2AB0);
+        }
+        D_001A2AAC = count;
+        D_001A2AB0 = table;
+    }
+    if (func_00152150(&conn, 0x94) != 0) {
+        return 8;
+    }
+    D_001A2AB0[i] = conn;
+    conn->id = i;
+    conn->mode = mode;
+    ((TransportConnectionKey *)conn)->key = func_0016A6C8();
+    conn->state = 0;
+    if (mode == 1) {
+        incomingSize >>= 1;
+        outgoingSize >>= 1;
+    }
+    if (incomingSize < 0x248) {
+        incomingSize = 0x248;
+    }
+    if (outgoingSize < 0x248) {
+        outgoingSize = 0x248;
+    }
+    if (mode < 2) {
+        peer = func_0016C110(i, incomingSize, outgoingSize);
+        if (peer == 0) {
+            return 8;
+        }
+        ((TransportPeerKey *)peer)->type = 0;
+        ((TransportPeerKey *)peer)->key = ((TransportConnectionKey *)conn)->key;
+        conn->peers[0] = peer;
+    }
+    if (mode == 1) {
+        peer = func_0016C110(i, incomingSize, outgoingSize);
+        if (peer == 0) {
+            return 8;
+        }
+        ((TransportPeerKey *)peer)->type = mode;
+        ((TransportPeerKey *)peer)->key = ((TransportConnectionKey *)conn)->key;
+        conn->peers[1] = peer;
+    }
+    result = func_0016E588(incomingSize);
+    if (result != 0) {
+        return result;
+    }
+    result = func_0016E588(outgoingSize);
+    if (result != 0) {
+        return result;
+    }
+    *outId = i;
+    conn->state = 1;
+    return 0;
+}
+/* localdecomp:end func_0016C1F8 */
 /* localdecomp:start func_0016C468 */
 void func_0016C468(s32 id)
 {
