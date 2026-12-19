@@ -77,6 +77,13 @@ src/levels/shared/L39_00559A38.c	func_L39_00559A38	dead branch: steer's `g != 0.
 src/levels/shared/L39_00559A38.c	func_L39_00559A38	second name: the helper's parameter copy of k, so cse1 keeps the two k tests as retail
 src/levels/shared/L39_00605EF8.c	DecB_00605EF8	asm body: whole function (coordinator-approved last resort, as func_L01_004D0E90). The C version
 src/levels/shared/L40_00424F88.c	func_L40_004250A0	dead clamp (hp is not read again); the branch keeps hp live so global-alloc gives retail's $f3/$f4
+src/mp_core/12AE40.c	func_0012AE40	dead store of slot; gcse PRE reuses its high(D_0019DD10) so the lui leads
+src/mp_core/12AE40.c	func_0012AE40	dead stores of slot (flow deletes them): their high(D_001C6A00) and
+src/mp_core/12AE40.c	func_0012B080	dead store of slot; gcse PRE reuses its high(D_0019DD10) so the lui leads
+src/mp_core/12AE40.c	func_0012B080	dead store of slot; its high(D_001C5F40) comes before async = 0 for gcse PRE
+src/mp_core/12B2F0.c	func_0012B2F0	as in func_0012B080 (12AE40.c), the dead store of slot and the nested
+src/mp_core/12B2F0.c	func_0012B2F0	dead store; it makes buf & 0xF available here, so gcse PRE computes it
+src/mp_core/138748.c	func_00138748	volatile access orders this store for sched1, as in its boot_elf twin func_0012B300
 src/us/boot_elf/003A0400.c	func_U_003A0400	asm body: whole function. The original is hand-written assembly: PAL has it as
 src/us/frontbin/0039B1C0.c	func_U_0039B1C0	asm body: whole function. The original is hand-written assembly: PAL has it as
 src/us/frontbin/003C1A90.c	func_U_003C1A90	asm body: whole function. The original is hand-written assembly: NTSC-U's copy of PAL's ASM_FUNC func_003C6FE0

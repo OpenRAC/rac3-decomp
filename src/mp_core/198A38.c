@@ -1,26 +1,40 @@
-#include "common.h"
+#include "structs/mp_net.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern s32 func_00198A38(void *connection, s32 index, s32 client, void *payload);
+extern s32 func_00198A98(void *connection, s32 index, s32 client, void *payload);
+extern s32 func_00198AF8(void *connection, s32 index, s32 client, void *payload);
+extern s32 func_00198B58(void *connection, s32 index, s32 client, void *payload);
+extern s32 func_00198BB8(void *connection, s32 index, s32 client, void *payload);
+extern s32 func_00198C18(void *connection, s32 index, s32 client, void *payload);
+extern s32 func_00198C78(void *connection, s32 index, s32 client, void *payload);
+extern s32 func_00198CD8(void *connection, s32 index, s32 client, void *payload);
+extern s32 func_00198D38(void *connection, s32 index, s32 client, void *payload);
+extern s32 func_00198D98(void *connection, s32 index, s32 client, void *payload);
+extern s32 func_00198E10(void *connection, s32 index, s32 client, void *payload);
+extern s32 func_00198E70(void *connection, s32 index, s32 client, void *payload);
+extern s32 func_00198ED0(void *connection, s32 index, s32 client, void *payload);
+extern s32 func_00198F30(void *connection, s32 index, s32 client, void *payload);
+extern s32 func_00198F90(void *connection, s32 index, s32 client, void *payload);
+extern s32 func_00198FF0(void *connection, s32 index, s32 client, void *payload);
 /* --- end of declarations from other files --- */
+
+extern MpNetworkState D_001A5CD0;
 
 /* The DME dispatcher passes the message body in a3. Each channel updates
  * the clock for a known slot and forwards all four arguments to the map. */
-typedef struct {
-    u8 pad00[0x128];
-    s32 time;
-    u8 pad12c[0x68c - 0x12c];
-    s32 lastMessage[8];
-    u8 pad6ac;
-    u8 slotByClient[8];
-    u8 pad6b5[0x7b0 - 0x6b5];
-    s32 lastState[8];
-    s32 lastHost;
-} NetworkState;
+extern s32 (*D_002405E8[16])(void *, s32, s32, void *);
 
-extern NetworkState D_001A5CD0;
-extern s32 (*D_002405E8[16])(void *connection, s32 index, s32 client, void *payload);
+/* localdecomp:start func_00198A38 */
+s32 func_00198A38(void *connection, s32 index, s32 client, void *payload) {
+    s32 slot = D_001A5CD0.slotByClient[client];
 
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_00198A38);
+    if ((u32)slot < 8) {
+        D_001A5CD0.lastMessage[slot] = D_001A5CD0.time;
+    }
+    return D_002405E8[0] == 0 ? -1 : D_002405E8[0](connection, index, client, payload);
+}
+/* localdecomp:end func_00198A38 */
 
 /* localdecomp:start func_00198A98 */
 s32 func_00198A98(void *connection, s32 index, s32 client, void *payload) {
@@ -66,7 +80,16 @@ s32 func_00198BB8(void *connection, s32 index, s32 client, void *payload) {
 }
 /* localdecomp:end func_00198BB8 */
 
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_00198C18);
+/* localdecomp:start func_00198C18 */
+s32 func_00198C18(void *connection, s32 index, s32 client, void *payload) {
+    s32 slot = D_001A5CD0.slotByClient[client];
+
+    if ((u32)slot < 8) {
+        D_001A5CD0.lastMessage[slot] = D_001A5CD0.time;
+    }
+    return D_002405E8[5] == 0 ? -1 : D_002405E8[5](connection, index, client, payload);
+}
+/* localdecomp:end func_00198C18 */
 
 /* localdecomp:start func_00198C78 */
 s32 func_00198C78(void *connection, s32 index, s32 client, void *payload) {

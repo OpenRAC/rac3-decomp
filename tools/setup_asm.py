@@ -122,8 +122,6 @@ def clear_asm(t):
 def normalize_data_words(t):
     """splat symbolizes data words that point at functions; the project's data .s files use literals."""
     ddir = os.path.join(t.path("asm_root"), "data")
-    if t is targets.MP_CORE and not os.path.isdir(ddir):  # currently a code-only split
-        return
     rx = re.compile(r"\.word func_([0-9A-F]{8})\b")
     for f in os.listdir(ddir):
         if not f.endswith(".s"):
@@ -132,9 +130,9 @@ def normalize_data_words(t):
         txt = open(p, newline="").read()
         t2 = rx.sub(lambda m: ".word 0x" + m.group(1), txt)
         t2 = re.sub(r"\.word func_0(?=\s|$)", ".word 0x00000000", t2, flags=re.M)
-        if targets.is_level(t):
-            # floats as their bit patterns: the assembler does not keep a denormal's bits (the
-            # levels' data has many, the core programs' none)
+        if targets.is_level(t) or t is targets.MP_CORE:
+            # splat can decode small integers in a float array as denormals.
+            # The SN assembler rounds them, including six words in MP core.rdata.
             t2 = re.sub(r"^(\s*/\* [0-9A-F]+ [0-9A-F]{8} ([0-9A-F]{8}) \*/) \.float \S+",
                         lambda m: "%s .word 0x%08X" % (m.group(1), int.from_bytes(bytes.fromhex(m.group(2)), "little")),
                         t2, flags=re.M)

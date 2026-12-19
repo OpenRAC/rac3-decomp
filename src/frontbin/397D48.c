@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/image_header.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void func_00397D48(s32, s32);
@@ -253,7 +254,7 @@ void func_00397FE8(void)
     heap=D_01FF8000-(D_00160C40.sectors<<11);
     func_0013D290(D_00160C40.offset+D_00160C40.base, D_00160C40.sectors, heap);
     func_0011F0A0(0);
-    image=(Img_00397FE8 *)0x01000000;
+    image=(Img_00397FE8 *)IMAGE_HEADER_ADDRESS;
     func_003A0760(heap, (u32)image);
     result=func_00123B98(0,0x78000,0);
     sentinel=0x8012FC00;

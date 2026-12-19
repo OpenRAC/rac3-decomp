@@ -11,6 +11,7 @@ options:
   ld_script_path: linker_scripts/mp_core.splat.ld
   compiler: EEGCC
   platform: ps2
+  gp_value: 0x247FC0
   global_vram_start: 0x100000
   global_vram_end: 0x800000
   symbol_addrs_path:
@@ -24,9 +25,19 @@ segments:
   - {name: before, type: bin, start: 0x0}
   - name: core
     type: code
-    start: 0x9A9B8
-    vram: 0x198A38
+    start: 0x1AE00
+    vram: 0x118E80
     subsegments:
-      - [0x9A9B8, c, core]
-  - {name: after, type: bin, start: 0x9AFD0}
+      - [0x1AE00, c, core]
+  - {name: between, type: bin, start: 0x9F4D0}
+  - {name: core_rdata, type: data, start: 0xB5280, vram: 0x1B3300}
+  - {name: gap_core_bss, type: bin, start: 0xC4A50}
+  - {name: data, type: data, start: 0x17A400, vram: 0x278480}
+  - name: text
+    type: code
+    start: 0x17D080
+    vram: 0x27B100
+    subsegments:
+      - [0x17D080, c, text]
+  - {name: after, type: bin, start: 0x1A29B8}
   - [0x20CE64]

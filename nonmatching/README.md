@@ -1,12 +1,14 @@
 # Near misses and US drafts
 
 C that is not linked and not counted: a starting point. One file per function,
-`nonmatching/<program>/func_XXXXXXXX.c` (`<program>` is `frontbin`, `boot_elf`, `i5bootn` or `levels`,
-the name is the PAL address), with a comment at its top saying where it came from and what still
-differs. Move it into `src/` once the full build prints `MATCH` with it in place, and delete its
+`nonmatching/<program>/func_XXXXXXXX.c` (`<program>` is `frontbin`, `boot_elf`, `i5bootn`,
+`mp_core` or `levels`, the name is the PAL address), with a comment at its top saying where it
+came from and what still differs. Move it into `src/` once the full build prints `MATCH` with it in place, and delete its
 row here. `tests/check_repository.py` checks that every file has a row.
 
 A draft that uses inline asm (beyond `.extern` size hints), `volatile` (beyond named hardware memory and the literal EE hardware register and scratchpad addresses AGENTS.md allows), a `#define` alias or a hardcoded address is a study aid, not a route to a match: those are not allowed in matched C, so such a function stays here until plain C matches.
+
+### US drafts
 
 Files that start with `/* US draft` are rac3-uya-decomp's C for that function (commit 13cf5c5),
 with names moved to PAL addresses where the address maps are sure of them
@@ -20,6 +22,8 @@ with names moved to PAL addresses where the address maps are sure of them
 `functional.tsv` lists the US drafts OpenRAC's native port of NTSC-U reads in place of the
 assembly (`tools/us_names.py --candidates`, docs/build/versions.md): C that matched NTSC-U, for a
 function NTSC-U has and src/us/ has no C for.
+
+### Draft inventory
 
 | Function | Program | Source | What differs |
 | --- | --- | --- | --- |
@@ -80,7 +84,7 @@ function NTSC-U has and src/us/ has no C for.
 | `func_L07_004522E8` | levels | rac2-decomp's `func_L06_003660F0`, ported | 8 instruction(s) differ |
 | `func_L03_0032FE70` | levels | level 3 (Starship Phoenix) draft | 7 differences, two scheduling groups: in the 0x40 branch retail emits a2=0, a0=4, a1=0 and then the sw of 2 into D_L03_001DF514, the C emits a0, the store, a1, a2; and for the last two calls retail has `move a0,s0` before the jal and `move a1,v0` in the delay slot, the C the reverse; reordering, typed arguments, K&R and a temp for the hash result tried |
 | `func_L03_003A1158` | levels | level 3 (Starship Phoenix) draft | 20 differences, all register choices in the three cases that write floats at p+0x150 (cases 6, 9 and 14): retail keeps p+0x150 in $v1 and the compare constant in $a0, the C in $a1 and $v1; offsets, constants, store order (f20, w38, f28, f24 in the source), jump table and delay slots match; typed struct, f32 pointer, P struct and declaration orders tried |
-| `func_L03_003A17D8` | levels | level 3 (Starship Phoenix) draft | flags/layout: the C matches with --as ps2as (check.py says MATCH) but cannot be linked yet: the build stops with `§.rodata would be at 0x002BE0A0 and at 0x002BE1A0` because L03_0039E470.c's jump tables must sit next to each other and the table of the assembly function func_L03_003A1158 (a 20-diff near miss) lies between this table and func_L03_0039ECA0's; it can be integrated once func_L03_003A1158 is C too |
+| `func_L03_003A17D8` | levels | level 3 (Starship Phoenix) draft | flags/layout: the C matches with --as ps2as (check.py says MATCH) but cannot be linked yet: the build stops with `Â§.rodata would be at 0x002BE0A0 and at 0x002BE1A0` because L03_0039E470.c's jump tables must sit next to each other and the table of the assembly function func_L03_003A1158 (a 20-diff near miss) lies between this table and func_L03_0039ECA0's; it can be integrated once func_L03_003A1158 is C too |
 | `func_L03_0039FEF0` | levels | level 3 (Starship Phoenix) draft | needs real VU0: case 11 contains lqc2 / vadd.xyz / sqc2 at 0x3A00E8-0x3A0110 (inline asm for VU0 is allowed since 2026-11-08 and was not tried here; the todo bucket says switch because it classifies by the jump table first); the C approximates it with an lq/sq copy plus float adds, and a $s1/$s2 swap (retail keeps obj in $17, s in $18) shifts about 100 lines (174 counted); every other case is structurally identical |
 | `func_L03_003A05D0` | levels | level 3 (Starship Phoenix) draft | 192 differences, mostly shifted branch targets (needs no flag: the file has @ps2as): the prologue, saved registers and cases 2-8, 10-14 match in instruction order (case 1 empty for the table range, case 3 falling into case 4, a goto for the shared andi 2 test, switch(bBC) in case 12); the blocker is case 9: retail keeps two copies of `i188 &= ~0x10; func_L03_0032DA08(s); b` (one on the h144 != 1 fall-through, one after a bc1f) and gcc cross-jumps them into one, so the C is 8 instructions short and every later target shifts by 0x20; explicit if/else, goto reorder, temps and an inline call tried; in cases 6 and 8 retail uses $v1 for the lbu 0x60 where the C uses $v0 |
 | `func_L01_00350750` | levels | from asm (Opus, no twin) | 2176 of 2176 opcodes equal, 2167 rows with registers: one call's argument scheduling (the D_L01_001D66B0 copy) and one `move $a0`; needs `-mvu0-use-vf0-vf2` on L01_003500B8.c and a divs_nops row (header) |
@@ -581,4 +585,3 @@ function NTSC-U has and src/us/ has no C for.
 | `func_U_L05_003BB4D8` | levels | NTSC-U counterpart of `func_L05_003BD448` | Daxx object spawner. This draft is superseded by `src/us/levels/func_L05_003BB4D8.c`. |
 | `func_U_L19_003D6BB0` | levels | NTSC-U counterpart of `func_L19_003D90B0` | Historical draft. The matching source is `src/us/levels/func_L19_003D6BB0.c`. |
 | `func_U_L39_006D9878` | levels | NTSC-U counterpart of `func_L39_006DC3D0` | Five instructions differ in the native draft. The parsed numbers now occupy the right stack slots. Reusing the pointer for the output argument keeps it in `$s1` through the final call, where retail uses `$s0`. Reading the number through the first field pointer of an 8-byte-aligned pair gets the slots and registers right. Five loads then use `($s1)` instead of `0x80($sp)` and two branches become branch-likely. Grouping the pair with the message moves the output and spills up by 8 bytes. |
-

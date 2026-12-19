@@ -5,7 +5,7 @@
 #include "src/mp_core/198A38.c"
 
 typedef s32 (*Handler)(void *, s32, s32, void *);
-NetworkState D_001A5CD0;
+MpNetworkState D_001A5CD0;
 Handler D_002405E8[16];
 
 static int connection, payload, calls;
@@ -19,20 +19,17 @@ static s32 receive(void *conn, s32 index, s32 client, void *data) {
 
 int main(void) {
     Handler relay[16] = {
-        NULL, func_00198A98, func_00198AF8, func_00198B58,
-        func_00198BB8, NULL, func_00198C78, func_00198CD8,
+        func_00198A38, func_00198A98, func_00198AF8, func_00198B58,
+        func_00198BB8, func_00198C18, func_00198C78, func_00198CD8,
         func_00198D38, func_00198D98, func_00198E10, func_00198E70,
         func_00198ED0, func_00198F30, func_00198F90, func_00198FF0
     };
-    NetworkState *net = &D_001A5CD0;
+    MpNetworkState *net = &D_001A5CD0;
     int id;
 
-    assert(offsetof(NetworkState, slotByClient) == 0x6AD);
-    assert(offsetof(NetworkState, lastHost) == 0x7D0);
+    assert(offsetof(MpNetworkState, slotByClient) == 0x6AD);
+    assert(offsetof(MpNetworkState, lastHost) == 0x7D0);
     for (id = 0; id < 16; ++id) {
-        if (!relay[id]) {
-            continue;
-        }
         memset(net, 0, sizeof(*net));
         net->slotByClient[3] = 7;
         net->time = 42;

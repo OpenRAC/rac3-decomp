@@ -277,19 +277,23 @@ ifneq ($(wildcard asm/mp_core/before.s),)
 check: check-mp_core
 endif
 MP_BUILD := $(BUILD_DIR)/mp_core
-MP_SRC := $(MP_BUILD)/src/core.c.o
-MP_ASM := $(MP_BUILD)/asm/mp_core/before.s.o $(MP_BUILD)/asm/mp_core/after.s.o
+MP_SRC := $(MP_BUILD)/src/core.c.o $(MP_BUILD)/src/text.c.o
+MP_ASM := $(MP_BUILD)/asm/mp_core/before.s.o $(MP_BUILD)/asm/mp_core/between.s.o $(MP_BUILD)/asm/mp_core/after.s.o \
+          $(MP_BUILD)/asm/mp_core/data/core_rdata.data.s.o $(MP_BUILD)/asm/mp_core/gap_core_bss.s.o
 
 $(MP_BUILD)/asm/mp_core/%.s.o: asm/mp_core/%.s
 	@if not exist "$(subst /,\,$(dir $@))" mkdir "$(subst /,\,$(dir $@))"
 	"$(AS)" $(ASFLAGS) -o "$@" "$<"
 
-$(MP_SRC): include/common.h include/include_asm.h $(wildcard src/mp_core/*.c config/mp_core/*.txt asm/mp_core/nonmatchings/core/*.s) tools/build_text.py tools/asm_filter.py tools/targets.py
+MP_DEPS := $(wildcard src/mp_core/*.c src/mp_core/libgcc/*.c src/libgcc/*.h include/structs/mp_*.h include/assert.h config/mp_core/*.txt asm/mp_core/nonmatchings/core/*.s asm/mp_core/nonmatchings/text/*.s asm/mp_core/handwritten/*.s asm/mp_core/remnants/*.s)
+MP_DEPS += include/common.h include/include_asm.h include/structs/mp_net.h include/cpu.h include/vu0.h include/assert.h
+MP_DEPS += tools/build_text.py tools/asm_filter.py tools/targets.py tools/ee29.py tools/ee296.py tools/eeas.py
+$(MP_BUILD)/src/%.c.o: $(MP_DEPS)
 	@if not exist "$(subst /,\,$(dir $@))" mkdir "$(subst /,\,$(dir $@))"
-	$(PYTHON) tools/build_text.py --target mp_core --cc "$(CC)" --ld "$(LD)" --cflags "$(CFLAGS)" -o "$@"
+	$(PYTHON) tools/build_text.py --target mp_core --unit $* --cc "$(CC)" --ld "$(LD)" --cflags "$(CFLAGS)" --ee29 "$(EE29)" -o "$@"
 
-$(MP_BUILD)/mp_core.elf: $(MP_ASM) $(MP_SRC) linker_scripts/mp_core.ld config/mp_core/symbol_addrs_resolved.txt
-	"$(LD)" -T linker_scripts/mp_core.ld -o "$@"
+$(MP_BUILD)/mp_core.elf: $(MP_ASM) $(MP_SRC) linker_scripts/mp_core.ld config/mp_core/symbol_addrs_resolved.txt tools/core_rodata.py
+	$(PYTHON) tools/core_rodata.py --target mp_core --assembler "$(AS)" --linker "$(LD)" -o "$@"
 
 .PHONY: check-mp_core
 check-mp_core: $(MP_BUILD)/mp_core.elf

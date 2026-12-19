@@ -204,7 +204,7 @@ TARGETS = {
 }
 
 # A PAL-only program carried inside the loader. Its core shares addresses with
-# boot_elf. Keep this partial split out of the two-disc inventory and reports.
+# boot_elf. Its provisional boundaries are separate from the two-disc reports.
 MP_CORE = Target(
     "mp_core",
     elf="baserom/mp_core.elf",
@@ -225,9 +225,18 @@ MP_CORE = Target(
     handwritten="asm/mp_core/handwritten",
     remnants="asm/mp_core/remnants",
     gp=_gp.gp_of("mp_core"),
-    units=[Unit("core", 0x198A38, 0x199050, "src/mp_core", "asm/mp_core/nonmatchings/core", "core.text")],
-    raw_blobs=[("before", 0, 0x9A9B8), ("after", 0x9AFD0, 0x20CE64)],
+    units=[
+        Unit("core", 0x118E80, 0x19D550, "src/mp_core", "asm/mp_core/nonmatchings/core", "core.text"),
+        Unit("text", 0x27B100, 0x2A0A38, "src/mp_core", "asm/mp_core/nonmatchings/text", ".text"),
+    ],
+    raw_blobs=[("before", 0, 0x1AE00), ("between", 0x9F4D0, 0xB5280),
+               ("gap_core_bss", 0xC4A50, 0x17A400),
+               ("after", 0x1A29B8, 0x20CE64)],
     splat_src="src/mp_core",
+    # Not split by tools/setup_asm.py: core.rdata and .data (.text's switch tables and
+    # other read-only data) are splat data segments that tools/core_rodata.py cuts
+    # around each C file's read-only data, found by its bytes, so INCLUDE_ASM
+    # functions need no INCLUDE_RODATA.
     jtbl_segments={},
     base_flags="-O2 -G8 -fopt-stack -mno-check-zero-division",
     flatten="elf2bin",

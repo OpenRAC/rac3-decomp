@@ -360,10 +360,17 @@ def check_status(defined, asm):
              f"{' ...' if len(missing) > 5 else ''}")
 
 
-def check_sq_ra(defined):
+def sq_ra_windows(defined, asm):
+    """Limit the scan to this function, even when it tail-calls instead of returning."""
+    starts = sorted({int(name[5:], 16) for name in set(defined) | set(asm)
+                     if re.fullmatch(r"func_[0-9A-Fa-f]{8}", name)})
+    return {a: min(0x100, b - a) for a, b in zip(starts, starts[1:])}
+
+
+def check_sq_ra(defined, asm):
     """A function that is C in the sources and whose retail body saves $ra with sq/lq
     (the 16-byte slot layout; docs/wiki/Matching-Patterns.md, "Functions that
-    save $ra with sq") must be listed in config/frontbin/sq_ra_funcs.txt: asm_filter
+    save $ra with sq") must be listed in the target's sq_ra_funcs.txt: asm_filter
     rewrites those saves, and without the line the function keeps a
     two-instruction diff that reads like a C mistake."""
     path = T.path("elf")
@@ -390,10 +397,12 @@ def check_sq_ra(defined):
         return b""
 
     missing = []
+    windows = sq_ra_windows(defined, asm)
     for name in sorted(defined):
         if name in listed or not re.fullmatch(r"func_[0-9A-Fa-f]{8}", name):
             continue
-        data = read(int(name[5:], 16), 0x100)
+        start = int(name[5:], 16)
+        data = read(start, windows.get(start, 0x100))
         # retail words are little-endian; stop at the first jr $31 so the scan
         # cannot walk into the next function
         for i in range(0, len(data) - 3, 4):
@@ -405,7 +414,7 @@ def check_sq_ra(defined):
                 break
     if missing:
         warn(f"{len(missing)} function(s) in C save $ra with sq/lq in retail but are not in "
-             f"config/frontbin/sq_ra_funcs.txt: {', '.join(missing[:5])}"
+             f"{T.sq_ra_funcs}: {', '.join(missing[:5])}"
              f"{' ...' if len(missing) > 5 else ''}. Add them there (Matching-Patterns.md, "
              "'Functions that save $ra with sq') or asm_filter leaves a 2-instruction diff")
 
@@ -491,7 +500,7 @@ def main():
     asm, defined = check_sources()
     check_parts(asm, defined)
     check_status(defined, asm)
-    check_sq_ra(defined)
+    check_sq_ra(defined, asm)
     if not args.no_git:
         check_git()
     if args.obj:

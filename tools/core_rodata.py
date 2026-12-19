@@ -209,3 +209,29 @@ def derive(t):
     path = os.path.join(ROOT, t.build_dir, t.name + ".ld")
     open(path, "w", newline="\n").write(head + script)
     return path
+
+
+def main():
+    """Native Makefile path for programs with compiler-generated tables and pools."""
+    import argparse
+    import subprocess
+    import targets
+
+    t = targets.from_argv()
+    parser = argparse.ArgumentParser(description=main.__doc__)
+    parser.add_argument("--assembler", required=True)
+    parser.add_argument("--linker", required=True)
+    parser.add_argument("-o", required=True)
+    args = parser.parse_args()
+    script = derive(t) or t.path("ld")
+    prefix = t.build_dir.replace(os.sep, "/").rstrip("/") + "/pieces/"
+    with open(script) as fp:
+        pieces = re.findall(r"(%s\S+?\.s)\.o" % re.escape(prefix), fp.read())
+    for src in dict.fromkeys(pieces):
+        subprocess.run([args.assembler, "-I", "include", "-EL", "-mips3", "-mcpu=5900",
+                        "-mabi=eabi", "-o", src + ".o", src], cwd=ROOT, check=True)
+    subprocess.run([args.linker, "-T", script, "-o", args.o], cwd=ROOT, check=True)
+
+
+if __name__ == "__main__":
+    main()

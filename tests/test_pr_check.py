@@ -7,6 +7,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import pr_check
 
 
+class SaveSlotTest(unittest.TestCase):
+    def test_tail_call_stops_at_next_symbol(self):
+        # MP core 0x1202D8 jumps to its callee. Its assembly neighbour
+        # uses $31 for quadword data, which is not a save in the caller.
+        starts = pr_check.sq_ra_windows({"func_001202D8", "func_001205B0"}, {"func_001202F4"})
+        self.assertEqual(starts[0x1202D8], 0x1C)
+        self.assertEqual(starts[0x1202F4], 0x100)
+
+    def test_c_neighbour_and_aliases(self):
+        starts = pr_check.sq_ra_windows({"func_00100000", "func_00100010", "helper"}, {})
+        self.assertEqual(starts[0x100000], 16)
+
+
 class VariableDefinitionTest(unittest.TestCase):
     def test_function_prototypes_accept_callback_parameters(self):
         for declaration in (

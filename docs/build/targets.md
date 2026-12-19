@@ -77,8 +77,17 @@ table as raw bytes (`asm/<program>/header.s`, `trailer.s`).
 | --- | --- | --- |
 | `frontbin` | `.text` `0x381080`..`0x3F256C` (the file's end) | `.lit`, `.data` (split around the jump tables), `lvl.vtbl`, `lvl.camvtbl`, `lvl.sndvtbl` |
 | `boot_elf` | `core.text` `0x116F80`..`0x13D420`, `.text` `0x381080`..`0x3F2778` | `.vutext`, `core.data`, `core.rdata`, `core.lit`, `.lit`, `.data`, the three vtables, `patch.data`, `legal.data`, two `mc1.data` |
-| `mp_core` | first split of `core.text` at `0x198A38`..`0x199050` | ELF ranges before and after the split |
+| `mp_core` | `core.text` and `.text` | loader metadata, VU microcode, data and ELF tables |
 | `i5bootn` | `.text` `0x800000`..`0x804FD8` | `.data`, `.rodata` (its first part, the code's read-only data, comes from the sources) |
+
+## Fixed image header address on PAL
+
+The image loaders in frontbin (00397FE8), boot_elf (003983C8) and mp_core
+(00285A68) share one fixed destination, the 16 MiB boundary in EE RAM.
+Use [IMAGE_HEADER_ADDRESS](../../include/enums/image_header.h) for those three
+loads. This narrow exception to the address rule keeps the address a compile-time
+constant. An external object at the same address introduces a relocation and
+changes code generation in all three programs.
 
 ## PAL multiplayer program
 
@@ -89,12 +98,15 @@ decompresses its WAD, and uses the same 18-section ELF layout as `boot_elf`. The
 
 ```sh
 python3 tools/setup_asm.py --target mp_core
-python3 tools/build.py --target mp_core --toolchain <SN-ee-gcc-dir> --runner <wibo>
+python3 tools/build.py --target mp_core --toolchain "$UYA_TOOLCHAIN" --runner "$UYA_RUNNER" \
+    --ee29 "$UYA_EE29" --ee296 "$UYA_EE296" --eeas "$UYA_EEAS"
 python3 tools/port_verify.py --target mp_core
 ```
 
-On Windows run `make check-mp_core` with the SN make and tool settings described in
-[building.md](building.md). On PAL, `setup_asm.py --target all` also sets up this target
+Set the same toolchain variables as for the main executable and level 39.
+The Sony 2.96 compiler and 2.10 assembler need a Linux environment or their
+platform wrappers. On Windows the complete toolchain can run under WSL.
+On PAL, `setup_asm.py --target all` also sets up this target
 when the loader is present. The full build includes it once set up.
 
 | Comparison | SHA-1 |
@@ -102,16 +114,59 @@ when the loader is present. The full build includes it once set up.
 | Rebuilt ELF in `build/mp_core/mp_core.bin` | `9ba8c749b45e1c512c3318d8620f389b1d10c595` |
 | Loader records reconstructed from that ELF | `ab3b93c1291ec9b844bf22bd52c8907ce2d84eee` |
 
-The first split spans the 16 DME receive callbacks in `core.text` from `0x198A38` to
-`0x199050` (exclusive). Channels 1–4 and 6–15 compile from [one C file](../../src/mp_core/198A38.c).
-Channels 0 and 5 still use `INCLUDE_ASM`. The linker takes the ranges before and after the
-split from the local disc. The shared PAL and NTSC-U reports exclude this program until
-its remaining code is catalogued. Use `tools/pr_check.py --target mp_core` for the split.
+Both EE sections now build from source files. The linker places `core.text`
+at `0x118E80` and `.text` at `0x27B100`. Their end addresses are `0x19D550` and
+`0x2A0A38` (exclusive). Code still under `INCLUDE_ASM` comes from the player's
+disc. `TEXT_FILL` preserves the original linker fill between objects. The
+provisional entry list includes linker remnants. The signed and unsigned
+conversion helpers, software floating-point code and exception support in
+[`src/mp_core/libgcc`](../../src/mp_core/libgcc) share the GCC sources
+and license notices described in [the libgcc notes](../../src/libgcc/README.md).
+The frame unwinder's 47-entry switch table is built from C and linked into
+`core.rdata` by `tools/core_rodata.py`. The `.text` unit's switch tables and other
+read-only data are in `.data` (`0x278480`, file `0x17A400`), which with the three
+`lvl` vtables after it is the splat data segment `data`, up to `.text`. The same tool
+cuts it around each C file's read-only data, so a `.text` switch function can be C
+like a core one (`func_00298A18`). Use
+`tools/pr_check.py --target mp_core` for local counts and
+`tools/port_verify.py --target mp_core` to check placement. The two-disc
+reports keep their existing scope while the boundaries are being reviewed.
+
+When a linker prefix shares a symbol with the following function, inspect
+the original call targets and the instruction pairs before splitting it.
+Run `python3 tools/split_remnant_prefix.py --target mp_core` for candidates.
+The split at 0029AEA8 needs manual inspection because the assembler listing
+represents the preceding store as a word directive. Keep the prefix as a
+`LINKER_REMNANT` and use `TEXT_FILL` for linker fill, in words. Regenerate
+assembly, refresh declarations and compare both hashes after a split.
+
+The [DME transport](../../src/mp_core/14AB38.c) registers handlers with the
+four-argument receive signature. The [session update](../../src/mp_core/1959F8.c)
+handles client updates and the periodic player and world reports.
+The [sixteen map relays](../../src/mp_core/198A38.c) handle channels 0-15.
+The [four room callbacks](../../src/mp_core/19A460.c) handle channels 16-19.
+They share the [network and settings layouts](../../include/structs/mp_net.h).
 
 The dispatcher at `0x152FB8` puts the body pointer in `a3` before calling the relay.
 Although the relay does not read the body, the map callback needs that fourth argument.
 Channel 9 (`func_00198D98`) also updates the per-slot state time and the host timer.
-The host test exercises argument forwarding independently of the byte comparison.
+The host tests exercise the callbacks, room admission, slot updates, player voice
+indicators and the motion queue across four sequence cycles, without a server.
+The transport unit groups related client, session and polling routines
+so that Sony's compiler can see the definitions of its local calls. Keeping
+these definitions together reproduces the original branch delay slots.
+The queue test exercises DME's allocation and shutdown functions. It simulates
+a failure at each of the four allocations and checks the returned status, the
+disabled dispatcher and the explicit cleanup of earlier allocations. The test
+then registers channel 9 and dispatches 1,024 states plus 1,023 duplicate
+messages through `0x00152FB8`, `0x00198D98`, `0x0019AF90` and
+`0x0019B478` together. Run `python3 -m unittest discover -s tests -p test_mp_core.py`.
+
+The message handlers at `0x0017FFC8` through `0x00182610` use Sony's 2.96 compiler.
+Their registration order is explicit in `func_00182610`. A size-only handler still
+has the same four arguments as a handler that consumes a reply. The decompilation
+keeps the fourth argument even when the original code simply passes the register
+through to the map callback.
 
 ## Adding a program
 

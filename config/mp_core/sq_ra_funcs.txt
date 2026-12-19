@@ -1,1 +1,11 @@
-# The receive callbacks save $ra with sd.
+# The original SN assembler saves these registers in quadword slots.
+func_00194768
+func_00196380
+func_0027F0A8
+func_0027F458
+func_002831A0
+func_00290938
+func_00290AD0
+func_00291330
+func_00292740
+func_0029BD28

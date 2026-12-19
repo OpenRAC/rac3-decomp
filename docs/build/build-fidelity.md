@@ -64,3 +64,15 @@ a file that matches only with other flags than the C on both sides of it may bec
 cut on both sides, when that file starts and ends on 8-aligned functions as an object's code does: the
 original compiled each file with one set of flags, so such code was a file of its own (the maintainer,
 2026-11-19).
+
+A file boundary can change `@ee296` code even when both sides have the same flags. With exceptions
+off, Sony's 2.96 cc1 marks every function it has compiled as one that cannot throw
+(`nothrow_function_p`, `TREE_NOTHROW`), so a later call to it in the same file carries a
+`REG_EH_REGION` note. reorg's liveness scan of a branch's other path (`find_dead_or_set_registers`)
+reads past such a call, and stops at any other call, which `can_throw` reports as able to throw. A
+call to a function of another file, or to one still in `INCLUDE_ASM`, therefore keeps more
+registers live there, and a delay slot the original fills plainly is annulled or left empty in ours
+(`beql` for `beqz`). When a 2.96 function differs only that way and that path starts with a call to
+a C function before it, the two were one file: `159460.c`, `15DC28.c`, `162660.c`, `16F130.c`,
+`175360.c`, `175AD0.c` and `17DA48.c` in mp_core. The flags of a file that holds only `INCLUDE_ASM`
+blocks are a guess, so such a file between two 2.96 files can be one of them.
