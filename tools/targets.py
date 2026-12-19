@@ -203,8 +203,9 @@ TARGETS = {
     ),
 }
 
-# A PAL-only program carried inside the loader. Its core shares addresses with
-# boot_elf. Its provisional boundaries are separate from the two-disc reports.
+# The multiplayer program carried inside the loader (tools/levels.py mp_core_image()). Its core
+# shares addresses with boot_elf. Its paths are PAL's; on NTSC-U its dump is baserom/us/mp_core.elf
+# (config/us/programs.tsv) and src/mp_core's C is checked against it (docs/build/versions.md).
 MP_CORE = Target(
     "mp_core",
     elf="baserom/mp_core.elf",
@@ -293,10 +294,6 @@ DEFAULT = "frontbin"
 
 def get(name=None):
     name = name or os.environ.get("UYA_TARGET") or DEFAULT
-    if name == MP_CORE.name:
-        import version
-        if version.is_us():
-            sys.exit("mp_core is currently available for PAL only")
     if name not in ALL:
         sys.exit(f"unknown target {name!r}; known: {', '.join(EXECUTABLES)}, level_NN ({', '.join(LEVELS)})")
     return ALL[name]

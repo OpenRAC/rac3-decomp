@@ -321,14 +321,15 @@ def elf_sections_of(d):
 
 # the core programs' code sections that hold EE code (.vutext is VU microcode, not counted)
 CORE = {"frontbin": [".text"], "boot_elf": ["core.text", ".text"], "i5bootn": [".text"]}
-# the PAL multiplayer program unpacked from i5bootn (tools/targets.py MP_CORE): counted with the
-# core programs on PAL; the NTSC-U disc has no mp_core target yet
+# the multiplayer program unpacked from i5bootn (tools/targets.py MP_CORE, tools/levels.py
+# mp_core_image()): counted with the core programs on both discs
 MP_CORE = {"mp_core": ["core.text", ".text"]}
+CORE_SECTIONS = dict(CORE, **MP_CORE)
 
 
 def inventory_programs():
-    """{program: [code section]} of the programs config/inventory.tsv lists for this version."""
-    return dict(CORE) if version.is_us() else dict(CORE, **MP_CORE)
+    """{program: [code section]} of the programs config/inventory.tsv lists (both versions)."""
+    return dict(CORE_SECTIONS)
 
 
 def program_sections(program, path, code_names):
@@ -368,16 +369,24 @@ MEM = {0x1A, 0x1B, 0x1E, 0x1F, *range(0x20, 0x30), 0x31, 0x36, 0x37, 0x39, 0x3E,
 RESIDENT_END = 0x1D5680
 
 
-def identity(b, address=0):
+def resident_end(program):
+    """The end of the code and data PROGRAM shares with every program at the same addresses:
+    RESIDENT_END for boot_elf and the programs that replace its upper memory, 0 for mp_core, a
+    program of its own whose engine core sits at other addresses on each disc."""
+    return 0 if program == "mp_core" else RESIDENT_END
+
+
+def identity(b, address=0, resident_to=RESIDENT_END):
     """The words of one function with only its address fields masked: jump targets, the high
     half of a RAM address (lui), $gp offsets and the offsets on a register that holds an address.
     Every other immediate is compared, so two routines that differ in a constant, a stack slot
     or a field offset stay two functions. Jumps and address halves into the resident core are
-    compared too: they are the same in every program. ADDRESS is the function's start."""
+    compared too: they are the same in every program. ADDRESS is the function's start; RESIDENT_TO
+    the end of the resident core (resident_end(): 0 masks every address)."""
     w = list(words(b))
     while w and w[-1] == 0:
         w.pop()
-    hi = RESIDENT_END >> 16
+    hi = resident_to >> 16
     tainted, grew = set(), True
     while grew:
         grew = False
@@ -398,7 +407,7 @@ def identity(b, address=0):
         op, rs, rt, imm = x >> 26, (x >> 21) & 31, (x >> 16) & 31, x & 0xFFFF
         if op in (2, 3):
             target = ((address + 4 * k) & 0xF0000000) | ((x & 0x3FFFFFF) << 2)
-            if not (address and target < RESIDENT_END):
+            if not (address and target < resident_to):
                 x &= 0xFC000000
         elif op == 0x0F:
             resident[rt] = 0x10 <= imm < hi
@@ -416,9 +425,9 @@ def identity(b, address=0):
     return struct.pack("<%dI" % len(out), *out)
 
 
-def fingerprint(b, address=0):
+def fingerprint(b, address=0, resident_to=RESIDENT_END):
     import hashlib
-    return hashlib.sha1(identity(b, address)).hexdigest()[:16]
+    return hashlib.sha1(identity(b, address, resident_to)).hexdigest()[:16]
 
 
 def proven_extents(program):

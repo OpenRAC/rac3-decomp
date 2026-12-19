@@ -13,7 +13,7 @@ knows them too:
     python3 tools/us_names.py --levels         # config/us/levels/names.tsv
     python3 tools/us_names.py --candidates     # nonmatching/functional.tsv
 
-Columns: program (frontbin, boot_elf, i5bootn), the name as the C writes it, its NTSC-U value,
+Columns: program (frontbin, boot_elf, i5bootn, mp_core), the name as the C writes it, its NTSC-U value,
 and where the value comes from:
 
 - `build`: the NTSC-U build read it from the disc's bytes (the C that uses it builds there);
@@ -52,11 +52,11 @@ import inventory  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "config", "us", "names.tsv")
-PROGRAMS = ("frontbin", "boot_elf", "i5bootn")
+PROGRAMS = ("frontbin", "boot_elf", "i5bootn", "mp_core")
 LINE = re.compile(r"^([A-Za-z_]\w*) = 0x([0-9A-Fa-f]+);$")
 GLOBAL = re.compile(r"\bD_([0-9A-F]{8})\b")
 LEVEL_DATA = 0x1D5680  # the resident core ends here; a level's own data can keep its PAL address too
-GP = 0x1DC8B0  # both discs' $gp in every core program (config/gp.tsv)
+GP = 0x1DC8B0  # both discs' $gp in every core program but mp_core (config/gp.tsv, program_gp())
 STORE_OR_LOAD = inventory.MEM | {0x09}  # loads, stores and addiu: base + offset
 
 HEADER = """\
@@ -90,9 +90,15 @@ def at(img, address, size):
     return None
 
 
-def reached(b, start):
+def program_gp(program, v):
+    """PROGRAM's $gp on disc V: GP, but mp_core's own (level 39's) on each disc."""
+    import gp
+    return gp.gp_of(program, v) if program == "mp_core" else GP
+
+
+def reached(b, start, gp=GP):
     """(instruction index, address) of every address a function's lui/low-half pairs and $gp
-    offsets reach."""
+    (GP) offsets reach."""
     out, hi = [], {}
     for k, (x,) in enumerate(struct.iter_unpack("<I", b)):
         op, rs, rt, imm = x >> 26, (x >> 21) & 31, (x >> 16) & 31, x & 0xFFFF
@@ -102,7 +108,7 @@ def reached(b, start):
             continue
         if op in STORE_OR_LOAD:
             if rs == 28:
-                out.append((k, GP + low))
+                out.append((k, gp + low))
             elif rs in hi:
                 out.append((k, (hi[rs] + low) & 0xFFFFFFFF))
         # a register written by anything else no longer holds a high half
@@ -127,13 +133,14 @@ def pairs(program):
             continue
         size = int(c[4])
         a, b = at(pal, int(m.group(1), 16), size), at(us, int(c[3], 16), size)
-        if a is None or b is None or inventory.identity(a) != inventory.identity(b):
+        resident = inventory.resident_end(program)
+        if a is None or b is None or inventory.identity(a, 0, resident) != inventory.identity(b, 0, resident):
             continue
-        ra, rb = reached(a, 0), reached(b, 0)
+        ra, rb = reached(a, 0, program_gp(program, "pal")), reached(b, 0, program_gp(program, "us"))
         if [k for k, _ in ra] != [k for k, _ in rb]:
             continue
         for (_, p), (_, u) in zip(ra, rb):
-            if p >= inventory.RESIDENT_END:
+            if p >= inventory.resident_end(program):
                 votes[p][u] += 1
     return {p: c.most_common(1)[0][0] for p, c in votes.items() if len(c) == 1}
 
@@ -148,7 +155,7 @@ def used(program):
             for f in files:
                 if f.endswith(".c"):
                     for m in GLOBAL.finditer(open(os.path.join(d, f), errors="replace").read()):
-                        if int(m.group(1), 16) >= inventory.RESIDENT_END:
+                        if int(m.group(1), 16) >= inventory.resident_end(program):
                             out.add(m.group(0))
     return out
 

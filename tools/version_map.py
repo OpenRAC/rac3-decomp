@@ -55,16 +55,21 @@ import memo  # noqa: E402
 import version  # noqa: E402
 
 MAP = version.cfg("map.tsv", v="us")
-CORE = ("frontbin", "boot_elf", "i5bootn")
+CORE = ("frontbin", "boot_elf", "i5bootn", "mp_core")
 FINAL = ("C", "ASM_FUNC", "LINKER_REMNANT", "DNAS_KEY_TABLE")
 HEAD = """# PAL's functions on the NTSC-U disc (tools/version_map.py --write; docs/build/versions.md): PAL name,
-# program (frontbin, boot_elf, i5bootn or levels), NTSC-U name, NTSC-U place (level:address or
+# program (frontbin, boot_elf, i5bootn, mp_core or levels), NTSC-U name, NTSC-U place (level:address or
 # address), size, PAL state, status on NTSC-U (match, nomatch, asm, near; differs: no function has
 # the same code, the NTSC-U name is the function in its place, whose C goes in src/us/; none; us-only:
 # an NTSC-U function no PAL function pairs with, PAL name and state "-"), closeness
 # (percent), source hash (its file and flags line, for --check).
 """
-RESIDENT_END = 0x1D5680          # below: the engine core, the same on both discs
+RESIDENT_END = 0x1D5680          # below: the engine core, the same on both discs (not mp_core's: resident_end())
+
+
+def resident_end(program):
+    """inventory.resident_end(): 0 for mp_core, whose engine core sits at other addresses on each disc."""
+    return 0 if program == "mp_core" else RESIDENT_END
 
 
 # --- reading the tables ---------------------------------------------------------------------
@@ -179,11 +184,11 @@ class UsNames:
                 return None       # another copy of the data; read its address from retail
             # Resident function and jump-table aliases and story $gp slots name fixed addresses.
             a = int(m.group(3), 16) if m.group(2) != "func_L" else None
-            return a if a is not None and a < RESIDENT_END else None
+            return a if a is not None and a < resident_end(self.program) else None
         fe = name.startswith("fe_")
         base = name[3:] if fe else name
         m = re.match(r"^(?:D|func|jtbl)_([0-9A-F]{8})$", base)
-        if m and int(m.group(1), 16) < RESIDENT_END:
+        if m and int(m.group(1), 16) < resident_end(self.program):
             return int(m.group(1), 16)
         if self.number is None:
             r = self.m.by_pal.get((self.program, base))
@@ -476,7 +481,7 @@ def counterpart_flags(program, us_name):
         e = level_tree.source_entries().get(r["pal"])
         return level_tree.read_parts().get(e[0]) if e else None
     import targets
-    t = targets.TARGETS[program]
+    t = targets.EXECUTABLES[program]
     best = None
     with open(t.path("parts")) as fh:
         for line in fh:
@@ -522,7 +527,7 @@ def proven(program):
             if words(secs, a + k, st[2]) == words(pal_secs, st[3], st[2]):
                 out[a + k] = a + k + st[2]
         for (prog, _), (kind, _, size, addr) in states.items():
-            if prog == program and kind == "C" and size and addr < RESIDENT_END:
+            if prog == program and kind == "C" and size and addr < resident_end(program):
                 w = words(secs, addr, size)
                 if w is not None and w == words(pal_secs, addr, size):
                     out.setdefault(addr, addr + size)
@@ -536,7 +541,7 @@ def proven(program):
                 by_end.setdefault(addr + size, []).append((kind, addr, size))
         twinned = {r["pal"] for r in Map().rows if r["program"] == program and r["place"] != "-"}
         for (prog, pname), (kind, _, size, addr) in states.items():
-            if prog != program or kind != "C" or not size or addr < RESIDENT_END or pname in twinned:
+            if prog != program or kind != "C" or not size or addr < resident_end(program) or pname in twinned:
                 continue
             for gap in (0, 4):
                 prev = [p for p in by_end.get(addr - gap, []) if p[0] == "LINKER_REMNANT"]
@@ -556,12 +561,63 @@ def proven(program):
                     a = hits[0] + (addr - paddr)
                     out.setdefault(a, a + size)
                 break
+        if program == "mp_core":
+            for a, end in shifted_extents(program, secs, pal_secs, states).items():
+                out.setdefault(a, end)
     for r in Map().rows:
         # a twin, or a counterpart PAL's C checks MATCH at (the inventory cut it otherwise)
         ok = r["status"] == "match" or r["status"] == "differs" and r["closeness"] == 100.0
         if r["program"] == program and ok and r["state"] == "C" and ":" not in r["place"]:
             a = int(r["place"], 16)
             out[a] = a + r["size"]
+    return out
+
+
+def shifted_extents(program, secs, pal_secs, states):
+    """{start: end} on NTSC-U of PAL functions of PROGRAM (mp_core) whose source is C or ASM_FUNC
+    (PAL's inventory cut them where their source entries start and end) found at their PAL place
+    moved by the distance of the code around them. mp_core is one link on both discs, its
+    functions in the same order; where NTSC-U's cut does not find a function PAL's C proves (a
+    wrapper only a tail call reaches, a function after a linker remnant of its own), no twin can
+    prove it either. The anchors are the functions whose code (inventory.identity(), every address
+    masked) occurs once in each disc's section, kept in order (level_catalogue.lis()); such a PAL
+    function between two anchors moved by one distance starts there on NTSC-U when the code there,
+    of its size, has its identity."""
+    import bisect
+    import inventory as inv
+    import level_catalogue as lc
+    resident = inv.resident_end(program)
+    out = {}
+
+    def words(ss, a, n):
+        for _, base, d, _ in ss:
+            if base <= a and a + n <= base + len(d):
+                return d[a - base:a - base + n]
+    for section in inv.CORE_SECTIONS[program]:
+        try:
+            pal_items = section_items(program, section, "pal")
+            us_items = section_items(program, section, "us")
+        except (KeyError, StopIteration, OSError):
+            continue
+        keys = collections.Counter(k for _, k in pal_items)
+        ukeys = collections.Counter(k for _, k in us_items)
+        upos = {k: a for a, k in us_items if ukeys[k] == 1}
+        anchors = lc.lis(sorted((a, upos[k]) for a, k in pal_items if keys[k] == 1 and k in upos))
+        starts = [a for a, _ in anchors]
+        lo_sec, hi_sec = next((b, b + len(d)) for n, b, d, _ in pal_secs if n == section)
+        for (prog, _), (kind, _, size, addr) in states.items():
+            if prog != program or kind not in ("C", "ASM_FUNC") or not size or not lo_sec <= addr < hi_sec:
+                continue
+            i = bisect.bisect_right(starts, addr) - 1
+            j = bisect.bisect_left(starts, addr + size)
+            if i < 0 or j >= len(anchors):
+                continue
+            delta = anchors[i][1] - anchors[i][0]
+            if anchors[j][1] - anchors[j][0] != delta:
+                continue
+            pal_b, us_b = words(pal_secs, addr, size), words(secs, addr + delta, size)
+            if pal_b and us_b and inv.identity(pal_b, 0, resident) == inv.identity(us_b, 0, resident):
+                out[addr + delta] = addr + delta + size
     return out
 
 
@@ -602,7 +658,7 @@ def file_hashes():
     import srcfiles as sf
     import targets
     for name in CORE:
-        t = targets.TARGETS[name]
+        t = targets.EXECUTABLES[name]
         with open(t.path("parts")) as fh:
             flags = [l for l in fh if l.strip() and not l.startswith("#")]
         for rel, start in sf.read_file_list(t.path("files")):
@@ -623,7 +679,7 @@ def pal_states():
     out = {}
     inv = inventory.read_inventory(version.cfg("inventory.tsv", v="pal"))
     for name in CORE:
-        for rel, (u, fns) in progress.core_functions(targets.TARGETS[name], inv).items():
+        for rel, (u, fns) in progress.core_functions(targets.EXECUTABLES[name], inv).items():
             for f in fns:
                 out[(name, f["name"])] = (f["kind"], rel, f["size"], f["addr"])
     # second entries: an INCLUDE_ASM source entry inside another function (src/ splits a function
@@ -655,7 +711,7 @@ def entries_of(program):
     """[(address, kind, file)] of a core program's source entries, in address order (PAL)."""
     import progress
     import targets
-    return [(a, k, rel) for rel, u, a, k in progress.entries(targets.TARGETS[program])]
+    return [(a, k, rel) for rel, u, a, k in progress.entries(targets.EXECUTABLES[program])]
 
 
 def covered(program, addr, size, es=None):
@@ -688,7 +744,7 @@ def section_items(program, section, v):
     for sec, a, n, kind in rows:
         if sec == section:
             body = data[a - base:a - base + n]
-            out.append((a, (inv.fingerprint(body, a), n)))
+            out.append((a, (inv.fingerprint(body, a, inv.resident_end(program)), n)))
     return out
 
 
@@ -698,8 +754,13 @@ def core_twins():
     import level_catalogue as lc
     out = {}
     for program in CORE:
-        for section in inv.CORE[program]:
+        for section in inv.CORE_SECTIONS[program]:
             pairs = align(section_items(program, section, "pal"), section_items(program, section, "us"))
+            if program == "mp_core":
+                # one link on both discs, its functions in the same order: a copy of repeated code
+                # align() pairs out of that order (a far-away stub with the same masked code) is not
+                # its twin
+                pairs = dict(lc.lis(sorted(pairs.items())))
             for a, b in pairs.items():
                 out[(program, a)] = b
     return out
@@ -864,7 +925,7 @@ def counterparts(states, ct, lt, documented=()):
     pal_inv = inv.read_inventory(version.cfg("inventory.tsv", v="pal"))
     us_inv = inv.read_inventory(version.cfg("inventory.tsv", v="us"))
     for program in CORE:
-        for section in inv.CORE[program]:
+        for section in inv.CORE_SECTIONS[program]:
             po = ["func_%08X" % a for sec, a, n, k in pal_inv[program] if sec == section]
             uo = ["func_%08X" % a for sec, a, n, k in us_inv[program] if sec == section]
             usize = {"func_%08X" % a: n for sec, a, n, k in us_inv[program] if sec == section}
@@ -1097,7 +1158,7 @@ def ps2as(program, rel):
     """True when the PAL core file `rel` is compiled with @ps2as (its text_parts.txt line)."""
     import srcfiles as sf
     import targets
-    t = targets.TARGETS[program]
+    t = targets.EXECUTABLES[program]
     start = dict(sf.read_file_list(t.path("files"))).get(rel)
     with open(t.path("parts")) as fh:
         for line in fh:
@@ -1356,7 +1417,7 @@ def write(a):
     if last and not a.pairs_only:
         import targets
         def obj(r):
-            t = targets.TARGETS[r["program"]]
+            t = targets.EXECUTABLES[r["program"]]
             u = t.unit_for(int(r["pal"][5:], 16))
             return os.path.join(ROOT, t.workdir(u), os.path.splitext(os.path.basename(r["rel"]))[0] + ".o")
         todo = [r for r in last if os.path.exists(obj(r))]

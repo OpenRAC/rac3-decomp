@@ -8,7 +8,7 @@
 It needs no game data or toolchain: everything comes from src/ and three committed tables made
 from the binaries:
 
-  config/inventory.tsv          every function of the core programs, the PAL multiplayer program
+  config/inventory.tsv          every function of the core programs, the multiplayer program
                                 mp_core included (tools/inventory.py)
   config/frontend_pairs.tsv     boot_elf's front-end functions that are frontbin's (tools/level_catalogue.py)
   config/levels/functions.tsv   every distinct level function and its places (tools/level_catalogue.py)
@@ -254,6 +254,7 @@ def report_us():
     inv = inventory.read_inventory(version.cfg("inventory.tsv", v="us"))
     pairs = lc.read_pairs(version.cfg("frontend_pairs.tsv", v="us"))
     level_rows = lc.read_catalogue(version.cfg("levels", "functions.tsv", v="us"))
+    programs = {name: targets.EXECUTABLES[name] for name in inventory.inventory_programs() if name in inv}
     supplemented = {row["us"] for pal in m.supplemental for row in m.level_pair_rows(pal)}
     level_targets = {name: {levels.target_name(n) for n, _ in places}
                      for name, _, _, _, _, places in level_rows if name in supplemented}
@@ -265,7 +266,7 @@ def report_us():
             supplemental_carries[pal] = c_objects.carried_level_targets(built.get(("levels", pal)), expected)
     best = {}                      # (program, NTSC-U name) -> (done, fuzzy, kind, PAL file stem)
     pal_files = {}
-    for name, t in targets.TARGETS.items():
+    for name, t in programs.items():
         for rel, u, a, k in entries(t):
             pal_files[(name, a)] = (rel, u)
     for r in m.rows:
@@ -293,7 +294,7 @@ def report_us():
             best[key] = (done, fuzzy, kind if done else "INCLUDE_ASM", r["pal"] if r["pal"] != "-" else None)
     units, cats, table = [], [], []
     per = {}
-    for name, t in targets.TARGETS.items():
+    for name, t in programs.items():
         files = sorted((a, rel, u) for (p, a), (rel, u) in pal_files.items() if p == name)
         starts = [f[0] for f in files]
         fns = {}
@@ -327,7 +328,7 @@ def report_us():
                 drop["frontbin"].add(fb_name)
             else:
                 drop["boot_elf"].add(be_name)
-    for name, t in targets.TARGETS.items():
+    for name, t in programs.items():
         program = []
         for (uname, src, sec_unit), fns in sorted(per[name].items()):
             fns = [f for f in fns if f["name"] not in drop.get(name, ())]

@@ -204,7 +204,7 @@ class WholeCoreFileTest(unittest.TestCase):
                                  workdir=lambda u: "build/i5bootn/src/i5bootn")
         program_targets = dict.fromkeys(c_objects.CORE, target)
         built = {key: "standalone.o"} if standalone_size is not None else {}
-        with patch.object(targets, "TARGETS", program_targets), \
+        with patch.object(targets, "EXECUTABLES", program_targets), \
                 patch.object(srcfiles, "read_file_list", return_value=[(self.source, self.start)]), \
                 patch.object(version_map, "Map", return_value=SimpleNamespace(by_pal={key: row}, rows=rows)), \
                 patch.object(version_map, "pal_states", return_value={key: ("C", self.source, size, address)}), \

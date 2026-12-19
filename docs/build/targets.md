@@ -132,7 +132,11 @@ like a core one (`func_00298A18`). Use
 `tools/port_verify.py --target mp_core` to check placement. The PAL report
 (`progress/report.json`) counts `mp_core` as a core program: its rows in
 `config/inventory.tsv` come from `tools/inventory.py --program mp_core --write`.
-The NTSC-U report has no `mp_core` yet.
+The NTSC-U disc's `I5BOOTN.ELF` carries its own build of the program:
+`tools/levels.py --version us dump` writes `baserom/us/mp_core.elf`, `tools/asm_build.py
+--version us` builds it, and src/mp_core's C is checked against it and counted in the NTSC-U
+report (`progress/us/report.json`), as for the other core programs
+([versions.md](versions.md), "The multiplayer program").
 
 When a linker prefix shares a symbol with the following function, inspect
 the original call targets and the instruction pairs before splitting it.

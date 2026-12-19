@@ -163,7 +163,7 @@ def read_programs(iso_path=ISO):
 
 # --- the core programs ----------------------------------------------------------------
 
-CORE_PROGRAMS = ("frontbin", "boot_elf", "i5bootn")
+CORE_PROGRAMS = ("frontbin", "boot_elf", "i5bootn", "mp_core")
 # boot_elf.elf's sections (the loader's payload has them in this order): name, flags, alignment.
 # Wrench writes them so; tools/levels.py dump reproduces its file byte for byte (docs/build/targets.md).
 BOOT_SECTIONS = [(".reginfo", 0x0, 4), (".vutext", 0x6, 16), ("core.text", 0x6, 64), ("core.data", 0x3, 128),
@@ -256,28 +256,43 @@ def boot_elf_image(entry, sections):
     return bytes(image)
 
 
-def mp_core_image(loader):
-    """Build the PAL multiplayer ELF from I5BOOTN's own compressed records."""
-    import targets
+# The multiplayer program I5BOOTN.ELF carries WAD-compressed, per disc: SHA-1s of the loader,
+# of its unpacked payload (the program as the disc stores it) and of mp_core_image()'s ELF.
+MP_CORE_SHA1 = {
+    "pal": ("c1166658edad1b6b04b7671af77fff53f2560e71", "ab3b93c1291ec9b844bf22bd52c8907ce2d84eee",
+            "9ba8c749b45e1c512c3318d8620f389b1d10c595"),
+    "us": ("71f3ecfc54c3d24d1475ef9efe8228fbfe59d65f", "944590a632c4210cd3c3068c405dbe256f864070",
+           "fffadb1f90fa9361bdb4901b787f13ec334d5f3e"),
+}
+
+
+def mp_core_image(loader, v=None):
+    """The multiplayer ELF (boot_elf_image()'s layout) from I5BOOTN's own compressed records, for
+    the loader of version V (pal: SCES-52456, us: SCUS-97353)."""
     import unpack_wad
-    if hashlib.sha1(loader).hexdigest() != targets.TARGETS["i5bootn"].sha1:
-        raise ValueError("expected the PAL I5BOOTN.ELF (SCES-52456)")
+    v = v or version.V
+    label = {"pal": "PAL I5BOOTN.ELF (SCES-52456)", "us": "NTSC-U I5BOOTN.ELF (SCUS-97353)"}[v]
+    want_loader, want_payload, want_elf = MP_CORE_SHA1[v]
+    if hashlib.sha1(loader).hexdigest() != want_loader:
+        raise ValueError("expected the %s" % label)
     payload = unpack_wad.decompress(loader, unpack_wad.find_wad(loader))
-    if hashlib.sha1(payload).hexdigest() != targets.MP_CORE.disc_sha1:
-        raise ValueError("unexpected PAL multiplayer payload")
+    if hashlib.sha1(payload).hexdigest() != want_payload:
+        raise ValueError("unexpected multiplayer payload in the %s" % label)
     entry, sections, used = parse_records(payload)
     if used != len(payload) or len(sections) != len(BOOT_SECTIONS):
-        raise ValueError("incomplete PAL multiplayer program")
+        raise ValueError("incomplete multiplayer program in the %s" % label)
     image = boot_elf_image(entry, sections)
-    if records(*read_core_elf(image)) != payload:
+    if records(*read_core_elf(image)) != payload or hashlib.sha1(image).hexdigest() != want_elf:
         raise ValueError("multiplayer ELF does not reproduce the loader records")
     return image
 
 
 def read_core(iso_path=None):
-    """{program: (ELF bytes, the program as the disc stores it, entry)} of the three core programs:
+    """{program: (ELF bytes, the program as the disc stores it, entry)} of the core programs:
 
       - i5bootn: I5BOOTN.ELF in the disc's root, as it is;
+      - mp_core: the multiplayer program I5BOOTN.ELF carries WAD-compressed, unpacked and given
+        boot_elf's ELF headers (mp_core_image());
       - boot_elf: the WAD-compressed payload of the loader SYSTEM.CNF boots (SCES_524.56 /
         SCUS_973.53), unpacked (tools/unpack_wad.py) and given ELF headers (boot_elf_image());
       - frontbin: the front end's program in the MISC wad (the global header of size 0x48 at
@@ -289,6 +304,11 @@ def read_core(iso_path=None):
     with open(iso_path or ISO, "rb") as f:
         i5 = iso_root_file(f, "I5BOOTN.ELF")
         out["i5bootn"] = (i5, i5, struct.unpack_from("<I", i5, 0x18)[0])
+        try:
+            mp = mp_core_image(i5)
+        except ValueError as exc:
+            sys.exit("mp_core: %s" % exc)
+        out["mp_core"] = (mp, records(*read_core_elf(mp)), struct.unpack_from("<I", mp, 0x18)[0])
         loader = iso_root_file(f, version.disc_id())
         payload = unpack_wad.decompress(loader, unpack_wad.find_wad(loader))
         ep, secs, used = parse_records(payload)
@@ -307,8 +327,9 @@ def read_core(iso_path=None):
         if any(raw[used:]) or len(secs) != len(SECTIONS):
             sys.exit("frontbin has an unexpected layout")
         out["frontbin"] = (write_elf(ep, secs, lead_zero=True), raw[:used], ep)
+    out["mp_core"] = out.pop("mp_core")
     for name, (elf, raw, _) in out.items():
-        if name == "boot_elf":
+        if name in ("boot_elf", "mp_core"):
             back = records(*read_core_elf(elf))
         elif name == "frontbin":
             back = program_of_elf(elf)
@@ -332,7 +353,8 @@ def read_core_elf(data):
 
 PROGRAMS_HEAD = """# The core programs on this disc (tools/levels.py dump): program, the ELF tools/levels.py dump
 # writes, SHA-1 of that ELF, SHA-1 of the program as the disc stores it (boot_elf: the loader's
-# payload unpacked; i5bootn: the file itself), entry point, code sections (name:address:size).
+# payload unpacked; mp_core: the payload I5BOOTN.ELF carries, unpacked; i5bootn: the file itself),
+# entry point, code sections (name:address:size).
 """
 
 
@@ -362,14 +384,14 @@ def dump_core(write=True):
         h = hashlib.sha1(elf).hexdigest()
         if not version.is_us():
             import targets
-            if h != targets.TARGETS[name].sha1:
-                sys.exit("%s: the dump's SHA-1 is %s, tools/targets.py has %s" % (name, h, targets.TARGETS[name].sha1))
+            if h != targets.EXECUTABLES[name].sha1:
+                sys.exit("%s: the dump's SHA-1 is %s, tools/targets.py has %s" % (name, h, targets.EXECUTABLES[name].sha1))
         if write and not (os.path.exists(path) and open(path, "rb").read() == elf):
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "wb") as f:
                 f.write(elf)
         import inventory
-        code = [(s, a, len(b)) for s, a, b, _ in inventory.elf_sections_of(elf) if s in inventory.CORE[name]]
+        code = [(s, a, len(b)) for s, a, b, _ in inventory.elf_sections_of(elf) if s in inventory.CORE_SECTIONS[name]]
         rows.append((name, os.path.relpath(path, ROOT), h, hashlib.sha1(raw).hexdigest(), ep, code))
         print("%s: %s, sha1 %s" % (name, os.path.relpath(path, ROOT) if write else "checked", h))
     return rows

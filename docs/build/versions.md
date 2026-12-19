@@ -16,7 +16,7 @@ kept apart:
 
 | | PAL | NTSC-U |
 | --- | --- | --- |
-| dumps (never committed) | `baserom/{frontbin,boot_elf,i5bootn}.elf`, `baserom/levels/` | `baserom/us/...`, `baserom/us/levels/` |
+| dumps (never committed) | `baserom/{frontbin,boot_elf,i5bootn,mp_core}.elf`, `baserom/levels/` | `baserom/us/...`, `baserom/us/levels/` |
 | program tables | `tools/targets.py`, `config/levels/levels.tsv` | `config/us/programs.tsv`, `config/us/levels/levels.tsv` |
 | function tables | `config/inventory.tsv`, `config/frontend_pairs.tsv`, `config/levels/functions.tsv` | `config/us/inventory.tsv`, `config/us/frontend_pairs.tsv`, `config/us/levels/functions.tsv` |
 | the catalogue's exceptions (by hand) | `config/levels/boundaries.tsv` | `config/us/levels/boundaries.tsv` |
@@ -27,15 +27,18 @@ kept apart:
 
 ## The NTSC-U disc
 
-    python3 tools/levels.py --version us dump      # baserom/us/: the three core programs and the 51 levels
+    python3 tools/levels.py --version us dump      # baserom/us/: the four core programs and the 51 levels
     python3 tools/levels.py --version us config    # config/us/programs.tsv, config/us/levels/levels.tsv
 
 `dump` reads everything straight from the ISO (no Wrench unpack) and checks that each ELF
 converts back to the disc's bytes; it does the same for PAL, where it reproduces Wrench's
-`frontbin.elf`, `boot_elf.elf` and `i5bootn.elf` byte for byte (their SHA-1s in
+`frontbin.elf`, `boot_elf.elf`, `i5bootn.elf` and `mp_core.elf` byte for byte (their SHA-1s in
 `tools/targets.py`):
 
 - `i5bootn`: `I5BOOTN.ELF` in the disc's root, as it is;
+- `mp_core`: the multiplayer program `I5BOOTN.ELF` carries WAD-compressed (18 section records),
+  unpacked and given `boot_elf`'s ELF headers by `levels.mp_core_image()`, which checks the
+  loader's, the payload's and the ELF's SHA-1s of each disc (`levels.MP_CORE_SHA1`);
 - `boot_elf`: the loader `SYSTEM.CNF` boots (`SCUS_973.53` / `SCES_524.56`) carries the main
   program WAD-compressed in its `.rodata`; `tools/unpack_wad.py` unpacks it (18 section
   records) and `levels.boot_elf_image()` gives it Wrench's ELF headers;
@@ -48,10 +51,28 @@ converts back to the disc's bytes; it does the same for PAL, where it reproduces
 | `frontbin` | `3bc94ee895e4b4af9b5602a229af599c1103b542` | `.text` `0x37D100`, 0x6FCF8 bytes |
 | `boot_elf` | `487975305f8a263c750dfede50391b575ed07835` | `core.text` `0x116F80` (0x264A0), `.text` `0x381180` (0x71438) |
 | `i5bootn` | `71f3ecfc54c3d24d1475ef9efe8228fbfe59d65f` | `.text` `0x800000`, 0x4FD8 bytes |
+| `mp_core` | `fffadb1f90fa9361bdb4901b787f13ec334d5f3e` (payload `944590a632c4210cd3c3068c405dbe256f864070`) | `core.text` `0x118E80` (0x84810), `.text` `0x27B200` (0x257C8) |
 
 NTSC-U has 51 levels: PAL's 49 and two more split-screen multiplayer maps, 54 (Metropolis) and 55
 (Blackwater City), builds of 44 and 45 linked 0x11000 higher, as 50-53 are of 40-43. Their code is
 44's and 45's: they add no distinct function.
+
+### The multiplayer program
+
+`mp_core` ([targets.md](targets.md)) is on both discs, inside each `I5BOOTN.ELF`. Its engine core
+is its own: unlike boot_elf's (below `0x1D5680`, the same on both discs), it sits at other addresses
+on each disc, so nothing in it is resident (`inventory.resident_end("mp_core")` is 0): its twins are
+paired with every address masked, a name in its C is read at its twin's NTSC-U place, and its `$gp`
+is its own (`.reginfo`: `0x247FC0` on PAL, `0x248140` on NTSC-U, level 39's). It is one link on
+both discs, its functions in the same order, so `version_map.core_twins()` keeps only twins in that
+order (a stub with the same masked code far away is not one), and NTSC-U's cut takes the extents of
+PAL's C and ASM_FUNC functions found at their PAL place moved by the distance of the code around
+them (`version_map.shifted_extents()`): where only a tail call reaches a wrapper, or a function
+follows a linker remnant of its own, NTSC-U's cut alone would keep two functions as one.
+Four pairs whose masked code is the same differ in a constant or field offset
+(`config/us/distinct_core_pairs.tsv`). Its rows in config/us/inventory.tsv come from
+`tools/inventory.py --version us --program mp_core --write`, run until it and the map no longer
+change (each reads the other).
 
 Level 39 functions compiled with Sony's 2.96-ee compiler can need earlier
 definitions in the same PAL build run. `check.py --version us --whole-level`
@@ -72,17 +93,17 @@ table against retail before the NTSC-U build uses the object.
 
 ### Building it
 
-    python3 tools/asm_build.py --version us -P 16      # 54 targets: MATCH for each
+    python3 tools/asm_build.py --version us -P 16      # 55 targets: MATCH for each
 
 The NTSC-U programs are built from assembly alone (`tools/asm_build.py`, rac-deadlocked-decomp's
 `asm_programs.py` and `build_levels.py` applied to this game): one `.s` per function from the
 committed function tables, assembled in parts of about 8 KB that no branch crosses with
 binutils 2.10-ee (`sn-prodg-24-ee`, native on Linux; `--bin`), linked at their addresses, written
-back into the dump's ELF and the disc's program format, and compared with both SHA-1s. All 54
-targets (frontbin, boot_elf, i5bootn and the 51 levels) match. The words the assembler does not
+back into the dump's ELF and the disc's program format, and compared with both SHA-1s. All 55
+targets (frontbin, boot_elf, i5bootn, mp_core and the 51 levels) match. The words the assembler does not
 give back as they are (VU0 macro instructions, COP0 moves, data among code) are found by the
-build itself (`--rounds`) and written as `.word`. `--version pal` builds PAL the same way, as a
-check of its dumps and tables; PAL's real build is still `tools/build.py`.
+build itself (`--rounds`) and written as `.word`. `--version pal` builds PAL the same way (53 targets, mp_core
+included), as a check of its dumps and tables; PAL's real build is still `tools/build.py`.
 
 ### With the shared C
 
@@ -135,7 +156,11 @@ The NTSC-U programs are built from src/'s C and assembly, as PAL's are:
    build reads them (`tools/level_symbols.py`'s `derive()`): every word without a relocation must
    be the disc's, each relocation gives its name's value, a name gets one value per program, a
    function's name the address of its NTSC-U twin. A function that disagrees stays assembly and
-   the build says why.
+   the build says why. A core function whose block's object has linker fill before it
+   (`TEXT_FILL`, mp_core) is linked as the function alone (`c_function_slice`, the compiler's
+   extent of it): the disc has the fill right after the code before it. A C object may start
+   inside an inventory function: mp_core's `src/mp_core/1532F8.c` starts with the linker remnant
+   the inventory keeps with the function before it.
 3. A core function whose block does not reproduce alone (a block of several functions such as
    libgcc's, an `@ps2as` file's slices, data of its own) is built the way PAL's build builds it:
    `c_objects.py` takes the PAL build's own object of its whole file (build/.../src/<unit>/
@@ -152,7 +177,7 @@ The NTSC-U programs are built from src/'s C and assembly, as PAL's are:
    existing flags and keep the function's symbol range and relocations. The checker
    verifies the slice at every NTSC-U placement. This path requires a complete C
    owner and rejects allocated data and relocations that depend on the rest of its text.
-4. Each of the 54 programs must still equal the disc byte for byte: all 54 do.
+4. Each of the 55 programs must still equal the disc byte for byte: all 55 do.
 5. `--collect` writes config/us/built.tsv: per function, the programs that build it from C, and
    where it stays assembly and why. The NTSC-U report counts a C function as final only when every
    program that has it builds it from C, so its exact figure is a full build's, as PAL's is.
@@ -347,7 +372,7 @@ same order at its two NTSC-U placements. These predecessors retain their separat
   NTSC-U build.
 
 Before every push, after any change to `src/`, on a Linux machine with both discs' dumps and the
-toolchains (it builds the 54 NTSC-U programs with the C):
+toolchains (it builds the 55 NTSC-U programs with the C):
 
     TOOLCHAINS=~/Projects/RAC/rac3-toolchains JOBS=32 sh tools/carry_us.sh
 
@@ -369,15 +394,17 @@ level function once however many levels have it.
 
 | | PAL functions / bytes | PAL final | NTSC-U functions / bytes | NTSC-U final | NTSC-U fuzzy |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| frontbin (its own; boot_elf's front end counts here) | 1,665 / 383,852 | 1,391 (51.06%) | 1,650 / 380,356 | 1,369 (50.49%) | 57.25% |
-| boot_elf (engine core and the front-end functions frontbin lacks) | 1,045 / 235,620 | 854 (69.92%) | 1,052 / 238,404 | 827 (66.97%) | 68.71% |
-| i5bootn | 194 / 20,308 | 193 (99.15%) | 191 / 20,316 | 185 (95.20%) | 95.83% |
-| Shared level code | 7,747 / 3,914,160 | 2,518 (6.26%) | 7,728 / 3,883,768 | 2,522 (6.31%) | 6.32% |
-| Level-specific code | 5,513 / 2,993,008 | 237 (0.22%) | 5,601 / 2,986,136 | 237 (0.22%) | 0.22% |
-| **Total** | 16,164 / 7,546,948 | 5,193 (8.38%) | 16,222 / 7,508,980 | 5,140 (8.29%) | 8.69% |
+| frontbin (its own; boot_elf's front end counts here) | 1,878 / 459,616 | 1,878 (100.00%) | 1,865 / 453,900 | 1,865 (100.00%) | 100.00% |
+| boot_elf (engine core and the front-end functions frontbin lacks) | 835 / 159,504 | 835 (100.00%) | 858 / 164,616 | 858 (100.00%) | 100.00% |
+| i5bootn | 194 / 20,308 | 194 (100.00%) | 194 / 20,308 | 194 (100.00%) | 100.00% |
+| mp_core (the multiplayer program) | 3,438 / 689,724 | 3,327 (90.38%) | 3,440 / 689,684 | 3,289 (85.94%) | 89.39% |
+| Shared level code | 7,790 / 3,917,064 | 7,790 (100.00%) | 7,779 / 3,883,004 | 7,779 (100.00%) | 100.00% |
+| Level-specific code | 5,898 / 2,976,576 | 5,898 (100.00%) | 5,916 / 2,959,612 | 5,916 (100.00%) | 100.00% |
+| **Total** | 20,033 / 8,222,792 | 19,922 (99.19%) | 20,052 / 8,171,124 | 19,901 (98.81%) | 99.10% |
 
-(Percentages are of the code bytes; NTSC-U final is what its build makes from C. A snapshot: the
-README has the current figures.)
+(Percentages are of the code bytes; NTSC-U final is what its build makes from C. A snapshot of
+2026-12-19, when mp_core joined the NTSC-U report: the reports in progress/ have the current
+figures. Before it, the NTSC-U report counted 16,612 of 16,612 functions, 7,481,440 bytes.)
 
 **Why the totals differ.** NTSC-U has 58 more functions in 37,968 fewer bytes:
 
@@ -392,6 +419,13 @@ README has the current figures.)
 - *Levels.* 51 levels against 49: 54 and 55 are split-screen builds of 44 and 45 and add no
   distinct function. 14,624 distinct level functions against 14,571: 7,728 shared, 5,601
   level-specific, 1,294 counted with frontbin.
+- *mp_core.* NTSC-U's multiplayer program is cut into 3,440 functions against PAL's 3,438
+  (`core.text` 0x84810 bytes against 0x846D0, `.text` 0x257C8 against 0x25938). Of PAL's 3,440
+  entries (its 3,438 functions and two second INCLUDE_ASM entries), 3,397 have a twin: 2,716 C,
+  all of which check MATCH there (2,710 build from C), 310 ASM_FUNC, 258 linker remnants and 113
+  INCLUDE_ASM. 25 C functions and 10 linker remnants have a counterpart whose bytes differ (four
+  of them in config/us/distinct_core_pairs.tsv), 4 C functions, 1 ASM_FUNC and 3 remnants have
+  none, and 8 NTSC-U functions pair with no PAL function (`us-only`).
 - *Matched.* NTSC-U's exact figure is its build's: a C function counts when every program
   that has it builds it from C (config/us/built.tsv, above). Of PAL's 4,688 final C functions with an NTSC-U twin (counted per
   program: boot_elf's front-end copies too), 4,687 check MATCH there; 1 does not

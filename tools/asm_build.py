@@ -9,7 +9,7 @@ programs: rac-deadlocked-decomp's tools/asm_programs.py and build_levels.py, app
 The PAL build (tools/build.py, tools/build_levels.py) is not this: it builds src/'s C with splat's
 assembly. `--version pal` works too, as a check of PAL's dumps and tables.
 
-Targets: `frontbin`, `boot_elf`, `i5bootn` and `level_NN` for each level of the version
+Targets: `frontbin`, `boot_elf`, `i5bootn`, `mp_core` and `level_NN` for each level of the version
 (config/us/levels/levels.tsv). For each one:
 
   1. its assembly, from the dump (tools/levels.py dump) and the committed function tables
@@ -27,7 +27,7 @@ Targets: `frontbin`, `boot_elf`, `i5bootn` and `level_NN` for each level of the 
   3. ee-ld links every section at its address (build/us/<target>/<target>.ld); the linked
      sections are written back into the dump's ELF layout and into the disc's program format
      (tools/levels.py), and the target prints `MATCH` when both SHA-1s are the dump's
-     (config/us/programs.tsv, config/us/levels/levels.tsv).
+     (config/us/programs.tsv, config/us/levels/levels.tsv; on PAL, tools/targets.py).
 
 When words differ, the first differing word of each section is added to words.txt and the target
 is rebuilt, up to --rounds times. A watchdog (--timeout) stops an assembler that hangs.
@@ -87,8 +87,8 @@ def targets():
             out[name] = ("core", os.path.join(ROOT, row["path"]), row["elf_sha1"], row["disc_sha1"])
     else:
         import targets as tg
-        for name, t in tg.TARGETS.items():
-            out[name] = ("core", t.path("elf"), t.sha1, None)
+        for name, t in tg.EXECUTABLES.items():
+            out[name] = ("core", t.path("elf"), t.sha1, t.disc_sha1 if name == "mp_core" else None)
     for row in levels.read_table():
         out[levels.target_name(row["number"])] = ("level", levels.elf_path(row["number"]), row["elf_sha1"],
                                                   row["overlay_sha1"])
@@ -114,7 +114,7 @@ def sections_of(target, path):
     """(entry, [(name, address, size, type, bytes)]) of a program's dump, in its file's order."""
     data = open(path, "rb").read()
     entry = struct.unpack_from("<I", data, 0x18)[0]
-    if target == "boot_elf":
+    if target in ("boot_elf", "mp_core"):
         _, secs = levels.read_core_elf(data)
         return entry, [(n[0], a, sz, k, b) for n, (a, sz, k, b) in zip(levels.BOOT_SECTIONS, secs)]
     if target == "i5bootn":
@@ -126,7 +126,7 @@ def sections_of(target, path):
 def rebuilt(target, path, entry, secs):
     """(ELF bytes, disc program bytes) for built sections, in the dump's layouts (tools/levels.py)."""
     four = [(a, n, k, b) for _, a, n, k, b in secs]
-    if target == "boot_elf":
+    if target in ("boot_elf", "mp_core"):
         return levels.boot_elf_image(entry, four), levels.records(entry, four)
     if target == "i5bootn":
         data = bytearray(open(path, "rb").read())
@@ -298,8 +298,12 @@ def write_target(target, path, with_c=False):
             os.makedirs(d, exist_ok=True)
             os.makedirs(pd, exist_ok=True)
             starts = function_starts(target, a, n)
-            order = sorted(starts)
             cs = {x: v for x, v in cpieces.items() if a <= x < a + n}
+            # a C object starts a piece of its own even inside an inventory function: a whole
+            # file whose PAL source starts with the linker remnant the inventory keeps with the
+            # function before it (mp_core's src/mp_core/1532F8.c)
+            starts.update({x: "f_%08X" % x for x in cs if x not in starts})
+            order = sorted(starts)
             nxt = {x: next((y for y in order if y >= x + max(4, v[2])), a + n) for x, v in cs.items()}
             within = lambda fa: any(x < fa < x + v[2] for x, v in cs.items())
             funcs, cuts = code_section(a, b, starts, as_words, set(cs) | set(nxt.values()))
@@ -442,6 +446,24 @@ def c_pieces(target, secs):
             if not native:
                 core_readonly.append((name, addr, obj, [name], True))
             continue
+        if level is None and not native and o["defined"].get(name, 0):
+            # the block's object has the linker fill before its function (TEXT_FILL, mp_core),
+            # which the disc has right after the code before it: the function alone, as the
+            # whole file's object has it at its place
+            import c_function_slice
+            from elftools.elf.elffile import ELFFile
+            with open(obj, "rb") as fh:
+                sym = (ELFFile(fh).get_section_by_name(".symtab").get_symbol_by_name(name) or [None])[0]
+            dest = os.path.join(ROOT, build_root(), target, "slices", name + ".o")
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            try:
+                # the compiler's extent of the function: the words after it are the disc's padding
+                c_function_slice.slice_text_function(obj, dest, name, sym["st_size"] if sym else 0)
+            except ValueError as error:
+                dropped.append((addr, name, "its object has fill before it; " + str(error)))
+                continue
+            obj = dest
+            o = ls.read_object(obj)
         sec = next(((base, data) for base, data in code.values() if base <= addr < base + len(data)), None)
         if sec is None or name not in o["defined"]:
             dropped.append((addr, name, "not in a code section, or the object does not define it"))

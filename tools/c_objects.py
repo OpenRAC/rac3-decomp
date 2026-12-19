@@ -80,7 +80,7 @@ import version  # noqa: E402
 
 OUT = version.build("cobj", v="us")
 INDEX = os.path.join(OUT, "index.tsv")
-CORE = ("frontbin", "boot_elf", "i5bootn")
+CORE = ("frontbin", "boot_elf", "i5bootn", "mp_core")
 REUSE = version.build("cobj_reuse", v="us")
 RESULTS = os.path.join(REUSE, "results.tsv")
 KEY_VERSION = "c_objects reuse 2"
@@ -196,7 +196,7 @@ def file_pieces(write=True):
     states = vm.pal_states()
     rows = []
     for program in CORE:
-        t = targets.TARGETS[program]
+        t = targets.EXECUTABLES[program]
         fl = sf.read_file_list(t.path("files"))
         starts = [x for _, x in fl]
         want = set()
@@ -461,7 +461,7 @@ def global_key(a):
     # the source entries of the core programs (version_map.covered())
     for program in CORE:
         h.update(("entries %s\0" % program).encode())
-        h.update(",".join("%X" % e[2] for e in progress.entries(targets.TARGETS[program])).encode())
+        h.update(",".join("%X" % e[2] for e in progress.entries(targets.EXECUTABLES[program])).encode())
     # the toolchain
     for flag in ("toolchain", "runner", "ee29", "ee296", "eeas"):
         value = getattr(a, flag, None)
@@ -496,7 +496,7 @@ class FileInputs:
         self.level_parts, self.us_parts = level_tree.read_parts(), vm.us_parts()
         self.core_parts, self.core_files, self.earlier = {}, {}, {}
         for program in CORE:
-            t = targets.TARGETS[program]
+            t = targets.EXECUTABLES[program]
             lines = []
             for line in open(os.path.join(root, t.path("parts")) if not os.path.isabs(t.path("parts"))
                              else t.path("parts")):
@@ -537,7 +537,7 @@ class FileInputs:
             self._earlier = {}
             for p in CORE:
                 h = hashlib.sha1()
-                for r, _ in sf.read_file_list(targets.TARGETS[p].path("files")):
+                for r, _ in sf.read_file_list(targets.EXECUTABLES[p].path("files")):
                     self._earlier[(p, r)] = h.copy().hexdigest()
                     if os.path.exists(os.path.join(self.root, r)):
                         _, _, chunks = sf.split_file(sf.read_source(r, self.root))
@@ -557,7 +557,7 @@ class FileInputs:
             self._earlier_includes = {}
             for p in CORE:
                 found = frozenset()
-                for r, _ in sf.read_file_list(targets.TARGETS[p].path("files")):
+                for r, _ in sf.read_file_list(targets.EXECUTABLES[p].path("files")):
                     self._earlier_includes[(p, r)] = found
                     path = os.path.join(self.root, r)
                     if os.path.isfile(path):
@@ -664,7 +664,7 @@ class FileInputs:
                 out |= self.scanner.inputs[found]
             if program in CORE and not nat:
                 if program not in self._file_lists:
-                    self._file_lists[program] = [r for r, _ in sf.read_file_list(targets.TARGETS[program].path("files"))]
+                    self._file_lists[program] = [r for r, _ in sf.read_file_list(targets.EXECUTABLES[program].path("files"))]
                 for r in self._file_lists[program]:
                     if r == rel:
                         break
@@ -827,7 +827,7 @@ def global_inputs(a, watch):
     for top in global_tops(a):
         paths += watch.note_tree(top, exclude=[BUILT])
     for program in CORE:
-        paths += [watch.note(os.path.join(ROOT, r)) for r, _ in sf.read_file_list(targets.TARGETS[program].path("files"))]
+        paths += [watch.note(os.path.join(ROOT, r)) for r, _ in sf.read_file_list(targets.EXECUTABLES[program].path("files"))]
     levels = os.path.join(ROOT, "build", "levels")
     paths.append(watch.note(levels))
     for d in sorted(glob.glob(os.path.join(levels, "*"))):

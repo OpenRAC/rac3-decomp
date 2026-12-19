@@ -1,3 +1,7 @@
 # Program	PAL function	NTSC-U function	Evidence for treating equal fingerprints as regional counterparts
 frontbin	func_00396838	func_00391FD8	The additions at +0xA8 and +0xC4 use +18 and -18 on PAL and +16 and -16 on NTSC-U
 boot_elf	func_00396C18	func_00396B30	The additions at +0xA8 and +0xC4 use +18 and -18 on PAL and +16 and -16 on NTSC-U
+mp_core	func_0019BC10	func_0019BD50	The addiu at +0x10 adds -20000 (-0x4E20) on PAL and -16700 (-0x413C) on NTSC-U
+mp_core	func_00296AF8	func_00296AE8	The word load from the record at -0x1640 reads its field +0x6A8 on PAL and +0x6A4 on NTSC-U
+mp_core	func_00296D98	func_00296D88	Eight byte loads from the record at -0x1640 read its fields +0x6AC..+0x6B3 on PAL and +0x6A8..+0x6AF on NTSC-U
+mp_core	func_00298250	func_00298230	Seven addiu offsets on $s1 are one more on PAL (+0x261..+0x341) than on NTSC-U (+0x260..+0x340)

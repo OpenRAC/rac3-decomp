@@ -18,7 +18,7 @@
 
 <p align="center">
   A matching decompilation of <i>Ratchet &amp; Clank: Up Your Arsenal</i> (2004) for PlayStation 2.<br>
-  Three core programs and 49 levels, plus the PAL multiplayer program now in progress.
+  Four core programs, the multiplayer program included, and 49 levels (51 on NTSC-U).
 </p>
 
 > [!IMPORTANT]
@@ -36,7 +36,7 @@
 Progress is tracked on [ByteMatch](https://bytematch.dev/OpenRAC/rac3-decomp), one badge per version below.
 `python3 tools/progress.py` prints the counts by program; how they are made is in [docs/build/building.md](docs/build/building.md).
 
-The [PAL multiplayer program](docs/build/targets.md#pal-multiplayer-program) inside the loader has its own build target, `mp_core`. Its two code sections are tracked separately from the badge totals.
+The [multiplayer program](docs/build/targets.md#pal-multiplayer-program) inside the loader has its own build target, `mp_core`. Both reports count it as a core program.
 
 ## Supported versions
 
