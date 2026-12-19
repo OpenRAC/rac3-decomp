@@ -321,6 +321,14 @@ def elf_sections_of(d):
 
 # the core programs' code sections that hold EE code (.vutext is VU microcode, not counted)
 CORE = {"frontbin": [".text"], "boot_elf": ["core.text", ".text"], "i5bootn": [".text"]}
+# the PAL multiplayer program unpacked from i5bootn (tools/targets.py MP_CORE): counted with the
+# core programs on PAL; the NTSC-U disc has no mp_core target yet
+MP_CORE = {"mp_core": ["core.text", ".text"]}
+
+
+def inventory_programs():
+    """{program: [code section]} of the programs config/inventory.tsv lists for this version."""
+    return dict(CORE) if version.is_us() else dict(CORE, **MP_CORE)
 
 
 def program_sections(program, path, code_names):
@@ -422,7 +430,7 @@ def proven_extents(program):
         return version_map.proven(program)
     import progress
     import targets
-    es = progress.entries(targets.TARGETS[program])
+    es = progress.entries(targets.EXECUTABLES[program])
     out = {}
     for i, (_, u, a, k) in enumerate(es):
         if k == "C":
@@ -430,10 +438,12 @@ def proven_extents(program):
     return out
 
 
-def core_inventory():
-    """[(program, section, address, size, kind)] of the three core programs."""
+def core_inventory(only=None):
+    """[(program, section, address, size, kind)] of the core programs (ONLY: just those)."""
     rows = []
-    for prog, names in CORE.items():
+    for prog, names in inventory_programs().items():
+        if only and prog not in only:
+            continue
         proven = proven_extents(prog)
         for s in program_sections(prog, levels.core_elf_path(prog), names):
             extra = US_EXTRA.get(prog, set()) if version.is_us() else set()
@@ -453,7 +463,7 @@ def read_inventory(path=INVENTORY):
     return out
 
 
-HEAD = """# Every function of the three core programs%s, found from the binaries (tools/inventory.py --write):
+HEAD = """# Every function of the core programs%s, found from the binaries (tools/inventory.py --write):
 # program, section, address, size in bytes (without the padding after it), kind (function or remnant).
 """
 
@@ -461,8 +471,10 @@ HEAD = """# Every function of the three core programs%s, found from the binaries
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--write", action="store_true", help="rewrite config/inventory.tsv")
+    ap.add_argument("--program", action="append", choices=sorted(inventory_programs()),
+                    help="find only this program's functions; --write keeps the other programs' rows")
     a = ap.parse_args()
-    rows = core_inventory()
+    rows = core_inventory(a.program)
     by = {}
     for r in rows:
         by.setdefault((r[0], r[1]), []).append(r)
@@ -471,6 +483,12 @@ def main():
               % (p, s, len(rs), sum(1 for r in rs if r[4] == "remnant"), sum(r[3] for r in rs)))
     print("core: %d functions, %d bytes" % (len(rows), sum(r[3] for r in rows)))
     if a.write:
+        if a.program:
+            kept = read_inventory(INVENTORY)
+            rows = [(p, sec, x, n, k) for p in inventory_programs() for sec, x, n, k in kept.get(p, [])
+                    if p not in a.program] + rows
+            order = list(inventory_programs())
+            rows.sort(key=lambda r: order.index(r[0]))
         with open(INVENTORY, "w", newline="\n") as f:
             f.write(HEAD % ("" if not version.is_us() else " on the NTSC-U disc"))
             for r in rows:

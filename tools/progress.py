@@ -8,7 +8,8 @@
 It needs no game data or toolchain: everything comes from src/ and three committed tables made
 from the binaries:
 
-  config/inventory.tsv          every function of the core programs (tools/inventory.py)
+  config/inventory.tsv          every function of the core programs, the PAL multiplayer program
+                                mp_core included (tools/inventory.py)
   config/frontend_pairs.tsv     boot_elf's front-end functions that are frontbin's (tools/level_catalogue.py)
   config/levels/functions.tsv   every distinct level function and its places (tools/level_catalogue.py)
 
@@ -178,7 +179,8 @@ def report():
     import levels
     inv = inventory.read_inventory()
     pairs = lc.read_pairs()
-    per = {name: core_functions(t, inv) for name, t in targets.TARGETS.items()}
+    programs = {name: targets.EXECUTABLES[name] for name in inventory.inventory_programs()}
+    per = {name: core_functions(t, inv) for name, t in programs.items()}
     # the front end's pairs: one function, in frontbin's unit unless only boot_elf's copy is final
     fb_done = {f["name"]: f["done"] for _, fns in per["frontbin"].values() for f in fns}
     drop = {"frontbin": set(), "boot_elf": set()}
@@ -190,7 +192,7 @@ def report():
             else:
                 drop["boot_elf"].add(be_name)
     units, cats, table = [], [], []
-    for name, t in targets.TARGETS.items():
+    for name, t in programs.items():
         program = []
         for rel, (u, fns) in per[name].items():
             fns = [f for f in fns if f["name"] not in drop.get(name, ())]

@@ -129,8 +129,10 @@ read-only data are in `.data` (`0x278480`, file `0x17A400`), which with the thre
 cuts it around each C file's read-only data, so a `.text` switch function can be C
 like a core one (`func_00298A18`). Use
 `tools/pr_check.py --target mp_core` for local counts and
-`tools/port_verify.py --target mp_core` to check placement. The two-disc
-reports keep their existing scope while the boundaries are being reviewed.
+`tools/port_verify.py --target mp_core` to check placement. The PAL report
+(`progress/report.json`) counts `mp_core` as a core program: its rows in
+`config/inventory.tsv` come from `tools/inventory.py --program mp_core --write`.
+The NTSC-U report has no `mp_core` yet.
 
 When a linker prefix shares a symbol with the following function, inspect
 the original call targets and the instruction pairs before splitting it.
