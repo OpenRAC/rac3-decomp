@@ -2016,6 +2016,7 @@ boot_elf	func_U_003C62D0	1	-
 boot_elf	func_U_003C6530	1	-
 boot_elf	func_U_003C68F0	1	-
 boot_elf	func_U_003C6C00	1	-
+boot_elf	func_U_003C7250	1	-
 boot_elf	func_U_003E1688	1	-
 boot_elf	func_U_003E24C8	1	-
 boot_elf	func_U_003E3A20	1	-
@@ -16677,9 +16678,9 @@ mp_core	func_00133648	1	-
 mp_core	func_00134598	1	-
 mp_core	func_001348B8	1	-
 mp_core	func_00134C58	1	-
-mp_core	func_00134EB0	1	mp_core: its object has fill before it; the object has relocations outside its .text symbol table
+mp_core	func_00134EB0	1	-
 mp_core	func_00135190	1	-
-mp_core	func_00135278	1	mp_core: its object has fill before it; the object has relocations outside its .text symbol table
+mp_core	func_00135278	1	-
 mp_core	func_00135A58	1	-
 mp_core	func_00135E08	1	-
 mp_core	func_00135ED8	1	-
@@ -17295,7 +17296,7 @@ mp_core	func_0015D078	1	-
 mp_core	func_0015D128	1	-
 mp_core	func_0015D200	1	-
 mp_core	func_0015D278	1	-
-mp_core	func_0015D310	1	mp_core: its object has fill before it; the object has relocations outside its .text symbol table
+mp_core	func_0015D310	1	-
 mp_core	func_0015D3D8	1	-
 mp_core	func_0015D570	1	-
 mp_core	func_0015D680	1	-
@@ -18279,7 +18280,7 @@ mp_core	func_001825C8	1	-
 mp_core	func_00182610	1	-
 mp_core	func_00183B08	1	-
 mp_core	func_00183B38	1	-
-mp_core	func_00183BDC	0	mp_core: starts on a 4-mod-8 address here; .text is not one exact-size function
+mp_core	func_00183BDC	1	-
 mp_core	func_00183BE8	1	-
 mp_core	func_00183D20	1	-
 mp_core	func_00183E38	1	-
@@ -18783,9 +18784,9 @@ mp_core	func_0019BCD0	1	-
 mp_core	func_0019BD50	1	-
 mp_core	func_0019BD90	1	-
 mp_core	func_0019BDE0	1	-
-mp_core	func_0019BEB8	0	mp_core: no object of the block alone checks MATCH
+mp_core	func_0019BEB8	1	-
 mp_core	func_0019BF20	1	-
-mp_core	func_0019BFF0	0	mp_core: no object of the block alone checks MATCH
+mp_core	func_0019BFF0	1	-
 mp_core	func_0019C0C0	1	-
 mp_core	func_0019C148	1	-
 mp_core	func_0019C2C0	1	-
@@ -19159,6 +19160,8 @@ mp_core	func_U_00197768	1	-
 mp_core	func_U_0019BD50	1	-
 mp_core	func_U_0027B200	1	-
 mp_core	func_U_0027B450	1	-
+mp_core	func_U_002824B0	1	-
+mp_core	func_U_00285AA8	1	-
 mp_core	func_U_0028B760	1	-
 mp_core	func_U_0028B7C0	1	-
 mp_core	func_U_0028D120	1	-

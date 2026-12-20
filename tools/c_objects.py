@@ -8,7 +8,10 @@ object holding that function alone: its block compiled with its own file's flags
 tools/check.py --version us, exactly as the check compiles it (the block in its file's context, or
 from its marker only when the text before it is that context already), kept only when that very
 compile gives MATCH. A function that needs its whole PAL level owner can use the checked .text
-slice from that compile. build/us/cobj/<program>/<name>.o and build/us/cobj/index.tsv (program,
+slice from that compile; a core function that matches only in its whole source file (it names a
+function defined before it there, or the compiler shapes it after one) likewise uses the .text
+slice of that file's checked compile (c_function_slice.py, calls to the file's other functions
+kept as references to their names). build/us/cobj/<program>/<name>.o and build/us/cobj/index.tsv (program,
 name, object). Standalone shared objects may carry read-only data that their code reads.
 Whole PAL files still take precedence in the core programs. Native core objects with data
 are carried whole through files.tsv; all linked code and data must match retail.
@@ -333,20 +336,25 @@ def compile_one(item, a, tmp, notes=None, run=check_process):
 
     def variants():
         if nat:
-            yield os.path.join(ROOT, rel), ["--native"]
+            yield os.path.join(ROOT, rel), ["--native"], False
             return
         for block_only in (False, True):
             p = os.path.join(tmp, "%s_%s%s.c" % (program, name, "_b" if block_only else ""))
             with open(p, "w") as source:
                 source.write(vm.chunk_text(program, rel, name, block_only=block_only))
-            yield p, []
+            yield p, [], False
         if program == "levels":
             import level_tree
             if level_tree.whole_c_owner(name, rel) or level_tree.sony_context_owner(rel):
-                yield os.path.normpath(os.path.join(ROOT, rel)), ["--whole-level"]
+                yield os.path.normpath(os.path.join(ROOT, rel)), ["--whole-level"], False
+        elif program in CORE:
+            # the whole source file, as the PAL build compiles it: a block that names a function
+            # defined before it in its file, or whose code the compiler shapes after that function,
+            # reproduces only there; its checked .text slice (c_function_slice.py) is kept
+            yield os.path.normpath(os.path.join(ROOT, rel)), [], True
 
     check_target = program if program in CORE else places[0][0] if nat and program == "levels" else None
-    for path, extra in variants():
+    for path, extra, whole_file in variants():
         args = ["--version", "us", path, name, "--quiet",
                 "--keep-object", obj, "--toolchain", a.toolchain] + (["--runner", a.runner] if a.runner else []) + \
             (["--ee29", a.ee29] if a.ee29 else []) + (["--ee296", a.ee296] if a.ee296 else []) + \
@@ -369,6 +377,22 @@ def compile_one(item, a, tmp, notes=None, run=check_process):
                 notes.setdefault("lost", []).append("%s: %s" % (os.path.basename(path), why))
         if re.search(r"^%s: MATCH" % re.escape(name), stdout, re.M) and os.path.exists(obj):
             import level_symbols
+            if whole_file:
+                import c_function_slice
+                row = vm.load().by_pal.get((program, name))
+                try:
+                    if row is None:
+                        raise ValueError("no row in config/us/map.tsv")
+                    # calls to the file's other functions stay references to their names, which
+                    # tools/asm_build.py resolves and checks at the NTSC-U place
+                    c_function_slice.slice_text_function(obj, obj, name, row["size"], calls_out=True,
+                                                         function_addends=True)
+                except (OSError, ValueError) as error:
+                    if isinstance(error, OSError) and notes is not None:
+                        notes["transient"] = True
+                        notes.setdefault("lost", []).append("%s: %s" % (os.path.basename(obj), error))
+                    os.remove(obj)
+                    return item, "-", "the whole file's object gives no slice of it: %s" % error
             if nat and program == "levels" and any(address % 8 == 4 for _, address in places):
                 import c_text_align
                 import level_catalogue as lc

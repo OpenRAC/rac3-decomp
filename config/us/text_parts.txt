@@ -3393,6 +3393,7 @@ src/us/frontbin/0039B1C0.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero
 src/us/frontbin/0039B2DC.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
 src/us/frontbin/003C1A90.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
 src/us/boot_elf/003A0400.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
+src/us/boot_elf/003C7250.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
 src/us/levels/func_L01_00433A1C.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
 src/us/levels/func_L09_003C4A30.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2
 src/us/levels/func_L01_003320A0.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as -mvu0-use-vf0-vf2
@@ -3436,3 +3437,5 @@ src/us/mp_core/00197768.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/us/mp_core/0027B200.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/us/mp_core/00294518.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/us/mp_core/00299C68.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/us/mp_core/002824B0.c	-O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
+src/us/mp_core/00285AA8.c	-O2 -G8 -fopt-stack -mno-check-zero-division

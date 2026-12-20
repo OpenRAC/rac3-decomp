@@ -928,7 +928,6 @@
 #define func_00281280 func_00281240
 #define func_00281B10 func_00281AD0
 #define func_00282478 func_00282438
-#define func_002824B0 func_00282470
 #define func_00282E80 func_00282E48
 #define func_00282F20 func_00282EE8
 #define func_00282FF8 func_00282FC0
@@ -981,7 +980,6 @@
 #define func_002858F0 func_002858B0
 #define func_002859A0 func_00285960
 #define func_00285A88 func_00285A48
-#define func_00285AA8 func_00285A68
 #define func_00286208 func_00286240
 #define func_00286230 func_00286268
 #define func_00286250 func_00286288

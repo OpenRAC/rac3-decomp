@@ -18,9 +18,39 @@ def verify_placement(obj, retail, address, gp, known):
 
 # relocation types whose field holds no addend when it is zero: R_MIPS_32, R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16
 NO_ADDEND = {2: 0xFFFFFFFF, 4: 0x03FFFFFF, 5: 0xFFFF, 6: 0xFFFF}
+R_MIPS_HI16, R_MIPS_LO16 = 5, 6
 
 
-def slice_text_function(source, destination, name, size, calls_out=False):
+def section_addend(relocations, at, text_data):
+    """The addend of RELOCATIONS[AT] (a list of (r_offset, r_info)) as the linker reads it from
+    the instruction fields: R_MIPS_32 the word, R_MIPS_26 the field times four, a R_MIPS_HI16 /
+    R_MIPS_LO16 pair (the next LO16 after a HI16, the last HI16 before a LO16, against the same
+    symbol) the high half plus the sign-extended low half. None when it cannot be read."""
+    offset, info = relocations[at]
+    kind, symbol = info & 0xFF, info >> 8
+
+    def field(where, mask):
+        return struct.unpack_from("<I", text_data, where)[0] & mask
+
+    if kind == 2:
+        return field(offset, 0xFFFFFFFF)
+    if kind == 4:
+        return field(offset, 0x03FFFFFF) << 2
+    if kind == R_MIPS_HI16:
+        lows = [o for o, i in relocations[at + 1:] if i & 0xFF == R_MIPS_LO16 and i >> 8 == symbol]
+        high = offset
+    elif kind == R_MIPS_LO16:
+        highs = [o for o, i in relocations[:at] if i & 0xFF == R_MIPS_HI16 and i >> 8 == symbol]
+        lows, high = [offset], highs[-1] if highs else None
+    else:
+        return None
+    if not lows or high is None:
+        return None
+    low = field(lows[0], 0xFFFF)
+    return ((field(high, 0xFFFF) << 16) + low - (0x10000 if low & 0x8000 else 0)) & 0xFFFFFFFF
+
+
+def slice_text_function(source, destination, name, size, calls_out=False, function_addends=False):
     """Keep an isolated .text symbol with its relocation addends unchanged.
 
     Decline a slice with allocated data or relocations that depend on bytes
@@ -31,6 +61,15 @@ def slice_text_function(source, destination, name, size, calls_out=False):
     elsewhere in the object, whose field holds no addend, stays a reference to
     that symbol, undefined in the slice; the build resolves it by name, as any
     other external, and checks its value at every placement.
+
+    FUNCTION_ADDENDS (a function compiled in its whole source file, tools/c_objects.py): the
+    assembler writes a reference to a function defined earlier in the same file as one against
+    .text, the function's offset as the addend in the field (`jal .text+0x1D0`, `%hi(.text)`).
+    Such a relocation (R_MIPS_32, R_MIPS_26 or a R_MIPS_HI16/R_MIPS_LO16 pair) whose addend is
+    exactly the start of a global function elsewhere in the object becomes a reference to that
+    function with no addend in its field, which links to the same bytes; the build resolves and
+    checks the name as with CALLS_OUT. Empty relocation sections (SN's assembler leaves an empty
+    .rela.text) hold nothing and are ignored.
     """
     with open(source, "rb") as stream:
         elf = ELFFile(stream)
@@ -72,15 +111,24 @@ def slice_text_function(source, destination, name, size, calls_out=False):
 
         retained_relocations = {}
         text_data = text.data()
+        cleared = []                 # (offset in .text, field mask) of the addends moved to a symbol
+        starts = {s["st_value"]: i for i, s in enumerate(symbols)
+                  if s["st_shndx"] == text_index and s["st_info"]["type"] == "STT_FUNC"
+                  and s["st_info"]["bind"] != "STB_LOCAL" and s.name
+                  and (s["st_value"] + s["st_size"] <= begin or s["st_value"] >= end)}
         for index, sec in enumerate(sections):
             if not isinstance(sec, RelocationSection):
+                continue
+            if not sec["sh_size"]:
                 continue
             if (sec["sh_info"] != text_index or sec["sh_link"] != symbol_index
                     or sec["sh_type"] != "SHT_REL" or sec["sh_entsize"] != 8):
                 raise ValueError("the object has relocations outside its .text symbol table")
             retained = bytearray()
-            for rel in sec.iter_relocations():
+            pairs = [(rel["r_offset"], rel["r_info"]) for rel in sec.iter_relocations()]
+            for at, rel in enumerate(sec.iter_relocations()):
                 address = rel["r_offset"]
+                info = rel["r_info"]
                 if not begin <= address < end:
                     continue
                 if address % 4:
@@ -97,13 +145,23 @@ def slice_text_function(source, destination, name, size, calls_out=False):
                                          or target["st_value"] >= end)
                                     and rel["r_info_type"] in NO_ADDEND
                                     and field & NO_ADDEND[rel["r_info_type"]] == 0)
-                    if not outside_call:
+                    addend = (section_addend(pairs, at, text_data)
+                              if function_addends and target["st_info"]["type"] == "STT_SECTION"
+                              and rel["r_info_type"] in NO_ADDEND else None)
+                    if addend in starts:
+                        # the same reference, made against the function's own symbol
+                        info = (starts[addend] << 8) | rel["r_info_type"]
+                        cleared.append((address, NO_ADDEND[rel["r_info_type"]]))
+                    elif not outside_call:
                         raise ValueError("a relocation depends on .text outside the isolated function")
-                retained += struct.pack("<II", address-begin, rel["r_info"])
+                retained += struct.pack("<II", address-begin, info)
             retained_relocations[index] = retained
 
         stream.seek(0)
         data = bytearray(stream.read())
+        for address, mask in cleared:
+            at = text["sh_offset"] + address
+            struct.pack_into("<I", data, at, struct.unpack_from("<I", data, at)[0] & ~mask & 0xFFFFFFFF)
         header = elf["e_shoff"] + text_index*elf["e_shentsize"]
         struct.pack_into("<II", data, header+16, text["sh_offset"]+begin, size)
         for index, relocs in retained_relocations.items():

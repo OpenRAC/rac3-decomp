@@ -167,7 +167,12 @@ The NTSC-U programs are built from src/'s C and assembly, as PAL's are:
    function's name the address of its NTSC-U twin. A function that disagrees stays assembly and
    the build says why. A core function whose block's object has linker fill before it
    (`TEXT_FILL`, mp_core) is linked as the function alone (`c_function_slice`, the compiler's
-   extent of it): the disc has the fill right after the code before it. A C object may start
+   extent of it): the disc has the fill right after the code before it (an empty relocation
+   section, such as the `.rela.text` SN's assembler leaves, is no obstacle). A shared core function
+   at a 4-mod-8 place links from an exact-size object: one the compiler already aligned to 4
+   (ee-gcc 2.96 at `-Os`, mp_core's `func_00183BDC`) as it is, an 8-aligned one as an aligned
+   copy. A function that a whole file's object (step 3) carries counts as C there even when its
+   own object could not be placed. A C object may start
    inside an inventory function: mp_core's `src/mp_core/1532F8.c` starts with the linker remnant
    the inventory keeps with the function before it.
 3. A core function whose block does not reproduce alone (a block of several functions such as
@@ -179,6 +184,14 @@ The NTSC-U programs are built from src/'s C and assembly, as PAL's are:
    disc's data with its bytes). When a whole file cannot be carried, a standalone shared core
    function can still link with its read-only data if the code points to the section and the
    entries, bytes, and alignment match retail. Existing C code and data take precedence.
+   A shared core function that checks MATCH only in its whole source file (its block names a
+   function defined before it in the file, which the block alone does not declare, or the compiler
+   shapes it after an earlier function: mp_core's `func_0019BEB8` and `func_0019BFF0` in
+   `src/mp_core/19BC10.c`, whose `func_0019BC10` differs on NTSC-U so the file cannot go whole)
+   uses that compile's `.text` slice (`c_function_slice`, `calls_out` and `function_addends`):
+   the assembler's `.text`-relative references to the file's earlier functions (`jal .text+0x1D0`,
+   `%hi(.text)`) become references to their names, which `asm_build.py` resolves and checks at the
+   NTSC-U place like any other.
    13 files are built whole (libgcc's `frame.c`, i5bootn's two files
    with read-only data, nine of boot_elf's front-end files and one of frontbin's).
    A level function can also depend on the compiler state of its whole PAL C owner.

@@ -1,12 +1,6 @@
-/* NTSC-U counterpart of func_00282470 (src/mp_core/282470.c), mp_core 0x002824B0, 2512 bytes;
- * flags -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as (the PAL file's line).
- * NTSC-U starts `fitted` at 0 where PAL reads D_00241D1C (NTSC-U's func_U_00297630 no longer
- * sets that flag). 2 differing words (tools/check.py --version us --native --target mp_core):
- * retail clears $t1 before the store of `fitted`, ours after it. Moving the assignment among the
- * five around it (6 orders) gives 2 to 4 differences; initialising it in its declaration, 61 or
- * more. */
 #include "common.h"
 
+/* NTSC-U version of func_00282470 (src/mp_core/282470.c): `fitted` starts at 0 where PAL reads D_00241D1C (NTSC-U's func_U_00297630 no longer sets that flag) */
 
 extern void func_U_002824B0(void *arg, f32 sx, f32 sy, long color, char *text, s32 len, unsigned long arg6);
 
@@ -106,11 +100,11 @@ void func_U_002824B0(void *arg, f32 sx, f32 sy, long color, char *text, s32 len,
         if (r < l) l = r;
         width = l * 2;
     }
+    nlines = 0;
+    col = 0;
     fitted = 0;
     tried = 0;
     width0 = width;
-    nlines = 0;
-    col = 0;
     lastx = 0.0f;
     while (D_U_00241E98 != 2) {
         s32 ok;

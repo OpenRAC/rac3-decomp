@@ -21,11 +21,12 @@ NAME = "func_L39_0066ACA8"
 TEXT = (0x24040001, 0x03E00008, 0, 0, 0x0C000000, 0, 0x08000000, 0x24420001)
 
 
-def compiler_fixture(target_symbol=2, data=False, sibling_instruction=TEXT[0], section_relative=False):
+def compiler_fixture(target_symbol=2, data=False, sibling_instruction=TEXT[0], section_relative=False,
+                     text_words=None, relocations=None, empty_rela=False):
     """Return a two-function object, one intra-function label and one extern."""
-    section_names = b"\0.text\0.symtab\0.strtab\0.shstrtab\0.rel.text\0.rodata\0"
+    section_names = b"\0.text\0.symtab\0.strtab\0.shstrtab\0.rel.text\0.rodata\0.rela.text\0"
     names = b"\0inside\0external\0earlier\0" + NAME.encode() + b"\0"
-    text = struct.pack("<8I", sibling_instruction, *TEXT[1:])
+    text = struct.pack("<8I", sibling_instruction, *(text_words or TEXT)[1:])
     symbols = b"".join(struct.pack("<IIIBBH", *row) for row in (
         (0, 0, 0, 0, 0, 0),
         (names.index(b"inside"), 28, 0, 0, 0, 1),
@@ -33,14 +34,17 @@ def compiler_fixture(target_symbol=2, data=False, sibling_instruction=TEXT[0], s
         (names.index(b"earlier"), 0, 16, 0x12, 0, 1),
         (names.index(NAME.encode()), 16, 16, 0x12, 0, 1),
     ))
-    relocs = struct.pack("<6I", 0, (2 << 8) | 4, 16, (target_symbol << 8) | 4, 24, (1 << 8) | 4)
-    payloads = (text, symbols, names, section_names, relocs, b"nonempty" if data else b"")
+    relocs = b"".join(struct.pack("<II", *r) for r in (
+        relocations or ((0, (2 << 8) | 4), (16, (target_symbol << 8) | 4), (24, (1 << 8) | 4))))
+    payloads = (text, symbols, names, section_names, relocs, b"nonempty" if data else b"") + \
+        ((b"",) if empty_rela else ())
     blob = bytearray(52)
     fields = [(0,) * 10]
     descriptions = (
         (".text", 1, 6, 0, 0, 8, 0), (".symtab", 2, 0, 3, 2, 4, 16),
         (".strtab", 3, 0, 0, 0, 1, 0), (".shstrtab", 3, 0, 0, 0, 1, 0),
         (".rel.text", 9, 0, 2, 1, 4, 8), (".rodata", 1, 2, 0, 0, 4, 0),
+        (".rela.text", 4, 0, 2, 1, 4, 12),
     )
     for raw, (section, kind, flags, link, info, align, entry) in zip(payloads, descriptions):
         blob.extend(b"\0" * (-len(blob) % align))
@@ -140,6 +144,61 @@ class ObjectSliceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "outside the isolated function"):
             self.slicer.slice_text_function(self.source, self.destination, NAME, 16, calls_out=True)
         self.assertFalse(self.destination.exists())
+
+
+    def test_function_addends_make_a_section_relative_call_a_reference(self):
+        self.source.write_bytes(compiler_fixture(section_relative=True))
+        self.slicer.slice_text_function(self.source, self.destination, NAME, 16, calls_out=True,
+                                        function_addends=True)
+        obj = level_symbols.read_object(self.destination)
+        self.assertEqual(obj["text"], struct.pack("<4I", *TEXT[4:]))
+        self.assertEqual(obj["relocs"], [(0, 4, "earlier"), (8, 4, "inside")])
+
+    def test_section_addend_reads_a_high_low_pair_with_its_carry(self):
+        # lui $2, %hi(.text+0x8010); addiu $2, $2, %lo(.text+0x8010): the low half is negative
+        words = struct.pack("<3I", 0x3C020001, 0x24428010, 0x0C000004)
+        pairs = [(0, (2 << 8) | 5), (4, (2 << 8) | 6), (8, (2 << 8) | 4)]
+        self.assertEqual([self.slicer.section_addend(pairs, i, words) for i in range(3)], [0x8010, 0x8010, 0x10])
+        self.assertIsNone(self.slicer.section_addend(pairs[1:], 0, words))   # a LO16 without its HI16
+
+    def test_function_addends_high_low_pair_to_a_function_start(self):
+        words = TEXT[:4] + (0x3C020000, 0x24420000) + TEXT[6:]
+        hi_lo = ((16, (2 << 8) | 5), (20, (2 << 8) | 6), (24, (1 << 8) | 4))
+        self.source.write_bytes(compiler_fixture(section_relative=True, text_words=words, relocations=hi_lo))
+        self.slicer.slice_text_function(self.source, self.destination, NAME, 16, calls_out=True,
+                                        function_addends=True)
+        obj = level_symbols.read_object(self.destination)
+        self.assertEqual(obj["text"], struct.pack("<4I", 0x3C020000, 0x24420000, *TEXT[6:]))
+        self.assertEqual(obj["relocs"], [(0, 5, "earlier"), (4, 6, "earlier"), (8, 4, "inside")])
+
+    def test_function_addends_move_the_addend_out_of_the_field(self):
+        words = TEXT[:4] + (0x3C020000, 0x24420004) + TEXT[6:]
+        hi_lo = ((16, (2 << 8) | 5), (20, (2 << 8) | 6), (24, (1 << 8) | 4))
+        fixture = bytearray(compiler_fixture(section_relative=True, text_words=words, relocations=hi_lo))
+        # move "earlier" to .text+4: the pair's addend is its start, and the slice clears it
+        names = b"\0inside\0external\0earlier\0"
+        entry = struct.pack("<IIIBBH", names.index(b"earlier"), 0, 16, 0x12, 0, 1)
+        at = fixture.index(entry)
+        struct.pack_into("<II", fixture, at + 4, 4, 12)
+        self.source.write_bytes(bytes(fixture))
+        self.slicer.slice_text_function(self.source, self.destination, NAME, 16, calls_out=True,
+                                        function_addends=True)
+        obj = level_symbols.read_object(self.destination)
+        self.assertEqual(obj["text"], struct.pack("<4I", 0x3C020000, 0x24420000, *TEXT[6:]))
+        self.assertEqual(obj["relocs"], [(0, 5, "earlier"), (4, 6, "earlier"), (8, 4, "inside")])
+
+    def test_function_addends_decline_an_addend_inside_a_function(self):
+        fixture = compiler_fixture(section_relative=True)
+        at = fixture.index(struct.pack("<I", 0x0C000000))
+        self.source.write_bytes(fixture[:at] + struct.pack("<I", 0x0C000001) + fixture[at + 4:])
+        with self.assertRaisesRegex(ValueError, "outside the isolated function"):
+            self.slicer.slice_text_function(self.source, self.destination, NAME, 16, calls_out=True,
+                                            function_addends=True)
+        self.assertFalse(self.destination.exists())
+
+    def test_empty_relocation_section_is_ignored(self):
+        obj = self.slice(compiler_fixture(empty_rela=True))
+        self.assertEqual(obj["relocs"], [(0, 4, "external"), (8, 4, "inside")])
 
 
 class WholeOwnerCheckTest(unittest.TestCase):

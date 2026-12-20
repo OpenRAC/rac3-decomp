@@ -22017,6 +22017,7 @@ func_003F0C98	boot_elf	func_003F0B18	003F0B18	156	near	near	87.18	a6963df88be0
 -	boot_elf	func_003C6530	003C6530	152	C	match	100.00	26d90c18252d
 -	boot_elf	func_003C68F0	003C68F0	780	C	match	100.00	4e90348f426e
 -	boot_elf	func_003C6C00	003C6C00	1204	C	match	100.00	1447db20e0d5
+-	boot_elf	func_003C7250	003C7250	784	C	match	100.00	c7bd98f9ca20
 -	boot_elf	func_003E1688	003E1688	3648	C	match	100.00	70ecd3f8dda1
 -	boot_elf	func_003E24C8	003E24C8	5464	C	match	100.00	4b74be6ed544
 -	boot_elf	func_003E3A20	003E3A20	324	C	match	100.00	5dccb1b04662
@@ -25359,6 +25360,8 @@ func_003F0C98	boot_elf	func_003F0B18	003F0B18	156	near	near	87.18	a6963df88be0
 -	mp_core	func_0019BD50	0019BD50	160	C	match	100.00	9770ff4978a9
 -	mp_core	func_0027B200	0027B200	584	C	match	100.00	4d63eb61eaa0
 -	mp_core	func_0027B450	0027B450	740	C	match	100.00	af5787b35144
+-	mp_core	func_002824B0	002824B0	2512	C	match	100.00	0a07cd05a2fe
+-	mp_core	func_00285AA8	00285AA8	1888	C	match	100.00	3a0ecf91e0b4
 -	mp_core	func_0028B760	0028B760	48	C	match	100.00	8d5e46333a25
 -	mp_core	func_0028B7C0	0028B7C0	32	C	match	100.00	62e96d625025
 -	mp_core	func_0028D120	0028D120	2068	C	match	100.00	b214c33f24b0

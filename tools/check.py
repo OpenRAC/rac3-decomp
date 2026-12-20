@@ -59,7 +59,7 @@ C:/tools/eegcc_2.95.3_sn_v1.36). On Linux/macOS pass --runner /path/to/wibo
 
 Needs: pip install -r tools/requirements.txt (pyelftools, capstone).
 """
-import argparse, os, re, struct, subprocess, sys, tempfile
+import argparse, atexit, os, re, shutil, struct, subprocess, sys, tempfile
 
 try:
     from elftools.elf.elffile import ELFFile
@@ -290,6 +290,19 @@ def parse_extern_size(value):
     return symbol, size
 
 
+# The folders compile_c() made: the object it returns lives in one, so they go at the next check
+# (reset()) or when the process ends. Kept, a carry's thousands of checks filled /tmp's inodes.
+_TMPDIRS = []
+
+
+def remove_tmpdirs():
+    while _TMPDIRS:
+        shutil.rmtree(_TMPDIRS.pop(), ignore_errors=True)
+
+
+atexit.register(remove_tmpdirs)
+
+
 def compile_c(src_path, flags, args, name=None):
     import build_text
     import eeas
@@ -322,6 +335,7 @@ def compile_c(src_path, flags, args, name=None):
     if "common.h" not in src:
         src = '#include "common.h"\n' + src
     tmpdir = tempfile.mkdtemp(prefix="try_func_")
+    _TMPDIRS.append(tmpdir)
     c_path = os.path.join(tmpdir, "t.c")
     o_path = os.path.join(tmpdir, "t.o")
     open(c_path, "w").write(src)
@@ -656,8 +670,10 @@ def us_function(names, t, level=None):
 
 def reset():
     """Forget what an earlier check in this process left behind (tools/check_batch.py runs many checks
-    in one process): the level and NTSC-U places and names, the symbol table, the DNAS listing."""
+    in one process): the level and NTSC-U places and names, the symbol table, the DNAS listing, the
+    compiler's folders."""
     global _ADDRS
+    remove_tmpdirs()
     _ADDRS = None
     LEVEL.clear()
     LEVEL.update(places={}, names=None, context=None, fe=set())

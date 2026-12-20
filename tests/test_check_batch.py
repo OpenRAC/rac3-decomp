@@ -369,7 +369,8 @@ class CompileOneTest(CompileFixture):
                 with patch("version_map.chunk_text", lambda *args, **kw: read(self.shared)):
                     result = c_objects.compile_one(item, a, self.tmp, {}, run)
                 self.assertEqual(result[1], "-")
-                self.assertEqual(len(calls), 1 if item[4] else 2)
+                # a shared core block: in its file's context, alone, then its whole file
+                self.assertEqual(len(calls), 1 if item[4] else 3)
                 self.assertFalse(obj.exists(), "the failed check left its temporary object behind")
 
 
@@ -424,7 +425,7 @@ class VerdictTest(CompileFixture):
         from unittest.mock import patch
         item = ("frontbin", "func_00381140", [("frontbin", 0x381140)], str(self.shared), False)
         a = argparse.Namespace(toolchain="tc", runner=None, ee29=None, ee296=None, eeas=None)
-        replies = [(0, self.CMD), (0, "func_00381140: 2 diff\n")]
+        replies = [(0, self.CMD), (0, "func_00381140: 2 diff\n"), (0, "func_00381140: 2 diff\n")]
         notes = {}
         with patch("version_map.chunk_text", lambda *args, **kw: "void func_00381140(void) { }\n"):
             result = c_objects.compile_one(item, a, self.tmp, notes,

@@ -1,4 +1,5 @@
 """Native core objects with compiler-generated data, without game inputs or tools."""
+import importlib.util
 import struct
 import subprocess
 import sys
@@ -7,6 +8,9 @@ from contextlib import ExitStack
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import mock_open, patch
+
+# Slicing an object reads it with pyelftools, which CI's checks job does not install.
+ELFTOOLS = importlib.util.find_spec("elftools") is not None
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -264,6 +268,116 @@ class SharedCoreReadonlyTest(unittest.TestCase):
         pieces, _, dropped = self.pieces(whole_file=True)
         self.assertEqual(dropped, [])
         self.assertEqual(Path(pieces[self.address][0]).name, "file.o")
+
+
+class CorePlacementTest(unittest.TestCase):
+    """Shared (PAL) core C at a 4-mod-8 place, and a function a whole file carries after its own
+    object failed."""
+    name = "func_00380000"
+    source = "src/mp_core/380000.c"
+
+    def pieces(self, address, objects, derive, files=()):
+        sections = [(".text", 0x380000, 0x20, 1, b"\0" * 0x20)]
+        placement = ("mp_core", self.name, [("mp_core", address)], self.source, False)
+        row = {"size": len(objects["func.o"]["text"])}
+        with ExitStack() as stack:
+            stack.enter_context(patch.object(c_objects, "read_index", return_value={("mp_core", self.name): "func.o"}))
+            stack.enter_context(patch.object(c_objects, "placements", return_value=[placement]))
+            stack.enter_context(patch.object(c_objects, "read_files", return_value=list(files)))
+            stack.enter_context(patch.object(version_map, "Map", return_value=SimpleNamespace(
+                by_pal={("mp_core", self.name): row})))
+            stack.enter_context(patch.object(version_map, "UsNames", return_value=SimpleNamespace(
+                expected=lambda name: None)))
+            stack.enter_context(patch.object(level_symbols, "read_object",
+                                             side_effect=lambda path: objects.get(Path(path).name, objects["func.o"])))
+            stack.enter_context(patch.object(level_symbols, "derive", side_effect=derive))
+            stack.enter_context(patch.object(asm_build, "program_gp", return_value=0))
+            stack.enter_context(patch.object(asm_build, "function_starts", return_value={}))
+            copy = stack.enter_context(patch.object(c_text_align, "copy_four_aligned_function"))
+            return asm_build.c_pieces("mp_core", sections) + (copy,)
+
+    def function(self, size, align):
+        return {"text": bytes(size), "text_align": align, "relocs": [], "extra": [], "rodata": [],
+                "defined": {self.name: 0}, "exported": {self.name}}
+
+    def compile_with(self, outputs, slicer=None):
+        """compile_one of the shared core function, each check printing the next of OUTPUTS."""
+        item = ("mp_core", self.name, [("mp_core", 0x380000)], self.source, False)
+        options = SimpleNamespace(toolchain="compiler", runner=None, ee29=None, ee296=None)
+        import c_function_slice
+        runs = []
+
+        def run(args):
+            runs.append(args[2])
+            return 0, outputs[len(runs) - 1]
+
+        with patch.object(c_objects.os.path, "exists", return_value=True), \
+                patch.object(c_objects.os, "remove"), \
+                patch("builtins.open", mock_open()), \
+                patch.object(version_map, "chunk_text", return_value=""), \
+                patch.object(version_map, "load", return_value=SimpleNamespace(
+                    by_pal={("mp_core", self.name): {"size": 12}})), \
+                patch.object(c_function_slice, "slice_text_function", side_effect=slicer) as cut, \
+                patch.object(level_symbols, "read_object", return_value=self.function(12, 8)):
+            return c_objects.compile_one(item, options, "unused", run=run)[1:], runs, cut
+
+    @unittest.skipUnless(ELFTOOLS, "slicing needs pyelftools")
+    def test_core_block_matching_only_in_its_whole_file_keeps_the_slice(self):
+        miss = self.name + ": 3 diff\n"
+        (obj, why), runs, cut = self.compile_with([miss, miss, self.name + ": MATCH\n"])
+        self.assertEqual(why, "ok")
+        self.assertEqual(runs[-1], str(ROOT / self.source))
+        cut.assert_called_once_with(obj, obj, self.name, 12, calls_out=True, function_addends=True)
+
+    @unittest.skipUnless(ELFTOOLS, "slicing needs pyelftools")
+    def test_core_block_matching_alone_does_not_compile_its_whole_file(self):
+        (obj, why), runs, cut = self.compile_with([self.name + ": MATCH\n"])
+        self.assertEqual((why, len(runs)), ("ok", 1))
+        cut.assert_not_called()
+
+    @unittest.skipUnless(ELFTOOLS, "slicing needs pyelftools")
+    def test_whole_file_without_a_slice_is_not_kept(self):
+        miss = self.name + ": 3 diff\n"
+
+        def refuse(*args, **kwargs):
+            raise ValueError("a relocation depends on .text outside the isolated function")
+
+        (obj, why), _, _ = self.compile_with([miss, miss, self.name + ": MATCH\n"], refuse)
+        self.assertEqual(obj, "-")
+        self.assertIn("no slice", why)
+
+    def test_four_aligned_exact_object_links_without_a_copy(self):
+        pieces, _, dropped, copy = self.pieces(0x380004, {"func.o": self.function(12, 4)}, lambda *a: {})
+        self.assertEqual(dropped, [])
+        self.assertEqual(Path(pieces[0x380004][0]).name, "func.o")
+        copy.assert_not_called()
+
+    def test_eight_aligned_exact_object_still_gets_an_aligned_copy(self):
+        pieces, _, dropped, copy = self.pieces(0x380004, {"func.o": self.function(16, 8)}, lambda *a: {})
+        self.assertEqual(dropped, [])
+        self.assertEqual(Path(pieces[0x380004][0]).name, self.name + ".o")
+        copy.assert_called_once()
+
+    def test_whole_file_clears_the_standalone_record(self):
+        objects = {"func.o": self.function(8, 8), "file.o": self.function(16, 8)}
+
+        def derive(text, retail, relocs, address, gp):
+            if len(text) == 8:
+                raise level_symbols.Differ(0, "instruction differs")
+            return {}
+
+        files = [("mp_core", self.source, 0x380000, 0x380000, "file.o", [self.name])]
+        pieces, _, dropped, _ = self.pieces(0x380000, objects, derive, files)
+        self.assertEqual(dropped, [])
+        self.assertEqual(pieces[0x380000][3], [self.name])
+
+    def test_standalone_record_stays_without_a_whole_file(self):
+        def derive(*args):
+            raise level_symbols.Differ(0, "instruction differs")
+
+        pieces, _, dropped, _ = self.pieces(0x380000, {"func.o": self.function(8, 8)}, derive)
+        self.assertEqual(pieces, {})
+        self.assertEqual([(a, n) for a, n, _ in dropped], [(0x380000, self.name)])
 
 
 if __name__ == "__main__":

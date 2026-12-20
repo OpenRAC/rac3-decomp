@@ -535,13 +535,16 @@ def c_pieces(target, secs):
             if size is None or len(o["text"]) != size:
                 dropped.append((addr, name, "starts on a 4-mod-8 address here; C starts 8-aligned"))
                 continue
-            aligned = os.path.join(ROOT, build_root(), target, "align4", name + ".o")
-            try:
-                c_text_align.copy_four_aligned_function(obj, aligned, name, size)
-            except ValueError as error:
-                dropped.append((addr, name, "starts on a 4-mod-8 address here; " + str(error)))
-                continue
-            obj = aligned
+            # an exact-size .text the compiler already aligned to 4 (ee-gcc 2.96 at -Os) links
+            # there as it is; an 8-aligned one gets an aligned copy
+            if o.get("text_align", 8) != 4:
+                aligned = os.path.join(ROOT, build_root(), target, "align4", name + ".o")
+                try:
+                    c_text_align.copy_four_aligned_function(obj, aligned, name, size)
+                except ValueError as error:
+                    dropped.append((addr, name, "starts on a 4-mod-8 address here; " + str(error)))
+                    continue
+                obj = aligned
         if level is not None and len(datas) == 1:
             import jump_table_padding
             section = o["rodata"][0]
@@ -617,6 +620,10 @@ def c_pieces(target, secs):
             where.setdefault(k, rel)
         for k, x in own.items():
             values[k] = x
+    # a function linked from C after all (inside a whole file's object) is not left as assembly,
+    # whatever its standalone object did
+    linked = {p[1] for p in pieces.values()} | {n for p in pieces.values() if len(p) > 3 for n in p[3]}
+    dropped = [d for d in dropped if d[1] not in linked]
     defined = {k for _, p in pieces.items() for k in ls.read_object(p[0])["exported"]}
     out = {k: x for k, x in values.items() if k not in defined}
     # the assembly's own label for a function that is C now (its calls from the assembly)

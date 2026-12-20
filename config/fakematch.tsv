@@ -150,6 +150,7 @@ src/mp_core/191A78.c	func_00191A78	asm body: whole function (admin-approved last
 src/mp_core/199C80.c	func_00199C80	asm body: whole function (admin-approved last resort for PAL 100%). The C version
 src/mp_core/19B608.c	func_0019B928	dead branch, both arms return 0; it loads D_002416B8 where retail does (permuter find)
 src/us/boot_elf/003A0400.c	func_U_003A0400	asm body: whole function. The original is hand-written assembly: PAL has it as
+src/us/boot_elf/003C7250.c	func_U_003C7250	asm body: whole function. The original is hand-written assembly: NTSC-U's copy of PAL's ASM_FUNC func_003C7398
 src/us/frontbin/0039B1C0.c	func_U_0039B1C0	asm body: whole function. The original is hand-written assembly: PAL has it as
 src/us/frontbin/003C1A90.c	func_U_003C1A90	asm body: whole function. The original is hand-written assembly: NTSC-U's copy of PAL's ASM_FUNC func_003C6FE0
 src/us/levels/func_L01_00304A18.c	func_L01_00304A18	see negq_00304C48
