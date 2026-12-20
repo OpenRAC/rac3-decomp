@@ -382,9 +382,238 @@ s32 func_0016FB78(s32 *outId, s32 unused, s32 field04, s32 delay, s32 field02, u
     return 0;
 }
 /* localdecomp:end func_0016FB78 */
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_0016FD68);
+/* localdecomp:start func_0016FD68 */
+/* The object 0016FD68 allocates (0x44 bytes). */
+typedef struct {
+    u8 type;
+    u8 flags;
+    u8 state;
+    u8 mode;
+    s32 owner;
+    s32 creator;
+    char name[16];
+    u8 *data;
+    u8 *shadow;
+    u8 pad24[8];
+    u32 time;
+    s32 field30;
+    u32 sent;
+    s32 *acks;
+    u32 *fieldTimes;
+    u8 pad40[4];
+} NetObject_16FD68;
 
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_00170118);
+extern char *func_00120D28(char *dst, const char *src, u32 n);
+extern void *func_0011D534(void *, s32, u32);
+
+s32 func_0016FD68(s32 *out, s32 owner, s32 state, s32 delay, s32 flags, s32 field30, s32 mode, void *data,
+                  const char *name, u32 type) {
+    NetObject_16FD68 *obj;
+    DmeConnection *conn;
+    ClientInfo *range;
+    ObjectType_16FB78 *def;
+    s32 count;
+    s32 i;
+    u32 index;
+    s8 prev;
+    u32 size;
+    s32 last;
+
+    obj = 0;
+    if (out == 0) {
+        return 0x17;
+    }
+    *out = -1;
+    if (name == 0) {
+        return 0x17;
+    }
+    if (type >= 16) {
+        return 0x17;
+    }
+    conn = D_001D86A0.connection;
+    if (conn == 0) {
+        return 0x17;
+    }
+    if (conn->index == 0x100) {
+        return 0x15;
+    }
+    range = func_0014A490(conn, conn->index);
+    if (range == 0) {
+        return 0x15;
+    }
+    count = range->objectCount;
+    if (count <= 0) {
+        return 0x13;
+    }
+    def = &((ObjectTypeTable_16FB78 *)&D_001D86A0)->types[type];
+    for (i = 0; i < count; i++) {
+        index = i + range->objectBase;
+        if (index >= 0x1000) {
+            continue;
+        }
+        prev = D_001D86A0.objectState.states[index];
+        if (prev == 2) {
+            continue;
+        }
+        size = ((ObjectTypeTable_16FB78 *)&D_001D86A0)->types[type].size;
+        last = D_001D86A0.fielddc;
+        obj = func_0014C1E8(sizeof(NetObject_16FD68));
+        if (obj == 0) {
+            return 0x16;
+        }
+        D_001D86A0.objects[index] = (NetObject *)obj;
+        D_001D86A0.objectState.states[index] = 2;
+        if (D_001D86A0.fielddc < (s32)(index + 1)) {
+            D_001D86A0.fielddc = index + 1;
+        }
+        if (owner == 2) {
+            obj->owner = -1;
+        } else {
+            obj->owner = conn->index;
+        }
+        obj->creator = conn->index;
+        obj->state = state;
+        obj->mode = mode;
+        obj->flags = flags;
+        obj->time = D_001A1B38->now + delay;
+        obj->data = func_0014C1E8(size);
+        obj->shadow = func_0014C1E8(size);
+        obj->acks = func_0014C1E8(conn->capacity * 4);
+        obj->fieldTimes = func_0014C1E8(def->fieldCount * 4);
+        if (obj->data == 0 || obj->shadow == 0 || obj->acks == 0 || obj->fieldTimes == 0) {
+            func_0014C228(&obj->data);
+            func_0014C228(&obj->shadow);
+            func_0014C228(&obj->acks);
+            func_0014C228(&obj->fieldTimes);
+            func_0014C228(&obj);
+            D_001D86A0.fielddc = last;
+            D_001D86A0.objects[index] = 0;
+            D_001D86A0.objectState.states[index] = prev;
+            return 0x16;
+        }
+        func_0011D534(obj->acks, 0, conn->capacity * 4);
+        func_0011D534(obj->fieldTimes, 0, def->fieldCount * 4);
+        func_00120D28(obj->name, name, 15);
+        obj->name[15] = 0;
+        obj->type = type;
+        obj->sent = 0;
+        obj->field30 = field30;
+        if (data != 0) {
+            func_0011D380(obj->data, data, size);
+        }
+        *out = index;
+        return 0;
+    }
+    return 0x13;
+}
+/* localdecomp:end func_0016FD68 */
+
+/* localdecomp:start func_00170118 */
+/* ObjectSlot (structs/mp_dme_item.h) as the stream opener fills it. */
+typedef struct {
+    u8 state;
+    u8 flags;
+    u8 mode;
+    u8 type;
+    u8 active;
+    u8 broadcast;
+    u8 pad06[2];
+    s32 target;
+    s32 ownerId;
+    u8 *data;
+    u8 *end;
+    u8 *read;
+    s32 pending;
+    s32 owner;
+    u16 channel;
+    u16 priority;
+    s32 sent;
+    DmeRing buffer;
+} Stream_00170118;
+
+extern s32 func_00151598(DmeRing *ring, u32 capacity, u8 *scratch);
+
+s32 func_00170118(s32 *out, s32 size, s32 owner, u32 type, u32 mode, s32 target, u32 flags,
+                  u32 channel, u32 priority) {
+    DmeConnection *conn;
+    ClientInfo *range;
+    Stream_00170118 *stream;
+    u8 *data;
+    u32 i;
+    s32 index;
+
+    if (!out) {
+        return 23;
+    }
+    *out = -1;
+    if (size < 0) {
+        return 23;
+    }
+    if (owner < 0) {
+        return 23;
+    }
+    conn = D_001D86A0.connection;
+    if (!conn) {
+        return 15;
+    }
+    if (type >= D_001D86A0.fieldd8) {
+        return 23;
+    }
+    if (conn->index == 0x100) {
+        return 21;
+    }
+    range = func_0014A490(conn, conn->index);
+    if (!range) {
+        return 21;
+    }
+    if (!range->streamCount) {
+        return 20;
+    }
+    i = 0;
+    if (i < range->streamCount) do {
+        index = i + range->streamBase;
+        stream = (Stream_00170118 *)func_0016F130(index);
+        if (!stream) {
+            break;
+        }
+        if (stream->state != 2) {
+            data = func_0014C1E8(size);
+            stream->data = data;
+            if (!data) {
+                stream->state = 0;
+                return 22;
+            }
+            if (func_00151598(&stream->buffer, size, data) != 0) {
+                func_0014C228(&stream->data);
+                return 20;
+            }
+            stream->state = 2;
+            stream->channel = channel;
+            stream->ownerId = conn->index;
+            stream->owner = owner;
+            stream->type = type;
+            stream->mode = mode;
+            stream->priority = priority;
+            stream->end = stream->data + size;
+            stream->read = stream->data;
+            stream->flags = flags;
+            stream->target = target;
+            stream->active = 0;
+            stream->sent = 0;
+            stream->pending = 0;
+            if (target == -1) {
+                stream->broadcast = 1;
+            } else {
+                stream->broadcast = 0;
+            }
+            *out = index;
+            return 0;
+        }
+        i++;
+    } while (i < range->streamCount);
+    return 20;
+}
+/* localdecomp:end func_00170118 */
 
 extern ObjectSlot *func_0016F110(u32);
 
@@ -803,7 +1032,171 @@ typedef struct {
 
 s32 func_00170EE8(ObjectField *field, u8 *data, u8 *shadow);
 
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_00170EE8);
+/* localdecomp:start func_00170EE8 */
+/* What 00170EE8 reads of a field: its type, its compare mode (1: any change)
+ * and the tolerance a change has to exceed. */
+typedef struct {
+    u32 unknown00;
+    u32 size;
+    u32 count;
+    u32 type;
+    u32 delay;
+    s32 mode;
+    f32 tolerance;
+} ObjectFieldCompare;
+
+s32 func_00170EE8(ObjectField *field, u8 *data, u8 *shadow)
+{
+    ObjectFieldCompare *f = (ObjectFieldCompare *)field;
+
+    if (field == 0) {
+        return 0;
+    }
+    if (data == 0) {
+        return 0;
+    }
+    if (shadow == 0) {
+        return 0;
+    }
+    switch (f->type) {
+    case 0: {
+        s8 diff;
+        s8 a = *(s8 *)data;
+        s8 b = *(s8 *)shadow;
+        diff = a - b < 0 ? b - a : a - b;
+
+        if (f->mode == 1) {
+            return diff != 0;
+        }
+        return (s8)f->tolerance < diff;
+    }
+    case 1: {
+        u8 a = *(u8 *)data;
+        u8 b = *(u8 *)shadow;
+        u8 diff = a - b < 0 ? b - a : a - b;
+
+        if (f->mode == 1) {
+            return diff != 0;
+        }
+        return (u8)f->tolerance < diff;
+    }
+    case 2: {
+        s16 a = *(s16 *)data;
+        s16 b = *(s16 *)shadow;
+        s16 diff = a - b < 0 ? b - a : a - b;
+
+        if (f->mode == 1) {
+            return diff != 0;
+        }
+        return (s16)f->tolerance < diff;
+    }
+    case 3: {
+        u16 a = *(u16 *)data;
+        u16 b = *(u16 *)shadow;
+        s16 d = a - b;
+        u16 diff = d < 0 ? -d : d;
+
+        if (f->mode == 1) {
+            return diff != 0;
+        }
+        return (u16)f->tolerance < diff;
+    }
+    case 4: {
+        s32 diff = *(s32 *)data - *(s32 *)shadow;
+
+        if (diff < 0) {
+            diff = *(s32 *)shadow - *(s32 *)data;
+        }
+
+        if (f->mode == 1) {
+            return diff != 0;
+        }
+        return (s32)f->tolerance < diff;
+    }
+    case 5: {
+        u32 a = *(u32 *)data;
+        u32 b = *(u32 *)shadow;
+        u32 diff = (s32)(a - b) < 0 ? b - a : a - b;
+
+        if (f->mode == 1) {
+            return diff != 0;
+        }
+        return (u32)f->tolerance < diff;
+    }
+    case 6: {
+        f32 diff = *(f32 *)data - *(f32 *)shadow;
+
+        if (diff < 0.0f) {
+            diff = -diff;
+        }
+        if (f->mode == 1) {
+            return diff != 0.0f;
+        }
+        return f->tolerance < diff;
+    }
+    case 7: {
+        double diff = *(double *)data - *(double *)shadow;
+
+        if (diff < 0.0) {
+            diff = -diff;
+        }
+        if (f->mode == 1) {
+            return diff != 0.0;
+        }
+        return diff > f->tolerance;
+    }
+    case 8: {
+        s32 dx = ((s16 *)data)[0] - ((s16 *)shadow)[0];
+        s32 dy = ((s16 *)data)[1] - ((s16 *)shadow)[1];
+
+        return !((f32)(dx * dx + dy * dy) <= f->tolerance * f->tolerance);
+    }
+    case 9: {
+        s32 dx = ((s16 *)data)[0] - ((s16 *)shadow)[0];
+        s32 dy = ((s16 *)data)[1] - ((s16 *)shadow)[1];
+        s32 dz = ((s16 *)data)[2] - ((s16 *)shadow)[2];
+
+        return !((f32)(dx * dx + dy * dy + dz * dz) <= f->tolerance * f->tolerance);
+    }
+    case 10: {
+        s32 dx = ((s32 *)data)[0] - ((s32 *)shadow)[0];
+        s32 dy = ((s32 *)data)[1] - ((s32 *)shadow)[1];
+
+        return !((f32)(dx * dx + dy * dy) <= f->tolerance * f->tolerance);
+    }
+    case 11: {
+        s32 dx = ((s32 *)data)[0] - ((s32 *)shadow)[0];
+        s32 dy = ((s32 *)data)[1] - ((s32 *)shadow)[1];
+        s32 dz = ((s32 *)data)[2] - ((s32 *)shadow)[2];
+
+        return !((f32)(dx * dx + dy * dy + dz * dz) <= f->tolerance * f->tolerance);
+    }
+    case 12: {
+        f32 dx = ((f32 *)data)[0] - ((f32 *)shadow)[0];
+        f32 dy = ((f32 *)data)[1] - ((f32 *)shadow)[1];
+
+        return !(dx * dx + dy * dy <= f->tolerance * f->tolerance);
+    }
+    case 13: {
+        f32 dx = ((f32 *)data)[0] - ((f32 *)shadow)[0];
+        f32 dy = ((f32 *)data)[1] - ((f32 *)shadow)[1];
+        f32 dz = ((f32 *)data)[2] - ((f32 *)shadow)[2];
+
+        return !(dx * dx + dy * dy + dz * dz <= f->tolerance * f->tolerance);
+    }
+    case 14:
+        return !((((double *)data)[0] - ((double *)shadow)[0]) * (((double *)data)[0] - ((double *)shadow)[0]) +
+                     (((double *)data)[1] - ((double *)shadow)[1]) * (((double *)data)[1] - ((double *)shadow)[1]) <=
+                 f->tolerance * f->tolerance);
+    case 15:
+        return !((((double *)data)[0] - ((double *)shadow)[0]) * (((double *)data)[0] - ((double *)shadow)[0]) +
+                     (((double *)data)[1] - ((double *)shadow)[1]) * (((double *)data)[1] - ((double *)shadow)[1]) +
+                     (((double *)data)[2] - ((double *)shadow)[2]) * (((double *)data)[2] - ((double *)shadow)[2]) <=
+                 f->tolerance * f->tolerance);
+    }
+    return 0;
+}
+/* localdecomp:end func_00170EE8 */
 /* localdecomp:start func_001714A8 */
 s32 func_001714A8(SerializedObject *obj, s32 context, u8 index)
 {

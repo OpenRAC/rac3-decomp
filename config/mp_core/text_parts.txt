@@ -835,7 +835,7 @@
 0x0016F020    @ee296 @newas -O2 -G0
 0x0016F050    @ee296 @newas -O2 -G0
 0x0016F110    -mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
-0x0016F130    @ee296 @newas -O2 -G0
+0x0016F130    @ee296 @eeas -O2 -G0
 0x00171710    @ee296 @newas -O2 -G0
 0x001717F0    @ee296 @newas -O2 -G0
 0x00171B58    @ee296 @newas -O2 -G0

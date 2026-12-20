@@ -15879,6 +15879,7 @@ mp_core	f_001954A8	001954A8	build
 mp_core	f_001954C0	001954C0	build
 mp_core	f_001954D8	001954D8	build
 mp_core	f_00195500	00195500	build
+mp_core	f_00195620	00195620	build
 mp_core	f_00195900	00195900	build
 mp_core	f_00196080	00196080	build
 mp_core	f_00196088	00196088	build
@@ -16785,7 +16786,6 @@ mp_core	func_0029ECD0	0029EC68	build
 mp_core	jtbl_001B8910	001B8A90	build
 mp_core	jtbl_001B89F0	001B8B70	build
 mp_core	jtbl_001BC070	001BC1F0	build
-mp_core	jtbl_001BC0F0	001BC270	build
 mp_core	jtbl_001BC6E0	001BC860	build
 mp_core	jtbl_001BC730	001BC8B0	build
 mp_core	litodp	00131CB8	build

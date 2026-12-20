@@ -2,9 +2,9 @@
 #include "structs/mp_net.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern s32 func_0019B788(void);
 extern s32 func_0019B7A8(void);
 extern s32 func_0019B710(void);
-extern s32 func_0019B788(void);
 extern s32 func_0019B728(void);
 extern s32 func_0019B7B8(void);
 extern s32 func_0019BA28(void);

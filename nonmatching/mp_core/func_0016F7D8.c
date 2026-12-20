@@ -1,4 +1,4 @@
-/* Near miss of func_0016F7D8 (src/mp_core/16F130.c), flags @ee296 @newas -O2 -G0 (the file's
+/* Near miss of func_0016F7D8 (src/mp_core/16F130.c), flags @ee296 @eeas -O2 -G0 (the file's
    line): 16 diff (tools/check.py --target mp_core, the draft in place of the INCLUDE_ASM).
    What differs: only the block that copies the request's callbacks into D_001A1B70 and the
    connection's words at 0x450 to 0x45C (retail loads more of the request fields before the

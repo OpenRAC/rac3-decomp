@@ -1,5 +1,5 @@
 /* PAL mp_core near miss for src/mp_core/16F130.c (send a whole network object: the
- * create header, then as many fields as fit in 0x1FE bytes), flags `@ee296 @newas -O2 -G0`
+ * create header, then as many fields as fit in 0x1FE bytes), flags `@ee296 @eeas -O2 -G0`
  * (the file's), callees as their definitions declare them. 13 differing words: the field
  * pointer and the address of def->layout swap registers in the field loop (ours $a0/$v1
  * and $a1, retail $a1 and $t0). Without header declared before recipients the frame
