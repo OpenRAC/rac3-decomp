@@ -1132,7 +1132,7 @@
 0x0018FB90    @ee296 @newas -O2 -G0 -fno-strict-aliasing
 0x00190338    -O2 -G8 -fopt-stack -mno-check-zero-division
 0x00190580    @ee296 @newas -O2 -G0 -fno-strict-aliasing
-0x00190740    -O2 -G8 -fopt-stack -mno-check-zero-division
+0x00190740    @ee296 @newas -O2 -G0 -fno-strict-aliasing
 0x00190C90    @ee296 @newas -O2 -G0
 0x00190CD8    @ee296 @newas -O2 -G0
 0x00190CE8    @ee296 @newas -O2 -G0

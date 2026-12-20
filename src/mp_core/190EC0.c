@@ -1,6 +1,7 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern void func_00190EC0(void);
 /* --- end of declarations from other files --- */
 
 extern s32 D_001EB760[];

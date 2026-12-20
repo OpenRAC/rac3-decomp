@@ -17598,6 +17598,7 @@ mp_core	func_0016F588	1	-
 mp_core	func_0016F668	1	-
 mp_core	func_0016F700	1	-
 mp_core	func_0016F770	1	-
+mp_core	func_0016FB78	1	-
 mp_core	func_00170320	1	-
 mp_core	func_00170388	1	-
 mp_core	func_001704D8	1	-
@@ -18387,6 +18388,8 @@ mp_core	func_0018FF80	1	-
 mp_core	func_00190098	1	-
 mp_core	func_001901A8	1	-
 mp_core	func_00190580	1	-
+mp_core	func_00190740	1	-
+mp_core	func_001908B0	1	-
 mp_core	func_00190C90	1	-
 mp_core	func_00190CD8	1	-
 mp_core	func_00190DF8	1	-

@@ -4,7 +4,8 @@
 #include "common.h"
 
 typedef struct {
-    u8 reserved[4];
+    u8 reserved[2];
+    s16 type;
     s16 id;
     u8 pad06[8];
     u16 flags;
@@ -67,20 +68,28 @@ typedef struct {
     u8 client[40];
     s32 reply;
     s32 lock;
-    u8 pad30[16];
+    u8 pad30[12];
+    s32 closeRequest;
     s32 keyboardCount;
     s32 mouseCount;
-    u8 pad48[28];
+    u8 pad48[8];
+    s32 keyboardsConnected;
+    s32 miceConnected;
+    u8 pad58[12];
     s32 keyboardChanged;
     s32 mouseChanged;
-    u8 pad6C[28];
+    u8 pad6C[4];
+    /* 64-bit (as 190EF0.c reads it): it makes the state 8-byte aligned, so the
+     * compiler tests keyboardsConnected and miceConnected with one ld. */
+    unsigned long interval;
+    u8 pad78[16];
     Keyboard keyboards[4];
     Mouse mice[4];
 } InputState;
 
 typedef struct {
     u32 time;
-    s16 reserved;
+    s16 type;
     s16 id;
     u16 pad08;
     u8 leds;

@@ -278,8 +278,110 @@ s32 func_0016F770(ObjectRequest *request, ObjectResponse *response) {
 }
 /* localdecomp:end func_0016F770 */
 
+typedef struct ObjectTime {
+    u8 pad00[0x50];
+    u32 now;
+} ObjectTime;
+extern ObjectTime *D_001A1B38;
+extern void *func_0011D380(void *, const void *, u32);
+
 INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_0016F7D8);
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_0016FB78);
+/* localdecomp:start func_0016FB78 */
+/* The object types inside D_001D86A0 (at 0xD2D0, which is D_001E5970). */
+typedef struct {
+    u8 pad00[4];
+    u32 size;
+    u32 count;
+} ObjectField_16FB78;
+
+typedef struct {
+    u32 size;
+    s32 fieldCount;
+    u8 pad08[0x20];
+    ObjectField_16FB78 *fields[64];
+    s32 offsets[64];
+} ObjectType_16FB78;
+
+typedef struct {
+    u8 pad[0xD2D0];
+    ObjectType_16FB78 types[16];
+} ObjectTypeTable_16FB78;
+
+/* The create message: this header, then every field of the object. */
+typedef struct {
+    u8 client;
+    u8 type;
+    u8 field02;
+    u8 field03;
+    u8 field04;
+    u8 pad05;
+    s16 id;
+    s16 field08;
+    u8 pad0A[2];
+    u32 time;
+    u32 field10;
+    char name[16];
+    u8 pad24[0x20C];
+} ObjectCreateHeader;
+
+extern u8 D_001D7EA0[];
+extern char *func_001206F4(char *dst, const char *src);
+extern s32 func_0014FEF8(s32 client);
+
+s32 func_0016FB78(s32 *outId, s32 unused, s32 field04, s32 delay, s32 field02, u32 field10, s32 field03,
+                  u8 *data, const char *name, u32 type, u32 client) {
+    ObjectCreateHeader header;
+    ObjectType_16FB78 *def;
+    s32 id;
+    u32 offset;
+    s32 i;
+    u32 size;
+
+    if (outId == 0) {
+        return 0x17;
+    }
+    if (data == 0) {
+        return 0x17;
+    }
+    if (name == 0) {
+        return 0x17;
+    }
+    if (type >= 16) {
+        return 0x17;
+    }
+    if (client >= 0x100) {
+        return 0x17;
+    }
+    if (D_001D86A0.connection == 0) {
+        return 0x17;
+    }
+    id = func_0016F588(name, D_001D86A0.connection, client);
+    *outId = id;
+    if (id != -1) {
+        return 0;
+    }
+    def = &((ObjectTypeTable_16FB78 *)&D_001D86A0)->types[type];
+    func_001206F4(header.name, name);
+    header.id = id;
+    header.client = func_0014FEF8(client);
+    header.type = type;
+    header.field02 = field02;
+    header.field04 = field04;
+    header.field03 = field03;
+    header.field08 = 0;
+    header.time = D_001A1B38->now + delay;
+    header.field10 = field10;
+    func_0011D380(D_001D7EA0, &header, 0x24);
+    offset = 0x24;
+    for (i = 0; i < def->fieldCount; i++) {
+        size = def->fields[i]->size * def->fields[i]->count;
+        func_0011D380(D_001D7EA0 + offset, data + def->offsets[i], size);
+        offset += size;
+    }
+    func_0014CE08(D_001D86A0.connection, client, 4, offset, D_001D7EA0);
+    return 0;
+}
+/* localdecomp:end func_0016FB78 */
 INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_0016FD68);
 
 INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_00170118);
@@ -493,12 +595,7 @@ typedef struct SerializedObject {
     u8 pad2C[0x10];
     u32 *lastUpdate;
 } SerializedObject;
-typedef struct ObjectTime {
-    u8 pad00[0x50];
-    u32 now;
-} ObjectTime;
 extern ObjectTypeLayout D_001E5970[16];
-extern ObjectTime *D_001A1B38;
 extern s32 func_001714A8(SerializedObject *, s32, u8);
 extern void *func_0011D380(void *, const void *, u32);
 

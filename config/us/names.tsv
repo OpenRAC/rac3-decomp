@@ -11848,6 +11848,7 @@ mp_core	D_001A2A58	001A2BD8	build
 mp_core	D_001A2A5C	001A2BDC	build
 mp_core	D_001A2A60	001A2BE0	build
 mp_core	D_001A2A64	001A2BE4	build
+mp_core	D_001A2A68	001A2BE8	pair
 mp_core	D_001A2A70	001A2BF0	build
 mp_core	D_001A2A74	001A2BF4	build
 mp_core	D_001A2A78	001A2BF8	build
@@ -12346,6 +12347,10 @@ mp_core	D_001C2500	001C2680	build
 mp_core	D_001C2528	001C26A8	build
 mp_core	D_001C2558	001C26D8	build
 mp_core	D_001C2598	001C2718	build
+mp_core	D_001C2688	001C2808	pair
+mp_core	D_001C2690	001C2810	build
+mp_core	D_001C26B0	001C2830	build
+mp_core	D_001C26F0	001C2870	build
 mp_core	D_001C2750	001C28D0	pair
 mp_core	D_001C2798	001C2918	build
 mp_core	D_001C2810	001C2990	build
@@ -12538,6 +12543,7 @@ mp_core	D_001D7DC8	001D7F48	build
 mp_core	D_001D7E08	001D7F88	build
 mp_core	D_001D7E18	001D7F98	build
 mp_core	D_001D7E30	001D7FB0	build
+mp_core	D_001D7EA0	001D8020	build
 mp_core	D_001D8014	001D8194	shift
 mp_core	D_001D80A0	001D8220	build
 mp_core	D_001D86A0	001D8820	build
@@ -13586,11 +13592,11 @@ mp_core	D_1CD930	001CDAB0	build
 mp_core	D_1CD934	001CDAB4	build
 mp_core	D_1CF5E0	001CF760	build
 mp_core	D_1D7DE8	001D7F68	build
-mp_core	D_1D7EA0	001D8020	build
 mp_core	D_1D82A0	001D8420	build
 mp_core	D_1D86A0	001D8820	build
 mp_core	D_1E5970	001E5AF0	build
 mp_core	D_1E7DF8	001E7F78	build
+mp_core	D_1E8280	001E8400	build
 mp_core	D_1F0A00	001F0B80	build
 mp_core	D_21E260	0021E3E0	build
 mp_core	D_21E268	0021E3E8	build
@@ -15758,6 +15764,8 @@ mp_core	f_00190070	00190070	build
 mp_core	f_00190188	00190188	build
 mp_core	f_00190298	00190298	build
 mp_core	f_00190670	00190670	build
+mp_core	f_00190830	00190830	build
+mp_core	f_001909A0	001909A0	build
 mp_core	f_00190D80	00190D80	build
 mp_core	f_00190DC8	00190DC8	build
 mp_core	f_00190EE8	00190EE8	build
@@ -16687,6 +16695,7 @@ mp_core	func_00185320	00185410	build
 mp_core	func_00185480	00185570	build
 mp_core	func_00186A78	00186B68	build
 mp_core	func_0018D8E0	0018D9D0	build
+mp_core	func_00190338	00190428	build
 mp_core	func_00190CF0	00190DE0	build
 mp_core	func_00191A78	00191B68	build
 mp_core	func_00191BE0	00191CD0	build

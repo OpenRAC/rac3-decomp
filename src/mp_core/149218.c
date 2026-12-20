@@ -21,7 +21,7 @@ extern s32 func_0014A070(void *, u32, void *);
 extern void *func_0011D534(void *, s32, u32);
 
 /* localdecomp:start func_00149218 */
-void func_00149218(s32 first, s32 second, DiscoveryResult *result) {
+s32 func_00149218(s32 first, s32 second, DiscoveryResult *result, s32 timeout) {
     DiscoveryRequest request;
     DiscoveryReply reply;
 
@@ -30,6 +30,6 @@ void func_00149218(s32 first, s32 second, DiscoveryResult *result) {
     func_0011D534(&request, 0, sizeof(request));
     request.kind = 2;
     request.id = result->id;
-    func_0014A070(&request, sizeof(request), &reply);
+    return func_0014A070(&request, sizeof(request), &reply);
 }
 /* localdecomp:end func_00149218 */
