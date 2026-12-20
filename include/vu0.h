@@ -62,7 +62,10 @@
  *   a register, which ee-as rejects ("Instruction psraw requires absolute expression"). Retail has pextlh 183
  *   times in frontbin, 183 in boot_elf and 12,495 times in the levels' unmatched code, psraw 154/154/9,902;
  *   outside hand-written files never in a delay slot. Macros, not inline functions, so that a constant 0 reaches
- *   the "J" alternative (printed $0 by %z) and the shift count stays an immediate (the maintainer, 2026-11-19). */
+ *   the "J" alternative (printed $0 by %z) and the shift count stays an immediate (the maintainer, 2026-11-19).
+ * - dist2_asm(a, b): the squared distance between two 2D float points, (a[0] - b[0])^2 + (a[1] - b[1])^2,
+ *   through the R5900 FPU accumulator: four lwc1 through the two pointers, sub.s, mula.s, sub.s, madd.s,
+ *   always on $f0-$f2 (docs/wiki/Matching-Patterns.md, "Squared distance (mula.s)"). */
 
 typedef int vu0_q __attribute__((mode(TI)));
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) vu0_v4;
@@ -198,6 +201,26 @@ static __inline__ void mat_scale(void *dst, void *src, float scale) {
         "sqc2 $vf4, 48(%0)\n\t"
         ".set at"
         : : "r"(dst), "r"(src), "f"(scale) : "$1", "memory");
+}
+
+/* dist2_asm is the voice codec's squared distance (docs/wiki/Matching-Patterns.md, "Squared distance
+ * (mula.s)"). No compiler here emits mula.s or the three-operand madd.s, and retail reads both points
+ * through their pointers even right after storing one of them. Volatile: retail keeps it whole at the
+ * top of a loop (the back branch keeps its nop), and SN cc1's scheduler keeps every memory access in
+ * order around a volatile asm, so the caller's stores to the points stay before it. */
+static __inline__ float dist2_asm(const float *a, const float *b) {
+    float d;
+    __asm__ __volatile__(
+        "lwc1 $f1, 0(%1)\n\t"
+        "lwc1 $f0, 0(%2)\n\t"
+        "lwc1 $f2, 4(%1)\n\t"
+        "sub.s $f0, $f1, $f0\n\t"
+        "lwc1 $f1, 4(%2)\n\t"
+        "mula.s $f0, $f0\n\t"
+        "sub.s $f0, $f2, $f1\n\t"
+        "madd.s %0, $f0, $f0"
+        : "=f"(d) : "r"(a), "r"(b) : "$f0", "$f1", "$f2");
+    return d;
 }
 
 #endif /* VU0_H */

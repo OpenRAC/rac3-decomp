@@ -11,7 +11,7 @@ extern s32 func_001621E8(DmeWriteCursor *, DmeBlock *);
 extern u8 *func_00162610(u8 *);
 
 extern SocketApi *D_001A1B6C;
-extern void func_00168158(DmeEndpointState *, u32, s32, u32);
+extern s32 func_00168158(DmeEndpointState *, u32, s32, u32);
 
 /* localdecomp:start func_00167FF8 */
 s32 func_00167FF8(DmeEndpointState *ctx) {

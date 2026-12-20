@@ -3427,6 +3427,7 @@ src/us/mp_core/0029AC50.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-
 src/us/mp_core/0029A890.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/us/mp_core/002960B0.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division @ps2as
 src/us/mp_core/0028B760.c	-mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division -mno-split-addresses -fno-force-mem
+src/us/mp_core/0028B7C0.c	-O2 -G8 -fopt-stack -mno-check-zero-division
 src/us/mp_core/0017E5F0.c	@ee296 @newas -O2 -G0
 src/us/mp_core/0017E708.c	@ee296 @newas -O2 -G0
 src/us/mp_core/00296040.c	@ee29 -O2 -G0

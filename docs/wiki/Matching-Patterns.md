@@ -269,8 +269,9 @@ plain C, `for (;;) { }`: Sony's compilers pad a short loop to six instructions t
 
 Besides VU0 code, `include/vu0.h` holds the few small helpers that retail proves were asm in the
 original's headers: `qzero` (`sq $0`), `fabs_asm` (`abs.s`), `sqrt_asm` (`sqrt.s`), `fmax_asm`
-(`max.s`), `abs_asm` (the integer abs), `plzcw_asm` (`plzcw`) and `pextlh_asm`/`psraw_asm` (the MMI
-widening of four packed s16 for `vitof0`). The evidence rule for each: the compiler cannot produce
+(`max.s`), `abs_asm` (the integer abs), `plzcw_asm` (`plzcw`), `pextlh_asm`/`psraw_asm` (the MMI
+widening of four packed s16 for `vitof0`) and `dist2_asm` (a squared 2D distance through the FPU
+accumulator). The evidence rule for each: the compiler cannot produce
 the instruction or its placement (retail never puts it in a delay slot, or the compiler cannot emit
 it at all), the helper is defined once there, and a file uses it at all of its sites or none.
 
@@ -306,6 +307,31 @@ fields) as `30 - plzcw(n)` or `31 - plzcw(n)`: a bare `plzcw rd, rs` and a `subu
 - Until then it was a bare `__asm__("plzcw %0, %1" : "=r"(t) : "r"(x));` statement, listed as not
   allowed after 2026-11-06 although 27 of them stayed in `src/`. Those 27 (10 functions) were
   converted to the helper, and each function matches with it in its file (`try_in_context.py`).
+
+### Squared distance (`mula.s`)
+
+mp_core's voice codec measures squared 2D distances with the R5900 FPU accumulator. Use
+`dist2_asm(a, b)` for (a[0] - b[0])^2 + (a[1] - b[1])^2: `lwc1` x4 through the two pointers, `sub.s`,
+`mula.s`, `sub.s`, `madd.s`, always on `$f0`-`$f2`, the result in a register of the compiler's choice
+(since 2026-12-19, `func_00186A78` and `func_00186C68`).
+
+- No compiler here emits `mula.s` or the three-operand `madd.s`. SN cc1, ee-gcc 2.96 and 2.9-ee have
+  only the MIPS IV four-operand `madd.s`/`msub.s` templates, and SN's `-mmad` is the integer
+  multiply-accumulate. Plain C gives `mul.s`, `mul.s`, `add.s` (21 words in `func_00186C68`).
+- Retail has the same eight instructions with the same three registers at both compiled sites of
+  mp_core (`func_00186A78`, `func_00186C68`; the other two `mula.s` are in hand-written files).
+- The loads are part of it. `func_00186A78` stores the reconstructed centre at `0x10($sp)` and the
+  next instruction group reads it back through `$fp` (= `$sp + 0x10`); compiled code would reuse the
+  stored values. An asm of the arithmetic alone cannot give that reload.
+- Volatile, with the two pointers as `"r"` operands. Retail keeps the block whole at the top of
+  `func_00186C68`'s loop (the back branch keeps its `nop` instead of a branch-likely with the first
+  load), and SN cc1's scheduler orders every memory access around a volatile asm (haifa-sched.c
+  flushes its pending lists there), so the caller's stores stay before it. `"m"` inputs for the two
+  points instead move `func_00186C68`'s loads (7 words); a `"memory"` clobber costs 37 words in
+  `func_00186A78`.
+- The file `src/mp_core/186A78.c` builds with `-O2 -G32 -mno-check-zero-division`, the flags of
+  the codec's neighbouring ranges: under its former `-O2 -G8 -fopt-stack` line `func_00186A78`
+  differs by 27 words.
 
 ## Not everything is C
 

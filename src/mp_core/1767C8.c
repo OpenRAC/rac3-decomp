@@ -46,7 +46,43 @@ extern s32 func_00179CB0();
 extern s32 func_00179F80();
 
 INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_001767C8);
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_00176950);
+/* localdecomp:start func_00176950 */
+/* Resends to the peers whose timer ran out (1500 ticks once connected, 200 before), and sets flag 2
+ * once every peer is connected. The two arms are the same code: retail keeps the count test (its
+ * sltiu stays) after gcc merges them. */
+s32 func_00176950(PeerState *ctx) {
+    PeerEntry *e = (PeerEntry *)ctx->entries;
+    s32 busy = 0;
+    s32 idle = 0;
+    u32 now = func_0017C370();
+    u32 diff;
+
+    for (e = e->next; e != 0 && e != (PeerEntry *)ctx->record; e = e->next) {
+        if (e->state == 0) {
+            idle = 1;
+        } else {
+            busy = 1;
+        }
+        diff = now - e->time;
+        if ((e->state && diff < 1500) || (!e->state && diff < 200)) {
+            continue;
+        }
+        if ((e->state && (u32)e->count < 30) || (!e->state && (u32)e->count < 100)) {
+            func_00178228(ctx, e->id);
+            e->time = now;
+            e->count++;
+        } else {
+            func_00178228(ctx, e->id);
+            e->time = now;
+            e->count++;
+        }
+    }
+    if (!(ctx->flags & 2) && busy && !idle) {
+        ctx->flags |= 2;
+    }
+    return 0;
+}
+/* localdecomp:end func_00176950 */
 /* localdecomp:start func_00176A68 */
 typedef struct {
     u8 bytes[16];

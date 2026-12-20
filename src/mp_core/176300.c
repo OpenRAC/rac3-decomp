@@ -10,7 +10,7 @@ extern PeerLink *func_00179080(void *);
 extern PeerLink *func_00177348(PeerState *, PeerLink *);
 extern void func_00179028(PeerLink *);
 extern void func_00177F18(PeerState *, u32);
-extern void func_0017B898(void *);
+extern void func_0017B898();
 extern s32 func_001521C0(void *);
 
 /* localdecomp:start func_00176300 */

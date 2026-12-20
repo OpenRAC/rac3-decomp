@@ -269,20 +269,23 @@ typedef struct {
 
 typedef struct DmeRemote {
     s32 state;
-    u8 pad04[4];
+    s32 tag;
     u32 destination;
     u32 channel;
     DmeWriteCursor first;
     DmeWriteCursor second;
-    u8 pad40[8];
+    DmeTime timeout;
     DmeTime timer;
-    u8 pad50[0x18];
+    DmeTime ackTimer;
+    u32 ackSequence;
+    u8 pad5c[8];
+    u32 interval;
     u32 value;
     u32 alternate;
     u32 sequence;
     u8 pad74[4];
     u32 detail;
-    u8 pad7c[4];
+    u32 pending;
     s32 handle;
 } DmeRemote;
 
@@ -519,8 +522,9 @@ typedef struct {
 
 typedef struct {
     s32 status;
-    u8 pad04[8];
-    s32 field0C;
+    void *entry;
+    u8 *stack;
+    s32 field0C; /* the stack's size */
     u8 pad10[8];
     s32 field18;
     u8 pad1C[20];

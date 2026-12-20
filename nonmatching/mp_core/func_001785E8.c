@@ -1,9 +1,8 @@
-/* PAL mp_core near miss for src/mp_core/1785E8.c. With the file's flags (its SN placeholder
- * line) 209 differing words (tools/check.py); its code is ee-gcc 2.96's, and with
- * `@ee296 @newas -O2 -G0` 2 differing words: in the decode loop retail schedules
- * `addu $a2` (the output pointer) before the `lw $v0, 0x28` of the decode function pointer
- * that feeds the `jalr`; this C loads the pointer first. The line is left unchanged as the
- * function does not match. */
+/* PAL mp_core near miss for src/mp_core/1785E8.c, flags `@ee296 @newas -O2 -G0` (the file's
+ * line since func_00178960 matched with it; 209 differing words with the SN placeholder line it
+ * had before): 2 differing words (tools/check.py, also --no-context). In the decode loop retail
+ * schedules `addu $a2` (the output pointer) before the `lw $v0, 0x28` of the decode function
+ * pointer that feeds the `jalr`; this C loads the pointer first. */
 #include "common.h"
 
 typedef struct {

@@ -1,6 +1,7 @@
 #include "structs/mp_dme_item.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern s32 func_001698A8();
 extern s32 func_001694D8(DmeEndpointState *, DmeRemote *, DmePeerInfo *);
 extern s32 func_00169680(DmeRemote *, DmePeerInfo *, s32 *);
 typedef struct {

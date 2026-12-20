@@ -1,6 +1,9 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern void func_00186D90(const f32 *in, const f32 *table, s32 index, f32 *out);
+extern s32 func_00186E58(const s32 *list, s32 length, s32 value);
+extern void func_00186DE0(const f32 *in, const f32 *table, s32 index, f32 *out);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_00186D90 */
