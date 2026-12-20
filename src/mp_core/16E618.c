@@ -193,4 +193,109 @@ u32 func_0016E860(u8 *data, u32 size, u32 limit)
     return total;
 }
 /* localdecomp:end func_0016E860 */
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_0016E910);
+/* localdecomp:start func_0016E910 */
+/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+ * under #if 0 is at 22 diffs: retail keeps the length of both arms in $t2, saves and copies the
+ * parameters in order, loads the socket type into $v1, and schedules the socket and API loads
+ * before the clamp (the clamp's movn sits in the jalr's delay slot); a switch, a type local and
+ * the clamp as an if give 22 to 52. Retail's instructions, with symbol names. */
+#if 0 /* C version (22 diffs) */
+s32 func_0016E910(void *state, u8 *data, u32 size, u32 *sent)
+{
+    TransportSocket *sock = state;
+    s32 status;
+    u32 length;
+
+    *sent = 0;
+    if (sock->type == 0) {
+        length = size > 0x1000 ? 0x1000 : size;
+        status = D_001A1B6C->send(sock->socket, data, length, sent);
+    } else if (sock->type == 1) {
+        length = func_0016E860(data, size, 0x248);
+        if (length == 0) {
+            goto done;
+        }
+        status = D_001A1B6C->sendTo(sock->socket, sock->address, sock->port, data, length, sent);
+    } else {
+        return 3;
+    }
+    status = func_0016E578(status);
+    if (status != 0) {
+        return status;
+    }
+done:
+    return 0;
+}
+#endif
+#if !defined(M2CTX) && !defined(PERMUTER)
+__asm__(
+    ".text\n"
+    ".align 3\n"
+    ".globl func_0016E910\n"
+    ".ent func_0016E910\n"
+    "func_0016E910:\n"
+    ".set noreorder\n"
+    ".set noat\n"
+    "	addiu $sp, $sp, -0x20\n"
+    "	daddu $10, $6, $0\n"
+    "	sd $16, 0x0($sp)\n"
+    "	daddu $16, $4, $0\n"
+    "	sd $17, 0x8($sp)\n"
+    "	daddu $17, $5, $0\n"
+    "	sd $18, 0x10($sp)\n"
+    "	daddu $18, $7, $0\n"
+    "	sd $31, 0x18($sp)\n"
+    "	sw $0, 0x0($18)\n"
+    "	lw $3, 0x0($16)\n"
+    "	bnez $3, .L0016E968\n"
+    "	sltiu $8, $10, 0x1001\n"
+    "	lui $2, %hi(D_1A1B6C)\n"
+    "	lw $4, 0x18($16)\n"
+    "	lw $3, %lo(D_1A1B6C)($2)\n"
+    "	addiu $6, $0, 0x1000\n"
+    "	lw $2, 0x1C($3)\n"
+    "	jalr $2\n"
+    "	movn $6, $10, $8\n"
+    "	b .L0016E9B4\n"
+    "	nop\n"
+    ".L0016E968:\n"
+    "	addiu $2, $0, 0x1\n"
+    "	bne $3, $2, .L0016E9C8\n"
+    "	addiu $2, $0, 0x3\n"
+    "	daddu $5, $6, $0\n"
+    "	addiu $6, $0, 0x248\n"
+    "	jal func_0016E860\n"
+    "	daddu $4, $17, $0\n"
+    "	daddu $9, $18, $0\n"
+    "	daddu $10, $2, $0\n"
+    "	daddu $7, $17, $0\n"
+    "	beqz $10, .L0016E9C4\n"
+    "	daddu $8, $10, $0\n"
+    "	lui $2, %hi(D_1A1B6C)\n"
+    "	lw $4, 0x18($16)\n"
+    "	lw $3, %lo(D_1A1B6C)($2)\n"
+    "	lw $6, 0x14($16)\n"
+    "	lw $2, 0x20($3)\n"
+    "	jalr $2\n"
+    "	lw $5, 0x10($16)\n"
+    ".L0016E9B4:\n"
+    "	jal func_0016E578\n"
+    "	daddu $4, $2, $0\n"
+    "	bnez $2, .L0016E9CC\n"
+    "	ld $16, 0x0($sp)\n"
+    ".L0016E9C4:\n"
+    "	daddu $2, $0, $0\n"
+    ".L0016E9C8:\n"
+    "	ld $16, 0x0($sp)\n"
+    ".L0016E9CC:\n"
+    "	ld $17, 0x8($sp)\n"
+    "	ld $18, 0x10($sp)\n"
+    "	ld $31, 0x18($sp)\n"
+    "	jr $31\n"
+    "	addiu $sp, $sp, 0x20\n"
+    ".set at\n"
+    ".set reorder\n"
+    ".end func_0016E910\n"
+);
+#endif
+/* localdecomp:end func_0016E910 */

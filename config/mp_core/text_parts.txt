@@ -596,7 +596,7 @@
 0x00158FC0    @ee296 @newas -O2 -G0
 0x00159188    @ee296 @newas -O2 -G0
 0x00159298    @ee296 @newas -O2 -G0
-0x001593A0    -O2 -G8 -fopt-stack -mno-check-zero-division
+0x001593A0    @ee296 @newas -O2 -G0
 0x00159408    @ee296 @newas -O2 -G0
 0x00159460    @ee296 @eeas -O2 -G0
 0x0015B860    @ee296 @newas -O2 -G0
@@ -722,7 +722,7 @@
 0x00166520    @ee296 @newas -O2 -G0
 0x00166530    @ee296 @newas -O2 -G0
 0x00166870    @ee296 @newas -O2 -G0
-0x00166A40    -O2 -G8 -fopt-stack -mno-check-zero-division
+0x00166A40    @ee296 @newas -O2 -G0
 0x00166DD8    @ee296 @newas -O2 -G0
 0x00166DF0    @ee296 @newas -O2 -G0
 0x00166EE8    @ee296 @newas -O2 -G0
@@ -737,7 +737,7 @@
 0x00167BC8    @ee296 @newas -O2 -G0
 0x00167C58    @ee296 @newas -O2 -G0
 0x00167FF8    @ee296 @newas -O2 -G0
-0x00168158    -O2 -G8 -fopt-stack -mno-check-zero-division
+0x00168158    @ee296 @newas -O2 -G0
 0x00168560    @ee296 @newas -O2 -G0
 0x00168768    @ee296 @newas -O2 -G0
 0x00168C08    @ee296 @newas -O2 -G0
@@ -786,7 +786,7 @@
 0x0016B5C8    @ee296 @newas -O2 -G0
 0x0016B620    @ee296 @newas -O2 -G0
 0x0016BAC8    @ee296 @newas -O2 -G0
-0x0016BE08    -O2 -G8 -fopt-stack -mno-check-zero-division
+0x0016BE08    @ee296 @newas -O2 -G0
 0x0016C068    @ee296 @newas -O2 -G0
 0x0016C110    @ee296 @newas -O2 -G0
 0x0016C1B8    @ee296 @newas -O2 -G0
@@ -796,7 +796,7 @@
 0x0016C668    @ee296 @newas -O2 -G0
 0x0016C6A0    @ee296 @newas -O2 -G0
 0x0016C6C8    @ee296 @newas -O2 -G0
-0x0016C710    -O2 -G8 -fopt-stack -mno-check-zero-division
+0x0016C710    @ee296 @newas -O2 -G0
 0x0016C8F8    @ee296 @newas -O2 -G0
 0x0016C908    @ee296 @newas -O2 -G0 -fno-gcse -fno-cse-follow-jumps -fno-cse-skip-blocks
 0x0016CA28    @ee296 @newas -O2 -G0
@@ -839,7 +839,7 @@
 0x00172020    @ee296 @newas -O2 -G0
 0x001720B0    @ee296 @newas -O2 -G0
 0x00172178    @ee296 @newas -O2 -G0
-0x00172248    -O2 -G8 -fopt-stack -mno-check-zero-division
+0x00172248    @ee296 @newas -O2 -G0
 0x00172528    @ee296 @newas -O2 -G0
 0x001725C0    @ee296 @newas -O2 -G0
 0x001729D0    -O2 -G8 -fopt-stack -mno-check-zero-division
@@ -864,7 +864,7 @@
 0x00174B08    @ee296 @newas -O2 -G0
 0x00174B68    @ee296 @newas -O2 -G0
 0x00174B98    @ee296 @newas -O2 -G0 -fno-optimize-sibling-calls
-0x00174BE0    -O2 -G8 -fopt-stack -mno-check-zero-division
+0x00174BE0    @ee296 @newas -O2 -G0
 0x00174E50    @ee296 @newas -O2 -G0
 0x00174EB0    @ee296 @newas -O2 -G0
 0x00174F38    -mvu0-use-vf0-vf2 -O2 -G8 -fopt-stack -mno-check-zero-division
@@ -891,7 +891,7 @@
 0x00175F58    @ee296 @newas -O2 -G0
 0x00177868    @ee296 @newas -O2 -G0
 0x001778D0    @ee296 @newas -O2 -G0
-0x00177908    -O2 -G8 -fopt-stack -mno-check-zero-division
+0x00177908    @ee296 @newas -O2 -G0
 0x00177A10    @ee296 @newas -O2 -G0
 0x00177B70    @ee296 @newas -O2 -G0
 0x00177C80    @ee296 @newas -O2 -G0
@@ -931,7 +931,7 @@
 0x0017AC70    @ee296 @newas -O2 -G0
 0x0017AD98    -O2 -G8 -fopt-stack -mno-check-zero-division
 0x0017ADA0    @ee296 @newas -O2 -G0
-0x0017AE08    -O2 -G8 -fopt-stack -mno-check-zero-division
+0x0017AE08    @ee296 @newas -O2 -G0
 0x0017AF38    @ee296 @newas -O2 -G0
 0x0017AFE0    @ee296 @newas -O2 -G0
 0x0017AFF8    @ee296 @newas -O2 -G0
@@ -1107,7 +1107,7 @@
 0x0018F858    @ee296 @newas -O2 -G0
 0x0018FB50    @ee296 @newas -O2 -G0
 0x0018FB90    @ee296 @newas -O2 -G0 -fno-strict-aliasing
-0x00190338    -O2 -G8 -fopt-stack -mno-check-zero-division
+0x00190338    @ee296 @newas -O2 -G0 -fno-strict-aliasing
 0x00190580    @ee296 @newas -O2 -G0 -fno-strict-aliasing
 0x00190740    @ee296 @newas -O2 -G0 -fno-strict-aliasing
 0x00190C90    @ee296 @newas -O2 -G0

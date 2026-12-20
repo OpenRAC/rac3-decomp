@@ -86,6 +86,69 @@ src/mp_core/12B2F0.c	func_0012B2F0	as in func_0012B080 (12AE40.c), the dead stor
 src/mp_core/12B2F0.c	func_0012B2F0	dead store; it makes buf & 0xF available here, so gcse PRE computes it
 src/mp_core/12DC60.c	func_0012DCB0	asm body: the timer read, func_0012DC60's hand-written body inlined with the result in
 src/mp_core/138748.c	func_00138748	volatile access orders this store for sched1, as in its boot_elf twin func_0012B300
+src/mp_core/1481C8.c	func_001481C8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/149270.c	func_00149388	both arms are the same; the test on pkt gives retail's register choice for
+src/mp_core/149270.c	func_00149590	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/149C90.c	func_00149C90	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/149DD8.c	func_00149DD8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/14BDB0.c	func_0014C7D8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/14BDB0.c	func_0014EE08	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/157000.c	func_00157000	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/1593A0.c	func_001593A0	register pins: retail copies session to $v1 and onEnd to $v0 at entry and sets
+src/mp_core/1593A0.c	func_001593A0	see above
+src/mp_core/159460.c	func_0015B0A8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/159460.c	func_0015B640	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/15BB50.c	func_0015BBC8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/15DC28.c	func_0015F478	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/160740.c	func_00160740	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/160740.c	func_00160A48	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/161130.c	func_00161130	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/1629D0.c	func_00162B28	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/162EB0.c	func_00162FD0	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/163FF8.c	func_001641B0	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/164808.c	func_00164B10	register pin
+src/mp_core/165600.c	func_00165730	no-op increment and decrement of portB, keeps its load where retail has it (permuter find)
+src/mp_core/166530.c	func_00166530	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/166A40.c	func_00166A40	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/166A40.c	func_00166C90	register pin
+src/mp_core/166A40.c	func_00166C90	register pin
+src/mp_core/166A40.c	func_00166C90	register pin
+src/mp_core/166FD8.c	func_00167150	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/168158.c	func_00168158	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/168D30.c	func_00168F50	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/1694D8.c	func_001694D8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/1694D8.c	func_001698A8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/16B620.c	func_0016B620	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/16BE08.c	func_0016BE08	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/16C710.c	func_0016C710	register pin: retail keeps extra in $s6 and size in $s5 (gcc swaps them)
+src/mp_core/16E618.c	func_0016E910	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/16F130.c	func_0016F7D8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/16F130.c	func_00170AE0	register pin: retail keeps the field in $a1 and &def->layout in $t0; plain C
+src/mp_core/172248.c	func_00172248	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/172B58.c	func_00172B58	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/172B58.c	func_00173210	barrier: keeps field->size and the counter step ahead of the
+src/mp_core/172B58.c	func_00173210	register pin: retail holds field->size in $v1 and the loop test in $a0
+src/mp_core/174BE0.c	func_00174BE0	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/175F58.c	func_00175FB8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/175F58.c	func_001767C8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/177908.c	func_00177908	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/179128.c	func_00179448	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/1799C8.c	func_00179CB0	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/1799C8.c	func_00179F80	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/17AE08.c	func_0017AE08	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/17C5A8.c	func_0017C5A8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/17C948.c	func_0017C948	register pins: retail computes the difference into $v1 and the masked
+src/mp_core/17C948.c	func_0017CA38	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/183B38.c	func_00183B38	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/183F50.c	func_00183F50	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/183F50.c	func_00184078	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/184C40.c	func_00184CA8	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/18D8E0.c	func_0018D8E0	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/190338.c	func_00190338	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/190CE8.c	func_00190CF0	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/191A78.c	func_00191A78	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/199C80.c	func_00199C80	asm body: whole function (admin-approved last resort for PAL 100%). The C version
+src/mp_core/19B608.c	func_0019B928	dead branch, both arms return 0; it loads D_002416B8 where retail does (permuter find)
 src/us/boot_elf/003A0400.c	func_U_003A0400	asm body: whole function. The original is hand-written assembly: PAL has it as
 src/us/frontbin/0039B1C0.c	func_U_0039B1C0	asm body: whole function. The original is hand-written assembly: PAL has it as
 src/us/frontbin/003C1A90.c	func_U_003C1A90	asm body: whole function. The original is hand-written assembly: NTSC-U's copy of PAL's ASM_FUNC func_003C6FE0

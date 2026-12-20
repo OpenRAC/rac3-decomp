@@ -285,7 +285,451 @@ typedef struct ObjectTime {
 extern ObjectTime *D_001A1B38;
 extern void *func_0011D380(void *, const void *, u32);
 
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_0016F7D8);
+/* localdecomp:start func_0016F7D8 */
+/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+ * under #if 0 is at 16 diffs: only the block that copies the request's callbacks into D_001A1B70
+ * and the connection's words at 0x450 to 0x45C differs: retail loads field40 second and holds
+ * leaving's store to the end, this C stores leaving right after its load, and &D_001D86A0 lands in
+ * $t1 for retail's $t2. Other orders of those assignments are no closer; the request field types
+ * were already tuned (17 to 96). Retail's instructions, with symbol names. */
+#if 0 /* C version (16 diffs) */
+typedef struct HostEvent_16F7D8 HostEvent_16F7D8;
+typedef void (*SessionFn_16F7D8)(s32);
+typedef void (*SessionDataFn_16F7D8)(void *, s32);
+
+/* What func_0016F770 passes to func_0016F7D8: the session to join and its callbacks. */
+typedef struct {
+    void *data;
+    DmeConnection *connection;
+    char name[12];
+    u32 objectCount;
+    u32 streamCount;
+    s32 leaving;
+    void (*onLeave)(SessionEvent *);
+    void *leaveUser;
+    void (*onClientLeave)(void *event);
+    void *clientLeaveUser;
+    void (*onHostChange)(HostEvent_16F7D8 *event);
+    void *hostUser;
+    SessionDataFn_16F7D8 field38;
+    void *field3C;
+    SessionFn_16F7D8 field40;
+    void *field44;
+} SessionJoinRequest;
+
+/* A DmeConnection with the four session words that follow it. */
+typedef struct {
+    DmeConnection base;
+    SessionDataFn_16F7D8 field450;
+    void *field454;
+    SessionFn_16F7D8 field458;
+    void *field45C;
+} SessionConnection;
+
+extern SessionApi *D_001A1B70;
+extern ClientInfo *func_0014A4F0(DmeConnection *connection, s32 client);
+extern DmeClient *func_0014F8E8(DmeConnection *connection, s32 client);
+extern s32 func_0014EAD0(DmeConnection *connection, s32 value);
+extern u32 func_0014C690(void);
+extern s32 func_0014F0A8(void);
+extern void func_0014BDB0(DmeConnection *connection, s32 target);
+
+extern char *func_00120D28(char *dst, const char *src, u32 n);
+extern s32 func_0014FEF8(s32 client);
+
+s32 func_0016F7D8(ObjectRequest *request) {
+    extern s32 func_00171D18(DmeConnection *connection, u32 client);
+    extern void func_00172020(DmeConnection *context, s32 key);
+    extern s32 func_00171EE8(DmeConnection *connection);
+    SessionJoinRequest *req = (SessionJoinRequest *)request;
+    SessionConnection *conn;
+    ClientInfo *info;
+    DmeClient *client;
+    s32 self;
+    s32 i;
+    s32 sent;
+    s32 result;
+    u32 deadline;
+    u8 message[4];
+
+    if (req == 0) {
+        return 0x17;
+    }
+    if (req->data == 0) {
+        return 0x26;
+    }
+    conn = (SessionConnection *)req->connection;
+    if (conn == 0) {
+        return 0x17;
+    }
+    if (req->objectCount > 0x1000) {
+        return 0x17;
+    }
+    if (req->streamCount > 0x800) {
+        return 0x17;
+    }
+    if (D_001D86A0.connection != 0) {
+        return 0x10;
+    }
+    if (conn->base.state == 4) {
+        return 0xF;
+    }
+    if (conn->base.active != 1) {
+        return 0x17;
+    }
+    D_001D86A0.leaveUser = req->leaveUser;
+    D_001A1B70->lastPing = 0;
+    D_001A1B70->clientLeaveUser = req->clientLeaveUser;
+    D_001A1B70->fielddc = 0;
+    D_001A1B70->hostUser = req->hostUser;
+    conn->field454 = req->field3C;
+    conn->field458 = req->field40;
+    conn->field45C = req->field44;
+    D_001A1B70->onClientLeave = req->onClientLeave;
+    D_001A1B70->onHostChange = (void (*)(void *))req->onHostChange;
+    conn->field450 = req->field38;
+    D_001A1B70->leaving = req->leaving;
+    D_001A1B70->connection = &conn->base;
+    D_001D86A0.onLeave = req->onLeave;
+    info = func_0014A4F0(&conn->base, conn->base.index);
+    if (info == 0) {
+        return 0x16;
+    }
+    self = conn->base.index;
+    if (self == 0x100) {
+        return 8;
+    }
+    client = conn->base.local;
+    if (client == 0) {
+        return 0x17;
+    }
+    client->state = 3;
+    for (i = 0; i < conn->base.capacity; i++) {
+        client = func_0014F8E8(&conn->base, i);
+        if (client != 0 && client->connected != 0 && i != self) {
+            client->state = 0;
+        }
+    }
+    info->objectBase = 0x1000;
+    info->objectCount = (u16)req->objectCount;
+    info->streamBase = 0x800;
+    info->streamCount = (u16)req->streamCount;
+    func_00120D28(info->name, req->name, 11);
+    info->name[11] = 0;
+    client = conn->base.local;
+    if (client == 0) {
+        return 0x17;
+    }
+    client->field0c = req->objectCount;
+    client->field10 = req->streamCount;
+    message[0] = 3;
+    message[1] = func_0014FEF8(conn->base.index);
+    message[2] = req->objectCount;
+    message[3] = req->streamCount;
+    sent = 0;
+    for (i = 0; i < conn->base.capacity; i++) {
+        client = func_0014F8E8(&conn->base, i);
+        if (client != 0 && client->connected != 0 && i != self) {
+            func_0014CE08(&conn->base, i, 0x15, 4, message);
+            sent++;
+        }
+    }
+    client = conn->base.local;
+    if (client == 0) {
+        return 0x17;
+    }
+    if ((sent | conn->base.pending) == 0) {
+        client->state = 5;
+        client->joinOrder = 1;
+        result = func_00171D18(&conn->base, self);
+        if (result != 0) {
+            return result;
+        }
+        info->objectBase = 0;
+        info->streamBase = 0;
+        D_001A1B70->running = 1;
+        func_00172020(&conn->base, self);
+        func_0014EAD0(&conn->base, 1);
+    }
+    if (D_001D86A0.onLeave == 0) {
+        deadline = func_0014C690() + 30000;
+        while (D_001A1B70->count == 0) {
+            func_0014F0A8();
+            if (func_0014C690() > deadline) {
+                goto timeout;
+            }
+        }
+        return D_001A1B70->count != 0 ? 0 : 7;
+    }
+    return 0;
+timeout:
+    client->state = 2;
+    func_0014BDB0(&conn->base, -1);
+    func_00171EE8(&conn->base);
+    return 0xE;
+}
+#endif
+#if !defined(M2CTX) && !defined(PERMUTER)
+__asm__(
+    ".text\n"
+    ".align 3\n"
+    ".globl func_0016F7D8\n"
+    ".ent func_0016F7D8\n"
+    "func_0016F7D8:\n"
+    ".set noreorder\n"
+    ".set noat\n"
+    "	addiu $sp, $sp, -0x60\n"
+    "	addiu $2, $0, 0x17\n"
+    "	sd $19, 0x28($sp)\n"
+    "	daddu $19, $4, $0\n"
+    "	sd $16, 0x10($sp)\n"
+    "	sd $17, 0x18($sp)\n"
+    "	sd $18, 0x20($sp)\n"
+    "	sd $20, 0x30($sp)\n"
+    "	sd $21, 0x38($sp)\n"
+    "	sd $22, 0x40($sp)\n"
+    "	sd $23, 0x48($sp)\n"
+    "	sd $fp, 0x50($sp)\n"
+    "	beqz $19, .L0016FB44\n"
+    "	sd $31, 0x58($sp)\n"
+    "	lw $3, 0x0($19)\n"
+    "	beqz $3, .L0016FB44\n"
+    "	addiu $2, $0, 0x26\n"
+    "	lw $17, 0x4($19)\n"
+    "	beqz $17, .L0016FB44\n"
+    "	addiu $2, $0, 0x17\n"
+    "	lw $3, 0x14($19)\n"
+    "	sltiu $3, $3, 0x1001\n"
+    "	beql $3, $0, .L0016FB48\n"
+    "	ld $16, 0x10($sp)\n"
+    "	lw $3, 0x18($19)\n"
+    "	sltiu $3, $3, 0x801\n"
+    "	beql $3, $0, .L0016FB48\n"
+    "	ld $16, 0x10($sp)\n"
+    "	lui $fp, %hi(D_1D86A0)\n"
+    "	addiu $10, $fp, %lo(D_1D86A0)\n"
+    "	lw $3, 0xE8($10)\n"
+    "	bnez $3, .L0016FB44\n"
+    "	addiu $2, $0, 0x10\n"
+    "	lw $4, 0x444($17)\n"
+    "	addiu $3, $0, 0x4\n"
+    "	beq $4, $3, .L0016FB44\n"
+    "	addiu $2, $0, 0xF\n"
+    "	lw $4, 0x430($17)\n"
+    "	addiu $3, $0, 0x1\n"
+    "	bne $4, $3, .L0016FB44\n"
+    "	addiu $2, $0, 0x17\n"
+    "	lw $3, 0x24($19)\n"
+    "	lui $23, %hi(D_1A1B70)\n"
+    "	lw $2, %lo(D_1A1B70)($23)\n"
+    "	daddu $4, $17, $0\n"
+    "	sw $3, 0xF4($10)\n"
+    "	lw $5, 0x40($19)\n"
+    "	lw $3, 0x2C($19)\n"
+    "	sw $0, 0xE4($2)\n"
+    "	sw $3, 0xFC($2)\n"
+    "	sw $0, 0xDC($2)\n"
+    "	lw $3, 0x34($19)\n"
+    "	lw $9, 0x28($19)\n"
+    "	sw $3, 0x104($2)\n"
+    "	lw $8, 0x30($19)\n"
+    "	lw $3, 0x3C($19)\n"
+    "	lw $7, 0x38($19)\n"
+    "	sw $3, 0x454($17)\n"
+    "	lw $6, 0x1C($19)\n"
+    "	lw $3, 0x44($19)\n"
+    "	sw $5, 0x458($17)\n"
+    "	sw $3, 0x45C($17)\n"
+    "	lw $3, 0x20($19)\n"
+    "	sw $9, 0xF8($2)\n"
+    "	sw $8, 0x100($2)\n"
+    "	sw $7, 0x450($17)\n"
+    "	sw $6, 0xEC($2)\n"
+    "	sw $17, 0xE8($2)\n"
+    "	lw $5, 0x404($17)\n"
+    "	jal func_0014A4F0\n"
+    "	sw $3, 0xF0($10)\n"
+    "	daddu $20, $2, $0\n"
+    "	beqz $20, .L0016FB44\n"
+    "	addiu $2, $0, 0x16\n"
+    "	lw $21, 0x404($17)\n"
+    "	addiu $3, $0, 0x100\n"
+    "	beq $21, $3, .L0016FB44\n"
+    "	addiu $2, $0, 0x8\n"
+    "	lw $16, 0x400($17)\n"
+    "	beqz $16, .L0016FB44\n"
+    "	addiu $2, $0, 0x17\n"
+    "	lw $3, 0x43C($17)\n"
+    "	addiu $2, $0, 0x3\n"
+    "	sw $2, 0x8($16)\n"
+    "	blez $3, .L0016F974\n"
+    "	daddu $18, $0, $0\n"
+    "	daddu $5, $18, $0\n"
+    "	nop\n"
+    ".L0016F938:\n"
+    "	jal func_0014F8E8\n"
+    "	daddu $4, $17, $0\n"
+    "	daddu $16, $2, $0\n"
+    "	beql $16, $0, .L0016F964\n"
+    "	lw $2, 0x43C($17)\n"
+    "	lw $2, 0x1C($16)\n"
+    "	beql $2, $0, .L0016F964\n"
+    "	lw $2, 0x43C($17)\n"
+    "	bnel $18, $21, .L0016F960\n"
+    "	sw $0, 0x8($16)\n"
+    ".L0016F960:\n"
+    "	lw $2, 0x43C($17)\n"
+    ".L0016F964:\n"
+    "	addiu $18, $18, 0x1\n"
+    "	slt $2, $18, $2\n"
+    "	.word 0x1440FFF2\n" /* bnez $2, .L0016F938 -- raw so ee-as can't pad the short loop */
+    "	daddu $5, $18, $0\n"
+    ".L0016F974:\n"
+    "	addiu $2, $0, 0x1000\n"
+    "	addiu $7, $0, 0x800\n"
+    "	sw $2, 0x8($20)\n"
+    "	addiu $4, $20, 0x18\n"
+    "	addiu $5, $19, 0x8\n"
+    "	addiu $6, $0, 0xB\n"
+    "	lhu $3, 0x14($19)\n"
+    "	sw $7, 0x10($20)\n"
+    "	sw $3, 0xC($20)\n"
+    "	lhu $2, 0x18($19)\n"
+    "	jal func_00120D28\n"
+    "	sw $2, 0x14($20)\n"
+    "	sb $0, 0x23($20)\n"
+    "	lw $16, 0x400($17)\n"
+    "	beqz $16, .L0016FB44\n"
+    "	addiu $2, $0, 0x17\n"
+    "	lw $3, 0x14($19)\n"
+    "	addiu $4, $0, 0x3\n"
+    "	daddu $18, $0, $0\n"
+    "	daddu $22, $0, $0\n"
+    "	sw $3, 0xC($16)\n"
+    "	lw $2, 0x18($19)\n"
+    "	sw $2, 0x10($16)\n"
+    "	sb $4, 0x0($sp)\n"
+    "	jal func_0014FEF8\n"
+    "	lw $4, 0x404($17)\n"
+    "	lbu $3, 0x14($19)\n"
+    "	lbu $4, 0x18($19)\n"
+    "	sb $2, 0x1($sp)\n"
+    "	sb $3, 0x2($sp)\n"
+    "	sb $4, 0x3($sp)\n"
+    "	lw $2, 0x43C($17)\n"
+    "	blezl $2, .L0016FA58\n"
+    "	lw $16, 0x400($17)\n"
+    "	daddu $5, $18, $0\n"
+    ".L0016FA00:\n"
+    "	jal func_0014F8E8\n"
+    "	daddu $4, $17, $0\n"
+    "	daddu $16, $2, $0\n"
+    "	beql $16, $0, .L0016FA44\n"
+    "	lw $2, 0x43C($17)\n"
+    "	lw $2, 0x1C($16)\n"
+    "	beql $2, $0, .L0016FA44\n"
+    "	lw $2, 0x43C($17)\n"
+    "	beq $18, $21, .L0016FA40\n"
+    "	daddu $5, $18, $0\n"
+    "	daddu $4, $17, $0\n"
+    "	addiu $6, $0, 0x15\n"
+    "	addiu $7, $0, 0x4\n"
+    "	daddu $8, $sp, $0\n"
+    "	jal func_0014CE08\n"
+    "	addiu $22, $22, 0x1\n"
+    ".L0016FA40:\n"
+    "	lw $2, 0x43C($17)\n"
+    ".L0016FA44:\n"
+    "	addiu $18, $18, 0x1\n"
+    "	slt $2, $18, $2\n"
+    "	bnez $2, .L0016FA00\n"
+    "	daddu $5, $18, $0\n"
+    "	lw $16, 0x400($17)\n"
+    ".L0016FA58:\n"
+    "	beqz $16, .L0016FB44\n"
+    "	addiu $2, $0, 0x17\n"
+    "	lw $2, 0x438($17)\n"
+    "	or $2, $22, $2\n"
+    "	bnez $2, .L0016FAC0\n"
+    "	addiu $2, $fp, %lo(D_1D86A0)\n"
+    "	addiu $2, $0, 0x5\n"
+    "	addiu $18, $0, 0x1\n"
+    "	sw $2, 0x8($16)\n"
+    "	daddu $4, $17, $0\n"
+    "	sw $18, 0x18($16)\n"
+    "	jal func_00171D18\n"
+    "	daddu $5, $21, $0\n"
+    "	bnel $2, $0, .L0016FB48\n"
+    "	ld $16, 0x10($sp)\n"
+    "	sw $0, 0x10($20)\n"
+    "	daddu $5, $21, $0\n"
+    "	sw $0, 0x8($20)\n"
+    "	daddu $4, $17, $0\n"
+    "	lw $2, %lo(D_1A1B70)($23)\n"
+    "	jal func_00172020\n"
+    "	sw $18, 0x108($2)\n"
+    "	daddu $4, $17, $0\n"
+    "	jal func_0014EAD0\n"
+    "	addiu $5, $0, 0x1\n"
+    "	addiu $2, $fp, %lo(D_1D86A0)\n"
+    ".L0016FAC0:\n"
+    "	lw $3, 0xF0($2)\n"
+    "	bnel $3, $0, .L0016FB44\n"
+    "	daddu $2, $0, $0\n"
+    "	jal func_0014C690\n"
+    "	nop\n"
+    "	lw $3, %lo(D_1A1B70)($23)\n"
+    "	addiu $18, $2, 0x7530\n"
+    "	lw $2, 0x10C($3)\n"
+    "	bnez $2, .L0016FB18\n"
+    "	addiu $2, $0, 0x7\n"
+    ".L0016FAE8:\n"
+    "	jal func_0014F0A8\n"
+    "	nop\n"
+    "	jal func_0014C690\n"
+    "	nop\n"
+    "	sltu $2, $18, $2\n"
+    "	bnez $2, .L0016FB28\n"
+    "	addiu $2, $0, 0x2\n"
+    "	lw $2, %lo(D_1A1B70)($23)\n"
+    "	lw $3, 0x10C($2)\n"
+    "	.word 0x1060FFF6\n" /* beqz $3, .L0016FAE8 -- raw so ee-as can't pad the short loop */
+    "	addiu $2, $0, 0x7\n"
+    "	lw $3, %lo(D_1A1B70)($23)\n"
+    ".L0016FB18:\n"
+    "	lw $4, 0x10C($3)\n"
+    "	b .L0016FB44\n"
+    "	movn $2, $0, $4\n"
+    "	nop\n"
+    ".L0016FB28:\n"
+    "	addiu $5, $0, -0x1\n"
+    "	sw $2, 0x8($16)\n"
+    "	jal func_0014BDB0\n"
+    "	daddu $4, $17, $0\n"
+    "	jal func_00171EE8\n"
+    "	daddu $4, $17, $0\n"
+    "	addiu $2, $0, 0xE\n"
+    ".L0016FB44:\n"
+    "	ld $16, 0x10($sp)\n"
+    ".L0016FB48:\n"
+    "	ld $17, 0x18($sp)\n"
+    "	ld $18, 0x20($sp)\n"
+    "	ld $19, 0x28($sp)\n"
+    "	ld $20, 0x30($sp)\n"
+    "	ld $21, 0x38($sp)\n"
+    "	ld $22, 0x40($sp)\n"
+    "	ld $23, 0x48($sp)\n"
+    "	ld $fp, 0x50($sp)\n"
+    "	ld $31, 0x58($sp)\n"
+    "	jr $31\n"
+    "	addiu $sp, $sp, 0x60\n"
+    "	nop\n"
+    ".set at\n"
+    ".set reorder\n"
+    ".end func_0016F7D8\n"
+);
+#endif
+/* localdecomp:end func_0016F7D8 */
 /* localdecomp:start func_0016FB78 */
 /* The object types inside D_001D86A0 (at 0xD2D0, which is D_001E5970). */
 typedef struct {
@@ -969,7 +1413,123 @@ s32 func_001709A0(s32 id, s32 extra, s32 force)
     return 0;
 }
 /* localdecomp:end func_001709A0 */
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_00170AE0);
+/* localdecomp:start func_00170AE0 */
+/* The header in front of a full object (00170AE0): who created it, its
+ * type, filter and state, its owner and id, and its name. */
+typedef struct {
+    u8 creator;
+    u8 type;
+    u8 filter;
+    u8 flags;
+    u8 state;
+    u8 pad05;
+    u16 owner;
+    u16 id;
+    u16 pad0A;
+    s32 field0C;
+    s32 field10;
+    char name[16];
+} ObjectCreateHeader_170AE0;
+
+typedef struct {
+    u8 type;
+    u8 filter;
+    u8 state;
+    u8 flags;
+    s32 owner;
+    s32 creator;
+    char name[16];
+    u8 *data;
+    u8 *shadow;
+    u8 pad24[8];
+    s32 field2C;
+    s32 field30;
+    u32 sent;
+    u32 *clientSent;
+    u32 *lastUpdate;
+} NetObjectCreate;
+
+extern u8 D_1D82A0[];
+s32 func_00170AE0(s32 client, s32 id)
+{
+    Session_001705F0 *session;
+    NetObjectCreate *obj;
+    DmeConnection *connection;
+    ObjectTypeLayout *def;
+    /* FAKEMATCH: register pin: retail keeps the field in $a1 and &def->layout in $t0; plain C
+     * swaps them into $a0/$v1 and $a1 (13 diffs). */
+    register ObjectField *field __asm__("$5");
+    ObjectCreateHeader_170AE0 header;
+    DmeRecipients recipients;
+    s32 used;
+    s32 size;
+    s32 i;
+    s32 result;
+
+    obj = (NetObjectCreate *)func_0016F020(id);
+    if (obj == 0) {
+        return 10;
+    }
+    session = (Session_001705F0 *)&D_001D86A0;
+    connection = session->api.connection;
+    if (connection == 0) {
+        return 8;
+    }
+    if (obj->filter) {
+        if (client == -1) {
+            func_001705F0(&recipients, id);
+        } else if (!session->filters[obj->filter](client, id)) {
+            return 0;
+        }
+    }
+    def = &D_001E5970[obj->type];
+    if (def == 0) {
+        return 10;
+    }
+    if (obj->owner != -1 && obj->owner != connection->index) {
+        return 8;
+    }
+    used = sizeof(header);
+    header.creator = func_0014FEF8(obj->creator);
+    header.id = id;
+    header.owner = obj->owner;
+    header.type = obj->type;
+    header.filter = obj->filter;
+    header.state = obj->state;
+    header.flags = obj->flags;
+    header.field0C = obj->field2C;
+    header.field10 = obj->field30;
+    func_001206F4(header.name, obj->name);
+    func_0011D380(D_1D82A0, &header, sizeof(header));
+    for (i = 0; i < def->fieldCount; i++) {
+        field = def->layout.fields[i];
+        if (field == 0) {
+            return 10;
+        }
+        size = field->size * field->count;
+        if (0x1FE - used < size) {
+            break;
+        }
+        func_0011D380(D_1D82A0 + used, obj->data + def->layout.offsets[i], size);
+        used += size;
+        obj->lastUpdate[i] = D_001A1B38->now;
+    }
+    if (obj->filter && client == -1) {
+        result = func_001729D8(0x50, connection, 0, 4, used, D_1D82A0, &recipients);
+    } else {
+        result = func_0014CE08(connection, client, 4, used, D_1D82A0);
+    }
+    if (client == -1) {
+        obj->sent = D_001A1B38->now;
+        func_0011D380(obj->shadow, obj->data, def->unknown00);
+        return 0;
+    }
+    if (result == 0) {
+        obj->clientSent[client] = D_001A1B38->now;
+    }
+    return 0;
+}
+/* localdecomp:end func_00170AE0 */
 
 extern s32 func_001717F0(s32 *, s32);
 extern ObjectSlot *func_0016F130(u32);

@@ -1,6 +1,7 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern struct ReplyTable *func_0017C8A8(void);
 /* --- end of declarations from other files --- */
 
 typedef struct ReplySlot {

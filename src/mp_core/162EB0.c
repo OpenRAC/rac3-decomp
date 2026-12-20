@@ -65,7 +65,86 @@ s32 func_00162F70(DmeService *svc, s32 which, u32 *address, s32 *port)
     return 0;
 }
 /* localdecomp:end func_00162F70 */
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_00162FD0);
+/* localdecomp:start func_00162FD0 */
+/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+ * under #if 0 is at 9 diffs: retail returns 2 for svc == 0 through an inline `jr $ra` and 0 with
+ * `move $v0, $zero`, where this C keeps result = 2 in $t1 (early returns, a pinned result and the
+ * permuter's forms give 9-29). Retail's instructions, with symbol names. */
+#if 0 /* C version (9 diffs) */
+s32 func_00162FD0(DmeService *svc, u32 *out)
+{
+    u32 i;
+    s32 type;
+    s32 result = 2;
+
+    if (out != 0) {
+        *out = -2;
+        if (svc == 0) {
+            return 2;
+        }
+        result = 0;
+        for (i = 0; i < svc->count; i++) {
+            type = svc->entries[i].type;
+            if (type == 4 || type == 7) {
+                *out = i;
+                break;
+            }
+        }
+    }
+    return result;
+}
+#endif
+#if !defined(M2CTX) && !defined(PERMUTER)
+__asm__(
+    ".text\n"
+    ".align 3\n"
+    ".globl func_00162FD0\n"
+    ".ent func_00162FD0\n"
+    "func_00162FD0:\n"
+    ".set noreorder\n"
+    ".set noat\n"
+    "	daddu $7, $4, $0\n"
+    "	beqz $5, .L00163044\n"
+    "	addiu $2, $0, 0x2\n"
+    "	addiu $2, $0, -0x2\n"
+    "	bnez $7, .L00162FF0\n"
+    "	sw $2, 0x0($5)\n"
+    "	jr $31\n"
+    "	addiu $2, $0, 0x2\n"
+    ".L00162FF0:\n"
+    "	daddu $6, $0, $0\n"
+    "	lw $8, 0x188($7)\n"
+    ".L00162FF8:\n"
+    "	sltu $2, $6, $8\n"
+    "	beqz $2, .L00163044\n"
+    "	daddu $2, $0, $0\n"
+    "	sll $2, $6, 1\n"
+    "	lw $3, 0x184($7)\n"
+    "	addu $2, $2, $6\n"
+    "	addiu $4, $0, 0x4\n"
+    "	sll $2, $2, 2\n"
+    "	addu $2, $2, $6\n"
+    "	sll $2, $2, 2\n"
+    "	addu $2, $2, $3\n"
+    "	lw $3, 0x0($2)\n"
+    "	beql $3, $4, .L00163040\n"
+    "	sw $6, 0x0($5)\n"
+    "	addiu $2, $0, 0x7\n"
+    "	.word 0x5462FFF0\n" /* bnel $3, $2, .L00162FF8 -- raw so ee-as can't pad the short loop */
+    "	addiu $6, $6, 0x1\n"
+    "	sw $6, 0x0($5)\n"
+    ".L00163040:\n"
+    "	daddu $2, $0, $0\n"
+    ".L00163044:\n"
+    "	jr $31\n"
+    "	nop\n"
+    "	nop\n"
+    ".set at\n"
+    ".set reorder\n"
+    ".end func_00162FD0\n"
+);
+#endif
+/* localdecomp:end func_00162FD0 */
 /* localdecomp:start func_00163050 */
 s32 func_00163050(DmeService *ctx, u32 *y0Out, u32 *y1Out, u32 *rate0, u32 *rate1)
 {

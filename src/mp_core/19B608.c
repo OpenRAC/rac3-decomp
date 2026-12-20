@@ -243,7 +243,29 @@ s32 func_0019B910(void) {
 }
 /* localdecomp:end func_0019B910 */
 
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_0019B928);
+extern s32 func_0018F530(s32 handle);
+
+/* localdecomp:start func_0019B928 */
+s32 func_0019B928(s32 *ready) {
+    *ready = 0;
+    if (D_002416B8 == -1) {
+        return 1;
+    }
+    if (D_002416BC == 1) {
+        /* FAKEMATCH: dead branch, both arms return 0; it loads D_002416B8 where retail does (permuter find) */
+        if (D_002416B8 || ready) {
+            return 0;
+        } else {
+            return 0;
+        }
+    }
+    if (func_0018F530(D_002416B8) == 0) {
+        D_002416BC = *ready = 1;
+        return 0;
+    }
+    return 1;
+}
+/* localdecomp:end func_0019B928 */
 
 /* localdecomp:start func_0019B990 */
 void func_0019B990(void) {

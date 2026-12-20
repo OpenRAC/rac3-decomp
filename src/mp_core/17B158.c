@@ -2,6 +2,7 @@
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void func_0017B1E8(PeerRoom *);
+extern void func_0017B158(ChannelOwner *list, s32 id, s32 key);
 /* --- end of declarations from other files --- */
 
 typedef struct {

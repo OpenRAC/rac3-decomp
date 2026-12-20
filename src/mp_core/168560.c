@@ -1,6 +1,7 @@
 #include "structs/mp_dme_item.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern s32 func_00168560(DmeEndpointState *session, DmeRemote *conn, DmePeerInfo *peer, const DmeHandshake *data, s32 size);
 /* --- end of declarations from other files --- */
 
 extern DmeHandshakeApi *D_001A1DE0;

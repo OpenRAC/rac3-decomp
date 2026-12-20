@@ -1,6 +1,7 @@
 #include "structs/mp_dme_item.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern s32 func_0017AB18(PeerRoom *room, u32 target, s32 force);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_0017AB18 */

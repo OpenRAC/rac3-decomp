@@ -1,6 +1,7 @@
 #include "structs/mp_dme_item.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern void func_00163E18();
 /* --- end of declarations from other files --- */
 
 typedef void (*DmeEventHandler)(DmeService *, DmeRemote *, s32);

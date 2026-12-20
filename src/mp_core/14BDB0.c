@@ -581,7 +581,77 @@ void func_0014C788(DmeRecipients *targets, s32 client) {
 }
 /* localdecomp:end func_0014C788 */
 
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_0014C7D8);
+/* localdecomp:start func_0014C7D8 */
+/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+ * under #if 0 is at 25 diffs: retail copies target and data to other registers and tests
+ * target against -1 held in a register (addiu -1; xor; movz); this C gives nor + movn into a
+ * 0xFFFE register, a shorter sequence. Ternaries, a switch, u16/u32 forms and local copies
+ * give the same.
+ * Retail's instructions, with symbol names. */
+#if 0 /* C version (25 diffs) */
+typedef struct {
+    u8 pad00[0x30];
+    s32 (*send)(void *, s32, s32, void *, u16);
+} ServerSendApi;
+extern const char D_001B6E70[];
+s32 func_0014C7D8(s8 kind, DmeConnection *connection, s32 target, s32 size, void *data) {
+    s32 result;
+
+    if (target == -1) {
+        target = 0xFFFE;
+    }
+    result = ((ServerSendApi *)D_001A1B64)->send(connection->handle, target, kind, data, (u16)size);
+    if (result) {
+        func_0011E718(D_001B6E70, result);
+        return 13;
+    }
+    return 0;
+}
+#endif
+#if !defined(M2CTX) && !defined(PERMUTER)
+__asm__(
+    ".text\n"
+    ".align 3\n"
+    ".globl func_0014C7D8\n"
+    ".ent func_0014C7D8\n"
+    "func_0014C7D8:\n"
+    ".set noreorder\n"
+    ".set noat\n"
+    "	addiu $sp, $sp, -0x10\n"
+    "	lui $2, %hi(D_1A1B64)\n"
+    "	sd $31, 0x0($sp)\n"
+    "	daddu $9, $6, $0\n"
+    "	lw $10, %lo(D_1A1B64)($2)\n"
+    "	ori $2, $0, 0xFFFE\n"
+    "	addiu $3, $0, -0x1\n"
+    "	sll $6, $4, 24\n"
+    "	xor $3, $9, $3\n"
+    "	lw $4, 0x44C($5)\n"
+    "	movz $9, $2, $3\n"
+    "	daddu $3, $8, $0\n"
+    "	lw $2, 0x30($10)\n"
+    "	daddu $5, $9, $0\n"
+    "	andi $8, $7, 0xFFFF\n"
+    "	daddu $7, $3, $0\n"
+    "	jalr $2\n"
+    "	sra $6, $6, 24\n"
+    "	daddu $5, $2, $0\n"
+    "	beqz $5, .L0014C840\n"
+    "	ld $31, 0x0($sp)\n"
+    "	lui $4, %hi(D_001B6E70)\n"
+    "	jal func_0011E718\n"
+    "	addiu $4, $4, %lo(D_001B6E70)\n"
+    "	addiu $2, $0, 0xD\n"
+    "	ld $31, 0x0($sp)\n"
+    ".L0014C840:\n"
+    "	jr $31\n"
+    "	addiu $sp, $sp, 0x10\n"
+    ".set at\n"
+    ".set reorder\n"
+    ".end func_0014C7D8\n"
+);
+#endif
+/* localdecomp:end func_0014C7D8 */
 
 /* localdecomp:start func_0014C848 */
 /* Send a single datagram to an explicit address. */
@@ -1772,7 +1842,294 @@ void func_0014ECD8(s32 client) {
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0014EDF8);
 
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_0014EE08);
+/* localdecomp:start func_0014EE08 */
+/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+ * under #if 0 is at 28 diffs: D_001A1BBC is tested with beqz from $a0 (retail: beql from
+ * $v0, the return of result in the annulled slot), and retail sets `move $v0, $s4` plus
+ * `movz $v0, $s4, $s4` before the null test of func_0014F738(0)'s result, a word this C does
+ * not give, which shifts the tail.
+ * Retail's instructions, with symbol names. */
+#if 0 /* C version (28 diffs) */
+/* SocketApi (structs/mp_socket.h) as far as its update slot at 0x5C (see 166FD8.c). */
+typedef struct {
+    u8 pad00[0x5C];
+    s32 (*update)(void);
+} SocketApi_14EE08;
+
+extern SocketApi_14EE08 *D_001A1B6C;
+extern ServerApi *D_001A1B64;
+extern StreamApi *D_001A1B68;
+extern PeerApi *D_001A1B74;
+extern void *D_001A1BC0;
+extern s32 D_001A1BBC;
+extern s32 D_001CF5E0[4];
+extern DmePoll D_001CD930;
+extern void *func_0011D534(void *dst, s32 fill, u32 size);
+extern s32 func_0014F5D0(s32 result, s32 fallback);
+extern DmeConnection *func_0014F738(u32 slot);
+
+/* Polls every transport layer; returns 0 or the last failure. */
+s32 func_0014EE08(s32 mode) {
+    DmeConnection *connection;
+    s32 result = 0;
+    s32 status;
+    u8 slot;
+    s32 size = sizeof(D_001CD930);
+
+    func_0011D534(D_001CF5E0, 0, sizeof(D_001CF5E0));
+    func_0011D534(&D_001CD930, 0, size);
+    D_001CD930.size = size;
+    for (slot = 0; slot < 4; slot++) {
+        connection = func_0014F738(slot);
+        D_001CD930.slots[slot].connection = connection;
+        D_001CD930.slots[slot].status = 0;
+        if (connection == 0) {
+            continue;
+        }
+        if (slot != 0 && connection->active - 1 < 2U) {
+            status = func_0014F5D0(D_001A1B64->poll(connection->handle, mode), 24);
+            if (status != 0) {
+                D_001CD930.slots[slot].status = status;
+                result = status;
+                continue;
+            }
+            if (D_001CF5E0[slot] != 0) {
+                D_001CD930.slots[slot].status = 12;
+                result = 12;
+                continue;
+            }
+        }
+        if (D_001A1B68 != 0 && D_001A1B68->isActive(connection) != 0) {
+            status = D_001A1B68->poll(connection, mode);
+            if (status != 0) {
+                D_001CD930.slots[slot].status = status;
+                result = status;
+            }
+        }
+    }
+    D_001A1B6C->update();
+    if (D_001A1BBC == 0) {
+        return result;
+    }
+    if (mode != 0) {
+        status = D_001A1B74->update(D_001A1BC0) != 0 ? 37 : 0;
+    } else {
+        status = D_001A1B74->poll(D_001A1BC0) != 0 ? 37 : 0;
+    }
+    if (status != 0) {
+        D_001CD930.peerStatus = status;
+        return status;
+    }
+    if (D_001CF5E0[0] != 0) {
+        D_001CD930.slots[0].status = 12;
+        D_001CD930.peerStatus = 12;
+        return 12;
+    }
+    connection = func_0014F738(0);
+    if (connection == 0) {
+        if (result == 0) {
+            result = status;
+        }
+        return result;
+    }
+    if (connection->active - 1 < 2U) {
+        D_001CD930.slots[0].status = D_001CD930.peerStatus;
+    }
+    return result;
+}
+#endif
+#if !defined(M2CTX) && !defined(PERMUTER)
+__asm__(
+    ".text\n"
+    ".align 3\n"
+    ".globl func_0014EE08\n"
+    ".ent func_0014EE08\n"
+    "func_0014EE08:\n"
+    ".set noreorder\n"
+    ".set noat\n"
+    "	addiu $sp, $sp, -0x50\n"
+    "	lui $2, %hi(D_1CF5E0)\n"
+    "	sd $16, 0x0($sp)\n"
+    "	addiu $16, $2, %lo(D_1CF5E0)\n"
+    "	sd $23, 0x38($sp)\n"
+    "	lui $23, %hi(D_1CD930)\n"
+    "	sd $17, 0x8($sp)\n"
+    "	addiu $17, $23, %lo(D_1CD930)\n"
+    "	sd $21, 0x28($sp)\n"
+    "	daddu $21, $4, $0\n"
+    "	daddu $5, $0, $0\n"
+    "	addiu $6, $0, 0x10\n"
+    "	daddu $4, $16, $0\n"
+    "	sd $18, 0x10($sp)\n"
+    "	sd $19, 0x18($sp)\n"
+    "	daddu $19, $0, $0\n"
+    "	sd $20, 0x20($sp)\n"
+    "	daddu $20, $0, $0\n"
+    "	sd $22, 0x30($sp)\n"
+    "	addiu $22, $17, 0x8\n"
+    "	sd $fp, 0x40($sp)\n"
+    "	sd $31, 0x48($sp)\n"
+    "	jal func_0011D534\n"
+    "	lui $fp, %hi(D_1A1B64)\n"
+    "	addiu $18, $0, 0x28\n"
+    "	daddu $4, $17, $0\n"
+    "	daddu $5, $0, $0\n"
+    "	jal func_0011D534\n"
+    "	addiu $6, $0, 0x28\n"
+    "	sw $18, 0x0($17)\n"
+    "	daddu $4, $19, $0\n"
+    "	nop\n"
+    ".L0014EE88:\n"
+    "	jal func_0014F738\n"
+    "	sll $17, $19, 3\n"
+    "	lui $3, %hi(D_1CD934)\n"
+    "	addiu $3, $3, %lo(D_1CD934)\n"
+    "	daddu $18, $2, $0\n"
+    "	addu $16, $17, $22\n"
+    "	addu $2, $17, $3\n"
+    "	sw $18, 0x0($2)\n"
+    "	beqz $18, .L0014EF7C\n"
+    "	sw $0, 0x0($16)\n"
+    "	beqz $19, .L0014EF34\n"
+    "	lui $2, %hi(D_1A1B68)\n"
+    "	lw $2, 0x430($18)\n"
+    "	addiu $2, $2, -0x1\n"
+    "	sltiu $2, $2, 0x2\n"
+    "	beqz $2, .L0014EF34\n"
+    "	lui $2, %hi(D_1A1B68)\n"
+    "	lw $3, %lo(D_1A1B64)($fp)\n"
+    "	daddu $5, $21, $0\n"
+    "	lw $2, 0x24($3)\n"
+    "	jalr $2\n"
+    "	lw $4, 0x44C($18)\n"
+    "	addiu $5, $0, 0x18\n"
+    "	jal func_0014F5D0\n"
+    "	daddu $4, $2, $0\n"
+    "	daddu $5, $2, $0\n"
+    "	beqz $5, .L0014EF08\n"
+    "	lui $3, %hi(D_1CF5E0)\n"
+    "	sw $5, 0x0($16)\n"
+    "	b .L0014EF7C\n"
+    "	daddu $20, $5, $0\n"
+    "	nop\n"
+    ".L0014EF08:\n"
+    "	sll $2, $19, 2\n"
+    "	addiu $3, $3, %lo(D_1CF5E0)\n"
+    "	addu $2, $2, $3\n"
+    "	lw $3, 0x0($2)\n"
+    "	beqz $3, .L0014EF30\n"
+    "	addiu $2, $0, 0xC\n"
+    "	addiu $20, $0, 0xC\n"
+    "	b .L0014EF7C\n"
+    "	sw $2, 0x0($16)\n"
+    "	nop\n"
+    ".L0014EF30:\n"
+    "	lui $2, %hi(D_1A1B68)\n"
+    ".L0014EF34:\n"
+    "	addiu $16, $2, %lo(D_1A1B68)\n"
+    "	lw $2, 0x0($16)\n"
+    "	beql $2, $0, .L0014EF80\n"
+    "	addiu $2, $19, 0x1\n"
+    "	lw $2, 0x18($2)\n"
+    "	jalr $2\n"
+    "	daddu $4, $18, $0\n"
+    "	beqz $2, .L0014EF7C\n"
+    "	daddu $5, $21, $0\n"
+    "	lw $3, 0x0($16)\n"
+    "	lw $2, 0x8($3)\n"
+    "	jalr $2\n"
+    "	daddu $4, $18, $0\n"
+    "	daddu $5, $2, $0\n"
+    "	beqz $5, .L0014EF7C\n"
+    "	addu $2, $17, $22\n"
+    "	daddu $20, $5, $0\n"
+    "	sw $5, 0x0($2)\n"
+    ".L0014EF7C:\n"
+    "	addiu $2, $19, 0x1\n"
+    ".L0014EF80:\n"
+    "	andi $19, $2, 0xFF\n"
+    "	sltiu $3, $19, 0x4\n"
+    "	bnel $3, $0, .L0014EE88\n"
+    "	daddu $4, $19, $0\n"
+    "	lui $2, %hi(D_1A1B6C)\n"
+    "	lw $3, %lo(D_1A1B6C)($2)\n"
+    "	lw $2, 0x5C($3)\n"
+    "	jalr $2\n"
+    "	nop\n"
+    "	lui $3, %hi(D_1A1BBC)\n"
+    "	lw $2, %lo(D_1A1BBC)($3)\n"
+    "	beql $2, $0, .L0014F06C\n"
+    "	daddu $2, $20, $0\n"
+    "	beqz $21, .L0014EFD0\n"
+    "	lui $2, %hi(D_1A1B74)\n"
+    "	lui $3, %hi(D_1A1BC0)\n"
+    "	lw $5, %lo(D_1A1B74)($2)\n"
+    "	lw $4, %lo(D_1A1BC0)($3)\n"
+    "	b .L0014EFE0\n"
+    "	lw $2, 0x3C($5)\n"
+    ".L0014EFD0:\n"
+    "	lui $3, %hi(D_1A1BC0)\n"
+    "	lw $5, %lo(D_1A1B74)($2)\n"
+    "	lw $4, %lo(D_1A1BC0)($3)\n"
+    "	lw $2, 0x38($5)\n"
+    ".L0014EFE0:\n"
+    "	jalr $2\n"
+    "	nop\n"
+    "	addiu $3, $0, 0x25\n"
+    "	daddu $5, $0, $0\n"
+    "	movn $5, $3, $2\n"
+    "	beqz $5, .L0014F008\n"
+    "	addiu $3, $23, %lo(D_1CD930)\n"
+    "	daddu $2, $5, $0\n"
+    "	b .L0014F06C\n"
+    "	sw $5, 0x24($3)\n"
+    ".L0014F008:\n"
+    "	lui $3, %hi(D_1CF5E0)\n"
+    "	lw $2, %lo(D_1CF5E0)($3)\n"
+    "	beqz $2, .L0014F030\n"
+    "	addiu $3, $0, 0xC\n"
+    "	addiu $4, $23, %lo(D_1CD930)\n"
+    "	sw $3, 0x24($4)\n"
+    "	addiu $2, $0, 0xC\n"
+    "	b .L0014F06C\n"
+    "	sw $3, 0x8($4)\n"
+    "	nop\n"
+    ".L0014F030:\n"
+    "	jal func_0014F738\n"
+    "	daddu $4, $0, $0\n"
+    "	daddu $18, $2, $0\n"
+    "	daddu $2, $20, $0\n"
+    "	beqz $18, .L0014F06C\n"
+    "	movz $2, $20, $20\n"
+    "	lw $2, 0x430($18)\n"
+    "	addiu $2, $2, -0x1\n"
+    "	sltiu $2, $2, 0x2\n"
+    "	beqz $2, .L0014F06C\n"
+    "	daddu $2, $20, $0\n"
+    "	addiu $3, $23, %lo(D_1CD930)\n"
+    "	lw $2, 0x24($3)\n"
+    "	sw $2, 0x8($3)\n"
+    "	daddu $2, $20, $0\n"
+    ".L0014F06C:\n"
+    "	ld $16, 0x0($sp)\n"
+    "	ld $17, 0x8($sp)\n"
+    "	ld $18, 0x10($sp)\n"
+    "	ld $19, 0x18($sp)\n"
+    "	ld $20, 0x20($sp)\n"
+    "	ld $21, 0x28($sp)\n"
+    "	ld $22, 0x30($sp)\n"
+    "	ld $23, 0x38($sp)\n"
+    "	ld $fp, 0x40($sp)\n"
+    "	ld $31, 0x48($sp)\n"
+    "	jr $31\n"
+    "	addiu $sp, $sp, 0x50\n"
+    "	nop\n"
+    ".set at\n"
+    ".set reorder\n"
+    ".end func_0014EE08\n"
+);
+#endif
+/* localdecomp:end func_0014EE08 */
 
 LINKER_REMNANT("asm/mp_core/remnants", func_0014F0A0);
 

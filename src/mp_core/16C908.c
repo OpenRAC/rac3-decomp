@@ -2,6 +2,7 @@
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 func_0016CA28(void *, s32, s32, const void *, u32, s32);
+extern s32 func_0016C908();
 /* --- end of declarations from other files --- */
 
 /* Built without gcse and without cse following jumps (its text_parts.txt line):

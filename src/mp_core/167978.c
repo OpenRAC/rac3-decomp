@@ -1,6 +1,7 @@
 #include "structs/mp_dme_item.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern s32 func_00167978();
 /* --- end of declarations from other files --- */
 
 typedef struct {

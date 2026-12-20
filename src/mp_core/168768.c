@@ -2,6 +2,8 @@
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 func_00168768(DmeEndpointState *, DmeRemote *, DmeHandshake *);
+extern s32 func_00168A10(DmeEndpointState *session, DmePeerInfo *peer, u32 destination, u32 channel);
+extern s32 func_001688B8(DmeEndpointState *session, DmePeerInfo *peer, DmeRemote *conn);
 /* --- end of declarations from other files --- */
 
 /* A queued record's address, also read as a packet header (as in 00168DE8). */

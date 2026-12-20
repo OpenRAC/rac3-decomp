@@ -3,6 +3,7 @@
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void func_00167530(DmeEndpointState *, DmeRemote *, u8, DmePacketHeader *);
 extern s32 func_00167608(DmeEndpointState *, DmeRemote *, DmePacketHeader *, s32, s32);
+extern s32 func_00167738(DmeEndpointState *, DmeRemote *, u8, DmeBlock *, s32, s32);
 /* --- end of declarations from other files --- */
 
 extern void *func_0011D534(void *, s32, u32);

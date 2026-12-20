@@ -3,6 +3,7 @@
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void func_0016C468(s32);
+extern s32 func_0016C1F8(s32 *outId, u32 mode, u32 incomingSize, u32 outgoingSize);
 /* --- end of declarations from other files --- */
 
 /* The buffer pointer at 0x34 of a TransportConnection (inside its padding). */

@@ -7,7 +7,7 @@ extern void func_00164478(DmeService *ctx, DmeRemote *peer, s32 arg);
 extern s32 func_001661F8(DmeEndpointState *, DmeRemote *, u32 *, u32 *);
 extern s32 func_001646B0(DmeService *, DmeRemote *);
 extern void func_00166490(DmeEndpointState *, DmeRemote *);
-extern void func_00165400(DmeService *, DmeRemote *, s32);
+extern s32 func_00165400(DmeService *, DmeRemote *, s32);
 
 /* localdecomp:start func_00164478 */
 void func_00164478(DmeService *ctx, DmeRemote *peer, s32 arg) {

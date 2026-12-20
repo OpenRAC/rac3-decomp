@@ -1,6 +1,7 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern s32 func_0014A1E8();
 /* --- end of declarations from other files --- */
 
 typedef struct DiscoveryNode {

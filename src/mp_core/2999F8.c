@@ -2,6 +2,7 @@
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 (*D_002405E8[16])(void *, s32, s32, void *);
+extern s32 func_0017EA38(u8 *request, void (*callback)(void *), void *context);
 extern void (*D_00246F00[])(s32);
 extern void (*D_00247100[])(s32);
 /* --- end of declarations from other files --- */

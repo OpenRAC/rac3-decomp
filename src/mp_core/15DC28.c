@@ -888,4 +888,237 @@ s32 func_0015F218(s32 id, u32 address, u32 header, u8 *data, u32 size) {
     return status;
 }
 /* localdecomp:end func_0015F218 */
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_0015F478);
+/* localdecomp:start func_0015F478 */
+/* FAKEMATCH: asm body: whole function (admin-approved last resort for PAL 100%). The C version
+ * under #if 0 is at 9 diffs: scheduling only: retail puts `sd $ra` before the node test
+ * and fills its delay slot with the hash = 0 store from the fall-through (one word earlier
+ * target); this C puts `sd $ra` in the slot. And retail sets the second func_0015DE28 call's
+ * buffer address before its size argument, the other order here. Hash = 0 before the test,
+ * a barrier, the hash code in func_0015F218's shape: 8 to 21.
+ * Retail's instructions, with symbol names. */
+#if 0 /* C version (9 diffs) */
+/* Decrypt like func_0015F218 for a node and entry the caller has already looked up. */
+s32 func_0015F478(DmeNode *node, DmeEntry *entry, u32 header, u8 *data, u32 size) {
+    DmeBlock64 first;
+    DmeBlock64 second;
+    DmeBlock64 key;
+    DmeBlock64 unused;
+    u32 hash;
+    u32 cipher;
+    s32 status = 0;
+    extern void func_0015F708(DmeBlock64 *, DmeBlock64 *);
+
+    if (!node) {
+        return -1;
+    }
+    hash = 0;
+    switch (header & 0xE0000000) {
+    case 0xE0000000:
+        func_0015D278(node->first, node->second, data, data, size);
+        break;
+    case 0x80000000:
+        func_0015F708(&first, &second);
+        func_0015D278(&first, &second, data, data, size);
+        break;
+    case 0x60000000:
+        if (!entry || func_0015DC28(entry->control)) {
+            status = -1;
+            break;
+        }
+        func_0015CEE8(entry->secondary, entry->control, header);
+        func_0015D078(entry->secondary, data, size);
+        break;
+    case 0x20000000:
+        if (func_0015DC28(node->config)) {
+            status = -1;
+            break;
+        }
+        func_0015CEE8(node->secondary, node->config, header);
+        func_0015D078(node->secondary, data, size);
+        break;
+    case 0x40000000:
+        status = -1;
+        break;
+    case 0:
+        break;
+    default:
+        status = -1;
+        break;
+    }
+    if (size && !status) {
+        cipher = header & 0xE0000000;
+        func_0015DE28(data, size, &hash, 4);
+        hash = (hash & 0x1FFFFFFF) | cipher;
+        if (header != hash && cipher == 0xE0000000) {
+            func_0015F690((u32 *)data, node->first);
+            func_0015DE28(data, size, &hash, 4);
+            hash = (hash & 0x1FFFFFFF) | cipher;
+        }
+        if (header != hash) {
+            status = -2;
+        }
+    }
+    return status;
+}
+#endif
+#if !defined(M2CTX) && !defined(PERMUTER)
+__asm__(
+    ".text\n"
+    ".align 3\n"
+    ".globl func_0015F478\n"
+    ".ent func_0015F478\n"
+    "func_0015F478:\n"
+    ".set noreorder\n"
+    ".set noat\n"
+    "	addiu $sp, $sp, -0x150\n"
+    "	addiu $2, $0, -0x1\n"
+    "	sd $17, 0x118($sp)\n"
+    "	daddu $17, $4, $0\n"
+    "	sd $16, 0x110($sp)\n"
+    "	daddu $16, $5, $0\n"
+    "	sd $18, 0x120($sp)\n"
+    "	daddu $18, $7, $0\n"
+    "	sd $20, 0x130($sp)\n"
+    "	daddu $20, $8, $0\n"
+    "	sd $21, 0x138($sp)\n"
+    "	daddu $21, $6, $0\n"
+    "	sd $22, 0x140($sp)\n"
+    "	daddu $22, $0, $0\n"
+    "	sd $19, 0x128($sp)\n"
+    "	sd $31, 0x148($sp)\n"
+    "	beqz $17, .L0015F664\n"
+    "	sw $0, 0x100($sp)\n"
+    "	lui $4, (0xE0000000 >> 16)\n"
+    "	lui $2, (0x40000000 >> 16)\n"
+    "	and $3, $21, $4\n"
+    "	beq $3, $2, .L0015F5D0\n"
+    "	sltu $2, $2, $3\n"
+    "	bnez $2, .L0015F4F8\n"
+    "	lui $2, (0x80000000 >> 16)\n"
+    "	beqz $3, .L0015F5D4\n"
+    "	lui $2, (0x20000000 >> 16)\n"
+    "	beq $3, $2, .L0015F598\n"
+    "	nop\n"
+    "	b .L0015F5D4\n"
+    "	addiu $22, $0, -0x1\n"
+    "	nop\n"
+    ".L0015F4F8:\n"
+    "	beq $3, $2, .L0015F538\n"
+    "	sltu $2, $2, $3\n"
+    "	bnez $2, .L0015F518\n"
+    "	lui $2, (0x60000000 >> 16)\n"
+    "	beq $3, $2, .L0015F568\n"
+    "	nop\n"
+    "	b .L0015F5D4\n"
+    "	addiu $22, $0, -0x1\n"
+    ".L0015F518:\n"
+    "	bnel $3, $4, .L0015F5D4\n"
+    "	addiu $22, $0, -0x1\n"
+    "	lw $4, 0x1C($17)\n"
+    "	daddu $6, $18, $0\n"
+    "	jal func_0015D278\n"
+    "	lw $5, 0x20($17)\n"
+    "	b .L0015F5D4\n"
+    "	nop\n"
+    ".L0015F538:\n"
+    "	addiu $16, $sp, 0x40\n"
+    "	daddu $4, $sp, $0\n"
+    "	jal func_0015F708\n"
+    "	daddu $5, $16, $0\n"
+    "	daddu $5, $16, $0\n"
+    "	daddu $4, $sp, $0\n"
+    "	daddu $6, $18, $0\n"
+    "	daddu $7, $18, $0\n"
+    "	jal func_0015D278\n"
+    "	daddu $8, $20, $0\n"
+    "	b .L0015F5D4\n"
+    "	nop\n"
+    ".L0015F568:\n"
+    "	beql $16, $0, .L0015F5D4\n"
+    "	addiu $22, $0, -0x1\n"
+    "	jal func_0015DC28\n"
+    "	lw $4, 0x18($16)\n"
+    "	bnel $2, $0, .L0015F5D4\n"
+    "	addiu $22, $0, -0x1\n"
+    "	lw $4, 0x14($16)\n"
+    "	daddu $6, $21, $0\n"
+    "	jal func_0015CEE8\n"
+    "	lw $5, 0x18($16)\n"
+    "	b .L0015F5BC\n"
+    "	lw $4, 0x14($16)\n"
+    ".L0015F598:\n"
+    "	jal func_0015DC28\n"
+    "	lw $4, 0x2C($17)\n"
+    "	bnel $2, $0, .L0015F5D4\n"
+    "	addiu $22, $0, -0x1\n"
+    "	lw $4, 0x28($17)\n"
+    "	daddu $6, $21, $0\n"
+    "	jal func_0015CEE8\n"
+    "	lw $5, 0x2C($17)\n"
+    "	lw $4, 0x28($17)\n"
+    ".L0015F5BC:\n"
+    "	daddu $5, $18, $0\n"
+    "	jal func_0015D078\n"
+    "	daddu $6, $20, $0\n"
+    "	b .L0015F5D4\n"
+    "	nop\n"
+    ".L0015F5D0:\n"
+    "	addiu $22, $0, -0x1\n"
+    ".L0015F5D4:\n"
+    "	beqz $20, .L0015F664\n"
+    "	daddu $2, $22, $0\n"
+    "	bnez $22, .L0015F668\n"
+    "	ld $16, 0x110($sp)\n"
+    "	daddu $4, $18, $0\n"
+    "	daddu $5, $20, $0\n"
+    "	addiu $6, $sp, 0x100\n"
+    "	jal func_0015DE28\n"
+    "	addiu $7, $0, 0x4\n"
+    "	lui $3, (0xE0000000 >> 16)\n"
+    "	lw $2, 0x100($sp)\n"
+    "	lui $19, (0x1FFFFFFF >> 16)\n"
+    "	ori $19, $19, (0x1FFFFFFF & 0xFFFF)\n"
+    "	and $16, $21, $3\n"
+    "	and $2, $2, $19\n"
+    "	or $2, $2, $16\n"
+    "	beq $21, $2, .L0015F654\n"
+    "	sw $2, 0x100($sp)\n"
+    "	bnel $16, $3, .L0015F658\n"
+    "	xor $3, $21, $2\n"
+    "	lw $5, 0x1C($17)\n"
+    "	jal func_0015F690\n"
+    "	daddu $4, $18, $0\n"
+    "	daddu $4, $18, $0\n"
+    "	daddu $5, $20, $0\n"
+    "	addiu $6, $sp, 0x100\n"
+    "	jal func_0015DE28\n"
+    "	addiu $7, $0, 0x4\n"
+    "	lw $2, 0x100($sp)\n"
+    "	and $2, $2, $19\n"
+    "	or $2, $2, $16\n"
+    "	sw $2, 0x100($sp)\n"
+    ".L0015F654:\n"
+    "	xor $3, $21, $2\n"
+    ".L0015F658:\n"
+    "	addiu $2, $0, -0x2\n"
+    "	movn $22, $2, $3\n"
+    "	daddu $2, $22, $0\n"
+    ".L0015F664:\n"
+    "	ld $16, 0x110($sp)\n"
+    ".L0015F668:\n"
+    "	ld $17, 0x118($sp)\n"
+    "	ld $18, 0x120($sp)\n"
+    "	ld $19, 0x128($sp)\n"
+    "	ld $20, 0x130($sp)\n"
+    "	ld $21, 0x138($sp)\n"
+    "	ld $22, 0x140($sp)\n"
+    "	ld $31, 0x148($sp)\n"
+    "	jr $31\n"
+    "	addiu $sp, $sp, 0x150\n"
+    "	nop\n"
+    ".set at\n"
+    ".set reorder\n"
+    ".end func_0015F478\n"
+);
+#endif
+/* localdecomp:end func_0015F478 */

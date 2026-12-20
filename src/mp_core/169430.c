@@ -1,6 +1,7 @@
 #include "structs/mp_dme_item.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern s32 func_00169430(DmeEndpointState *connection, s32 destination, s32 channel, u32 value);
 /* --- end of declarations from other files --- */
 
 extern SocketApi *D_001A1B6C;
