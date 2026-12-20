@@ -1,4 +1,4 @@
-/* Near miss of func_0015F478 (src/mp_core/15ED18.c), flags @ee296 @newas -O2 -G0 (the file's
+/* Near miss of func_0015F478 (src/mp_core/15DC28.c), flags @ee296 @newas -O2 -G0 (the file's
    line): 9 diff (tools/check.py --target mp_core).
    What differs: retail stores hash = 0 after the `node == 0` test, below `sd $ra`, where this C
    puts it in that branch's delay slot (which also moves the switch tree by one word), and
@@ -6,7 +6,7 @@
    here. Setting hash before the test, in its declaration, or setting status after it is worse
    (21, 21, 49). It is func_0015F218 (matched, same file) for a node and entry the caller has
    already looked up; the RSA re-hash only happens for cipher 0xE0000000. The declarations
-   below are the ones 15ED18.c already has. */
+   below are the ones 15DC28.c already has. */
 #include "structs/mp_dme_item.h"
 
 typedef struct { u32 words[16]; } DmeBlock64;

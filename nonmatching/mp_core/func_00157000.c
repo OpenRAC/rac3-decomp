@@ -3,6 +3,10 @@
    (tools/check.py --target mp_core). The retail code is ee-gcc 2.96's (daddu moves, no $gp):
    with @ee296 @newas -O2 -G0 on the line this C gives 1 diff. The flags line was not changed,
    as the function does not match either way.
+   Compiling the whole range from 155D00.c through this function with Sony 2.96 fixes
+   the branch. It also packs two switch tables into 92 bytes. Retail places them at
+   001B7980 and 001B7C40 with other data in between, so the combined object fails the
+   read-only data check. Keep the separate files until that layout is accounted for.
    What differs (@ee296): the last test, `session->transfer` before func_00155D00, is `beql`
    here and `beqz` in retail (same slot, `move $v0, $s1`). Writing the tail as nested ifs, as
    an early `return status`, or returning func_00155D00's result directly does not change it

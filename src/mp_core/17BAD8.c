@@ -1,6 +1,8 @@
 #include "common.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern void *func_0017BBA8(void *cache, s32 type);
+extern void *func_0017BAD8(void *pool, s32 type, s32 size);
 /* --- end of declarations from other files --- */
 
 typedef struct {
@@ -39,7 +41,8 @@ extern void *func_00178298(void *base, s32 type, s32 mode);
 extern s32 func_00178578(void *peer);
 
 /* localdecomp:start func_0017BAD8 */
-void *func_0017BAD8(Pool_17BAD8 *pool, s32 type, s32 size) {
+void *func_0017BAD8(void *arg, s32 type, s32 size) {
+    Pool_17BAD8 *pool = arg;
     void *stream;
 
     if (pool->busy != 0) {
@@ -66,7 +69,8 @@ void *func_0017BAD8(Pool_17BAD8 *pool, s32 type, s32 size) {
 }
 /* localdecomp:end func_0017BAD8 */
 /* localdecomp:start func_0017BBA8 */
-void *func_0017BBA8(Cache_17BBA8 *cache, s32 type) {
+void *func_0017BBA8(void *arg, s32 type) {
+    Cache_17BBA8 *cache = arg;
     Node_17BBA8 *victim;
     Node_17BBA8 *node;
     Node_17BBA8 *link;

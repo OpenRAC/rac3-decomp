@@ -1,6 +1,7 @@
 #include "structs/mp_dme_item.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern PeerRoom *func_00177868(PeerState *ctx);
 /* --- end of declarations from other files --- */
 
 extern void *func_00177330(s32 *, s32);

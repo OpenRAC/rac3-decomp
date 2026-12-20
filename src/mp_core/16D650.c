@@ -1,6 +1,13 @@
 #include "structs/mp_dme_item.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
+extern s32 func_0016D650(void *, s32, u8 *, u32);
+extern s32 func_0016D728(void *, s32, u8 *, u32);
+extern s32 func_0016D7C8(void *, s32, u8 *, u32);
+extern s32 func_0016D888(void *, s32, u8 *, u32);
+extern s32 func_0016D958(void *, s32, u8 *, u32);
+extern s32 func_0016D9A0(void *, s32, u8 *, u32);
+extern s32 func_0016E168(void *, s32, u8 *, u32);
 /* --- end of declarations from other files --- */
 
 /* A transport connection with its message callbacks (0x84 to 0x90). */
@@ -36,8 +43,9 @@ extern s32 func_0016C710(TransportHandlers *);
 extern s32 func_0016C5D8(u32);
 
 /* localdecomp:start func_0016D650 */
-s32 func_0016D650(TransportHandlers *conn, s32 type, u8 *data, u32 size)
+s32 func_0016D650(void *arg, s32 type, u8 *data, u32 size)
 {
+    TransportHandlers *conn = arg;
     u16 value;
     u32 channel;
     u32 offset = 0;
@@ -68,8 +76,9 @@ s32 func_0016D650(TransportHandlers *conn, s32 type, u8 *data, u32 size)
 }
 /* localdecomp:end func_0016D650 */
 /* localdecomp:start func_0016D728 */
-s32 func_0016D728(TransportHandlers *conn, s32 type, u8 *data, u32 size)
+s32 func_0016D728(void *arg, s32 type, u8 *data, u32 size)
 {
+    TransportHandlers *conn = arg;
     s32 status;
     s32 id;
 
@@ -106,8 +115,9 @@ s32 func_0016D728(TransportHandlers *conn, s32 type, u8 *data, u32 size)
 }
 /* localdecomp:end func_0016D728 */
 /* localdecomp:start func_0016D7C8 */
-s32 func_0016D7C8(TransportHandlers *conn, s32 type, u8 *data, u32 size)
+s32 func_0016D7C8(void *arg, s32 type, u8 *data, u32 size)
 {
+    TransportHandlers *conn = arg;
     u16 value;
     u32 channel = 0xFFFF;
     s32 result;

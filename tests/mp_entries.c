@@ -4,7 +4,6 @@
 #include <string.h>
 #include "src/mp_core/151F58.c"
 #include "src/mp_core/15DC28.c"
-#include "src/mp_core/15EA18.c"
 
 static DmeEntry arena[3];
 static KeyStore store;

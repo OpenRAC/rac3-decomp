@@ -1,10 +1,8 @@
-/* PAL mp_core near miss for src/mp_core/175FB8.c. The file's committed flags are the
- * SN line `-O2 -G8 -fopt-stack -mno-check-zero-division`: 206 differing words (tools/check.py). With
- * `@ee296 @newas -O2 -G0` (the compiler the assembly shows) the same C gives 75: retail
+/* PAL mp_core near miss for src/mp_core/175F58.c. With the file's
+ * @ee296 @newas -O2 -G0 line the standalone draft differs by 75 words. Retail
  * loads the high half of D_001A1B88 before the optional buffer allocations and puts
  * `move $a0, $sp` after them, and its open/retry loop has a different branch layout
- * (a `nop` after the first retry branch); everything after the loop matches. The flags
- * line was not changed, since the function does not match either way. */
+ * (a `nop` after the first retry branch); everything after the loop matches. */
 #include "common.h"
 
 typedef void (*PeerHookA)(void *);
@@ -69,7 +67,7 @@ typedef struct {
     PeerHookB field34;
     PeerHookC hasBuffers;
     PeerHookD hasExtraBuffers;
-} PeerParams;
+} PeerParams_175FB8;
 
 typedef struct {
     s32 port;
@@ -117,7 +115,7 @@ extern PeerNode *func_0017B318(PeerContext *, PeerNodeInfo *);
 extern void func_0017AE08(void *, PeerNode *);
 extern void func_00178120(void *arg0, void *arg1, s32 event, s32 status, void *socket);
 
-s32 func_00175FB8(PeerContext *ctx, PeerParams *params) {
+s32 func_00175FB8(PeerContext *ctx, PeerParams_175FB8 *params) {
     PeerSocketConfig config;
     PeerNodeInfo info;
     PeerNode *node;

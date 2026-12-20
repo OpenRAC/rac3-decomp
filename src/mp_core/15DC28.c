@@ -473,15 +473,7 @@ void func_0015E688(s32 id, s32 index) {
 /* localdecomp:end func_0015E688 */
 
 /* localdecomp:start func_0015E718 */
-extern DmeNode *func_00151F58(s32);
-extern DmeEntry *func_0015DD88(DmeNode *, u32);
-extern DmeEntry *func_0015DC68(void);
-extern void func_0015DD50(DmeNode *, DmeEntry *);
-extern s32 func_00151E00(const u32 *);
-extern s32 func_0015E0A0(s32, u32, const void *);
-extern s32 func_0015DC28(const u8 *);
 extern s32 func_0015E448(s32, s32, const void *);
-extern void *func_0011D380(void *, const void *, u32);
 
 s32 func_0015E718(s32 srcId, u32 srcAddress, s32 dstId, u32 dstAddress) {
     DmeNode *list;
@@ -518,3 +510,382 @@ s32 func_0015E718(s32 srcId, u32 srcAddress, s32 dstId, u32 dstAddress) {
     return 0;
 }
 /* localdecomp:end func_0015E718 */
+
+extern void func_0015DE28(const void *, u32, void *, u32);
+extern u32 func_0015D278(const void *, const void *, const u8 *, u8 *, u32);
+extern void func_0015D200(const void *, const void *, void *, u32);
+
+/* localdecomp:start func_0015E830 */
+s32 func_0015E830(s32 id, s32 index, const void *first, const void *second, void *buffer) {
+    DmeNode *context;
+    DmeEntry *entry;
+
+    if (!buffer)
+        goto failure;
+    if (func_00151E00(first)) {
+        return -1;
+    }
+    if (func_00151E00(second))
+        goto failure;
+    context = func_00151F58(id);
+    if (context == 0) {
+        return -1;
+    }
+    entry = func_0015DD88(context, index);
+    if (entry == 0) {
+        return -1;
+    }
+    if (func_0015DC28(entry->control)) {
+failure:
+        return -1;
+    }
+    func_0015DE28(entry->control, 4, buffer, 64);
+    func_0015D278(first, second, buffer, buffer, 64);
+    return 0;
+}
+/* localdecomp:end func_0015E830 */
+
+/* localdecomp:start func_0015E920 */
+s32 func_0015E920(s32 handle, s32 index, void *context, const void *source) {
+    u32 expected[16];
+    u32 actual[16];
+    DmeNode *table;
+    DmeEntry *entry;
+    u32 i;
+
+    if (!source)
+        goto failure;
+    if (func_00151E00(context)) {
+        return -1;
+    }
+    table = func_00151F58(handle);
+    if (!table) {
+        return -1;
+    }
+    entry = func_0015DD88(table, index);
+    if (!entry) {
+        return -1;
+    }
+    if (func_0015DC28(entry->control)) {
+failure:
+        return -1;
+    }
+
+    func_0015DE28(entry->control, 4, expected, sizeof(expected));
+    func_0015D200(context, source, actual, sizeof(actual));
+    for (i = 0; i < 16; ++i) {
+        if (expected[i] != actual[i])
+            goto failure;
+    }
+    return 0;
+}
+/* localdecomp:end func_0015E920 */
+
+extern void func_0015DDC0(DmeNode *, DmeEntry *);
+extern void func_0015DCD0(DmeEntry *);
+
+/* localdecomp:start func_0015EA18 */
+void func_0015EA18(s32 context, s32 key) {
+    DmeNode *container;
+    DmeEntry *entry;
+
+    container = func_00151F58(context);
+    entry = func_0015DD88(container, key);
+    if (entry != 0) {
+        func_0015DDC0(container, entry);
+        func_0015DCD0(entry);
+    }
+}
+/* localdecomp:end func_0015EA18 */
+
+/* localdecomp:start func_0015EA88 */
+void func_0015EA88(s32 id) {
+    DmeNode *entry;
+    DmeEntry *child;
+
+    entry = func_00151F58(id);
+    if (!entry) {
+        return;
+    }
+
+    child = entry->tail;
+    while (child) {
+        func_0015DDC0(entry, child);
+        func_0015DCD0(child);
+        child = entry->tail;
+    }
+
+    if (entry->second) {
+        func_001521C0(&entry->second);
+    }
+    if (entry->first) {
+        func_001521C0(&entry->first);
+    }
+    if (entry->config) {
+        func_001521C0(&entry->config);
+    }
+    if (entry->primary) {
+        func_001521C0(&entry->primary);
+    }
+    if (entry->secondary) {
+        func_001521C0(&entry->secondary);
+    }
+
+    if (D_001A1DDC->head == entry)
+        D_001A1DDC->head = entry->next;
+    entry->next->prev = entry->prev;
+    entry->prev->next = entry->next;
+    if (D_001A1DDC->head == entry)
+        D_001A1DDC->head = 0;
+    func_001521C0(&entry);
+}
+/* localdecomp:end func_0015EA88 */
+
+/* localdecomp:start func_0015EBB8 */
+extern void func_0015EA88(s32);
+
+void func_0015EBB8(s32 key) {
+    DmeNode *node = D_001A1DDC->head;
+
+    while (node != 0) {
+        s32 id = node->id;
+        if ((key == -1 && id == key) ||
+            (key == (s32)0x80000000 && id == (id & 0x7FFFFFFF) + key) ||
+            (key == 0 && id == (id & 0x7FFFFFFF))) {
+            func_0015EA88(id);
+            node = D_001A1DDC->head;
+        } else {
+            node = node->next;
+            if (node == D_001A1DDC->head) {
+                node = 0;
+            }
+        }
+    }
+}
+/* localdecomp:end func_0015EBB8 */
+
+extern u8 D_001A2A48;
+extern void func_00152820(u32 seed);
+
+/* localdecomp:start func_0015EC80 */
+void func_0015EC80(void) {
+    if (!D_001A2A48) {
+        D_001A2A48 = 1;
+        func_00152820(0x35D2325);
+    }
+}
+/* localdecomp:end func_0015EC80 */
+
+extern void func_0015EC80(void);
+extern s32 func_00152768(void);
+
+/* localdecomp:start func_0015ECC0 */
+void func_0015ECC0(s32 *values) {
+    u8 i;
+
+    func_0015EC80();
+    for (i = 0; i < 16; i++) {
+        values[i] = func_00152768();
+    }
+}
+/* localdecomp:end func_0015ECC0 */
+
+/* localdecomp:start func_0015ED18 */
+typedef struct { u32 words[16]; } DmeBlock64;
+
+extern void func_0015CEE8(void *, const u8 *, u32);
+extern void func_0015CFD0(void *, u8 *, u32);
+
+/* Encrypt data for the node id and address and return its header (0: no cipher fits). */
+u32 func_0015ED18(s32 id, u32 address, u8 *data, u32 size) {
+    DmeBlock64 key;
+    DmeBlock64 unused;
+    u32 hash;
+    DmeNode *node;
+    DmeEntry *entry = 0;
+    u32 header = 0;
+    extern void func_0015F708(DmeBlock64 *, DmeBlock64 *);
+
+    node = func_00151F58(id);
+    hash = 0;
+    if (size != 0 && data != 0) {
+        func_0015DE28(data, size, &hash, 4);
+        hash &= 0x1FFFFFFF;
+    } else {
+        size = 0;
+    }
+    if (node == 0) {
+        return 0;
+    }
+    if (address == 0xFFFE) {
+        address = 0xFFFF;
+    }
+    if (address != 0xFFFF || node->value != 0xFFFF) {
+        entry = func_0015DD88(node, address);
+    }
+    if (entry == 0 && address != 0xFFFF) {
+        /* No entry for a specific address. The header stays zero. */
+    } else if (entry != 0 && func_0015DC28(entry->control) == 0) {
+        header = (hash & 0x1FFFFFFF) | 0x60000000;
+        if (size != 0) {
+            func_0015CEE8(entry->primary, entry->control, header);
+            func_0015CFD0(entry->primary, data, size);
+        }
+    } else if (func_0015DC28(node->config) == 0
+               && (address == 0xFFFF || node->value != 0xFFFF || entry == 0
+                   || func_00151E00(entry->data) != 0)) {
+        header = (hash & 0x1FFFFFFF) | 0x20000000;
+        if (size != 0) {
+            func_0015CEE8(node->primary, node->config, header);
+            func_0015CFD0(node->primary, data, size);
+        }
+    } else if (entry != 0 && func_00151E00(entry->data) == 0
+               && (node->value == 0xFFFF || func_0015DC28(entry->control) != 0)) {
+        header = (hash & 0x1FFFFFFF) | 0xE0000000;
+        if (size != 0) {
+            func_0015D200(entry->data, data, data, size);
+        }
+    } else if (address != 0xFFFF && func_00151E00(node->first) == 0 && node->value != 0xFFFF
+               && (node->id == -1 || !(node->id & 0x80000000))) {
+        func_0015F708(&key, &unused);
+        if (func_00151E00(key.words) == 0) {
+            header = (hash & 0x1FFFFFFF) | 0x80000000;
+            if (size != 0) {
+                func_0015D200(&key, data, data, size);
+            }
+        }
+    }
+    return header;
+}
+/* localdecomp:end func_0015ED18 */
+/* localdecomp:start func_0015EFC0 */
+u32 func_0015EFC0(DmeNode *node, DmeEntry *entry, u8 *data, u32 size) {
+    DmeBlock64 key;
+    DmeBlock64 unused;
+    u32 hash;
+    u32 header = 0;
+    extern void func_0015F708(DmeBlock64 *, DmeBlock64 *);
+
+    hash = 0;
+    if (size != 0 && data != 0) {
+        func_0015DE28(data, size, &hash, 4);
+        hash &= 0x1FFFFFFF;
+    } else {
+        size = 0;
+    }
+    if (node == 0) {
+        return 0;
+    }
+    if (entry != 0 && func_0015DC28(entry->control) == 0) {
+        header = (hash & 0x1FFFFFFF) | 0x60000000;
+        if (size != 0) {
+            func_0015CEE8(entry->primary, entry->control, header);
+            func_0015CFD0(entry->primary, data, size);
+        }
+    } else if (func_0015DC28(node->config) == 0
+               && (node->value != 0xFFFF || entry == 0 || func_00151E00(entry->data) != 0)) {
+        header = (hash & 0x1FFFFFFF) | 0x20000000;
+        if (size != 0) {
+            func_0015CEE8(node->primary, node->config, header);
+            func_0015CFD0(node->primary, data, size);
+        }
+    } else if (entry != 0 && func_00151E00(entry->data) == 0
+               && (node->value == 0xFFFF || func_0015DC28(entry->control) != 0)) {
+        header = (hash & 0x1FFFFFFF) | 0xE0000000;
+        if (size != 0) {
+            func_0015D200(entry->data, data, data, size);
+        }
+    } else if (entry->address != 0xFFFF && func_00151E00(node->first) == 0 && node->value != 0xFFFF
+               && (node->id == -1 || !(node->id & 0x80000000))) {
+        func_0015F708(&key, &unused);
+        if (func_00151E00(key.words) == 0) {
+            header = (hash & 0x1FFFFFFF) | 0x80000000;
+            if (size != 0) {
+                func_0015D200(&key, data, data, size);
+            }
+        }
+    }
+    return header;
+}
+/* localdecomp:end func_0015EFC0 */
+/* localdecomp:start func_0015F218 */
+extern void func_0015F690(u32 *, const u32 *);
+extern void func_0015D078(void *, u8 *, u32);
+
+/* Decrypt data that arrived from address with the cipher its header names, then check the
+   hash in the header: 0 when it matches, -1 for an unusable cipher, -2 for a wrong hash. */
+s32 func_0015F218(s32 id, u32 address, u32 header, u8 *data, u32 size) {
+    DmeBlock64 first;
+    DmeBlock64 second;
+    DmeBlock64 key;
+    DmeBlock64 unused;
+    u32 hash;
+    DmeNode *node;
+    DmeEntry *entry;
+    u32 cipher;
+    s32 status = 0;
+    extern void func_0015F708(DmeBlock64 *, DmeBlock64 *);
+
+    node = func_00151F58(id);
+    hash = 0;
+    if (!node) {
+        return -1;
+    }
+    switch (header & 0xE0000000) {
+    case 0xE0000000:
+        func_0015D278(node->first, node->second, data, data, size);
+        break;
+    case 0x80000000:
+        func_0015F708(&first, &second);
+        func_0015D278(&first, &second, data, data, size);
+        break;
+    case 0x60000000:
+        entry = func_0015DD88(node, address);
+        if (!entry || func_0015DC28(entry->control)) {
+            status = -1;
+            break;
+        }
+        func_0015CEE8(entry->secondary, entry->control, header);
+        func_0015D078(entry->secondary, data, size);
+        break;
+    case 0x20000000:
+        if (func_0015DC28(node->config)) {
+            status = -1;
+            break;
+        }
+        func_0015CEE8(node->secondary, node->config, header);
+        func_0015D078(node->secondary, data, size);
+        break;
+    case 0x40000000:
+        status = -1;
+        break;
+    case 0:
+        break;
+    default:
+        status = -1;
+        break;
+    }
+    if (size && !status) {
+        func_0015DE28(data, size, &hash, 4);
+        hash = (hash & 0x1FFFFFFF) | (header & 0xE0000000);
+        if (header != hash) {
+            cipher = header & 0xE0000000;
+            if (cipher == 0xE0000000 || cipher == 0x80000000) {
+                if (cipher == 0x80000000) {
+                    func_0015F708(&key, &unused);
+                    func_0015F690((u32 *)data, key.words);
+                } else {
+                    func_0015F690((u32 *)data, node->first);
+                }
+                func_0015DE28(data, size, &hash, 4);
+                hash = (hash & 0x1FFFFFFF) | (header & 0xE0000000);
+            }
+        }
+        if (header != hash) {
+            status = -2;
+        }
+    }
+    return status;
+}
+/* localdecomp:end func_0015F218 */
+INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_0015F478);

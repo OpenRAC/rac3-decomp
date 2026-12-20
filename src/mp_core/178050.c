@@ -3,8 +3,6 @@
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
-INCLUDE_ASM("asm/mp_core/nonmatchings/core", func_00178050);
-/* localdecomp:start func_00178120 */
 /* The transport API at D_001A1B78 (entries used by these handlers). */
 typedef struct {
     u8 pad00[0x24];
@@ -30,15 +28,38 @@ typedef struct Socket_00178050 {
     u32 port;
     void *handle;
     u8 pad90[0x2C];
-    s32 state;
+    enum { LOCAL_ADDRESS_DONE = 2 } state;
     u8 padC0[0x14];
     void (*onLocal)(struct Socket_00178050 *, u32, u32);
 } Socket_00178050;
 
 extern TransportApi_00178050 *D_001A1B78;
 
-extern void func_00178050(Socket_00178050 *, s32);
+/* localdecomp:start func_00178050 */
+/* Publish the local address, or clear both copies if the lookup failed. */
+void func_00178050(Socket_00178050 *socket, s32 failed) {
+    if (failed == 0) {
+        D_001A1B78->getLocal(socket->handle, &socket->address, &socket->port);
+        socket->peer->address = socket->address;
+        socket->state = LOCAL_ADDRESS_DONE;
+        socket->peer->port = socket->port;
+        if (socket->onLocal != 0) {
+            socket->onLocal(socket, socket->address, socket->port);
+        }
+    } else {
+        socket->port = 0;
+        socket->address = 0;
+        socket->peer->address = 0;
+        socket->state = LOCAL_ADDRESS_DONE;
+        socket->peer->port = socket->port;
+        if (socket->onLocal != 0) {
+            socket->onLocal(socket, socket->address, socket->port);
+        }
+    }
+}
+/* localdecomp:end func_00178050 */
 
+/* localdecomp:start func_00178120 */
 void func_00178120(void *arg0, void *arg1, s32 event, s32 status, Socket_00178050 *socket) {
     if (socket == 0) {
         return;

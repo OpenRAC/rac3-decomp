@@ -2,6 +2,7 @@
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void func_0017BDD8(u32, void *);
+extern void func_0017BDD8(u32 address, void *item);
 /* --- end of declarations from other files --- */
 
 typedef struct ResourceLink ResourceLink;

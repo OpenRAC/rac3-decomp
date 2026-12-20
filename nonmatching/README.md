@@ -15,35 +15,11 @@ in `config/mp_core/text_parts.txt` and with every callee declared as its definit
 `src/mp_core/` declares it, return type included (`tools/check.py --target mp_core`, the
 draft in place of the file's other code). Each file's header names the file, the flags, the
 count and what differs; where another line was also tried, it says so and gives that count
-too. Seven files (`157000.c`, `166A40.c`, `16BE08.c`, `16C710.c`, `172248.c`, `174BE0.c`,
-`175FB8.c`) carry the SN line while their assembly is ee-gcc 2.96's; their flags were left alone because their functions do not
-match with either line.
-
-Five of them differ by one branch only. Both forms execute the delay slot when the branch is
-taken; on fall-through the original executes it too (the next call overwrites `$v0`), where
-the branch-likely form that this C compiles to skips it:
-
-- [00157000](mp_core/func_00157000.c): `beqz` at the `session->transfer` test, ours `beql`
-  (with `@ee296 @newas -O2 -G0`; 144 differing words with the file's SN line).
-- [0015ED18](mp_core/func_0015ED18.c): `beq` at `0015EEC0`, ours `beql` (the func_0015DC28
-  call overwrites `$v0`).
-- [0015EFC0](mp_core/func_0015EFC0.c): `beq` at `0015F118`, ours `beql`, the same test.
-- [001773E0](mp_core/func_001773E0.c): `beqz` at `00177504`, ours `beql`.
-- [00177580](mp_core/func_00177580.c): `blez` at `00177754`, ours `blezl`.
-
-llesieur99's two earlier drafts (from #278, commit e66fa060) differ the same way:
-
-- [00162738](mp_core/func_00162738.c): 52 differing words with `162738.c`'s SN flags; with
-  a separate Sony 2.96 trial only `beql` for `beqz` at `0016279C`. The original clears `$v0`
-  in the delay slot at `001627A0` on both paths.
-- [00175B60](mp_core/func_00175B60.c): 7 differing words with `@ee296 @newas -O2 -G0`; `blezl`
-  for `blez` at `00175BA4`. Keep that timer's `u32` return type when comparing drafts:
-  declaring it `void` masks six additional differences.
-
-One differs the other way, the original using the branch-likely form:
-
-- [00167738](mp_core/func_00167738.c): `bnel` at `001677B8`, ours `bne` (its delay slot
-  loads the record length, which the other arm overwrites).
+too. For Sony 2.96, compare the complete file before ruling out a match for a
+single different branch. When the compiler has seen a callee definition earlier in
+the file, it can fill the caller's delay slot differently. Check the other functions
+and the read-only data as well. For example, the larger file fixes the branch in
+00157000, but its switch tables do not fit the original layout.
 
 ### US drafts
 
@@ -64,7 +40,6 @@ function NTSC-U has and src/us/ has no C for.
 
 | Function | Program | Source | What differs |
 | --- | --- | --- | --- |
-| `func_00137BA0` | mp_core | PAL near miss in `137BA0.c` | 151 differing words with the file's flags (137BA0.c's SN line); 3 diff with `@ee296 @newas -O2 -G0`, which its code shows (the line is unchanged as it does not match): entry->value reloaded for the second store |
 | `func_001481C8` | mp_core | PAL near miss in `1481C8.c` | 59 differing words with the file's flags: gcse PRE hoists `wr - start` into all three branches, which shifts registers |
 | `func_00149388` | mp_core | PAL near miss in `149270.c` | 10 differing words with the file's flags: total and src1 swap `$s7`/`$fp` |
 | `func_00149590` | mp_core | PAL near miss in `149270.c` | 80 differing words with the file's flags ; 4 diff with `-fno-strict-aliasing -fno-gcse` added, which breaks func_00149270 (46 diff), so a cut at 0x00149590 would be needed |
@@ -77,13 +52,10 @@ function NTSC-U has and src/us/ has no C for.
 | `func_0015B0A8` | mp_core | PAL near miss in `159460.c` | 91 differing words with the file's flags, from one instruction: retail tests `sltu` (result against childCount) before the `beqz`, so everything after it is one word earlier here |
 | `func_0015B640` | mp_core | PAL near miss in `159460.c` | 92 differing words with the file's flags: retail rotates both whitespace loops and reloads the char with lbu/sll/sra |
 | `func_0015BBC8` | mp_core | PAL near miss in `15BB50.c` | 7 differing words with the file's flags, order or branch kind only: the two string `lui`s of both asserts, `bnel` for `bnez` at the two top-bit tests, the operands of `exp + n * 4` |
-| `func_0015ED18` | mp_core | PAL near miss in `15ED18.c` | 1 differing word with the file's flags: `beql` for retail's `beq` at `0015EEC0` |
-| `func_0015EFC0` | mp_core | PAL near miss in `15ED18.c` | 1 differing word with the file's flags: `beql` for retail's `beq` at `0015F118` |
-| `func_0015F478` | mp_core | PAL near miss in `15ED18.c` | 9 differing words with the file's flags: hash = 0 goes into the `node == 0` branch's delay slot, and func_0015DE28's size and buffer arguments are set in the other order |
+| `func_0015F478` | mp_core | PAL near miss in `15DC28.c` | 9 differing words with the file's flags: hash = 0 goes into the `node == 0` branch's delay slot, and func_0015DE28's size and buffer arguments are set in the other order |
 | `func_00160740` | mp_core | PAL near miss in `160740.c` | 63 differing words with the file's flags: query/response swap `$s0`/`$s1` and the answer loop is not rotated |
 | `func_00160A48` | mp_core | PAL near miss in `160740.c` | 2 differing words with the file's flags: the `*pos += 5` add and the 0x11 load in the other order |
 | `func_00161130` | mp_core | PAL near miss in `161130.c` | 204 differing words with the file's flags (161130.c's SN line); 27 with `@ee296 @newas -O2 -G0`, which its code shows (the line is unchanged as it does not match): timeout and the high half of D_001A2A68 swap `$s3`/`$s4`, the mode 0 block uses other temporaries |
-| `func_00162738` | mp_core | PAL buffer wrap check in `162738.c` | 52 differing words with the file's SN flags. With `@ee296 @newas -O2 -G0` the only difference is `beql` instead of `beqz` at `0016279C`. |
 | `func_00162B28` | mp_core | PAL near miss in `1629D0.c` | 23 differing words with the file's flags (and `structs/mp_dme_transport.h` included): the order and registers of the six callback loads from params, and *handle stored earlier |
 | `func_00162FD0` | mp_core | PAL near miss in `162EB0.c` | 9 differing words with the file's flags: result 2 hoisted into `$t1` where retail returns through an inline `jr $ra` |
 | `func_001641B0` | mp_core | PAL near miss in `163FF8.c` | 5 differing words with the file's flags: the peer loop's entry test is `beqz count` where retail compares func_00164808's zero result with `sltu` |
@@ -94,7 +66,6 @@ function NTSC-U has and src/us/ has no C for.
 | `func_00166A40` | mp_core | PAL near miss in `166A40.c` | 143 differing words with the file's flags (166A40.c's SN line); 19 diff with `@ee296 @newas -O2 -G0`, which its code shows (the line is unchanged as it does not match): buffer and queue swap `$s5`/`$s6` |
 | `func_00166C90` | mp_core | PAL near miss in `166A40.c` | 52 differing words with the file's flags (166A40.c's SN line); 14 diff with `@ee296 @newas -O2 -G0`, which its code shows (the line is unchanged as it does not match): max/remote swap registers |
 | `func_00167150` | mp_core | PAL near miss in `166FD8.c` | 88 differing words with the file's flags: cases 8 and 9 test the timeout the other way round, and case 12's shared store has no reload of ctx->count, so the rest is one word off |
-| `func_00167738` | mp_core | PAL near miss in `167608.c` | 1 differing word with the file's flags: `bne` where retail has `bnel` on the 0x50020 record test |
 | `func_00168158` | mp_core | PAL near miss in `168158.c` | 231 differing words with the file's flags (168158.c's SN line); 222 with `@ee296 @newas -O2 -G0`, its neighbours' line (unchanged as it does not match): saved registers permuted, and the `target == 0` exit is one word shorter, which shifts the rest |
 | `func_00168F50` | mp_core | PAL near miss in `168D30.c` | 90 differing words with the file's flags: three saved registers permuted, one exit laid out differently |
 | `func_001694D8` | mp_core | PAL near miss in `1694D8.c` | 4 differing words with the file's flags: the first header stores and loads in another order (all 120 orders of the five assignments tried) |
@@ -102,8 +73,6 @@ function NTSC-U has and src/us/ has no C for.
 | `func_0016B620` | mp_core | PAL near miss in `16B620.c` | 6 differing words with the file's flags (with the file's own extern loosened): the mode 1 connect's capacity and D_001A1B6C registers, and the mode 0 `options.flags = 0` store before the connect pointer load |
 | `func_0016BE08` | mp_core | PAL near miss in `16BE08.c` | 138 differing words with the file's flags (16BE08.c's SN line); 3 diff with `@ee296 @newas -O2 -G0`, which its code shows (the line is unchanged as it does not match): the ping byte is `-0x5B` and stored after the conn->state load |
 | `func_0016C710` | mp_core | PAL near miss in `16C710.c` | 119 differing words with the file's flags (16C710.c's SN line); 6 diff with `@ee296 @newas -O2 -G0`, which its code shows (the line is unchanged as it does not match): size and extra swap `$s5`/`$s6` |
-| `func_0016CDD8` | mp_core | PAL near miss in `16CDD8.c` | 4 differing words with the file's flags: in the type 3/0x1B arm conn->id and the onReliable pointer get `$v0`/`$t1` for retail's `$t0`/`$v0` |
-| `func_0016D4D0` | mp_core | PAL near miss in `16CDD8.c` | 8 differing words with the file's flags: the key table pointer gets `$v1` in the setKey arm |
 | `func_0016D888` | mp_core | PAL near miss in `16D650.c` | 7 differing words with the file's flags: data and size swap `$s2`/`$s3` |
 | `func_0016D958` | mp_core | PAL near miss in `16D650.c` | 5 differing words with the file's flags: the context load is scheduled before the byte loads instead of in the jalr's slot |
 | `func_0016D9A0` | mp_core | PAL near miss in `16D650.c` | 17 differing words with the file's flags, from the two 0x1F3 length caps (requests 0 and 13): retail uses `sltiu; movz` and one store, this C a branch and a minimum (`sltiu 0x1F4; movn`) |
@@ -114,14 +83,9 @@ function NTSC-U has and src/us/ has no C for.
 | `func_00172B58` | mp_core | PAL session host check in `172B58.c` | 22 differing words with `@ee296 @newas -O2 -G0` (the file's): register allocation only (host * 4, the high half of D_001A1B70, the loop constants 5 and 3). |
 | `func_00173210` | mp_core | PAL near miss in `172B58.c` | 4 differing words with the file's flags: in the first loop the field size load and the loop test swap `$v1`/`$a0` |
 | `func_00174BE0` | mp_core | PAL stream group setup in `174BE0.c` | 146 differing words with the file's SN flags; 4 with `@ee296 @newas -O2 -G0`: the order of four stores into `config`. |
-| `func_00175B60` | mp_core | PAL dispatch in `175B60.c` | 7 differing words with `@ee296 @newas -O2 -G0`. The guard at `00175BA4` emits `blezl` instead of `blez`. The other six concern register allocation around dispatch with the timer's `u32` return type. |
-| `func_00175FB8` | mp_core | PAL peer context init in `175FB8.c` | 206 differing words with the file's SN flags; 75 with `@ee296 @newas -O2 -G0`: scheduling around the buffer allocations and the open/retry loop's branch layout. |
-| `func_001767C8` | mp_core | PAL near miss in `1767C8.c` | 40 differing words with the file's flags: sched1 moves the argument move of func_0017B4D8 into the loop test's delay slot, which shifts the rest by a word |
-| `func_001773E0` | mp_core | PAL packet receive in `1773E0.c` | 1 differing word with `@ee296 @newas -O2 -G0` (the file's): `beql` instead of `beqz` at `00177504`. |
-| `func_00177580` | mp_core | PAL send loop in `1773E0.c` | 1 differing word with `@ee296 @newas -O2 -G0` (the file's): `blezl` instead of `blez` at `00177754`. |
+| `func_00175FB8` | mp_core | PAL peer context init in `175F58.c` | 75 differing words with `@ee296 @newas -O2 -G0`: scheduling around the buffer allocations and the open/retry loop's branch layout. |
+| `func_001767C8` | mp_core | PAL near miss in `175F58.c` | 40 differing words with the file's flags: sched1 moves the argument move of func_0017B4D8 into the loop test's delay slot, which shifts the rest by a word |
 | `func_00177908` | mp_core | PAL near miss in `177908.c` | 44 differing words with the file's flags (177908.c's SN line); 1 with `@ee296 @newas -O2 -G0`, which its code shows (the line is unchanged as it does not match): `blez` for retail's `blezl` at `00177958` |
-| `func_00178050` | mp_core | PAL socket connect callback in `178050.c` | 5 differing words with `@ee296 @newas -O2 -G0` (the file's): the constant 2 and socket->peer in swapped registers. |
-| `func_001785E8` | mp_core | PAL near miss in `1785E8.c` | 2 differing words with the file's flags (`@ee296 @newas -O2 -G0` since func_00178960 matched; 209 with the SN line it had): the decode pointer load and the output `addu` before the `jalr` swap |
 | `func_00179448` | mp_core | PAL channel info message in `179128.c` | 8 differing words with `@ee296 @newas -O2 -G0` (the file's): retail stores the type before loading the source fields. |
 | `func_00179CB0` | mp_core | PAL channel receive in `1799C8.c` | 5 differing words with `@ee296 @newas -O2 -G0` (the file's): two temporaries in $v0/$v1 swapped; needs four more ChannelObject fields. |
 | `func_00179F80` | mp_core | PAL near miss in `1799C8.c` | 544 differing words with the file's flags, registers only: retail hoists the first loop's constant 2 into `$fp` (frame 0xD0, the forwarding flag kept with sq/lq), this C keeps it in the loop (frame 0xC0) |
@@ -137,7 +101,6 @@ function NTSC-U has and src/us/ has no C for.
 | `func_00190338` | mp_core | PAL near miss in `190338.c` | 136 differing words with the file's flags (190338.c's SN line); 1 with `@ee296 @newas -O2 -G0 -fno-strict-aliasing`, which its code shows (the line is unchanged as it does not match): `bnel` for retail's `bnez` at `001904A4` |
 | `func_00190CF0` | mp_core | PAL input thread start in `190CE8.c` | 4 differing words with `@ee296 @newas -O2 -G0` (the file's): the order of four stores into D_001E8240; no order of the five assignments matches. |
 | `func_00191A78` | mp_core | PAL key table lookup in `191A78.c` | 56 differing words with `@ee296 @newas -O2 -G0` (the file's): the shift/caps selection (movz and a reload in retail, sltu and a reused load here). |
-| `func_00191BE0` | mp_core | PAL key table sort in `191A78.c` | 12 differing words with `@ee296 @newas -O2 -G0` (the file's): the last swap uses the other stack temporary. |
 | `func_00199C80` | mp_core | PAL near miss in `199C80.c` | 245 differing words with the file's flags, register choice in the slot loop: retail keeps &settings.names in `$s5`, this C keeps -1 in `$s4` |
 | `func_0019B928` | mp_core | PAL voice ready check in `19B608.c` | 8 differing words with the file's SN flags: $s0 and $s1 swapped. |
 | `func_00382918` | boot_elf | US draft of `func_00382938` | flags: the US matched it with `@ps2as` (a single-function override) |

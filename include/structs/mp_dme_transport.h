@@ -192,10 +192,15 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x18];
-    s32 (*setKey)(s32 handle, s32 client, u8 *key);
-    u8 pad1c[0x3C - 0x1C];
+    s32 (*setKey)(s32 id, u32 key, const void *src);
+    u8 pad1c[0x24 - 0x1C];
+    s32 (*onControl)(s32 id, s32 value, const void *config);
+    u8 pad28[0x3C - 0x28];
     s32 (*lookup)(u32 address, u32 port, s32 first, s32 second);
-    u8 pad40[0x18];
+    s32 (*onReliable)(s32 id, u32 address, u32 header, u8 *data, u32 size);
+    u8 pad44[0x50 - 0x44];
+    void (*clearKey)(s32 context, s32 key);
+    u8 pad54[4];
     void (*setClient)(s32 oldClient, s32 client);
     void (*stopFirst)(s32 handle);
     void (*stopSecond)(s32 handle);

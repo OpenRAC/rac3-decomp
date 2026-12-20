@@ -1,4 +1,4 @@
-/* PAL mp_core near miss for src/mp_core/1767C8.c, flags `@ee296 @newas -O2 -G0` (the file's).
+/* PAL mp_core near miss for src/mp_core/175F58.c, flags `@ee296 @newas -O2 -G0` (the file's).
  * Same instructions as retail but one: the argument move of func_0017B4D8 (`move $a0, $s0`) is
  * moved by sched1's interblock pass from the loop body into the loop test, so it fills the
  * `beqz $s0` delay slot instead of the `jal func_0017B4D8` one, and everything after it shifts by

@@ -579,12 +579,14 @@ typedef struct {
     u8 pad00[4];
     s32 active;
     u32 id;
-    u8 pad0c[0x10];
+    s32 state;
+    u8 pad10[0xC];
     DmeTime first;
     DmeTime second;
     u8 pad2c[4];
     DmeTime third;
-    u8 pad38[0x18];
+    s32 pending;
+    u8 pad3c[0x14];
     DmeRing incoming;
     DmeRing outgoing;
 } TransportPeer;
@@ -673,7 +675,9 @@ struct LobbyNode {
 typedef struct {
     u8 pad00[8];
     void (*release)(void *);
-    u8 pad0c[0x20];
+    u8 pad0c[0x14];
+    s32 (*connect)(void *handle, void *address);
+    u8 pad24[8];
     void (*getAddress)(void *, s32, u32 *, u32 *);
     u8 pad30[0x14];
     s32 (*send)(void *, u32, u32, const void *, u16);
