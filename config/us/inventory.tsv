@@ -6738,11 +6738,14 @@ mp_core	core.text	0017E3E8	152	function
 mp_core	core.text	0017E480	96	function
 mp_core	core.text	0017E4E0	132	function
 mp_core	core.text	0017E568	124	function
-mp_core	core.text	0017E5E8	140	function
+mp_core	core.text	0017E5E8	4	remnant
+mp_core	core.text	0017E5F0	132	function
 mp_core	core.text	0017E678	4	remnant
 mp_core	core.text	0017E680	128	function
-mp_core	core.text	0017E700	124	function
-mp_core	core.text	0017E780	144	function
+mp_core	core.text	0017E700	4	remnant
+mp_core	core.text	0017E708	116	function
+mp_core	core.text	0017E780	4	remnant
+mp_core	core.text	0017E788	136	function
 mp_core	core.text	0017E810	128	function
 mp_core	core.text	0017E890	132	function
 mp_core	core.text	0017E918	248	function
@@ -7928,7 +7931,7 @@ mp_core	.text	0028B348	184	function
 mp_core	.text	0028B400	656	function
 mp_core	.text	0028B690	208	function
 mp_core	.text	0028B760	48	function
-mp_core	.text	0028B790	80	function
+mp_core	.text	0028B7C0	32	function
 mp_core	.text	0028B800	56	function
 mp_core	.text	0028B840	152	function
 mp_core	.text	0028B8D8	140	function
@@ -8096,7 +8099,8 @@ mp_core	.text	00295F08	4	remnant
 mp_core	.text	00295F10	56	function
 mp_core	.text	00295F48	76	function
 mp_core	.text	00295F98	8	function
-mp_core	.text	00295FA0	268	function
+mp_core	.text	00295FA0	156	remnant
+mp_core	.text	00296040	108	function
 mp_core	.text	002960B0	372	function
 mp_core	.text	00296228	52	function
 mp_core	.text	00296260	176	function

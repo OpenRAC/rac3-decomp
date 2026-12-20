@@ -401,11 +401,12 @@ def program_gp(target):
 
 
 @functools.lru_cache(maxsize=None)
-def _native_names(level):
-    """vm.NativeNames(level), built once per level: it reads the NTSC-U level catalogue, and c_pieces() asked for
-    it again for every name a native C object uses (1,996 times for level 39: 402 of the link's 440 seconds)."""
+def _native_names(level, program=None):
+    """vm.NativeNames(level, program), built once per level or core program: it reads the NTSC-U level catalogue,
+    and c_pieces() asked for it again for every name a native C object uses (1,996 times for level 39: 402 of the
+    link's 440 seconds)."""
     import version_map as vm
-    return vm.NativeNames(level)
+    return vm.NativeNames(level, program)
 
 
 def c_pieces(target, secs):
@@ -508,7 +509,7 @@ def c_pieces(target, secs):
         own = {k: addr + off for k, off in o["defined"].items() if k in o["exported"]}
         bad = None
         for k, x in mine.items():
-            exp = (_native_names(level) if native else known).expected(k) if k not in own else own[k]
+            exp = (_native_names(level, None if level is not None else target) if native else known).expected(k) if k not in own else own[k]
             if k in values and values[k] != x:
                 bad = "%s is 0x%08X here, 0x%08X for %s" % (k, x, values[k], where[k])
             elif exp is not None and exp != x:
@@ -562,7 +563,7 @@ def c_pieces(target, secs):
                        for prog, rel, _, us0, obj, names in c_objects.read_files() if prog == target]
     data_sections = [(addr, data) for name, addr, _, kind, data in secs if name not in CODE and kind != 8]
     for rel, us0, obj, names, standalone in whole_files + core_readonly:
-        resolver = vm.NativeNames(None) if rel.startswith("src/us/") else known
+        resolver = _native_names(None, target) if rel.startswith("src/us/") else known
         o = ls.read_object(obj)
         end = us0 + len(o["text"])
         if standalone and o["defined"].get(rel) != 0:

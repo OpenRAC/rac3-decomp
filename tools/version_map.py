@@ -221,10 +221,10 @@ def us_parts():
 
 def us_sources():
     """{(program, source name): src/us/ file} of the C written for NTSC-U alone:
-    src/us/<frontbin|boot_elf|i5bootn>/*.c. Its names are NTSC-U's own, with their own prefix so
-    they never meet src/'s PAL names in one build: func_U_XXXXXXXX, D_U_XXXXXXXX (NTSC-U
+    src/us/<frontbin|boot_elf|i5bootn|mp_core>/*.c. Its names are NTSC-U's own, with their own
+    prefix so they never meet src/'s PAL names in one build: func_U_XXXXXXXX, D_U_XXXXXXXX (NTSC-U
     addresses); a name in the resident engine core (below 0x1D5680, the same on both discs) is
-    written plainly. native_name() / us_name() convert between func_U_ and the inventory's name."""
+    written plainly, except in mp_core, which has none (resident_end()). native_name() / us_name() convert between func_U_ and the inventory's name."""
     out = {}
     for d, _, fs in os.walk(US_SRC):
         for f in sorted(fs):
@@ -409,10 +409,14 @@ PAL_LEVEL_NAME = re.compile(r"\b((?:func|D|jtbl)_L\d\d_[0-9A-F]{8}\w*)")
 
 class NativeNames:
     """NTSC-U C's names (src/us/): func_U_/D_U_XXXXXXXX are NTSC-U addresses, plain func_/D_ names
-    the resident engine core's."""
+    the resident engine core's. NUMBER is the level (None for a core program), PROGRAM the core
+    program: the resident core ends where resident_end() says, so mp_core, whose engine core sits
+    at other addresses on each disc, has none and names every address of its own with func_U_/D_U_
+    (a plain name there is not pinned to the address it spells)."""
 
-    def __init__(self, number):
+    def __init__(self, number, program=None):
         self.number = number
+        self.resident_end = RESIDENT_END if number is not None else resident_end(program)
         self.place = {}
         if number is not None:
             import level_catalogue as lc
@@ -432,7 +436,7 @@ class NativeNames:
         if m:
             return int(m.group(1), 16)
         m = re.match(r"^(?:D|func|jtbl)_([0-9A-F]{8})$", name)
-        return int(m.group(1), 16) if m and int(m.group(1), 16) < RESIDENT_END else None
+        return int(m.group(1), 16) if m and int(m.group(1), 16) < self.resident_end else None
 
 
 def native_function(names, t, path, us):
@@ -462,7 +466,7 @@ def native_function(names, t, path, us):
             us["places"][n] = (a, sizes[a])
     for n in names:
         print("%s: NTSC-U %s at 0x%08X, %d bytes" % (n, "level %02d" % number if number else program, *us["places"][n]))
-    us["names"] = NativeNames(number)
+    us["names"] = NativeNames(number, None if number else program)
     rel = os.path.relpath(os.path.abspath(path), ROOT).replace(os.sep, "/")
     flags = us_parts().get(rel) or counterpart_flags(program, us_name(names[0]))
     if flags is None:

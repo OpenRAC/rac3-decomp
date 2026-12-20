@@ -78,6 +78,22 @@ class MultiplayerCore(unittest.TestCase):
         self.assertNotEqual(inventory.identity(jal, 0x130000), inventory.identity(other, 0x130000))
         self.assertEqual(inventory.identity(jal, 0x130000, 0), inventory.identity(other, 0x130000, 0))
 
+    def test_native_names_per_program(self):
+        # src/us/ C: a plain name below 0x1D5680 is the resident engine core's, at the address it
+        # spells, in boot_elf, frontbin and the levels; mp_core has no resident core, so its native
+        # C names its own addresses with func_U_/D_U_ and a plain name there is not pinned
+        import version_map as vm
+        for names in (vm.NativeNames(None, "boot_elf"), vm.NativeNames(None, "frontbin"), vm.NativeNames(None)):
+            self.assertEqual(names.expected("func_0012E3E8"), 0x12E3E8)
+            self.assertEqual(names.expected("D_001A3258"), 0x1A3258)
+            self.assertIsNone(names.expected("D_001D5680"))
+        mp = vm.NativeNames(None, "mp_core")
+        self.assertIsNone(mp.expected("func_0012E3E8"))
+        self.assertIsNone(mp.expected("D_001A3258"))
+        self.assertEqual(mp.expected("func_U_0012E3E8"), 0x12E3E8)
+        self.assertEqual(mp.expected("D_U_00241884"), 0x241884)
+        self.assertEqual(mp.expected("D_U_0029B330"), 0x29B330)
+
     def test_shifted_extents(self):
         # PAL: A, a linker remnant R, the C function B, C. NTSC-U has all four 0x10 higher, and its
         # cut keeps R and B as one function: B's PAL extent, moved by the anchors' distance, starts it.

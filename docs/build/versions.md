@@ -72,7 +72,16 @@ follows a linker remnant of its own, NTSC-U's cut alone would keep two functions
 Four pairs whose masked code is the same differ in a constant or field offset
 (`config/us/distinct_core_pairs.tsv`). Its rows in config/us/inventory.tsv come from
 `tools/inventory.py --version us --program mp_core --write`, run until it and the map no longer
-change (each reads the other).
+change (each reads the other). Five starts no rule finds are kept by hand
+(`inventory.US_EXTRA`): three functions after the remnant `addiu $sp, $sp, 0x10` + nop
+(`0x17E5F0`, `0x17E708`, `0x17E788`), the SPR-DMA leaf after twelve fill words (`0x28B7C0`) and the
+function after the remnants PAL keeps as `func_00295FB0` (`0x296040`).
+
+Its own C (`src/us/mp_core/`) names every address with the `func_U_`/`D_U_` prefix, plain names
+included: no plain name is resident here (`version_map.NativeNames` takes the program, and
+`tools/us_port.py` writes mp_core's names that way). Most of it is PAL's C with NTSC's values: 60 Hz
+frame counts (25 and 30, 75 and 90, 250 and 300), text ids one lower, and a record whose fields
+from `+0x240` and `+0x6A4` sit lower on NTSC-U (`G_00677FD8` in the files that use it).
 
 Level 39 functions compiled with Sony's 2.96-ee compiler can need earlier
 definitions in the same PAL build run. `check.py --version us --whole-level`
@@ -226,11 +235,12 @@ which the port reads in place of their assembly.
 A function whose code is the same on both discs is **one C source**: the PAL source in `src/`,
 compiled with that file's flags (`config/<program>/text_parts.txt`, `config/levels/text_parts.txt`;
 one set per file, never per function). It is never copied. C for NTSC-U alone goes in `src/us/`,
-only where the bytes differ: `src/us/<frontbin|boot_elf|i5bootn>/XXXXXXXX.c`, one function per
+only where the bytes differ: `src/us/<frontbin|boot_elf|i5bootn|mp_core>/XXXXXXXX.c`, one function per
 file, with each file's flags in `config/us/text_parts.txt` (the flags of the PAL file its
 counterpart is in). Its names have a prefix of their own, `func_U_XXXXXXXX` and `D_U_XXXXXXXX`
 (NTSC-U addresses), so they never meet src/'s PAL names in one build; a name in the resident
-engine core (below `0x1D5680`, the same on both discs) is written plainly.
+engine core (below `0x1D5680`, the same on both discs) is written plainly, except in mp_core,
+which has no resident core (above).
 
 Native level C normally uses its NTSC-U catalogue name. If that spelling is already the C symbol
 of a PAL function carried into NTSC-U, use `func_U_LNN_XXXXXXXX` for the native definition and its

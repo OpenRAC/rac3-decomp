@@ -63,7 +63,14 @@ INVENTORY = version.cfg("inventory.tsv")
 #     func_003A0130), the hand-written SPR-DMA leaf (PAL's ASM_FUNC func_003A0138 without its fill);
 #   boot_elf 0x3A0400: after the same remnant (PAL func_003A0510; no fill on NTSC-U), the same leaf
 #     (PAL's ASM_FUNC func_003A0540).
-US_EXTRA = {"frontbin": {0x00395FE8, 0x0039B1C0}, "boot_elf": {0x003A0400}}
+#   mp_core 0x17E5F0, 0x17E708, 0x17E788: each after the remnant `addiu $sp, $sp, 0x10` + nop, the
+#     lobby requests NTSC-U adds (types 9 and 19) and the one PAL has as C func_0017E698;
+#   mp_core 0x28B7C0: after twelve fill words, the hand-written SPR-DMA leaf (PAL's ASM_FUNC
+#     func_0028B800), as frontbin's 0x39B1C0;
+#   mp_core 0x296040: after the remnants that PAL keeps as LINKER_REMNANT func_00295FB0, the
+#     function PAL has as C func_00296050.
+US_EXTRA = {"frontbin": {0x00395FE8, 0x0039B1C0}, "boot_elf": {0x003A0400},
+            "mp_core": {0x0017E5F0, 0x0017E708, 0x0017E788, 0x0028B7C0, 0x00296040}}
 
 
 def words(b):

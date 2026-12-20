@@ -68,6 +68,9 @@ class RenameTest(unittest.TestCase):
                                       "D_00100010_ABC": 0x100020, "jtbl_x": 0x10})
         self.assertEqual(names, {"D_00100010": "D_00100020", "func_00380000": "func_U_00380100",
                                  "D_00100010_ABC": "D_00100020_ABC"})
+        # mp_core has no resident core: every name is its NTSC-U address with the U_ prefix
+        names = us_port.native_names({"D_00100010": 0x100020, "func_0012E3E8": 0x12E3E8}, resident_end=0)
+        self.assertEqual(names, {"D_00100010": "D_U_00100020", "func_0012E3E8": "func_U_0012E3E8"})
 
 
 class DistinctCorePairTest(unittest.TestCase):

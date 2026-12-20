@@ -133,7 +133,7 @@ def context(program, pal, block):
     import build_text as bt
     import targets
     os.environ["UYA_TARGET"] = program
-    parts = bt.read_parts(targets.TARGETS[program].path("parts"))
+    parts = bt.read_parts(targets.EXECUTABLES[program].path("parts"))
     ctx = bt.function_context(None, parts, pal, own_src=block)
     used = set(NAME.findall(block))
     out = []
@@ -190,14 +190,16 @@ def substitute_all(text, pairs, limit=24):
     return list(dict.fromkeys(out))[:limit]
 
 
-def native_names(vals):
+def native_names(vals, resident_end=RESIDENT_END):
     """The NTSC-U name of each relocated name of `vals` (name -> its value on NTSC-U): the address it
-    has there, an alias keeping its suffix. Names that are not address names are left out."""
+    has there, an alias keeping its suffix. Names that are not address names are left out. A value
+    below RESIDENT_END (version_map.resident_end(): 0 for mp_core, which has no resident core) is
+    written plainly."""
     out = {}
     for name, v in vals.items():
         m = re.match(r"^(func|D)_[0-9A-F]{8}(_\w+)?$", name)
         if m:
-            out[name] = ("%s_%08X%s" if v < RESIDENT_END else "%s_U_%08X%s") % (m.group(1), v, m.group(2) or "")
+            out[name] = ("%s_%08X%s" if v < resident_end else "%s_U_%08X%s") % (m.group(1), v, m.group(2) or "")
     return out
 
 
@@ -258,13 +260,14 @@ def port(row, a, tmp):
     native = context(program, pal, cand) + cand
     # the NTSC-U names: every relocated name as the address it has there (an alias keeps its suffix),
     # and the function's own name; all in one pass (rename_all)
-    names = native_names(vals)
+    resident = vm.resident_end(program)
+    names = native_names(vals, resident)
     renamed = set(names.values())
     us = vm.native_name(us)
     names.setdefault(pal, us)
     native = rename_all(native, names)
     left = sorted(set(re.findall(r"\b(?:func|D)_[0-9A-F]{8}\w*", native)) - renamed)
-    left = [n for n in left if not (re.match(r"^(?:func|D)_([0-9A-F]{8})$", n) and int(n.split("_")[1], 16) < RESIDENT_END)]
+    left = [n for n in left if not (re.match(r"^(?:func|D)_([0-9A-F]{8})$", n) and int(n.split("_")[1], 16) < resident)]
     # a function the block declares without a relocation to it: its twin's or counterpart's name
     twins = {}
     for n in left:
