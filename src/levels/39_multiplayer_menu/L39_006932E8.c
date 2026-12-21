@@ -1,6 +1,13 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_006932E8 */
+/*
+ * mp_clan_screen_init: Constructor of the CLAN MEMBERS and CLAN STATS screen (screen 6, vtable
+ * D_L39_0047CA68). Runs the menu base constructor, sets the vtable and arena and builds its
+ * items (the clan's name heading, the member list and stats rows: texts 0xFC6, 0xF8A, 0x1101,
+ * 0x1654, 0x1334, 0x1336, 0x1691, 0x1171, 0x1172, 0x1395 and 0x1010) into widgets through
+ * mp_menu_build_items.
+ */
 typedef struct {
     /* 0x00 */ s32 type;
     /* 0x04 */ char label[0x34];
@@ -118,7 +125,7 @@ static __inline__ void page_006932E8(Page_006932E8 *p)
     p->b.h = 1.0f;
 }
 
-void *func_L39_006932E8(u8 *this)
+void *func_L39_006932E8(u8 *menu)
 {
     Plain_006932E8 title;
     List_006932E8 list;
@@ -134,9 +141,9 @@ void *func_L39_006932E8(u8 *this)
     Big_006932E8 big;
     Page_006932E8 page;
 
-    func_L39_00688388(this);
-    *(u8 **)(this + 0x2A4) = this + 0x3D8;
-    *(u8 **)(this + 0x60) = D_L39_0047CA68;
+    func_L39_00688388(menu);
+    *(u8 **)(menu + 0x2A4) = menu + 0x3D8;
+    *(u8 **)(menu + 0x60) = D_L39_0047CA68;
 
     plain_006932E8(&title, func_00381FF0(0xFC6), 0.274f, 0.17499998f, 0.32500002f, 0.05f);
 
@@ -168,8 +175,8 @@ void *func_L39_006932E8(u8 *this)
     page.items[10] = &h3.b;
     page.items[11] = &big.b;
     page.count = 12;
-    func_L39_00689670(this, &page);
-    return this;
+    func_L39_00689670(menu, &page);
+    return menu;
 }
 /* localdecomp:end func_L39_006932E8 */
 

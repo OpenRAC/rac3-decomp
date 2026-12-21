@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_0029B3A0 (src/mp_core/29B278.c): the mode argument 2 -> 3 of its 15 calls of func_U_0029A890; 0.125663713f (2 pi / 50) -> 0.104719765f (2 pi / 60), 0.50265485f -> 0.418879062f */
+/* NTSC-U version of func_0029B3A0 (src/mp_core/moby/reaction.c): the mode argument 2 -> 3 of its 15 calls of func_U_0029A890; 0.125663713f (2 pi / 50) -> 0.104719765f (2 pi / 60), 0.50265485f -> 0.418879062f */
 
 extern s32 D_241DBC;
 extern void func_U_002802C0(f32 *, void *, f32);

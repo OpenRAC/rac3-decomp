@@ -24,6 +24,7 @@ checkout; without it the engine runs the stock passes and says so.
 """
 import argparse, hashlib, json, os, queue, re, shutil, subprocess, sys, tempfile, threading, time, traceback
 import multiprocessing as mp
+import symbols
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(ROOT, "tools")
@@ -128,7 +129,7 @@ def prepare(src_text, func, target, toolchain, runner, mode=None, asm=None, no_c
         if level:
             target, flags = level
         else:
-            flags = tf.flags_for(int(func[5:13], 16))
+            flags = tf.flags_for(symbols.function_address(func))
         cpp = cpp or psu.default_cpp(toolchain, runner)
         base, hints, attrs = psu.build_base(src_text, func, cpp, no_context, tf)
         flags = tf.apply_overrides(flags, mode, asm)
@@ -512,7 +513,7 @@ def prepare_exhaustive(src_text, func, target, toolchain, runner, mode=None, asm
         if level:
             target, flags = level
         else:
-            flags = tf.flags_for(int(func[5:13], 16))
+            flags = tf.flags_for(symbols.function_address(func))
         flags = tf.apply_overrides(flags, mode, asm)
         return dict(func=func, target=target, source=src_text, flags=flags, toolchain=toolchain,
                     runner=runner, exhaustive=True, weights={}, level=bool(level))
@@ -737,7 +738,8 @@ def main():
     if not ok:
         sys.exit(msg)
     src = open(a.file).read()
-    func = a.func or re.search(r"\b(func_(?:L\d\d_)?[0-9A-Fa-f]{8})\s*\([^;{]*\)\s*\{", src).group(1)
+    import check
+    func = a.func or check.definitions(src)[0]
     cfg = prepare(src, func, a.target, a.toolchain, a.runner, a.mode, a.asm)
     cfg["permuter"] = perm
     cfg["weights"] = dict(ASM_PASS_WEIGHTS) if (a.asm_passes and has_asm) else {}

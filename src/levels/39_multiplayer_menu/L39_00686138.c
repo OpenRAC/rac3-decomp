@@ -29,6 +29,15 @@ typedef struct S_00686768 {
 } S_00686768;
 
 /* localdecomp:start func_L39_00686138 */
+/*
+ * mp_menu_pad_event: Reads one pad (self is the screen manager) and returns the menu event code
+ * it presses, or 0. Codes: 1 Up, 2 Down, 3 Left, 4 Right, 5 Triangle, 6 Circle, 7 Cross, 8
+ * Square, 9 Select, 10 Start, 11 L1, 12 L2, 13 L3, 14 R1, 15 R2, 16 R3, taken in that priority
+ * order from the pad's pressed bits (+0x1C0 and +0x1C4). Nothing is read before a screen is
+ * open (+0x270 and +0x274 both negative). A held button repeats: the first repeat waits the
+ * first delay of the table D_001DC270_sda, later ones the next, and the stage stops at 6.
+ * Between repeats it returns 0. The port hooks this function to inject its own events.
+ */
 typedef struct {
     u8 pad0[0x1C0];
     u32 f1C0;
@@ -47,58 +56,58 @@ extern s32 D_001DC270_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001DC270_sda, 8");
 
 s32 func_L39_00686138(u8 *self, Pad_00686138 *pad) {
-    s32 r = 0;
-    s32 i = pad - D_00225780;
+    s32 event = 0;
+    s32 pad_index = pad - D_00225780;
 
     if (*(s32 *)(self + 0x270) >= 0 || *(s32 *)(self + 0x274) >= 0) {
         if (pad->f1C4 & 0x40) {
-            r = 7;
+            event = 7;
         } else if (pad->f1C4 & 0x10) {
-            r = 5;
+            event = 5;
         } else if (pad->f1C0 & 0x1000) {
-            r = 1;
+            event = 1;
         } else if (pad->f1C0 & 0x4000) {
-            r = 2;
+            event = 2;
         } else if (pad->f1C0 & 0x8000) {
-            r = 3;
+            event = 3;
         } else if (pad->f1C0 & 0x2000) {
-            r = 4;
+            event = 4;
         } else if (pad->f1C4 & 0x80) {
-            r = 8;
+            event = 8;
         } else if (pad->f1C4 & 0x20) {
-            r = 6;
+            event = 6;
         } else if (pad->f1C4 & 0x100) {
-            r = 9;
+            event = 9;
         } else if (pad->f1C4 & 0x800) {
-            r = 10;
+            event = 10;
         } else if (pad->f1C4 & 0x4) {
-            r = 11;
+            event = 11;
         } else if (pad->f1C4 & 0x1) {
-            r = 12;
+            event = 12;
         } else if (pad->f1C4 & 0x200) {
-            r = 13;
+            event = 13;
         } else if (pad->f1C4 & 0x8) {
-            r = 14;
+            event = 14;
         } else if (pad->f1C4 & 0x2) {
-            r = 15;
+            event = 15;
         } else if (pad->f1C4 & 0x400) {
-            r = 16;
+            event = 16;
         }
-        if (r == D_001DC210_sda[i]) {
-            if (D_001DC230_sda[i] <= 0 || --D_001DC230_sda[i] <= 0) {
-                if (D_001DC250_sda[i] < 6) {
-                    D_001DC250_sda[i]++;
+        if (event == D_001DC210_sda[pad_index]) {
+            if (D_001DC230_sda[pad_index] <= 0 || --D_001DC230_sda[pad_index] <= 0) {
+                if (D_001DC250_sda[pad_index] < 6) {
+                    D_001DC250_sda[pad_index]++;
                 }
-                D_001DC230_sda[i] = D_001DC270_sda[D_001DC250_sda[i]];
+                D_001DC230_sda[pad_index] = D_001DC270_sda[D_001DC250_sda[pad_index]];
             } else {
-                r = 0;
+                event = 0;
             }
         } else {
-            D_001DC210_sda[i] = r;
-            D_001DC250_sda[i] = 0;
-            D_001DC230_sda[i] = D_001DC270_sda[0];
+            D_001DC210_sda[pad_index] = event;
+            D_001DC250_sda[pad_index] = 0;
+            D_001DC230_sda[pad_index] = D_001DC270_sda[0];
         }
     }
-    return r;
+    return event;
 }
 /* localdecomp:end func_L39_00686138 */

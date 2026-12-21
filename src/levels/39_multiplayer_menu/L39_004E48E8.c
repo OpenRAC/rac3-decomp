@@ -3,20 +3,22 @@
 /* localdecomp:start func_L39_004E48E8 */
 extern void *func_L39_004BEED8(s32);
 extern void *func_L39_004BEF00(void *, s32, s32);
-typedef struct { s32 pad0; s32 pad4; s32 cap; void *data; } S_004E48E8;
-s32 func_L39_004E48E8(S_004E48E8 *a, s32 n) {
-    void *p;
-    if (n <= a->cap || n <= 0) {
+typedef struct { s32 pad0; s32 pad4; s32 cap; void *data; } CryptoAttrsReserveView_004E48E8;
+/* crypto_attrs_reserve: Ensure space in attrs for count pointers. Return zero on success or 1 on
+ * allocation failure. */
+s32 func_L39_004E48E8(CryptoAttrsReserveView_004E48E8 *attrs, s32 count) {
+    void *items;
+    if (count <= attrs->cap || count <= 0) {
         return 0;
     }
-    if (a->data == 0) {
-        p = func_L39_004BEED8(n * 4);
+    if (attrs->data == 0) {
+        items = func_L39_004BEED8(count * 4);
     } else {
-        p = func_L39_004BEF00(a->data, n * 4, a->cap * 4);
+        items = func_L39_004BEF00(attrs->data, count * 4, attrs->cap * 4);
     }
-    if (p == 0) return 1;
-    a->data = p;
-    a->cap = n;
+    if (items == 0) return 1;
+    attrs->data = items;
+    attrs->cap = count;
     return 0;
 }
 /* localdecomp:end func_L39_004E48E8 */

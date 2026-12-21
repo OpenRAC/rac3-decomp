@@ -1,26 +1,30 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_004DE908 */
-s32 func_L39_004DE908(s32 **arg0) {
-    return (*arg0)[1];
+/* evp_cipher_ctx_block_size: Return the block size in bytes for the cipher bound to ctx. */
+s32 func_L39_004DE908(s32 **ctx) {
+    return (*ctx)[1];
 }
 /* localdecomp:end func_L39_004DE908 */
 
 /* localdecomp:start func_L39_004DE918 */
-s32 func_L39_004DE918(void *arg0) {
-    s32 var_v0;
+/* evp_cipher_ctx_key_length: Return the key length override in ctx or the default for its
+ * cipher. */
+s32 func_L39_004DE918(void *ctx) {
+    s32 length;
 
-    var_v0 = *(s32 *)((u8 *)arg0 + 0x80);
-    if (var_v0 == 0) {
-        var_v0 = *(s32 *)((u8 *)((*(void **)arg0)) + 8);
+    length = *(s32 *)((u8 *)ctx + 0x80);
+    if (length == 0) {
+        length = *(s32 *)((u8 *)((*(void **)ctx)) + 8);
     }
-    return var_v0;
+    return length;
 }
 /* localdecomp:end func_L39_004DE918 */
 
 /* localdecomp:start func_L39_004DE938 */
 /* from rac4-decomp's func_L00_0051A738 */
-long func_L39_004DE938(u8 *object) {
-    return *(long *)(object + 0x88);
+/* evp_cipher_ctx_effective_bits: Return the effective key bit count stored in ctx. */
+long func_L39_004DE938(u8 *ctx) {
+    return *(long *)(ctx + 0x88);
 }
 /* localdecomp:end func_L39_004DE938 */

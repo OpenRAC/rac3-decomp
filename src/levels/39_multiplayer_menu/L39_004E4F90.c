@@ -1,29 +1,33 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_004E4F90 */
-typedef struct S_004E4F90 {
-    s32 f0;
-    s32 (*f4)(struct S_004E4F90 *);
-} S_004E4F90;
+typedef struct CryptoRandomMixView_004E4F90 {
+    s32 generate;
+    s32 (*mix)(struct CryptoRandomMixView_004E4F90 *);
+} CryptoRandomMixView_004E4F90;
 
-s32 func_L39_004E4F90(S_004E4F90 *arg0) {
-    if (arg0 == 0 || arg0->f4 == 0) {
+/* crypto_random_mix: Call the generator's input mixing method. Return its result or -1 if
+ * unavailable. */
+s32 func_L39_004E4F90(CryptoRandomMixView_004E4F90 *generator) {
+    if (generator == 0 || generator->mix == 0) {
         return -1;
     }
-    return arg0->f4(arg0);
+    return generator->mix(generator);
 }
 /* localdecomp:end func_L39_004E4F90 */
 
 /* localdecomp:start func_L39_004E4FC8 */
-typedef struct S_004E4FC8 {
-    s32 (*f0)(struct S_004E4FC8 *, u8 *, s32);
-} S_004E4FC8;
+typedef struct CryptoRandomBytesView_004E4FC8 {
+    s32 (*generate)(struct CryptoRandomBytesView_004E4FC8 *, u8 *, s32);
+} CryptoRandomBytesView_004E4FC8;
 
-s32 func_L39_004E4FC8(S_004E4FC8 *arg0, u8 *buf, s32 num) {
-    if (arg0 == 0 || arg0->f0 == 0) {
+/* crypto_random_bytes: Ask generator for num bytes in buf. Return the method result or -1 if
+ * unavailable. */
+s32 func_L39_004E4FC8(CryptoRandomBytesView_004E4FC8 *generator, u8 *buf, s32 num) {
+    if (generator == 0 || generator->generate == 0) {
         return -1;
     }
-    return arg0->f0(arg0, buf, num);
+    return generator->generate(generator, buf, num);
 }
 /* localdecomp:end func_L39_004E4FC8 */
 

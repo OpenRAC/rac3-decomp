@@ -3,19 +3,20 @@
 /* localdecomp:start func_L39_004C24A8 */
 typedef struct {
     u8 pad0[0xB8];
-    s32 fB8;
-} S_004C24A8_inner;
+    s32 remaining;
+} Ssl3PendingView_004C24A8;
 
 typedef struct {
     u8 pad0[0x38];
-    s32 f38;
+    s32 read_state;
     u8 pad3C[0x18];
-    S_004C24A8_inner *f54;
-} S_004C24A8;
+    Ssl3PendingView_004C24A8 *ssl3;
+} Ssl3PendingView2_004C24A8;
 
-s32 func_L39_004C24A8(S_004C24A8 *arg0) {
-    if (arg0->f38 != 0xF1) {
-        return arg0->f54->fB8;
+/* ssl3_pending: Return buffered plaintext bytes for ssl or zero while reading a record body. */
+s32 func_L39_004C24A8(Ssl3PendingView2_004C24A8 *ssl) {
+    if (ssl->read_state != 0xF1) {
+        return ssl->ssl3->remaining;
     }
     return 0;
 }

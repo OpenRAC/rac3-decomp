@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_00296050 (src/mp_core/296050.c): 75 -> 90 */
+/* NTSC-U version of func_00296050 (src/mp_core/loading/start_loading_splash.c): 75 -> 90 */
 
 /* localdecomp:start func_U_00296040 */
 typedef struct {

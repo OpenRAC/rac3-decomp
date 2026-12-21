@@ -6,22 +6,24 @@ __asm__(".extern D_L39_0024D760, 16");
 
 typedef struct {
     char pad[0x48];
-    void *f48;
-} S_006A8E38;
+    void *accounts;
+} ResultsAccountsData;
 
 extern u8 *D_L39_00241640;
-extern S_006A8E38 *D_L39_0024D760;
+extern ResultsAccountsData *D_L39_0024D760;
 extern void *func_L39_006D9328(void *, void *);
 
-s32 func_L39_006A8E38(s32 a0, s32 index)
+/* mp_results_account_stats: (unused, slot) Look up the account for a results slot. Return its
+ * stats at +0x48 or zero on failure. */
+s32 func_L39_006A8E38(s32 unused, s32 slot)
 {
-    void *element;
-    s32 result;
+    void *accountId;
+    s32 player;
 
-    element = *(void **)((u8 *)D_L39_00241640 + (index << 2) + 0x150);
-    result = func_L39_006D9328(D_L39_0024D760->f48, element);
-    if (result) {
-        return result + 0x48;
+    accountId = *(void **)((u8 *)D_L39_00241640 + (slot << 2) + 0x150);
+    player = func_L39_006D9328(D_L39_0024D760->accounts, accountId);
+    if (player) {
+        return player + 0x48;
     }
     return 0;
 }
@@ -38,8 +40,11 @@ extern u16 *D_001DD254_sda;
 extern s32 D_001DD24C_sda;
 extern s32 func_0038E1C8();
 
+/* mp_keyboard_init_encoding: Read the byte order marker and point past it to the 16-bit
+ * character table. */
 void func_L39_006A8E90(void)
 {
+    /* FF FE and FE FF select opposite byte orders. */
     if (D_L39_004AD9C0[0] == 0xFF) {
         D_L39_004AD9C0[1] = 0xFE;
         D_001DD250_sda = 1;
@@ -57,12 +62,14 @@ void func_L39_006A8E90(void)
 /* localdecomp:start func_L39_006A8F08 */
 extern u16 D_L39_004B0688[][5];
 
-void func_L39_006A8F08(u16 (*src)[5], s32 n)
+/* mp_keyboard_copy_layout: (layout, pages) Copy the active pages for all 52 keys into the
+ * working layout. */
+void func_L39_006A8F08(u16 (*layout)[5], s32 pages)
 {
-    s32 i, j;
-    for (i = 0; i < 52; i++) {
-        for (j = 0; j < n; j++) {
-            D_L39_004B0688[i][j] = src[i][j];
+    s32 key, page;
+    for (key = 0; key < 52; key++) {
+        for (page = 0; page < pages; page++) {
+            D_L39_004B0688[key][page] = layout[key][page];
         }
     }
 }
@@ -73,19 +80,22 @@ extern u8 D_001DD250_sda;
 extern u8 D_001DD251_sda;
 extern u16 *D_001DD254_sda;
 
-s16 func_L39_006A8F60(s32 a0)
+/* mp_keyboard_read_code: (index) Return a character in native byte order or zero if the
+ * character table is disabled. */
+s16 func_L39_006A8F60(s32 index)
 {
-    s32 r = 0;
-    s16 v;
+    s32 code = 0;
+    s16 raw;
 
     if (D_001DD250_sda != 0) {
-        v = D_001DD254_sda[a0];
-        r = v;
+        raw = D_001DD254_sda[index];
+        code = raw;
+        /* An FE FF marker stores the high byte first. */
         if (D_001DD251_sda != 0) {
-            r = ((v & 0xFF) << 8) | ((v >> 8) & 0xFF);
+            code = ((raw & 0xFF) << 8) | ((raw >> 8) & 0xFF);
         }
     }
-    return r;
+    return code;
 }
 /* localdecomp:end func_L39_006A8F60 */
 
@@ -97,61 +107,65 @@ extern s32 D_001DD25C_sda;
 extern s32 D_001DD260_sda;
 extern s16 func_L39_006A8F60(s32 a0);
 
-s32 func_L39_006A8FB0(s16 c)
+/* mp_keyboard_glyph: (character) Map a character to the keyboard glyph index. Fall back to
+ * space when the extended lookup fails. */
+s32 func_L39_006A8FB0(s16 character)
 {
-    s32 r;
+    s32 glyph;
     s32 i;
-    s32 k;
-    s32 n;
-    s32 j;
-    s32 v;
+    s32 asciiIndex;
+    s32 asciiCount;
+    s32 ordinal;
+    s32 code;
 
     if (D_001DD250_sda == 0) {
-        return (u8)c;
+        return (u8)character;
     }
-    r = -1;
-    n = D_001DD24C_sda < D_001DD260_sda ? D_001DD24C_sda : D_001DD260_sda;
-    j = D_001DD258_sda;
-    for (k = 0; r < 0 && k < n; k++) {
-        if (k == c - 0x20) {
-            r = c;
+    glyph = -1;
+    asciiCount = D_001DD24C_sda < D_001DD260_sda ? D_001DD24C_sda : D_001DD260_sda;
+    ordinal = D_001DD258_sda;
+    for (asciiIndex = 0; glyph < 0 && asciiIndex < asciiCount; asciiIndex++) {
+        if (asciiIndex == character - 0x20) {
+            glyph = character;
         }
     }
-    for (i = n; r < 0 && i < D_001DD24C_sda; i++) {
-        v = func_L39_006A8F60(i);
-        if (v >= 0x80) {
-            switch ((u8)j) {
+    for (i = asciiCount; glyph < 0 && i < D_001DD24C_sda; i++) {
+        code = func_L39_006A8F60(i);
+        if (code >= 0x80) {
+            switch ((u8)ordinal) {
             case 0:
             case 0x25:
             case 0x5C:
-                j++;
+                ordinal++;
             }
-            if (v == c) {
-                r = j + D_001DD25C_sda;
+            if (code == character) {
+                glyph = ordinal + D_001DD25C_sda;
             }
-            j++;
+            ordinal++;
         }
     }
-    return r >= 0 ? r : 0x20;
+    return glyph >= 0 ? glyph : 0x20;
 }
 /* localdecomp:end func_L39_006A8FB0 */
 
 /* localdecomp:start func_L39_006A90F0 */
 extern u16 D_L39_004B0688[][5];
 
-u8 func_L39_006A90F0(s32 a0)
+/* mp_keyboard_has_character: (character) Return 1 if a key on the layout contains the
+ * character, otherwise 0. */
+u8 func_L39_006A90F0(s32 character)
 {
-    s32 i;
-    s32 j;
-    s32 notfound = 1;
+    s32 page;
+    s32 key;
+    s32 missing = 1;
 
-    for (i = 0; notfound && i < 5; i++) {
-        for (j = 0; notfound && j < 52; j++) {
-            if (a0 == (s16)D_L39_004B0688[j][i]) {
-                notfound = 0;
+    for (page = 0; missing && page < 5; page++) {
+        for (key = 0; missing && key < 52; key++) {
+            if (character == (s16)D_L39_004B0688[key][page]) {
+                missing = 0;
             }
         }
     }
-    return notfound ^ 1;
+    return missing ^ 1;
 }
 /* localdecomp:end func_L39_006A90F0 */

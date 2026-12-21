@@ -2,20 +2,20 @@
 
 /* localdecomp:start func_L39_004C36A8 */
 /* OpenSSL's SSL_clear (ssl/ssl_lib.c), with an extra "keep the method" argument */
-typedef struct M_004C36A8 {
+typedef struct SslClearView_004C36A8 {
     s32 version;
     char _p4[0x8 - 0x4];
     void (*ssl_clear)(void *);
-} M_004C36A8;
-typedef struct C_004C36A8 {
-    M_004C36A8 *method;
+} SslClearView_004C36A8;
+typedef struct SslClearView2_004C36A8 {
+    SslClearView_004C36A8 *method;
     char _p4[0xA4 - 0x4];
     s32 read_ahead;
-} C_004C36A8;
+} SslClearView2_004C36A8;
 typedef struct SSL_004C36A8 {
     s32 version;
     s32 type;
-    M_004C36A8 *method;
+    SslClearView_004C36A8 *method;
     char _pC[0x18 - 0xC];
     s32 rwstate;
     char _p1C[0x20 - 0x1C];
@@ -35,56 +35,58 @@ typedef struct SSL_004C36A8 {
     char _pB4[0xD4 - 0xB4];
     s32 error;
     char _pD8[0xDC - 0xD8];
-    C_004C36A8 *ctx;
+    SslClearView2_004C36A8 *ctx;
     char _pE0[0x108 - 0xE0];
     s32 first_packet;
     s32 client_version;
 } SSL_004C36A8;
 
-struct S_004C37E0;
-struct S_004C39F8;
-struct S_004C3C60;
+struct SslConnection_004C37E0;
+struct SslFreeView_004C39F8;
+struct SslAcceptView_004C3C60;
 extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern void func_L39_004CBDC0(struct S_004C39F8 *);
+extern void func_L39_004CBDC0(struct SslFreeView_004C39F8 *);
 extern void func_L39_004CBB38(void *);
 extern void func_L39_004DB168(void *);
-extern void func_L39_004C4CA8(struct S_004C39F8 *);
-extern s32 func_L39_004C3C60(struct S_004C3C60 *);
-extern s32 func_L39_004C4908(void *, M_004C36A8 *);
+extern void func_L39_004C4CA8(struct SslFreeView_004C39F8 *);
+extern s32 func_L39_004C3C60(struct SslAcceptView_004C3C60 *);
+extern s32 func_L39_004C4908(void *, SslClearView_004C36A8 *);
 
-s32 func_L39_004C36A8(struct S_004C37E0 *arg0, s32 keep) {
-    SSL_004C36A8 *s = (SSL_004C36A8 *)arg0;
+/* SSL_clear: Reset connection for another handshake. A nonzero keep preserves the method. Return
+ * 1 on success or zero. */
+s32 func_L39_004C36A8(struct SslConnection_004C37E0 *connection, s32 keep) {
+    SSL_004C36A8 *ssl = (SSL_004C36A8 *)connection;
 
-    if (s->method == 0) {
+    if (ssl->method == 0) {
         func_L39_004BC6C8(0x14, 0xA5, 0xBC, 0, 0);
         return 0;
     }
-    if (((s32 (*)(void *))func_L39_004CBDC0)(s)) {
-        func_L39_004CBB38(s->session);
-        s->session = 0;
+    if (((s32 (*)(void *))func_L39_004CBDC0)(ssl)) {
+        func_L39_004CBB38(ssl->session);
+        ssl->session = 0;
     }
-    s->error = 0;
-    s->hit = 0;
-    s->state = s->server ? 0x6000 : 0x5000;
-    s->shutdown = 0;
-    s->type = 0;
-    s->version = s->method->version;
-    s->client_version = s->version;
-    s->rwstate = 1;
-    s->rstate = 0xF0;
-    s->read_ahead = s->ctx->read_ahead;
-    if (s->init_buf != 0) {
-        func_L39_004DB168(s->init_buf);
-        s->init_buf = 0;
+    ssl->error = 0;
+    ssl->hit = 0;
+    ssl->state = ssl->server ? 0x6000 : 0x5000;
+    ssl->shutdown = 0;
+    ssl->type = 0;
+    ssl->version = ssl->method->version;
+    ssl->client_version = ssl->version;
+    ssl->rwstate = 1;
+    ssl->rstate = 0xF0;
+    ssl->read_ahead = ssl->ctx->read_ahead;
+    if (ssl->init_buf != 0) {
+        func_L39_004DB168(ssl->init_buf);
+        ssl->init_buf = 0;
     }
-    func_L39_004C4CA8((struct S_004C39F8 *)s);
-    s->first_packet = 0;
-    if (!keep && (s->session == 0 || s->handshake_func == (void *)func_L39_004C3C60)) {
-        if (!func_L39_004C4908(s, s->ctx->method)) {
+    func_L39_004C4CA8((struct SslFreeView_004C39F8 *)ssl);
+    ssl->first_packet = 0;
+    if (!keep && (ssl->session == 0 || ssl->handshake_func == (void *)func_L39_004C3C60)) {
+        if (!func_L39_004C4908(ssl, ssl->ctx->method)) {
             return 0;
         }
     } else {
-        s->method->ssl_clear(s);
+        ssl->method->ssl_clear(ssl);
     }
     return 1;
 }
@@ -93,61 +95,61 @@ s32 func_L39_004C36A8(struct S_004C37E0 *arg0, s32 keep) {
 /* localdecomp:start func_L39_004C37E0 */
 typedef struct {
     u8 b[32];
-} B_004C37E0;
-typedef struct S_004C37E0 S_004C37E0;
+} SessionIdContext_004C37E0;
+typedef struct SslConnection_004C37E0 SslConnection_004C37E0;
 typedef struct {
     char _p0[0x4];
-    s32 (*f4)(S_004C37E0 *);
-} V_004C37E0;
+    s32 (*create)(SslConnection_004C37E0 *);
+} SslMethod_004C37E0;
 typedef struct {
     char _p0[0x10];
-    void *f10;
-} K_004C37E0;
+    void *accept;
+} Certificate_004C37E0;
 typedef struct {
-    K_004C37E0 *f0;
+    Certificate_004C37E0 *method;
     char _p4[0x8 - 0x4];
-    u64 f8;
+    u64 options;
     char _p10[0x78 - 0x10];
-    char f78[0xA0 - 0x78];
-    char *fA0;
+    char references[0xA0 - 0x78];
+    char *cert;
     char _pA4[0xA8 - 0xA4];
-    s32 fA8;
-    s32 fAC;
-    s32 fB0;
-    s32 fB4;
-    B_004C37E0 fB8;
-} A_004C37E0;
+    s32 verify_depth;
+    s32 verify_mode;
+    s32 verify_callback;
+    s32 session_id_context_len;
+    SessionIdContext_004C37E0 session_id_context;
+} SslContext_004C37E0;
 typedef struct {
     char _p0[0x114];
-    s32 f114;
-    s32 f118;
-} D_004C37E0;
-struct S_004C37E0 {
+    s32 max_write;
+    s32 max_read;
+} BufferLimits_004C37E0;
+struct SslConnection_004C37E0 {
     char _p0[0x8];
-    V_004C37E0 *f8;
+    SslMethod_004C37E0 *method;
     char _pC[0x24 - 0xC];
-    s32 f24;
+    s32 server;
     char _p28[0x84 - 0x28];
-    char *f84;
-    s32 f88;
-    s32 f8C;
-    B_004C37E0 f90;
+    char *cert;
+    s32 chain;
+    s32 session_id_context_len;
+    SessionIdContext_004C37E0 session_id_context;
     char _pB0[0xB4 - 0xB0];
-    s32 fB4;
-    s32 fB8;
-    s32 fBC;
+    s32 verify_mode;
+    s32 verify_depth;
+    s32 verify_callback;
     char _pC0[0xDC - 0xC0];
-    D_004C37E0 *fDC;
+    BufferLimits_004C37E0 *ctx;
     char _pE0[0xE8 - 0xE0];
-    u64 fE8;
-    char fF0[0xFC - 0xF0];
-    s32 fFC;
-    u64 f100;
+    u64 verify_result;
+    char extra_data[0xFC - 0xF0];
+    s32 references;
+    u64 options;
     char _p108[0x110 - 0x108];
-    s32 f110;
-    s32 f114;
+    s32 max_write;
+    s32 max_read;
     char _p118[0x128 - 0x118];
-    void *f128;
+    void *digest;
     char _p12C[0x130 - 0x12C];
 };
 
@@ -159,66 +161,69 @@ extern void func_0011D534(void *, s32, s32);
 extern s32 func_L39_004BECF0(void *, s32, s32, char *, s32);
 extern void *func_L39_004DE940(void);
 extern void func_L39_004DE9B8(void *);
-extern void func_L39_004C46A8(A_004C37E0 *);
+extern void func_L39_004C46A8(SslContext_004C37E0 *);
 extern s32 func_L39_004C4BF8();
-extern s32 func_L39_004C36A8(S_004C37E0 *, s32);
-extern void func_L39_004DEF48(s32, S_004C37E0 *, void *);
+extern s32 func_L39_004C36A8(SslConnection_004C37E0 *, s32);
+extern void func_L39_004DEF48(s32, SslConnection_004C37E0 *, void *);
 extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
-S_004C37E0 *func_L39_004C37E0(A_004C37E0 *arg0) {
-    S_004C37E0 *p;
-    s32 g;
-    D_004C37E0 *d;
-    void *r;
+/* ssl_new: Create a connection from context with shared certificates and private method state.
+ * Return the connection or null. */
+SslConnection_004C37E0 *func_L39_004C37E0(SslContext_004C37E0 *context) {
+    SslConnection_004C37E0 *ssl;
+    s32 ex_class;
+    BufferLimits_004C37E0 *defaults;
+    void *digest;
 
-    g = *func_L39_004CBF60();
-    if (arg0 == 0) {
+    ex_class = *func_L39_004CBF60();
+    if (context == 0) {
         func_L39_004BC6C8(0x14, 0xBA, 0xC3, 0, 0);
         return 0;
     }
-    if (arg0->f0 == 0) {
+    if (context->method == 0) {
         func_L39_004BC6C8(0x14, 0xBA, 0xE4, 0, 0);
         return 0;
     }
-    p = func_L39_004BEED8(sizeof(S_004C37E0));
-    if (p != 0) {
-        func_0011D534(p, 0, sizeof(S_004C37E0));
-        if (arg0->fA0 != 0) {
-            func_L39_004BECF0(arg0->fA0 + 0x6C, 1, 0xD, D_L39_00475A58, 0x121);
-            p->f84 = arg0->fA0;
+    ssl = func_L39_004BEED8(sizeof(SslConnection_004C37E0));
+    if (ssl != 0) {
+        func_0011D534(ssl, 0, sizeof(SslConnection_004C37E0));
+        /* The connection shares the context certificate until it installs its own. */
+        if (context->cert != 0) {
+            func_L39_004BECF0(context->cert + 0x6C, 1, 0xD, D_L39_00475A58, 0x121);
+            ssl->cert = context->cert;
         } else {
-            p->f84 = 0;
+            ssl->cert = 0;
         }
-        p->f8C = arg0->fB4;
-        p->f90 = arg0->fB8;
-        p->fB4 = arg0->fAC;
-        p->fB8 = arg0->fA8;
-        p->fBC = arg0->fB0;
-        func_L39_004BECF0(arg0->f78, 1, 0xC, D_L39_00475A58, 0x12C);
-        p->fDC = (D_004C37E0 *)arg0;
-        p->fE8 = 0;
-        p->f8 = (V_004C37E0 *)arg0->f0;
-        r = func_L39_004DE940();
-        p->f128 = r;
-        if (r == 0 || p->f8->f4(p) == 0) {
-            if (p->f128 != 0) {
-                func_L39_004DE9B8(p->f128);
+        ssl->session_id_context_len = context->session_id_context_len;
+        ssl->session_id_context = context->session_id_context;
+        ssl->verify_mode = context->verify_mode;
+        ssl->verify_depth = context->verify_depth;
+        ssl->verify_callback = context->verify_callback;
+        func_L39_004BECF0(context->references, 1, 0xC, D_L39_00475A58, 0x12C);
+        ssl->ctx = (BufferLimits_004C37E0 *)context;
+        ssl->verify_result = 0;
+        ssl->method = (SslMethod_004C37E0 *)context->method;
+        digest = func_L39_004DE940();
+        ssl->digest = digest;
+        if (digest == 0 || ssl->method->create(ssl) == 0) {
+            if (ssl->digest != 0) {
+                func_L39_004DE9B8(ssl->digest);
             }
-            func_L39_004C46A8(arg0);
-            func_L39_004BEF28(p);
+            func_L39_004C46A8(context);
+            func_L39_004BEF28(ssl);
             func_L39_004BC6C8(0x14, 0xBA, 0x21, 0, 0);
             return 0;
         }
-        p->fFC = 1;
-        p->f24 = arg0->f0->f10 != func_L39_004C4BF8;
-        p->f100 = arg0->f8;
-        d = p->fDC;
-        p->f114 = d->f118;
-        p->f110 = d->f114;
-        p->f88 = 0;
-        func_L39_004C36A8(p, 1);
-        func_L39_004DEF48(g, p, p->fF0);
-        return p;
+        ssl->references = 1;
+        ssl->server = context->method->accept != func_L39_004C4BF8;
+        ssl->options = context->options;
+        defaults = ssl->ctx;
+        ssl->max_read = defaults->max_read;
+        ssl->max_write = defaults->max_write;
+        ssl->chain = 0;
+        func_L39_004C36A8(ssl, 1);
+        func_L39_004DEF48(ex_class, ssl, ssl->extra_data);
+        return ssl;
     }
     func_L39_004BC6C8(0x14, 0xBA, 0x21, 0, 0);
     return 0;
@@ -226,35 +231,35 @@ S_004C37E0 *func_L39_004C37E0(A_004C37E0 *arg0) {
 /* localdecomp:end func_L39_004C37E0 */
 
 /* localdecomp:start func_L39_004C39F8 */
-typedef struct S_004C39F8 S_004C39F8;
+typedef struct SslFreeView_004C39F8 SslFreeView_004C39F8;
 typedef struct {
     char _p0[0xC];
-    void (*fC)(S_004C39F8 *);
-} M_004C39F8;
-struct S_004C39F8 {
+    void (*destroy)(SslFreeView_004C39F8 *);
+} SslFreeView2_004C39F8;
+struct SslFreeView_004C39F8 {
     char _p0[0x8];
-    M_004C39F8 *f8;
-    void *fC;
-    void *f10;
-    void *f14;
+    SslFreeView2_004C39F8 *method;
+    void *read_bio;
+    void *write_bio;
+    void *buffer_bio;
     char _p18[0x3C - 0x18];
-    void *f3C;
+    void *init_buf;
     char _p40[0x60 - 0x40];
-    void *f60;
-    void *f64;
+    void *ciphers;
+    void *sorted_ciphers;
     char _p68[0x84 - 0x68];
-    void *f84;
-    void *f88;
+    void *cert;
+    void *chain;
     char _p8C[0xB0 - 0x8C];
-    void *fB0;
+    void *session;
     char _pB4[0xDC - 0xB4];
-    void *fDC;
+    void *ctx;
     char _pE0[0xF0 - 0xE0];
-    char fF0[0xF8 - 0xF0];
-    void *fF8;
-    s32 fFC;
+    char extra_data[0xF8 - 0xF0];
+    void *ca_names;
+    s32 references;
     char _p100[0x128 - 0x100];
-    void *f128;
+    void *digest;
 };
 
 extern char D_L39_00475A70[];
@@ -264,143 +269,149 @@ extern void func_L39_004DAAB0(void *);
 extern void func_L39_004DB040(void *);
 extern void func_L39_004DB168(void *);
 extern void func_L39_004CC538(void *);
-extern void func_L39_004CBDC0(S_004C39F8 *);
+extern void func_L39_004CBDC0(SslFreeView_004C39F8 *);
 extern void func_L39_004CBB38(void *);
-extern void func_L39_004C4CA8(S_004C39F8 *);
+extern void func_L39_004C4CA8(SslFreeView_004C39F8 *);
 extern void func_L39_004BBBA0(void *);
 extern void func_L39_004BBE28(void *);
 extern void func_L39_004CC510(void *, void (*)(void *));
 extern void func_L39_004C3498(void *);
 
-void func_L39_004C39F8(S_004C39F8 *s) {
-    s32 g;
+/* ssl_free: Drop the reference to ssl. Release its BIOs, session, certificates and method state
+ * on the last reference. */
+void func_L39_004C39F8(SslFreeView_004C39F8 *ssl) {
+    s32 ex_class;
 
-    g = *func_L39_004CBF60();
-    if (func_L39_004BECF0(&s->fFC, -1, 0xF, D_L39_00475A70, 0x160) > 0) {
+    ex_class = *func_L39_004CBF60();
+    if (func_L39_004BECF0(&ssl->references, -1, 0xF, D_L39_00475A70, 0x160) > 0) {
         return;
     }
-    func_L39_004DEE70(g, s, s->fF0);
-    if (s->f14 != 0) {
-        if (s->f14 == s->f10) {
-            s->f10 = func_L39_004DAFC0(s->f10);
+    func_L39_004DEE70(ex_class, ssl, ssl->extra_data);
+    if (ssl->buffer_bio != 0) {
+        if (ssl->buffer_bio == ssl->write_bio) {
+            ssl->write_bio = func_L39_004DAFC0(ssl->write_bio);
         }
-        func_L39_004DAAB0(s->f14);
-        s->f14 = 0;
+        func_L39_004DAAB0(ssl->buffer_bio);
+        ssl->buffer_bio = 0;
     }
-    if (s->fC != 0) {
-        func_L39_004DB040(s->fC);
+    if (ssl->read_bio != 0) {
+        func_L39_004DB040(ssl->read_bio);
     }
-    if (s->f10 != 0 && s->f10 != s->fC) {
-        func_L39_004DB040(s->f10);
+    if (ssl->write_bio != 0 && ssl->write_bio != ssl->read_bio) {
+        func_L39_004DB040(ssl->write_bio);
     }
-    if (s->f3C != 0) {
-        func_L39_004DB168(s->f3C);
+    if (ssl->init_buf != 0) {
+        func_L39_004DB168(ssl->init_buf);
     }
-    if (s->f60 != 0) {
-        func_L39_004CC538(s->f60);
+    if (ssl->ciphers != 0) {
+        func_L39_004CC538(ssl->ciphers);
     }
-    if (s->f64 != 0) {
-        func_L39_004CC538(s->f64);
+    if (ssl->sorted_ciphers != 0) {
+        func_L39_004CC538(ssl->sorted_ciphers);
     }
-    if (s->fB0 != 0) {
-        func_L39_004CBDC0(s);
-        func_L39_004CBB38(s->fB0);
+    if (ssl->session != 0) {
+        func_L39_004CBDC0(ssl);
+        func_L39_004CBB38(ssl->session);
     }
-    func_L39_004C4CA8(s);
-    if (s->f88 != 0) {
-        func_L39_004CC510(s->f88, func_L39_004BBBA0);
+    func_L39_004C4CA8(ssl);
+    if (ssl->chain != 0) {
+        func_L39_004CC510(ssl->chain, func_L39_004BBBA0);
     }
-    if (s->f84 != 0) {
-        func_L39_004C3498(s->f84);
+    if (ssl->cert != 0) {
+        func_L39_004C3498(ssl->cert);
     }
-    if (s->f128 != 0) {
-        func_L39_004DE9B8(s->f128);
+    if (ssl->digest != 0) {
+        func_L39_004DE9B8(ssl->digest);
     }
-    if (s->fDC != 0) {
-        func_L39_004C46A8(s->fDC);
+    if (ssl->ctx != 0) {
+        func_L39_004C46A8(ssl->ctx);
     }
-    if (s->fF8 != 0) {
-        func_L39_004CC510(s->fF8, func_L39_004BBE28);
+    if (ssl->ca_names != 0) {
+        func_L39_004CC510(ssl->ca_names, func_L39_004BBE28);
     }
-    if (s->f8 != 0) {
-        s->f8->fC(s);
+    if (ssl->method != 0) {
+        ssl->method->destroy(ssl);
     }
-    func_L39_004BEF28(s);
+    func_L39_004BEF28(ssl);
 }
 /* localdecomp:end func_L39_004C39F8 */
 
 /* localdecomp:start func_L39_004C3BB8 */
 /* OpenSSL's SSL_set_bio (ssl/ssl_lib.c) */
-typedef struct B_004C3BB8 {
+typedef struct SslSetBioView_004C3BB8 {
     char _p0[0x24];
-    struct B_004C3BB8 *next_bio;
-} B_004C3BB8;
+    struct SslSetBioView_004C3BB8 *next_bio;
+} SslSetBioView_004C3BB8;
 
 typedef struct {
     char _p0[0xC];
-    B_004C3BB8 *rbio;
-    B_004C3BB8 *wbio;
-    B_004C3BB8 *bbio;
-} S_004C3BB8;
+    SslSetBioView_004C3BB8 *rbio;
+    SslSetBioView_004C3BB8 *wbio;
+    SslSetBioView_004C3BB8 *bbio;
+} SslSetBioView2_004C3BB8;
 
-void func_L39_004C3BB8(S_004C3BB8 *s, B_004C3BB8 *rbio, B_004C3BB8 *wbio) {
-    if (s->bbio != 0) {
-        if (s->wbio == s->bbio) {
-            s->wbio = s->wbio->next_bio;
-            s->bbio->next_bio = 0;
+/* SSL_set_bio: Replace the read and write BIOs of ssl with rbio and wbio. Release displaced BIOs
+ * only once. */
+void func_L39_004C3BB8(SslSetBioView2_004C3BB8 *ssl, SslSetBioView_004C3BB8 *rbio, SslSetBioView_004C3BB8 *wbio) {
+    if (ssl->bbio != 0) {
+        if (ssl->wbio == ssl->bbio) {
+            ssl->wbio = ssl->wbio->next_bio;
+            ssl->bbio->next_bio = 0;
         }
     }
-    if (s->rbio != 0 && s->rbio != rbio) {
-        func_L39_004DB040(s->rbio);
+    if (ssl->rbio != 0 && ssl->rbio != rbio) {
+        func_L39_004DB040(ssl->rbio);
     }
-    if (s->wbio != 0 && s->wbio != wbio && s->rbio != s->wbio) {
-        func_L39_004DB040(s->wbio);
+    if (ssl->wbio != 0 && ssl->wbio != wbio && ssl->rbio != ssl->wbio) {
+        func_L39_004DB040(ssl->wbio);
     }
-    s->rbio = rbio;
-    s->wbio = wbio;
+    ssl->rbio = rbio;
+    ssl->wbio = wbio;
 }
 /* localdecomp:end func_L39_004C3BB8 */
 
 /* localdecomp:start func_L39_004C3C60 */
 /* OpenSSL ssl_lib.c's SSL_accept shape: reset with func_L39_004C36A8(s, 0) unless a handshake is under way, then call the method's entry */
-typedef struct S_004C3C60 S_004C3C60;
+typedef struct SslAcceptView_004C3C60 SslAcceptView_004C3C60;
 typedef struct {
     char _p0[0x10];
-    s32 (*ssl_accept)(S_004C3C60 *);
-} M_004C3C60;
-struct S_004C3C60 {
+    s32 (*ssl_accept)(SslAcceptView_004C3C60 *);
+} SslAcceptView2_004C3C60;
+struct SslAcceptView_004C3C60 {
     char _p0[0x8];
-    M_004C3C60 *method;
+    SslAcceptView2_004C3C60 *method;
 };
 
 extern s32 func_L39_004C4EE0(void *);
 
-s32 func_L39_004C3C60(S_004C3C60 *s) {
-    if (!(func_L39_004C4EE0(s) & 0x3000) || (func_L39_004C4EE0(s) & 0x4000)) {
-        func_L39_004C36A8((S_004C37E0 *)s, 0);
+/* SSL_accept: Prepare ssl for the server role and return the method's accept result. */
+s32 func_L39_004C3C60(SslAcceptView_004C3C60 *ssl) {
+    if (!(func_L39_004C4EE0(ssl) & 0x3000) || (func_L39_004C4EE0(ssl) & 0x4000)) {
+        func_L39_004C36A8((SslConnection_004C37E0 *)ssl, 0);
     }
-    return s->method->ssl_accept(s);
+    return ssl->method->ssl_accept(ssl);
 }
 /* localdecomp:end func_L39_004C3C60 */
 
 /* localdecomp:start func_L39_004C3CC0 */
 /* OpenSSL ssl_lib.c's SSL_connect shape: reset with func_L39_004C36A8(s, 0) unless a handshake is under way, then call the method's entry */
-typedef struct S_004C3CC0 S_004C3CC0;
+typedef struct SslConnectView_004C3CC0 SslConnectView_004C3CC0;
 typedef struct {
     char _p0[0x14];
-    s32 (*ssl_connect)(S_004C3CC0 *);
-} M_004C3CC0;
-struct S_004C3CC0 {
+    s32 (*ssl_connect)(SslConnectView_004C3CC0 *);
+} SslConnectView2_004C3CC0;
+struct SslConnectView_004C3CC0 {
     char _p0[0x8];
-    M_004C3CC0 *method;
+    SslConnectView2_004C3CC0 *method;
 };
 
 extern s32 func_L39_004C4EE0(void *);
 
-s32 func_L39_004C3CC0(S_004C3CC0 *s) {
-    if (!(func_L39_004C4EE0(s) & 0x3000) || (func_L39_004C4EE0(s) & 0x4000)) {
-        func_L39_004C36A8((S_004C37E0 *)s, 0);
+/* SSL_connect: Prepare ssl for the client role and return the method's connect result. */
+s32 func_L39_004C3CC0(SslConnectView_004C3CC0 *ssl) {
+    if (!(func_L39_004C4EE0(ssl) & 0x3000) || (func_L39_004C4EE0(ssl) & 0x4000)) {
+        func_L39_004C36A8((SslConnection_004C37E0 *)ssl, 0);
     }
-    return s->method->ssl_connect(s);
+    return ssl->method->ssl_connect(ssl);
 }
 /* localdecomp:end func_L39_004C3CC0 */

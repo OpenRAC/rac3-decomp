@@ -4,13 +4,15 @@
 s32 func_L39_004F5D38(void);
 
 /* from rac4-decomp's func_003FE5B0, renamed */
-s32 func_L39_004F5D60(void *arg0) {
-    s32 var_v0;
-    var_v0 = func_L39_004F5D38();
-    if (var_v0 != 0) {
-        return var_v0;
+/* crypto_ctx_check_ready: Runs crypto_ctx_check_method (which returns its error if it fails), then requires bit 0 of the flags at +0x2C; returns 0x202 when it is clear, otherwise 0.
+ * Parameter arg0 is the context. */
+s32 func_L39_004F5D60(void *ctx) {
+    s32 err;
+    err = func_L39_004F5D38();
+    if (err != 0) {
+        return err;
     }
-    var_v0 = (*(s32 *)((u8 *)arg0 + 0x2C) & 1) ? 0 : 0x202;
-    return var_v0;
+    err = (*(s32 *)((u8 *)ctx + 0x2C) & 1) ? 0 : 0x202;
+    return err;
 }
 /* localdecomp:end func_L39_004F5D60 */

@@ -10,6 +10,7 @@ extern s32 (*D_L39_00443494[])(void);
 extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
 /* from rac4-decomp's func_L00_004F8268 */
+/* ssl_dispatch_key_decode: Return the decoded public key or null without a decoder. */
 s32 func_L39_004BC468(void) {
     if (D_L39_00443494[0] != 0) {
         return D_L39_00443494[0]();

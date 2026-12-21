@@ -1,8 +1,9 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_004D14C8 */
-s32 func_L39_004D14C8(s32 a0) {
-    return func_L39_004D1480(a0);
+/* dnas_finish_triple_encrypt: Finish the three-key encryption context and return its status. */
+s32 func_L39_004D14C8(s32 context) {
+    return func_L39_004D1480(context);
 }
 /* localdecomp:end func_L39_004D14C8 */
 
@@ -11,19 +12,19 @@ s32 func_L39_004D14C8(s32 a0) {
  * Differs: loop.c hoists &h0 (spilled to 0x3c), a6 spilled to 0x38, D_L39_004F48A0 lui hoisted into $fp;
  * retail only hoists D_L39_0046A090 into $s6. Plain nested-if version gives wrong block order. */
 typedef struct {
-    s32 a;
-    s32 b;
-    s32 c;
-    s32 d;
-    s32 e;
-    s32 f;
-} S_004D14E0;
+    s32 provider;
+    s32 reserved;
+    s32 mode;
+    s32 params;
+    s32 label;
+    s32 flags;
+} CipherParams_004D14E0;
 
 typedef struct {
-    u8 b[8];
-} N_004D14E0;
+    u8 bytes[8];
+} AlgorithmName_004D14E0;
 
-extern N_004D14E0 D_L39_00476000 __attribute__((section(".data")));
+extern AlgorithmName_004D14E0 D_L39_00476000 __attribute__((section(".data")));
 extern u8 D_L39_0046A090[];
 extern u8 D_L39_004F48A0[];
 extern s32 func_L39_004D0D68(void *, void *);
@@ -34,102 +35,109 @@ extern s32 func_L39_004F6FA0(s32, s32, s32);
 extern s32 func_L39_004F4E58(s32 *);
 extern void func_L39_004F6F38(s32 *);
 
-s32 func_L39_004D14E0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 *a6) {
-    N_004D14E0 name;
-    S_004D14E0 info;
-    s32 h0;
-    s32 h1;
+/* dnas_init_decrypt: Initialize decryption with key_data and key_type under the selected
+ * algorithm parameters. Store the context in output and return the status. */
+s32 func_L39_004D14E0(s32 key_data, s32 algorithm, s32 provider, s32 mode, s32 params, s32 key_type, s32 *output) {
+    AlgorithmName_004D14E0 label;
+    CipherParams_004D14E0 info;
+    s32 key_handle;
+    s32 context;
     s32 ret;
 
-    name = D_L39_00476000;
-    h0 = 0;
-    h1 = 0;
-    while ((ret = func_L39_004F6ED0(&h0)) == 0
-           && (ret = func_L39_004F6FA0(h0, a5, a0)) == 0
-           && (ret = func_L39_004F4E58(&h1)) == 0) {
-        info.a = a2;
-        info.b = 0;
-        info.c = a3;
-        info.d = a4;
-        info.e = func_L39_004D0D68(D_L39_0046A090, &name);
-        info.f = 0;
-        ret = func_L39_004F4F68(h1, D_L39_004F48A0, &info);
+    label = D_L39_00476000;
+    key_handle = 0;
+    context = 0;
+    while ((ret = func_L39_004F6ED0(&key_handle)) == 0
+           && (ret = func_L39_004F6FA0(key_handle, key_type, key_data)) == 0
+           && (ret = func_L39_004F4E58(&context)) == 0) {
+        info.provider = provider;
+        info.reserved = 0;
+        info.mode = mode;
+        info.params = params;
+        info.label = func_L39_004D0D68(D_L39_0046A090, &label);
+        info.flags = 0;
+        ret = func_L39_004F4F68(context, D_L39_004F48A0, &info);
         if (ret == 0) {
-            ret = func_L39_004F6CA8(h1, h0, a1, 0);
+            ret = func_L39_004F6CA8(context, key_handle, algorithm, 0);
         }
         break;
     }
-    func_L39_004F6F38(&h0);
-    *a6 = h1;
+    func_L39_004F6F38(&key_handle);
+    *output = context;
     return ret;
 }
 /* localdecomp:end func_L39_004D14E0 */
 
 /* localdecomp:start func_L39_004D1630 */
-typedef struct { s32 w[3]; } S12_004D1630;
-typedef struct { s32 w[2]; } S8_004D1630;
-extern S12_004D1630 D_L39_00476008;
-extern S8_004D1630 D_L39_00476018 __attribute__((section(".data")));
-extern S8_004D1630 D_L39_00476020 __attribute__((section(".data")));
+typedef struct { s32 w[3]; } DnasInitDesDecryptView_004D1630;
+typedef struct { s32 w[2]; } DnasInitDesDecryptView2_004D1630;
+extern DnasInitDesDecryptView_004D1630 D_L39_00476008;
+extern DnasInitDesDecryptView2_004D1630 D_L39_00476018 __attribute__((section(".data")));
+extern DnasInitDesDecryptView2_004D1630 D_L39_00476020 __attribute__((section(".data")));
 extern s32 D_L39_004F71F0[];
 extern s32 func_L39_004D0D68(void *, void *);
 
-s32 func_L39_004D1630(s32 arg0, s32 *arg1) {
-    S12_004D1630 a;
-    S8_004D1630 b;
-    S8_004D1630 c;
-    s32 n;
-    S8_004D1630 *pb = &b;
-    S8_004D1630 *pc = &c;
-    s32 r1;
-    s32 r2;
+/* dnas_init_des_decrypt: Create the single-key decryption context for key in output. Return the
+ * setup status. */
+s32 func_L39_004D1630(s32 key, s32 *output) {
+    DnasInitDesDecryptView_004D1630 algorithm;
+    DnasInitDesDecryptView2_004D1630 provider;
+    DnasInitDesDecryptView2_004D1630 mode;
+    s32 size;
+    DnasInitDesDecryptView2_004D1630 *provider_ptr = &provider;
+    DnasInitDesDecryptView2_004D1630 *mode_ptr = &mode;
+    s32 provider_id;
+    s32 mode_id;
 
-    a = D_L39_00476008;
-    *pb = D_L39_00476018;
-    *pc = D_L39_00476020;
-    n = 8;
-    r1 = func_L39_004D0D68(D_L39_0046A090, pb);
-    r2 = func_L39_004D0D68(D_L39_0046A090, pc);
-    return func_L39_004D14E0(arg0, (s32)&a, r1, r2, (s32)&n, (s32)D_L39_004F71F0, arg1);
+    algorithm = D_L39_00476008;
+    *provider_ptr = D_L39_00476018;
+    *mode_ptr = D_L39_00476020;
+    size = 8;
+    provider_id = func_L39_004D0D68(D_L39_0046A090, provider_ptr);
+    mode_id = func_L39_004D0D68(D_L39_0046A090, mode_ptr);
+    return func_L39_004D14E0(key, (s32)&algorithm, provider_id, mode_id, (s32)&size, (s32)D_L39_004F71F0, output);
 }
 /* localdecomp:end func_L39_004D1630 */
 
 /* localdecomp:start func_L39_004D1720 */
 /* the same shape as func_L39_004D1630 above it, with a value and a length passed on the stack */
-typedef struct { s32 w[3]; } S12_004D1720;
-typedef struct { s32 w[2]; } S8_004D1720;
-extern S12_004D1720 D_L39_00476028;
-extern S8_004D1720 D_L39_00476038 __attribute__((section(".data")));
-extern S8_004D1720 D_L39_00476040 __attribute__((section(".data")));
+typedef struct { s32 w[3]; } DnasInitDesCbcDecryptView_004D1720;
+typedef struct { s32 w[2]; } DnasInitDesCbcDecryptView2_004D1720;
+extern DnasInitDesCbcDecryptView_004D1720 D_L39_00476028;
+extern DnasInitDesCbcDecryptView2_004D1720 D_L39_00476038 __attribute__((section(".data")));
+extern DnasInitDesCbcDecryptView2_004D1720 D_L39_00476040 __attribute__((section(".data")));
 
-s32 func_L39_004D1720(void *arg0, void *arg1, s32 *arg2) {
-    S12_004D1720 a;
-    s32 v[2];
-    S8_004D1720 b;
-    S8_004D1720 c;
-    S8_004D1720 *pb = &b;
-    S8_004D1720 *pc = &c;
-    s32 r1;
-    s32 r2;
+/* dnas_init_des_cbc_decrypt: Set up decryption with key and iv. Store the context in output and
+ * return the status. */
+s32 func_L39_004D1720(void *key, void *iv, s32 *output) {
+    DnasInitDesCbcDecryptView_004D1720 algorithm;
+    s32 params[2];
+    DnasInitDesCbcDecryptView2_004D1720 provider;
+    DnasInitDesCbcDecryptView2_004D1720 mode;
+    DnasInitDesCbcDecryptView2_004D1720 *provider_ptr = &provider;
+    DnasInitDesCbcDecryptView2_004D1720 *mode_ptr = &mode;
+    s32 provider_id;
+    s32 mode_id;
 
-    a = D_L39_00476028;
-    *pb = D_L39_00476038;
-    *pc = D_L39_00476040;
-    v[0] = (s32)arg1;
-    v[1] = 8;
-    r1 = func_L39_004D0D68(D_L39_0046A090, pb);
-    r2 = func_L39_004D0D68(D_L39_0046A090, pc);
-    return func_L39_004D14E0((s32)arg0, (s32)&a, r1, r2, (s32)v, (s32)D_L39_004F71F0, arg2);
+    algorithm = D_L39_00476028;
+    *provider_ptr = D_L39_00476038;
+    *mode_ptr = D_L39_00476040;
+    params[0] = (s32)iv;
+    params[1] = 8;
+    provider_id = func_L39_004D0D68(D_L39_0046A090, provider_ptr);
+    mode_id = func_L39_004D0D68(D_L39_0046A090, mode_ptr);
+    return func_L39_004D14E0((s32)key, (s32)&algorithm, provider_id, mode_id, (s32)params, (s32)D_L39_004F71F0, output);
 }
 /* localdecomp:end func_L39_004D1720 */
 
 /* localdecomp:start func_L39_004D1810 */
-typedef struct { s32 w[3]; } S12_004D1810;
-extern S12_004D1810 D_L39_00476048;
+typedef struct { s32 w[3]; } DnasInitTripleDecryptView_004D1810;
+extern DnasInitTripleDecryptView_004D1810 D_L39_00476048;
 extern u8 D_L39_00476058[];
 extern u8 D_L39_00476060[];
 extern s32 func_L39_004F7050(void **);
 
+/* copy_004D1810: Copy n bytes from the source to the destination. */
 static __inline__ void copy_004D1810(u8 *dst, u8 *src, s32 n) {
     s32 i;
 
@@ -138,6 +146,7 @@ static __inline__ void copy_004D1810(u8 *dst, u8 *src, s32 n) {
     }
 }
 
+/* clear_004D1810: Clear n bytes of the temporary buffer. */
 static __inline__ void clear_004D1810(u8 *p, s32 n) {
     u8 *q = p + n - 1;
     s32 i;
@@ -147,27 +156,29 @@ static __inline__ void clear_004D1810(u8 *p, s32 n) {
     }
 }
 
-s32 func_L39_004D1810(u8 *arg0, u8 *arg1, u8 *arg2, s32 *arg3) {
-    S12_004D1810 a;
-    u8 buf[24];
-    u8 b[8];
-    u8 c[8];
-    s32 n;
-    s32 r1;
-    s32 r2;
+/* dnas_init_triple_decrypt: Combine the three key parts for decryption and store the context in
+ * output. Return the setup status. */
+s32 func_L39_004D1810(u8 *first, u8 *second, u8 *third, s32 *output) {
+    DnasInitTripleDecryptView_004D1810 algorithm;
+    u8 keys[24];
+    u8 provider[8];
+    u8 mode[8];
+    s32 size;
+    s32 provider_id;
+    s32 mode_id;
     s32 ret;
 
-    a = D_L39_00476048;
-    __builtin_memcpy(b, D_L39_00476058, 8);
-    __builtin_memcpy(c, D_L39_00476060, 8);
-    copy_004D1810(buf, arg0, 8);
-    copy_004D1810(buf + 8, arg1, 8);
-    copy_004D1810(buf + 16, arg2, 8);
-    n = 8;
-    r1 = func_L39_004D0D68(D_L39_0046A090, b);
-    r2 = func_L39_004D0D68(D_L39_0046A090, c);
-    ret = func_L39_004D14E0((s32)buf, (s32)&a, r1, r2, (s32)&n, (s32)func_L39_004F7050, arg3);
-    clear_004D1810(buf, 24);
+    algorithm = D_L39_00476048;
+    __builtin_memcpy(provider, D_L39_00476058, 8);
+    __builtin_memcpy(mode, D_L39_00476060, 8);
+    copy_004D1810(keys, first, 8);
+    copy_004D1810(keys + 8, second, 8);
+    copy_004D1810(keys + 16, third, 8);
+    size = 8;
+    provider_id = func_L39_004D0D68(D_L39_0046A090, provider);
+    mode_id = func_L39_004D0D68(D_L39_0046A090, mode);
+    ret = func_L39_004D14E0((s32)keys, (s32)&algorithm, provider_id, mode_id, (s32)&size, (s32)func_L39_004F7050, output);
+    clear_004D1810(keys, 24);
     return ret;
 }
 /* localdecomp:end func_L39_004D1810 */

@@ -1,42 +1,43 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_004EA5A8 */
-typedef struct S_004EA5A8 {
+typedef struct RsaKey_004EA5A8 {
     char _p0[0x4];
-    s32 f4;
-} S_004EA5A8;
-typedef struct R_004EA5A8 {
+    s32 attrs;
+} RsaKey_004EA5A8;
+typedef struct KeyAttribute_004EA5A8 {
     char _p0[0xC];
-    u8 *fC;
-    s32 f10;
-} R_004EA5A8;
+    u8 *data;
+    s32 length;
+} KeyAttribute_004EA5A8;
 extern s32 func_L39_004E4AE8(s32, s32, s32, s32 *, void *, s32);
 
-s32 func_L39_004EA5A8(S_004EA5A8 *a0) {
-    s32 n = 0;
-    R_004EA5A8 *r = 0;
-    s32 t = 0;
+/* rsa_size: Return the modulus width of rsa excluding a leading sign byte, or zero if absent. */
+s32 func_L39_004EA5A8(RsaKey_004EA5A8 *rsa) {
+    s32 width = 0;
+    KeyAttribute_004EA5A8 *modulus = 0;
+    s32 cursor = 0;
 
-    func_L39_004E4AE8(a0->f4, 0x10, 0x10, &t, &r, 0);
-    if (r != 0) {
-        n = r->f10;
-        if (r->fC[0] == 0) {
-            n--;
+    func_L39_004E4AE8(rsa->attrs, 0x10, 0x10, &cursor, &modulus, 0);
+    if (modulus != 0) {
+        width = modulus->length;
+        if (modulus->data[0] == 0) {
+            width--;
         }
     }
-    return n;
+    return width;
 }
 /* localdecomp:end func_L39_004EA5A8 */
 
 /* localdecomp:start func_L39_004EA610 */
-typedef struct S_004EA610 {
+typedef struct RsaKey_004EA610 {
     char _p0[0x4];
-    s32 f4;
-} S_004EA610;
-typedef struct R_004EA610 {
+    s32 attrs;
+} RsaKey_004EA610;
+typedef struct KeyAttribute_004EA610 {
     char _p0[0x10];
-    u32 f10;
-} R_004EA610;
+    u32 length;
+} KeyAttribute_004EA610;
 extern void *func_L39_004EAC08(void *);
 extern s32 func_L39_004E4AE8(s32, s32, s32, s32 *, void *, s32);
 extern void *func_L39_004BEED8(s32);
@@ -44,30 +45,32 @@ extern void func_L39_004BEF28(void *);
 extern s32 func_L39_004E2E50(void *, s32, s32, u32, s32, s32, s32);
 extern s32 func_0011D2EC(void *, void *, s32);
 
-s32 func_L39_004EA610(s32 a0, u8 *a1, u32 a2, s32 a3, s32 a4, S_004EA610 *a5) {
-    s32 ret = 0;
-    u8 *buf = 0;
-    void *p;
-    R_004EA610 *r = 0;
-    s32 t = 0;
-    u32 len;
+/* rsa_verify_digest_suffix: Apply the RSA public operation to signature of sig_len bytes. Return
+ * 1 if the decoded suffix matches digest of digest_len bytes, or zero. */
+s32 func_L39_004EA610(s32 unused, u8 *digest, u32 digest_len, s32 signature, s32 sig_len, RsaKey_004EA610 *rsa) {
+    s32 match = 0;
+    u8 *decoded = 0;
+    void *ctx;
+    KeyAttribute_004EA610 *modulus = 0;
+    s32 cursor = 0;
+    u32 length;
 
-    p = func_L39_004EAC08(a5);
-    if (p != 0 && func_L39_004E4AE8(a5->f4, 0x10, 0x10, &t, &r, 0) == 0 && r != 0) {
-        len = r->f10;
-        buf = func_L39_004BEED8(len);
-        if (buf != 0 && func_L39_004E2E50(p, (s32)buf, (s32)&len, len, a3, a4, 0) == 0) {
-            if (a2 != 0 && a2 < len && func_0011D2EC(a1, buf + (len - a2), a2) == 0) {
-                ret = 1;
+    ctx = func_L39_004EAC08(rsa);
+    if (ctx != 0 && func_L39_004E4AE8(rsa->attrs, 0x10, 0x10, &cursor, &modulus, 0) == 0 && modulus != 0) {
+        length = modulus->length;
+        decoded = func_L39_004BEED8(length);
+        if (decoded != 0 && func_L39_004E2E50(ctx, (s32)decoded, (s32)&length, length, signature, sig_len, 0) == 0) {
+            if (digest_len != 0 && digest_len < length && func_0011D2EC(digest, decoded + (length - digest_len), digest_len) == 0) {
+                match = 1;
             } else {
-                ret = 0;
+                match = 0;
             }
         }
     }
-    if (buf != 0) {
-        func_L39_004BEF28(buf);
+    if (decoded != 0) {
+        func_L39_004BEF28(decoded);
     }
-    return ret;
+    return match;
 }
 /* localdecomp:end func_L39_004EA610 */
 
@@ -82,41 +85,43 @@ extern u8 D_L39_00477578[];
 extern u8 D_L39_00477580[];
 extern u8 D_L39_00477590[];
 
-s32 func_L39_004EA748(s32 type, void *data, s32 len, u8 *buf, s32 a4, void *a5) {
-    s32 ret = -1;
-    void *p;
-    u8 *name;
-    s32 ctx;
-    s32 size;
+/* rsa_sign_digest_info: Encode len bytes of digest data with the name for type and sign with rsa
+ * into buf and out_len. Return the method width or -1. */
+s32 func_L39_004EA748(s32 type, void *data, s32 len, u8 *buf, s32 out_len, void *rsa) {
+    s32 result = -1;
+    void *method;
+    u8 *algorithm;
+    s32 capacity;
+    s32 encoded_len;
 
-    p = func_L39_004EAC08(a5);
-    if (p != 0 && func_L39_004E3028(p, 0x103, 0, &ctx) == 0) {
+    method = func_L39_004EAC08(rsa);
+    if (method != 0 && func_L39_004E3028(method, 0x103, 0, &capacity) == 0) {
         switch (type) {
         case 4:
-            name = D_L39_00477560;
+            algorithm = D_L39_00477560;
             break;
         case 0x29:
-            name = D_L39_00477570;
+            algorithm = D_L39_00477570;
             break;
         case 0x40:
-            name = D_L39_00477578;
+            algorithm = D_L39_00477578;
             break;
         case 3:
-            name = D_L39_00477580;
+            algorithm = D_L39_00477580;
             break;
         case 0x75:
-            name = D_L39_00477590;
+            algorithm = D_L39_00477590;
             break;
         default:
             goto end;
         }
-        func_L39_00505620(buf, &size, 10000, name, data, len);
-        if (func_L39_00505360(p, (s32)buf, a4, ctx, (s32)buf, size, 0) == 0) {
-            ret = ctx;
+        func_L39_00505620(buf, &encoded_len, 10000, algorithm, data, len);
+        if (func_L39_00505360(method, (s32)buf, out_len, capacity, (s32)buf, encoded_len, 0) == 0) {
+            result = capacity;
         }
     }
 end:
-    return ret;
+    return result;
 }
 /* localdecomp:end func_L39_004EA748 */
 
@@ -124,22 +129,25 @@ end:
 extern void *func_L39_004EAC08(void *);
 extern s32 func_L39_004E2EA0(void *, s32, s32, u32, s32, s32, s32);
 
-s32 func_L39_004EA8A0(s32 a0, s32 a1, s32 a2, void *a3, s32 a4) {
-    s32 flag = 0x800;
-    s32 ret = 0;
-    void *p;
-    s32 buf[1];
+/* rsa_public_encrypt: Encrypt length bytes of input into out with rsa and padding. Return the
+ * output length or zero on error. */
+s32 func_L39_004EA8A0(s32 length, s32 input, s32 out, void *rsa, s32 padding) {
+    s32 flags = 0x800;
+    s32 written = 0;
+    void *ctx;
+    s32 out_len[1];
 
-    if (a4 != 2) {
-        flag = 0;
+    /* Only padding mode 2 passes flag 0x800 to the method. */
+    if (padding != 2) {
+        flags = 0;
     }
-    p = func_L39_004EAC08(a3);
-    if (p != 0) {
-        if (func_L39_004E2EA0(p, a2, (s32)buf, 0xFFFFFFFF, a1, a0, flag) == 0) {
-            ret = buf[0];
+    ctx = func_L39_004EAC08(rsa);
+    if (ctx != 0) {
+        if (func_L39_004E2EA0(ctx, out, (s32)out_len, 0xFFFFFFFF, input, length, flags) == 0) {
+            written = out_len[0];
         }
     }
-    return ret;
+    return written;
 }
 /* localdecomp:end func_L39_004EA8A0 */
 
@@ -147,24 +155,26 @@ s32 func_L39_004EA8A0(s32 a0, s32 a1, s32 a2, void *a3, s32 a4) {
 extern void *func_L39_004EAC08(void *);
 extern s32 func_L39_004E2E00(void *, s32, s32, u32, s32, s32, s32);
 
-s32 func_L39_004EA938(s32 arg0, u8 *arg1, u8 *arg2, s32 *arg3, s32 arg4) {
-    s32 buf[2];
+/* rsa_private_encrypt: Apply the private operation of rsa with padding to length bytes of input
+ * and write the result to out. Return bytes written or zero on error. */
+s32 func_L39_004EA938(s32 length, u8 *input, u8 *out, s32 *rsa, s32 padding) {
+    s32 out_len[2];
     s32 flags;
-    void *obj;
-    s32 ret;
+    void *ctx;
+    s32 written;
 
     flags = 0x800;
-    if (arg4 != 2) {
+    if (padding != 2) {
         flags = 0;
     }
-    ret = 0;
-    obj = func_L39_004EAC08(arg3);
-    if (obj != 0) {
-        if (func_L39_004E2E00(obj, (s32)arg2, (s32)buf, 0xFFFFFFFF, (s32)arg1, arg0, flags) == 0) {
-            ret = buf[0];
+    written = 0;
+    ctx = func_L39_004EAC08(rsa);
+    if (ctx != 0) {
+        if (func_L39_004E2E00(ctx, (s32)out, (s32)out_len, 0xFFFFFFFF, (s32)input, length, flags) == 0) {
+            written = out_len[0];
         }
     }
-    return ret;
+    return written;
 }
 /* localdecomp:end func_L39_004EA938 */
 
@@ -172,56 +182,60 @@ s32 func_L39_004EA938(s32 arg0, u8 *arg1, u8 *arg2, s32 *arg3, s32 arg4) {
 extern void *func_L39_004EAC08(void *);
 extern s32 func_L39_004E2E50(void *, s32, s32, u32, s32, s32, s32);
 
-s32 func_L39_004EA9D0(s32 a0, s32 a1, s32 a2, void *a3, s32 a4) {
-    s32 flag = 0x800;
-    s32 ret = 0;
-    void *p;
-    s32 buf[1];
+/* rsa_public_decrypt: Apply the public operation of rsa with padding to length bytes of input.
+ * Return bytes written to out or zero on error. */
+s32 func_L39_004EA9D0(s32 length, s32 input, s32 out, void *rsa, s32 padding) {
+    s32 flags = 0x800;
+    s32 written = 0;
+    void *ctx;
+    s32 out_len[1];
 
-    if (a4 != 2) {
-        flag = 0;
+    if (padding != 2) {
+        flags = 0;
     }
-    p = func_L39_004EAC08(a3);
-    if (p != 0) {
-        if (func_L39_004E2E50(p, a2, (s32)buf, 0xFFFFFFFF, a1, a0, flag) == 0) {
-            ret = buf[0];
+    ctx = func_L39_004EAC08(rsa);
+    if (ctx != 0) {
+        if (func_L39_004E2E50(ctx, out, (s32)out_len, 0xFFFFFFFF, input, length, flags) == 0) {
+            written = out_len[0];
         }
     }
-    return ret;
+    return written;
 }
 /* localdecomp:end func_L39_004EA9D0 */
 
 /* localdecomp:start func_L39_004EAA68 */
-typedef struct S_004EAA68 {
+typedef struct D2iRsaPrivateKeyView_004EAA68 {
     char _p0[0x4];
-    void *f4;
-} S_004EAA68;
+    void *attrs;
+} D2iRsaPrivateKeyView_004EAA68;
 extern void *func_L39_004EA4A8(void);
 extern void func_L39_004EA410(void *);
 extern s32 func_L39_00505718(void *, s32, s32, s32 *);
 extern s32 func_L39_00505838(void *, s32);
 
-S_004EAA68 *func_L39_004EAA68(S_004EAA68 **a, s32 *pp, s32 length) {
-    S_004EAA68 *ret = 0;
-    s32 buf[1];
+/* d2i_rsa_private_key: Decode length bytes at cursor into the RSA attribute store. Reuse out if
+ * present and return the key or null on error. */
+D2iRsaPrivateKeyView_004EAA68 *func_L39_004EAA68(D2iRsaPrivateKeyView_004EAA68 **out, s32 *cursor, s32 length) {
+    D2iRsaPrivateKeyView_004EAA68 *rsa = 0;
+    s32 consumed[1];
 
-    if (a != 0) {
-        ret = *a;
+    if (out != 0) {
+        rsa = *out;
     }
-    if (ret == 0) {
-        ret = func_L39_004EA4A8();
+    if (rsa == 0) {
+        rsa = func_L39_004EA4A8();
     }
-    if (ret != 0) {
-        if (func_L39_00505718(ret->f4, *pp, length, buf) != 0 || func_L39_00505838(ret->f4, 0) != 0) {
-            if (a == 0 || *a != ret) {
-                func_L39_004EA410(ret);
+    if (rsa != 0) {
+        if (func_L39_00505718(rsa->attrs, *cursor, length, consumed) != 0 || func_L39_00505838(rsa->attrs, 0) != 0) {
+            if (out == 0 || *out != rsa) {
+                func_L39_004EA410(rsa);
             }
-            ret = 0;
+            rsa = 0;
         }
-        if (ret != 0 && a != 0) {
-            *a = ret;
+        if (rsa != 0 && out != 0) {
+            *out = rsa;
         }
     }
-    return ret;
+    return rsa;
 }
 /* localdecomp:end func_L39_004EAA68 */

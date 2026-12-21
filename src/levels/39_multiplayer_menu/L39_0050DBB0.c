@@ -14,6 +14,8 @@ typedef struct {
     Cursor_0050DBB0 cursor;
 } Input_0050DBB0;
 
+/* ber_input_cursor_get: Copies the read cursor (data pointer and bytes remaining, stored 12 bytes into the input record) into dst. Always returns 0.
+ * Parameters: src the input record, dst receives the cursor. */
 s32 func_L39_0050DBB0(const void *src, void *dst) {
     *(Cursor_0050DBB0 *)dst = ((const Input_0050DBB0 *)src)->cursor;
     return 0;
@@ -24,13 +26,15 @@ s32 func_L39_0050DBB0(const void *src, void *dst) {
 typedef struct S_0050DBC8 { u8 *p; s32 n; } S_0050DBC8;
 extern s32 func_L39_0050CC00(void *, s32, s32, u8 *, s32);
 
-s32 func_L39_0050DBC8(void *a0, void *a1, void *a2, void *a3)
+/* ber_encode_octets: Adds the bytes of a record (pointer, count) to the output through entry_list_add (func_L39_0050CC00). A null record or pointer adds nothing.
+ * Parameters: a0 the output, a1 the type, a2 the flag, a3 the record. Returns 0 or the add error. */
+s32 func_L39_0050DBC8(void *out, void *type, void *flag, void *rec)
 {
-    S_0050DBC8 *s = a3;
+    S_0050DBC8 *s = rec;
 
     if (s == 0 || s->p == 0)
         return 0;
-    return func_L39_0050CC00(a0, (s32)a1, (s32)a2, s->p, s->n);
+    return func_L39_0050CC00(out, (s32)type, (s32)flag, s->p, s->n);
 }
 /* localdecomp:end func_L39_0050DBC8 */
 
@@ -43,6 +47,8 @@ typedef struct S_0050DC08 {
     s32 in;
 } S_0050DC08;
 
+/* ber_decode_bit_string: Decodes the content of a BIT STRING: the first byte is the number of unused bits (0 to 7), the rest are the bits. Returns 0x801 for a bad count or a missing byte.
+ * Parameters: in the content (pointer and length), out receives the bytes, their count and the unused bit count. */
 s32 func_L39_0050DC08(S_0050DC08 *in, S_0050DC08 *out) {
     u8 *p = (u8 *)in->ip;
     u32 tag = *p;

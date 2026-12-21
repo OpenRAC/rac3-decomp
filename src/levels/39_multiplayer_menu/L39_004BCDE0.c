@@ -10,18 +10,20 @@ typedef struct S_004BCDE0 {
 } S_004BCDE0;
 extern s32 **func_L39_004BD178(S_004BCDE0 *, s32, s32 *);
 
-s32 func_L39_004BCDE0(S_004BCDE0 *self, s32 a1) {
-    s32 local[4];
-    s32 *p;
+/* lh_retrieve: Look up key in table and count the hit or miss. Return the value or null. */
+s32 func_L39_004BCDE0(S_004BCDE0 *table, s32 key) {
+    s32 hash[4];
+    s32 *node;
 
-    self->fA0 = 0;
-    p = *func_L39_004BD178(self, a1, local);
-    if (p == 0) {
-        self->f90++;
+    /* Clear the error flag. The hit and miss counters are at 0x88 and 0x90. */
+    table->fA0 = 0;
+    node = *func_L39_004BD178(table, key, hash);
+    if (node == 0) {
+        table->f90++;
         return 0;
     }
-    self->f88++;
-    return *p;
+    table->f88++;
+    return *node;
 }
 /* localdecomp:end func_L39_004BCDE0 */
 
@@ -31,6 +33,7 @@ s32 func_L39_004BCDE0(S_004BCDE0 *self, s32 a1) {
  * types are typedefs that only appear after this function; all three are pointers. */
 extern void func_L39_004BCE40();
 
+/* lh_doall: Call func for each value of lh with a null context. */
 void func_L39_004BCE38(void *lh, void (*func)(void *, void *)) {
     func_L39_004BCE40(lh, func, (void *)0);
 }
@@ -48,15 +51,17 @@ typedef struct {
     int count;
 } Tab_4BCE40;
 
+/* lh_doall_arg: Walk tab backwards and pass each value and ctx to fn. Save the next link before
+ * the callback. */
 void func_L39_004BCE40(Tab_4BCE40 *tab, Fn_4BCE40 fn, void *ctx) {
     int i;
-    Node_4BCE40 *n;
+    Node_4BCE40 *node;
     for (i = tab->count - 1; i >= 0; i--) {
-        n = tab->buckets[i];
-        while (n != 0) {
-            void *v = n->value;
-            n = n->next;
-            fn(v, ctx);
+        node = tab->buckets[i];
+        while (node != 0) {
+            void *value = node->value;
+            node = node->next;
+            fn(value, ctx);
         }
     }
 }

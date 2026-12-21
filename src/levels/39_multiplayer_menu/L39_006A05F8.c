@@ -4,27 +4,27 @@
 typedef struct {
     s32 type;
     char text[0x34];
-    f32 x, y, w, h;
-} H_006A05F8;
+    f32 x, y, width, height;
+} ErrorDialogItem;
 
 typedef struct {
-    H_006A05F8 h;
+    ErrorDialogItem base;
     u8 pad48[8];
-} A_006A05F8;
+} ErrorDialogData;
 
 typedef struct {
-    H_006A05F8 h;
-    u8 b48;
+    ErrorDialogItem base;
+    u8 textMode;
     u8 pad49[0x407];
-} L_006A05F8;
+} ErrorDialogLabel;
 
 typedef struct {
-    H_006A05F8 h;
-    s32 x48;
-    s32 x4C;
+    ErrorDialogItem base;
+    s32 pageId;
+    s32 itemCount;
     void *items[8];
     u8 pad70[0x1D0 - 0x70];
-} D_006A05F8;
+} ErrorDialogPage;
 
 extern int D_L39_0047D628[];
 extern char D_00248568[];
@@ -33,72 +33,78 @@ extern void *func_00381FF0(s32);
 extern void func_L39_0068CD28(u8 *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 extern void func_L39_00689670(void *, void *);
 
-static __inline__ void lab_006A05F8(H_006A05F8 *t, void *text, f32 x, f32 y, f32 w, f32 h) {
-    t->type = 0;
-    func_L39_0068CD28((u8 *)t, text, x, y, w, h);
+/* lab_006A05F8: (item, text, x, y, width, height) Prepare the base item description. */
+static __inline__ void lab_006A05F8(ErrorDialogItem *item, void *text, f32 x, f32 y, f32 width, f32 height) {
+    item->type = 0;
+    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
 }
 
-static __inline__ void A_init_006A05F8(A_006A05F8 *t, void *text, f32 x, f32 y, f32 w, f32 h) {
-    lab_006A05F8(&t->h, text, x, y, w, h);
-    t->h.type = 1;
+/* A_init_006A05F8: (item, text, x, y, width, height) Prepare the label description. */
+static __inline__ void A_init_006A05F8(ErrorDialogData *item, void *text, f32 x, f32 y, f32 width, f32 height) {
+    lab_006A05F8(&item->base, text, x, y, width, height);
+    item->base.type = 1;
 }
 
-static __inline__ void L_init_006A05F8(L_006A05F8 *t, void *text, f32 x, f32 y, f32 w, f32 h) {
-    lab_006A05F8(&t->h, text, x, y, w, h);
-    t->h.type = 9;
-    t->b48 = 0;
+/* L_init_006A05F8: (item, text, x, y, width, height) Prepare the text panel description. */
+static __inline__ void L_init_006A05F8(ErrorDialogLabel *item, void *text, f32 x, f32 y, f32 width, f32 height) {
+    lab_006A05F8(&item->base, text, x, y, width, height);
+    item->base.type = 9;
+    item->textMode = 0;
 }
 
-static __inline__ void D_init_006A05F8(D_006A05F8 *t) {
-    lab_006A05F8(&t->h, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    t->x48 = 0x2E;
-    t->x4C = 0;
-    t->h.x = 0;
-    t->h.y = 0;
-    t->h.w = 1.0f;
-    t->h.h = 1.0f;
+/* D_init_006A05F8: (page) Prepare the page description. */
+static __inline__ void D_init_006A05F8(ErrorDialogPage *page) {
+    lab_006A05F8(&page->base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    page->pageId = 0x2E;
+    page->itemCount = 0;
+    page->base.x = 0;
+    page->base.y = 0;
+    page->base.width = 1.0f;
+    page->base.height = 1.0f;
 }
 
-void *func_L39_006A05F8(s32 arg) {
-    u8 *self = (u8 *)arg;
-    A_006A05F8 title;
-    L_006A05F8 list;
-    A_006A05F8 i1, i2, i3, i4, i5, i6;
-    D_006A05F8 d;
+/* mp_error_dialog_init: (storage) Screen 14 (error dialog). Build the title, message and button
+ * row and invalidate the seven element ids. Return the initialized screen. */
+void *func_L39_006A05F8(s32 storage) {
+    u8 *screen = (u8 *)storage;
+    ErrorDialogData title;
+    ErrorDialogLabel list;
+    ErrorDialogData yes, no, ok, cancel, retry, lastButton;
+    ErrorDialogPage page;
 
-    func_L39_00688388(self);
-    *(u8 **)(self + 0x2A4) = self + 0x2D0;
-    *(int **)(self + 0x60) = D_L39_0047D628;
+    func_L39_00688388(screen);
+    *(u8 **)(screen + 0x2A4) = screen + 0x2D0;
+    *(int **)(screen + 0x60) = D_L39_0047D628;
 
     A_init_006A05F8(&title, func_00381FF0(0xFDE), 0.5f, 0.41f, 1.0f, 1.0f);
     L_init_006A05F8(&list, D_00248568, 0.5f, 0.49f, 0.44f, 0.2f);
-    A_init_006A05F8(&i1, func_00381FF0(0x102B), 0.4f, 0.6f, 0.6f, 0.05f);
-    A_init_006A05F8(&i2, func_00381FF0(0x102C), 0.6f, 0.6f, 0.6f, 0.05f);
-    A_init_006A05F8(&i3, func_00381FF0(0x102D), 0.5f, 0.6f, 0.6f, 0.05f);
-    A_init_006A05F8(&i4, func_00381FF0(0x102E), 0.6f, 0.6f, 0.6f, 0.05f);
-    A_init_006A05F8(&i5, func_00381FF0(0x102F), 0.36f, 0.6f, 0.6f, 0.05f);
-    A_init_006A05F8(&i6, func_00381FF0(0xF5F), 0.6f, 0.6f, 0.6f, 0.05f);
-    D_init_006A05F8(&d);
-    *(s32 *)(self + 0x2A8) = 0;
-    d.x4C = 8;
-    d.items[0] = &title;
-    d.items[1] = &list;
-    d.items[2] = &i1;
-    d.items[3] = &i2;
-    d.items[4] = &i3;
-    d.items[5] = &i4;
-    d.items[6] = &i5;
-    d.items[7] = &i6;
-    func_L39_00689670(self, &d);
-    *(s32 *)(self + 0x2B0) = -1;
-    *(s32 *)(self + 0x2B4) = -1;
-    *(s32 *)(self + 0x2B8) = -1;
-    *(s32 *)(self + 0x2BC) = -1;
-    *(s32 *)(self + 0x2C4) = -1;
-    *(s32 *)(self + 0x2C8) = -1;
-    *(s32 *)(self + 0x2C0) = -1;
-    *(u8 *)(self + 0x2CC) = 0;
-    return self;
+    A_init_006A05F8(&yes, func_00381FF0(0x102B), 0.4f, 0.6f, 0.6f, 0.05f);
+    A_init_006A05F8(&no, func_00381FF0(0x102C), 0.6f, 0.6f, 0.6f, 0.05f);
+    A_init_006A05F8(&ok, func_00381FF0(0x102D), 0.5f, 0.6f, 0.6f, 0.05f);
+    A_init_006A05F8(&cancel, func_00381FF0(0x102E), 0.6f, 0.6f, 0.6f, 0.05f);
+    A_init_006A05F8(&retry, func_00381FF0(0x102F), 0.36f, 0.6f, 0.6f, 0.05f);
+    A_init_006A05F8(&lastButton, func_00381FF0(0xF5F), 0.6f, 0.6f, 0.6f, 0.05f);
+    D_init_006A05F8(&page);
+    *(s32 *)(screen + 0x2A8) = 0;
+    page.itemCount = 8;
+    page.items[0] = &title;
+    page.items[1] = &list;
+    page.items[2] = &yes;
+    page.items[3] = &no;
+    page.items[4] = &ok;
+    page.items[5] = &cancel;
+    page.items[6] = &retry;
+    page.items[7] = &lastButton;
+    func_L39_00689670(screen, &page);
+    *(s32 *)(screen + 0x2B0) = -1;
+    *(s32 *)(screen + 0x2B4) = -1;
+    *(s32 *)(screen + 0x2B8) = -1;
+    *(s32 *)(screen + 0x2BC) = -1;
+    *(s32 *)(screen + 0x2C4) = -1;
+    *(s32 *)(screen + 0x2C8) = -1;
+    *(s32 *)(screen + 0x2C0) = -1;
+    *(u8 *)(screen + 0x2CC) = 0;
+    return screen;
 }
 /* localdecomp:end func_L39_006A05F8 */
 

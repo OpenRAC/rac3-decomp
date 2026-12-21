@@ -1,6 +1,13 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_0068D808 */
+/*
+ * mp_announcements_screen_init: Constructor of the ANNOUNCEMENTS screen (screen 2, vtable
+ * D_L39_0047C620). Runs the menu base constructor, sets the vtable and arena (after the
+ * 0x778-byte object) and builds two items: an image (kind 4, image index from
+ * func_L39_005B43C8(0x1B, 0x20)) and a list box (kind 5, 8 visible rows of the announcement
+ * text 0x1020, no clipping). They become widgets through mp_menu_build_items.
+ */
 typedef struct {
     s32 type;
     u8 text[0x34];
@@ -48,51 +55,51 @@ static __inline__ void label_init_0068D808(Label_0068D808 *l, u8 *text, f32 r, f
     func_L39_0068CD28((u8 *)l, (s32)text, r, g, b, a);
 }
 
-void *func_L39_0068D808(u8 *self) {
-    S1_0068D808 s1;
-    S2_0068D808 s2;
-    S3_0068D808 s3;
-    S2_0068D808 *q;
-    S3_0068D808 *p;
-    s32 r1;
+void *func_L39_0068D808(u8 *menu) {
+    S1_0068D808 image_item;
+    S2_0068D808 list_item;
+    S3_0068D808 item_table;
+    S2_0068D808 *list;
+    S3_0068D808 *table;
+    s32 image;
     s32 r2;
-    s32 n = 8;
-    s32 m = -1;
+    s32 rows = 8;
+    s32 first_row = -1;
 
-    func_L39_00688388(self);
-    *(void **)(self + 0x60) = D_L39_0047C620;
-    *(void **)(self + 0x2A4) = self + 0x778;
-    r1 = func_L39_005B43C8(0x1B, 0x20);
-    label_init_0068D808(&s1.base, D_L39_00247C20, 0.5f, 0.27f, 0.8f, 0.25f);
-    s1.base.type = 4;
-    s1.f4C = r1;
-    s1.f48 = 0;
+    func_L39_00688388(menu);
+    *(void **)(menu + 0x60) = D_L39_0047C620;
+    *(void **)(menu + 0x2A4) = menu + 0x778;
+    image = func_L39_005B43C8(0x1B, 0x20);
+    label_init_0068D808(&image_item.base, D_L39_00247C20, 0.5f, 0.27f, 0.8f, 0.25f);
+    image_item.base.type = 4;
+    image_item.f4C = image;
+    image_item.f48 = 0;
     r2 = func_00381FF0(0x1020);
-    q = &s2;
-    s2.base.type = 0;
-    func_L39_0068CD28((u8 *)q, (s32)D_L39_00247C28, 0.5f, 0.635f, 0.78f, 0.37f);
-    s2.base.type = 5;
-    s2.f50 = r2;
-    s2.f48 = 0;
-    s2.f4C = 0;
-    q->f54 = n;
-    s2.f58 = 0;
-    s2.f5C = 0;
-    q->f60 = m;
-    s2.f64 = 0;
-    p = &s3;
-    label_init_0068D808(&p->base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    p->f48 = 0x2E;
-    s3.f4C = 0;
-    s3.base.color[0] = 0.0f;
-    s3.base.color[1] = 0.0f;
-    p->base.color[2] = 1.0f;
-    p->base.color[3] = 1.0f;
-    s3.f54 = q;
-    s3.f4C = 2;
-    s3.f50 = &s1;
-    func_L39_00689670(self, p);
-    return self;
+    list = &list_item;
+    list_item.base.type = 0;
+    func_L39_0068CD28((u8 *)list, (s32)D_L39_00247C28, 0.5f, 0.635f, 0.78f, 0.37f);
+    list_item.base.type = 5;
+    list_item.f50 = r2;
+    list_item.f48 = 0;
+    list_item.f4C = 0;
+    list->f54 = rows;
+    list_item.f58 = 0;
+    list_item.f5C = 0;
+    list->f60 = first_row;
+    list_item.f64 = 0;
+    table = &item_table;
+    label_init_0068D808(&table->base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    table->f48 = 0x2E;
+    item_table.f4C = 0;
+    item_table.base.color[0] = 0.0f;
+    item_table.base.color[1] = 0.0f;
+    table->base.color[2] = 1.0f;
+    table->base.color[3] = 1.0f;
+    item_table.f54 = list;
+    item_table.f4C = 2;
+    item_table.f50 = &image_item;
+    func_L39_00689670(menu, table);
+    return menu;
 }
 /* localdecomp:end func_L39_0068D808 */
 

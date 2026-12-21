@@ -1,46 +1,46 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_006C8F58 */
-typedef struct S_006C8F58_obj S_006C8F58_obj;
+typedef struct ClanInvitesWidget ClanInvitesWidget;
 typedef struct {
-    char *s[2];
-} S_006C8F58_two;
+    char *labels[2];
+} ClanInvitesLabelsRef;
 
 
 typedef struct {
     char pad0[0x1C];
-    void (*m1C)(S_006C8F58_obj *, s32, s32);
+    void (*setState)(ClanInvitesWidget *, s32, s32);
     char pad20[0x20];
-    void (*m40)(S_006C8F58_obj *, s32);
-    void (*m44)(S_006C8F58_obj *, s32, f32, f32);
+    void (*setFont)(ClanInvitesWidget *, s32);
+    void (*setTextOffset)(ClanInvitesWidget *, s32, f32, f32);
     char pad48[0x4];
-    void (*m4C)(S_006C8F58_obj *, s32, s32);
+    void (*setFlags)(ClanInvitesWidget *, s32, s32);
     char pad50[0x1C];
-    s32 (*m6C)(S_006C8F58_obj *, s32, char **);
+    s32 (*setChoices)(ClanInvitesWidget *, s32, char **);
     char pad70[0x14];
-    void (*m84)(S_006C8F58_obj *, s32);
+    void (*setListMode)(ClanInvitesWidget *, s32);
     char pad88[0x8];
-    void (*m90)(S_006C8F58_obj *, f32);
-    void (*m94)(S_006C8F58_obj *, f32);
+    void (*setRowHeight)(ClanInvitesWidget *, f32);
+    void (*setScale)(ClanInvitesWidget *, f32);
     char pad98[0x4C];
-    void (*mE4)(S_006C8F58_obj *, f32);
-} S_006C8F58_vt;
+    void (*setListWidth)(ClanInvitesWidget *, f32);
+} ClanInvitesWidgetMethods;
 
-struct S_006C8F58_obj {
+struct ClanInvitesWidget {
     char pad[0x60];
-    S_006C8F58_vt *vt;
+    ClanInvitesWidgetMethods *methods;
 };
 
 typedef struct {
     char pad0[0x110];
-    S_006C8F58_obj *f110;
-    S_006C8F58_obj *f114;
-    S_006C8F58_obj *f118[3];
+    ClanInvitesWidget *invites;
+    ClanInvitesWidget *buddies;
+    ClanInvitesWidget *commands[3];
     char pad124[0x184];
-    u8 f2A8;
+    u8 requestInvites;
     char pad2A9[0x10B];
-    u8 f3B4;
-} S_006C8F58_self;
+    u8 requestBuddies;
+} ClanInvitesScreen;
 
 extern char D_L39_002498D0[];
 char *func_00381FF0(s32);
@@ -53,54 +53,56 @@ void func_L39_0068A7B8(void *, s32, f32, f32, f32, f32, u32);
 void func_L39_0068AAB8(void *);
 s32 func_L39_0068B2F8(void *, s32, s32);
 
-void func_L39_006C8F58(S_006C8F58_self *self)
+/* mp_clan_invites_open: (screen) Screen 10 (Clan Invitations). Prepare the two disabled lists,
+ * mark both for refresh and focus the name prompt. */
+void func_L39_006C8F58(ClanInvitesScreen *screen)
 {
-    S_006C8F58_two q;
-    S_006C8F58_two p;
-    S_006C8F58_two p2;
-    S_006C8F58_obj **objs;
+    ClanInvitesLabelsRef choices;
+    ClanInvitesLabelsRef inviteLabels;
+    ClanInvitesLabelsRef buddyLabels;
+    ClanInvitesWidget **items;
     s32 i;
 
-    objs = self->f118;
+    items = screen->commands;
     func_L39_0067F100(0x2B0000);
     func_L39_0068A9B8(0);
-    func_L39_00689D28(self, func_00381FF0(0x124));
-    func_L39_00689DB8(self, func_00381FF0(0xCD5));
-    func_L39_0068A6D0(self, 0, 0.291f, 0.297f, 0.402f, 0.315f, 0x332299DE);
-    func_L39_0068A6D0(self, 1, 0.291f, 0.623f, 0.402f, 0.315f, 0x332299DE);
-    func_L39_0068A6D0(self, 2, 0.291f, 0.825f, 0.402f, 0.07f, 0x332299DE);
-    func_L39_0068A6D0(self, 3, 0.706f, 0.5f, 0.41f, 0.72f, 0x332299DE);
-    func_L39_0068A7B8(self, 0, 0.291f, 0.1945f, 0.245f, 0.38200003f, 0x332299DE);
-    func_L39_0068A7B8(self, 1, 0.291f, 0.5205f, 0.245f, 0.38200003f, 0x332299DE);
-    func_L39_0068AAB8(self);
-    p.s[0] = D_L39_002498D0;
-    p.s[1] = func_00381FF0(0x100F);
-    q = p;
-    self->f110->vt->m6C(self->f110, 2, q.s);
-    self->f110->vt->mE4(self->f110, 0.35476002f);
-    self->f110->vt->m94(self->f110, 0.85f);
-    self->f110->vt->m1C(self->f110, 2, 0);
-    self->f110->vt->m84(self->f110, 1);
-    self->f110->vt->m40(self->f110, 1);
-    self->f110->vt->m90(self->f110, 0.049000002f);
-    p2.s[0] = D_L39_002498D0;
-    p2.s[1] = func_00381FF0(0x100C);
-    q = p2;
-    self->f114->vt->m6C(self->f114, 2, q.s);
-    self->f114->vt->mE4(self->f114, 0.35476002f);
-    self->f114->vt->m94(self->f114, 0.85f);
-    self->f114->vt->m1C(self->f114, 2, 0);
-    self->f114->vt->m84(self->f114, 1);
-    self->f114->vt->m40(self->f114, 1);
-    self->f114->vt->m90(self->f114, 0.049000002f);
+    func_L39_00689D28(screen, func_00381FF0(0x124));
+    func_L39_00689DB8(screen, func_00381FF0(0xCD5));
+    func_L39_0068A6D0(screen, 0, 0.291f, 0.297f, 0.402f, 0.315f, 0x332299DE);
+    func_L39_0068A6D0(screen, 1, 0.291f, 0.623f, 0.402f, 0.315f, 0x332299DE);
+    func_L39_0068A6D0(screen, 2, 0.291f, 0.825f, 0.402f, 0.07f, 0x332299DE);
+    func_L39_0068A6D0(screen, 3, 0.706f, 0.5f, 0.41f, 0.72f, 0x332299DE);
+    func_L39_0068A7B8(screen, 0, 0.291f, 0.1945f, 0.245f, 0.38200003f, 0x332299DE);
+    func_L39_0068A7B8(screen, 1, 0.291f, 0.5205f, 0.245f, 0.38200003f, 0x332299DE);
+    func_L39_0068AAB8(screen);
+    inviteLabels.labels[0] = D_L39_002498D0;
+    inviteLabels.labels[1] = func_00381FF0(0x100F);
+    choices = inviteLabels;
+    screen->invites->methods->setChoices(screen->invites, 2, choices.labels);
+    screen->invites->methods->setListWidth(screen->invites, 0.35476002f);
+    screen->invites->methods->setScale(screen->invites, 0.85f);
+    screen->invites->methods->setState(screen->invites, 2, 0);
+    screen->invites->methods->setListMode(screen->invites, 1);
+    screen->invites->methods->setFont(screen->invites, 1);
+    screen->invites->methods->setRowHeight(screen->invites, 0.049000002f);
+    buddyLabels.labels[0] = D_L39_002498D0;
+    buddyLabels.labels[1] = func_00381FF0(0x100C);
+    choices = buddyLabels;
+    screen->buddies->methods->setChoices(screen->buddies, 2, choices.labels);
+    screen->buddies->methods->setListWidth(screen->buddies, 0.35476002f);
+    screen->buddies->methods->setScale(screen->buddies, 0.85f);
+    screen->buddies->methods->setState(screen->buddies, 2, 0);
+    screen->buddies->methods->setListMode(screen->buddies, 1);
+    screen->buddies->methods->setFont(screen->buddies, 1);
+    screen->buddies->methods->setRowHeight(screen->buddies, 0.049000002f);
     for (i = 2; i >= 0; i--) {
-        (*objs)->vt->m1C(*objs, 3, 0);
-        (*objs)->vt->m4C(*objs, 0x40, 1);
-        (*objs)->vt->m44(*objs, 1, 0.382f, 0.0f);
-        objs++;
+        (*items)->methods->setState(*items, 3, 0);
+        (*items)->methods->setFlags(*items, 0x40, 1);
+        (*items)->methods->setTextOffset(*items, 1, 0.382f, 0.0f);
+        items++;
     }
-    self->f2A8 = 1;
-    self->f3B4 = 1;
-    func_L39_0068B2F8(self, 4, 0);
+    screen->requestInvites = 1;
+    screen->requestBuddies = 1;
+    func_L39_0068B2F8(screen, 4, 0);
 }
 /* localdecomp:end func_L39_006C8F58 */

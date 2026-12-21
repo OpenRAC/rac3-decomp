@@ -15,28 +15,30 @@ extern void *func_L39_004BEED8(s32);
 extern void func_L39_004EB8B0(void *, void *, s32);
 extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
-s32 func_L39_004EBE78(u8 *a0) {
-    void *out[2];
-    s32 n;
-    void *p;
+/* ssl3_setup_key_block: Resolve the session cipher and allocate key material for both directions
+ * of ssl if absent. Return 1 on success or zero on failure. */
+s32 func_L39_004EBE78(u8 *ssl) {
+    void *methods[2];
+    s32 length;
+    void *block;
 
-    if (*(s32 *)(*(u8 **)(a0 + 0x54) + 0x184) != 0) {
+    if (*(s32 *)(*(u8 **)(ssl + 0x54) + 0x184) != 0) {
         return 1;
     }
-    if (func_L39_004CA3D0(*(void **)(*(u8 **)(a0 + 0xB0) + 0xAC), &out[0], &out[1]) == 0) {
+    if (func_L39_004CA3D0(*(void **)(*(u8 **)(ssl + 0xB0) + 0xAC), &methods[0], &methods[1]) == 0) {
         func_L39_004BC6C8(0x14, 0x9E, 0x8A, 0, 0);
         return 0;
     }
-    *(void **)(*(u8 **)(a0 + 0x54) + 0x18C) = out[0];
-    *(void **)(*(u8 **)(a0 + 0x54) + 0x190) = out[1];
-    n = func_L39_004DE8F8(out[0]) + func_L01_00494120(out[1]) + func_L01_004CC758(out[0]);
-    n = n * 2 + 1;
-    func_L39_004EBF88(a0);
-    p = func_L39_004BEED8(n);
-    if (p != 0) {
-        *(s32 *)(*(u8 **)(a0 + 0x54) + 0x184) = n;
-        *(void **)(*(u8 **)(a0 + 0x54) + 0x188) = p;
-        func_L39_004EB8B0(a0, p, n);
+    *(void **)(*(u8 **)(ssl + 0x54) + 0x18C) = methods[0];
+    *(void **)(*(u8 **)(ssl + 0x54) + 0x190) = methods[1];
+    length = func_L39_004DE8F8(methods[0]) + func_L01_00494120(methods[1]) + func_L01_004CC758(methods[0]);
+    length = length * 2 + 1;
+    func_L39_004EBF88(ssl);
+    block = func_L39_004BEED8(length);
+    if (block != 0) {
+        *(s32 *)(*(u8 **)(ssl + 0x54) + 0x184) = length;
+        *(void **)(*(u8 **)(ssl + 0x54) + 0x188) = block;
+        func_L39_004EB8B0(ssl, block, length);
         return 1;
     }
     func_L39_004BC6C8(0x14, 0x9E, 0x21, 0, 0);
@@ -48,15 +50,17 @@ s32 func_L39_004EBE78(u8 *a0) {
 extern void *func_11D534(void *, s32, u32);
 extern void func_L39_004BEF28(void *);
 
-void func_L39_004EBF88(void *arg0) {
-    u8 *a0 = arg0;
+/* ssl3_cleanup_key_block: Wipe and free the temporary key block of connection and reset its
+ * length. */
+void func_L39_004EBF88(void *connection) {
+    u8 *ssl = connection;
 
-    if (*(void **)(*(u8 **)(a0 + 0x54) + 0x188) != 0) {
-        func_11D534(*(void **)(*(u8 **)(a0 + 0x54) + 0x188), 0, *(u32 *)(*(u8 **)(a0 + 0x54) + 0x184));
-        func_L39_004BEF28(*(void **)(*(u8 **)(a0 + 0x54) + 0x188));
-        *(void **)(*(u8 **)(a0 + 0x54) + 0x188) = 0;
+    if (*(void **)(*(u8 **)(ssl + 0x54) + 0x188) != 0) {
+        func_11D534(*(void **)(*(u8 **)(ssl + 0x54) + 0x188), 0, *(u32 *)(*(u8 **)(ssl + 0x54) + 0x184));
+        func_L39_004BEF28(*(void **)(*(u8 **)(ssl + 0x54) + 0x188));
+        *(void **)(*(u8 **)(ssl + 0x54) + 0x188) = 0;
     }
-    *(u32 *)(*(u8 **)(a0 + 0x54) + 0x184) = 0;
+    *(u32 *)(*(u8 **)(ssl + 0x54) + 0x184) = 0;
 }
 /* localdecomp:end func_L39_004EBF88 */
 
@@ -77,47 +81,49 @@ typedef struct Rec_004EBFE0 {
 } Rec_004EBFE0;
 
 /* OpenSSL's ssl3_enc */
-s32 func_L39_004EBFE0(u8 *s, s32 send) {
-    Rec_004EBFE0 *rec;
-    void *ds;
-    u64 l;
-    s32 bs, i;
-    void *enc;
+/* ssl3_enc: Encrypt for send or decrypt the incoming record on ssl. Copy directly before cipher
+ * activation. Return 1 on success or zero for an invalid padding length. */
+s32 func_L39_004EBFE0(u8 *ssl, s32 send) {
+    Rec_004EBFE0 *record;
+    void *ctx;
+    u64 length;
+    s32 block_size, padding;
+    void *cipher;
 
     if (send) {
-        ds = *(void **)(s + 0x7C);
-        rec = (Rec_004EBFE0 *)(*(u8 **)(s + 0x54) + 0xCC);
+        ctx = *(void **)(ssl + 0x7C);
+        record = (Rec_004EBFE0 *)(*(u8 **)(ssl + 0x54) + 0xCC);
     } else {
-        ds = *(void **)(s + 0x70);
-        rec = (Rec_004EBFE0 *)(*(u8 **)(s + 0x54) + 0xB4);
+        ctx = *(void **)(ssl + 0x70);
+        record = (Rec_004EBFE0 *)(*(u8 **)(ssl + 0x54) + 0xB4);
     }
-    if (ds == 0) {
-        enc = 0;
+    if (ctx == 0) {
+        cipher = 0;
     } else {
-        enc = func_L39_00505060(ds);
+        cipher = func_L39_00505060(ctx);
     }
 
-    if (*(void **)(s + 0xB0) == 0 || ds == 0 || enc == 0) {
-        func_11D380(rec->data, rec->input, rec->length);
-        rec->input = rec->data;
+    if (*(void **)(ssl + 0xB0) == 0 || ctx == 0 || cipher == 0) {
+        func_11D380(record->data, record->input, record->length);
+        record->input = record->data;
     } else {
-        l = rec->length;
-        bs = func_L39_004DE908(ds);
-        if (bs != 1 && send) {
-            i = bs - ((s32)l % bs);
-            l += i;
-            rec->length += i;
-            rec->input[l - 1] = i - 1;
+        length = record->length;
+        block_size = func_L39_004DE908(ctx);
+        if (block_size != 1 && send) {
+            padding = block_size - ((s32)length % block_size);
+            length += padding;
+            record->length += padding;
+            record->input[length - 1] = padding - 1;
         }
-        func_L39_00504A30(ds, rec->data, rec->input, l);
-        if (bs != 1 && !send) {
-            i = rec->data[l - 1] + 1;
-            if (i > bs) {
+        func_L39_00504A30(ctx, record->data, record->input, length);
+        if (block_size != 1 && !send) {
+            padding = record->data[length - 1] + 1;
+            if (padding > block_size) {
                 func_L39_004BC6C8(0x14, 0x86, 0x81, 0, 0);
-                func_L39_004C9F50(s, 2, 0x33);
+                func_L39_004C9F50(ssl, 2, 0x33);
                 return 0;
             }
-            rec->length -= i;
+            record->length -= padding;
         }
     }
     return 1;

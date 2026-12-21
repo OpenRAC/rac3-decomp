@@ -1,6 +1,13 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_0068C718 */
+/*
+ * mp_profiles_screen_layout: Lays out the PROFILES screen (screen 0) when it opens: places the
+ * frame panels and the profile name field and, through the separators (func_L39_0068A4A8), the
+ * six profile rows (each with its position, size, flags 0x40 and alignment 3, 3, stepped down
+ * by a fixed pitch). It shows the cursor hint only when the player is not signed in (D_001A5CD0
+ * +0x174 is 0).
+ */
 typedef struct O_0068C718 O_0068C718;
 typedef struct {
     u8 pad0[0x1C];
@@ -29,7 +36,7 @@ typedef struct {
     s32 f;
 } B_0068C718;
 typedef struct {
-    f32 x, y, w, h;
+    f32 x, row_y, w, h;
     s32 pad;
     f32 step;
 } C_0068C718;
@@ -46,40 +53,49 @@ extern void func_L39_0068A4A8(void *, s32, s32, s32, f32, f32, f32, f32);
 extern void func_L39_00689B58(void);
 extern void func_L39_00689B80(void);
 
-void func_L39_0068C718(void *arg0)
+void func_L39_0068C718(void *menu)
 {
-    O_0068C718 **objs = (O_0068C718 **)((u8 *)arg0 + 0x110);
-    f32 y;
-    s32 i;
-    s32 n;
+    O_0068C718 **widgets = (O_0068C718 **)((u8 *)menu + 0x110);
+    f32 row_y;
+    s32 row;
+    s32 next;
 
-    func_L39_0068A6D0(arg0, 0, D_L39_004AE2F0.a, D_L39_004AE2F0.b, D_L39_004AE2F0.c, D_L39_004AE2F0.d, D_L39_004AE2F0.e);
-    objs[0]->vt->setPos(objs[0], D_L39_004AE308[0], D_L39_004AE308[1]);
-    objs[0]->vt->setSize(objs[0], D_L39_004AE308[2], D_L39_004AE308[3]);
-    objs[0]->vt->setFlags(objs[0], 1, 0);
-    func_L39_0068A6D0(arg0, 1, D_L39_004AE320.a, D_L39_004AE320.b, D_L39_004AE320.c, D_L39_004AE320.d, D_L39_004AE320.e);
-    ((void (*)(void *, s32, s32, f32, f32, f32, f32, s32))func_L39_0068A4A8)(arg0, 0, D_L39_004AE338.a, D_L39_004AE338.b, D_L39_004AE338.c, D_L39_004AE338.d, D_L39_004AE338.e, D_L39_004AE338.f);
-    y = D_L39_004AE350.y;
-    i = 0;
+    func_L39_0068A6D0(menu, 0, D_L39_004AE2F0.a, D_L39_004AE2F0.b, D_L39_004AE2F0.c, D_L39_004AE2F0.d, D_L39_004AE2F0.e);
+    widgets[0]->vt->setPos(widgets[0], D_L39_004AE308[0], D_L39_004AE308[1]);
+    widgets[0]->vt->setSize(widgets[0], D_L39_004AE308[2], D_L39_004AE308[3]);
+    widgets[0]->vt->setFlags(widgets[0], 1, 0);
+    func_L39_0068A6D0(menu, 1, D_L39_004AE320.a, D_L39_004AE320.b, D_L39_004AE320.c, D_L39_004AE320.d, D_L39_004AE320.e);
+    ((void (*)(void *, s32, s32, f32, f32, f32, f32, s32))func_L39_0068A4A8)(menu, 0, D_L39_004AE338.a, D_L39_004AE338.b, D_L39_004AE338.c, D_L39_004AE338.d, D_L39_004AE338.e, D_L39_004AE338.f);
+    row_y = D_L39_004AE350.row_y;
+    row = 0;
     do {
-        n = i + 1;
-        (*(O_0068C718 **)((u8 *)objs + (n << 2)))->vt->setPos((*(O_0068C718 **)((u8 *)objs + (n << 2))), D_L39_004AE350.x, y);
-        (*(O_0068C718 **)((u8 *)objs + (n << 2)))->vt->setSize((*(O_0068C718 **)((u8 *)objs + (n << 2))), D_L39_004AE350.w, D_L39_004AE350.h);
-        (*(O_0068C718 **)((u8 *)objs + (n << 2)))->vt->f40((*(O_0068C718 **)((u8 *)objs + (n << 2))), 1);
-        (*(O_0068C718 **)((u8 *)objs + (n << 2)))->vt->f4C((*(O_0068C718 **)((u8 *)objs + (n << 2))), 0x40, 1);
-        (*(O_0068C718 **)((u8 *)objs + (n << 2)))->vt->f48((*(O_0068C718 **)((u8 *)objs + (n << 2))), 3, 3);
-        y += D_L39_004AE350.step;
-        i = n;
-    } while (i < 6);
+        next = row + 1;
+        (*(O_0068C718 **)((u8 *)widgets + (next << 2)))->vt->setPos((*(O_0068C718 **)((u8 *)widgets + (next << 2))), D_L39_004AE350.x, row_y);
+        (*(O_0068C718 **)((u8 *)widgets + (next << 2)))->vt->setSize((*(O_0068C718 **)((u8 *)widgets + (next << 2))), D_L39_004AE350.w, D_L39_004AE350.h);
+        (*(O_0068C718 **)((u8 *)widgets + (next << 2)))->vt->f40((*(O_0068C718 **)((u8 *)widgets + (next << 2))), 1);
+        (*(O_0068C718 **)((u8 *)widgets + (next << 2)))->vt->f4C((*(O_0068C718 **)((u8 *)widgets + (next << 2))), 0x40, 1);
+        (*(O_0068C718 **)((u8 *)widgets + (next << 2)))->vt->f48((*(O_0068C718 **)((u8 *)widgets + (next << 2))), 3, 3);
+        row_y += D_L39_004AE350.step;
+        row = next;
+    } while (row < 6);
     if (D_L39_001A5CD0[0x174 / 4] == 0) {
-        ((void (*)(void *, f32, f32))func_L39_00689B58)(arg0, D_L39_004AE388[0], D_L39_004AE388[1]);
+        ((void (*)(void *, f32, f32))func_L39_00689B58)(menu, D_L39_004AE388[0], D_L39_004AE388[1]);
     } else {
-        ((void (*)(void *))func_L39_00689B80)(arg0);
+        ((void (*)(void *))func_L39_00689B80)(menu);
     }
 }
 /* localdecomp:end func_L39_0068C718 */
 
 /* localdecomp:start func_L39_0068C918 */
+/*
+ * mp_profiles_screen_refresh: Per-frame refresh of the PROFILES screen (screen 0). It sets the
+ * footer text 0x185C when there is no stored login, runs func_L39_00195010 while the account is
+ * not signed in, then fills the six rows from the stored profiles (D_001FC6B0, 0x1F0 bytes
+ * each): an active profile shows its key text and is selectable, an empty one is greyed. If
+ * fewer than six exist the next row becomes the new-profile entry (text 0x10C8, grey
+ * 0x80CCCCCC). The highlight is placed on the selected row with an end-piece mode that depends
+ * on whether it is the first, the last, or in between.
+ */
 typedef struct O_0068C918 O_0068C918;
 typedef struct {
     u8 pad0[0x1C];
@@ -131,59 +147,64 @@ typedef struct {
     u8 pad0[0x110];
     O_0068C918 *objs[7];
     u8 pad12C[0x290 - 0x12C];
-    s32 sel;
+    s32 selected;
     u8 pad294[0x334 - 0x294];
-    s32 count;
+    s32 profile_count;
 } P_0068C918;
 
-void func_L39_0068C918(P_0068C918 *arg0)
+void func_L39_0068C918(P_0068C918 *menu)
 {
-    u8 buf[0x20];
+    u8 name[0x20];
     f32 x, y;
-    s32 i;
-    s32 sel;
+    s32 row;
+    s32 selected;
     s32 mode;
 
     if (D_L39_001A5E44 == 0) {
-        func_L39_00689E58(arg0, func_00381FF0(0x185C), 0x706EC8FF, 1.0f, 1.0f);
+        func_L39_00689E58(menu, func_00381FF0(0x185C), 0x706EC8FF, 1.0f, 1.0f);
     }
     if (D_L39_001A43E0.state != 2 || (D_L39_001A43E0.f15C < 3 && D_L39_001A43E0.f164 < 0 && D_L39_002403F8 != 1)) {
         func_L39_00195010();
     }
-    arg0->count = 0;
-    for (i = 0; i < 6; i++) {
-        if ((&D_001FC6B0_0068C918[i])->active == 1) {
-            arg0->objs[i + 1]->vt->setFlags(arg0->objs[i + 1], 3, 0);
-            func_00120048(buf, D_L39_00247B20_0068C918, D_001FC6B0_0068C918[i].key);
-            arg0->objs[i + 1]->vt->setText(arg0->objs[i + 1], buf);
-            (arg0->count)++;
+    menu->profile_count = 0;
+    for (row = 0; row < 6; row++) {
+        if ((&D_001FC6B0_0068C918[row])->active == 1) {
+            menu->objs[row + 1]->vt->setFlags(menu->objs[row + 1], 3, 0);
+            func_00120048(name, D_L39_00247B20_0068C918, D_001FC6B0_0068C918[row].key);
+            menu->objs[row + 1]->vt->setText(menu->objs[row + 1], name);
+            (menu->profile_count)++;
         } else {
-            arg0->objs[i + 1]->vt->setFlags(arg0->objs[i + 1], 0, 0);
+            menu->objs[row + 1]->vt->setFlags(menu->objs[row + 1], 0, 0);
         }
     }
-    if (arg0->count < 6) {
-        arg0->objs[arg0->count + 1]->vt->setText(arg0->objs[arg0->count + 1], func_00381FF0(0x10C8));
-        arg0->objs[arg0->count + 1]->vt->setFlags(arg0->objs[arg0->count + 1], 3, 0);
-        arg0->objs[arg0->count + 1]->vt->setColor(arg0->objs[arg0->count + 1], 0x80CCCCCC);
+    if (menu->profile_count < 6) {
+        menu->objs[menu->profile_count + 1]->vt->setText(menu->objs[menu->profile_count + 1], func_00381FF0(0x10C8));
+        menu->objs[menu->profile_count + 1]->vt->setFlags(menu->objs[menu->profile_count + 1], 3, 0);
+        menu->objs[menu->profile_count + 1]->vt->setColor(menu->objs[menu->profile_count + 1], 0x80CCCCCC);
     }
     mode = 0;
-    sel = arg0->sel;
-    if (arg0->count > 0) {
-        if (sel == 0) {
+    selected = menu->selected;
+    if (menu->profile_count > 0) {
+        if (selected == 0) {
             mode = 2;
-        } else if (arg0->count == sel || sel == 5) {
+        } else if (menu->profile_count == selected || selected == 5) {
             mode = 1;
         } else {
             mode = 3;
         }
     }
-    arg0->objs[sel]->vt->getPos(arg0->objs[sel], &x, &y);
-    func_L39_00689F00(arg0, mode, 3, 3, x + D_L39_004AE368.x, y + D_L39_004AE368.y,
+    menu->objs[selected]->vt->getPos(menu->objs[selected], &x, &y);
+    func_L39_00689F00(menu, mode, 3, 3, x + D_L39_004AE368.x, y + D_L39_004AE368.y,
                       D_L39_004AE368.w, D_L39_004AE368.h, D_L39_004AE368.a, D_L39_004AE368.b);
 }
 /* localdecomp:end func_L39_0068C918 */
 
 /* localdecomp:start func_L39_0068CBE8 */
+/*
+ * mp_profiles_delete: Deletes profile arg1 on the PROFILES screen (screen 0): marks it
+ * inactive, compacts the list of six by moving the later profiles up, raises the save flag
+ * (D_001D82EC_sda) and, on the PROFILES screen, moves its state machine to 6. Returns 1.
+ */
 typedef struct {
     u8 pad0[0xEC];
     u8 active;
@@ -196,21 +217,21 @@ extern s32 D_L39_002403F8;
 __asm__(".extern D_L39_002403F8, 16");
 extern s32 D_001DC3F4_sda;
 
-s32 func_L39_0068CBE8(void *arg0, s32 arg1)
+s32 func_L39_0068CBE8(void *menu, s32 profile)
 {
     s32 i;
-    s32 j;
-    S_0068CBE8 *p;
-    S_0068CBE8 *q;
+    s32 next;
+    S_0068CBE8 *slot;
+    S_0068CBE8 *next_slot;
 
-    (arg1 + D_001FC6B0)->active = 0;
-    for (i = 0; i < 5; i = j) {
-        j = i + 1;
-        p = &D_001FC6B0[i];
-        if (p->active == 0) {
-            *p = (D_001FC6B0 + 1)[i];
-            q = &D_001FC6B0[j];
-            q->active = 0;
+    (profile + D_001FC6B0)->active = 0;
+    for (i = 0; i < 5; i = next) {
+        next = i + 1;
+        slot = &D_001FC6B0[i];
+        if (slot->active == 0) {
+            *slot = (D_001FC6B0 + 1)[i];
+            next_slot = &D_001FC6B0[next];
+            next_slot->active = 0;
         }
     }
     D_001D82EC_sda = 1;
@@ -222,19 +243,25 @@ s32 func_L39_0068CBE8(void *arg0, s32 arg1)
 /* localdecomp:end func_L39_0068CBE8 */
 
 /* localdecomp:start func_L39_0068CD28 */
+/*
+ * mp_item_desc_init: Fills the header of a screen item description (the first 0x48 bytes every
+ * item kind starts with): the name text (at most 0x33 characters at +4, or empty) and four
+ * floats, the item's rectangle (x, y, width, height at +0x38 to +0x44). mp_menu_build_items
+ * reads these.
+ */
 void func_00120D28(s32, s32, s32);
 
-void func_L39_0068CD28(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5)
+void func_L39_0068CD28(u8 *item, s32 name, f32 x, f32 y, f32 width, f32 height)
 {
-    if (arg1 != 0) {
-        func_00120D28(arg0 + 4, arg1, 0x33);
-        *(s8 *)(arg0 + 0x37) = 0;
+    if (name != 0) {
+        func_00120D28(item + 4, name, 0x33);
+        *(s8 *)(item + 0x37) = 0;
     } else {
-        *(s8 *)(arg0 + 4) = 0;
+        *(s8 *)(item + 4) = 0;
     }
-    *(f32 *)(arg0 + 0x38) = arg2;
-    *(f32 *)(arg0 + 0x3C) = arg3;
-    *(f32 *)(arg0 + 0x40) = arg4;
-    *(f32 *)(arg0 + 0x44) = arg5;
+    *(f32 *)(item + 0x38) = x;
+    *(f32 *)(item + 0x3C) = y;
+    *(f32 *)(item + 0x40) = width;
+    *(f32 *)(item + 0x44) = height;
 }
 /* localdecomp:end func_L39_0068CD28 */

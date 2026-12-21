@@ -16,6 +16,8 @@ extern void *func_0011D534(void *, s32, s32);
 extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
 extern void *func_L39_004BEED8(s32);
 
+/* EVP_ENCODE_CTX_new: Allocates a zeroed 0x60-byte base64 encoder/decoder context (num, length, 80 bytes of line data, line number, expect-newline flag).
+ * Returns it, or 0 when out of memory (ERR reason 0x21). */
 void *func_L39_00504528(void) {
     void *p = func_L39_004BEED8(0x60);
     if (p == 0) {
@@ -30,8 +32,10 @@ void *func_L39_00504528(void) {
 /* localdecomp:start func_L39_00504588 */
 extern void func_L39_004BEF28(void *);
 
-void func_L39_00504588(void *p) {
-    func_L39_004BEF28(p);
+/* EVP_ENCODE_CTX_free: Frees a base64 context.
+ * Parameter p is the context. */
+void func_L39_00504588(void *ctx) {
+    func_L39_004BEF28(ctx);
 }
 /* localdecomp:end func_L39_00504588 */
 

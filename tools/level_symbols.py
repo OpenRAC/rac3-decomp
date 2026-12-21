@@ -35,6 +35,7 @@ build/levels/<NN_name>/<target>.ld (derived_script()): .text from each file's ob
 data section cut around each table (split_data()).
 """
 import os
+import symbols
 import re
 import struct
 import sys
@@ -46,9 +47,9 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 R_MIPS_32, R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16 = 2, 4, 5, 6, 7
 ADDRESS_NAME = re.compile(r"^(?:func|D|jtbl)_([0-9A-Fa-f]{8})(?:_[A-Za-z0-9]+)*$")
 LEVEL_NAME = re.compile(r"^(?:func|D)_L(\d\d)_([0-9A-F]{8})(?:_[A-Za-z0-9]+)*$")
-C_MARKER = re.compile(r"localdecomp:start func_([0-9A-F]{8}) ")
-FUNCTION_MARK = re.compile(r"(localdecomp:start )func_([0-9A-F]{8}) "
-                           r"|^(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\(\"[^\"]*\",\s*func_([0-9A-F]{8})\)", re.M)
+C_MARKER = re.compile(r"localdecomp:start (\w+) ")
+FUNCTION_MARK = re.compile(r"(localdecomp:start )(\w+) "
+                           r"|^(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\(\"[^\"]*\",\s*(\w+)\)", re.M)
 SKIP = (".reginfo", ".mdebug", ".comment", ".note", ".pdr", ".gnu", ".gptab")
 # gcc's read-only data (`.rdata`, which the assembler names .rodata): in level C, switch jump tables
 RODATA = (".rodata", ".rdata")
@@ -204,8 +205,7 @@ class Level:
         m = LEVEL_NAME.match(name)
         if m:
             return int(m.group(2), 16) if int(m.group(1)) == self.number else None
-        m = ADDRESS_NAME.match(name)
-        return int(m.group(1), 16) if m else None
+        return symbols.address(name) if ADDRESS_NAME.match(symbols.key(name)) else None
 
     def function_at(self, address):
         """(catalogue name, start) of the function holding `address` in this level."""
@@ -302,7 +302,7 @@ def level_values(t, rows=None, tables=None):
             continue
         obj = os.path.join(workdir, os.path.splitext(os.path.basename(rel))[0] + ".o")
         try:
-            marks = [(int(m.group(2) or m.group(3), 16), bool(m.group(1))) for m in FUNCTION_MARK.finditer(src)]
+            marks = [(symbols.function_address(m[2] or m[3]), bool(m.group(1))) for m in FUNCTION_MARK.finditer(src)]
             c_ranges = [(a, marks[i + 1][0] if i + 1 < len(marks) else 1 << 32)
                         for i, (a, is_c) in enumerate(marks) if is_c]
             vals, defined, exported, objtables = object_values(obj, start, base, text, t.gp, c_ranges,
@@ -321,8 +321,8 @@ def level_values(t, rows=None, tables=None):
                 errors.append("%s: its %s at 0x%08X overlaps %s's" % (rel, sec, at, clash[0]))
                 continue
             placed.append((rel, obj, sec, at, size))
-        for a in C_MARKER.findall(src):
-            own["func_" + a] = int(a, 16)
+        for name in C_MARKER.findall(src):
+            own[name] = symbols.function_address(name)
         made |= exported
         for name in exported:
             value = defined[name]

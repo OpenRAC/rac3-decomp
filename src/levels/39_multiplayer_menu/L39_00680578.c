@@ -18,30 +18,49 @@ s32 func_L39_00688340(s32, s32, s32);
 extern s32 func_L01_00516AA0(s32, s32, s32);
 
 /* localdecomp:start func_L39_00680578 */
-void func_L39_00680578(void *arg0, f32 fparg0) {
-    *(f32 *)((u8 *)arg0 + 0x58) = fparg0;
+/*
+ * Stores fparg0 at +0x58 of the widget arg0 (its horizontal scale, which the toggle row uses as
+ * the value column offset).
+ */
+void func_L39_00680578(void *widget, f32 value) {
+    *(f32 *)((u8 *)widget + 0x58) = value;
 }
 /* localdecomp:end func_L39_00680578 */
 
 /* localdecomp:start func_L39_00680580 */
-u8 func_L39_00680580(void *arg0, u8 arg1) {
-    u8 temp_v0;
+/*
+ * Stores arg1 in the byte at +0x64 of the widget arg0 (the toggle row's on/off state) and
+ * returns the old byte.
+ */
+u8 func_L39_00680580(void *widget, u8 on) {
+    u8 old;
 
-    temp_v0 = *(u8 *)((u8 *)arg0 + 0x64);
-    *(u8 *)((u8 *)arg0 + 0x64) = arg1;
-    return temp_v0;
+    old = *(u8 *)((u8 *)widget + 0x64);
+    *(u8 *)((u8 *)widget + 0x64) = on;
+    return old;
 }
 /* localdecomp:end func_L39_00680580 */
 
 /* localdecomp:start func_L39_00680590 */
-u8 func_L39_00680590(void *arg0) {
-    return (*(u8 *)((u8 *)arg0 + 0x64));
+/*
+ * Returns the byte at +0x64 of the widget arg0 (the toggle row's on/off state).
+ */
+u8 func_L39_00680590(void *widget) {
+    return (*(u8 *)((u8 *)widget + 0x64));
 }
 /* localdecomp:end func_L39_00680590 */
 
 LINKER_REMNANT("asm/levels", func_L39_00680598);
 
 /* localdecomp:start func_L39_006805A0 */
+/*
+ * mp_choice_row_init: Constructor of the choice row class (vtable D_L39_0047B8A0: up to 0x40
+ * option names of 0x50 bytes, the selected index at +0x1468, the previous index at +0x146C, the
+ * count at +0x64, and three GUI elements at +0x1470, +0x1474 and +0x1478). Runs the base
+ * constructor (func_L39_0067EE40), sets the vtable, copies up to 0x40 option names from the
+ * item's list (each cut to 0x4F characters) and the starting index from the item's +0x50. The
+ * three elements start at -1.
+ */
 typedef struct E_006805A0 {
     char name[0x50];
 } E_006805A0;
@@ -68,13 +87,13 @@ extern u8 D_L39_0047B8A0[];
 extern void *func_L39_0067EE40(void *, void *);
 extern void func_00120D28(void *, void *, s32);
 
-S_006805A0 *func_L39_006805A0(S_006805A0 *self, A_006805A0 *a) {
-    s32 i;
+S_006805A0 *func_L39_006805A0(S_006805A0 *self, A_006805A0 *item) {
+    s32 index;
     s32 n;
 
-    func_L39_0067EE40(self, a);
+    func_L39_0067EE40(self, item);
     self->vtbl = D_L39_0047B8A0;
-    n = a->count;
+    n = item->count;
     self->count = n;
     self->f1470 = -1;
     self->f1474 = -1;
@@ -83,98 +102,129 @@ S_006805A0 *func_L39_006805A0(S_006805A0 *self, A_006805A0 *a) {
     if (n > 0x40) {
         self->count = 0x40;
     }
-    for (i = 0; i < self->count; i++) {
-        if (a->src[i] != 0) {
-            func_00120D28(self->items[i].name, a->src[i], 0x50);
-            self->items[i].name[0x4F] = 0;
+    for (index = 0; index < self->count; index++) {
+        if (item->src[index] != 0) {
+            func_00120D28(self->items[index].name, item->src[index], 0x50);
+            self->items[index].name[0x4F] = 0;
         } else {
-            self->items[i].name[0] = 0;
+            self->items[index].name[0] = 0;
         }
     }
-    self->f1468 = a->f50;
+    self->f1468 = item->f50;
     return self;
 }
 /* localdecomp:end func_L39_006805A0 */
 
 /* localdecomp:start func_L39_00680688 */
+/*
+ * Destructor of the choice row class (vtable D_L39_0047B8A0: up to 0x40 option names of 0x50
+ * bytes, the selected index at +0x1468, the previous index at +0x146C, the count at +0x64, and
+ * three GUI elements at +0x1470, +0x1474 and +0x1478): sets the vtable and runs the base
+ * destructor (func_L39_0067EEC8).
+ */
 extern u8 D_L39_0047B8A0[];
 extern void func_L39_0067EEC8(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
-void func_L39_00680688(void *object, s32 flags)
+void func_L39_00680688(void *widget, s32 flags)
 {
-    *(void **)((u8 *)object + 96) = D_L39_0047B8A0;
-    func_L39_0067EEC8(object, flags);
+    *(void **)((u8 *)widget + 96) = D_L39_0047B8A0;
+    func_L39_0067EEC8(widget, flags);
 }
 /* localdecomp:end func_L39_00680688 */
 
 /* localdecomp:start func_L39_006806B0 */
+/*
+ * Class method of the choice row class (vtable D_L39_0047B8A0: up to 0x40 option names of 0x50
+ * bytes, the selected index at +0x1468, the previous index at +0x146C, the count at +0x64, and
+ * three GUI elements at +0x1470, +0x1474 and +0x1478): forwards func_L01_00516C78 (the anchor)
+ * with arg1 and arg2 to each of its three elements. Returns 1 if any call worked.
+ */
 s32 func_L01_00516C78(s32, s32, s32);
 
-s32 func_L39_006806B0(void *arg0, s32 arg1, s32 arg2) {
-    s32 r;
+s32 func_L39_006806B0(void *self, s32 anchor_x, s32 anchor_y) {
+    s32 any;
 
-    r = 0;
-    if ((*(s32 *)((u8 *)arg0 + 0x1470)) != -1) {
-        r = func_L01_00516C78((*(s32 *)((u8 *)arg0 + 0x1470)), arg1, arg2);
+    any = 0;
+    if ((*(s32 *)((u8 *)self + 0x1470)) != -1) {
+        any = func_L01_00516C78((*(s32 *)((u8 *)self + 0x1470)), anchor_x, anchor_y);
     }
-    if ((*(s32 *)((u8 *)arg0 + 0x1474)) != -1) {
-        r |= func_L01_00516C78((*(s32 *)((u8 *)arg0 + 0x1474)), arg1, arg2);
+    if ((*(s32 *)((u8 *)self + 0x1474)) != -1) {
+        any |= func_L01_00516C78((*(s32 *)((u8 *)self + 0x1474)), anchor_x, anchor_y);
     }
-    if ((*(s32 *)((u8 *)arg0 + 0x1478)) != -1) {
-        r |= func_L01_00516C78((*(s32 *)((u8 *)arg0 + 0x1478)), arg1, arg2);
+    if ((*(s32 *)((u8 *)self + 0x1478)) != -1) {
+        any |= func_L01_00516C78((*(s32 *)((u8 *)self + 0x1478)), anchor_x, anchor_y);
     }
-    return r != 0;
+    return any != 0;
 }
 /* localdecomp:end func_L39_006806B0 */
 
 /* localdecomp:start func_L39_00680748 */
+/*
+ * Class method of the choice row class (vtable D_L39_0047B8A0: up to 0x40 option names of 0x50
+ * bytes, the selected index at +0x1468, the previous index at +0x146C, the count at +0x64, and
+ * three GUI elements at +0x1470, +0x1474 and +0x1478): sets the flags (mask arg1, value arg2)
+ * on each element with gui_element_set_flags. Returns 1 if any worked.
+ */
 s32 func_L01_00516AA0(s32, s32, s32);
 
-s32 func_L39_00680748(void *arg0, s32 arg1, s32 arg2) {
-    s32 ret;
+s32 func_L39_00680748(void *self, s32 mask, s32 value) {
+    s32 any;
 
-    ret = 0;
-    if (*(s32 *)((u8 *)arg0 + 0x1470) != -1) {
-        ret = func_L01_00516AA0(*(s32 *)((u8 *)arg0 + 0x1470), arg1, arg2);
+    any = 0;
+    if (*(s32 *)((u8 *)self + 0x1470) != -1) {
+        any = func_L01_00516AA0(*(s32 *)((u8 *)self + 0x1470), mask, value);
     }
-    if (*(s32 *)((u8 *)arg0 + 0x1474) != -1) {
-        ret |= func_L01_00516AA0(*(s32 *)((u8 *)arg0 + 0x1474), arg1, arg2);
+    if (*(s32 *)((u8 *)self + 0x1474) != -1) {
+        any |= func_L01_00516AA0(*(s32 *)((u8 *)self + 0x1474), mask, value);
     }
-    if (*(s32 *)((u8 *)arg0 + 0x1478) != -1) {
-        ret |= func_L01_00516AA0(*(s32 *)((u8 *)arg0 + 0x1478), arg1, arg2);
+    if (*(s32 *)((u8 *)self + 0x1478) != -1) {
+        any |= func_L01_00516AA0(*(s32 *)((u8 *)self + 0x1478), mask, value);
     }
-    return ret != 0;
+    return any != 0;
 }
 /* localdecomp:end func_L39_00680748 */
 
 /* localdecomp:start func_L39_006807E0 */
+/*
+ * Class method of the choice row class (vtable D_L39_0047B8A0: up to 0x40 option names of 0x50
+ * bytes, the selected index at +0x1468, the previous index at +0x146C, the count at +0x64, and
+ * three GUI elements at +0x1470, +0x1474 and +0x1478): forwards func_003E7F20 with arg1 to each
+ * element. Returns 1 if any worked.
+ */
 s32 func_003E7F20(s32, s32);
 
-s32 func_L39_006807E0(void *arg0, s32 arg1) {
-    s32 r = 0;
+s32 func_L39_006807E0(void *self, s32 value) {
+    s32 any = 0;
 
-    if (*(s32 *)((u8 *)arg0 + 0x1470) != -1) {
-        r = func_003E7F20(*(s32 *)((u8 *)arg0 + 0x1470), arg1);
+    if (*(s32 *)((u8 *)self + 0x1470) != -1) {
+        any = func_003E7F20(*(s32 *)((u8 *)self + 0x1470), value);
     }
-    if (*(s32 *)((u8 *)arg0 + 0x1474) != -1) {
-        r |= func_003E7F20(*(s32 *)((u8 *)arg0 + 0x1474), arg1);
+    if (*(s32 *)((u8 *)self + 0x1474) != -1) {
+        any |= func_003E7F20(*(s32 *)((u8 *)self + 0x1474), value);
     }
-    if (*(s32 *)((u8 *)arg0 + 0x1478) != -1) {
-        r |= func_003E7F20(*(s32 *)((u8 *)arg0 + 0x1478), arg1);
+    if (*(s32 *)((u8 *)self + 0x1478) != -1) {
+        any |= func_003E7F20(*(s32 *)((u8 *)self + 0x1478), value);
     }
-    return r != 0;
+    return any != 0;
 }
 /* localdecomp:end func_L39_006807E0 */
 
 /* localdecomp:start func_L39_00680870 */
+/*
+ * Class method of the choice row class (vtable D_L39_0047B8A0: up to 0x40 option names of 0x50
+ * bytes, the selected index at +0x1468, the previous index at +0x146C, the count at +0x64, and
+ * three GUI elements at +0x1470, +0x1474 and +0x1478): sets shrink-to-fit mode arg1 on the
+ * third element (+0x1478), the option text, and the limits arg2 and arg3 when it is on. Returns
+ * 1 if that worked.
+ */
 s32 func_L01_00518010(s32, s32);
 s32 func_003E8898(s32, f32, f32);
 
-s32 func_L39_00680870(void *arg0, s32 arg1, f32 arg2, f32 arg3) {
-    if (*(s32 *)((u8 *)arg0 + 0x1478) != -1 && func_L01_00518010(*(s32 *)((u8 *)arg0 + 0x1478), arg1)) {
-        if (arg1 != 0) {
-            func_003E8898(*(s32 *)((u8 *)arg0 + 0x1478), arg2, arg3);
+s32 func_L39_00680870(void *self, s32 enable, f32 limit_a, f32 limit_b) {
+    if (*(s32 *)((u8 *)self + 0x1478) != -1 && func_L01_00518010(*(s32 *)((u8 *)self + 0x1478), enable)) {
+        if (enable != 0) {
+            func_003E8898(*(s32 *)((u8 *)self + 0x1478), limit_a, limit_b);
         }
         return 1;
     }
@@ -183,54 +233,68 @@ s32 func_L39_00680870(void *arg0, s32 arg1, f32 arg2, f32 arg3) {
 /* localdecomp:end func_L39_00680870 */
 
 /* localdecomp:start func_L39_006808F0 */
+/*
+ * Class method of the choice row class (vtable D_L39_0047B8A0: up to 0x40 option names of 0x50
+ * bytes, the selected index at +0x1468, the previous index at +0x146C, the count at +0x64, and
+ * three GUI elements at +0x1470, +0x1474 and +0x1478): sets the size (fparg0, fparg1) on each
+ * element with gui_element_set_size. Returns 1 if any worked.
+ */
 s32 func_L01_00517538(s32, f32, f32);
 
-s32 func_L39_006808F0(void *arg0, f32 fparg0, f32 fparg1) {
-    s32 ret = 0;
-    s32 temp;
+s32 func_L39_006808F0(void *self, f32 width, f32 height) {
+    s32 any = 0;
+    s32 element;
 
-    temp = *(s32 *)((u8 *)arg0 + 0x1470);
-    if (temp != -1) {
-        ret = func_L01_00517538(temp, fparg0, fparg1);
+    element = *(s32 *)((u8 *)self + 0x1470);
+    if (element != -1) {
+        any = func_L01_00517538(element, width, height);
     }
-    temp = *(s32 *)((u8 *)arg0 + 0x1474);
-    if (temp != -1) {
-        ret |= func_L01_00517538(temp, fparg0, fparg1);
+    element = *(s32 *)((u8 *)self + 0x1474);
+    if (element != -1) {
+        any |= func_L01_00517538(element, width, height);
     }
-    temp = *(s32 *)((u8 *)arg0 + 0x1478);
-    if (temp != -1) {
-        ret |= func_L01_00517538(temp, fparg0, fparg1);
+    element = *(s32 *)((u8 *)self + 0x1478);
+    if (element != -1) {
+        any |= func_L01_00517538(element, width, height);
     }
-    return ret != 0;
+    return any != 0;
 }
 /* localdecomp:end func_L39_006808F0 */
 
 /* localdecomp:start func_L39_00680988 */
+/*
+ * mp_choice_row_input: Input method of the choice row class (vtable D_L39_0047B8A0: up to 0x40
+ * option names of 0x50 bytes, the selected index at +0x1468, the previous index at +0x146C, the
+ * count at +0x64, and three GUI elements at +0x1470, +0x1474 and +0x1478). Event 3 steps the
+ * selection back (wrapping from the first to the last) and events 4 and 7 step it forward
+ * (wrapping from the last to the first). The old index goes to +0x146C, the changed flag at
+ * +0xC is set and sound 3 plays (func_L39_00688340). Returns 1 when the event was used, else 0.
+ */
 s32 func_L39_00688340(s32, s32, s32);
 
-s32 func_L39_00680988(void *arg0, s32 arg1) {
-    s32 cur;
-    s32 next;
+s32 func_L39_00680988(void *self, s32 event) {
+    s32 selected;
+    s32 new_index;
 
-    cur = *(s32 *)((u8 *)arg0 + 0x1468);
-    *(s32 *)((u8 *)arg0 + 0x146C) = cur;
-    if (arg1 == 3) {
-        *(u8 *)((u8 *)arg0 + 0xC) = 1;
-        if (cur > 0) {
-            next = cur - 1;
+    selected = *(s32 *)((u8 *)self + 0x1468);
+    *(s32 *)((u8 *)self + 0x146C) = selected;
+    if (event == 3) {
+        *(u8 *)((u8 *)self + 0xC) = 1;
+        if (selected > 0) {
+            new_index = selected - 1;
         } else {
-            next = *(s32 *)((u8 *)arg0 + 0x64) - 1;
+            new_index = *(s32 *)((u8 *)self + 0x64) - 1;
         }
-        *(s32 *)((u8 *)arg0 + 0x1468) = next;
-    } else if (arg1 == 4 || arg1 == 7) {
+        *(s32 *)((u8 *)self + 0x1468) = new_index;
+    } else if (event == 4 || event == 7) {
         s32 lt;
 
-        lt = cur < *(s32 *)((u8 *)arg0 + 0x64) - 1;
-        *(u8 *)((u8 *)arg0 + 0xC) = 1;
+        lt = selected < *(s32 *)((u8 *)self + 0x64) - 1;
+        *(u8 *)((u8 *)self + 0xC) = 1;
         if (lt) {
-            *(s32 *)((u8 *)arg0 + 0x1468) = cur + 1;
+            *(s32 *)((u8 *)self + 0x1468) = selected + 1;
         } else {
-            *(s32 *)((u8 *)arg0 + 0x1468) = 0;
+            *(s32 *)((u8 *)self + 0x1468) = 0;
         }
     } else {
         return 0;
@@ -241,6 +305,13 @@ s32 func_L39_00680988(void *arg0, s32 arg1) {
 /* localdecomp:end func_L39_00680988 */
 
 /* localdecomp:start func_L39_00680A20 */
+/*
+ * mp_choice_row_set_options: Replaces the options of the choice row class (vtable
+ * D_L39_0047B8A0: up to 0x40 option names of 0x50 bytes, the selected index at +0x1468, the
+ * previous index at +0x146C, the count at +0x64, and three GUI elements at +0x1470, +0x1474 and
+ * +0x1478) with count names (at most 0x40, each cut to 0x4F characters) from the array src,
+ * selects the first (or none, -1, for an empty list) and returns the count.
+ */
 typedef struct E_00680A20 {
     char name[0x50];
 } E_00680A20;
@@ -254,19 +325,19 @@ typedef struct S_00680A20 {
 
 extern void func_00120D28(void *, void *, s32);
 
-s32 func_L39_00680A20(S_00680A20 *self, s32 count, void **src) {
-    s32 i;
+s32 func_L39_00680A20(S_00680A20 *self, s32 count, void **names) {
+    s32 index;
 
     self->count = count;
     if (count > 0x40) {
         self->count = 0x40;
     }
-    for (i = 0; i < self->count; i++) {
-        if (src[i] != 0) {
-            func_00120D28(self->items[i].name, src[i], 0x50);
-            self->items[i].name[0x4F] = 0;
+    for (index = 0; index < self->count; index++) {
+        if (names[index] != 0) {
+            func_00120D28(self->items[index].name, names[index], 0x50);
+            self->items[index].name[0x4F] = 0;
         } else {
-            self->items[i].name[0] = 0;
+            self->items[index].name[0] = 0;
         }
     }
     if (self->count > 0) {
@@ -280,10 +351,16 @@ s32 func_L39_00680A20(S_00680A20 *self, s32 count, void **src) {
 /* localdecomp:end func_L39_00680A20 */
 
 /* localdecomp:start func_L39_00680AF0 */
-void func_L39_00680AF0(void *arg0, s32 arg1) {
-    if ((arg1 >= 0) && (arg1 < (*(s32 *)((u8 *)arg0 + 0x64)))) {
-        *(s32 *)((u8 *)arg0 + 0x1468) = arg1;
+/*
+ * Class method of the choice row class (vtable D_L39_0047B8A0: up to 0x40 option names of 0x50
+ * bytes, the selected index at +0x1468, the previous index at +0x146C, the count at +0x64, and
+ * three GUI elements at +0x1470, +0x1474 and +0x1478): selects option arg1 when it is in range
+ * and sets the previous index to the selected one.
+ */
+void func_L39_00680AF0(void *self, s32 index) {
+    if ((index >= 0) && (index < (*(s32 *)((u8 *)self + 0x64)))) {
+        *(s32 *)((u8 *)self + 0x1468) = index;
     }
-    *(s32 *)((u8 *)arg0 + 0x146C) = (s32) (*(s32 *)((u8 *)arg0 + 0x1468));
+    *(s32 *)((u8 *)self + 0x146C) = (s32) (*(s32 *)((u8 *)self + 0x1468));
 }
 /* localdecomp:end func_L39_00680AF0 */

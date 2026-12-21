@@ -17,18 +17,21 @@ typedef struct S_0069D260 {
 } S_0069D260;
 
 /* localdecomp:start func_L39_0069D260 */
-void func_L39_0069D260(S_0069D260 *s, u32 *p1, u8 *p2, u32 *p3, u32 *p4, u32 *p5,
-                       u32 *p6, u32 *p7, u32 *p8, u32 *p9, u32 *p10, u32 *p11) {
-    *p1 = s->f2B0;
-    *p2 = s->f2DC;
-    *p3 = s->f2D8;
-    *p6 = s->f2BC;
-    *p7 = s->f2D4;
-    *p4 = s->f2B4;
-    *p5 = s->f2B8;
-    *p8 = s->f2C0;
-    *p9 = s->f2C4;
-    *p10 = s->f2C8;
-    *p11 = s->f2CC;
+/* mp_rules_store: (screen, noVehicles, nodes, killLimit, teams, toggle, style, captureLimit,
+ * nodeRule, option27, option28, names) Write the edited rules through the output pointers in
+ * the order used by Create Game. */
+void func_L39_0069D260(S_0069D260 *screen, u32 *noVehicles, u8 *nodes, u32 *killLimit, u32 *teams, u32 *toggle,
+                       u32 *style, u32 *captureLimit, u32 *nodeRule, u32 *option27, u32 *option28, u32 *names) {
+    *noVehicles = screen->f2B0;
+    *nodes = screen->f2DC;
+    *killLimit = screen->f2D8;
+    *style = screen->f2BC;
+    *captureLimit = screen->f2D4;
+    *teams = screen->f2B4;
+    *toggle = screen->f2B8;
+    *nodeRule = screen->f2C0;
+    *option27 = screen->f2C4;
+    *option28 = screen->f2C8;
+    *names = screen->f2CC;
 }
 /* localdecomp:end func_L39_0069D260 */

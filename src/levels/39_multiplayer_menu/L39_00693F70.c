@@ -18,6 +18,15 @@ extern S_006928D0_outer *D_L39_0024D760;
 extern S_006928D0_slot *D_001DC204_sda;
 
 /* localdecomp:start func_L39_00693F70 */
+/*
+ * mp_clan_screen_input: Handles one menu event for the CLAN MEMBERS and CLAN STATS screen
+ * (screen 6, vtable D_L39_0047CA68) (msg is the event code) and returns 1 when used. Cross (7)
+ * on a member opens the player details (screen 27), the clan buttons open the city lobby (0x1F,
+ * 0x20) or the leave and kick questions (text 0x1395 with a Yes and No box) and call the clan
+ * operations (func_L39_006D0228, func_L39_006DC228, func_L39_006DC308, func_L39_006D2F18). The
+ * lists are refreshed through func_L39_00694418, func_L39_006944B0, func_L39_00694770,
+ * func_L39_006948A0 and func_L39_006949F0.
+ */
 __asm__(".extern D_L39_0024D760, 16");
 typedef struct S_00693F70_obj S_00693F70_obj;
 
@@ -103,7 +112,7 @@ extern s32 func_L39_006D0228(S_00693F70_mgr *, s32);
 extern s32 func_L39_006CEA18(S_00693F70_mgr *, s32);
 extern void func_L39_00689F00(S_00693F70_self *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 
-s32 func_L39_00693F70(S_00693F70_self *self, s32 msg)
+s32 func_L39_00693F70(S_00693F70_self *menu, s32 event)
 {
     s32 id;
     s32 a, b, c, d;
@@ -119,34 +128,34 @@ s32 func_L39_00693F70(S_00693F70_self *self, s32 msg)
     s32 last;
     s32 type;
 
-    sel = func_L39_00694418(self, msg);
+    sel = func_L39_00694418(menu, event);
     if (sel != 0) {
         return 1;
     }
-    func_L39_00694C70(self);
-    func_L39_006949F0(self);
-    func_L39_006944B0(self);
-    func_L39_006948A0(self);
-    cnt = self->f2C4;
+    func_L39_00694C70(menu);
+    func_L39_006949F0(menu);
+    func_L39_006944B0(menu);
+    func_L39_006948A0(menu);
+    cnt = menu->f2C4;
     if (cnt > 12) {
         cnt = 12;
     }
     if (sel >= cnt) {
         cnt = 1;
     }
-    func_L39_0068A4A8(self, 0, cnt, 0.274f, 0.244999975f, 0.048f, 0.325000018f, 0x331465B7);
-    if (func_L39_00694770(self, msg)) {
+    func_L39_0068A4A8(menu, 0, cnt, 0.274f, 0.244999975f, 0.048f, 0.325000018f, 0x331465B7);
+    if (func_L39_00694770(menu, event)) {
         return 1;
     }
-    if (func_L39_0068AEF8(self, msg)) {
+    if (func_L39_0068AEF8(menu, event)) {
         return 1;
     }
-    sel = self->f290;
-    if (msg == 7) {
+    sel = menu->f290;
+    if (event == 7) {
         switch (sel) {
         case 1:
-            if (self->f3D4 >= 0) {
-                func_L39_006B5288(((S_00693F70_sda204 *)D_001DC204_sda)->fD0, self->f3D4, 1);
+            if (menu->f3D4 >= 0) {
+                func_L39_006B5288(((S_00693F70_sda204 *)D_001DC204_sda)->fD0, menu->f3D4, 1);
                 D_L39_00247914->f284 = 0x1B;
             }
             return 1;
@@ -165,8 +174,8 @@ s32 func_L39_00693F70(S_00693F70_self *self, s32 msg)
                     D_L39_00247914->f284 = 0x1F;
                 }
             } else {
-                self->f110[9]->f60->f1C(self->f110[9], 2, 0);
-                func_L39_0068B2F8(self, 8, 0);
+                menu->f110[9]->f60->f1C(menu->f110[9], 2, 0);
+                func_L39_0068B2F8(menu, 8, 0);
             }
             return 1;
         case 10: {
@@ -185,36 +194,36 @@ s32 func_L39_00693F70(S_00693F70_self *self, s32 msg)
         }
     }
     if (sel == 1) {
-        S_00693F70_obj **p = self->f110;
+        S_00693F70_obj **p = menu->f110;
 
-        self->f110[1]->f60->f9C(self->f110[1], &x0, &y0);
-        p += self->f290;
+        menu->f110[1]->f60->f9C(menu->f110[1], &x0, &y0);
+        p += menu->f290;
         n = (*p)->f60->f8C(*p);
         flags = 0;
         if (n > 0) {
             flags = sel;
         }
-        if (n < self->f2C4 - 1) {
+        if (n < menu->f2C4 - 1) {
             flags |= 2;
         }
-        func_L39_00689F00(self, flags, 3, 3, 0.274f, y0 + -0.001f, 0.325000018f, 0.032f, 0.04f, 1.0f);
+        func_L39_00689F00(menu, flags, 3, 3, 0.274f, y0 + -0.001f, 0.325000018f, 0.032f, 0.04f, 1.0f);
     } else {
-        self->f110[sel]->f60->f30(self->f110[sel], &x1, &y1);
+        menu->f110[sel]->f60->f30(menu->f110[sel], &x1, &y1);
     first = -1;
     last = -1;
     for (i = 8; i < 11; i++) {
-        if ((type = self->f110[i]->f4) == 3 || type == 4 || type == 5) {
+        if ((type = menu->f110[i]->f4) == 3 || type == 4 || type == 5) {
             if (first == -1) {
                 first = i;
             }
             last = i;
         }
     }
-    flags2 = self->f290 != first;
-    if (self->f290 != last) {
+    flags2 = menu->f290 != first;
+    if (menu->f290 != last) {
         flags2 |= 2;
     }
-    func_L39_00689F00(self, flags2, 3, 3, x1, y1 + 0.0005f, 0.405f, 0.032f, 0.041f, 1.0f);
+    func_L39_00689F00(menu, flags2, 3, 3, x1, y1 + 0.0005f, 0.405f, 0.032f, 0.041f, 1.0f);
     }
     return 0;
 }

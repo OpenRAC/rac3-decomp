@@ -6,58 +6,62 @@ extern void func_L39_004C3498(void *);
 extern s32 func_L39_004C50B8(void *, void *);
 extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
-typedef struct S_004C4F48B { s32 pad[0x28]; void *fA0; } S_004C4F48B;
-typedef struct S_004C4F48 {
+typedef struct SslUseCertificateView_004C4F48 { s32 pad[0x28]; void *cert; } SslUseCertificateView_004C4F48;
+typedef struct SslUseCertificateView2_004C4F48 {
     s32 pad0[0x21];
-    void *f84;
+    void *cert;
     s32 pad1[0x15];
-    S_004C4F48B *fDC;
-} S_004C4F48;
+    SslUseCertificateView_004C4F48 *ctx;
+} SslUseCertificateView2_004C4F48;
 
-s32 func_L39_004C4F48(S_004C4F48 *arg0, void *arg1) {
-    void *v;
-    if (arg1 == 0) {
+/* ssl_use_certificate: Give ssl a private certificate container if needed. Return 1 if
+ * certificate was installed or zero. */
+s32 func_L39_004C4F48(SslUseCertificateView2_004C4F48 *ssl, void *certificate) {
+    void *private_cert;
+    if (certificate == 0) {
         func_L39_004BC6C8(0x14, 0xC7, 0x23, 0, 0);
         return 0;
     }
-    if (arg0->f84 == 0 || arg0->f84 == arg0->fDC->fA0) {
-        v = func_L39_004C3428();
-        if (v == 0) {
+    if (ssl->cert == 0 || ssl->cert == ssl->ctx->cert) {
+        private_cert = func_L39_004C3428();
+        if (private_cert == 0) {
             func_L39_004BC6C8(0x14, 0xC7, 0x21, 0, 0);
             return 0;
         }
-        if (arg0->f84 != 0) {
-            func_L39_004C3498(arg0->f84);
+        if (ssl->cert != 0) {
+            func_L39_004C3498(ssl->cert);
         }
-        arg0->f84 = v;
-        return func_L39_004C50B8(v, arg1);
+        ssl->cert = private_cert;
+        return func_L39_004C50B8(private_cert, certificate);
     }
-    return func_L39_004C50B8(arg0->f84, arg1);
+    return func_L39_004C50B8(ssl->cert, certificate);
 }
 /* localdecomp:end func_L39_004C4F48 */
 
 /* localdecomp:start func_L39_004C5000 */
 extern s32 func_L39_004EC870(void *, void *);
 
-s32 func_L39_004C5000(S_004C4F48 *arg0, void *arg1) {
-    void *v;
-    if (arg1 == 0) {
+/* ssl_use_private_key: Give ssl a private certificate container if needed. Return 1 if key was
+ * installed or zero. */
+s32 func_L39_004C5000(SslUseCertificateView2_004C4F48 *ssl, void *key) {
+    void *private_cert;
+    if (key == 0) {
         func_L39_004BC6C8(0x14, 0xCA, 0x23, 0, 0);
         return 0;
     }
-    if (arg0->f84 == 0 || arg0->f84 == arg0->fDC->fA0) {
-        v = func_L39_004C3428();
-        if (v == 0) {
+    if (ssl->cert == 0 || ssl->cert == ssl->ctx->cert) {
+        private_cert = func_L39_004C3428();
+        if (private_cert == 0) {
             func_L39_004BC6C8(0x14, 0xCA, 0x21, 0, 0);
             return 0;
         }
-        if (arg0->f84 != 0) {
-            func_L39_004C3498(arg0->f84);
+        if (ssl->cert != 0) {
+            func_L39_004C3498(ssl->cert);
         }
-        arg0->f84 = v;
-        return func_L39_004EC870(v, arg1);
+        ssl->cert = private_cert;
+        return func_L39_004EC870(private_cert, key);
     }
-    return func_L39_004EC870(arg0->f84, arg1);
+    return func_L39_004EC870(ssl->cert, key);
 }
 /* localdecomp:end func_L39_004C5000 */
 
@@ -90,34 +94,36 @@ extern void func_L39_004BC420(void *);
 extern void func_L39_004BBBA0(void *);
 extern void func_L39_004BBCC0(void *);
 
-s32 func_L39_004C50B8(void *arg0, void *x) {
-    CERT_004C50B8 *c = arg0;
+/* ssl_set_cert: Check certificate against its key slot in container and retain it. Return 1 on
+ * success or zero. */
+s32 func_L39_004C50B8(void *container, void *certificate) {
+    CERT_004C50B8 *cert = container;
     void *pkey;
     s32 i, ok = 0, bad = 0;
 
-    pkey = func_L39_004BBDE0(x);
+    pkey = func_L39_004BBDE0(certificate);
     if (pkey == 0) {
         func_L39_004BC6C8(0x14, 0xBF, 0x10C, 0, 0);
         return 0;
     }
-    i = func_L39_004EB798(x, pkey);
+    i = func_L39_004EB798(certificate, pkey);
     if (i < 0) {
         func_L39_004BC6C8(0x14, 0xBF, 0xF7, 0, 0);
         return 0;
     }
-    if (c->pkeys[i].privatekey != 0) {
-        func_L39_004CBFC8(pkey, c->pkeys[i].privatekey);
+    if (cert->pkeys[i].privatekey != 0) {
+        func_L39_004CBFC8(pkey, cert->pkeys[i].privatekey);
         func_L39_004DE0C8();
-        if (c->pkeys[i].privatekey->type == 6 &&
-            (func_L39_004EABF0(c->pkeys[i].privatekey->rsa) & 1)) {
+        if (cert->pkeys[i].privatekey->type == 6 &&
+            (func_L39_004EABF0(cert->pkeys[i].privatekey->rsa) & 1)) {
             ok = 1;
-        } else if (!func_L39_004BC3D8(x, c->pkeys[i].privatekey)) {
+        } else if (!func_L39_004BC3D8(certificate, cert->pkeys[i].privatekey)) {
             if (i == 3 || i == 4) {
                 i = (i == 3) ? 4 : 3;
-                if (c->pkeys[i].privatekey == 0) {
+                if (cert->pkeys[i].privatekey == 0) {
                     ok = 1;
                 } else {
-                    if (!func_L39_004BC3D8(x, c->pkeys[i].privatekey))
+                    if (!func_L39_004BC3D8(certificate, cert->pkeys[i].privatekey))
                         bad = 1;
                     else
                         ok = 1;
@@ -132,15 +138,15 @@ s32 func_L39_004C50B8(void *arg0, void *x) {
         ok = 1;
     }
     if (bad) {
-        func_L39_004BC420(c->pkeys[i].privatekey);
-        c->pkeys[i].privatekey = 0;
+        func_L39_004BC420(cert->pkeys[i].privatekey);
+        cert->pkeys[i].privatekey = 0;
     }
-    if (c->pkeys[i].x509 != 0)
-        func_L39_004BBBA0(c->pkeys[i].x509);
-    func_L39_004BBCC0(x);
-    c->pkeys[i].x509 = x;
-    c->key = &c->pkeys[i];
-    c->valid = 0;
+    if (cert->pkeys[i].x509 != 0)
+        func_L39_004BBBA0(cert->pkeys[i].x509);
+    func_L39_004BBCC0(certificate);
+    cert->pkeys[i].x509 = certificate;
+    cert->key = &cert->pkeys[i];
+    cert->valid = 0;
     return 1;
 }
 /* localdecomp:end func_L39_004C50B8 */
@@ -148,26 +154,28 @@ s32 func_L39_004C50B8(void *arg0, void *x) {
 /* localdecomp:start func_L39_004C5260 */
 typedef struct {
     char _p0[0x48];
-    s32 f48;
+    s32 remaining;
     char _p4C[0x54 - 0x4C];
-    s32 f54;
-} S_004C5260_B;
+    s32 offset;
+} Ssl2PeekView2_004C5260;
 typedef struct {
     char _p0[0x50];
-    S_004C5260_B *f50;
-} S_004C5260;
+    Ssl2PeekView2_004C5260 *ssl2;
+} Ssl2PeekView3_004C5260;
 
-struct S_004C52B0;
-extern s32 func_L39_004C52B0(struct S_004C52B0 *, u8 *, s32);
+struct Ssl2ReadView_004C52B0;
+extern s32 func_L39_004C52B0(struct Ssl2ReadView_004C52B0 *, u8 *, s32);
 
-s32 func_L39_004C5260(S_004C5260 *s, u8 *buf, s32 n) {
-    s32 r = func_L39_004C52B0((struct S_004C52B0 *)s, buf, n);
+/* ssl2_peek: Read up to length bytes into buf and restore the SSLv2 cursor on ssl. Return the
+ * read result. */
+s32 func_L39_004C5260(Ssl2PeekView3_004C5260 *ssl, u8 *buf, s32 length) {
+    s32 read_count = func_L39_004C52B0((struct Ssl2ReadView_004C52B0 *)ssl, buf, length);
 
-    if (r > 0) {
-        s->f50->f48 += r;
-        s->f50->f54 -= r;
+    if (read_count > 0) {
+        ssl->ssl2->remaining += read_count;
+        ssl->ssl2->offset -= read_count;
     }
-    return r;
+    return read_count;
 }
 /* localdecomp:end func_L39_004C5260 */
 
@@ -189,7 +197,7 @@ typedef struct {
     u8 *pad_data;           /* 0x60 */
     u8 pad64[0x74];
     u64 read_sequence;      /* 0xD8 */
-} S2_004C52B0;
+} Ssl2ReadView2_004C52B0;
 
 typedef struct {
     u8 pad0[0x88];
@@ -197,23 +205,23 @@ typedef struct {
     void *cb_arg;                     /* 0x8C */
 } CTX_004C52B0;
 
-typedef struct S_004C52B0 {
+typedef struct Ssl2ReadView_004C52B0 {
     u8 pad0[0x18];
     s32 rwstate;                    /* 0x18 */
     s32 in_handshake;               /* 0x1C */
-    s32 (*handshake_func)(struct S_004C52B0 *); /* 0x20 */
+    s32 (*handshake_func)(struct Ssl2ReadView_004C52B0 *); /* 0x20 */
     u8 pad24[0x14];
     s32 rstate;                     /* 0x38 */
     u8 pad3C[0xC];
     u8 *packet;                     /* 0x48 */
     s32 packet_length;              /* 0x4C */
-    S2_004C52B0 *s2;                /* 0x50 */
+    Ssl2ReadView2_004C52B0 *s2;                /* 0x50 */
     u8 pad54[0x14];
     s32 mac_size;                   /* 0x68 */
     u8 pad6C[0x4];
     void *read_ctx;                 /* 0x70 */
     u8 pad74[0x58];
-    void (*msg_cb)(struct S_004C52B0 *, s32, void *); /* 0xCC */
+    void (*msg_cb)(struct Ssl2ReadView_004C52B0 *, s32, void *); /* 0xCC */
     void *msg_cb_arg;               /* 0xD0 */
     u8 padD4[0x8];
     CTX_004C52B0 *ctx;              /* 0xDC */
@@ -221,40 +229,42 @@ typedef struct S_004C52B0 {
     s32 first_packet;               /* 0x108 */
     u8 pad10C[0x8];
     s32 max_len;                    /* 0x114 */
-} S_004C52B0;
+} Ssl2ReadView_004C52B0;
 
-extern s32 func_L39_004C2068(S_004C52B0 *);
-extern s32 func_L39_004C4EE0(S_004C52B0 *);
+extern s32 func_L39_004C2068(Ssl2ReadView_004C52B0 *);
+extern s32 func_L39_004C4EE0(Ssl2ReadView_004C52B0 *);
 extern int func_L39_004C2118(void *, int);
-extern s32 func_L39_004C57B0(S_004C52B0 *, s32, u32, s32);
-extern void func_L39_004EAD18(S_004C52B0 *, s32);
-extern void func_L39_004EADC0(S_004C52B0 *, u8 *, s32);
+extern s32 func_L39_004C57B0(Ssl2ReadView_004C52B0 *, s32, u32, s32);
+extern void func_L39_004EAD18(Ssl2ReadView_004C52B0 *, s32);
+extern void func_L39_004EADC0(Ssl2ReadView_004C52B0 *, u8 *, s32);
 extern u32 func_L39_004DE908(void *);
 extern s32 func_0011D2EC(void *, void *, s32);
 extern s32 *func_0011A6E0(void);
 extern void *func_0011D380(void *, const void *, unsigned int);
 extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
-extern s32 func_L39_004C52B0(S_004C52B0 *, u8 *, s32);
+extern s32 func_L39_004C52B0(Ssl2ReadView_004C52B0 *, u8 *, s32);
 
-s32 func_L39_004C52B0(S_004C52B0 *s, u8 *buf, s32 len) {
+/* ssl2_read: Process SSLv2 records on ssl and copy up to len bytes to buf. Return the byte count
+ * or I/O status. */
+s32 func_L39_004C52B0(Ssl2ReadView_004C52B0 *ssl, u8 *buf, s32 len) {
     s32 n, i;
     u32 mac_size = 0;
     u8 *p;
     u8 mac[32];
-    void (*cb)(S_004C52B0 *, s32, void *) = 0;
+    void (*cb)(Ssl2ReadView_004C52B0 *, s32, void *) = 0;
     void *cb_arg = 0;
 
-    if (s->s2->rbuf == 0) {
-        if (!func_L39_004C2068(s))
+    if (ssl->s2->rbuf == 0) {
+        if (!func_L39_004C2068(ssl))
             return -1;
     }
-    if (func_L39_004C4EE0(s) & 0x3000) {
-        if (!s->in_handshake) {
-            if (s->handshake_func == 0) {
+    if (func_L39_004C4EE0(ssl) & 0x3000) {
+        if (!ssl->in_handshake) {
+            if (ssl->handshake_func == 0) {
                 func_L39_004BC6C8(0x14, 0x7D, 0x44D, 0, 0);
                 return -1;
             }
-            n = s->handshake_func(s);
+            n = ssl->handshake_func(ssl);
             if (n < 0)
                 return n;
             if (n == 0) {
@@ -264,112 +274,112 @@ s32 func_L39_004C52B0(S_004C52B0 *s, u8 *buf, s32 len) {
         }
     }
     *func_0011A6E0() = 0;
-    s->rwstate = 1;
+    ssl->rwstate = 1;
     if (len <= 0)
         return len;
 
-    if (s->s2->ract_data_length != 0) {
-        if (len > s->s2->ract_data_length)
-            n = s->s2->ract_data_length;
+    if (ssl->s2->ract_data_length != 0) {
+        if (len > ssl->s2->ract_data_length)
+            n = ssl->s2->ract_data_length;
         else
             n = len;
-        func_0011D380(buf, s->s2->ract_data, n);
-        s->s2->ract_data_length -= n;
-        s->s2->ract_data += n;
-        if (s->s2->ract_data_length == 0)
-            s->rstate = 0xF0;
+        func_0011D380(buf, ssl->s2->ract_data, n);
+        ssl->s2->ract_data_length -= n;
+        ssl->s2->ract_data += n;
+        if (ssl->s2->ract_data_length == 0)
+            ssl->rstate = 0xF0;
         return n;
     }
 
-    if (s->rstate == 0xF0) {
-        if (s->first_packet) {
-            if (s->s2->rbuf == 0) {
-                if (!func_L39_004C2118(s, s->max_len))
+    if (ssl->rstate == 0xF0) {
+        if (ssl->first_packet) {
+            if (ssl->s2->rbuf == 0) {
+                if (!func_L39_004C2118(ssl, ssl->max_len))
                     return -1;
             }
-            n = func_L39_004C57B0(s, 5, s->max_len, 0);
+            n = func_L39_004C57B0(ssl, 5, ssl->max_len, 0);
             if (n <= 0)
                 return n;
-            p = s->packet;
-            s->first_packet = 0;
+            p = ssl->packet;
+            ssl->first_packet = 0;
             if (!((p[0] & 0x80) && (p[2] == 1 || p[2] == 4))) {
                 func_L39_004BC6C8(0x14, 0x7D, 0xAF, 0, 0);
                 return -1;
             }
         } else {
-            n = func_L39_004C57B0(s, 2, s->max_len, 0);
+            n = func_L39_004C57B0(ssl, 2, ssl->max_len, 0);
             if (n <= 0)
                 return n;
         }
-        s->rstate = 0xF1;
-        p = s->packet;
-        s->s2->escape = 0;
-        s->s2->rlength = (p[0] << 8) | p[1];
+        ssl->rstate = 0xF1;
+        p = ssl->packet;
+        ssl->s2->escape = 0;
+        ssl->s2->rlength = (p[0] << 8) | p[1];
         if (p[0] & 0x80) {
-            s->s2->three_byte_header = 0;
-            s->s2->rlength &= 0x7FFF;
+            ssl->s2->three_byte_header = 0;
+            ssl->s2->rlength &= 0x7FFF;
         } else {
-            s->s2->three_byte_header = 1;
-            s->s2->rlength &= 0x3FFF;
-            s->s2->escape = (p[0] & 0x40) ? 1 : 0;
+            ssl->s2->three_byte_header = 1;
+            ssl->s2->rlength &= 0x3FFF;
+            ssl->s2->escape = (p[0] & 0x40) ? 1 : 0;
         }
     }
 
-    if (s->rstate == 0xF1) {
-        n = s->s2->rlength + 2 + s->s2->three_byte_header;
-        if (n > s->max_len) {
-            if (!func_L39_004C2118(s, n))
+    if (ssl->rstate == 0xF1) {
+        n = ssl->s2->rlength + 2 + ssl->s2->three_byte_header;
+        if (n > ssl->max_len) {
+            if (!func_L39_004C2118(ssl, n))
                 return -1;
         }
-        if (n > s->packet_length) {
-            n -= s->packet_length;
-            i = func_L39_004C57B0(s, n, n, 1);
+        if (n > ssl->packet_length) {
+            n -= ssl->packet_length;
+            i = func_L39_004C57B0(ssl, n, n, 1);
             if (i <= 0)
                 return i;
         }
-        s->rstate = 0xF0;
-        p = s->packet + 2;
-        if (s->s2->three_byte_header) {
-            s->s2->padding = *(p++);
+        ssl->rstate = 0xF0;
+        p = ssl->packet + 2;
+        if (ssl->s2->three_byte_header) {
+            ssl->s2->padding = *(p++);
         } else {
-            s->s2->padding = 0;
+            ssl->s2->padding = 0;
         }
-        if (s->s2->clear_text) {
-            s->s2->mac_data = p;
-            s->s2->ract_data = p;
-            s->s2->pad_data = 0;
+        if (ssl->s2->clear_text) {
+            ssl->s2->mac_data = p;
+            ssl->s2->ract_data = p;
+            ssl->s2->pad_data = 0;
         } else {
-            mac_size = s->mac_size;
-            s->s2->mac_data = p;
-            s->s2->ract_data = p + mac_size;
-            s->s2->pad_data = &p[mac_size + s->s2->rlength - s->s2->padding];
+            mac_size = ssl->mac_size;
+            ssl->s2->mac_data = p;
+            ssl->s2->ract_data = p + mac_size;
+            ssl->s2->pad_data = &p[mac_size + ssl->s2->rlength - ssl->s2->padding];
         }
-        s->s2->ract_data_length = s->s2->rlength;
-        if (!s->s2->clear_text && s->s2->rlength >= mac_size) {
-            func_L39_004EAD18(s, 0);
-            s->s2->ract_data_length -= mac_size;
-            func_L39_004EADC0(s, mac, 0);
-            s->s2->ract_data_length -= s->s2->padding;
-            if (func_0011D2EC(mac, s->s2->mac_data, mac_size) != 0
-                || s->s2->rlength % func_L39_004DE908(s->read_ctx) != 0) {
+        ssl->s2->ract_data_length = ssl->s2->rlength;
+        if (!ssl->s2->clear_text && ssl->s2->rlength >= mac_size) {
+            func_L39_004EAD18(ssl, 0);
+            ssl->s2->ract_data_length -= mac_size;
+            func_L39_004EADC0(ssl, mac, 0);
+            ssl->s2->ract_data_length -= ssl->s2->padding;
+            if (func_0011D2EC(mac, ssl->s2->mac_data, mac_size) != 0
+                || ssl->s2->rlength % func_L39_004DE908(ssl->read_ctx) != 0) {
                 func_L39_004BC6C8(0x14, 0x7D, 0x71, 0, 0);
                 return -1;
             }
         }
-        s->s2->read_sequence = (s->s2->read_sequence + 1) & 0xFFFFFFFF;
-        if (s->s2->ract_data_length == 0)
+        ssl->s2->read_sequence = (ssl->s2->read_sequence + 1) & 0xFFFFFFFF;
+        if (ssl->s2->ract_data_length == 0)
             return 0;
-        n = func_L39_004C52B0(s, buf, len);
-        if (!s->in_handshake) {
-            if (s->msg_cb != 0) {
-                cb = s->msg_cb;
-                cb_arg = s->msg_cb_arg;
-            } else if (s->ctx->cb != 0) {
-                cb = s->ctx->cb;
-                cb_arg = s->ctx->cb_arg;
+        n = func_L39_004C52B0(ssl, buf, len);
+        if (!ssl->in_handshake) {
+            if (ssl->msg_cb != 0) {
+                cb = ssl->msg_cb;
+                cb_arg = ssl->msg_cb_arg;
+            } else if (ssl->ctx->cb != 0) {
+                cb = ssl->ctx->cb;
+                cb_arg = ssl->ctx->cb_arg;
             }
             if (cb != 0)
-                cb(s, 4, cb_arg);
+                cb(ssl, 4, cb_arg);
         }
         return n;
     }
@@ -384,7 +394,7 @@ typedef struct {
     s32 left;
     s32 offset;
     u8 *buf;
-} R_004C57B0;
+} Ssl2ReadNView_004C57B0;
 
 typedef struct {
     u8 pad0[0xC];
@@ -394,86 +404,88 @@ typedef struct {
     u8 pad1C[0x2C];
     u8 *packet;
     s32 packet_length;
-    R_004C57B0 *s3;
+    Ssl2ReadNView_004C57B0 *s3;
     u8 pad54[0x4];
     s32 read_ahead;
     u8 pad5C[0xB8];
     u32 limit;
-} S_004C57B0;
+} Ssl2ReadNView2_004C57B0;
 
 extern void *func_0011D380(void *, const void *, unsigned int);
 extern s32 *func_0011A6E0(void);
 extern s32 func_L39_004DAB90(void *, char *, s32);
 extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
-s32 func_L39_004C57B0(S_004C52B0 *arg0, s32 n, u32 max, s32 extend) {
-    s32 i, off, left;
-    R_004C57B0 *rb;
+/* ssl2_read_n: Collect count packet bytes from ssl, reading ahead to limit when allowed. Extend
+ * the previous packet if requested. Return count or the I/O status. */
+s32 func_L39_004C57B0(Ssl2ReadView_004C52B0 *ssl, s32 count, u32 limit, s32 extend) {
+    s32 received, offset, left;
+    Ssl2ReadNView_004C57B0 *buffer;
 
-    left = ((S_004C57B0 *)arg0)->s3->left;
-    if (left >= n) {
+    left = ((Ssl2ReadNView2_004C57B0 *)ssl)->s3->left;
+    if (left >= count) {
         if (extend) {
-            ((S_004C57B0 *)arg0)->packet_length += n;
+            ((Ssl2ReadNView2_004C57B0 *)ssl)->packet_length += count;
         } else {
-            ((S_004C57B0 *)arg0)->packet = ((S_004C57B0 *)arg0)->s3->buf + ((S_004C57B0 *)arg0)->s3->offset;
-            ((S_004C57B0 *)arg0)->packet_length = n;
+            ((Ssl2ReadNView2_004C57B0 *)ssl)->packet = ((Ssl2ReadNView2_004C57B0 *)ssl)->s3->buf + ((Ssl2ReadNView2_004C57B0 *)ssl)->s3->offset;
+            ((Ssl2ReadNView2_004C57B0 *)ssl)->packet_length = count;
         }
-        ((S_004C57B0 *)arg0)->s3->left -= n;
-        ((S_004C57B0 *)arg0)->s3->offset += n;
-        return n;
+        ((Ssl2ReadNView2_004C57B0 *)ssl)->s3->left -= count;
+        ((Ssl2ReadNView2_004C57B0 *)ssl)->s3->offset += count;
+        return count;
     }
-    off = 0;
-    if (!((S_004C57B0 *)arg0)->read_ahead)
-        max = n;
-    if (((S_004C57B0 *)arg0)->limit < max)
-        max = ((S_004C57B0 *)arg0)->limit;
-    if (left != 0 || (((S_004C57B0 *)arg0)->packet_length != 0 && extend)) {
-        i = left;
+    offset = 0;
+    if (!((Ssl2ReadNView2_004C57B0 *)ssl)->read_ahead)
+        limit = count;
+    if (((Ssl2ReadNView2_004C57B0 *)ssl)->limit < limit)
+        limit = ((Ssl2ReadNView2_004C57B0 *)ssl)->limit;
+    if (left != 0 || (((Ssl2ReadNView2_004C57B0 *)ssl)->packet_length != 0 && extend)) {
+        received = left;
         if (extend) {
-            off = ((S_004C57B0 *)arg0)->packet_length;
-            if (((S_004C57B0 *)arg0)->packet != ((S_004C57B0 *)arg0)->s3->buf)
-                func_0011D380(((S_004C57B0 *)arg0)->s3->buf, ((S_004C57B0 *)arg0)->packet, i + off);
+            offset = ((Ssl2ReadNView2_004C57B0 *)ssl)->packet_length;
+            if (((Ssl2ReadNView2_004C57B0 *)ssl)->packet != ((Ssl2ReadNView2_004C57B0 *)ssl)->s3->buf)
+                func_0011D380(((Ssl2ReadNView2_004C57B0 *)ssl)->s3->buf, ((Ssl2ReadNView2_004C57B0 *)ssl)->packet, received + offset);
         } else {
-            if (((S_004C57B0 *)arg0)->s3->offset != 0) {
-                func_0011D380(((S_004C57B0 *)arg0)->s3->buf, ((S_004C57B0 *)arg0)->s3->buf + ((S_004C57B0 *)arg0)->s3->offset, i);
-                ((S_004C57B0 *)arg0)->s3->offset = 0;
+            if (((Ssl2ReadNView2_004C57B0 *)ssl)->s3->offset != 0) {
+                func_0011D380(((Ssl2ReadNView2_004C57B0 *)ssl)->s3->buf, ((Ssl2ReadNView2_004C57B0 *)ssl)->s3->buf + ((Ssl2ReadNView2_004C57B0 *)ssl)->s3->offset, received);
+                ((Ssl2ReadNView2_004C57B0 *)ssl)->s3->offset = 0;
             }
         }
-        ((S_004C57B0 *)arg0)->s3->left = 0;
+        ((Ssl2ReadNView2_004C57B0 *)ssl)->s3->left = 0;
     } else {
-        i = 0;
+        received = 0;
     }
-    ((S_004C57B0 *)arg0)->packet = ((S_004C57B0 *)arg0)->s3->buf;
-    while (i < n) {
+    ((Ssl2ReadNView2_004C57B0 *)ssl)->packet = ((Ssl2ReadNView2_004C57B0 *)ssl)->s3->buf;
+    while (received < count) {
         s32 r;
         *func_0011A6E0() = 0;
-        if (((S_004C57B0 *)arg0)->rbio != 0) {
-            ((S_004C57B0 *)arg0)->rwstate = 3;
-            r = func_L39_004DAB90(((S_004C57B0 *)arg0)->rbio, (char *)((S_004C57B0 *)arg0)->s3->buf + (off + i), max - i);
+        if (((Ssl2ReadNView2_004C57B0 *)ssl)->rbio != 0) {
+            ((Ssl2ReadNView2_004C57B0 *)ssl)->rwstate = 3;
+            r = func_L39_004DAB90(((Ssl2ReadNView2_004C57B0 *)ssl)->rbio, (char *)((Ssl2ReadNView2_004C57B0 *)ssl)->s3->buf + (offset + received), limit - received);
         } else {
             func_L39_004BC6C8(0x14, 0x70, 0xD3, 0, 0);
             r = -1;
         }
         if (r <= 0) {
-            ((S_004C57B0 *)arg0)->s3->left += i;
+            ((Ssl2ReadNView2_004C57B0 *)ssl)->s3->left += received;
             return r;
         }
-        i += r;
+        received += r;
     }
-    rb = ((S_004C57B0 *)arg0)->s3;
-    if (n < i) {
-        rb->offset = n + off;
-        ((S_004C57B0 *)arg0)->s3->left = i - n;
+    buffer = ((Ssl2ReadNView2_004C57B0 *)ssl)->s3;
+    if (count < received) {
+        buffer->offset = count + offset;
+        ((Ssl2ReadNView2_004C57B0 *)ssl)->s3->left = received - count;
     } else {
-        rb->offset = 0;
-        ((S_004C57B0 *)arg0)->s3->left = 0;
+        buffer->offset = 0;
+        ((Ssl2ReadNView2_004C57B0 *)ssl)->s3->left = 0;
     }
     if (extend) {
-        ((S_004C57B0 *)arg0)->packet_length += n;
+        ((Ssl2ReadNView2_004C57B0 *)ssl)->packet_length += count;
     } else {
-        ((S_004C57B0 *)arg0)->packet_length = n;
+        ((Ssl2ReadNView2_004C57B0 *)ssl)->packet_length = count;
     }
-    ((S_004C57B0 *)arg0)->rwstate = 1;
-    return n;
+    ((Ssl2ReadNView2_004C57B0 *)ssl)->rwstate = 1;
+    return count;
 }
 /* localdecomp:end func_L39_004C57B0 */

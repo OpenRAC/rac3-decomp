@@ -4,32 +4,34 @@
 extern void func_L39_004DAE48(s32 arg0, s32 arg1, s32 arg2, s32 *arg3);
 
 /* localdecomp:start func_L39_004DAF40 */
-typedef struct S_004DAF40 { char pad[0x24]; struct S_004DAF40 *next; struct S_004DAF40 *prev; } S_004DAF40;
+typedef struct BioPushView_004DAF40 { char pad[0x24]; struct BioPushView_004DAF40 *next; struct BioPushView_004DAF40 *prev; } BioPushView_004DAF40;
 
-S_004DAF40 *func_L39_004DAF40(S_004DAF40 *self, S_004DAF40 *child) {
-    S_004DAF40 *tail;
-    if (self == 0) return child;
-    tail = self;
+/* bio_push: Append child to the chain at head, notify the filter and return the new head. */
+BioPushView_004DAF40 *func_L39_004DAF40(BioPushView_004DAF40 *head, BioPushView_004DAF40 *child) {
+    BioPushView_004DAF40 *tail;
+    if (head == 0) return child;
+    tail = head;
     while (tail->next != 0) tail = tail->next;
     tail->next = child;
     if (child != 0) child->prev = tail;
-    func_L39_004DAE48((s32)self, 6, 0, 0);
-    return self;
+    func_L39_004DAE48((s32)head, 6, 0, 0);
+    return head;
 }
 /* localdecomp:end func_L39_004DAF40 */
 
 /* localdecomp:start func_L39_004DAFC0 */
-void *func_L39_004DAFC0(void *arg0) {
-    S_004DAF40 *self = arg0;
-    S_004DAF40 *next;
+/* bio_pop: Detach bio from its neighbours and return the following BIO or null. */
+void *func_L39_004DAFC0(void *bio) {
+    BioPushView_004DAF40 *node = bio;
+    BioPushView_004DAF40 *next;
 
-    if (self == 0) return 0;
-    next = self->next;
-    if (self->prev != 0) self->prev->next = next;
-    if (self->next != 0) self->next->prev = self->prev;
-    self->next = 0;
-    self->prev = 0;
-    func_L39_004DAE48((s32)self, 7, 0, 0);
+    if (node == 0) return 0;
+    next = node->next;
+    if (node->prev != 0) node->prev->next = next;
+    if (node->next != 0) node->next->prev = node->prev;
+    node->next = 0;
+    node->prev = 0;
+    func_L39_004DAE48((s32)node, 7, 0, 0);
     return next;
 }
 /* localdecomp:end func_L39_004DAFC0 */

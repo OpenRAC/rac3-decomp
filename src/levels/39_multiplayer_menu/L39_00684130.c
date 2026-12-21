@@ -34,49 +34,69 @@ s32 func_L01_00516C78(s32, s32, s32);
 extern s32 func_L01_00516C78(s32, s32, s32);
 
 /* localdecomp:start func_L39_00684130 */
-void func_L39_00684130(u8 *arg0, s32 arg1) {
-    s32 v;
+/*
+ * mp_text_row_set_value_align: Class method of the text row widget class (vtable
+ * D_L39_0047BE48: a name at +0x14 and a value string at +0x64, drawn by three text elements:
+ * name +0xB4, name shadow +0xB8, value +0xBC; font mode +0xC4, value colour +0xC8, slide flag
+ * +0xCC): maps arg1 (-1, 0, 1, otherwise unchanged) to the alignment code 1, 3, 2 and passes it
+ * to the value text element.
+ */
+void func_L39_00684130(u8 *self, s32 align) {
+    s32 code;
 
-    switch (arg1) {
+    switch (align) {
     case -1:
-        v = 1;
+        code = 1;
         break;
     case 0:
-        v = 3;
+        code = 3;
         break;
     case 1:
-        v = 2;
+        code = 2;
         break;
     default:
-        v = arg1;
+        code = align;
         break;
     }
-    if (*(s32 *)(arg0 + 0xBC) != -1) {
-        func_L01_00516C78(*(s32 *)(arg0 + 0xBC), v, 3);
+    if (*(s32 *)(self + 0xBC) != -1) {
+        func_L01_00516C78(*(s32 *)(self + 0xBC), code, 3);
     }
 }
 /* localdecomp:end func_L39_00684130 */
 
 /* localdecomp:start func_L39_00684190 */
+/*
+ * mp_text_row_set_font_mode: Class method of the text row widget class (vtable D_L39_0047BE48:
+ * a name at +0x14 and a value string at +0x64, drawn by three text elements: name +0xB4, name
+ * shadow +0xB8, value +0xBC; font mode +0xC4, value colour +0xC8, slide flag +0xCC): stores the
+ * font mode (+0xC4) and applies it (1 when it is 1, else 2) to the three text elements. Returns
+ * 1.
+ */
 extern s32 func_003E7F20(s32, s32);
-s32 func_L39_00684190(s8 *a, s32 b) {
+s32 func_L39_00684190(s8 *self, s32 font_mode) {
     s32 mode;
-    *(s32 *)(a + 0xC4) = b;
-    mode = (b == 1) ? 1 : 2;
-    if (*(s32 *)(a + 0xB4) != -1) {
-        func_003E7F20(*(s32 *)(a + 0xB4), mode);
+    *(s32 *)(self + 0xC4) = font_mode;
+    mode = (font_mode == 1) ? 1 : 2;
+    if (*(s32 *)(self + 0xB4) != -1) {
+        func_003E7F20(*(s32 *)(self + 0xB4), mode);
     }
-    if (*(s32 *)(a + 0xB8) != -1) {
-        func_003E7F20(*(s32 *)(a + 0xB8), mode);
+    if (*(s32 *)(self + 0xB8) != -1) {
+        func_003E7F20(*(s32 *)(self + 0xB8), mode);
     }
-    if (*(s32 *)(a + 0xBC) != -1) {
-        func_003E7F20(*(s32 *)(a + 0xBC), mode);
+    if (*(s32 *)(self + 0xBC) != -1) {
+        func_003E7F20(*(s32 *)(self + 0xBC), mode);
     }
     return 1;
 }
 /* localdecomp:end func_L39_00684190 */
 
 /* localdecomp:start func_L39_00684218 */
+/*
+ * mp_text_row_forget_elements: Class method of the text row widget class (vtable
+ * D_L39_0047BE48: a name at +0x14 and a value string at +0x64, drawn by three text elements:
+ * name +0xB4, name shadow +0xB8, value +0xBC; font mode +0xC4, value colour +0xC8, slide flag
+ * +0xCC): forgets the three text elements (ids -1).
+ */
 typedef struct {
     char _p0[0xB4];
     s32 fB4;
@@ -85,9 +105,9 @@ typedef struct {
 } S_684218;
 
 /* from rac4-decomp's func_L00_0053BEF0 */
-void func_L39_00684218(S_684218 *arg0) {
-    arg0->fB4 = -1;
-    arg0->fB8 = -1;
-    arg0->fBC = -1;
+void func_L39_00684218(S_684218 *self) {
+    self->fB4 = -1;
+    self->fB8 = -1;
+    self->fBC = -1;
 }
 /* localdecomp:end func_L39_00684218 */

@@ -11,7 +11,9 @@ typedef struct {
     u8 f16;
 } T_00518468;
 
-s32 func_L39_00518468(T_00518468 *o, u8 *p, unsigned long len) {
+/* ber_node_read_header: Reads a BER header from p into a node: the class bits, the tag (with the long form of 0x1F), and the length (short or long form of 1 to 8 bytes, or 0x80 for indefinite length), the content pointer and the header size. Short input gives 2, a tag of more than 32 bits 1 and a length wider than 8 bytes 3.
+ * Parameters: o the node, p the data, len the bytes available. Returns 0 or an error. */
+s32 func_L39_00518468(T_00518468 *node, u8 *p, unsigned long len) {
     u32 i;
     u32 b, c;
     u32 tag;
@@ -23,7 +25,7 @@ s32 func_L39_00518468(T_00518468 *o, u8 *p, unsigned long len) {
     }
     b = p[0];
     i = 1;
-    o->f14 = b & 0xE0;
+    node->f14 = b & 0xE0;
     tag = b & 0x1F;
     if (tag == 0x1F) {
         tag = 0;
@@ -44,7 +46,7 @@ s32 func_L39_00518468(T_00518468 *o, u8 *p, unsigned long len) {
             }
         }
     }
-    o->f10 = tag;
+    node->f10 = tag;
     if (i >= len) {
         return 2;
     }
@@ -52,8 +54,8 @@ s32 func_L39_00518468(T_00518468 *o, u8 *p, unsigned long len) {
     if (v & 0x80) {
         v &= 0x7F;
         if (!v) {
-            o->f14 |= 2;
-            o->f16 |= 8;
+            node->f14 |= 2;
+            node->f16 |= 8;
         } else {
             if (v > 8) {
                 return 3;
@@ -70,9 +72,9 @@ s32 func_L39_00518468(T_00518468 *o, u8 *p, unsigned long len) {
             }
         }
     }
-    o->f0 = v;
-    o->f8 = p + i;
-    o->f15 = i;
+    node->f0 = v;
+    node->f8 = p + i;
+    node->f15 = i;
     return 0;
 }
 /* localdecomp:end func_L39_00518468 */

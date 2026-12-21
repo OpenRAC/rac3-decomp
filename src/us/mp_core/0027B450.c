@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_0027B410 (src/mp_core/27B100.c): 75 -> 90; 76 -> 91; 414 -> 413; 409 -> 408 */
+/* NTSC-U version of func_0027B410 (src/mp_core/mp/front_end.c): 75 -> 90; 76 -> 91; 414 -> 413; 409 -> 408 */
 
 typedef unsigned int U128_0027B100 __attribute__((mode(TI)));
 typedef struct {

@@ -96,6 +96,7 @@ default assembler, which changes no behaviour), asm/ from tools/setup_asm.py, an
 import argparse
 import datetime
 import os
+import symbols
 import re
 import shutil
 import struct
@@ -269,13 +270,13 @@ def functions(program):
         if not os.path.isdir(p):
             continue
         for f in os.listdir(p):
-            m = re.fullmatch(r"(func_([0-9A-F]{8}))\.s", f)
-            if not m:
+            name, ext = os.path.splitext(f)
+            if ext != ".s" or not symbols.is_function(name):
                 continue
             text = open(os.path.join(p, f), errors="ignore").read()
             s = re.search(r"nonmatching \w+, (0x[0-9A-Fa-f]+)", text)
             if s:
-                out[m.group(1)] = (int(m.group(2), 16), int(s.group(1), 16), kind)
+                out[name] = (symbols.function_address(name), int(s.group(1), 16), kind)
     return out
 
 
@@ -442,7 +443,7 @@ def compile_candidate(text, name, program, work, extra_flags=()):
         import level_tree
         flags = level_tree.function_context(name)[0] or []
     else:
-        flags = use_target(program).flags_for(int(name[5:], 16))
+        flags = use_target(program).flags_for(symbols.function_address(name))
     cmd = [sys.executable, os.path.join(ROOT, "tools/check.py"), src, name, "--target", program,
            "--keep-object", obj, "--quiet"]
     if extra_flags:

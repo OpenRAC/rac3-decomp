@@ -22,17 +22,19 @@ typedef struct {
     s32 unk28;
 } S_00507510;
 
-s32 func_L39_00507510(S_00507510 *arg0, s32 arg1, s32 arg2) {
+/* alg_cipher_slot_finish: Ends a cipher run: when the slot is marked for reset it calls the algorithm's reset method, clears the mark, then calls its finish method with the given arguments. Returns 0, or the converted error code.
+ * Parameters: arg0 the slot, arg1 and arg2 passed to the finish method. */
+s32 func_L39_00507510(S_00507510 *slot, s32 key_obj, s32 iv_obj) {
     s32 ret;
 
-    if (arg0->unk28 == 1) {
-        ret = arg0->unkC->unk8(arg0->unk1C, arg0->unk14);
+    if (slot->unk28 == 1) {
+        ret = slot->unkC->unk8(slot->unk1C, slot->unk14);
         if (ret != 0) {
             return func_L39_00508278(ret);
         }
     }
-    arg0->unk28 = 0;
-    ret = arg0->unkC->unk10(arg0->unk1C, arg1, arg2);
+    slot->unk28 = 0;
+    ret = slot->unkC->unk10(slot->unk1C, key_obj, iv_obj);
     if (ret != 0) {
         return func_L39_00508278(ret);
     }

@@ -14,6 +14,8 @@ extern s32 func_L39_00514868(void *, void *, s32 *, void *);
 extern s32 func_L39_00510FF0(void *, void *, void *);
 extern s32 func_L39_00510EF0(void *, void *);
 
+/* bigint_ext_gcd_step: One step of the extended Euclid coefficient update: multiplies the quotient by the previous coefficient and adds or subtracts it, keeping the sign in arg4.
+ * Parameters: arg0 and arg1 temporaries, arg2 the quotient, arg3 and arg4 the old and new signs, arg5 and arg6 the coefficients. */
 s32 func_L39_00514750(void *arg0, void *arg1, void *arg2, s32 *arg3, s32 *arg4, void *arg5, void *arg6) {
     s32 old;
     s32 ret;
@@ -51,6 +53,8 @@ s32 func_L39_00514750(void *arg0, void *arg1, void *arg2, s32 *arg3, s32 *arg4, 
 extern s32 func_L39_00510F60(void *, void *);
 extern s32 func_L39_00511268(s32, s32, s32);
 
+/* bigint_sub_signed: Subtracts the smaller of two big numbers from the larger and reports which was larger: sign 1 when arg0 is not below arg1 (arg3 = arg0 - arg1), otherwise -1 (arg3 = arg1 - arg0).
+ * Parameters: arg0, arg1 the numbers, arg2 receives the sign, arg3 the difference. */
 s32 func_L39_00514868(void *arg0, void *arg1, s32 *arg2, void *arg3)
 {
     if (func_L39_00510F60(arg0, arg1) >= 0) {

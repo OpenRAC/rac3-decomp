@@ -26,7 +26,9 @@ extern s32 func_L39_004FC6F8(BN_004FCE30 *, unsigned long);
 extern BN_004FCE30 *func_L39_004FC5C0(BN_004FCE30 *, BN_004FCE30 *);
 extern void func_L39_004FC288(BN_004FCE30 *, s32);
 
-s32 func_L39_004FCE30(X_004FCE30 *x, BN_004FCE30 *r, BN_004FCE30 *a, BN_004FCE30 *p, s32 a4, s32 a5) {
+/* bn_mod_exp_dispatch: Modular exponentiation front end with the trivial cases handled: when the base a is zero the result is 0; when the exponent p is 0 the result is 1; when p is 1 the result is a copy of a (all return 0). Otherwise it zero-extends a and calls the method at +0xC of the engine.
+ * Parameters: x the engine, r result, a base, p exponent, a4 unused, a5 passed on. */
+s32 func_L39_004FCE30(X_004FCE30 *engine, BN_004FCE30 *r, BN_004FCE30 *a, BN_004FCE30 *p, s32 a4, s32 a5) {
     if (a->top == 0 || (a->top == 1 && a->d[0] == 0)) {
         func_L39_004FC6F8(r, 0);
         return 0;
@@ -41,8 +43,8 @@ s32 func_L39_004FCE30(X_004FCE30 *x, BN_004FCE30 *r, BN_004FCE30 *a, BN_004FCE30
             return 0;
         }
     }
-    func_L39_004FC288(a, *(s32 *)x->meth);
-    return x->meth->f0C(x, r, a, p, a5);
+    func_L39_004FC288(a, *(s32 *)engine->meth);
+    return engine->meth->f0C(engine, r, a, p, a5);
 }
 /* localdecomp:end func_L39_004FCE30 */
 
@@ -50,28 +52,36 @@ s32 func_L39_004FCE30(X_004FCE30 *x, BN_004FCE30 *r, BN_004FCE30 *a, BN_004FCE30
 extern void *func_L39_004BEED8(s32);
 extern void func_L39_004FCF88(void *);
 typedef struct S_004FCF40 { char _p[0x50]; s32 f50; } S_004FCF40;
+/* : Allocates a 0x58-byte record, initialises it with func_L39_004FCF88 and marks it as heap allocated (flag at +0x50).
+ * Returns the record, or 0 when out of memory. */
+/* BN_MONT_CTX_new: Allocates a 0x58-byte record, initialises it with func_L39_004FCF88 and marks it as heap allocated (flag at +0x50).
+ * Returns the record, or 0 when out of memory. */
 S_004FCF40 *func_L39_004FCF40(void) {
-    S_004FCF40 *p = func_L39_004BEED8(0x58);
-    if (p == 0) {
+    S_004FCF40 *rec = func_L39_004BEED8(0x58);
+    if (rec == 0) {
         return 0;
     }
-    func_L39_004FCF88(p);
-    p->f50 = 1;
-    return p;
+    func_L39_004FCF88(rec);
+    rec->f50 = 1;
+    return rec;
 }
 /* localdecomp:end func_L39_004FCF40 */
 
 /* localdecomp:start func_L39_004FCF88 */
 typedef struct { s32 f0; s32 f4; s32 f8; char _c[0x44]; s32 f50; } S_004FCF88;
 extern void func_L39_004FC370(void *);
-void func_L39_004FCF88(void *arg0) {
-    S_004FCF88 *p = arg0;
-    p->f0 = 0;
-    p->f8 = 0;
-    func_L39_004FC370((char *)p + 0xC);
-    func_L39_004FC370((char *)p + 0x20);
-    func_L39_004FC370((char *)p + 0x34);
-    p->f50 = 0;
+/* : Initialises a 0x58-byte record: clears the first and third word, makes three embedded big numbers (at +0xC, +0x20 and +0x34) empty with BN_init, and clears the heap flag at +0x50.
+ * Parameter arg0 is the record. */
+/* BN_MONT_CTX_init: Initialises a 0x58-byte record: clears the first and third word, makes three embedded big numbers (at +0xC, +0x20 and +0x34) empty with BN_init, and clears the heap flag at +0x50.
+ * Parameter arg0 is the record. */
+void func_L39_004FCF88(void *rec) {
+    S_004FCF88 *r = rec;
+    r->f0 = 0;
+    r->f8 = 0;
+    func_L39_004FC370((char *)r + 0xC);
+    func_L39_004FC370((char *)r + 0x20);
+    func_L39_004FC370((char *)r + 0x34);
+    r->f50 = 0;
 }
 /* localdecomp:end func_L39_004FCF88 */
 
@@ -94,33 +104,35 @@ extern void func_L39_004FD0F8(unsigned long *, unsigned long *, s32, unsigned lo
 extern void func_L39_004FC318(void *p);
 
 /* OpenSSL 0.9.x BN_mul */
+/* BN_mul: Multiplies big numbers: r = a * b. The product goes into a temporary when r is also an operand. The sign is the xor of the operand signs.
+ * Parameters: r result, a, b, ctx temporaries. Returns 1, or 0 when it cannot grow. */
 s32 func_L39_004FCFD0(BN_004FCFD0 *r, BN_004FCFD0 *a, BN_004FCFD0 *b, CTX_004FCFD0 *ctx) {
-    s32 top, al, bl;
-    BN_004FCFD0 *rr;
+    s32 top, a_top, b_top;
+    BN_004FCFD0 *product;
     s32 neg;
 
-    al = a->top;
-    bl = b->top;
-    if (al == 0 || bl == 0) {
+    a_top = a->top;
+    b_top = b->top;
+    if (a_top == 0 || b_top == 0) {
         func_L39_004FC6F8((BN_004FCE30 *)r, 0);
         return 1;
     }
-    top = al + bl;
+    top = a_top + b_top;
     neg = a->neg ^ b->neg;
     if (r == a || r == b) {
-        rr = &ctx->bn[ctx->tos];
+        product = &ctx->bn[ctx->tos];
     } else {
-        rr = r;
+        product = r;
     }
-    if (((top <= rr->dmax) ? rr : func_L39_004FC4B8(rr, top)) == 0) {
+    if (((top <= product->dmax) ? product : func_L39_004FC4B8(product, top)) == 0) {
         return 0;
     }
-    rr->top = top;
-    func_L39_004FD0F8(rr->d, a->d, al, b->d, bl);
+    product->top = top;
+    func_L39_004FD0F8(product->d, a->d, a_top, b->d, b_top);
     r->neg = neg;
-    func_L39_004FC318(rr);
-    if (r != rr) {
-        func_L39_004FC5C0((BN_004FCE30 *)r, (BN_004FCE30 *)rr);
+    func_L39_004FC318(product);
+    if (r != product) {
+        func_L39_004FC5C0((BN_004FCE30 *)r, (BN_004FCE30 *)product);
     }
     return 1;
 }
@@ -131,6 +143,8 @@ extern unsigned long func_L39_004FDA88(unsigned long *, unsigned long *, s32, un
 extern unsigned long func_L39_004FD710(unsigned long *, unsigned long *, s32, unsigned long);
 
 /* OpenSSL bn_mul_normal */
+/* bn_mul_normal: Schoolbook multiplication of digit arrays: r[0..na+nb) = a[0..na) * b[0..nb), looping over the shorter operand and adding one row at a time.
+ * Parameters: r result, a, na, b, nb (the operands are swapped so a is the longer). */
 void func_L39_004FD0F8(unsigned long *r, unsigned long *a, s32 na, unsigned long *b, s32 nb) {
     unsigned long *rr;
 
@@ -170,6 +184,8 @@ typedef struct {
 } BN_004FD228;
 
 /* OpenSSL BN_mod_word */
+/* BN_mod_word: Remainder of a big number divided by a word, computed in 32-bit halves from the top digit.
+ * Parameters: a the big number, w the divisor. Returns a mod w. */
 unsigned long func_L39_004FD228(BN_004FD228 *a, unsigned long w) {
     unsigned long ret = 0;
     s32 i;
@@ -189,6 +205,8 @@ typedef struct {
 } BN_004FD2D0;
 extern unsigned long func_L39_004FFEE0(unsigned long, unsigned long, unsigned long);
 
+/* BN_div_word: Divides a big number by a word in place and returns the remainder.
+ * Parameters: a the big number (becomes the quotient), w the divisor. */
 unsigned long func_L39_004FD2D0(BN_004FD2D0 *a, unsigned long w) {
     unsigned long ret;
     unsigned long l, d;
@@ -214,6 +232,8 @@ unsigned long func_L39_004FD2D0(BN_004FD2D0 *a, unsigned long w) {
 extern s32 func_L39_004FD500(BN_004FCFD0 *a, unsigned long w);
 
 /* BN_add_word */
+/* BN_add_word: Adds a word to a big number in place. A negative number is handled as a subtraction of the magnitude.
+ * Parameters: a the big number, w the word. Returns 1, or 0 when it cannot grow. */
 s32 func_L39_004FD3B0(BN_004FCFD0 *a, unsigned long w) {
     unsigned long l;
     s32 i;
@@ -265,6 +285,8 @@ s32 func_L39_004FD3B0(BN_004FCFD0 *a, unsigned long w) {
 extern s32 func_L39_004FD3B0(BN_004FCFD0 *a, unsigned long w);
 
 /* BN_sub_word */
+/* BN_sub_word: Subtracts a word from a big number in place. A negative number is handled as an addition of the magnitude, and the sign flips when the result goes below zero.
+ * Parameters: a the big number, w the word. Returns 1, or 0 when it cannot grow. */
 s32 func_L39_004FD500(BN_004FCFD0 *a, unsigned long w) {
     unsigned long l;
     s32 i;
@@ -319,6 +341,8 @@ s32 func_L39_004FD500(BN_004FCFD0 *a, unsigned long w) {
 
 /* localdecomp:start func_L39_004FD678 */
 /* OpenSSL BN_mul_word */
+/* BN_mul_word: Multiplies a big number by a word in place, appending the final carry as a new top digit.
+ * Parameters: a the big number, w the word. Returns 1, or 0 when it cannot grow. */
 s32 func_L39_004FD678(BN_004FCFD0 *a, unsigned long w) {
     unsigned long l;
     if (a->top) {
@@ -336,6 +360,8 @@ s32 func_L39_004FD678(BN_004FCFD0 *a, unsigned long w) {
 
 /* localdecomp:start func_L39_004FD710 */
 /* OpenSSL bn_mul_add_words (mul_add/mul64, 64-bit BN_ULONG) */
+/* bn_mul_add_words: r[i] += a[i] * w over num digits with carry (each 64-bit product is built from 32-bit halves). Returns the final carry word.
+ * Parameters: r, a, num, w. */
 unsigned long func_L39_004FD710(unsigned long *r, unsigned long *a, s32 num, unsigned long w) {
     unsigned long carry = 0;
     unsigned long bl, bh;
@@ -431,6 +457,8 @@ unsigned long func_L39_004FD710(unsigned long *r, unsigned long *a, s32 num, uns
 
 /* localdecomp:start func_L39_004FDA88 */
 /* OpenSSL bn_mul_words (mul/mul64, 64-bit BN_ULONG) */
+/* bn_mul_words: r[i] = a[i] * w + carry over num digits. Returns the final carry word.
+ * Parameters: r, a, num, w. */
 unsigned long func_L39_004FDA88(unsigned long *r, unsigned long *a, s32 num, unsigned long w) {
     unsigned long carry = 0;
     unsigned long bl, bh;
@@ -522,6 +550,8 @@ unsigned long func_L39_004FDA88(unsigned long *r, unsigned long *a, s32 num, uns
 
 /* localdecomp:start func_L39_004FDDF0 */
 /* OpenSSL bn_sqr_words (sqr64 per block, block-local temporaries) */
+/* bn_sqr_words: Squares each digit: r[2i], r[2i+1] = a[i] * a[i] (low and high word) for n digits.
+ * Parameters: r (2n words), a, n. */
 void func_L39_004FDDF0(unsigned long *r, unsigned long *a, s32 n) {
     if (n <= 0) return;
     for (;;) {
@@ -568,6 +598,8 @@ void func_L39_004FDDF0(unsigned long *r, unsigned long *a, s32 n) {
 
 /* localdecomp:start func_L39_004FE020 */
 /* OpenSSL bn_add_words (0.9.6 C version, 64-bit BN_ULONG) */
+/* bn_add_words: r[i] = a[i] + b[i] + carry over n digits. Returns the final carry.
+ * Parameters: r, a, b, n. */
 unsigned long func_L39_004FE020(unsigned long *r, unsigned long *a, unsigned long *b, s32 n) {
     unsigned long c, l, t;
 

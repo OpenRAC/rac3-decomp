@@ -2,22 +2,23 @@
 
 /* localdecomp:start func_L39_004DB168 */
 typedef struct {
-    s32 f0;
+    s32 length;
     void *data;
     s32 size;
-} S_004DB168;
+} BufMemFreeView_004DB168;
 
 extern void func_0011D534(void *, s32, s32);
 extern void func_L39_004BEF28(void *);
 
 /* clear and free a buffer holder (memset then Free) */
-void func_L39_004DB168(S_004DB168 *p) {
-    if (p != 0) {
-        if (p->data != 0) {
-            func_0011D534(p->data, 0, p->size);
-            func_L39_004BEF28(p->data);
+/* buf_mem_free: Wipe the entire allocated area of buffer and free both allocations if present. */
+void func_L39_004DB168(BufMemFreeView_004DB168 *buffer) {
+    if (buffer != 0) {
+        if (buffer->data != 0) {
+            func_0011D534(buffer->data, 0, buffer->size);
+            func_L39_004BEF28(buffer->data);
         }
-        func_L39_004BEF28(p);
+        func_L39_004BEF28(buffer);
     }
 }
 /* localdecomp:end func_L39_004DB168 */
@@ -28,29 +29,32 @@ extern void *func_L39_004BEF00(void *, s32, s32);
 extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
 /* grow a buffer holder to n bytes (zeroing the new bytes when they fit); 0 on failure */
-s32 func_L39_004DB1C0(S_004DB168 *p, s32 n) {
-    void *d;
-    if (p->f0 < n) {
-        if (n <= p->size) {
-            func_0011D534((u8 *)p->data + p->f0, 0, n - p->f0);
+/* buf_mem_grow: Resize buffer to length bytes. Return length on success or zero on allocation
+ * failure. */
+s32 func_L39_004DB1C0(BufMemFreeView_004DB168 *buffer, s32 length) {
+    void *storage;
+    if (buffer->length < length) {
+        if (length <= buffer->size) {
+            func_0011D534((u8 *)buffer->data + buffer->length, 0, length - buffer->length);
         } else {
-            if (p->data == 0) {
-                d = func_L39_004BEED8(n + 0x10);
+            /* Reserve 16 additional bytes when replacing storage. */
+            if (buffer->data == 0) {
+                storage = func_L39_004BEED8(length + 0x10);
             } else {
-                d = func_L39_004BEF00(p->data, n + 0x10, p->size);
+                storage = func_L39_004BEF00(buffer->data, length + 0x10, buffer->size);
             }
-            if (d == 0) {
+            if (storage == 0) {
                 func_L39_004BC6C8(7, 0x64, 0x21, 0, 0);
-                n = 0;
+                length = 0;
                 goto end;
             }
-            p->size = n + 0x10;
-            p->data = d;
+            buffer->size = length + 0x10;
+            buffer->data = storage;
         }
     }
-    p->f0 = n;
+    buffer->length = length;
 end:
-    return n;
+    return length;
 }
 /* localdecomp:end func_L39_004DB1C0 */
 
@@ -58,243 +62,259 @@ LINKER_REMNANT("asm/levels", func_L39_004DB288);
 
 /* localdecomp:start func_L39_004DB298 */
 typedef struct {
-    u32 f0;
-    s32 f4;
-    s32 f8;
-} S_004DB298_src;
+    u32 length;
+    s32 type;
+    s32 data;
+} Asn1Integer_004DB298;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    u64 f8;
-    s32 f10;
-} S_004DB298_out;
+    s32 type;
+    s32 reserved;
+    u64 length;
+    s32 data;
+} CertificateValue_004DB298;
 
-extern S_004DB298_src *func_L39_004F16B0(void *);
+extern Asn1Integer_004DB298 *func_L39_004F16B0(void *);
 
-s32 func_L39_004DB298(void *a, S_004DB298_out *out) {
-    S_004DB298_src *p;
-    s32 r = 0;
+/* ssl_get_serial_number: Expose the certificate serial number in out as a borrowed ASN.1 value.
+ * Return 1 if available. */
+s32 func_L39_004DB298(void *certificate, CertificateValue_004DB298 *out) {
+    Asn1Integer_004DB298 *serial;
+    s32 ok = 0;
 
-    p = func_L39_004F16B0(a);
-    if (p != 0 && out != 0) {
-        out->f8 = p->f0;
-        out->f10 = p->f8;
-        out->f0 = p->f4;
-        r = 1;
+    serial = func_L39_004F16B0(certificate);
+    if (serial != 0 && out != 0) {
+        out->length = serial->length;
+        out->data = serial->data;
+        out->type = serial->type;
+        ok = 1;
     }
-    return r;
+    return ok;
 }
 /* localdecomp:end func_L39_004DB298 */
 
 /* localdecomp:start func_L39_004DB300 */
 typedef s32 (*F_004DB300)(void *, s32, s32);
 
-s32 func_L39_004DB300(void *a, s32 *args, F_004DB300 fn) {
-    s32 r = 0;
-    if (fn != 0) {
-        r = fn(a, args[1], args[0]);
+/* ssl_call_verify_callback: Call verify with context and the two callback arguments in reverse
+ * order. Return its result or zero if absent. */
+s32 func_L39_004DB300(void *context, s32 *args, F_004DB300 verify) {
+    s32 result = 0;
+    if (verify != 0) {
+        result = verify(context, args[1], args[0]);
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_004DB300 */
 
 /* localdecomp:start func_L39_004DB330 */
 typedef struct {
     u8 pad0[0x24];
-    s32 f24;
+    s32 error;
     u8 pad28[0x18];
-} S_004DB330_ctx;
+} VerificationContext_004DB330;
 
 typedef struct {
-    s32 f0;
-    s32 *f4;
-} S_004DB330_a;
+    s32 count;
+    s32 *items;
+} CertificateChain_004DB330;
 
-typedef s32 (*F_004DB330)(S_004DB330_ctx *, s32);
+typedef s32 (*F_004DB330)(VerificationContext_004DB330 *, s32);
 
-extern void func_L39_004F1E08(S_004DB330_ctx *, s32, s32, S_004DB330_a *);
+extern void func_L39_004F1E08(VerificationContext_004DB330 *, s32, s32, CertificateChain_004DB330 *);
 extern s32 func_L39_004EC7C8(void *);
-extern void func_L39_004F1F28(S_004DB330_ctx *, s32);
+extern void func_L39_004F1F28(VerificationContext_004DB330 *, s32);
 extern s32 func_L39_004EC768(void);
-extern void func_L39_004F1D78(S_004DB330_ctx *, s32, void *);
-extern s32 func_L39_004F23A0(S_004DB330_ctx *, s32);
-extern void func_L39_004F1EC0(S_004DB330_ctx *);
+extern void func_L39_004F1D78(VerificationContext_004DB330 *, s32, void *);
+extern s32 func_L39_004F23A0(VerificationContext_004DB330 *, s32);
+extern void func_L39_004F1EC0(VerificationContext_004DB330 *);
 
-s32 func_L39_004DB330(void *a, S_004DB330_a *b, s32 c, F_004DB330 fn, s32 arg, s64 *out) {
-    S_004DB330_ctx ctx;
-    s32 r;
+/* ssl_verify_chain_with_store: Check the leaf and chain against store at the SSL depth limit.
+ * Pass user_data to the selected verifier and return its result. Optionally report the store
+ * error. */
+s32 func_L39_004DB330(void *ssl, CertificateChain_004DB330 *chain, s32 store, F_004DB330 verify, s32 user_data, s64 *error) {
+    VerificationContext_004DB330 ctx;
+    s32 result;
 
-    func_L39_004F1E08(&ctx, c, *b->f4, b);
-    if (func_L39_004EC7C8(a) >= 0) {
-        func_L39_004F1F28(&ctx, func_L39_004EC7C8(a));
+    func_L39_004F1E08(&ctx, store, *chain->items, chain);
+    if (func_L39_004EC7C8(ssl) >= 0) {
+        func_L39_004F1F28(&ctx, func_L39_004EC7C8(ssl));
     }
-    func_L39_004F1D78(&ctx, func_L39_004EC768(), a);
-    if (fn != 0) {
-        r = fn(&ctx, arg);
+    func_L39_004F1D78(&ctx, func_L39_004EC768(), ssl);
+    if (verify != 0) {
+        result = verify(&ctx, user_data);
     } else {
-        r = func_L39_004F23A0(&ctx, arg);
+        result = func_L39_004F23A0(&ctx, user_data);
     }
-    if (out != 0) {
-        *out = ctx.f24;
+    if (error != 0) {
+        *error = ctx.error;
     }
     func_L39_004F1EC0(&ctx);
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_004DB330 */
 
 /* localdecomp:start func_L39_004DB408 */
 typedef struct {
-    u32 f0;
-    s32 f4;
-    s32 f8;
-} S_004DB408_src;
+    u32 length;
+    s32 type;
+    s32 data;
+} Asn1Time_004DB408;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    u64 f8;
-    s32 f10;
-} S_004DB408_out;
+    s32 type;
+    s32 reserved;
+    u64 length;
+    s32 data;
+} CertificateValue_004DB408;
 
-extern S_004DB408_src *func_L39_004F1928(void *);
+extern Asn1Time_004DB408 *func_L39_004F1928(void *);
 
-s32 func_L39_004DB408(void *a, S_004DB408_out *out) {
-    S_004DB408_src *p;
-    s32 r = 0;
+/* ssl_get_not_after: Expose the certificate expiry time in out as a borrowed ASN.1 value. Return
+ * 1 if available. */
+s32 func_L39_004DB408(void *certificate, CertificateValue_004DB408 *out) {
+    Asn1Time_004DB408 *expiry;
+    s32 ok = 0;
 
-    p = func_L39_004F1928(a);
-    if (p != 0 && out != 0) {
-        out->f8 = p->f0;
-        out->f10 = p->f8;
-        out->f0 = p->f4;
-        r = 1;
+    expiry = func_L39_004F1928(certificate);
+    if (expiry != 0 && out != 0) {
+        out->length = expiry->length;
+        out->data = expiry->data;
+        out->type = expiry->type;
+        ok = 1;
     }
-    return r;
+    return ok;
 }
 /* localdecomp:end func_L39_004DB408 */
 
 /* localdecomp:start func_L39_004DB470 */
 typedef struct {
-    u32 f0;
-    s32 f4;
-    s32 f8;
-} S_004DB470_src;
+    u32 length;
+    s32 type;
+    s32 data;
+} Asn1Time_004DB470;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    u64 f8;
-    s32 f10;
-} S_004DB470_out;
+    s32 type;
+    s32 reserved;
+    u64 length;
+    s32 data;
+} CertificateValue_004DB470;
 
-extern S_004DB470_src *func_L39_004F1918(void *);
+extern Asn1Time_004DB470 *func_L39_004F1918(void *);
 
-s32 func_L39_004DB470(void *a, S_004DB470_out *out) {
-    S_004DB470_src *p;
-    s32 r = 0;
+/* ssl_get_not_before: Expose the certificate validity start in out as a borrowed ASN.1 value.
+ * Return 1 if available. */
+s32 func_L39_004DB470(void *certificate, CertificateValue_004DB470 *out) {
+    Asn1Time_004DB470 *start;
+    s32 ok = 0;
 
-    p = func_L39_004F1918(a);
-    if (p != 0 && out != 0) {
-        out->f8 = p->f0;
-        out->f10 = p->f8;
-        out->f0 = p->f4;
-        r = 1;
+    start = func_L39_004F1918(certificate);
+    if (start != 0 && out != 0) {
+        out->length = start->length;
+        out->data = start->data;
+        out->type = start->type;
+        ok = 1;
     }
-    return r;
+    return ok;
 }
 /* localdecomp:end func_L39_004DB470 */
 
 /* localdecomp:start func_L39_004DB4D8 */
 typedef struct {
-    s32 f0;
-    s32 f4;
-} S_004DB4D8_src;
+    s32 length;
+    s32 data;
+} EncodedBytes_004DB4D8;
 
 typedef struct {
     u8 pad0[0xC];
-    S_004DB4D8_src *fC;
-} S_004DB4D8;
+    EncodedBytes_004DB4D8 *encoding;
+} DistinguishedName_004DB4D8;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s64 f8;
-    s32 f10;
-} S_004DB4D8_out;
+    s32 type;
+    s32 reserved;
+    s64 length;
+    s32 data;
+} CertificateValue_004DB4D8;
 
 extern s32 func_L39_004FA5B0(void *, void *);
 
-s32 func_L39_004DB4D8(S_004DB4D8 *a, S_004DB4D8_out *out) {
-    s32 r = 0;
+/* ssl_get_encoded_name: Refresh the encoded X.509 name and point out at its bytes with tag 0x2D.
+ * Return 1 if available. */
+s32 func_L39_004DB4D8(DistinguishedName_004DB4D8 *name, CertificateValue_004DB4D8 *out) {
+    s32 ok = 0;
 
-    if (func_L39_004FA5B0(a, 0) > 0 && out != 0 && a->fC != 0) {
-        r = 1;
-        out->f8 = a->fC->f0;
-        out->f10 = a->fC->f4;
-        out->f0 = 0x2D;
+    if (func_L39_004FA5B0(name, 0) > 0 && out != 0 && name->encoding != 0) {
+        ok = 1;
+        out->length = name->encoding->length;
+        out->data = name->encoding->data;
+        out->type = 0x2D;
     }
-    return r;
+    return ok;
 }
 /* localdecomp:end func_L39_004DB4D8 */
 
 /* localdecomp:start func_L39_004DB558 */
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-} S_004DB558_a;
+    s32 short_name;
+    s32 long_name;
+    s32 nid;
+    s32 length;
+    s32 data;
+} ObjectIdentifier_004DB558;
 
 typedef struct {
-    u32 f0;
-    s32 f4;
-    s32 f8;
-} S_004DB558_b;
+    u32 length;
+    s32 type;
+    s32 data;
+} Asn1String_004DB558;
 
 typedef struct {
-    s32 f0;
-    S_004DB558_a *f4;
-    S_004DB558_b *f8;
-} S_004DB558;
+    s32 set_index;
+    ObjectIdentifier_004DB558 *object;
+    Asn1String_004DB558 *value;
+} NameEntry_004DB558;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s64 f8;
-    s32 f10;
-} S_004DB558_out;
+    s32 type;
+    s32 reserved;
+    s64 length;
+    s32 data;
+} CertificateValue_004DB558;
 
-s32 func_L39_004DB558(S_004DB558 *p, S_004DB558_out *a, S_004DB558_out *b) {
-    s32 r = 0;
-    if (a != 0) {
-        a->f0 = 6;
-        r = 1;
-        a->f10 = p->f4->f10;
-        a->f8 = p->f4->fC;
+/* ssl_get_name_entry_parts: Return 1 if either output was requested. Expose the object
+ * identifier as ASN.1 tag 6 and the value with its original string type. */
+s32 func_L39_004DB558(NameEntry_004DB558 *entry, CertificateValue_004DB558 *oid, CertificateValue_004DB558 *value) {
+    s32 ok = 0;
+    if (oid != 0) {
+        oid->type = 6;
+        ok = 1;
+        oid->data = entry->object->data;
+        oid->length = entry->object->length;
     }
-    if (b != 0) {
-        r = 1;
-        b->f0 = p->f8->f4;
-        b->f10 = p->f8->f8;
-        b->f8 = p->f8->f0;
+    if (value != 0) {
+        ok = 1;
+        value->type = entry->value->type;
+        value->data = entry->value->data;
+        value->length = entry->value->length;
     }
-    return r;
+    return ok;
 }
 /* localdecomp:end func_L39_004DB558 */
 
 /* localdecomp:start func_L39_004DB5C0 */
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-} S_004DB5C0;
+    s32 cache;
+    s32 certs;
+    s32 get_cert_methods;
+    s32 verify;
+    s32 verify_callback;
+} X509StoreSetVerifyCallbackView_004DB5C0;
 
-s32 func_L39_004DB5C0(S_004DB5C0 *p, s32 v) {
-    p->f10 = v;
+/* x509_store_set_verify_callback: Install callback in store and return 1. */
+s32 func_L39_004DB5C0(X509StoreSetVerifyCallbackView_004DB5C0 *store, s32 callback) {
+    store->verify_callback = callback;
     return 1;
 }
 /* localdecomp:end func_L39_004DB5C0 */
@@ -306,23 +326,25 @@ extern void func_L39_004BC420(void *);
 extern void func_L39_004BC4B0(void *);
 extern void func_L39_004F3C40(void *);
 
-void *func_L39_004DB5D0(void *unused, void **out, u8 **pp, s32 len) {
-    void *x;
-    void *r;
+/* d2i_pubkey: Decode up to length bytes at cursor and return the public key or null. Replace the
+ * optional out reference on success. */
+void *func_L39_004DB5D0(void *unused, void **out, u8 **cursor, s32 length) {
+    void *encoded;
+    void *key;
 
-    x = func_L39_004F39F0(0, pp, len);
-    if (x == 0) {
+    encoded = func_L39_004F39F0(0, cursor, length);
+    if (encoded == 0) {
         return 0;
     }
-    r = func_L39_004F3CA8(x);
-    if (out != 0 && r != 0) {
+    key = func_L39_004F3CA8(encoded);
+    if (out != 0 && key != 0) {
         if (*out != 0) {
             func_L39_004BC420(*out);
         }
-        *out = r;
-        func_L39_004BC4B0(r);
+        *out = key;
+        func_L39_004BC4B0(key);
     }
-    func_L39_004F3C40(x);
-    return r;
+    func_L39_004F3C40(encoded);
+    return key;
 }
 /* localdecomp:end func_L39_004DB5D0 */

@@ -10,24 +10,26 @@ typedef struct {
     u32 f4;
 } O_0050C9E8;
 
-s32 func_L39_0050C9E8(S_0050C9E8 *s, O_0050C9E8 *out, u32 n) {
-    u8 *p = s->f30;
+/* pkcs1_unpad_type1: Checks and strips PKCS#1 block type 1 padding: 00 01, then FF bytes, then 00. It sets out to the start and length of the data after the padding.
+ * Parameters: s the block record (data pointer at +0x30), out receives the data pointer and length, n the block length. Returns 0, or 0x20C when the padding is wrong. */
+s32 func_L39_0050C9E8(S_0050C9E8 *blk, O_0050C9E8 *out, u32 block_len) {
+    u8 *p = blk->f30;
     u32 i;
 
     if (p[0] != 0 || p[1] != 1) {
         return 0x20C;
     }
-    for (i = 2; i < n; i++) {
+    for (i = 2; i < block_len; i++) {
         if (p[i] != 0xFF) {
             break;
         }
     }
     i++;
-    if (i > n || p[i - 1] != 0) {
+    if (i > block_len || p[i - 1] != 0) {
         return 0x20C;
     }
-    out->f4 = n - i;
-    out->f0 = s->f30 + i;
+    out->f4 = block_len - i;
+    out->f0 = blk->f30 + i;
     return 0;
 }
 /* localdecomp:end func_L39_0050C9E8 */
@@ -35,11 +37,13 @@ s32 func_L39_0050C9E8(S_0050C9E8 *s, O_0050C9E8 *out, u32 n) {
 LINKER_REMNANT("asm/levels", func_L39_0050CA78);
 
 /* localdecomp:start func_L39_0050CA80 */
-s32 func_L39_0050CA80(s32 err) {
-    if (err == 0) {
+/* crypto_error_normalise: Maps a detailed library error code onto a small group of codes: the many protocol and parse errors (0x64, 0x65, 0x1F4 and so on) become 5, a few become 10, 7 or 0x10, and any other code is returned unchanged. 0 stays 0.
+ * Parameter err is the code. */
+s32 func_L39_0050CA80(s32 code) {
+    if (code == 0) {
         return 0;
     }
-    switch (err) {
+    switch (code) {
     case 0x64:
     case 0x65:
     case 0x1F4:
@@ -86,6 +90,6 @@ s32 func_L39_0050CA80(s32 err) {
     case 0x3E9:
         return 0x10;
     }
-    return err;
+    return code;
 }
 /* localdecomp:end func_L39_0050CA80 */

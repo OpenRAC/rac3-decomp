@@ -5,10 +5,12 @@ extern u8 D_L39_0047D410[];
 extern void func_L39_00688400(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
-void func_L39_0069F100(void *object, s32 flags)
+/* mp_weapons_destroy: (screen, flags) Restore the weapon picker method table and call the base
+ * destructor with the supplied flags. */
+void func_L39_0069F100(void *screen, s32 flags)
 {
-    *(void **)((u8 *)object + 96) = D_L39_0047D410;
-    func_L39_00688400(object, flags);
+    *(void **)((u8 *)screen + 96) = D_L39_0047D410;
+    func_L39_00688400(screen, flags);
 }
 /* localdecomp:end func_L39_0069F100 */
 
@@ -21,39 +23,40 @@ extern f32 D_001DCD6C_sda;
 extern f32 D_001DCD70_sda;
 extern void func_L39_00688460(void *a0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, void *p1, void *p2, void *p3, void *p4, void *p5);
 
-void func_L39_0069F128(void *a0)
+/* mp_weapons_frame: (screen) Create the shared frame and highlight elements for weapon picker. */
+void func_L39_0069F128(void *screen)
 {
-    s32 v[4];
-    func_L39_00688460(a0, D_001DCD60_sda, D_001DCD64_sda, D_001DCD68_sda, D_001DCD6C_sda, D_001DCD70_sda, v, v, v, v, v);
+    s32 elementIds[4];
+    func_L39_00688460(screen, D_001DCD60_sda, D_001DCD64_sda, D_001DCD68_sda, D_001DCD6C_sda, D_001DCD70_sda, elementIds, elementIds, elementIds, elementIds, elementIds);
 }
 /* localdecomp:end func_L39_0069F128 */
 
 /* localdecomp:start func_L39_0069F168 */
-typedef struct O_0069F168 O_0069F168;
+typedef struct WeaponsWidget WeaponsWidget;
 typedef struct {
     char _p0[0x1C];
-    void (*f1C)(O_0069F168 *, s32, s32);
+    void (*setState)(WeaponsWidget *, s32, s32);
     char _p20[0x4];
-    void (*f24)(O_0069F168 *, s32);
+    void (*setText)(WeaponsWidget *, s32);
     char _p28[0x18];
-    void (*f40)(O_0069F168 *, s32);
-    void (*f44)(O_0069F168 *, s32, f32, f32);
+    void (*setFont)(WeaponsWidget *, s32);
+    void (*setTextOffset)(WeaponsWidget *, s32, f32, f32);
     char _p48[0x4];
-    void (*f4C)(O_0069F168 *, s32, s32);
-    void (*f50)(O_0069F168 *, u32);
-} VT_0069F168;
-struct O_0069F168 {
+    void (*setFlags)(WeaponsWidget *, s32, s32);
+    void (*setColor)(WeaponsWidget *, u32);
+} WeaponsWidgetMethods;
+struct WeaponsWidget {
     char _p0[0x60];
-    VT_0069F168 *vt;
+    WeaponsWidgetMethods *methods;
 };
 typedef struct {
     char _p0[0x110];
-    O_0069F168 *f110[8];
-    O_0069F168 *f130;
+    WeaponsWidget *items[8];
+    WeaponsWidget *label;
     char _p134[0x174];
-    u8 f2A8[8];
-    s32 f2B0;
-} S_0069F168;
+    u8 enabled[8];
+    s32 selected;
+} WeaponsScreen;
 
 extern s32 D_001DCD40_sda;
 extern f32 D_001DCD74_sda;
@@ -66,36 +69,38 @@ extern void func_L39_0068AAB8(void *);
 extern void func_L39_0068A4A8(void *, s32, s32, u32, f32, f32, f32, f32);
 extern s32 func_00381FF0(s32);
 
-void func_L39_0069F168(S_0069F168 *arg0) {
-    O_0069F168 *o;
-    VT_0069F168 *vt;
+/* mp_weapons_open: (screen) Screen 40 (weapon picker). Color each icon according to
+ * availability and start on weapon zero. */
+void func_L39_0069F168(WeaponsScreen *screen) {
+    WeaponsWidget *widget;
+    WeaponsWidgetMethods *methods;
     s32 i;
 
     func_L39_0067F100(0x320000);
-    func_L39_0068AAB8(arg0);
-    func_L39_0068A4A8(arg0, 0, 1, 0x332299DE, D_001DCD74_sda,
+    func_L39_0068AAB8(screen);
+    func_L39_0068A4A8(screen, 0, 1, 0x332299DE, D_001DCD74_sda,
                       D_001DCD78_sda + ((D_001DCD80_sda - D_001DCD8C_sda) * 0.5f) / 3.0f, 0.0f,
                       D_001DCD7C_sda - D_001DCD8C_sda);
-    o = arg0->f130;
-    o->vt->f40(o, 0);
-    o = arg0->f130;
-    o->vt->f44(o, 1, D_001DCD7C_sda - D_001DCD8C_sda * 2.0f, 0.0f);
-    o = arg0->f130;
-    o->vt->f1C(o, 1, 0);
-    vt = arg0->f130->vt;
-    vt->f24(arg0->f130, func_00381FF0(D_001DCD40_sda));
-    o = arg0->f130;
-    o->vt->f4C(o, 0x40, 1);
+    widget = screen->label;
+    widget->methods->setFont(widget, 0);
+    widget = screen->label;
+    widget->methods->setTextOffset(widget, 1, D_001DCD7C_sda - D_001DCD8C_sda * 2.0f, 0.0f);
+    widget = screen->label;
+    widget->methods->setState(widget, 1, 0);
+    methods = screen->label->methods;
+    methods->setText(screen->label, func_00381FF0(D_001DCD40_sda));
+    widget = screen->label;
+    widget->methods->setFlags(widget, 0x40, 1);
     for (i = 0; i < 8; i++) {
-        if (arg0->f2A8[i]) {
-            o = arg0->f110[i];
-            o->vt->f50(o, 0x706EC8FF);
+        if (screen->enabled[i]) {
+            widget = screen->items[i];
+            widget->methods->setColor(widget, 0x706EC8FF);
         } else {
-            o = arg0->f110[i];
-            o->vt->f50(o, 0x80404040);
+            widget = screen->items[i];
+            widget->methods->setColor(widget, 0x80404040);
         }
     }
-    arg0->f2B0 = 0;
+    screen->selected = 0;
 }
 /* localdecomp:end func_L39_0069F168 */
 
@@ -104,104 +109,108 @@ extern void func_L39_0068ADC8(void *);
 extern void func_L39_0069F310(void *);
 
 extern void func_L39_0067F168();
-void func_L39_0069F310(void *p) {
-    func_L39_0067F168(p);
-    func_L39_0068ADC8(p);
+/* mp_weapons_close: (screen) Pop the GUI slot and close the weapon picker widgets. */
+void func_L39_0069F310(void *screen) {
+    func_L39_0067F168(screen);
+    func_L39_0068ADC8(screen);
 }
 /* localdecomp:end func_L39_0069F310 */
 
 /* localdecomp:start func_L39_0069F340 */
-typedef struct O_0069F340 O_0069F340;
+typedef struct WeaponsWidget5 WeaponsWidget5;
 typedef struct {
     u8 pad0[0x24];
-    void (*setText)(O_0069F340 *, s32);
+    void (*setText)(WeaponsWidget5 *, s32);
     u8 pad28[0x8];
-    void (*getPos)(O_0069F340 *, f32 *, f32 *);
+    void (*getPosition)(WeaponsWidget5 *, f32 *, f32 *);
     u8 pad34[0x1C];
-    void (*setColor)(O_0069F340 *, u32);
-} VT_0069F340;
-struct O_0069F340 {
+    void (*setColor)(WeaponsWidget5 *, u32);
+} WeaponsWidgetMethods4;
+struct WeaponsWidget5 {
     u8 pad[0x60];
-    VT_0069F340 *vt;
+    WeaponsWidgetMethods4 *methods;
 };
 typedef struct {
     u8 pad[0x110];
-    O_0069F340 *items[8];
-    O_0069F340 *label;
+    WeaponsWidget5 *items[8];
+    WeaponsWidget5 *label;
     u8 pad134[0x2A8 - 0x134];
-    u8 flags[8];
-    s32 sel;
-} S_0069F340;
+    u8 enabled[8];
+    s32 selected;
+} WeaponsScreen6;
 
 extern f32 D_001DCD84_sda;
 extern f32 D_001DCD88_sda;
 extern f32 D_001DCD90_sda;
 typedef struct {
     u8 pad[0x284];
-    s32 v284;
-} G_0069F340;
+    s32 nextScreen;
+} WeaponsMenuStack;
 __asm__(".extern D_L39_00247914, 16");
-extern G_0069F340 *D_L39_00247914;
+extern WeaponsMenuStack *D_L39_00247914;
 extern void func_L39_00689F00(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 extern void func_L39_00688340(s32, s32, s32);
 extern s32 func_L39_0068AEF8(void *, s32);
 
-s32 func_L39_0069F340(S_0069F340 *self, s32 key)
+/* mp_weapons_input: (screen, event) Wrap horizontally within each row of four. Up or down
+ * switches rows and Cross toggles the weapon. Return 1 for a handled event, 0 otherwise. */
+s32 func_L39_0069F340(WeaponsScreen6 *screen, s32 event)
 {
     f32 x;
     f32 y;
     s32 i;
-    O_0069F340 *o;
+    WeaponsWidget5 *widget;
 
-    self->label->vt->setText(self->label, func_00381FF0((&D_001DCD40_sda)[self->sel]));
+    screen->label->methods->setText(screen->label, func_00381FF0((&D_001DCD40_sda)[screen->selected]));
     for (i = 0; i < 8; i++) {
-        if (self->flags[i]) {
-            self->items[i]->vt->setColor(self->items[i], 0x706EC8FF);
+        if (screen->enabled[i]) {
+            screen->items[i]->methods->setColor(screen->items[i], 0x706EC8FF);
         } else {
-            self->items[i]->vt->setColor(self->items[i], 0x80404040);
+            screen->items[i]->methods->setColor(screen->items[i], 0x80404040);
         }
     }
-    o = self->items[self->sel];
-    o->vt->getPos(o, &x, &y);
-    func_L39_00689F00(self, 0, 3, 3, x, y, D_001DCD84_sda * D_001DCD90_sda,
+    widget = screen->items[screen->selected];
+    widget->methods->getPosition(widget, &x, &y);
+    func_L39_00689F00(screen, 0, 3, 3, x, y, D_001DCD84_sda * D_001DCD90_sda,
                       D_001DCD88_sda * D_001DCD90_sda, 0.0f, 0.0f);
-    if (key == 5 || key == 6) {
+    if (event == 5 || event == 6) {
         func_L39_00688340(0x17, 0, 0);
-        D_L39_00247914->v284 = 0x2C;
+        D_L39_00247914->nextScreen = 0x2C;
         return 1;
     }
-    if (key == 7) {
+    if (event == 7) {
         func_L39_00688340(4, 0, 0);
-        self->flags[self->sel] ^= 1;
+        screen->enabled[screen->selected] ^= 1;
         return 1;
     }
-    if (key == 3) {
-        if (self->sel == 0) {
-            self->sel = 3;
-        } else if (self->sel == 4) {
-            self->sel = 7;
+    /* Keep left and right movement on the same row of four icons. */
+    if (event == 3) {
+        if (screen->selected == 0) {
+            screen->selected = 3;
+        } else if (screen->selected == 4) {
+            screen->selected = 7;
         } else {
-            self->sel--;
+            screen->selected--;
         }
         func_L39_00688340(3, 0, 0);
         return 1;
     }
-    if (key == 4) {
-        if (self->sel == 3) {
-            self->sel = 0;
-        } else if (self->sel == 7) {
-            self->sel = 4;
+    if (event == 4) {
+        if (screen->selected == 3) {
+            screen->selected = 0;
+        } else if (screen->selected == 7) {
+            screen->selected = 4;
         } else {
-            self->sel++;
+            screen->selected++;
         }
         func_L39_00688340(3, 0, 0);
         return 1;
     }
-    if (key == 1 || key == 2) {
-        self->sel = (self->sel + 4) % 8;
+    if (event == 1 || event == 2) {
+        screen->selected = (screen->selected + 4) % 8;
         func_L39_00688340(3, 0, 0);
         return 1;
     }
-    return func_L39_0068AEF8(self, key) != 0;
+    return func_L39_0068AEF8(screen, event) != 0;
 }
 /* localdecomp:end func_L39_0069F340 */

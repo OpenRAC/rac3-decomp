@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """us_names.py: the NTSC-U value of every name the core programs' C uses.
 
-The C in src/ names globals and functions by their PAL addresses (D_001DBC58, func_0039B470, the
+The export uses PAL address keys, including for mp_core (D_001DBC58, func_0039B470, the
 aliases D_00142430_0039B470 and the short D_142430). The NTSC-U build reads each name's value
 from the disc's bytes (tools/asm_build.py --version us --c, tools/level_symbols.py derive()) and
 writes them into its linker scripts, build/us/<program>/<program>.ld. This keeps them in
@@ -13,7 +13,7 @@ knows them too:
     python3 tools/us_names.py --levels         # config/us/levels/names.tsv
     python3 tools/us_names.py --candidates     # nonmatching/functional.tsv
 
-Columns: program (frontbin, boot_elf, i5bootn, mp_core), the name as the C writes it, its NTSC-U value,
+Columns: program (frontbin, boot_elf, i5bootn, mp_core), the exact PAL key, its NTSC-U value,
 and where the value comes from:
 
 - `build`: the NTSC-U build read it from the disc's bytes (the C that uses it builds there);
@@ -42,6 +42,7 @@ place); a global none of these place has no NTSC-U value yet.
 import argparse
 import bisect
 import os
+import symbols
 import re
 import struct
 import sys
@@ -74,7 +75,7 @@ def read(program):
     for line in open(path):
         m = LINE.match(line.strip())
         if m and m.group(1) != "_gp":
-            out[m.group(1)] = int(m.group(2), 16)
+            out[symbols.key(m[1])] = int(m[2], 16)
     return out
 
 
@@ -128,11 +129,10 @@ def pairs(program):
         c = line.rstrip("\n").split("\t")
         if line.startswith("#") or len(c) < 7 or c[1] != program or c[3] == "-" or c[6] in ("differs", "none"):
             continue
-        m = re.match(r"func_([0-9A-F]{8})$", c[0])
-        if not m:
+        if not symbols.is_function(c[0]):
             continue
         size = int(c[4])
-        a, b = at(pal, int(m.group(1), 16), size), at(us, int(c[3], 16), size)
+        a, b = at(pal, symbols.function_address(c[0]), size), at(us, int(c[3], 16), size)
         resident = inventory.resident_end(program)
         if a is None or b is None or inventory.identity(a, 0, resident) != inventory.identity(b, 0, resident):
             continue
@@ -150,11 +150,13 @@ def used(program):
     in the drafts in nonmatching/."""
     roots = [os.path.join("src", program), os.path.join("nonmatching", program)]
     out = set()
+    reverse = {v: k for k, v in symbols.tables()[0].get(program, {}).items()}
     for root in roots:
         for d, _, files in os.walk(os.path.join(ROOT, root)):
             for f in files:
                 if f.endswith(".c"):
-                    for m in GLOBAL.finditer(open(os.path.join(d, f), errors="replace").read()):
+                    text = open(os.path.join(d, f), errors="replace").read()
+                    for m in GLOBAL.finditer(symbols.translate(text, reverse)):
                         if int(m.group(1), 16) >= inventory.resident_end(program):
                             out.add(m.group(0))
     return out
@@ -169,7 +171,7 @@ def values(program):
     pair = pairs(program)
     keys = sorted(pair)
     for name in missing:
-        p = int(name[2:], 16)
+        p = symbols.address(name)
         if p in pair:
             out[name] = (pair[p], "pair")
             continue

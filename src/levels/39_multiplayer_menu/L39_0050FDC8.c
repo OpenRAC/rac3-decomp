@@ -34,6 +34,8 @@ extern void func_L39_0050D780(s32 *);
 extern s32 func_L39_00510008(s32 *, I_0050F5B8 *, void **, s32, s32, O_0050F5B8 *, s32, P_0050F5B8 *, s32 *);
 
 /* localdecomp:start func_L39_0050FDC8 */
+/* ber_read_header: Reads a BER header at data: the tag byte (with high tag number extension bytes), then the length (short form, or 0x81 to 0x84 followed by 1 to 4 length bytes, or 0x80 for indefinite length on constructed items). It gives the total encoded length and the content start and size.
+ * Parameters: total receives the total length, tag the first tag byte, pos the extra tag byte count, out the content pointer and size, data the start, size the bytes available. Returns 0, 0x800 when the data is too short, or 0x801 for a bad length form. */
 s32 func_L39_0050FDC8(s32 *total, s32 *tag, s32 *pos, P_0050F5B8 *out, s32 data, s32 size) {
     u8 *buf = (u8 *)data;
     u32 i;
@@ -113,8 +115,10 @@ s32 func_L39_0050FDC8(s32 *total, s32 *tag, s32 *pos, P_0050F5B8 *out, s32 data,
 /* localdecomp:start func_L39_00510008 */
 extern void func_L39_0050D780(s32 *);
 
-s32 func_L39_00510008(s32 *len, I_0050F5B8 *h, void **tbl, s32 pos, s32 avail, O_0050F5B8 *s, s32 flags,
-                      P_0050F5B8 *pin, s32 *out) {
+/* asn1_decode_chunked_string: Decodes a string whose content arrives in several chunks through the input stream (a string split over buffers): it calls the item handler for each chunk with the continuation flag 0x800 set, asks the stream for more data between calls, and fails with 0x804 when the total does not match the expected length. A missing stream gives 0x808.
+ * Parameters: len in/out the content length, h the item, tbl the output slots, pos and avail the input position and bytes, s the stream, flags the tag byte, pin the content pointer, out receives the failing name. */
+s32 func_L39_00510008(s32 *len, I_0050F5B8 *item, void **slots, s32 pos, s32 avail, O_0050F5B8 *stream, s32 flags,
+                      P_0050F5B8 *content, s32 *out) {
     A_0050F5B8 st;
     u32 want = *len;
     u32 done = 0;
@@ -124,11 +128,11 @@ s32 func_L39_00510008(s32 *len, I_0050F5B8 *h, void **tbl, s32 pos, s32 avail, O
     s32 ret;
 
     *out = 0;
-    if (s == 0) {
+    if (stream == 0) {
         return 0x808;
     }
-    avail = s->f10 - s->f14;
-    if ((h->flags & 0x820) != 0x800 || tbl[h->tag] == 0 || h->handler == 0) {
+    avail = stream->f10 - stream->f14;
+    if ((item->flags & 0x820) != 0x800 || slots[item->tag] == 0 || item->handler == 0) {
         return 0x804;
     }
     if ((u32)avail < (u32)*len) {
@@ -136,13 +140,13 @@ s32 func_L39_00510008(s32 *len, I_0050F5B8 *h, void **tbl, s32 pos, s32 avail, O
     }
     st.f0 = flags | 0x800;
     st.f4 = pos + 1;
-    st.pr.a = pin->a;
-    st.pr.b = *len - ((s32)pin->a - pos);
+    st.pr.a = content->a;
+    st.pr.b = *len - ((s32)content->a - pos);
     st.f14 = pos;
     st.f18 = *len;
     st.f1C = 0;
     for (;;) {
-        r = h->handler(&st, tbl[h->tag]);
+        r = item->handler(&st, slots[item->tag]);
         if (r != 0) {
             if (st.f1C != 0) {
                 *out = st.f1C;
@@ -150,10 +154,10 @@ s32 func_L39_00510008(s32 *len, I_0050F5B8 *h, void **tbl, s32 pos, s32 avail, O
             }
             return r;
         }
-        s->f14 += *len;
+        stream->f14 += *len;
         pos += *len;
         done += *len;
-        err = (*s->vt)(s, &pos, &avail);
+        err = (*stream->vt)(stream, &pos, &avail);
         if (err != 0) {
             return err;
         }

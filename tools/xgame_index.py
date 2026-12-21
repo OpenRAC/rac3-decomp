@@ -46,6 +46,7 @@ import zlib
 from difflib import SequenceMatcher
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import symbols  # noqa: E402
 from twin_mask import key_of, masked, strip_padding, words_of  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -382,7 +383,7 @@ def load_manifest(path=MANIFEST):
 
 
 def asm_files(data_root, prefix, exclude):
-    """stem -> [path] of every func_*.s under data_root/prefix."""
+    """stem -> [path] of every function .s under data_root/prefix."""
     out = {}
     top = os.path.join(data_root, prefix)
     if not os.path.isdir(top):
@@ -393,7 +394,7 @@ def asm_files(data_root, prefix, exclude):
             dn[:] = []
             continue
         for f in fn:
-            if f.startswith("func_") and f.endswith(".s"):
+            if f.endswith(".s") and (f.startswith("func_") or symbols.is_function(f[:-2])):
                 out.setdefault(f[:-2], []).append(os.path.join(dp, f))
     return out
 
@@ -464,7 +465,8 @@ def collect(manifest, groot, log=print, only=None):
                     else:
                         img = next((p for k, p in names.items() if name.startswith(k)), None) \
                             or units.get(u["name"].split("/")[0]) or core
-                    al = [name] + rn.get(name, [])
+                    identifier = symbols.source(u["name"].split("/")[0], name) if g.get("self") else name
+                    al = [identifier] if g.get("self") else [name] + rn.get(name, [])
                     matched, cpath = False, ""
                     if not any(x in asm for x in al):
                         d = st.pick_def(defs, al, where)
@@ -475,7 +477,7 @@ def collect(manifest, groot, log=print, only=None):
                     nm += matched
                     rows.append(dict(game=game, version=v["version"], name=name, size=size, va=va,
                                      level=nn or "", image=img or "", matched=int(matched), c=cpath,
-                                     s=asm_path(files, name, va, nn) if files else ""))
+                                     s=asm_path(files, identifier, va, nn) if files else ""))
             log("%s %s: %d functions, %d matched in C" % (game, v["version"], n, nm))
     return rows
 

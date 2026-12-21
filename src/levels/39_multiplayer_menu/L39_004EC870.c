@@ -40,20 +40,22 @@ extern s32 func_L39_004BECF0(s32 *, s32, s32, const char *, s32);
 extern void func_L39_004BC6C8(s32, s32, s32, const char *, s32);
 extern char D_L39_00477860[];
 
-s32 func_L39_004EC870(CERT_004EC870 *c, PKEY_004EC870 *pkey)
+/* ssl_set_pkey: Install a reference to key in the appropriate slot of cert and invalidate cached
+ * checks. Return 1 on success or zero for an unsupported or mismatched key. */
+s32 func_L39_004EC870(CERT_004EC870 *cert, PKEY_004EC870 *key)
 {
-    s32 i, ok = 0, bad = 0;
+    s32 slot, accepted = 0, bad = 0;
 
-    i = func_L39_004EB798(0, pkey);
-    if (i < 0) {
+    slot = func_L39_004EB798(0, key);
+    if (slot < 0) {
         func_L39_004BC6C8(0x14, 0xC2, 0xF7, 0, 0);
         return 0;
     }
 
-    if (c->pkeys[i].x509 != 0) {
-        PKEY_004EC870 *pktmp;
-        pktmp = func_L39_004BBDE0(c->pkeys[i].x509);
-        func_L39_004CBFC8(pktmp, pkey);
+    if (cert->pkeys[slot].x509 != 0) {
+        PKEY_004EC870 *public_key;
+        public_key = func_L39_004BBDE0(cert->pkeys[slot].x509);
+        func_L39_004CBFC8(public_key, key);
         func_L39_004DE0C8();
 
         /* The two `pktmp = 0;` below (in two arms that accept the key) are dead stores: pktmp is not
@@ -72,42 +74,43 @@ s32 func_L39_004EC870(CERT_004EC870 *c, PKEY_004EC870 *pkey)
          * jump2 tidies, there for retail's allocation order too), rac3 func_L01_004E1638
          * (src/levels/shared/L01_004DF428.c) and func_L05_0032A4D8 (flow drops the dead stores, jump2 the
          * leftover branch). */
-        if ((pkey->type == 6) && (func_L39_004EABF0(pkey->rsa) & 1))
-            ok = 1;
-        else if (!func_L39_004BC3D8(c->pkeys[i].x509, pkey)) {
-            if ((i == 3) || (i == 4)) {
-                i = (i == 3) ? 4 : 3;
-                if (c->pkeys[i].x509 == 0) {
-                    pktmp = 0;
-                    ok = 1;
+        if ((key->type == 6) && (func_L39_004EABF0(key->rsa) & 1))
+            accepted = 1;
+        else if (!func_L39_004BC3D8(cert->pkeys[slot].x509, key)) {
+            /* The two fixed DH slots differ by the certificate signing algorithm. */
+            if ((slot == 3) || (slot == 4)) {
+                slot = (slot == 3) ? 4 : 3;
+                if (cert->pkeys[slot].x509 == 0) {
+                    public_key = 0;
+                    accepted = 1;
                 } else {
-                    if (!func_L39_004BC3D8(c->pkeys[i].x509, pkey))
+                    if (!func_L39_004BC3D8(cert->pkeys[slot].x509, key))
                         bad = 1;
                     else
-                        ok = 1;
+                        accepted = 1;
                 }
             } else
                 bad = 1;
         } else {
-            pktmp = 0;
-            ok = 1;
+            public_key = 0;
+            accepted = 1;
         }
     } else
-        ok = 1;
+        accepted = 1;
 
     if (bad) {
-        func_L39_004BBBA0(c->pkeys[i].x509);
-        c->pkeys[i].x509 = 0;
+        func_L39_004BBBA0(cert->pkeys[slot].x509);
+        cert->pkeys[slot].x509 = 0;
         return 0;
     }
 
-    if (c->pkeys[i].privatekey != 0)
-        func_L39_004BC420(c->pkeys[i].privatekey);
-    func_L39_004BECF0(&pkey->references, 1, 10, D_L39_00477860, 0x11A);
-    c->pkeys[i].privatekey = pkey;
-    c->key = &(c->pkeys[i]);
+    if (cert->pkeys[slot].privatekey != 0)
+        func_L39_004BC420(cert->pkeys[slot].privatekey);
+    func_L39_004BECF0(&key->references, 1, 10, D_L39_00477860, 0x11A);
+    cert->pkeys[slot].privatekey = key;
+    cert->key = &(cert->pkeys[slot]);
 
-    c->valid = 0;
+    cert->valid = 0;
     return 1;
 }
 /* localdecomp:end func_L39_004EC870 */

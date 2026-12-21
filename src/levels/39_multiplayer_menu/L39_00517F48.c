@@ -12,6 +12,8 @@ typedef struct {
     unsigned long regs[16];
 } S_00517F48;
 
+/* script_vm_pop_regs: Pops values off the VM stack back into the registers named by the operands. An empty stack gives 4.
+ * Parameters: a0 the VM, buf the operand bytes, n their count. */
 s32 func_L39_00517F48(s32 a0, s32 *buf, s32 n) {
     S_00517F48 *p = (S_00517F48 *)a0;
     s32 i;
@@ -32,6 +34,8 @@ s32 func_L39_00517F48(s32 a0, s32 *buf, s32 n) {
 /* localdecomp:start func_L39_00517FB8 */
 extern s32 func_L39_00517E58(s32, s32 *, s32);
 extern s32 func_L39_00517F48(s32, s32 *, s32);
+/* script_vm_op_stack: Script opcode handler for the register stack: op 0 pushes the three operand registers, then pops them again and returns 2 (a save and restore pair); any other op does nothing.
+ * Parameters: a0 the VM, a1 the operation, a2 to a4 the operands. */
 s32 func_L39_00517FB8(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
     s32 buf[3];
     s32 r;

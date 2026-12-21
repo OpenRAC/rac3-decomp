@@ -38,6 +38,11 @@ s32 func_L01_00516C78(s32, s32, s32);
 s32 func_L01_00516AA0(s32, s32, s32);
 
 /* localdecomp:start func_L39_00683718 */
+/*
+ * mp_button_forget_elements: Class method of the text button widget class (vtable
+ * D_L39_0047BD58: elements text +0x64, frame +0x68, highlight +0x6C, shadow +0x70, style
+ * +0x74): forgets the four elements (ids -1).
+ */
 typedef struct {
     char _p0[0x64];
     s32 f64;
@@ -47,36 +52,47 @@ typedef struct {
 } S_683718;
 
 /* from rac4-decomp's func_L00_004F7328 */
-void func_L39_00683718(S_683718 *arg0) {
-    arg0->f64 = -1;
-    arg0->f68 = -1;
-    arg0->f6C = -1;
-    arg0->f70 = -1;
+void func_L39_00683718(S_683718 *self) {
+    self->f64 = -1;
+    self->f68 = -1;
+    self->f6C = -1;
+    self->f70 = -1;
 }
 /* localdecomp:end func_L39_00683718 */
 
 /* localdecomp:start func_L39_00683730 */
+/*
+ * mp_button_set_text_s32: Class method of the text button widget class (vtable D_L39_0047BD58:
+ * elements text +0x64, frame +0x68, highlight +0x6C, shadow +0x70, style +0x74): calls
+ * func_003E7F20 on the text element with arg1. Returns 0 when there is none.
+ */
 extern s32 func_003E7F20(s32, s32);
 
-s32 func_L39_00683730(void *arg0, s32 arg1) {
-    s32 v = *(s32 *)((u8 *)arg0 + 0x64);
+s32 func_L39_00683730(void *self, s32 value) {
+    s32 text_id = *(s32 *)((u8 *)self + 0x64);
 
-    if (v != -1) {
-        return func_003E7F20(v, arg1);
+    if (text_id != -1) {
+        return func_003E7F20(text_id, value);
     }
     return 0;
 }
 /* localdecomp:end func_L39_00683730 */
 
 /* localdecomp:start func_L39_00683760 */
+/*
+ * mp_button_hit_test: Class method of the text button widget class (vtable D_L39_0047BD58:
+ * elements text +0x64, frame +0x68, highlight +0x6C, shadow +0x70, style +0x74): tests whether
+ * the text element accepts the query arg1 (func_L01_00518010) and, when arg1 is set, passes the
+ * point (a, b) on to func_003E8898. Returns 0 when there is no text element or it refused.
+ */
 extern s32 func_L01_00518010(s32, s32);
 extern s32 func_003E8898(s32, f32, f32);
 
-s32 func_L39_00683760(S_00683550 *o, s32 arg1, f32 a, f32 b) {
-    if (o->f64 != -1) {
-        if (func_L01_00518010(o->f64, arg1) != 0) {
+s32 func_L39_00683760(S_00683550 *self, s32 arg1, f32 x, f32 y) {
+    if (self->f64 != -1) {
+        if (func_L01_00518010(self->f64, arg1) != 0) {
             if (arg1 != 0) {
-                return func_003E8898(o->f64, a, b);
+                return func_003E8898(self->f64, x, y);
             }
             return 1;
         }
@@ -86,25 +102,37 @@ s32 func_L39_00683760(S_00683550 *o, s32 arg1, f32 a, f32 b) {
 /* localdecomp:end func_L39_00683760 */
 
 /* localdecomp:start func_L39_006837E8 */
-s32 func_L39_006837E8(void *arg0, s32 arg1, s32 arg2) {
-    s32 v;
-    *(s32 *)((u8 *)arg0 + 0x74) = arg1;
-    v = *(s32 *)((u8 *)arg0 + 0x64);
-    if (v != -1) {
-        return func_L01_00516C78(v, arg1, arg2);
+/*
+ * mp_button_set_style: Class method of the text button widget class (vtable D_L39_0047BD58:
+ * elements text +0x64, frame +0x68, highlight +0x6C, shadow +0x70, style +0x74): stores the
+ * style (+0x74) and sets it on the text element (func_L01_00516C78). Returns 0 when there is
+ * none.
+ */
+s32 func_L39_006837E8(void *self, s32 style, s32 arg2) {
+    s32 text_id;
+    *(s32 *)((u8 *)self + 0x74) = style;
+    text_id = *(s32 *)((u8 *)self + 0x64);
+    if (text_id != -1) {
+        return func_L01_00516C78(text_id, style, arg2);
     }
     return 0;
 }
 /* localdecomp:end func_L39_006837E8 */
 
 /* localdecomp:start func_L39_00683818 */
+/*
+ * mp_button_set_flags: Class method of the text button widget class (vtable D_L39_0047BD58:
+ * elements text +0x64, frame +0x68, highlight +0x6C, shadow +0x70, style +0x74): sets flags
+ * (mask arg1, value arg2) on the text element with gui_element_set_flags. Returns 0 when there
+ * is none.
+ */
 extern s32 func_L01_00516AA0(s32, s32, s32);
 
-s32 func_L39_00683818(void *arg0, s32 arg1, s32 arg2) {
-    s32 v = *(s32 *)((u8 *)arg0 + 0x64);
+s32 func_L39_00683818(void *self, s32 mask, s32 value) {
+    s32 text_id = *(s32 *)((u8 *)self + 0x64);
 
-    if (v != -1) {
-        return func_L01_00516AA0(v, arg1, arg2);
+    if (text_id != -1) {
+        return func_L01_00516AA0(text_id, mask, value);
     }
     return 0;
 }

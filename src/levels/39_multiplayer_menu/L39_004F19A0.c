@@ -12,20 +12,22 @@ typedef struct {
 
 extern s32 func_L39_004F1678(void *, void *);
 
-s32 func_L39_004F19A0(void *va, void *vb) {
-    OBJ_004F19A0 *a = va;
-    OBJ_004F19A0 *b = vb;
-    s32 ret;
+/* x509_object_cmp: Compare two store entries by type, then by subject for certificates. Return
+ * the signed ordering. */
+s32 func_L39_004F19A0(void *left, void *right) {
+    OBJ_004F19A0 *first = left;
+    OBJ_004F19A0 *second = right;
+    s32 order;
 
-    ret = a->type - b->type;
-    if (ret) {
-        return ret;
+    order = first->type - second->type;
+    if (order) {
+        return order;
     }
-    switch (a->type) {
+    switch (first->type) {
     case 1:
-        ret = func_L39_004F1678(a->data.x509, b->data.x509);
+        order = func_L39_004F1678(first->data.x509, second->data.x509);
         break;
     }
-    return ret;
+    return order;
 }
 /* localdecomp:end func_L39_004F19A0 */

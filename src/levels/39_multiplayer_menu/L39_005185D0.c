@@ -7,6 +7,8 @@ typedef struct {
     u8 f14;
 } S_005185D0;
 
+/* ber_node_header_size: Computes the size of the BER header of a node: the tag bytes (1, 2, 3 or 4 by the tag value), plus the length bytes (1 for a value below 0x80 up to 5), or one byte for indefinite length.
+ * Parameter p is the node. Returns the size. */
 s32 func_L39_005185D0(S_005185D0 *p) {
     s32 n;
     u32 v = p->f10;

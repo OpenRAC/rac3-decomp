@@ -27,45 +27,47 @@ typedef struct S_L39_006A6078 {
 } S_L39_006A6078;
 
 /* localdecomp:start func_L39_006A5F30 */
-typedef struct S_006A5F30 {
-    s32 f0;
-    u8 f4;
-    u8 f5;
-    u8 f6;
-    u8 f7[0x11];
-} S_006A5F30;
+typedef struct InviteHeaderData {
+    s32 header;
+    u8 localIndex;
+    u8 flags;
+    u8 state;
+    u8 payload[0x11];
+} InviteHeaderData;
 
-typedef struct G_006A5F30 {
-    s32 f0;
-    s32 f4;
+typedef struct InviteHeaderData5 {
+    s32 header;
+    s32 localIndex;
     u8 pad8[0x160];
-    u8 f168;
+    u8 isHost;
     u8 pad169[0x4DB];
-    s32 f644[8];
-    struct { u8 b; u8 pad[3]; } f664[8];
-} G_006A5F30;
+    s32 destinations[8];
+    struct { u8 payload; u8 pad[3]; } states[8];
+} InviteHeaderData5;
 
-extern G_006A5F30 D_001A5CD0;
+extern InviteHeaderData5 D_001A5CD0;
 extern s32 D_L39_00241640;
 extern s32 D_L39_00240640;
 extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
 
+/* mp_invite_send_slot_notices: Keep sending queued host slot updates while the invite popup
+ * covers staging. */
 void func_L39_006A5F30(void) {
-    S_006A5F30 s;
+    InviteHeaderData update;
     s32 i;
 
     if (D_L39_00241640 != 0) {
-        if (D_001A5CD0.f168 != 0) {
+        if (D_001A5CD0.isHost != 0) {
             for (i = 0; i < 7; i++) {
-                s32 *p = &D_001A5CD0.f644[i];
+                s32 *destination = &D_001A5CD0.destinations[i];
 
-                if (*p != -1) {
-                    s.f6 = *(u8 *)(p + 8);
-                    s.f0 = 0;
-                    s.f5 = 0;
-                    s.f4 = 0;
-                    func_0014AD08(0x50, D_001A5CD0.f4, *p, D_L39_00240640, 0x20, &s);
-                    *p = -1;
+                if (*destination != -1) {
+                    update.state = *(u8 *)(destination + 8);
+                    update.header = 0;
+                    update.flags = 0;
+                    update.localIndex = 0;
+                    func_0014AD08(0x50, D_001A5CD0.localIndex, *destination, D_L39_00240640, 0x20, &update);
+                    *destination = -1;
                 }
             }
         }

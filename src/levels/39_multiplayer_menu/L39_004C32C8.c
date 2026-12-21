@@ -22,6 +22,8 @@ extern char D_L39_00475A18[];
 extern char D_L39_00475A28[];
 extern char D_L39_00475A30[];
 
+/* ssl_register_algorithms: Install the available ciphers, digests and aliases and mark supported
+ * families. Return 1. */
 s32 func_L39_004C32C8(void) {
     func_L39_004DEA00(func_L39_004DDD68());
     func_L39_004DEA00(func_L39_004DDBF0());

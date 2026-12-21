@@ -14,12 +14,14 @@ struct S_00510B58_Obj {
     S_00510B58_Obj *unk1C;
 };
 
-s32 func_L39_00510B58(S_00510B58_Obj *arg0) {
-    if (arg0->unk4 != 1) {
+/* ber_end_indefinite: Writes the two zero bytes that end an indefinite length value, once, and clears the pending flag.
+ * Parameter arg0 is the writer. Returns 0 when nothing was pending, or the sink result. */
+s32 func_L39_00510B58(S_00510B58_Obj *writer) {
+    if (writer->unk4 != 1) {
         return 0;
     }
-    arg0->unk4 = 0;
-    arg0 = arg0->unk1C;
-    return arg0->vt->fn0(arg0, D_L39_0046F450, 2);
+    writer->unk4 = 0;
+    writer = writer->unk1C;
+    return writer->vt->fn0(writer, D_L39_0046F450, 2);
 }
 /* localdecomp:end func_L39_00510B58 */

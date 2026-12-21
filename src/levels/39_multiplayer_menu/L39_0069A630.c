@@ -1,330 +1,334 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_0069A630 */
-typedef struct O_0069A630 O_0069A630;
+typedef struct CreateWidget CreateWidget;
 typedef struct {
     u8 pad0[0x20];
-    void (*f20)(O_0069A630 *, s32, s32);
-    void (*f24)(O_0069A630 *, u8 *);
+    void (*changeState)(CreateWidget *, s32, s32);
+    void (*setText)(CreateWidget *, u8 *);
     u8 pad28[0x8];
-    void (*f30)(O_0069A630 *, f32 *, f32 *);
+    void (*getPosition)(CreateWidget *, f32 *, f32 *);
     u8 pad34[0x2C];
-    void (*f60)(O_0069A630 *, s32);
-    s32 (*f64)(O_0069A630 *);
+    void (*setChecked)(CreateWidget *, s32);
+    s32 (*isChecked)(CreateWidget *);
     u8 pad68[0x24];
-    s32 (*f8C)(O_0069A630 *);
+    s32 (*getSelection)(CreateWidget *);
     u8 pad90[0x18];
-    void (*fA8)(O_0069A630 *, s32);
-    s32 (*fAC)(O_0069A630 *);
+    void (*setNumber)(CreateWidget *, s32);
+    s32 (*getNumber)(CreateWidget *);
     u8 padB0[0x8];
-    void (*fB8)(O_0069A630 *, u8 *);
+    void (*setEditText)(CreateWidget *, u8 *);
     u8 padBC[0x8];
-    u8 *(*fC4)(O_0069A630 *);
-} V_0069A630;
-struct O_0069A630 {
+    u8 *(*getEditText)(CreateWidget *);
+} CreateWidgetMethods;
+struct CreateWidget {
     u8 pad0[0x4];
-    s32 f4;
+    s32 state;
     u8 pad8[0x58];
-    V_0069A630 *f60;
+    CreateWidgetMethods *methods;
 };
 typedef struct {
     u8 pad0[0x110];
-    O_0069A630 *objs[12];
+    CreateWidget *items[12];
     u8 pad140[0x150];
-    s32 f290;
+    s32 focus;
     u8 pad294[0x14];
-    s32 f2A8;
-    s32 f2AC;
-    s32 f2B0;
-    s32 f2B4;
-    s32 f2B8;
-    s32 f2BC;
-    s32 f2C0;
-    s32 f2C4;
-    s32 f2C8;
-    s32 f2CC;
-    s32 f2D0;
-    s32 f2D4;
+    s32 source;
+    s32 mode;
+    s32 savedMode;
+    s32 noVehicles;
+    s32 teams;
+    s32 option22;
+    s32 style;
+    s32 option25;
+    s32 option28;
+    s32 option27;
+    s32 names;
+    s32 weapons;
     u8 pad2D8[0x4];
-    s32 f2DC;
-    s32 f2E0;
-    s32 f2E4;
-    s32 f2E8;
+    s32 timeLimit;
+    s32 killLimit;
+    s32 captureLimit;
+    s32 nodes;
     u8 pad2EC[0x18];
-    u8 f304[0x80];
-    u8 f384[1];
-} S_0069A630;
+    u8 gameName[0x80];
+    u8 settings[1];
+} CreateScreen;
 typedef struct {
     u8 pad0[0xE0];
-    s32 fE0;
+    s32 city;
     u8 padE4[0x1A0];
-    s32 f284;
-} G_0069A630;
+    s32 nextScreen;
+} CreateMenuStack;
 typedef struct {
     u8 pad0[0x4C];
-    s32 *f4C;
-} P_0069A630;
+    s32 *channels;
+} CreateChannelsData;
 
-extern G_0069A630 *D_00247914;
+extern CreateMenuStack *D_00247914;
 __asm__(".extern D_00247914, 16");
 extern u8 D_00248138[];
-extern G_0069A630 *D_001DC204_sda;
-extern P_0069A630 *D_001E2050_sda;
+extern CreateMenuStack *D_001DC204_sda;
+extern CreateChannelsData *D_001E2050_sda;
 
-s32 func_L39_0068AEF8(S_0069A630 *, s32);
+s32 func_L39_0068AEF8(CreateScreen *, s32);
 void func_0038CBC8(u8 *, s32);
 void func_00120D28(u8 *, u8 *, s32);
-void func_L39_0069BED8(S_0069A630 *);
-void func_L39_0069C088(S_0069A630 *);
+void func_L39_0069BED8(CreateScreen *);
+void func_L39_0069C088(CreateScreen *);
 s32 func_L39_005C4350(void);
 s32 func_L39_00688340(s32, s32, s32);
 void func_L39_006BD408(s32, s32);
-void func_L39_00687750(G_0069A630 *, s32 *);
+void func_L39_00687750(CreateMenuStack *, s32 *);
 s32 func_L39_006CC350(u8 *, s32);
-s32 func_L39_00687508(G_0069A630 *, u8 *, s32, s32, s32, s32 *, s32 *, s32 *,
+s32 func_L39_00687508(CreateMenuStack *, u8 *, s32, s32, s32, s32 *, s32 *, s32 *,
                        s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
 u8 *func_00381FF0(s32);
-s32 func_L39_00687450(G_0069A630 *, u8 *, u8 *, s32, s32, s32, s32);
-void func_L39_0068B2F8(S_0069A630 *, s32, s32);
-s32 func_L39_0069AEF0(S_0069A630 *);
-void func_L39_0068A2D0(S_0069A630 *, s32, s32, s32, f32, f32);
+s32 func_L39_00687450(CreateMenuStack *, u8 *, u8 *, s32, s32, s32, s32);
+void func_L39_0068B2F8(CreateScreen *, s32, s32);
+s32 func_L39_0069AEF0(CreateScreen *);
+void func_L39_0068A2D0(CreateScreen *, s32, s32, s32, f32, f32);
 
-s32 func_L39_0069A630(S_0069A630 *self, s32 arg1) {
-    s32 busy;
+/* mp_create_input: (screen, event) Keep reservations and local players within capacity. Open
+ * the option dialogs or create the game on Start. Return 1 for a handled event, 0 otherwise. */
+s32 func_L39_0069A630(CreateScreen *screen, s32 event) {
+    s32 handled;
 
-    busy = func_L39_0068AEF8(self, arg1);
-    if ((u32)(arg1 - 3) < 2 || arg1 == 7) {
-        switch (self->f290) {
+    handled = func_L39_0068AEF8(screen, event);
+    if ((u32)(event - 3) < 2 || event == 7) {
+        switch (screen->focus) {
         case 0: {
-            u8 *s = self->objs[0]->f60->fC4(self->objs[0]);
-            if (s != 0 && s[0] != 0) {
-                func_0038CBC8(self->f304, 0x11);
-                func_00120D28(self->f304, s, 0x10);
+            u8 *editedName = screen->items[0]->methods->getEditText(screen->items[0]);
+            if (editedName != 0 && editedName[0] != 0) {
+                func_0038CBC8(screen->gameName, 0x11);
+                func_00120D28(screen->gameName, editedName, 0x10);
             } else {
-                self->objs[0]->f60->fB8(self->objs[0], self->f304);
+                screen->items[0]->methods->setEditText(screen->items[0], screen->gameName);
             }
             break;
         }
         case 1:
-            func_L39_0069BED8(self);
+            func_L39_0069BED8(screen);
             break;
         case 2: {
-            s32 old = self->f2AC;
-            func_L39_0069C088(self);
-            if (old != self->f2AC) {
-                self->f2B0 = self->f2AC;
+            s32 oldMode = screen->mode;
+            func_L39_0069C088(screen);
+            if (oldMode != screen->mode) {
+                screen->savedMode = screen->mode;
             }
             break;
         }
         case 3: {
-            s32 a, b, c, d, ex;
-            a = self->objs[4]->f60->fAC(self->objs[4]);
-            b = self->objs[5]->f60->fAC(self->objs[5]);
-            c = self->objs[6]->f60->fAC(self->objs[6]);
-            d = self->objs[3]->f60->fAC(self->objs[3]);
-            ex = c + b + a - d;
-            if (ex > 0) {
-                if (ex < a) {
-                    a -= ex;
-                    ex = 0;
+            s32 reservedA, reservedB, localPlayers, capacity, excess;
+            reservedA = screen->items[4]->methods->getNumber(screen->items[4]);
+            reservedB = screen->items[5]->methods->getNumber(screen->items[5]);
+            localPlayers = screen->items[6]->methods->getNumber(screen->items[6]);
+            capacity = screen->items[3]->methods->getNumber(screen->items[3]);
+            /* The two reserved groups and the local party share the player limit. */
+            excess = localPlayers + reservedB + reservedA - capacity;
+            if (excess > 0) {
+                if (excess < reservedA) {
+                    reservedA -= excess;
+                    excess = 0;
                 } else {
-                    ex -= a;
-                    a = 0;
+                    excess -= reservedA;
+                    reservedA = 0;
                 }
-                if (ex < b) {
-                    b -= ex;
-                    ex = 0;
+                if (excess < reservedB) {
+                    reservedB -= excess;
+                    excess = 0;
                 } else {
-                    ex -= b;
-                    b = 0;
+                    excess -= reservedB;
+                    reservedB = 0;
                 }
-                if (ex < c) {
-                    c -= ex;
-                    ex = 0;
+                if (excess < localPlayers) {
+                    localPlayers -= excess;
+                    excess = 0;
                 } else {
-                    ex -= c;
-                    c = 0;
+                    excess -= localPlayers;
+                    localPlayers = 0;
                 }
             }
-            self->objs[4]->f60->fA8(self->objs[4], a);
-            self->objs[5]->f60->fA8(self->objs[5], b);
-            self->objs[6]->f60->fA8(self->objs[6], c);
+            screen->items[4]->methods->setNumber(screen->items[4], reservedA);
+            screen->items[5]->methods->setNumber(screen->items[5], reservedB);
+            screen->items[6]->methods->setNumber(screen->items[6], localPlayers);
             break;
         }
         case 5: {
-            s32 a, b, c, d;
-            a = self->objs[4]->f60->fAC(self->objs[4]);
-            b = self->objs[5]->f60->fAC(self->objs[5]);
-            d = self->objs[3]->f60->fAC(self->objs[3]);
-            c = self->objs[6]->f60->fAC(self->objs[6]);
-            d -= c;
-            if (d < b) {
-                b = 0;
+            s32 reservedA, reservedB, localPlayers, capacity;
+            reservedA = screen->items[4]->methods->getNumber(screen->items[4]);
+            reservedB = screen->items[5]->methods->getNumber(screen->items[5]);
+            capacity = screen->items[3]->methods->getNumber(screen->items[3]);
+            localPlayers = screen->items[6]->methods->getNumber(screen->items[6]);
+            capacity -= localPlayers;
+            if (capacity < reservedB) {
+                reservedB = 0;
             }
-            d -= b;
-            if (d < a) {
-                a = d;
+            capacity -= reservedB;
+            if (capacity < reservedA) {
+                reservedA = capacity;
             }
-            self->objs[4]->f60->fA8(self->objs[4], a);
-            self->objs[5]->f60->fA8(self->objs[5], b);
+            screen->items[4]->methods->setNumber(screen->items[4], reservedA);
+            screen->items[5]->methods->setNumber(screen->items[5], reservedB);
             break;
         }
         case 4: {
-            s32 a, b, c, d;
-            a = self->objs[4]->f60->fAC(self->objs[4]);
-            b = self->objs[5]->f60->fAC(self->objs[5]);
-            d = self->objs[3]->f60->fAC(self->objs[3]);
-            c = self->objs[6]->f60->fAC(self->objs[6]);
-            d -= c;
-            if (d < a) {
-                a = 0;
+            s32 reservedA, reservedB, localPlayers, capacity;
+            reservedA = screen->items[4]->methods->getNumber(screen->items[4]);
+            reservedB = screen->items[5]->methods->getNumber(screen->items[5]);
+            capacity = screen->items[3]->methods->getNumber(screen->items[3]);
+            localPlayers = screen->items[6]->methods->getNumber(screen->items[6]);
+            capacity -= localPlayers;
+            if (capacity < reservedA) {
+                reservedA = 0;
             }
-            d -= a;
-            if (d < b) {
-                b = d;
+            capacity -= reservedA;
+            if (capacity < reservedB) {
+                reservedB = capacity;
             }
-            self->objs[4]->f60->fA8(self->objs[4], a);
-            self->objs[5]->f60->fA8(self->objs[5], b);
+            screen->items[4]->methods->setNumber(screen->items[4], reservedA);
+            screen->items[5]->methods->setNumber(screen->items[5], reservedB);
             break;
         }
         case 6: {
-            s32 a, b, c, d;
-            a = self->objs[4]->f60->fAC(self->objs[4]);
-            b = self->objs[5]->f60->fAC(self->objs[5]);
-            d = self->objs[3]->f60->fAC(self->objs[3]);
-            c = self->objs[6]->f60->fAC(self->objs[6]);
-            if (d < c + b + a) {
-                self->objs[6]->f60->fA8(self->objs[6], 1);
+            s32 reservedA, reservedB, localPlayers, capacity;
+            reservedA = screen->items[4]->methods->getNumber(screen->items[4]);
+            reservedB = screen->items[5]->methods->getNumber(screen->items[5]);
+            capacity = screen->items[3]->methods->getNumber(screen->items[3]);
+            localPlayers = screen->items[6]->methods->getNumber(screen->items[6]);
+            if (capacity < localPlayers + reservedB + reservedA) {
+                screen->items[6]->methods->setNumber(screen->items[6], 1);
             }
             break;
         }
         case 7:
-            self->f2DC = self->objs[7]->f60->fAC(self->objs[7]);
-            if (((self->f2AC == 1 && self->f2E4 == 0) || (self->f2AC == 2 && self->f2E0 == 0)) &&
-                self->f2DC == 0) {
-                if (arg1 == 3) {
-                    self->f2DC = 0x23;
+            screen->timeLimit = screen->items[7]->methods->getNumber(screen->items[7]);
+            if (((screen->mode == 1 && screen->captureLimit == 0) || (screen->mode == 2 && screen->killLimit == 0)) &&
+                screen->timeLimit == 0) {
+                if (event == 3) {
+                    screen->timeLimit = 0x23;
                 } else {
-                    self->f2DC = 5;
+                    screen->timeLimit = 5;
                 }
-                self->objs[7]->f60->fA8(self->objs[7], self->f2DC);
+                screen->items[7]->methods->setNumber(screen->items[7], screen->timeLimit);
             }
             break;
         case 8:
-            if (self->objs[8]->f60->f64(self->objs[8])) {
-                if (self->f2A8 != 4) {
-                    self->objs[9]->f60->f20(self->objs[9], 3, 0);
+            if (screen->items[8]->methods->isChecked(screen->items[8])) {
+                if (screen->source != 4) {
+                    screen->items[9]->methods->changeState(screen->items[9], 3, 0);
                 } else {
-                    self->objs[9]->f60->f20(self->objs[9], 2, 0);
+                    screen->items[9]->methods->changeState(screen->items[9], 2, 0);
                 }
             } else {
-                self->objs[9]->f60->f20(self->objs[9], 0, 0);
+                screen->items[9]->methods->changeState(screen->items[9], 0, 0);
             }
             break;
         }
     }
 
-    if (self->objs[6]->f60->fAC(self->objs[6]) == 2 && func_L39_005C4350() < 2) {
-        self->objs[6]->f60->fA8(self->objs[6], 1);
+    if (screen->items[6]->methods->getNumber(screen->items[6]) == 2 && func_L39_005C4350() < 2) {
+        screen->items[6]->methods->setNumber(screen->items[6], 1);
     }
-    if (((self->f2AC == 1 && self->f2E4 == 0) || (self->f2AC == 2 && self->f2E0 == 0)) &&
-        self->f2DC == 0) {
-        self->f2DC = 5;
-        self->objs[7]->f60->fA8(self->objs[7], 5);
+    if (((screen->mode == 1 && screen->captureLimit == 0) || (screen->mode == 2 && screen->killLimit == 0)) &&
+        screen->timeLimit == 0) {
+        screen->timeLimit = 5;
+        screen->items[7]->methods->setNumber(screen->items[7], 5);
     }
 
-    if (busy != 0) {
+    if (handled != 0) {
         return 1;
     }
 
-    if (arg1 == 5) {
+    /* Back returns to Online Play or the city that opened this page. */
+    if (event == 5) {
         func_L39_00688340(0x17, 0, 0);
-        if (self->f2A8 == 0) {
-            D_00247914->f284 = 0x19;
+        if (screen->source == 0) {
+            D_00247914->nextScreen = 0x19;
             return 1;
         }
-        func_L39_006BD408(D_00247914->fE0, *D_001E2050_sda->f4C);
-        D_00247914->f284 = 0x1F;
+        func_L39_006BD408(D_00247914->city, *D_001E2050_sda->channels);
+        D_00247914->nextScreen = 0x1F;
         return 1;
     }
-    if (arg1 == 7) {
-        if (self->f290 == 10) {
+    if (event == 7) {
+        if (screen->focus == 10) {
             func_L39_00688340(4, 0, 0);
-            func_L39_00687750(D_00247914, &self->f2D4);
+            func_L39_00687750(D_00247914, &screen->weapons);
             return 1;
         }
-        if (self->f290 == 11) {
-            s32 t;
-            G_0069A630 *g;
-            s32 v;
+        if (screen->focus == 11) {
+            s32 ruleSet;
+            CreateMenuStack *manager;
+            s32 mapIndex;
             func_L39_00688340(4, 0, 0);
-            t = 0;
-            if (self->f2A8 == 3) {
-                t = 2;
-            } else if (self->f2A8 == 2) {
-                t = 1;
-            } else if (self->f2A8 == 0 || self->f2A8 == 1) {
-                t = 0;
-            } else if (self->f2A8 == 4) {
-                t = func_L39_006CC350(self->f384, 0xC);
+            ruleSet = 0;
+            if (screen->source == 3) {
+                ruleSet = 2;
+            } else if (screen->source == 2) {
+                ruleSet = 1;
+            } else if (screen->source == 0 || screen->source == 1) {
+                ruleSet = 0;
+            } else if (screen->source == 4) {
+                ruleSet = func_L39_006CC350(screen->settings, 0xC);
             }
-            g = D_001DC204_sda;
-            v = self->objs[1]->f60->f8C(self->objs[1]);
-            func_L39_00687508(g, D_00248138, t, v, self->f2AC, &self->f2B4,
-                              &self->f2E8, &self->f2E0, &self->f2B8, &self->f2BC, &self->f2C0,
-                              &self->f2E4, &self->f2C4, &self->f2C8, &self->f2CC, &self->f2D0);
-            self->f2B8 = (self->f2A8 == 3) ? 1 : self->f2B8;
+            manager = D_001DC204_sda;
+            mapIndex = screen->items[1]->methods->getSelection(screen->items[1]);
+            func_L39_00687508(manager, D_00248138, ruleSet, mapIndex, screen->mode, &screen->noVehicles,
+                              &screen->nodes, &screen->killLimit, &screen->teams, &screen->option22, &screen->style,
+                              &screen->captureLimit, &screen->option25, &screen->option28, &screen->option27, &screen->names);
+            screen->teams = (screen->source == 3) ? 1 : screen->teams;
             return 1;
         }
-        if (self->f290 == 9) {
-            u8 buf[0x20];
-            G_0069A630 *g;
-            u8 *name;
+        if (screen->focus == 9) {
+            u8 password[0x20];
+            CreateMenuStack *manager;
+            u8 *prompt;
             func_L39_00688340(4, 0, 0);
-            func_00120D28(buf, (u8 *)self->objs[9] + 0x14, 0x11);
-            buf[0x10] = 0;
-            g = D_001DC204_sda;
-            name = func_00381FF0(0x1183);
-            func_L39_00687450(g, name, buf, 0, 0x11, 1, 0);
-            if (buf[0] == 0) {
-                self->objs[8]->f60->f60(self->objs[8], 0);
-                self->objs[9]->f60->f20(self->objs[9], 0, 0);
-                func_L39_0068B2F8(self, 8, 0);
+            func_00120D28(password, (u8 *)screen->items[9] + 0x14, 0x11);
+            password[0x10] = 0;
+            manager = D_001DC204_sda;
+            prompt = func_00381FF0(0x1183);
+            func_L39_00687450(manager, prompt, password, 0, 0x11, 1, 0);
+            if (password[0] == 0) {
+                screen->items[8]->methods->setChecked(screen->items[8], 0);
+                screen->items[9]->methods->changeState(screen->items[9], 0, 0);
+                func_L39_0068B2F8(screen, 8, 0);
             } else {
-                self->objs[9]->f60->f24(self->objs[9], buf);
+                screen->items[9]->methods->setText(screen->items[9], password);
             }
             return 1;
         }
-    } else if (arg1 == 6) {
+    } else if (event == 6) {
         func_L39_00688340(4, 0, 0);
-        if (func_L39_0069AEF0(self)) {
-            D_001DC204_sda->f284 = 0x21;
+        if (func_L39_0069AEF0(screen)) {
+            D_001DC204_sda->nextScreen = 0x21;
             return 1;
         }
     }
 
     {
-        O_0069A630 *o;
+        CreateWidget *item;
         f32 x, y;
-        s32 i, first, last, flags, k;
+        s32 i, first, last, flags, state;
 
-        o = self->objs[self->f290];
-        o->f60->f30(o, &x, &y);
+        item = screen->items[screen->focus];
+        item->methods->getPosition(item, &x, &y);
         first = -1;
         last = -1;
         for (i = 0; i < 12; i++) {
-            if ((k = self->objs[i]->f4) == 3 || k == 4 || k == 5) {
+            if ((state = screen->items[i]->state) == 3 || state == 4 || state == 5) {
                 if (first == -1) {
                     first = i;
                 }
                 last = i;
             }
         }
-        flags = self->f290 != first;
-        if (self->f290 != last) {
+        flags = screen->focus != first;
+        if (screen->focus != last) {
             flags |= 2;
         }
-        func_L39_0068A2D0(self, flags, 3, 3, 0.293f, y + -0.0015f);
+        func_L39_0068A2D0(screen, flags, 3, 3, 0.293f, y + -0.0015f);
     }
     return 0;
 }

@@ -7,19 +7,21 @@ extern void func_L39_005076E0(void *arg0, s32 arg1);
 extern void func_L39_004F73F0(void *);
 extern s32 func_L39_0050C768(void *, void *, void *, void *, void *, void *);
 
-void *func_L39_0050C4B0(void *obj, s32 arg1, s32 arg2, s32 arg3) {
+/* alg_object_new: Initialises (or first allocates, 0x30 bytes) an algorithm object: sets its owner and methods, clears its sub state at +0x20, and stores the handler func_L39_0050C768, the table D_L39_0046F3B8 and two arguments.
+ * Parameters: obj an optional object (0 allocates one), arg1 the owner, arg2 and arg3 two values kept at +0x14 and +0x18. Returns the object, or 0 when out of memory. */
+void *func_L39_0050C4B0(void *obj, s32 owner, s32 value14, s32 value18) {
     if (obj == 0) {
         obj = func_L39_004F7590(0x30);
         if (obj == 0) {
             return obj;
         }
     }
-    func_L39_005076E0(obj, arg1);
+    func_L39_005076E0(obj, owner);
     func_L39_004F73F0((u8 *)obj + 0x20);
     *(void **)((u8 *)obj + 0x1C) = (void *)func_L39_0050C768;
     *(u8 **)((u8 *)obj + 0xC) = D_L39_0046F3B8;
-    *(s32 *)((u8 *)obj + 0x14) = arg2;
-    *(s32 *)((u8 *)obj + 0x18) = arg3;
+    *(s32 *)((u8 *)obj + 0x14) = value14;
+    *(s32 *)((u8 *)obj + 0x18) = value18;
     *(s32 *)((u8 *)obj + 0x2C) = 0;
     return obj;
 }
@@ -28,8 +30,10 @@ void *func_L39_0050C4B0(void *obj, s32 arg1, s32 arg2, s32 arg3) {
 /* localdecomp:start func_L39_0050C550 */
 extern void func_L39_004F7410(void *);
 
-void func_L39_0050C550(u8 *a0) {
-    func_L39_004F7410(a0 + 0x20);
+/* alg_object_release: Releases the sub state at +0x20 of an algorithm object (a buffer_record_release call).
+ * Parameter a0 is the object. */
+void func_L39_0050C550(u8 *obj) {
+    func_L39_004F7410(obj + 0x20);
 }
 /* localdecomp:end func_L39_0050C550 */
 
@@ -48,20 +52,24 @@ typedef struct {
 
 extern void *func_L39_00508278(void *);
 
-void *func_L39_0050C568(S_0050C568 *a0) {
-    void *r = a0->vt->fn14(a0->obj);
-    if (r) {
-        return func_L39_00508278(r);
+/* alg_vt14_call_checked: Calls the method at +0x14 of the object table with the wrapped object, and maps a non zero result through crypto_error_to_status.
+ * Parameter a0 is the wrapper. Returns 0 or the mapped error. */
+void *func_L39_0050C568(S_0050C568 *wrap) {
+    void *result = wrap->vt->fn14(wrap->obj);
+    if (result) {
+        return func_L39_00508278(result);
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_0050C568 */
 
 /* localdecomp:start func_L39_0050C5A8 */
 extern int func_L39_00508128(void *, void *, int, int, int, int, int);
 
-int func_L39_0050C5A8(char *obj, int a, int b, int c) {
-    int r = func_L39_00508128(obj, obj + 0x10, 1, a, *(int *)(obj + 0x2C), b, c);
+/* alg_try_descriptors_embedded: Runs alg_try_descriptors on an object using its embedded descriptor area at +0x10 (type 1) and the count at +0x2C, and on success points +8 at that area.
+ * Parameters: obj, a, b, c are passed on. Returns the result (0 on success). */
+int func_L39_0050C5A8(char *obj, int arg_a, int arg_b, int arg_c) {
+    int r = func_L39_00508128(obj, obj + 0x10, 1, arg_a, *(int *)(obj + 0x2C), arg_b, arg_c);
     if (r == 0) {
         *(char **)(obj + 8) = obj + 0x10;
     }
@@ -80,8 +88,10 @@ typedef struct {
 
 extern int func_L39_00508128(void *, void *, int, int, int, int, int);
 
-int func_L39_0050C5F8(S_50C5F8 *obj, int a, int b, int c) {
-    int r = func_L39_00508128(obj, &obj->f10, 0, a, obj->f2C, b, c);
+/* alg_try_descriptors_struct: Same as alg_try_descriptors_embedded but with the descriptor type 0, written with a struct view of the object.
+ * Parameters: obj, a, b, c are passed on. Returns the result (0 on success). */
+int func_L39_0050C5F8(S_50C5F8 *obj, int arg_a, int arg_b, int arg_c) {
+    int r = func_L39_00508128(obj, &obj->f10, 0, arg_a, obj->f2C, arg_b, arg_c);
     if (r == 0) {
         obj->f8 = &obj->f10;
     }
@@ -104,12 +114,14 @@ typedef struct {
 
 extern void *func_L39_00508278(void *);
 
-void *func_L39_0050C648(S_0050C648 *a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7) {
-    void *r = a0->vt->fn8(a0->obj, a1, a2, a3, a4, a5, a7);
-    if (r) {
-        return func_L39_00508278(r);
+/* alg_vt8_call_checked: Calls the method at +8 of the object table with six arguments (the last argument a6 is skipped) and maps a non zero result through crypto_error_to_status.
+ * Parameters: a0 the wrapper, a1 to a5 and a7 the arguments. Returns the result or 0. */
+void *func_L39_0050C648(S_0050C648 *wrap, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7) {
+    void *result = wrap->vt->fn8(wrap->obj, a1, a2, a3, a4, a5, a7);
+    if (result) {
+        return func_L39_00508278(result);
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_0050C648 */
 
@@ -128,12 +140,14 @@ typedef struct {
 
 extern void *func_L39_00508278(void *);
 
-void *func_L39_0050C690(S_0050C690 *a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7) {
-    void *r = a0->vt->fn8(a0->obj, a1, a2, a3, a4, a5, a7);
-    if (r) {
-        return func_L39_00508278(r);
+/* alg_vt8_call_checked_b: A twin of alg_vt8_call_checked (same body, kept as a separate function).
+ * Parameters: a0 the wrapper, a1 to a5 and a7 the arguments. Returns the result or 0. */
+void *func_L39_0050C690(S_0050C690 *wrap, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7) {
+    void *result = wrap->vt->fn8(wrap->obj, a1, a2, a3, a4, a5, a7);
+    if (result) {
+        return func_L39_00508278(result);
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_0050C690 */
 
@@ -152,12 +166,14 @@ typedef struct {
 
 extern void *func_L39_00508278(void *);
 
-void *func_L39_0050C6D8(S_0050C6D8 *a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
-    void *r = a0->vt->fnC(a0->obj, a1, a2, a3, a5);
-    if (r) {
-        return func_L39_00508278(r);
+/* alg_vtC_call_checked: Calls the method at +0xC of the object table with four arguments (a4 is skipped) and maps a non zero result through crypto_error_to_status.
+ * Parameters: a0 the wrapper, a1 to a3 and a5 the arguments. Returns the result or 0. */
+void *func_L39_0050C6D8(S_0050C6D8 *wrap, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
+    void *result = wrap->vt->fnC(wrap->obj, a1, a2, a3, a5);
+    if (result) {
+        return func_L39_00508278(result);
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_0050C6D8 */
 
@@ -176,12 +192,14 @@ typedef struct {
 
 extern void *func_L39_00508278(void *);
 
-void *func_L39_0050C720(S_0050C720 *a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
-    void *r = a0->vt->fnC(a0->obj, a1, a2, a3, a5);
-    if (r) {
-        return func_L39_00508278(r);
+/* alg_vtC_call_checked_b: A twin of alg_vtC_call_checked (same body, kept as a separate function).
+ * Parameters: a0 the wrapper, a1 to a3 and a5 the arguments. Returns the result or 0. */
+void *func_L39_0050C720(S_0050C720 *wrap, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
+    void *result = wrap->vt->fnC(wrap->obj, a1, a2, a3, a5);
+    if (result) {
+        return func_L39_00508278(result);
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_0050C720 */
 
@@ -197,31 +215,33 @@ typedef struct O_0050C768 { s32 p0, p4; void *f8; s32 pC; void *f10; } O_0050C76
 extern s32 func_L39_004F7460(void *, void *);
 extern void *func_L39_00508278(void *);
 
-s32 func_L39_0050C768(void *arg0, void *a, void *b, void *arg3, void *d, void *e) {
-    O_0050C768 *obj = arg0;
-    C_0050C768 *ctx = arg3;
-    void *tmp;
-    s32 r;
+/* alg_object_run_method: Handler stored in an algorithm object: asks the context method table for a buffer (m0), resizes the object buffer at +0x10 to it, optionally calls a prepare step (m18), then calls the main step (m4). Each failure is mapped through crypto_error_to_status.
+ * Parameters: arg0 the object, a and b inputs, arg3 the context (with its method table at +0xC), d and e the last two arguments. Returns 0 or an error. */
+s32 func_L39_0050C768(void *self, void *in_a, void *in_b, void *method_ctx, void *in_d, void *in_e) {
+    O_0050C768 *obj = self;
+    C_0050C768 *ctx = method_ctx;
+    void *wanted;
+    s32 status;
 
-    r = ctx->vt->m0(&tmp, a, obj->f8);
-    if (r != 0) {
-        return ((s32 (*)(s32))func_L39_00508278)(r);
+    status = ctx->vt->m0(&wanted, in_a, obj->f8);
+    if (status != 0) {
+        return ((s32 (*)(s32))func_L39_00508278)(status);
     }
-    r = func_L39_004F7460(&obj->f10, tmp);
-    if (r != 0) {
-        return r;
+    status = func_L39_004F7460(&obj->f10, wanted);
+    if (status != 0) {
+        return status;
     }
     if (ctx->vt->m18 != 0) {
-        r = ctx->vt->m18(&obj->f10);
-        if (r != 0) {
-            return ((s32 (*)(s32))func_L39_00508278)(r);
+        status = ctx->vt->m18(&obj->f10);
+        if (status != 0) {
+            return ((s32 (*)(s32))func_L39_00508278)(status);
         }
     }
-    r = ctx->vt->m4(obj->f10, a, obj->f8, b, ctx, d, e);
-    if (r != 0) {
-        return ((s32 (*)(s32))func_L39_00508278)(r);
+    status = ctx->vt->m4(obj->f10, in_a, obj->f8, in_b, ctx, in_d, in_e);
+    if (status != 0) {
+        return ((s32 (*)(s32))func_L39_00508278)(status);
     }
-    return r;
+    return status;
 }
 /* localdecomp:end func_L39_0050C768 */
 
@@ -231,7 +251,9 @@ extern void func_L39_00517090(void *, void *, void *);
 extern u8 D_L39_0046F3E0[];
 extern u8 D_L39_0046F3D8[];
 
-void *func_L39_0050C878(void *obj, void *arg)
+/* rsa_pad_object_new: Initialises (or first allocates, 0x44 bytes) an object over func_L39_00517090 with the table D_L39_0046F3E0, and stores D_L39_0046F3D8 at +0x40.
+ * Parameters: obj an optional object, arg its owner. Returns the object, or 0 when out of memory. */
+void *func_L39_0050C878(void *obj, void *owner)
 {
     if (obj == 0) {
         obj = func_L39_004F7590(0x44);
@@ -239,7 +261,7 @@ void *func_L39_0050C878(void *obj, void *arg)
             return obj;
         }
     }
-    func_L39_00517090(obj, arg, D_L39_0046F3E0);
+    func_L39_00517090(obj, owner, D_L39_0046F3E0);
     *(u8 **)((u8 *)obj + 0x40) = D_L39_0046F3D8;
     return obj;
 }
@@ -250,31 +272,33 @@ typedef struct S_0050C8E8 { s32 p0, p4, p8, pC, p10, p14, p18, p1C, p20, p24, p2
 extern void func_L39_004F7538(u8 *, u8 *, s32);
 extern s32 func_L39_00516FD8(void *, u8 *, s32, s32);
 
-s32 func_L39_0050C8E8(S_0050C8E8 *p, void *a1, s32 a2) {
-    u32 len = p->len;
-    u32 tail = p->tail;
-    u32 k;
-    u32 pad;
+/* pkcs1_pad_type2: Adds PKCS#1 block type 2 padding in place: the data (tail bytes at the start of the buffer) is moved to the end, and the front becomes 00 02, then random non zero bytes, then 00. The random bytes come from func_L39_00516FD8.
+ * Parameters: p the buffer record (data at +0x30, length at +0x34, data length at +0x38), a1 the random generator state, a2 its argument. Returns 0, 0x20D when the block is too small, or the generator error. */
+s32 func_L39_0050C8E8(S_0050C8E8 *blk, void *rng, s32 rng_arg) {
+    u32 block_len = blk->len;
+    u32 data_len = blk->tail;
+    u32 i;
+    u32 pad_len;
     s32 r;
-    u8 tmp;
+    u8 rnd;
 
-    if (len < tail + 3) {
+    if (block_len < data_len + 3) {
         return 0x20D;
     }
-    pad = len - tail - 3;
-    func_L39_004F7538(p->buf + pad + 3, p->buf, tail);
-    p->buf[0] = 0;
-    p->buf[1] = 2;
-    for (k = 2; k < pad + 2; k++) {
+    pad_len = block_len - data_len - 3;
+    func_L39_004F7538(blk->buf + pad_len + 3, blk->buf, data_len);
+    blk->buf[0] = 0;
+    blk->buf[1] = 2;
+    for (i = 2; i < pad_len + 2; i++) {
         do {
-            r = func_L39_00516FD8(a1, &tmp, 1, a2);
+            r = func_L39_00516FD8(rng, &rnd, 1, rng_arg);
             if (r != 0) {
                 return r;
             }
-        } while (tmp == 0);
-        p->buf[k] = tmp;
+        } while (rnd == 0);
+        blk->buf[i] = rnd;
     }
-    p->buf[pad + 2] = 0;
+    blk->buf[pad_len + 2] = 0;
     return 0;
 }
 /* localdecomp:end func_L39_0050C8E8 */

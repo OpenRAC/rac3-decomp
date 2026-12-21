@@ -29,41 +29,50 @@ typedef struct S_00686768 {
 } S_00686768;
 
 /* localdecomp:start func_L39_00682C88 */
+/*
+ * mp_spinner_set_value_align: Class method of the number spinner widget class (vtable
+ * D_L39_0047BB78): maps arg1 (-1, 1 or 0, otherwise unchanged) to the alignment code 1, 2 or 3
+ * and passes it to the value text element (func_L01_00516C78).
+ */
 s32 func_L01_00516C78(s32, s32, s32);
 
-void func_L39_00682C88(void *arg0, s32 arg1) {
-    s32 var_a1;
+void func_L39_00682C88(void *self, s32 align) {
+    s32 code;
 
-    var_a1 = arg1;
-    switch (var_a1) {                               /* irregular */
+    code = align;
+    switch (code) {                               /* irregular */
     case -1:
-        var_a1 = 1;
+        code = 1;
         break;
     case 1:
-        var_a1 = 2;
+        code = 2;
         break;
     case 0:
-        var_a1 = 3;
+        code = 3;
         break;
     }
-    if ((*(s32 *)((u8 *)arg0 + 0xA8)) != -1) {
-        func_L01_00516C78((*(s32 *)((u8 *)arg0 + 0xA8)), var_a1, 3);
+    if ((*(s32 *)((u8 *)self + 0xA8)) != -1) {
+        func_L01_00516C78((*(s32 *)((u8 *)self + 0xA8)), code, 3);
     }
 }
 /* localdecomp:end func_L39_00682C88 */
 
 /* localdecomp:start func_L39_00682CE8 */
+/*
+ * mp_spinner_forget_elements: Class method of the number spinner widget class (vtable
+ * D_L39_0047BB78): forgets the three elements (ids -1).
+ */
 typedef struct S_682CE8 {
     char _p0[0xA0];
-    s32 fA0;
-    s32 fA4;
-    s32 fA8;
+    s32 label_id;
+    s32 label_shadow_id;
+    s32 value_id;
 } S_682CE8;
 
 /* from rac4-decomp's func_L00_0053BEF0 */
-void func_L39_00682CE8(S_682CE8 *arg0) {
-    arg0->fA0 = -1;
-    arg0->fA4 = -1;
-    arg0->fA8 = -1;
+void func_L39_00682CE8(S_682CE8 *self) {
+    self->label_id = -1;
+    self->label_shadow_id = -1;
+    self->value_id = -1;
 }
 /* localdecomp:end func_L39_00682CE8 */

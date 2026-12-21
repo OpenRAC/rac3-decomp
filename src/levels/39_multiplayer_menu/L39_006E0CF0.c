@@ -24,10 +24,12 @@ extern S_006E0150 D_001FD7E8;
 /* localdecomp:start func_L39_006E0CF0 */
 f32 func_L39_006E0CC8();
 
+/* mp_skill_log_factor_squared: Return the square of the rating scale factor used by the
+ * deviation and variance calculations. */
 f32 func_L39_006E0CF0(void) {
-    f32 temp_f0;
+    f32 factor;
 
-    temp_f0 = func_L39_006E0CC8();
-    return temp_f0 * temp_f0;
+    factor = func_L39_006E0CC8();
+    return factor * factor;
 }
 /* localdecomp:end func_L39_006E0CF0 */

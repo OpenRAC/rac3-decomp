@@ -14,12 +14,12 @@ typedef struct {
 /* localdecomp:start func_L39_006AF570 */
 typedef struct {
     u8 pad0[0xC0];
-    void (*fC0)(void *, s32);
-} VT_006AF570;
+    void (*setContent)(void *, s32);
+} LicenseWidgetMethods;
 typedef struct {
     u8 pad0[0x60];
-    VT_006AF570 *vt;
-} OBJ_006AF570;
+    LicenseWidgetMethods *methods;
+} LicenseWidget;
 typedef struct {
     u8 pad0[0x2C];
     u8 f2C;
@@ -37,15 +37,17 @@ extern void func_L39_006DDDE8(void *);
 extern void func_L39_0068ADC8(void *);
 extern void func_L01_0040FDE0(s32);
 
-void func_L39_006AF570(u8 *arg0) {
-    OBJ_006AF570 *obj;
-    func_L39_0067F168(arg0);
-    obj = *(OBJ_006AF570 **)(arg0 + 0x114);
-    obj->vt->fC0(obj, 0);
+/* mp_license_close: (screen) Release the license text, pop the screen and restore the saved
+ * display mode. */
+void func_L39_006AF570(u8 *screen) {
+    LicenseWidget *widget;
+    func_L39_0067F168(screen);
+    widget = *(LicenseWidget **)(screen + 0x114);
+    widget->methods->setContent(widget, 0);
     if (D_L39_0024D760->f30->f2C == 0) {
         func_L39_006DDDE8(D_L39_0024D760->f54);
     }
-    func_L39_0068ADC8(arg0);
+    func_L39_0068ADC8(screen);
     func_L01_0040FDE0(1);
 }
 /* localdecomp:end func_L39_006AF570 */

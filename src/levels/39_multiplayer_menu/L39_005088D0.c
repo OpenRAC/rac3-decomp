@@ -3,35 +3,37 @@
 /* localdecomp:start func_L39_005088D0 */
 extern u8 D_L39_0046F010[];
 
-s32 func_L39_005088D0(void ***list, void ***arr, void *key, s32 *out) {
+/* alg_count_matching_items: Counts the entries of a null-terminated item list whose type equals key, up to the first entry of type D_L39_0046F010, and returns that count plus the position plus 2. Returns 0 when none match or when the last item of arr is of the terminating type; *out receives the length of arr.
+ * Parameters: list the item list, arr a second item list (or 0), key the wanted type, out receives a length. */
+s32 func_L39_005088D0(void ***items, void ***other, void *wanted, s32 *out_len) {
     s32 i;
-    s32 found;
-    void *t;
+    s32 matches;
+    void *type;
 
     i = 0;
-    found = 0;
-    for (; *list != 0; list++, i++) {
-        t = **list;
-        if (t == key) {
-            found++;
+    matches = 0;
+    for (; *items != 0; items++, i++) {
+        type = **items;
+        if (type == wanted) {
+            matches++;
         }
-        if (t == D_L39_0046F010) {
+        if (type == D_L39_0046F010) {
             break;
         }
     }
-    if (found == 0) {
+    if (matches == 0) {
         return 0;
     }
-    found += i + 2;
+    matches += i + 2;
     i = 0;
-    if (arr != 0) {
-        for (; arr[i] != 0; i++) {
+    if (other != 0) {
+        for (; other[i] != 0; i++) {
         }
-        if (*arr[i - 1] == D_L39_0046F010) {
+        if (*other[i - 1] == D_L39_0046F010) {
             return 0;
         }
     }
-    *out = i;
-    return found;
+    *out_len = i;
+    return matches;
 }
 /* localdecomp:end func_L39_005088D0 */

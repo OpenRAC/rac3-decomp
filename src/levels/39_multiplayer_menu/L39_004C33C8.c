@@ -11,6 +11,8 @@ s32 func_L39_004C4EF8(void);
 void func_L39_004DE280(s32);
 void func_L39_004DE050(void);
 
+/* ssl_library_cleanup: Release SSL algorithm names, random services, certificate hooks and error
+ * state. Return 1. */
 s32 func_L39_004C33C8(void) {
     func_L39_004DEB90();
     func_L39_004E5008(func_L39_004E5090());

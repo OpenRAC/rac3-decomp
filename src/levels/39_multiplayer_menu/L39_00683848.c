@@ -42,43 +42,51 @@ extern s32 func_003E7F20(s32, s32);
 extern s32 func_L01_00516AA0(s32, s32, s32);
 
 /* localdecomp:start func_L39_00683848 */
+/*
+ * mp_button_update: Per-frame update of the text button widget class (vtable D_L39_0047BD58:
+ * elements text +0x64, frame +0x68, highlight +0x6C, shadow +0x70, style +0x74). Shows or hides
+ * its four elements with the widget state. When visible, puts the widget's name text (+0x14) at
+ * its position in gold (0x8066CCFF) with the style, reads the text's rectangle
+ * (func_L39_00611628), and sizes and centres the frame and highlight on it, 0.022 larger on
+ * each side, with the shadow offset by 0.008 and 0.01.
+ */
 #include "vu0.h"
 extern s32 func_L01_00516470(s32, f32, f32);
 extern s32 func_L01_00516FD8(s32, s32);
 extern s32 func_L01_005170B8(s32, s32);
 extern s32 func_L39_00611628(s32);
 
-void func_L39_00683848(void *arg0) {
-    f32 r[4];
-    f32 v[2];
+void func_L39_00683848(void *self) {
+    f32 text_rect[4];
+    f32 pos[2];
     f32 x, y, w, h;
 
-    if (*(s32 *)((u8 *)arg0 + 0x68) == -1) {
+    if (*(s32 *)((u8 *)self + 0x68) == -1) {
         return;
     }
-    func_L01_00516AA0(*(s32 *)((u8 *)arg0 + 0x64), 1, *(s32 *)((u8 *)arg0 + 0x4) != 0);
-    func_L01_00516AA0(*(s32 *)((u8 *)arg0 + 0x68), 1, *(s32 *)((u8 *)arg0 + 0x4) != 0);
-    func_L01_00516AA0(*(s32 *)((u8 *)arg0 + 0x6C), 1, *(s32 *)((u8 *)arg0 + 0x4) != 0);
-    func_L01_00516AA0(*(s32 *)((u8 *)arg0 + 0x70), 1, *(s32 *)((u8 *)arg0 + 0x4) != 0);
-    if (*(s32 *)((u8 *)arg0 + 0x4) == 0) {
+    func_L01_00516AA0(*(s32 *)((u8 *)self + 0x64), 1, *(s32 *)((u8 *)self + 0x4) != 0);
+    func_L01_00516AA0(*(s32 *)((u8 *)self + 0x68), 1, *(s32 *)((u8 *)self + 0x4) != 0);
+    func_L01_00516AA0(*(s32 *)((u8 *)self + 0x6C), 1, *(s32 *)((u8 *)self + 0x4) != 0);
+    func_L01_00516AA0(*(s32 *)((u8 *)self + 0x70), 1, *(s32 *)((u8 *)self + 0x4) != 0);
+    if (*(s32 *)((u8 *)self + 0x4) == 0) {
         return;
     }
-    (*(s32 (**)(void *, void *, void *))((u8 *)(*(void **)((u8 *)arg0 + 0x60)) + 0x30))(arg0, v, &v[1]);
-    func_L01_00516470(*(s32 *)((u8 *)arg0 + 0x64), v[0], v[1]);
-    func_L01_00516FD8(*(s32 *)((u8 *)arg0 + 0x64), (s32)((u8 *)arg0 + 0x14));
-    func_L01_005170B8(*(s32 *)((u8 *)arg0 + 0x64), 0x8066CCFF);
-    func_003E7F20(*(s32 *)((u8 *)arg0 + 0x64), 1);
-    func_L01_00516C78(*(s32 *)((u8 *)arg0 + 0x64), *(s32 *)((u8 *)arg0 + 0x74), 3);
-    ((s32 (*)(s32, f32 *))func_L39_00611628)(*(s32 *)((u8 *)arg0 + 0x64), r);
-    x = (r[2] + r[0]) * 0.5f;
-    y = (r[3] + r[1]) * 0.5f + -0.003f;
-    w = fabs_asm(r[2] - r[0]) + 0.022f;
-    h = fabs_asm(r[3] - r[1]) + 0.022f;
-    func_L01_00516470(*(s32 *)((u8 *)arg0 + 0x68), x, y);
-    func_L01_00516470(*(s32 *)((u8 *)arg0 + 0x6C), x, y);
-    func_L01_00516470(*(s32 *)((u8 *)arg0 + 0x70), x + 0.008f, y + 0.01f);
-    func_L01_00517538(*(s32 *)((u8 *)arg0 + 0x68), w, h);
-    func_L01_00517538(*(s32 *)((u8 *)arg0 + 0x6C), w, h);
-    func_L01_00517538(*(s32 *)((u8 *)arg0 + 0x70), w, h);
+    (*(s32 (**)(void *, void *, void *))((u8 *)(*(void **)((u8 *)self + 0x60)) + 0x30))(self, pos, &pos[1]);
+    func_L01_00516470(*(s32 *)((u8 *)self + 0x64), pos[0], pos[1]);
+    func_L01_00516FD8(*(s32 *)((u8 *)self + 0x64), (s32)((u8 *)self + 0x14));
+    func_L01_005170B8(*(s32 *)((u8 *)self + 0x64), 0x8066CCFF);
+    func_003E7F20(*(s32 *)((u8 *)self + 0x64), 1);
+    func_L01_00516C78(*(s32 *)((u8 *)self + 0x64), *(s32 *)((u8 *)self + 0x74), 3);
+    ((s32 (*)(s32, f32 *))func_L39_00611628)(*(s32 *)((u8 *)self + 0x64), text_rect);
+    x = (text_rect[2] + text_rect[0]) * 0.5f;
+    y = (text_rect[3] + text_rect[1]) * 0.5f + -0.003f;
+    w = fabs_asm(text_rect[2] - text_rect[0]) + 0.022f;
+    h = fabs_asm(text_rect[3] - text_rect[1]) + 0.022f;
+    func_L01_00516470(*(s32 *)((u8 *)self + 0x68), x, y);
+    func_L01_00516470(*(s32 *)((u8 *)self + 0x6C), x, y);
+    func_L01_00516470(*(s32 *)((u8 *)self + 0x70), x + 0.008f, y + 0.01f);
+    func_L01_00517538(*(s32 *)((u8 *)self + 0x68), w, h);
+    func_L01_00517538(*(s32 *)((u8 *)self + 0x6C), w, h);
+    func_L01_00517538(*(s32 *)((u8 *)self + 0x70), w, h);
 }
 /* localdecomp:end func_L39_00683848 */

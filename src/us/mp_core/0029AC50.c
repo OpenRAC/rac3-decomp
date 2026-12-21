@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_0029ACA0 (src/mp_core/29ACA0.c): the count is the duration itself, and a restart scales it by old / previous, where PAL takes five sixths of each */
+/* NTSC-U version of func_0029ACA0 (src/mp_core/moby/state.c): the count is the duration itself, and a restart scales it by old / previous, where PAL takes five sixths of each */
 
 /* localdecomp:start func_U_0029AC50 */
 #include "vu0.h"

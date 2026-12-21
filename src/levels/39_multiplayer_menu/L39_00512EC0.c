@@ -3,6 +3,8 @@
 /* localdecomp:start func_L39_00512EC0 */
 typedef struct { s32 unk0; s32 unk4; unsigned long *unk8; } S_00512EC0;
 extern unsigned long func_001306F8(unsigned long, unsigned long);
+/* montgomery_constant: Computes the one word Montgomery constant of an odd modulus (the negated inverse of its lowest word modulo 2^64), one bit at a time. An even modulus gives 0x107.
+ * Parameters: arg0 the modulus, arg1 receives the constant. */
 s32 func_L39_00512EC0(S_00512EC0 *arg0, unsigned long *arg1) {
     unsigned long x = *arg0->unk8;
     unsigned long bit, r, mask;

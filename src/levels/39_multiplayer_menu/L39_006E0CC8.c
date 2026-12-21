@@ -24,6 +24,8 @@ extern S_006E0150 D_001FD7E8;
 /* localdecomp:start func_L39_006E0CC8 */
 extern f32 D_001A6A44 __attribute__((section(".data")));
 
+/* mp_skill_log_factor: Return the natural logarithm of ten divided by the rating scale for the
+ * expected score calculation. */
 f32 func_L39_006E0CC8(void) {
     return 2.3025851f / D_001A6A44;
 }

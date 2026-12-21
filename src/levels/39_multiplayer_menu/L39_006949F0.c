@@ -26,6 +26,11 @@ typedef struct { u8 pad[0x38]; Q_006948A0 *f38; } G_006948A0;
 extern void *func_00381FF0(s32);
 
 /* localdecomp:start func_L39_006949F0 */
+/*
+ * Refreshes the member list of the CLAN MEMBERS and CLAN STATS screen (screen 6): when the clan
+ * data's change counter moved, it copies up to 64 member names (text 0x101B for an empty entry)
+ * into the list widget, with their ids and records, and keeps the highlight on the same member.
+ */
 typedef struct {
     u8 pad[0x1C];
     s32 id;
@@ -79,7 +84,7 @@ extern void func_L39_006D08E8(M_006949F0 *);
 extern s32 func_00120884(void *);
 extern void func_L39_005958F8(char *, char *, s32);
 
-void func_L39_006949F0(S_006949F0 *p)
+void func_L39_006949F0(S_006949F0 *menu)
 {
     M_006949F0 *m = (M_006949F0 *)D_L39_0024D760_006949F0->f38;
     E_006949F0 *e = 0;
@@ -95,60 +100,60 @@ void func_L39_006949F0(S_006949F0 *p)
     if (m->f3b4 && m->f3b8 >= 0) {
         e = &m->ent[m->f3b8];
     }
-    if (p->f2bc && !m->f3bc) {
-        p->f2c0 = m->f3c4;
+    if (menu->f2bc && !m->f3bc) {
+        menu->f2c0 = m->f3c4;
         func_L39_006D08E8(m);
-        p->f2bc = 0;
+        menu->f2bc = 0;
     }
     if (e == 0) {
         return;
     }
-    if (m->f3c4 == p->f2c0) {
+    if (m->f3c4 == menu->f2c0) {
         return;
     }
-    p->f2c0 = m->f3c4;
+    menu->f2c0 = m->f3c4;
     n = 64;
     if (e->count < 64) n = e->count;
-    p->f2c4 = n;
+    menu->f2c4 = n;
     sel = -1;
-    i = p->f114->vt->get(p->f114);
+    i = menu->f114->vt->get(menu->f114);
     if (i != -1) {
-        sel = p->f2c8[i];
+        sel = menu->f2c8[i];
     }
     k = 1;
-    p->f2c8[0] = m->f38;
+    menu->f2c8[0] = m->f38;
     idx = 0;
-    for (j = 0; j < p->f2c4; j++) {
+    for (j = 0; j < menu->f2c4; j++) {
         I_006949F0 *it = e->items[j];
-        if (it->id == p->f2c8[0]) {
+        if (it->id == menu->f2c8[0]) {
             names[0] = it->name;
         } else {
             names[k] = it->name;
-            p->f2c8[k] = it->id;
+            menu->f2c8[k] = it->id;
             k++;
         }
         if (sel == it->id) {
             idx = k;
         }
     }
-    if (p->f2c4 > 0) {
+    if (menu->f2c4 > 0) {
         {
             char bufs[64][0x50];
 
-            for (c = 0; c < p->f2c4; c++) {
+            for (c = 0; c < menu->f2c4; c++) {
                 func_L39_005958F8(bufs[c], names[c], func_00120884(names[c]));
                 names[c] = bufs[c];
             }
-            p->f114->vt->mode(p->f114, 3, 0);
-            p->f114->vt->items(p->f114, p->f2c4, names);
-            p->f114->vt->select(p->f114, idx);
+            menu->f114->vt->mode(menu->f114, 3, 0);
+            menu->f114->vt->items(menu->f114, menu->f2c4, names);
+            menu->f114->vt->select(menu->f114, idx);
 
         }
     } else {
         char *list[2] = { D_L39_00247EE0, (char *)func_00381FF0(0x101B) };
-        p->f114->vt->mode(p->f114, 2, 0);
-        p->f114->vt->items(p->f114, 2, list);
-        p->f114->vt->select(p->f114, idx);
+        menu->f114->vt->mode(menu->f114, 2, 0);
+        menu->f114->vt->items(menu->f114, 2, list);
+        menu->f114->vt->select(menu->f114, idx);
     }
 }
 /* localdecomp:end func_L39_006949F0 */

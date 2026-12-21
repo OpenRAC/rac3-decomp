@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_0028D160 (src/mp_core/28D160.c): 12 -> 15; 250 -> 300; 350 -> 420 */
+/* NTSC-U version of func_0028D160 (src/mp_core/stream/music.c): 12 -> 15; 250 -> 300; 350 -> 420 */
 
 /* localdecomp:start func_U_0028D120 */
 typedef struct { u32 f0; s16 f4; s16 f6; s16 f8; s16 fA; s16 fC; u8 fE[2]; } S_0028D160;

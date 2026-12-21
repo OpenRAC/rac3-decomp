@@ -16,16 +16,17 @@ extern u8 D_L39_0050C0B8[];
 extern void func_L39_0050C110(void);
 extern S_00504410 *func_L39_004DBA08(void);
 
+/* lib_state_init_defaults: Resets the library state record (from func_L39_004DBA08): sets its table pointer (+0x20) to D_L39_0050C0B8, its hook (+0x24) to func_L39_0050C110 and clears the five words at +0x28 .. +0x38. Returns 1. */
 s32 func_L39_00504410(void) {
-    S_00504410 *p = func_L39_004DBA08();
+    S_00504410 *state = func_L39_004DBA08();
 
-    p->f20 = D_L39_0050C0B8;
-    p->f24 = func_L39_0050C110;
-    p->f28 = 0;
-    p->f2C = 0;
-    p->f30 = 0;
-    p->f34 = 0;
-    p->f38 = 0;
+    state->f20 = D_L39_0050C0B8;
+    state->f24 = func_L39_0050C110;
+    state->f28 = 0;
+    state->f2C = 0;
+    state->f30 = 0;
+    state->f34 = 0;
+    state->f38 = 0;
     return 1;
 }
 /* localdecomp:end func_L39_00504410 */

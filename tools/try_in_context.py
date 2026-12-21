@@ -29,6 +29,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import build_text as bt
 import check as tf
+import symbols
 
 CFLAGS = ["-I", "include", "-I", ".", "-Wa,-I,include,-mips3,-mcpu=5900,-mabi=eabi",
           "-DINCLUDE_ASM_USE_MACRO_INC=1"]
@@ -65,10 +66,10 @@ def main():
     args = ap.parse_args()
 
     body = open(args.file).read()
-    name = args.name or (tf.FUNC_DEF_RE.findall(body) or [None])[0]
+    name = args.name or (tf.definitions(body) or [None])[0]
     if not name:
         sys.exit("no func_XXXXXXXX definition found; pass the function name")
-    addr = int(name[5:], 16)
+    addr = symbols.function_address(name)
 
     import srcfiles as sf
     import split_text

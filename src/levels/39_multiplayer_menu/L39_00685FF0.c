@@ -29,6 +29,11 @@ typedef struct S_00686768 {
 } S_00686768;
 
 /* localdecomp:start func_L39_00685FF0 */
+/*
+ * mp_menu_manager_stop: Stops the lobby's screen manager: clears the state bytes and the
+ * record's field at +0x20, runs func_L39_006D8938 on the record, destroys the manager through
+ * its vtable (+8, flag 2) and returns the manager's address.
+ */
 typedef struct S_00685FF0 {
     u8 pad0[0x20];
     s32 f20;
@@ -49,16 +54,16 @@ extern O_00685FF0 *D_001DC204_sda;
 extern void func_L39_006D8938(void *);
 
 O_00685FF0 *func_L39_00685FF0(void) {
-    S_00685FF0 *p = D_L39_0024D760;
-    O_00685FF0 *r;
+    S_00685FF0 *state = D_L39_0024D760;
+    O_00685FF0 *manager;
 
     D_L39_0024D764[0] = 0;
     D_L39_0024D765[0] = 0;
-    p->f20 = 0;
-    func_L39_006D8938(p);
+    state->f20 = 0;
+    func_L39_006D8938(state);
     D_001DC204_sda->f60->f8(D_001DC204_sda, 2);
-    r = D_001DC204_sda;
+    manager = D_001DC204_sda;
     D_001DC204_sda = 0;
-    return r;
+    return manager;
 }
 /* localdecomp:end func_L39_00685FF0 */

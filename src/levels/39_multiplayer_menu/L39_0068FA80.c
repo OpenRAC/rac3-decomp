@@ -4,6 +4,14 @@
 extern s32 *D_L39_0024D760;
 
 /* localdecomp:start func_L39_0068FA80 */
+/*
+ * mp_player_panel_update: Fills the details panel of the highlighted player of the IGNORE LIST screen (the BUDDIES screen has its own copy, func_L39_00691900):
+ * looks the player up (func_L39_006D6E50), asks for the
+ * online status (func_L39_006D31B8) and writes the player's name, clan, ranks and statistics
+ * into the text fields, each formatted with D_L39_00247CD8. The title and description lines
+ * follow from the status: the texts 0xFAE with 0xFAC, 0xFAD, 0xF76, 0xFAF or 0xFB1, and 0x12C6
+ * when the player cannot be found.
+ */
 extern u8 D_L39_00247CD8[];
 extern s32 func_L39_006D6E50(s32, s32, s32, void *);
 extern s32 func_L39_006D31B8(s32, s32, s32);
@@ -72,18 +80,18 @@ typedef struct {
     s32 prev;
 } S_0068FA80_Self;
 
-void func_L39_0068FA80(char *arg0) {
-    S_0068FA80_Self *s = (S_0068FA80_Self *)arg0;
+void func_L39_0068FA80(char *menu) {
+    S_0068FA80_Self *state = (S_0068FA80_Self *)menu;
     S_0068FA80_Info info;
-    u8 str[0x100];
+    u8 text[0x100];
     S_0068FA80_Ranges r;
     char *g;
     s32 idx;
     s32 id;
     s32 list;
     s32 stats;
-    s32 res;
-    char *e;
+    s32 status;
+    char *entry;
     char *p;
     char *q;
     s32 mode;
@@ -92,59 +100,59 @@ void func_L39_0068FA80(char *arg0) {
     f32 *pa;
     f32 *pb;
 
-    if (s->enabled == 0) {
+    if (state->enabled == 0) {
         return;
     }
-    idx = s->list->vt->getSelected(s->list);
+    idx = state->list->vt->getSelected(state->list);
     if (idx == -1) {
         return;
     }
-    id = s->ids[idx];
-    s->cur = id;
-    if (id == s->prev) {
+    id = state->ids[idx];
+    state->cur = id;
+    if (id == state->prev) {
         return;
     }
     g = (char *)D_L39_0024D760;
     list = *(s32 *)(g + 0x44);
-    s->prev = id;
+    state->prev = id;
     if (func_L39_006D6E50(list, id, 0, &info) == 0) {
         return;
     }
-    res = 0;
+    status = 0;
     if (info.f30 >= 0) {
-        res = func_L39_006D31B8(*(s32 *)(g + 0x38), s->cur, info.f30);
+        status = func_L39_006D31B8(*(s32 *)(g + 0x38), state->cur, info.f30);
     }
-    if (res != 0) {
-        s->name->vt->setText(s->name, (void *)(res + 0x20));
+    if (status != 0) {
+        state->name->vt->setText(state->name, (void *)(status + 0x20));
     } else {
-        s->name->vt->setText(s->name, func_00381FF0(0x12C6));
+        state->name->vt->setText(state->name, func_00381FF0(0x12C6));
     }
-    s->name->vt->setScale(s->name, 1, 1.0f, 0.0f);
+    state->name->vt->setScale(state->name, 1, 1.0f, 0.0f);
 
-    e = func_L39_006D6CF8(list, s->cur, 1, 0);
-    if (e != 0) {
-        func_00120048(str, D_L39_00247CD8, *(s32 *)(e + 0x1C));
+    entry = func_L39_006D6CF8(list, state->cur, 1, 0);
+    if (entry != 0) {
+        func_00120048(text, D_L39_00247CD8, *(s32 *)(entry + 0x1C));
     } else {
-        str[0] = 0;
+        text[0] = 0;
     }
     mode = 0;
-    s->t130->vt->setText(s->t130, str);
-    func_00120048(str, D_L39_00247CD8, info.f08);
-    s->t13C->vt->setText(s->t13C, str);
-    func_00120048(str, D_L39_00247CD8, info.f0C);
-    s->t140->vt->setText(s->t140, str);
-    func_00120048(str, D_L39_00247CD8, info.f14);
-    s->t144->vt->setText(s->t144, str);
-    func_00120048(str, D_L39_00247CD8, info.f18);
-    s->t148->vt->setText(s->t148, str);
-    func_00120048(str, D_L39_00247CD8, info.f28);
-    s->t14C->vt->setText(s->t14C, str);
-    func_00120048(str, D_L39_00247CD8, info.f2C);
-    s->t138->vt->setText(s->t138, str);
+    state->t130->vt->setText(state->t130, text);
+    func_00120048(text, D_L39_00247CD8, info.f08);
+    state->t13C->vt->setText(state->t13C, text);
+    func_00120048(text, D_L39_00247CD8, info.f0C);
+    state->t140->vt->setText(state->t140, text);
+    func_00120048(text, D_L39_00247CD8, info.f14);
+    state->t144->vt->setText(state->t144, text);
+    func_00120048(text, D_L39_00247CD8, info.f18);
+    state->t148->vt->setText(state->t148, text);
+    func_00120048(text, D_L39_00247CD8, info.f28);
+    state->t14C->vt->setText(state->t14C, text);
+    func_00120048(text, D_L39_00247CD8, info.f2C);
+    state->t138->vt->setText(state->t138, text);
 
     stats = *(s32 *)(g + 0x48);
-    p = func_L39_006D98C8(stats, s->cur);
-    q = func_L39_006D9328(stats, s->cur);
+    p = func_L39_006D98C8(stats, state->cur);
+    q = func_L39_006D9328(stats, state->cur);
     if (p != 0) {
         if (*(s32 *)(p + 0x40) == 0) {
             mode = 3;
@@ -166,27 +174,27 @@ void func_L39_0068FA80(char *arg0) {
             pb++;
             pa++;
         }
-        s->star[0]->vt->setVisible(s->star[0], n > 0, 0);
-        s->star[1]->vt->setVisible(s->star[1], n >= 2, 0);
-        s->star[2]->vt->setVisible(s->star[2], n >= 3, 0);
-        s->star[3]->vt->setVisible(s->star[3], n >= 4, 0);
+        state->star[0]->vt->setVisible(state->star[0], n > 0, 0);
+        state->star[1]->vt->setVisible(state->star[1], n >= 2, 0);
+        state->star[2]->vt->setVisible(state->star[2], n >= 3, 0);
+        state->star[3]->vt->setVisible(state->star[3], n >= 4, 0);
     }
 
-    if (**(s32 **)((char *)D_L39_0024D760 + 0x30) == s->cur) {
-        s->title->vt->setText(s->title, func_00381FF0(0xFAE));
-        s->desc->vt->setText(s->desc, func_00381FF0(0xFAC));
+    if (**(s32 **)((char *)D_L39_0024D760 + 0x30) == state->cur) {
+        state->title->vt->setText(state->title, func_00381FF0(0xFAE));
+        state->desc->vt->setText(state->desc, func_00381FF0(0xFAC));
     } else if (mode == 0) {
-        s->title->vt->setText(s->title, func_00381FF0(0xFAD));
-        s->desc->vt->setText(s->desc, func_00381FF0(0xFAD));
+        state->title->vt->setText(state->title, func_00381FF0(0xFAD));
+        state->desc->vt->setText(state->desc, func_00381FF0(0xFAD));
     } else if (mode == 1) {
-        s->title->vt->setText(s->title, func_00381FF0(0xFAE));
-        s->desc->vt->setText(s->desc, func_00381FF0(0xF76));
+        state->title->vt->setText(state->title, func_00381FF0(0xFAE));
+        state->desc->vt->setText(state->desc, func_00381FF0(0xF76));
     } else if (mode == 2) {
-        s->title->vt->setText(s->title, func_00381FF0(0xFAE));
-        s->desc->vt->setText(s->desc, func_00381FF0(0xFAF));
+        state->title->vt->setText(state->title, func_00381FF0(0xFAE));
+        state->desc->vt->setText(state->desc, func_00381FF0(0xFAF));
     } else if (mode == 3) {
-        s->title->vt->setText(s->title, func_00381FF0(0xFAE));
-        s->desc->vt->setText(s->desc, func_00381FF0(0xFB1));
+        state->title->vt->setText(state->title, func_00381FF0(0xFAE));
+        state->desc->vt->setText(state->desc, func_00381FF0(0xFB1));
     }
 }
 /* localdecomp:end func_L39_0068FA80 */
@@ -194,6 +202,12 @@ void func_L39_0068FA80(char *arg0) {
 LINKER_REMNANT("asm/levels", func_L39_0068FFC8);
 
 /* localdecomp:start func_L39_0068FFD8 */
+/*
+ * mp_buddies_screen_init: Constructor of the BUDDIES screen (screen 4, vtable D_L39_0047C820).
+ * Same layout as the IGNORE LIST screen: a list box of buddies (text 0x101A), four labels,
+ * eleven detail text fields and four image bars, built into widgets through
+ * mp_menu_build_items.
+ */
 typedef struct {
     s32 type;
     char text[0x34];
@@ -309,8 +323,8 @@ static __inline__ void D_init_0068FFD8(D_0068FFD8 *t) {
     t->h.h = 1.0f;
 }
 
-void *func_L39_0068FFD8(const s32 arg) {
-    u8 *self = (u8 *)arg;
+void *func_L39_0068FFD8(const s32 menu_addr) {
+    u8 *menu = (u8 *)menu_addr;
     B_0068FFD8 panel;
     A_0068FFD8 lab0;
     A_0068FFD8 lab1;
@@ -339,9 +353,9 @@ void *func_L39_0068FFD8(const s32 arg) {
     f32 bh = 0.04f;
     f32 zero = 0.0f;
 
-    func_L39_00688388(self);
-    *(u8 **)(self + 0x60) = D_L39_0047C820;
-    *(u8 **)(self + 0x2A4) = self + 0x27C8;
+    func_L39_00688388(menu);
+    *(u8 **)(menu + 0x60) = D_L39_0047C820;
+    *(u8 **)(menu + 0x2A4) = menu + 0x27C8;
     B_init_0068FFD8(&panel, (s32)D_L39_00247D38, func_00381FF0(0x101A), 0.275f, 0.535f, 0.345f, 0.618f, 0xB, -1);
     ly = D_L39_00247D34;
     A_init_0068FFD8(&lab0, (s32)func_00381FF0(0xF8E), 0.687f, ly, 1.0f, 1.0f);
@@ -398,8 +412,8 @@ void *func_L39_0068FFD8(const s32 arg) {
     list.items[17] = &bar1;
     list.items[18] = &bar2;
     list.items[19] = &bar3;
-    func_L39_00689670(self, &list);
-    return self;
+    func_L39_00689670(menu, &list);
+    return menu;
 }
 /* localdecomp:end func_L39_0068FFD8 */
 

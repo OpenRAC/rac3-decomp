@@ -1,7 +1,7 @@
 #include "common.h"
 #include "enums/image_header.h"
 
-/* NTSC-U version of func_00285A68 (src/mp_core/285A68.c): it clears the state word where PAL sets it to 1, copies a
+/* NTSC-U version of func_00285A68 (src/mp_core/mp/init.c): it clears the state word where PAL sets it to 1, copies a
  * 33-byte and a 32-byte default into the profile where PAL copies three of 30, 32 and 34 bytes, and maps two system
  * languages where PAL maps four */
 

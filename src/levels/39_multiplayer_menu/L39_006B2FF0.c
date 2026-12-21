@@ -1,40 +1,42 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_006B2FF0 */
-typedef struct V_006B2FF0 V_006B2FF0;
+typedef struct PasswordWidgetMethods PasswordWidgetMethods;
 typedef struct {
     char pad0[0x60];
-    V_006B2FF0 *f60;
-} O_006B2FF0;
-struct V_006B2FF0 {
+    PasswordWidgetMethods *methods;
+} PasswordWidget;
+struct PasswordWidgetMethods {
     char pad0[0x1C];
-    void (*f1C)(O_006B2FF0 *, s32, s32);
+    void (*setState)(PasswordWidget *, s32, s32);
     char pad20[0x28 - 0x20];
-    void (*f28)(O_006B2FF0 *, f32, f32);
+    void (*setPosition)(PasswordWidget *, f32, f32);
     char pad2C[0x48 - 0x2C];
-    void (*f48)(O_006B2FF0 *, s32, s32);
-    void (*f4C)(O_006B2FF0 *, s32, s32);
+    void (*setAlignment)(PasswordWidget *, s32, s32);
+    void (*setFlags)(PasswordWidget *, s32, s32);
     char pad50[0xB4 - 0x50];
-    void (*fB4)(O_006B2FF0 *);
+    void (*resetText)(PasswordWidget *);
 };
 typedef struct {
     char pad0[0x110];
-    O_006B2FF0 *f110;
-    O_006B2FF0 *f114;
-} S_006B2FF0;
+    PasswordWidget *heading;
+    PasswordWidget *entry;
+} PasswordHeadingData;
 
 s32 func_L39_0067F100(s32);
 void func_L39_0068AAB8(void *);
 
-void func_L39_006B2FF0(S_006B2FF0 *self) {
+/* mp_password_open: (screen) Screen 26 (password popup). Enable the password field and set its
+ * text flags for the modal prompt. */
+void func_L39_006B2FF0(PasswordHeadingData *screen) {
     func_L39_0067F100(0x3A0000);
-    func_L39_0068AAB8(self);
-    self->f110->f60->f1C(self->f110, 1, 0);
-    self->f110->f60->f4C(self->f110, 0x40, 1);
-    self->f110->f60->f48(self->f110, 3, 3);
-    self->f110->f60->f28(self->f110, 0.5f, 0.3f);
-    self->f114->f60->fB4(self->f114);
-    self->f114->f60->f1C(self->f114, 3, 0);
-    self->f114->f60->f4C(self->f114, 0x40, 1);
+    func_L39_0068AAB8(screen);
+    screen->heading->methods->setState(screen->heading, 1, 0);
+    screen->heading->methods->setFlags(screen->heading, 0x40, 1);
+    screen->heading->methods->setAlignment(screen->heading, 3, 3);
+    screen->heading->methods->setPosition(screen->heading, 0.5f, 0.3f);
+    screen->entry->methods->resetText(screen->entry);
+    screen->entry->methods->setState(screen->entry, 3, 0);
+    screen->entry->methods->setFlags(screen->entry, 0x40, 1);
 }
 /* localdecomp:end func_L39_006B2FF0 */

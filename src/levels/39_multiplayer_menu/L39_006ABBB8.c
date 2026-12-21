@@ -4,8 +4,10 @@
 s32 func_00120884(u8 *);
 
 /* from rac4-decomp's func_L00_0071AC50, renamed, constants adapted */
-u8 *func_L39_006ABBB8(u8 *object) {
-    u8 *text = object + 0x2c8;
+/* mp_keyboard_trim: (screen) Remove trailing spaces in place and return the edit buffer for
+ * copying to the caller. */
+u8 *func_L39_006ABBB8(u8 *screen) {
+    u8 *text = screen + 0x2c8;
     s32 length = func_00120884(text) - 1;
     if (length > 0 && text[length] == 0x20) {
         do {

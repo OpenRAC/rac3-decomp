@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_00298250 (src/mp_core/297E28.c): the record at D_U_0024E9C0 has a 0x20-byte string at +0x240 (PAL 0x21), so the strings after it are one byte lower */
+/* NTSC-U version of func_00298250 (src/mp_core/loading/match_screen.c): the record at D_U_0024E9C0 has a 0x20-byte string at +0x240 (PAL 0x21), so the strings after it are one byte lower */
 
 extern s32 D_U_00240484;
 __asm__(".extern D_U_00240484, 16");

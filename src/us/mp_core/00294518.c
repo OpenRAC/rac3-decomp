@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_00294560 (src/mp_core/294560.c): func_U_0027EC58(6) where PAL passes 5; D_U_0024145C is not small data; after the first loop it repeats the frame until the record at D_U_001A4560 is in state 2 with +0x164 negative, where PAL runs one more frame */
+/* NTSC-U version of func_00294560 (src/mp_core/transition/run_level_transition.c): func_U_0027EC58(6) where PAL passes 5; D_U_0024145C is not small data; after the first loop it repeats the frame until the record at D_U_001A4560 is in state 2 with +0x164 negative, where PAL runs one more frame */
 
 extern void func_U_00294518(void);
 

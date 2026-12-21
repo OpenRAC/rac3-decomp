@@ -6,20 +6,23 @@ void func_L39_004EACD8_004EACD8(s32 a0) __asm__("func_L39_004EACD8");
 void func_L39_004EACE8_004EACE8(s32 a0) __asm__("func_L39_004EACE8");
 
 /* localdecomp:start func_L39_004EC7B8 */
-s32 func_L39_004EC7B8(void *arg0) {
-    return (*(s32 *)((u8 *)arg0 + 0xC));
+/* ssl_get_rbio: Return the BIO used for reads on ssl. */
+s32 func_L39_004EC7B8(void *ssl) {
+    return (*(s32 *)((u8 *)ssl + 0xC));
 }
 /* localdecomp:end func_L39_004EC7B8 */
 
 /* localdecomp:start func_L39_004EC7C0 */
-s32 func_L39_004EC7C0(void *arg0) {
-    return (*(s32 *)((u8 *)arg0 + 0x10));
+/* ssl_get_wbio: Return the BIO used for writes on ssl. */
+s32 func_L39_004EC7C0(void *ssl) {
+    return (*(s32 *)((u8 *)ssl + 0x10));
 }
 /* localdecomp:end func_L39_004EC7C0 */
 
 /* localdecomp:start func_L39_004EC7C8 */
-s32 func_L39_004EC7C8(void *arg0) {
-    return (*(s32 *)((u8 *)arg0 + 0xB8));
+/* ssl_get_verify_depth: Return the configured certificate chain depth limit for ssl. */
+s32 func_L39_004EC7C8(void *ssl) {
+    return (*(s32 *)((u8 *)ssl + 0xB8));
 }
 /* localdecomp:end func_L39_004EC7C8 */
 
@@ -28,10 +31,12 @@ LINKER_REMNANT("asm/levels", func_L39_004EC7D0);
 /* localdecomp:start func_L39_004EC7D8 */
 typedef struct VT_004EC7D8 {
     u8 pad[0x50];
-    s32 (*fn)(void *);
+    s32 (*default_timeout)(void *);
 } VT_004EC7D8;
 
-s32 func_L39_004EC7D8(void *a0) {
-    return (*(VT_004EC7D8 **)((u8 *)a0 + 8))->fn(a0);
+/* ssl_get_default_timeout: Return the protocol method's session timeout for ssl when no context
+ * override is set. */
+s32 func_L39_004EC7D8(void *ssl) {
+    return (*(VT_004EC7D8 **)((u8 *)ssl + 8))->default_timeout(ssl);
 }
 /* localdecomp:end func_L39_004EC7D8 */

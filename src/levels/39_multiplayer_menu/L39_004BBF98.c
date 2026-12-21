@@ -14,34 +14,36 @@ extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
 /* localdecomp:start func_L39_004BBF98 */
 typedef struct {
-    s32 a;
+    s32 type;
     s32 pad04;
-    long b;
-    s32 c;
+    long data;
+    s32 length;
     s32 pad14[3];
-} S_004BBF98;
+} SslUnpackNameEntryView_004BBF98;
 
 __asm__(".extern D_L39_00443424, 16");
-extern s32 (*D_L39_00443424[])(s32, S_004BBF98 *, S_004BBF98 *);
+extern s32 (*D_L39_00443424[])(s32, SslUnpackNameEntryView_004BBF98 *, SslUnpackNameEntryView_004BBF98 *);
 extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
-s32 func_L39_004BBF98(s32 arg0, s32 *a1, s32 *a2, long *a3, s32 *a4, s32 *a5, long *a6) {
-    S_004BBF98 x;
-    S_004BBF98 y;
+/* ssl_unpack_name_entry: Split entry into object identifier and value. Copy each requested type,
+ * length and data pointer on success. Return the method status or zero. */
+s32 func_L39_004BBF98(s32 entry, s32 *oid_type, s32 *oid_size, long *oid, s32 *value_type, s32 *value, long *value_size) {
+    SslUnpackNameEntryView_004BBF98 object;
+    SslUnpackNameEntryView_004BBF98 attribute;
     s32 ret;
 
     if (D_L39_00443424[0] == 0) {
         func_L39_004BC6C8(26, 123, 14, 0, 0);
         return 0;
     }
-    ret = D_L39_00443424[0](arg0, &x, &y);
+    ret = D_L39_00443424[0](entry, &object, &attribute);
     if (ret == 1) {
-        if (a1 != 0) *a1 = x.a;
-        if (a2 != 0) *a2 = x.c;
-        if (a3 != 0) *a3 = x.b;
-        if (a4 != 0) *a4 = y.a;
-        if (a5 != 0) *a5 = y.c;
-        if (a6 != 0) *a6 = y.b;
+        if (oid_type != 0) *oid_type = object.type;
+        if (oid_size != 0) *oid_size = object.length;
+        if (oid != 0) *oid = object.data;
+        if (value_type != 0) *value_type = attribute.type;
+        if (value != 0) *value = attribute.length;
+        if (value_size != 0) *value_size = attribute.data;
     }
     return ret;
 }

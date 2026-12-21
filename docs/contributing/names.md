@@ -1,34 +1,103 @@
-# Names
+# Names in C
 
-Every symbol keeps its address name: `func_XXXXXXXX` in the core programs, `func_LNN_XXXXXXXX` in
-level code, `D_XXXXXXXX` / `D_LNN_XXXXXXXX` for data. The build and the tools read the address (and
-level) out of that name, so it is what `INCLUDE_ASM` and the `localdecomp` markers name, what C
-declares and what the linker sees.
+In `src/mp_core/` a reliable name is the identifier in the C, the object and the linker script.
+Use that spelling for the definition, declarations, calls, assembly references, `INCLUDE_ASM`
+and both `localdecomp` markers. Keep the file name and compiler flags. For example, the block
+at PAL `0x00186A78` in `src/mp_core/voice/quantize_pair.c` starts with
+`/* localdecomp:start voice_quantize_pair */`. Its NTSC-U twin is at `0x00186B68`.
+For file moves, see [Moving multiplayer sources](../build/targets.md#moving-multiplayer-sources).
 
-Readable names sit alongside, as a lookup table. They are **not** used in C: `#define` aliases are not allowed in matched C (AGENTS.md), so no source file or header includes `names.h`:
-
-| File | What it is |
-| --- | --- |
-| `config/names.tsv` | one row per named symbol: its name, tier, source (Sources, below), the evidence for the name, and other names it has been given |
-| `include/names.h` | generated from the table (`#define hero_update func_L01_004EE4E0` lines) for every row that is not a candidate; a reference list only, never included |
-| `tools/names.py` | `header` (table to `names.h`), `check` (the table is valid and `names.h` current; `tests/check_repository.py` runs it), and lookup: `python3 tools/names.py func_L01_004EE4E0` or `... hero_update` |
-
-C keeps the address name everywhere: definitions, bodies, markers, `INCLUDE_ASM`, `extern` declarations and prototypes. Use `python3 tools/names.py` to look a name up while reading or writing code.
+The stable key for tools and reports is still `(program, PAL address)`. The same address can
+belong to different functions in `boot_elf` and `mp_core`. Level sources continue to use their
+`func_LNN_XXXXXXXX` catalogue names. Other core sources still use `func_XXXXXXXX` and
+`D_XXXXXXXX`. Never add a `#define` alias to matched code or change flags to make a name fit.
 
 ## Tiers
 
-| Tier | In names.h | Meaning |
+| Tier | In a migrated program | Evidence |
 | --- | --- | --- |
-| recovered | yes | the original identifier |
-| descriptive | yes | a name with evidence: read in the code and checked in the running game, or read in the code |
-| candidate | no | weaker (inferred, or a library name seeded from another game's build), or held back (below) |
+| recovered | real identifier | The original identifier is known. |
+| descriptive | real identifier | Matched code or observed behaviour supports the description. |
+| candidate | address spelling | Tentative, inferred from another game or held back because the name conflicts. |
 
-A name is given to one symbol only. Held back as candidates for now:
+Library names such as `memcpy` may already have compiler semantics or a definition elsewhere.
+Keep an uncertain match as a candidate. Where the evidence is good, choose a distinct spelling
+such as `mp_sscanf` and record the familiar spelling in `alternatives`. Front-end copies in
+`frontbin` and `boot_elf` still have separate addresses and remain outside this migration.
 
-- names that are already identifiers in `src/` or `include/` (`memcpy`, libgcc's soft-float
-  helpers): a macro would rename those uses too;
-- front-end functions (catalogue kind `frontbin`/`boot_elf`): their name is frontbin's address,
-  and boot_elf's copy of the front end is at other addresses, so one macro cannot name both yet.
+## The table
+
+Edit `config/names.tsv`. The first six tab-separated fields are `symbol` (the canonical PAL
+address key), `name`, `tier`, `source`, `evidence` and `alternatives` (comma-separated).
+Column seven, `program`, is `mp_core` for this program. A blank program keeps a reference-only
+row. Entries are unique by program and key. A candidate never creates a binding.
+
+Column eight, `spellings`, is optional. Leave it empty for a single canonical spelling.
+For a short label or several declarations of the same address under different types, list the
+exact old tokens in order, separated by commas. The first gets the base name. Additional
+spellings keep their caller suffix or use `_short` for a shortened address. For instance,
+`D_0019DDA0,D_0019DDA0_0012A070` gives `mp_file_descriptor_lock` and
+`mp_file_descriptor_lock_0012A070`. Keep both. Different relocations can select different
+data on NTSC-U.
+
+`tools/symbols.py` reads this table. Use `source(program, key)` for the emitted name,
+`key(identifier)` for the exact address spelling, and `address` or `function_address` for a
+number. A key already in address form passes through. `tools/srcfiles.py` resolves block
+owners for the build, checker, editor and progress tools. `setup_asm.py` gives splat temporary
+address keys and publishes the generated assembly with the source labels and file names.
+`resolve_symbols.py` regenerates the linker assignments. Both discs' progress reports,
+`config/us/map.tsv` and `config/us/built.tsv` use their existing address keys. The carry
+resolves shared C through the PAL table before looking up its NTSC-U placement. See
+[versions.md](../build/versions.md).
+
+Neither generated index is a build input. `include/names.h` lists reliable **unscoped**
+reference names. `include/bytematch_names.h` takes report keys back to source definitions for
+ByteMatch. It has one namespace for both discs. A definition already using an address key
+wins over a readable name at that address, then PAL takes precedence over a US twin.
+
+## Changing a name
+
+1. Look up the address and the proposed name. Save the old table before editing a spelling,
+   program, tier or list of variants.
+
+       python3 tools/names.py func_00186A78 voice_quantize_pair
+       mkdir -p build
+       cp config/names.tsv build/names-before.tsv
+
+2. Edit the row and its evidence. Run the rename from the repository root. For a first promotion
+   from an address spelling, `--write` alone suffices.
+
+       python3 tools/rename.py --write --from-table build/names-before.tsv
+       python3 tools/names.py header
+       python3 tools/gen_bytematch_names.py
+       python3 tools/names.py check
+
+   The script handles MP sources, MP headers, host tests and MP configuration. It skips
+   member declarations and accesses, ordinary comments and string data. It updates assembler
+   labels and the owner comments. A collision with an existing token stops the run before
+   writing. Check the diff for local shadowing, preprocessor uses and typed declarations.
+   `tools/rename.py --check` reports stale spellings without writing files.
+
+3. Regenerate assembly and linker assignments, then check and rebuild. The checker accepts
+   either the identifier or the address key. Follow the [carry instructions](../build/versions.md)
+   after changing shared C and commit the refreshed source hashes.
+
+       python3 tools/setup_asm.py --target mp_core
+       python3 tools/resolve_symbols.py --target mp_core
+       python3 tools/check.py --target mp_core src/mp_core/voice/quantize_pair.c voice_quantize_pair --no-context
+       python3 tools/build.py --target mp_core
+       sh tools/carry_us.sh
+       python3 tests/check_repository.py
+       python3 -m unittest discover -s tests
+
+## Reading an older spelling
+
+For an external reader that still expects address tokens, run
+`python3 tools/rename.py --address-view build/port-view` with a fresh destination. This writes
+only files that change, at their original relative paths. Read each path from that directory
+if present and otherwise from the checkout. Apply this lookup before scanning markers,
+assembly labels, overrides or release mappings. Keep the original `config/names.tsv` for
+evidence. The export is disposable and neither game build uses it.
 
 ## Sources
 
@@ -73,7 +142,7 @@ A name is given to one symbol only. Held back as candidates for now:
   - candidate: everything else down to a ratio of 0.90 (64 bytes or more when not identical), and
     every name held back above. Shapes that more than three functions of either game share are
     left out.
-- **matched C** (this repository's own matched C): a level function named from reading its matched
+- **matched C** (this repository's own matched C): a symbol named from reading its matched
   C, the names of its callees and its call sites, without a test in the running game. The source
   column says `matched C`; the evidence says what the function takes and does, names its callees
   by their rows here, and ends with "Read in FILE.c". Tier: descriptive (a front-end function stays

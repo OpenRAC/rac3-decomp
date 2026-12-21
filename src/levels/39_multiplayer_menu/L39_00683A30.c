@@ -41,10 +41,17 @@ s32 func_L01_00516AA0(s32, s32, s32);
 extern s32 func_L01_00516AA0(s32, s32, s32);
 
 /* localdecomp:start func_L39_00683A30 */
+/*
+ * mp_text_row_init: Constructor of the text row widget class (vtable D_L39_0047BE48: a name at
+ * +0x14 and a value string at +0x64, drawn by three text elements: name +0xB4, name shadow
+ * +0xB8, value +0xBC; font mode +0xC4, value colour +0xC8, slide flag +0xCC). Runs the base
+ * constructor, sets the vtable, clears the three element ids, the value string, the font mode
+ * and the slide flag, and sets the value colour to gold (0x8066CCFF).
+ */
 extern u8 D_L39_0047BE48[];
 
-void *func_L39_00683A30(void *self, void *o) {
-    func_L39_0067EE40(self, o);
+void *func_L39_00683A30(void *self, void *item) {
+    func_L39_0067EE40(self, item);
     *(void **)((u8 *)self + 0x60) = D_L39_0047BE48;
     *(s32 *)((u8 *)self + 0xB4) = -1;
     *(s32 *)((u8 *)self + 0xB8) = -1;
@@ -58,118 +65,173 @@ void *func_L39_00683A30(void *self, void *o) {
 /* localdecomp:end func_L39_00683A30 */
 
 /* localdecomp:start func_L39_00683A90 */
+/*
+ * mp_text_row_destroy: Destructor of the text row widget class (vtable D_L39_0047BE48: a name
+ * at +0x14 and a value string at +0x64, drawn by three text elements: name +0xB4, name shadow
+ * +0xB8, value +0xBC; font mode +0xC4, value colour +0xC8, slide flag +0xCC): sets the vtable
+ * and runs the base destructor.
+ */
 extern u8 D_L39_0047BE48[];
 extern void func_L39_0067EEC8(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
-void func_L39_00683A90(void *object, s32 flags)
+void func_L39_00683A90(void *widget, s32 flags)
 {
-    *(void **)((u8 *)object + 96) = D_L39_0047BE48;
-    func_L39_0067EEC8(object, flags);
+    *(void **)((u8 *)widget + 96) = D_L39_0047BE48;
+    func_L39_0067EEC8(widget, flags);
 }
 /* localdecomp:end func_L39_00683A90 */
 
 /* localdecomp:start func_L39_00683AB8 */
+/*
+ * mp_text_row_set_style: Class method of the text row widget class (vtable D_L39_0047BE48: a
+ * name at +0x14 and a value string at +0x64, drawn by three text elements: name +0xB4, name
+ * shadow +0xB8, value +0xBC; font mode +0xC4, value colour +0xC8, slide flag +0xCC): passes a
+ * style pair to each of its three text elements (func_L01_00516C78). Returns 1 if any returned
+ * non-zero.
+ */
 extern s32 func_L01_00516C78(s32, s32, s32);
 
-s32 func_L39_00683AB8(void *arg0, s32 arg1, s32 arg2) {
-    s32 var_s2 = 0;
+s32 func_L39_00683AB8(void *self, s32 style, s32 arg2) {
+    s32 result = 0;
 
-    if (*(s32 *)((u8 *)arg0 + 0xB4) != -1) {
-        var_s2 = func_L01_00516C78(*(s32 *)((u8 *)arg0 + 0xB4), arg1, arg2);
+    if (*(s32 *)((u8 *)self + 0xB4) != -1) {
+        result = func_L01_00516C78(*(s32 *)((u8 *)self + 0xB4), style, arg2);
     }
-    if (*(s32 *)((u8 *)arg0 + 0xB8) != -1) {
-        var_s2 |= func_L01_00516C78(*(s32 *)((u8 *)arg0 + 0xB8), arg1, arg2);
+    if (*(s32 *)((u8 *)self + 0xB8) != -1) {
+        result |= func_L01_00516C78(*(s32 *)((u8 *)self + 0xB8), style, arg2);
     }
-    if (*(s32 *)((u8 *)arg0 + 0xBC) != -1) {
-        var_s2 |= func_L01_00516C78(*(s32 *)((u8 *)arg0 + 0xBC), arg1, arg2);
+    if (*(s32 *)((u8 *)self + 0xBC) != -1) {
+        result |= func_L01_00516C78(*(s32 *)((u8 *)self + 0xBC), style, arg2);
     }
-    return var_s2 != 0;
+    return result != 0;
 }
 /* localdecomp:end func_L39_00683AB8 */
 
 /* localdecomp:start func_L39_00683B50 */
-s32 func_L39_00683B50(void *arg0, s8 arg1) {
-    *(s8 *)((u8 *)arg0 + 0xCC) = arg1;
+/*
+ * mp_text_row_set_slide: Class method of the text row widget class (vtable D_L39_0047BE48: a
+ * name at +0x14 and a value string at +0x64, drawn by three text elements: name +0xB4, name
+ * shadow +0xB8, value +0xBC; font mode +0xC4, value colour +0xC8, slide flag +0xCC): sets the
+ * slide flag (+0xCC). When set, the value text slides into place when the row moves. Always
+ * returns 1.
+ */
+s32 func_L39_00683B50(void *self, s8 slide) {
+    *(s8 *)((u8 *)self + 0xCC) = slide;
     return 1;
 }
 /* localdecomp:end func_L39_00683B50 */
 
 /* localdecomp:start func_L39_00683B60 */
+/*
+ * mp_text_row_get_value_rect: Class method of the text row widget class (vtable D_L39_0047BE48:
+ * a name at +0x14 and a value string at +0x64, drawn by three text elements: name +0xB4, name
+ * shadow +0xB8, value +0xBC; font mode +0xC4, value colour +0xC8, slide flag +0xCC): clears the
+ * four-word rectangle out and, if the value text element exists, asks for its rectangle
+ * (func_L39_00611628). Returns 1 on success.
+ */
 extern s32 func_L39_00611628(s32);
 
-s32 func_L39_00683B60(void *arg0, s32 *out) {
+s32 func_L39_00683B60(void *self, s32 *rect) {
     s32 r = 0;
-    s32 id;
+    s32 value_id;
 
-    out[2] = 0;
-    out[3] = 0;
-    out[0] = 0;
-    out[1] = 0;
-    id = *(s32 *)((u8 *)arg0 + 0xBC);
-    if (id != -1) {
-        r = func_L39_00611628(id);
+    rect[2] = 0;
+    rect[3] = 0;
+    rect[0] = 0;
+    rect[1] = 0;
+    value_id = *(s32 *)((u8 *)self + 0xBC);
+    if (value_id != -1) {
+        r = func_L39_00611628(value_id);
     }
     return r != 0;
 }
 /* localdecomp:end func_L39_00683B60 */
 
 /* localdecomp:start func_L39_00683BA8 */
+/*
+ * mp_text_row_set_size: Class method of the text row widget class (vtable D_L39_0047BE48: a
+ * name at +0x14 and a value string at +0x64, drawn by three text elements: name +0xB4, name
+ * shadow +0xB8, value +0xBC; font mode +0xC4, value colour +0xC8, slide flag +0xCC): passes a
+ * size pair to each of its three text elements through gui_element_set_size. Returns 1 if any
+ * returned non-zero.
+ */
 s32 func_L01_00517538(s32, f32, f32);
 
-s32 func_L39_00683BA8(void *arg0, f32 fa, f32 fb) {
-    s32 r;
+s32 func_L39_00683BA8(void *self, f32 width, f32 height) {
+    s32 result;
 
-    r = 0;
-    if (*(s32 *)((u8 *)arg0 + 0xB4) != -1) {
-        r = func_L01_00517538(*(s32 *)((u8 *)arg0 + 0xB4), fa, fb);
+    result = 0;
+    if (*(s32 *)((u8 *)self + 0xB4) != -1) {
+        result = func_L01_00517538(*(s32 *)((u8 *)self + 0xB4), width, height);
     }
-    if (*(s32 *)((u8 *)arg0 + 0xB8) != -1) {
-        r |= func_L01_00517538(*(s32 *)((u8 *)arg0 + 0xB8), fa, fb);
+    if (*(s32 *)((u8 *)self + 0xB8) != -1) {
+        result |= func_L01_00517538(*(s32 *)((u8 *)self + 0xB8), width, height);
     }
-    if (*(s32 *)((u8 *)arg0 + 0xBC) != -1) {
-        r |= func_L01_00517538(*(s32 *)((u8 *)arg0 + 0xBC), fa, fb);
+    if (*(s32 *)((u8 *)self + 0xBC) != -1) {
+        result |= func_L01_00517538(*(s32 *)((u8 *)self + 0xBC), width, height);
     }
-    return r != 0;
+    return result != 0;
 }
 /* localdecomp:end func_L39_00683BA8 */
 
 /* localdecomp:start func_L39_00683C40 */
+/*
+ * mp_text_row_set_flags: Class method of the text row widget class (vtable D_L39_0047BE48: a
+ * name at +0x14 and a value string at +0x64, drawn by three text elements: name +0xB4, name
+ * shadow +0xB8, value +0xBC; font mode +0xC4, value colour +0xC8, slide flag +0xCC): sets flags
+ * (mask arg1, value arg2) on its three text elements with gui_element_set_flags. Returns 1 if
+ * any returned non-zero.
+ */
 s32 func_L01_00516AA0(s32, s32, s32);
 
-s32 func_L39_00683C40(void *arg0, s32 arg1, s32 arg2) {
-    s32 r;
+s32 func_L39_00683C40(void *self, s32 mask, s32 value) {
+    s32 result;
 
-    r = 0;
-    if (*(s32 *)((u8 *)arg0 + 0xB4) != -1) {
-        r = func_L01_00516AA0(*(s32 *)((u8 *)arg0 + 0xB4), arg1, arg2);
+    result = 0;
+    if (*(s32 *)((u8 *)self + 0xB4) != -1) {
+        result = func_L01_00516AA0(*(s32 *)((u8 *)self + 0xB4), mask, value);
     }
-    if (*(s32 *)((u8 *)arg0 + 0xB8) != -1) {
-        r |= func_L01_00516AA0(*(s32 *)((u8 *)arg0 + 0xB8), arg1, arg2);
+    if (*(s32 *)((u8 *)self + 0xB8) != -1) {
+        result |= func_L01_00516AA0(*(s32 *)((u8 *)self + 0xB8), mask, value);
     }
-    if (*(s32 *)((u8 *)arg0 + 0xBC) != -1) {
-        r |= func_L01_00516AA0(*(s32 *)((u8 *)arg0 + 0xBC), arg1, arg2);
+    if (*(s32 *)((u8 *)self + 0xBC) != -1) {
+        result |= func_L01_00516AA0(*(s32 *)((u8 *)self + 0xBC), mask, value);
     }
-    return r != 0;
+    return result != 0;
 }
 /* localdecomp:end func_L39_00683C40 */
 
 /* localdecomp:start func_L39_00683CD8 */
-s32 func_L39_00683CD8(void *arg0, s32 arg1) {
-    *(s32 *)((u8 *)arg0 + 0xC8) = arg1;
+/*
+ * mp_text_row_set_colour: Class method of the text row widget class (vtable D_L39_0047BE48: a
+ * name at +0x14 and a value string at +0x64, drawn by three text elements: name +0xB4, name
+ * shadow +0xB8, value +0xBC; font mode +0xC4, value colour +0xC8, slide flag +0xCC): sets the
+ * value colour (+0xC8). Always returns 1.
+ */
+s32 func_L39_00683CD8(void *self, s32 colour) {
+    *(s32 *)((u8 *)self + 0xC8) = colour;
     return 1;
 }
 /* localdecomp:end func_L39_00683CD8 */
 
 /* localdecomp:start func_L39_00683CE8 */
+/*
+ * mp_text_row_set_value: Class method of the text row widget class (vtable D_L39_0047BE48: a
+ * name at +0x14 and a value string at +0x64, drawn by three text elements: name +0xB4, name
+ * shadow +0xB8, value +0xBC; font mode +0xC4, value colour +0xC8, slide flag +0xCC): copies
+ * text into the value string (at most 0x4F characters), cuts trailing spaces, and, when
+ * clipping is on (+0x48), appends '...' until the text fits the clip width (+0x4C) in the
+ * current font.
+ */
 typedef struct {
     u8 pad0[0x48];
-    s32 f48;
-    f32 f4C;
+    s32 clip_enabled;
+    f32 clip_width;
     u8 pad50[0x14];
     u8 name[0x50];
     u8 padB4[0x10];
-    s32 fC4;
+    s32 font_mode;
 } S_00683CE8;
 
 extern void func_00120D28(u8 *, s32, s32);
@@ -179,55 +241,59 @@ extern s32 func_0038E548(u8 *, s32, f32);
 extern f32 D_L39_00245C38;
 __asm__(".extern D_L39_00245C38, 16");
 
-void func_L39_00683CE8(S_00683CE8 *o, s32 arg1) {
+void func_L39_00683CE8(S_00683CE8 *self, s32 text) {
     s32 i;
     s32 len;
 
-    func_00120D28(o->name, arg1, 0x50);
-    o->name[0x4F] = 0;
-    i = func_00120884(o->name);
+    func_00120D28(self->name, text, 0x50);
+    self->name[0x4F] = 0;
+    i = func_00120884(self->name);
     if (i != 0) {
         i--;
-        while (o->name[i] == ' ' && !(o->name[(i > 0) * (i - 1)] & 0x80)) {
+        while (self->name[i] == ' ' && !(self->name[(i > 0) * (i - 1)] & 0x80)) {
             i--;
         }
-        o->name[i + 1] = 0;
+        self->name[i + 1] = 0;
     }
-    if (o->f48 != 0) {
-        func_0038E150(o->fC4 == 1);
-        len = func_00120884(o->name);
-        if (o->f4C < (f32)func_0038E548(o->name, func_00120884(o->name), 1.0f) * (1.0f / D_L39_00245C38)) {
+    if (self->clip_enabled != 0) {
+        func_0038E150(self->font_mode == 1);
+        len = func_00120884(self->name);
+        if (self->clip_width < (f32)func_0038E548(self->name, func_00120884(self->name), 1.0f) * (1.0f / D_L39_00245C38)) {
             do {
-                o->name[len - 1] = '.';
-                o->name[len] = '.';
-                o->name[len + 1] = '.';
-                o->name[len + 2] = 0;
+                self->name[len - 1] = '.';
+                self->name[len] = '.';
+                self->name[len + 1] = '.';
+                self->name[len + 2] = 0;
                 len--;
-            } while (o->f4C < (f32)func_0038E548(o->name, func_00120884(o->name), 1.0f) * (1.0f / D_L39_00245C38));
+            } while (self->clip_width < (f32)func_0038E548(self->name, func_00120884(self->name), 1.0f) * (1.0f / D_L39_00245C38));
         }
     }
 }
 /* localdecomp:end func_L39_00683CE8 */
 
 /* localdecomp:start func_L39_00683EB8 */
+/*
+ * mp_text_row_set_value_raw: Like mp_text_row_set_value (func_L39_00683CE8) but keeps trailing
+ * spaces: copies text into the value string and only clips with '...' when it is too wide.
+ */
 __asm__(".extern D_L39_00245C38, 16");
 
-void func_L39_00683EB8(S_00683CE8 *o, s32 arg1) {
+void func_L39_00683EB8(S_00683CE8 *self, s32 text) {
     s32 len;
 
-    ((u8 *(*)(u8 *, s32, s32))func_00120D28)(o->name, arg1, 0x50);
-    o->name[0x4F] = 0;
-    if (o->f48 != 0) {
-        func_0038E150(o->fC4 == 1);
-        len = func_00120884(o->name);
-        if (o->f4C < (f32)func_0038E548(o->name, func_00120884(o->name), 1.0f) * (1.0f / D_L39_00245C38)) {
+    ((u8 *(*)(u8 *, s32, s32))func_00120D28)(self->name, text, 0x50);
+    self->name[0x4F] = 0;
+    if (self->clip_enabled != 0) {
+        func_0038E150(self->font_mode == 1);
+        len = func_00120884(self->name);
+        if (self->clip_width < (f32)func_0038E548(self->name, func_00120884(self->name), 1.0f) * (1.0f / D_L39_00245C38)) {
             do {
-                o->name[len - 1] = '.';
-                o->name[len] = '.';
-                o->name[len + 1] = '.';
-                o->name[len + 2] = 0;
+                self->name[len - 1] = '.';
+                self->name[len] = '.';
+                self->name[len + 1] = '.';
+                self->name[len + 2] = 0;
                 len--;
-            } while (o->f4C < (f32)func_0038E548(o->name, func_00120884(o->name), 1.0f) * (1.0f / D_L39_00245C38));
+            } while (self->clip_width < (f32)func_0038E548(self->name, func_00120884(self->name), 1.0f) * (1.0f / D_L39_00245C38));
         }
     }
 }

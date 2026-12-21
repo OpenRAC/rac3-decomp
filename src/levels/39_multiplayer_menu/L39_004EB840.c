@@ -6,9 +6,11 @@ void func_L39_004EACD8_004EACD8(s32 a0) __asm__("func_L39_004EACD8");
 void func_L39_004EACE8_004EACE8(s32 a0) __asm__("func_L39_004EACE8");
 
 /* localdecomp:start func_L39_004EB840 */
-s32 func_L39_004EB840(long index)
+/* ssl_verify_error_to_alert: Map a certificate verification error to its fatal handshake alert.
+ * Use certificate unknown for an unlisted error. */
+s32 func_L39_004EB840(long error)
 {
-    switch (index) {
+    switch (error) {
     case 2: case 3: case 18: case 19: case 20: case 21: case 22:
         return 0x30;
     case 4: case 5: case 6: case 9: case 11: case 13: case 14: case 15: case 16:

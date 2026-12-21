@@ -1,6 +1,12 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_00694770 */
+/*
+ * Handles Left, Right, Up and Down for the CLAN MEMBERS and CLAN STATS screen (screen 6): Left
+ * and Right (3, 4) switch the highlight between the member list (widget 1) and the buttons,
+ * remembering where it came from (+0x3C8); Down (2) at the list's last row and Up (1) at its
+ * first move the highlight out to the neighbouring widget. Returns 1 when used.
+ */
 typedef struct V_00694770 V_00694770;
 typedef struct { V_00694770 *vt; } O_00694770;
 struct V_00694770 {
@@ -24,33 +30,33 @@ typedef struct {
 } S_00694770;
 s32 func_L39_0068B2F8(s32, s32, s32);
 
-s32 func_L39_00694770(S_00694770 *p, s32 arg1)
+s32 func_L39_00694770(S_00694770 *menu, s32 event)
 {
-    if (arg1 == 3 || arg1 == 4) {
-        if (p->f290 == 1) {
-            func_L39_0068B2F8((s32)p, p->f3c8, 0);
+    if (event == 3 || event == 4) {
+        if (menu->f290 == 1) {
+            func_L39_0068B2F8((s32)menu, menu->f3c8, 0);
             return 1;
         }
-        p->f3c8 = p->f290;
-        func_L39_0068B2F8((s32)p, 1, 0);
+        menu->f3c8 = menu->f290;
+        func_L39_0068B2F8((s32)menu, 1, 0);
         return 1;
     }
-    if (arg1 == 2) {
-        if (p->f290 == 1 && p->f114->vt->get((O_00694770 *)p->f114) == p->f2c4 - 1) {
-            p->f114->vt->set((O_00694770 *)p->f114, 0);
+    if (event == 2) {
+        if (menu->f290 == 1 && menu->f114->vt->get((O_00694770 *)menu->f114) == menu->f2c4 - 1) {
+            menu->f114->vt->set((O_00694770 *)menu->f114, 0);
             return 1;
         }
-        if (p->f290 == 10) {
-            func_L39_0068B2F8((s32)p, 8, 0);
+        if (menu->f290 == 10) {
+            func_L39_0068B2F8((s32)menu, 8, 0);
             return 1;
         }
-    } else if (arg1 == 1) {
-        if (p->f290 == 1 && p->f114->vt->get((O_00694770 *)p->f114) == 0) {
-            p->f114->vt->set((O_00694770 *)p->f114, p->f2c4 - 1);
+    } else if (event == 1) {
+        if (menu->f290 == 1 && menu->f114->vt->get((O_00694770 *)menu->f114) == 0) {
+            menu->f114->vt->set((O_00694770 *)menu->f114, menu->f2c4 - 1);
             return 1;
         }
-        if (p->f290 == 8) {
-            func_L39_0068B2F8((s32)p, 10, 0);
+        if (menu->f290 == 8) {
+            func_L39_0068B2F8((s32)menu, 10, 0);
             return 1;
         }
     }
@@ -59,6 +65,11 @@ s32 func_L39_00694770(S_00694770 *p, s32 arg1)
 /* localdecomp:end func_L39_00694770 */
 
 /* localdecomp:start func_L39_006948A0 */
+/*
+ * Updates the status line of the CLAN MEMBERS and CLAN STATS screen (screen 6): shows the
+ * clan's state text for the highlighted entry (clan name, member count and rank) in the widget
+ * at +0x13C.
+ */
 typedef struct V_006948A0 V_006948A0;
 typedef struct { u8 pad[0x60]; V_006948A0 *vt; } O_006948A0;
 struct V_006948A0 {
@@ -103,7 +114,7 @@ extern G_006948A0 *D_L39_0024D760 __attribute__((section(".data")));
 extern void *func_00381FF0(s32);
 extern s32 func_L39_006D0DD0(Q_006948A0 *);
 
-void func_L39_006948A0(S_006948A0 *p)
+void func_L39_006948A0(S_006948A0 *menu)
 {
     Q_006948A0 *q = D_L39_0024D760->f38;
     E_006948A0 *e = 0;
@@ -114,36 +125,36 @@ void func_L39_006948A0(S_006948A0 *p)
     if (q->f3ec != 0 && q->f3f0 >= 0) {
         e = &q->entries[q->f3f0];
     }
-    if (p->f2ac != 0) {
+    if (menu->f2ac != 0) {
         if (q->f3f4 == 0) {
-            p->f2a8 = q->f3fc;
+            menu->f2a8 = q->f3fc;
             func_L39_006D0DD0(q);
-            p->f2ac = 0;
+            menu->f2ac = 0;
         }
-        if (p->f2ac != 0) {
+        if (menu->f2ac != 0) {
             return;
         }
     }
     v = q->f3fc;
-    if (p->f2a8 == v) {
+    if (menu->f2a8 == v) {
         return;
     }
-    p->f2a8 = v;
+    menu->f2a8 = v;
     n = e->f4;
-    p->f2b0 = n;
+    menu->f2b0 = n;
     if (n == 0) {
-        p->f13c->vt->setText(p->f13c, func_00381FF0(0x101E));
-        p->f13c->vt->show(p->f13c, 2, 0);
+        menu->f13c->vt->setText(menu->f13c, func_00381FF0(0x101E));
+        menu->f13c->vt->show(menu->f13c, 2, 0);
     } else {
         r = *e->f8;
         if (r->fc8 != 0) {
-            p->f2b4 = r->fcc;
-            p->f2b8 = r->fd0;
+            menu->f2b4 = r->fcc;
+            menu->f2b8 = r->fd0;
         } else {
-            p->f2b4 = -1;
+            menu->f2b4 = -1;
         }
-        p->f13c->vt->setText(p->f13c, r);
-        p->f13c->vt->show(p->f13c, 1, 0);
+        menu->f13c->vt->setText(menu->f13c, r);
+        menu->f13c->vt->show(menu->f13c, 1, 0);
     }
 }
 /* localdecomp:end func_L39_006948A0 */

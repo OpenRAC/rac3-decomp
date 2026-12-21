@@ -1,6 +1,14 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_0068C210 */
+/*
+ * mp_profiles_connect: Connects the chosen profile to the online service: shows the status
+ * texts 0xF6A (connecting), 0xF6B (connected) or 0xF6C (failed), waits two frames, then, unless
+ * a connection already exists, logs the profile in with its name and key (func_L39_006DC7C8).
+ * On success it stores the result (+0x2B8). On failure it asks, in a message box (text 0x130E),
+ * whether to retry; the other answer offers to disconnect (text 0xF5F), which starts the
+ * disconnect step (+0x2BA) and returns 0. Returns the connect result.
+ */
 typedef struct {
     /* 0x000 */ u8 pad0[0x280];
     /* 0x280 */ u8 unk280;
@@ -70,74 +78,74 @@ extern s32 func_00198578(void);
 extern void func_001375B0(void *, void *, s32);
 extern s32 func_L39_0067EB98(void);
 
-s32 func_L39_0068C210(S_0068C210 *this) {
-    M_0068C210 msg;
-    s32 ret;
-    s32 choice;
-    s32 choice2;
-    G_0068C210 *g;
-    G_0068C210 *g2;
-    s32 text;
+s32 func_L39_0068C210(S_0068C210 *screen) {
+    M_0068C210 login_msg;
+    s32 result;
+    s32 answer;
+    s32 answer2;
+    G_0068C210 *manager;
+    G_0068C210 *manager2;
+    s32 question;
 
 retry:
-    func_L39_00689AC8(this, func_00381FF0(0xF6A));
+    func_L39_00689AC8(screen, func_00381FF0(0xF6A));
     func_00195410();
     func_00195410();
-    ret = D_L39_0024D760->unk50[0x9D];
-    if (ret == 0) {
-        s32 player = this->unk290 - 1;
-        P_0068C210 *players = D_001FC6B0;
+    result = D_L39_0024D760->unk50[0x9D];
+    if (result == 0) {
+        s32 profile = screen->unk290 - 1;
+        P_0068C210 *profiles = D_001FC6B0;
 
-        this->unk338++;
-        if (players[player].unk4E == 0) {
+        screen->unk338++;
+        if (profiles[profile].unk4E == 0) {
             func_001206F4(D_001A5E52[0], D_001A5E52[3]);
         } else {
             func_001206F4(D_001A5E52[0], D_001A5E52[2]);
         }
-        ret = func_L39_006DC7C8(D_L39_0024D760->unk50, D_001A5CD0.unk180, D_001A5CD0.unk182, D_001A5CD0.unk2C4);
-        this->unk338--;
+        result = func_L39_006DC7C8(D_L39_0024D760->unk50, D_001A5CD0.unk180, D_001A5CD0.unk182, D_001A5CD0.unk2C4);
+        screen->unk338--;
     }
-    if (ret != 0) {
-        this->unk338++;
-        func_L39_00689AC8(this, func_00381FF0(0xF6B));
-        msg.unk0 = D_L39_00247B18;
-        func_001206F4(msg.unk15, (char *)D_L39_0024D760->unk50);
-        func_L39_0067BBE8(&msg);
-        func_0017E480(&msg);
-        this->unk338--;
+    if (result != 0) {
+        screen->unk338++;
+        func_L39_00689AC8(screen, func_00381FF0(0xF6B));
+        login_msg.unk0 = D_L39_00247B18;
+        func_001206F4(login_msg.unk15, (char *)D_L39_0024D760->unk50);
+        func_L39_0067BBE8(&login_msg);
+        func_0017E480(&login_msg);
+        screen->unk338--;
     } else {
-        func_L39_00689AC8(this, func_00381FF0(0xF6C));
-        g = D_L39_00247914;
-        choice = func_L39_006872E8(g, func_00381FF0(0x130E), (s32)D_L39_00247B10, 3, 0.6f, 0);
-        if (choice == 1) {
+        func_L39_00689AC8(screen, func_00381FF0(0xF6C));
+        manager = D_L39_00247914;
+        answer = func_L39_006872E8(manager, func_00381FF0(0x130E), (s32)D_L39_00247B10, 3, 0.6f, 0);
+        if (answer == 1) {
             goto retry;
         }
-        if (choice == 2) {
-            g2 = D_L39_00247914;
-            text = func_00381FF0(0xF5F);
-            choice2 = func_L39_006872E8(g2, text, func_00381FF0(0x1031), 3, 0.6f, 0);
-            if (choice2 == 1) {
-                this->unk338++;
+        if (answer == 2) {
+            manager2 = D_L39_00247914;
+            question = func_00381FF0(0xF5F);
+            answer2 = func_L39_006872E8(manager2, question, func_00381FF0(0x1031), 3, 0.6f, 0);
+            if (answer2 == 1) {
+                screen->unk338++;
                 if (D_001A5CD0.unk2E4 != 0) {
                     func_L39_006D8E30(D_L39_0024D760);
                 }
                 func_00198578();
-                D_L39_00247914->unk280 = choice2;
-                func_001375B0(this->unk2BC, this->unk2F4, 0x40);
-                if (this->unk2EC == 5) {
+                D_L39_00247914->unk280 = answer2;
+                func_001375B0(screen->unk2BC, screen->unk2F4, 0x40);
+                if (screen->unk2EC == 5) {
                     D_L39_00247914->unk284 = 0x18;
                     return 0;
                 }
-                this->unk2BA = choice2;
+                screen->unk2BA = answer2;
                 func_L39_0067EB98();
                 D_L39_00247914->unk280 = 0;
-                this->unk338--;
-            } else if (choice2 == choice) {
+                screen->unk338--;
+            } else if (answer2 == answer) {
                 goto retry;
             }
         }
     }
-    this->unk2B8 = ret;
-    return ret;
+    screen->unk2B8 = result;
+    return result;
 }
 /* localdecomp:end func_L39_0068C210 */

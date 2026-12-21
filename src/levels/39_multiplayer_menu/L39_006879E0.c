@@ -3,21 +3,35 @@
 typedef struct { u8 pad0[0xF4]; u8 *p; } O_A;
 
 /* localdecomp:start func_L39_006879E0 */
+/*
+ * mp_menu_notice_handler: Global handler the manager runs before the current screen's own
+ * handling of a pad event (arg1). It deals with the notice bar of the lobby. On some screens
+ * (the id kinds 0, 2, 0x12, 0x14 to 0x16, 0x18, 0x1D, 0x21) it hides the bar. On the listed
+ * lobby screens it shows the bar's three elements pulsing between gold and white and, when a
+ * notice is waiting and the player presses Select (9), takes it from the queue
+ * (mp_notice_queue_take) and acts on its first letter: 'C' asks in a PRIVATE MESSAGE box
+ * whether to accept (text 0x1696 with the sender's name); on acceptance it opens the city lobby
+ * (request 0x1F) for the sender, otherwise it sends a refusal reply ('M' plus text 0x1699). 'V'
+ * asks whether to join the game of the sender (text 0x1331 with the game title and the player
+ * name) and on acceptance opens screen 16 (GAME INFO) with the game's details. 'I' shows an
+ * information box with the sender's name (text 0x1170). Anything else is a plain message shown
+ * with its text; confirming it sends a reply. Returns 1 when it used the event.
+ */
 typedef struct S_006879E0_obj {
     u8 pad0[0xE0];
-    s32 fE0;
+    s32 lobby_screen;
     u8 padE4[0x1C0 - 0xE4];
-    s32 kinds[44];
-    s32 f270;
+    s32 ids[44];
+    s32 current;
     u8 pad274[0x284 - 0x274];
-    s32 f284;
+    s32 goto_id;
 } S_006879E0_obj;
 
 typedef struct S_006879E0_slot {
     u8 pad0[0xA4];
     u8 *fA4;
     u8 padA8[0x284 - 0xA8];
-    s32 f284;
+    s32 goto_id;
 } S_006879E0_slot;
 
 extern s32 D_L39_003D2880[];
@@ -43,7 +57,7 @@ extern s32 func_00120048();
 extern s32 func_001200E0();
 extern void func_00120D28(char *, char *, s32);
 extern s32 func_00120884(s32);
-extern void func_L39_006D2EF0(void *arg0, s32 arg1, s32 arg2);
+extern void func_L39_006D2EF0(void *manager, s32 event, s32 arg2);
 extern s32 func_L39_006DC228(s32, s32, s32, s32 *);
 extern void func_L39_006BD408(s32, s32);
 extern u8 *func_L39_006D4380(s32, s32);
@@ -56,43 +70,43 @@ extern s32 func_L39_006876A0(void *a0, s32 a1, void *a2, void *a3, void *a4);
 extern void func_L39_006D9E68(s32, s32, char *, s32);
 
 
-s32 func_L39_006879E0(S_006879E0_obj *arg0, s32 arg1) {
-    s32 slot;
+s32 func_L39_006879E0(S_006879E0_obj *manager, s32 event) {
+    s32 notice_slot;
     s32 id;
     s32 v498;
     s32 v49C;
-    s32 flag;
-    s32 show;
-    s32 ret;
-    s32 k;
-    s32 ok;
+    s32 hide_bar;
+    s32 show_bar;
+    s32 used;
+    s32 kind;
+    s32 enabled;
 
-    flag = 0;
-    ret = 0;
-    k = arg0->kinds[arg0->f270];
-    if (k == 0 || k == 2 || k == 0x12 || k == 0x14 || k == 0x15 || k == 0x16 || k == 0x18 ||
-        k == 0x1D || k == 0x21) {
-        flag = 1;
+    hide_bar = 0;
+    used = 0;
+    kind = manager->ids[manager->current];
+    if (kind == 0 || kind == 2 || kind == 0x12 || kind == 0x14 || kind == 0x15 || kind == 0x16 || kind == 0x18 ||
+        kind == 0x1D || kind == 0x21) {
+        hide_bar = 1;
         func_L01_00516AA0(D_L39_003D2880[0x44 / 4], 1, 0);
         func_L01_00516AA0(D_L39_003D2880[0x4C / 4], 1, 0);
         func_L01_00516AA0(D_L39_003D2880[0x48 / 4], 1, 0);
     }
-    if (flag == 1) {
+    if (hide_bar == 1) {
         func_L39_0067F7B0();
-        ok = D_L39_0024D770;
+        enabled = D_L39_0024D770;
     } else {
-        ok = D_001E2060_sda;
+        enabled = D_001E2060_sda;
     }
-    if (ok != 0) {
-    show = 0;
-    k = arg0->kinds[arg0->f270];
-    if (k == 3 || k == 4 || k == 0xC || k == 5 || k == 6 || k == 7 || k == 8 || k == 9 ||
-        k == 0xA || k == 0xF || k == 0x10 || k == 0x19 || k == 0x1B || k == 0x1E || k == 0x1F ||
-        k == 0x20 || k == 0x23) {
-        show = 1;
+    if (enabled != 0) {
+    show_bar = 0;
+    kind = manager->ids[manager->current];
+    if (kind == 3 || kind == 4 || kind == 0xC || kind == 5 || kind == 6 || kind == 7 || kind == 8 || kind == 9 ||
+        kind == 0xA || kind == 0xF || kind == 0x10 || kind == 0x19 || kind == 0x1B || kind == 0x1E || kind == 0x1F ||
+        kind == 0x20 || kind == 0x23) {
+        show_bar = 1;
     }
-    if (show == 1) {
-        u8 line[0x70];
+    if (show_bar == 1) {
+        u8 notice[0x70];
         char msg[0x70];
         s32 color;
 
@@ -103,9 +117,9 @@ s32 func_L39_006879E0(S_006879E0_obj *arg0, s32 arg1) {
         func_L01_00516AA0(D_L39_003D2880[0x48 / 4], 1, 1);
         func_L01_00517538(D_L39_003D2880[0x34 / 4], 0.85f, 1.0f);
         func_L01_00517538(D_L39_003D2880[0x38 / 4], 0.85f, 1.0f);
-        if (arg1 == 9) {
-        func_L39_0067F6E8(&slot, line);
-        if (line[0] == 'C') {
+        if (event == 9) {
+        func_L39_0067F6E8(&notice_slot, notice);
+        if (notice[0] == 'C') {
             {
                 char name[0x100];
                 u8 *o;
@@ -113,29 +127,29 @@ s32 func_L39_006879E0(S_006879E0_obj *arg0, s32 arg1) {
 
                 o = (u8 *)D_L39_0024D760[0x38 / 4];
                 func_L39_006CEA18(o, 0);
-                func_001200E0(line + 1, D_L39_002479B0, &id);
+                func_001200E0(notice + 1, D_L39_002479B0, &id);
                 owner = *(s32 *)o;
-                func_00120048(name, func_00381FF0(0x1696), line + 9);
+                func_00120048(name, func_00381FF0(0x1696), notice + 9);
                 if (owner >= 0 && id >= 0) {
-                    if (((s32 (*)(void *, s32, char *, s32, char *))func_L39_006876A0)(arg0, func_00381FF0(0xFE0), name, 0x18, 0) == 8) {
+                    if (((s32 (*)(void *, s32, char *, s32, char *))func_L39_006876A0)(manager, func_00381FF0(0xFE0), name, 0x18, 0) == 8) {
                         if (o[0x34] != 0) {
-                            func_L39_006D2EF0(o, id, slot);
+                            func_L39_006D2EF0(o, id, notice_slot);
                         }
                         if (func_L39_006DC228(D_L39_0024D760[0x4C / 4], id, owner, &v498) != 0) {
-                            if (arg0->fE0 != 0) {
-                                func_L39_006BD408(arg0->fE0, v498);
-                                arg0->f284 = 0x1F;
+                            if (manager->lobby_screen != 0) {
+                                func_L39_006BD408(manager->lobby_screen, v498);
+                                manager->goto_id = 0x1F;
                             }
                             return 1;
                         }
                     } else if (o[0x34] != 0) {
                         func_00120048(msg, D_L39_002479B8, 0x4D, func_00381FF0(0x1699));
-                        func_L39_006D9E68(D_L39_0024D760[0x48 / 4], slot, msg, 0);
+                        func_L39_006D9E68(D_L39_0024D760[0x48 / 4], notice_slot, msg, 0);
                     }
                 }
-                ret = 1;
+                used = 1;
             }
-        } else if (line[0] == 'V') {
+        } else if (notice[0] == 'V') {
             {
                 u8 name[0x11];
                 u8 title[0x21];
@@ -148,10 +162,10 @@ s32 func_L39_006879E0(S_006879E0_obj *arg0, s32 arg1) {
                 s32 r;
                 u8 *dst;
 
-                func_001200E0(line + 1, D_L39_002479B0, &v49C);
-                func_00120D28(name, line + 9, 0x10);
+                func_001200E0(notice + 1, D_L39_002479B0, &v49C);
+                func_00120D28(name, notice + 9, 0x10);
                 name[0x10] = 0;
-                func_00120D28(title, line + 0x19, 0x20);
+                func_00120D28(title, notice + 0x19, 0x20);
                 title[0x20] = 0;
                 for (p = &name[0x10]; p >= name && *p <= ' '; p--) {
                     *p = 0;
@@ -166,7 +180,7 @@ s32 func_L39_006879E0(S_006879E0_obj *arg0, s32 arg1) {
                     text[n + 1] = 1;
                     func_00120048(&text[n + 2], func_00381FF0(0x16DA), name);
                 }
-                if (((s32 (*)(void *, s32, char *, s32, char *))func_L39_006876A0)(arg0, func_00381FF0(0xFE0), text, 0x18, 0) == 8) {
+                if (((s32 (*)(void *, s32, char *, s32, char *))func_L39_006876A0)(manager, func_00381FF0(0xFE0), text, 0x18, 0) == 8) {
                     o = func_L39_006D4380(D_L39_0024D760[0x3C / 4], v49C);
                     if (o != 0) {
                         t = 0;
@@ -186,34 +200,34 @@ s32 func_L39_006879E0(S_006879E0_obj *arg0, s32 arg1) {
                             *(s32 *)(dst + 0x2AC) = t;
                             *(s32 *)(dst + 0x2B0) = r;
                             *(s32 *)(dst + 0x2B4) = a;
-                            s->f284 = 0x10;
+                            s->goto_id = 0x10;
                         }
                         func_L39_006CC158(state, 2);
                     }
                 }
             }
-        } else if (line[0] == 'I') {
+        } else if (notice[0] == 'I') {
             {
                 u8 name[0x21];
                 char text[0x70];
                 u8 *p;
 
-                func_00120D28(name, line + 1, 0x20);
+                func_00120D28(name, notice + 1, 0x20);
                 name[0x20] = 0;
                 for (p = &name[0x20]; p >= name && *p <= ' '; p--) {
                     *p = 0;
                 }
                 func_00120048(text, D_L39_002479C0, name, func_00381FF0(0x1170));
-                ((s32 (*)(void *, s32, char *, s32, char *))func_L39_006876A0)(arg0, func_00381FF0(0xFE0), text, 5, 0);
+                ((s32 (*)(void *, s32, char *, s32, char *))func_L39_006876A0)(manager, func_00381FF0(0xFE0), text, 5, 0);
             }
         } else {
             msg[1] = 0;
             msg[0] = 'M';
-            if (((s32 (*)(void *, s32, char *, s32, char *))func_L39_006876A0)(arg0, func_00381FF0(0xFE0), line + 1, 5, msg + 1) == 4) {
-                func_L39_006D9E68(D_L39_0024D760[0x48 / 4], slot, msg, 0);
+            if (((s32 (*)(void *, s32, char *, s32, char *))func_L39_006876A0)(manager, func_00381FF0(0xFE0), notice + 1, 5, msg + 1) == 4) {
+                func_L39_006D9E68(D_L39_0024D760[0x48 / 4], notice_slot, msg, 0);
             }
         }
-        ret = 1;
+        used = 1;
         }
     } else {
     func_L01_00516AA0(D_L39_003D2880[0x44 / 4], 1, 0);
@@ -223,11 +237,20 @@ s32 func_L39_006879E0(S_006879E0_obj *arg0, s32 arg1) {
     func_L01_00517538(D_L39_003D2880[0x38 / 4], 1.0f, 1.0f);
     }
     }
-    return ret;
+    return used;
 }
 /* localdecomp:end func_L39_006879E0 */
 
 /* localdecomp:start func_L39_00688108 */
+/*
+ * mp_menu_disconnect: The Disconnect step (reached from the disconnect box and the login
+ * failures). It remembers and sets the idle-disabled flag (+0x280), refreshes the lobby state
+ * and the clan data, then waits, one frame at a time, re-sending the saved connection data
+ * (arg1 and arg2 copied to a local buffer) until the connection reports state 5 or 30 seconds
+ * (30000 ticks of func_L39_0067EBD0) pass. Screens other than a few lobby ones get their data
+ * refreshed through func_L39_00689AC8 each round. At the end it asks for screen 24 (the main
+ * page, +0x284 = 0x18), clears the idle counter (+0x27C) and restores the idle-disabled flag.
+ */
 typedef struct S_00688108_in {
     s32 w[14];
 } S_00688108_in;
@@ -272,24 +295,24 @@ extern int func_L39_0067EBD0(void);
 extern void func_199050(void);
 extern void func_198560(void);
 
-void func_L39_00688108(S_00688108_obj *arg0, S_00688108_in *arg1, void *arg2) {
-    S_00688108_buf buf;
-    S_00688108_buf *b = &buf;
-    s32 saved;
-    S_00688108_slot *slot;
+void func_L39_00688108(S_00688108_obj *manager, S_00688108_in *conn_in, void *conn_buf) {
+    S_00688108_buf saved;
+    S_00688108_buf *b = &saved;
+    s32 saved_flag;
+    S_00688108_slot *state;
     s32 *g;
     u8 *p;
-    s32 idx;
+    s32 index;
     s32 v;
-    s32 k;
+    s32 kind;
 
-    slot = (S_00688108_slot *)D_001DC204_sda;
-    b->in = *arg1;
-    v = slot->f280;
+    state = (S_00688108_slot *)D_001DC204_sda;
+    b->in = *conn_in;
+    v = state->f280;
     g = D_L39_0024D760;
-    slot->f280 = 1;
-    p = slot->f64;
-    saved = v;
+    state->f280 = 1;
+    p = state->f64;
+    saved_flag = v;
     v = func_L39_006D40B0(D_L39_0024D760[0x3C / 4]);
     if (p[0x2B9] != 0) {
         func_L01_003A4720(g[0x30 / 4]);
@@ -299,26 +322,26 @@ void func_L39_00688108(S_00688108_obj *arg0, S_00688108_in *arg1, void *arg2) {
     }
     func_L39_006D8E30(D_001E2050_sda);
     func_198578();
-    func_1375B0(b, arg2, 0x40);
+    func_1375B0(b, conn_buf, 0x40);
     if (b->in.w[0x30 / 4] != 5) {
         func_L39_0067EB98();
     }
     do {
         func_195410();
-        func_1375B0(b, arg2, 0x40);
-        idx = arg0->f270;
-        k = arg0->kinds[idx];
-        if (k != 0x23 && k != 0x20 && k != 0xA && k != 4 && k != 0x1F && k != 0xF && k != 0xC) {
-            func_L39_00689AC8(arg0->ids[idx], arg2);
+        func_1375B0(b, conn_buf, 0x40);
+        index = manager->f270;
+        kind = manager->kinds[index];
+        if (kind != 0x23 && kind != 0x20 && kind != 0xA && kind != 4 && kind != 0x1F && kind != 0xF && kind != 0xC) {
+            func_L39_00689AC8(manager->ids[index], conn_buf);
         }
         if (func_L39_0067EBD0() > 30000) {
             break;
         }
     } while (b->in.w[0x30 / 4] != 5);
-    D_001DC204_sda->f284 = 0x18;
-    arg0->f27C = 0;
+    D_001DC204_sda->goto_id = 0x18;
+    manager->f27C = 0;
     func_199050();
     func_198560();
-    ((S_00688108_slot *)D_001DC204_sda)->f280 = saved;
+    ((S_00688108_slot *)D_001DC204_sda)->f280 = saved_flag;
 }
 /* localdecomp:end func_L39_00688108 */

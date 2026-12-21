@@ -4,20 +4,22 @@
 typedef struct S_004F4FD8 { u8 pad[0x30]; s32 *a; struct S_004F4FD8 *b; } S_004F4FD8;
 
 /* localdecomp:start func_L39_004F5EA0 */
-typedef struct E_004F5EA0 { s32 a; s32 b; } E_004F5EA0;
+typedef struct E_004F5EA0 { s32 key; s32 value; } E_004F5EA0;
 typedef struct S_004F5EA0 { u8 pad[0xC]; s32 n; E_004F5EA0 *data; } S_004F5EA0;
 s32 func_L39_004F62B0(void *, void *, s32);
 
-s32 func_L39_004F5EA0(S_004F5EA0 *p, s32 a, s32 b) {
-    s32 r;
+/* entry_list_append: Appends key (key, value) pair to the entry list of key crypto context, growing the array by one 8-byte slot with func_L39_004F62B0.
+ * Parameters: p is the context (count at +0xC, array at +0x10), key the key, value the value. Returns 0, or the allocator's error code. */
+s32 func_L39_004F5EA0(S_004F5EA0 *ctx, s32 key, s32 value) {
+    s32 err;
 
-    r = func_L39_004F62B0(p, &p->data, p->n * 8 + 8);
-    if (r != 0) {
-        return r;
+    err = func_L39_004F62B0(ctx, &ctx->data, ctx->n * 8 + 8);
+    if (err != 0) {
+        return err;
     }
-    p->data[p->n].a = a;
-    p->data[p->n].b = b;
-    p->n++;
+    ctx->data[ctx->n].key = key;
+    ctx->data[ctx->n].value = value;
+    ctx->n++;
     return 0;
 }
 /* localdecomp:end func_L39_004F5EA0 */

@@ -20,6 +20,8 @@ extern void *func_L39_004BEED8(s32);
 extern void *func_L39_004BEF00(void *, s32, s32);
 extern void func_0011D534(void *, s32, s32);
 
+/* ber_node_table_grow: Grows a node table to hold n nodes, moving the array when needed and fixing the parent, sibling and child pointers of every node to the new addresses. A table that may not grow gives 6 and a failed allocation 5.
+ * Parameters: p the table, n the new capacity. Returns 0 or an error. */
 s32 func_L39_00518240(S_00518240 *p, u32 n) {
     N_00518240 *new;
     s32 moved;

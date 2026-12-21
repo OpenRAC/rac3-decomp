@@ -52,6 +52,17 @@ extern s32 func_L01_00516C78(s32, s32, s32);
 extern void *func_001206F4(void *, void *);
 
 /* localdecomp:start func_L39_00685398 */
+/*
+ * mp_text_field_update: Per-frame update of the text field widget class (vtable
+ * D_L39_0047C028). Hides the five text elements with state 0; otherwise the colour comes from
+ * the state (2 grey, 3 gold, 4 pulsing, 5 light blue). The label (+0x14) goes at the widget
+ * position with its shadow just right of it. While the field is being edited (+0x164) the name
+ * is drawn as three texts around the cursor: the characters before it (+0x138), the cursor
+ * character (+0x13C, white, a space blinks every 10 frames as two forms of a blank) and the
+ * characters after it (+0x140). Otherwise the whole name is shown in +0x138 at the value offset
+ * (+0x58), sliding over when the slide flag (+0x248) is set. A password field (+0x3DB) shows a
+ * masked copy of the name (D_00247790 once per character) instead of the name.
+ */
 extern void func_0011D534(s32, s32, s32);
 extern s32 func_00120884(s32);
 extern void func_001202F4(s32, void *);
@@ -81,165 +92,165 @@ typedef struct Vt_00685398 {
 
 typedef struct {
     u8 pad0[0x4];
-    s32 f4;
+    s32 state;
     u8 pad8[0x14 - 0x8];
-    u8 f14[0x50 - 0x14];
-    f32 f50;
+    u8 label[0x50 - 0x14];
+    f32 x;
     u8 pad54[0x58 - 0x54];
-    f32 f58;
+    f32 value_offset;
     u8 pad5C[0x60 - 0x5C];
     Vt_00685398 *vt;
     u8 name[0xC8];
     u8 pad12C[0x130 - 0x12C];
-    s32 h130;
-    s32 h134;
-    s32 h138;
-    s32 h13C;
-    s32 h140;
+    s32 label_id;
+    s32 label_shadow_id;
+    s32 before_id;
+    s32 cursor_id;
+    s32 after_id;
     u8 pad144[0x164 - 0x144];
-    u8 f164;
+    u8 editing;
     u8 text[0xC8];
     u8 pad22D[0x230 - 0x22D];
     s32 len;
     s32 cursor;
     s32 blink;
-    s32 f23C;
+    s32 offset_set;
     u8 pad240[0x248 - 0x240];
-    u8 f248;
+    u8 slide;
     char before[0xC8];
     char cursorText[2];
     char after[0xC8];
-    u8 f3DB;
-    u8 alt[0xC8];
+    u8 masked;
+    u8 masked_name[0xC8];
 } S_00685398;
 
-void func_L39_00685398(S_00685398 *o) {
-    f32 buf[4];
+void func_L39_00685398(S_00685398 *self) {
+    f32 rect[4];
     f32 pos[4];
-    s32 color;
+    s32 colour;
     s32 n;
     s32 i;
 
-    if (o->f3DB != 0) {
-        func_0011D534((s32)o->alt, 0, 0xC8);
-        n = func_00120884((s32)o->name);
+    if (self->masked != 0) {
+        func_0011D534((s32)self->masked_name, 0, 0xC8);
+        n = func_00120884((s32)self->name);
         for (i = 0; i < n; i++) {
-            func_001202F4((s32)o->alt, D_00247790);
+            func_001202F4((s32)self->masked_name, D_00247790);
         }
     }
-    if (o->h130 == -1) {
+    if (self->label_id == -1) {
         return;
     }
-    if (o->f4 == 0) {
-        func_L01_00516AA0(o->h130, 1, 0);
-        func_L01_00516AA0(o->h134, 1, 0);
-        func_L01_00516AA0(o->h138, 1, 0);
-        func_L01_00516AA0(o->h13C, 1, 0);
-        func_L01_00516AA0(o->h140, 1, 0);
+    if (self->state == 0) {
+        func_L01_00516AA0(self->label_id, 1, 0);
+        func_L01_00516AA0(self->label_shadow_id, 1, 0);
+        func_L01_00516AA0(self->before_id, 1, 0);
+        func_L01_00516AA0(self->cursor_id, 1, 0);
+        func_L01_00516AA0(self->after_id, 1, 0);
         return;
     }
-    func_L01_00516AA0(o->h130, 1, 1);
-    func_L01_00516AA0(o->h134, 1, 1);
-    if (o->f4 == 2) {
-        color = 0x80808080;
-    } else if (o->f4 == 3) {
-        color = 0x8066CCFF;
-    } else if (o->f4 == 4) {
-        color = func_003825F8(0x8066CCFF, 0x66D6EEFA, 0x25, 1, 0, 1);
-    } else if (o->f4 == 5) {
-        color = 0x66D6EEFA;
+    func_L01_00516AA0(self->label_id, 1, 1);
+    func_L01_00516AA0(self->label_shadow_id, 1, 1);
+    if (self->state == 2) {
+        colour = 0x80808080;
+    } else if (self->state == 3) {
+        colour = 0x8066CCFF;
+    } else if (self->state == 4) {
+        colour = func_003825F8(0x8066CCFF, 0x66D6EEFA, 0x25, 1, 0, 1);
+    } else if (self->state == 5) {
+        colour = 0x66D6EEFA;
     } else {
-        color = 0x8066CCFF;
+        colour = 0x8066CCFF;
     }
-    o->vt->f30(o, &pos[0], &pos[1]);
-    o->vt->f34(o, &pos[2], &pos[3]);
-    if (o->f164 != 0) {
-        func_L01_00516FD8(o->h130, (s32)o->f14);
-        func_L01_00516470(o->h130, pos[0], pos[1]);
-        func_L01_005170B8(o->h130, color);
-        func_L39_00611628(o->h130, (s32 *)buf);
-        pos[0] = buf[2] + 0.005f;
-        func_L01_00516470(o->h134, pos[0], pos[1]);
-        func_L39_00611628(o->h134, (s32 *)buf);
-        pos[0] = buf[2] + 0.005f;
-        if (o->cursor > 0) {
-            ((char *(*)(s32, s32, s32))func_00120D28)((s32)o->before, (s32)o->text, o->cursor);
-            o->before[o->cursor] = 0;
-            o->vt->f30(o, &pos[0], &pos[1]);
-            func_L01_00516FD8(o->h138, (s32)o->before);
-            func_L01_00516470(o->h138, pos[0] + o->f58, pos[1]);
-            func_L01_005170B8(o->h138, color);
-            func_L01_00516AA0(o->h138, 1, 1);
-            func_L39_00611628(o->h138, (s32 *)buf);
-            pos[0] = buf[2];
+    self->vt->f30(self, &pos[0], &pos[1]);
+    self->vt->f34(self, &pos[2], &pos[3]);
+    if (self->editing != 0) {
+        func_L01_00516FD8(self->label_id, (s32)self->label);
+        func_L01_00516470(self->label_id, pos[0], pos[1]);
+        func_L01_005170B8(self->label_id, colour);
+        func_L39_00611628(self->label_id, (s32 *)rect);
+        pos[0] = rect[2] + 0.005f;
+        func_L01_00516470(self->label_shadow_id, pos[0], pos[1]);
+        func_L39_00611628(self->label_shadow_id, (s32 *)rect);
+        pos[0] = rect[2] + 0.005f;
+        if (self->cursor > 0) {
+            ((char *(*)(s32, s32, s32))func_00120D28)((s32)self->before, (s32)self->text, self->cursor);
+            self->before[self->cursor] = 0;
+            self->vt->f30(self, &pos[0], &pos[1]);
+            func_L01_00516FD8(self->before_id, (s32)self->before);
+            func_L01_00516470(self->before_id, pos[0] + self->value_offset, pos[1]);
+            func_L01_005170B8(self->before_id, colour);
+            func_L01_00516AA0(self->before_id, 1, 1);
+            func_L39_00611628(self->before_id, (s32 *)rect);
+            pos[0] = rect[2];
         } else {
-            func_L01_00516AA0(o->h138, 1, 0);
+            func_L01_00516AA0(self->before_id, 1, 0);
         }
-        if (o->cursor >= 0) {
-            if (o->text[o->cursor] != ' ') {
-                func_00120048((u8 *)o->cursorText, D_L39_00247850, o->text[o->cursor]);
+        if (self->cursor >= 0) {
+            if (self->text[self->cursor] != ' ') {
+                func_00120048((u8 *)self->cursorText, D_L39_00247850, self->text[self->cursor]);
             } else {
-                o->blink = (o->blink + 1) % 20;
-                if (o->blink >= 10) {
-                    func_00120048((u8 *)o->cursorText, D_L39_00247858);
+                self->blink = (self->blink + 1) % 20;
+                if (self->blink >= 10) {
+                    func_00120048((u8 *)self->cursorText, D_L39_00247858);
                 } else {
-                    func_00120048((u8 *)o->cursorText, D_L39_00247860);
+                    func_00120048((u8 *)self->cursorText, D_L39_00247860);
                 }
             }
-            func_L01_00516FD8(o->h13C, (s32)o->cursorText);
-            func_L01_00516470(o->h13C, pos[0], pos[1]);
-            func_L01_005170B8(o->h13C, 0x80FFFFFF);
-            func_L01_00516AA0(o->h13C, 1, 1);
-            func_L39_00611628(o->h13C, (s32 *)buf);
-            pos[0] = buf[2];
+            func_L01_00516FD8(self->cursor_id, (s32)self->cursorText);
+            func_L01_00516470(self->cursor_id, pos[0], pos[1]);
+            func_L01_005170B8(self->cursor_id, 0x80FFFFFF);
+            func_L01_00516AA0(self->cursor_id, 1, 1);
+            func_L39_00611628(self->cursor_id, (s32 *)rect);
+            pos[0] = rect[2];
         } else {
-            func_L01_00516AA0(o->h13C, 1, 0);
+            func_L01_00516AA0(self->cursor_id, 1, 0);
         }
-        if (o->cursor < o->len - 1) {
-            if (o->cursor >= 0) {
-                ((char *(*)(s32, s32, s32))func_00120D28)((s32)o->after, (s32)&o->text[o->cursor + 1], o->len - o->cursor - 1);
-                o->after[o->len - o->cursor - 1] = 0;
+        if (self->cursor < self->len - 1) {
+            if (self->cursor >= 0) {
+                ((char *(*)(s32, s32, s32))func_00120D28)((s32)self->after, (s32)&self->text[self->cursor + 1], self->len - self->cursor - 1);
+                self->after[self->len - self->cursor - 1] = 0;
             } else {
-                func_001206F4(o->after, o->text);
+                func_001206F4(self->after, self->text);
             }
-            func_L01_00516FD8(o->h140, (s32)o->after);
-            func_L01_00516470(o->h140, pos[0], pos[1]);
-            func_L01_005170B8(o->h140, color);
-            func_L01_00516AA0(o->h140, 1, 1);
+            func_L01_00516FD8(self->after_id, (s32)self->after);
+            func_L01_00516470(self->after_id, pos[0], pos[1]);
+            func_L01_005170B8(self->after_id, colour);
+            func_L01_00516AA0(self->after_id, 1, 1);
         } else {
-            func_L01_00516AA0(o->h140, 1, 0);
+            func_L01_00516AA0(self->after_id, 1, 0);
         }
     } else {
-        func_L01_00516AA0(o->h138, 1, 1);
-        func_L01_00516AA0(o->h13C, 1, 0);
-        func_L01_00516AA0(o->h140, 1, 0);
-        func_L01_00516FD8(o->h130, (s32)o->f14);
-        func_L01_00516470(o->h130, pos[0], pos[1]);
-        func_L01_005170B8(o->h130, color);
-        func_L39_00611628(o->h130, (s32 *)buf);
-        pos[0] = buf[2] + 0.005f;
-        func_L01_00516470(o->h134, pos[0], pos[1]);
-        func_L01_005170B8(o->h134, color);
-        if (o->f23C != 0) {
-            o->vt->f30(o, &pos[0], &pos[1]);
-            func_L01_00516470(o->h138, pos[0] + o->f58, pos[1]);
+        func_L01_00516AA0(self->before_id, 1, 1);
+        func_L01_00516AA0(self->cursor_id, 1, 0);
+        func_L01_00516AA0(self->after_id, 1, 0);
+        func_L01_00516FD8(self->label_id, (s32)self->label);
+        func_L01_00516470(self->label_id, pos[0], pos[1]);
+        func_L01_005170B8(self->label_id, colour);
+        func_L39_00611628(self->label_id, (s32 *)rect);
+        pos[0] = rect[2] + 0.005f;
+        func_L01_00516470(self->label_shadow_id, pos[0], pos[1]);
+        func_L01_005170B8(self->label_shadow_id, colour);
+        if (self->offset_set != 0) {
+            self->vt->f30(self, &pos[0], &pos[1]);
+            func_L01_00516470(self->before_id, pos[0] + self->value_offset, pos[1]);
         } else {
-            if (o->f248 != 0) {
-                if (func_L01_00518010(o->h138, 1) != 0) {
-                    func_003E8898(o->h138, o->f58 - (pos[0] - o->f50), 0.0f);
+            if (self->slide != 0) {
+                if (func_L01_00518010(self->before_id, 1) != 0) {
+                    func_003E8898(self->before_id, self->value_offset - (pos[0] - self->x), 0.0f);
                 }
             } else {
-                func_L01_00518010(o->h138, 0);
+                func_L01_00518010(self->before_id, 0);
             }
-            func_L01_00516C78(o->h138, 2, 3);
-            func_L01_00516470(o->h138, o->f50 + o->f58, pos[1]);
+            func_L01_00516C78(self->before_id, 2, 3);
+            func_L01_00516470(self->before_id, self->x + self->value_offset, pos[1]);
         }
-        if (o->f3DB != 0) {
-            func_L01_00516FD8(o->h138, (s32)o->alt);
+        if (self->masked != 0) {
+            func_L01_00516FD8(self->before_id, (s32)self->masked_name);
         } else {
-            func_L01_00516FD8(o->h138, (s32)o->name);
+            func_L01_00516FD8(self->before_id, (s32)self->name);
         }
-        func_L01_005170B8(o->h138, color);
+        func_L01_005170B8(self->before_id, colour);
     }
 }
 /* localdecomp:end func_L39_00685398 */

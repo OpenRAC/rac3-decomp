@@ -49,6 +49,7 @@ import shutil, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import srcfiles as sf  # noqa: E402
+import symbols
 import targets  # noqa: E402
 FILES = None   # the target's source files, set in main() (--target boot_elf)
 T = None
@@ -61,7 +62,7 @@ errors, warnings = [], []
 
 # A function definition: at the start of a line, a return type with no '(' or
 # '=' before the name, a balanced parameter list, then '{'.
-DEF_RE = re.compile(r"^[A-Za-z_][^\n;=(){}]*?\b(func_[0-9A-Fa-f]{8})\s*"
+DEF_RE = re.compile(r"^[A-Za-z_][^\n;=(){}]*?\b([A-Za-z_]\w*)\s*"
                     r"\((?:[^()]|\([^()]*\))*\)\s*(?:[A-Za-z_][^;{}()]*;\s*)*\{", re.M)  # also K&R
 
 
@@ -183,7 +184,10 @@ def check_sources():
             defined[name] = (rel, d[name])
         # every function in the file that owns its address
         for name in list(a) + list(d):
-            want = sf.file_for_address(FILES, int(name[5:], 16))
+            if not symbols.is_function(name):
+                err(f"{rel}: unknown function {name}")
+                continue
+            want = sf.file_for_address(FILES, symbols.function_address(name))
             if want != rel:
                 err(f"{rel}: {name} belongs in {want} ({T.files} address ranges)")
     for name in sorted(set(asm) & set(defined)):
@@ -237,9 +241,11 @@ def check_file(raw, label):
 
     # duplicates
     asm = {m.group(1): m.start() for m in
-           re.finditer(r'(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\("[^"]+",\s*(func_[0-9A-Fa-f]{8})\)', code_str)}
+           re.finditer(r'(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\("[^"]+",\s*([A-Za-z_]\w*)\)', code_str)}
     defined = {}
     for m in DEF_RE.finditer(code):
+        if not symbols.is_function(m[1]):
+            continue
         if m.group(1) in defined:
             err(f"{label}:{lineno(raw, m.start())}: {m.group(1)} is defined twice")
         defined[m.group(1)] = m.start()
@@ -345,7 +351,7 @@ def check_status(defined, asm):
         warn(".localdecomp_work/status.json could not be read")
         return
     text = all_text()
-    nonmatching = set(re.findall(r'INCLUDE_ASM\("[^"]+",\s*(func_[0-9A-Fa-f]{8})\)', text))
+    nonmatching = set(re.findall(r'INCLUDE_ASM\("[^"]+",\s*([A-Za-z_]\w*)\)', text))
     stale = sorted(n for n, v in status.items()
                    if isinstance(v, dict) and v.get("current_score") == 0 and n in nonmatching)
     if stale:
@@ -362,8 +368,8 @@ def check_status(defined, asm):
 
 def sq_ra_windows(defined, asm):
     """Limit the scan to this function, even when it tail-calls instead of returning."""
-    starts = sorted({int(name[5:], 16) for name in set(defined) | set(asm)
-                     if re.fullmatch(r"func_[0-9A-Fa-f]{8}", name)})
+    starts = sorted({symbols.function_address(name) for name in set(defined) | set(asm)
+                     if symbols.is_function(name)})
     return {a: min(0x100, b - a) for a, b in zip(starts, starts[1:])}
 
 
@@ -399,9 +405,9 @@ def check_sq_ra(defined, asm):
     missing = []
     windows = sq_ra_windows(defined, asm)
     for name in sorted(defined):
-        if name in listed or not re.fullmatch(r"func_[0-9A-Fa-f]{8}", name):
+        if name in listed or not symbols.is_function(name):
             continue
-        start = int(name[5:], 16)
+        start = symbols.function_address(name)
         data = read(start, windows.get(start, 0x100))
         # retail words are little-endian; stop at the first jr $31 so the scan
         # cannot walk into the next function

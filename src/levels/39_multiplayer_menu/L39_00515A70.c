@@ -7,23 +7,25 @@ extern u8 D_L39_0046F468[];
 extern s32 func_L39_005084A8(s32, S_00515A70 **, u8 *);
 extern s32 func_L39_004F6060(s32, s32 **, s32);
 
-s32 func_L39_00515A70(s32 **arg0, s32 arg1) {
+/* rsa_key_fetch_two_prime: Fetches the RSA private key stored in a pool entry and flattens a two prime key into an array of 16 words (n, e, d, then p, q, the exponents and the coefficient). A key with another prime count gives 0x20F.
+ * Parameters: arg0 receives the array, arg1 the pool entry. Returns 0 or an error. */
+s32 func_L39_00515A70(s32 **out_words, s32 pool) {
     S_00515A70 *src;
     s32 res;
     s32 *dst;
 
-    res = func_L39_005084A8(arg1, &src, D_L39_0046F468);
+    res = func_L39_005084A8(pool, &src, D_L39_0046F468);
     if (res != 0) {
         return res;
     }
     if (src->f18 != 2) {
         return 0x20F;
     }
-    res = func_L39_004F6060(arg1, arg0, 0x40);
+    res = func_L39_004F6060(pool, out_words, 0x40);
     if (res != 0) {
         return res;
     }
-    dst = *arg0;
+    dst = *out_words;
     dst[0] = src->f0;
     dst[1] = src->f4;
     dst[2] = src->f8;

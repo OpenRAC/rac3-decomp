@@ -12,7 +12,9 @@ typedef struct S_00504410 {
 } S_00504410;
 
 /* localdecomp:start func_L39_00504DF8 */
-s32 func_L39_00504DF8(s32 arg0) {
-    return arg0 + 0x2C;
+/* ctx_salt_pointer: Returns the address 0x2C bytes into a context, the 8-byte salt that EVP_BytesToKey reads.
+ * Parameter arg0 is the context. */
+s32 func_L39_00504DF8(s32 ctx) {
+    return ctx + 0x2C;
 }
 /* localdecomp:end func_L39_00504DF8 */

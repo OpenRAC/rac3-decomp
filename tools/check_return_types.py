@@ -64,6 +64,7 @@ parsed again, and the report says so.
 import argparse
 import json
 import os
+import symbols
 import re
 import shutil
 import subprocess
@@ -534,6 +535,8 @@ class Names:
         """(program, function) of the function `link` names in `rel` (in the names of rel's own
         version, except as pal_name() says); None for data and builtins."""
         version, program = origin(rel)
+        if program == "mp_core" and version == "pal":
+            link = symbols.key(link)
         if DATA.match(link) or link.startswith("__builtin_"):
             return None
         m = CATALOGUE.match(link)
@@ -549,8 +552,8 @@ class Names:
         if address is None:
             return ("i5bootn" if program == "i5bootn" else "boot_elf"), link     # a named symbol
         name = "func_%08X" % address
-        if program == "i5bootn":
-            return "i5bootn", name
+        if program in ("i5bootn", "mp_core"):
+            return program, name
         if address < RESIDENT_END:
             return "boot_elf", name
         if program != "levels":
@@ -606,7 +609,7 @@ class UsNames:
             return program, self.us[(program, name)]
         if "func_" not in name:
             return k                               # a named symbol
-        if program == "boot_elf" and re.match(r"^func_[0-9A-F]{8}$", name) and int(name[5:], 16) < RESIDENT_END:
+        if program == "boot_elf" and re.match(r"^func_[0-9A-F]{8}$", name) and symbols.function_address(name) < RESIDENT_END:
             return k                               # the resident core: the same address
         return program, "pal:" + name
 

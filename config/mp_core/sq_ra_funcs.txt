@@ -1,12 +1,12 @@
 # The original SN assembler saves these registers in quadword slots.
-func_00194768
-func_00196380
-func_0027F0A8
-func_0027F458
-func_002831A0
-func_00290938
-func_00290AD0
-func_00291330
-func_00292740
-func_0029BD28
+sound_play_vag_parts
+net_prepare_world_report
+mp_draw_turned_glyph_quad
+mp_draw_glyph_quad
+mp_init_prompt_box
+mp_clear_effect_rectangle
+mp_emit_texture_copy
+mp_blend_four_samples
+mp_emit_depth_rectangle
+mp_pick_reaction_sequence
 func_U_0029BCB8

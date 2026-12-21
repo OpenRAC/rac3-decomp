@@ -42,6 +42,7 @@ import argparse
 import collections
 import hashlib
 import os
+import symbols
 import re
 import struct
 import subprocess
@@ -111,17 +112,18 @@ class Map:
     def us_place(self, program, name, level=None):
         """(level number or None, NTSC-U address, size) of a PAL name's twin, or of an NTSC-U name.
         The primary place is the default. LEVEL picks the actual site of a supplemented PAL twin."""
+        name = symbols.key(name)
         r = self.by_pal.get((program, name))
         if program == "levels" and level is not None and name in self.supplemental:
             address = UsNames(self, program, level).expected(name)
             return (level, address, r["size"]) if address is not None else None
         if r is None and program in CORE and re.match(r"^func_[0-9A-F]{8}$", name):
             # a later source entry of a function split in src/: at its offset in the twin
-            a = int(name[5:], 16)
+            a = symbols.function_address(name)
             for x in self.rows:
                 if x["program"] == program and x["pal"] != "-" and x["state"] != "near" and x["us"] != "-" \
                         and ":" not in x["place"]:
-                    pa = int(x["pal"][5:], 16)
+                    pa = symbols.function_address(x["pal"])
                     if pa < a < pa + x["size"]:
                         for n, off, size in covered(program, pa, x["size"]):
                             if n == name:
@@ -133,7 +135,7 @@ class Map:
         if r is None or r["us"] == "-":
             return None
         if program in CORE and ":" not in r["place"] and r["pal"] != "-" and r["state"] != "near":
-            parts = covered(program, int(r["pal"][5:], 16), r["size"])
+            parts = covered(program, symbols.function_address(r["pal"]), r["size"])
             if len(parts) > 1 and parts[0][0] == name:
                 return None, int(r["place"], 16), parts[0][2]
         if ":" in r["place"]:
@@ -175,6 +177,7 @@ class UsNames:
 
     def expected(self, name):
         import gp
+        name = symbols.key(name)
         sda = gp.SDA_NAME.match(name)
         if sda and self.gp != gp.STORY_GP:
             return None           # a $gp slot in a program with its own $gp: read from the bytes
@@ -460,7 +463,7 @@ def native_function(names, t, path, us):
         program = t.name
         sizes = {a: n for sec, a, n, k in inv.read_inventory(version.cfg("inventory.tsv", v="us"))[program]}
         for n in names:
-            a = int(us_name(n)[5:], 16)
+            a = symbols.function_address(us_name(n))
             if a not in sizes:
                 sys.exit("%s is not a function of NTSC-U %s (config/us/inventory.tsv)" % (n, program))
             us["places"][n] = (a, sizes[a])
@@ -490,7 +493,7 @@ def counterpart_flags(program, us_name):
     with open(t.path("parts")) as fh:
         for line in fh:
             f = line.split("#", 1)[0].split(None, 1)
-            if len(f) == 2 and int(f[0], 16) <= int(r["pal"][5:], 16) and (best is None or int(f[0], 16) >= best[0]):
+            if len(f) == 2 and int(f[0], 16) <= symbols.function_address(r["pal"]) and (best is None or int(f[0], 16) >= best[0]):
                 best = (int(f[0], 16), f[1].strip())
     return best[1] if best else None
 
@@ -1067,8 +1070,8 @@ def pair_versions(states):
     distinct_core = distinct_core_pairs()
     distinct = distinct_level_pairs()
     for (program, pal), us in distinct_core.items():
-        key = program, int(pal[5:], 16)
-        if cores.get(key) == int(us[5:], 16):
+        key = program, symbols.function_address(pal)
+        if cores.get(key) == symbols.function_address(us):
             del cores[key]
     for pal, us in distinct:
         if levels.get(pal, (None,))[0] == us:
@@ -1143,7 +1146,7 @@ def chunk_text(program, rel, name, block_only=False):
     from its localdecomp:start marker (the text before it is its file's context already)."""
     if block_only:
         text = chunk_text(program, rel, name)
-        i = text.find("/* localdecomp:start %s " % name)
+        i = text.find("/* localdecomp:start %s " % symbols.source(program, name))
         return text[i:] if i >= 0 else text
     if program == "levels":
         import level_tree
@@ -1151,7 +1154,7 @@ def chunk_text(program, rel, name, block_only=False):
         return next(body for n, _, body in chunks if n == name)
     import srcfiles as sf
     _, _, chunks = sf.split_file(sf.read_source(rel))
-    addr = int(name[5:], 16)
+    addr = symbols.function_address(name)
     return "".join(body for a, _, body in chunks if a == addr)
 
 
@@ -1325,8 +1328,8 @@ def write(a):
     for (program, rel), rs in whole.items():
         names = []
         for r in rs:
-            r["parts"] = [n for n, _, _ in covered(program, int(r["pal"][5:], 16), r["size"], ents[program])
-                          if any(e[0] == int(n[5:], 16) and e[1] == "C" for e in ents[program])] or [r["pal"]]
+            r["parts"] = [n for n, _, _ in covered(program, symbols.function_address(r["pal"]), r["size"], ents[program])
+                          if any(e[0] == symbols.function_address(n) and e[1] == "C" for e in ents[program])] or [r["pal"]]
             names += r["parts"]
         jobs.append((rs, program, list(dict.fromkeys(names)), os.path.join(ROOT, rel), ["--no-context"]))
 
@@ -1420,10 +1423,12 @@ def write(a):
     ]
     if last and not a.pairs_only:
         import targets
+        import srcfiles as sf
+
         def obj(r):
             t = targets.EXECUTABLES[r["program"]]
-            u = t.unit_for(int(r["pal"][5:], 16))
-            return os.path.join(ROOT, t.workdir(u), os.path.splitext(os.path.basename(r["rel"]))[0] + ".o")
+            u = t.unit_for(symbols.function_address(r["pal"]))
+            return os.path.join(ROOT, t.workdir(u), sf.object_stem(r["rel"]) + ".o")
         todo = [r for r in last if os.path.exists(obj(r))]
         with ThreadPoolExecutor(a.jobs) as ex:
             for r, res in zip(todo, ex.map(lambda r: run_check(r["program"], [r["pal"]], os.path.join(ROOT, r["rel"]), a,

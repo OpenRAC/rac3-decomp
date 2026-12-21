@@ -1,6 +1,13 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_00696308 */
+/*
+ * mp_clan_lobby_screen_init: Constructor of the clan lobby screen (screen 9, vtable
+ * D_L39_0047CDB0), which shows a clan's name, members and stats. Runs the menu base
+ * constructor, sets the vtable and arena and builds its items (texts 0xFC6, 0x101B, 0xF8A,
+ * 0x1101, 0x1654, 0x1334, 0x1336, 0x168F, 0x1691, 0x1171, 0xFC9 and 0xFCE) into widgets through
+ * mp_menu_build_items.
+ */
 typedef struct {
     s32 type;
     u8 label[0x34];

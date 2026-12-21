@@ -618,13 +618,13 @@ class RepositoryKeyTest(unittest.TestCase):
 
     def test_check_tools_has_the_check_path_and_not_the_rest(self):
         got = {os.path.basename(p) for p in c_objects.check_tools()}
-        for f in ("c_objects.py", "check.py", "check_batch.py", "memo.py", "includes.py", "stamps.py",
+        for f in ("c_objects.py", "check.py", "names.py", "symbols.py", "check_batch.py", "memo.py", "includes.py", "stamps.py",
                   "version.py", "targets.py", "gp.py", "build_text.py", "split_text.py", "srcfiles.py",
                   "level_tree.py", "level_catalogue.py", "level_symbols.py", "levels.py", "version_map.py",
                   "progress.py", "inventory.py", "asm_filter.py", "ee29.py", "ee296.py", "eeas.py", "dnas.py",
                   "dnas_blocks.py", "c_text_align.py"):
             self.assertIn(f, got)
-        for f in ("pr_check.py", "names.py", "asm_build.py", "build.py", "todo.py", "us_port.py", "setup_asm.py"):
+        for f in ("pr_check.py", "asm_build.py", "build.py", "todo.py", "us_port.py", "setup_asm.py"):
             self.assertNotIn(f, got)
 
     def test_every_module_the_check_path_imports_lazily_is_in_check_tools(self):

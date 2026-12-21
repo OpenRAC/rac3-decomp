@@ -1,3 +1,3 @@
 // PAL multiplayer globals. Function starts come from the source file.
-D_001A5CD0 = 0x001A5CD0; // absolute:True
-D_002405E8 = 0x002405E8; // absolute:True
+mp_network_state = 0x001A5CD0; // absolute:True
+net_app_handlers = 0x002405E8; // absolute:True

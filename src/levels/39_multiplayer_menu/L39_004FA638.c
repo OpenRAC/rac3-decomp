@@ -32,53 +32,55 @@ extern s32 func_L39_0050A648(S_ENTRY_004FA638 *, u8 **);
 extern s32 func_L39_004DB1C0(S_BUF_004FA638 *, s32);
 
 /* OpenSSL i2d_X509_NAME_entries */
-s32 func_L39_004FA638(S_NAME_004FA638 *a) {
-    S_ENTRY_004FA638 *ne, *fe = 0;
-    S_STACK_004FA638 *sk;
+/* i2d_X509_NAME_entries: Rebuilds the cached DER encoding of an X509_NAME: sums the RDN SET sizes (entries with the same set number share a SET), writes the outer SEQUENCE, each SET header and every entry into the name's byte buffer, and clears the modified flag.
+ * Parameter a is the name. Returns the encoded length, or -1 when the buffer cannot grow. */
+s32 func_L39_004FA638(S_NAME_004FA638 *name) {
+    S_ENTRY_004FA638 *entry, *first_entry = 0;
+    S_STACK_004FA638 *rdn_stack;
     S_BUF_004FA638 *buf;
-    s32 set = 0, r, ret = 0;
-    s32 i;
+    s32 set = 0, total, content_len = 0;
+    s32 index;
     u8 *p;
     s32 size = 0;
 
-    sk = a->entries;
-    for (i = 0; i < sk->num; i++) {
-        ne = sk->data[i];
-        if (fe == 0) {
-            fe = ne;
+    rdn_stack = name->entries;
+    for (index = 0; index < rdn_stack->num; index++) {
+        entry = rdn_stack->data[index];
+        if (first_entry == 0) {
+            first_entry = entry;
             size = 0;
         }
-        if (ne->set != set) {
-            ret += func_L39_004FA1A0(1, size, 0x11);
-            fe->size = size;
-            fe = ne;
+        if (entry->set != set) {
+            content_len += func_L39_004FA1A0(1, size, 0x11);
+            first_entry->size = size;
+            first_entry = entry;
             size = 0;
-            set = ne->set;
+            set = entry->set;
         }
-        size += func_L39_0050A648(ne, 0);
+        size += func_L39_0050A648(entry, 0);
     }
-    ret += func_L39_004FA1A0(1, size, 0x11);
-    if (fe != 0) {
-        fe->size = size;
+    content_len += func_L39_004FA1A0(1, size, 0x11);
+    if (first_entry != 0) {
+        first_entry->size = size;
     }
-    r = func_L39_004FA1A0(1, ret, 0x10);
-    buf = a->bytes;
-    if (!func_L39_004DB1C0(buf, r)) {
+    total = func_L39_004FA1A0(1, content_len, 0x10);
+    buf = name->bytes;
+    if (!func_L39_004DB1C0(buf, total)) {
         goto err;
     }
     p = buf->data;
-    func_L39_004F9FF8(&p, 1, ret, 0x10, 0);
+    func_L39_004F9FF8(&p, 1, content_len, 0x10, 0);
     set = -1;
-    for (i = 0; i < sk->num; i++) {
-        ne = sk->data[i];
-        if (set != ne->set) {
-            set = ne->set;
-            func_L39_004F9FF8(&p, 1, ne->size, 0x11, 0);
+    for (index = 0; index < rdn_stack->num; index++) {
+        entry = rdn_stack->data[index];
+        if (set != entry->set) {
+            set = entry->set;
+            func_L39_004F9FF8(&p, 1, entry->size, 0x11, 0);
         }
-        func_L39_0050A648(ne, &p);
+        func_L39_0050A648(entry, &p);
     }
-    a->modified = 0;
-    return r;
+    name->modified = 0;
+    return total;
 err:
     return -1;
 }
@@ -113,6 +115,8 @@ extern void func_L39_004FA538(u8 *, s32);
 extern void func_L39_004FAB48(S_NAME_004FA638 *);
 extern u8 D_L39_0050A710[];
 
+/* d2i_X509_NAME: Decodes a DER X509_NAME: a SEQUENCE of SETs of name entries. Each SET gets a set number in its entries, and the original encoded bytes are kept in the name.
+ * Parameters: arg0 an optional in/out name (the local a), pp the in/out read pointer, length the bytes available. Returns the name, or 0 on error (reason 0xA7). */
 void *func_L39_004FA7F8(void *arg0, u8 **pp, s64 length) {
     S_NAME_004FA638 **a = arg0;
     s32 set = 0, i;
@@ -192,6 +196,7 @@ extern s32 func_L39_004CC228(s32);
 extern s32 func_L39_004DB110(void);
 extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 /* same error-record shape as func_L39_004FB5C8 */
+/* X509_NAME_new: Allocates an empty X509_NAME (0x18 bytes): its entry stack and its encoded bytes buffer. Returns 0 when out of memory. */
 S_004FAAB0 *func_L39_004FAAB0(void) {
     S_004FAAB0 *p;
     s32 err[12];
@@ -225,6 +230,8 @@ extern void func_L39_004DB168(S_BUF_004FA638 *);
 extern void func_L39_004CC510(S_STACK_004FA638 *, void (*)(void *));
 extern void func_L39_004BEF28(void *);
 
+/* X509_NAME_free: Frees an X509_NAME: its encoded bytes, its entries (each one with X509_NAME_ENTRY_free) and the name.
+ * Parameter a is the name. */
 void func_L39_004FAB48(S_NAME_004FA638 *a) {
     func_L39_004DB168(a->bytes);
     func_L39_004CC510(a->entries, func_L39_004FAC00);
@@ -257,6 +264,7 @@ extern void *func_L39_004BEED8(s32);
 extern s32 func_L39_004FA460(void);
 extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
+/* X509_NAME_ENTRY_new: Allocates an empty X509_NAME_ENTRY (0x14 bytes) with a new value string. Returns 0 when out of memory. */
 S_004FAB88 *func_L39_004FAB88(void)
 {
     S_004FAB88 *ret = 0;
@@ -287,8 +295,10 @@ extern void func_L39_004F9A88(void *);
 extern void func_L39_004FA4E8(void *);
 extern void func_L39_004BEF28(void *);
 
-void func_L39_004FAC00(void *arg0) {
-    S_004FAC00 *a = arg0;
+/* X509_NAME_ENTRY_free: Frees a name entry: its attribute object, its value string and the entry. A null pointer is ignored.
+ * Parameter arg0 is the entry. */
+void func_L39_004FAC00(void *entry_ptr) {
+    S_004FAC00 *a = entry_ptr;
 
     if (a != 0) {
         func_L39_004F9A88(a->object);

@@ -1,37 +1,39 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_004B5910 */
-u32 func_L39_004B5910(u32 x) {
-    u32 r;
-    u32 t;
-    do { r = x << 24; } while (0);
-    t = x & 0xFF00;
-    t <<= 8;
-    r |= t;
-    t = x >> 8;
-    t &= 0xFF00;
-    r |= t;
-    t = x >> 24;
-    r |= t;
-    return r;
+/* dnas_swap_u32: Return value with its four bytes reversed for the DNAS wire format. */
+u32 func_L39_004B5910(u32 value) {
+    u32 swapped;
+    u32 part;
+    do { swapped = value << 24; } while (0);
+    part = value & 0xFF00;
+    part <<= 8;
+    swapped |= part;
+    part = value >> 8;
+    part &= 0xFF00;
+    swapped |= part;
+    part = value >> 24;
+    swapped |= part;
+    return swapped;
 }
 /* localdecomp:end func_L39_004B5910 */
 
 /* localdecomp:start func_L39_004B5938 */
-u32 func_L39_004B5938(u32 x) {
-    u32 t;
-    u32 r;
-    if ((s32)x < 0) {
-        r = (x << 8) & 0xFF00;
+/* dnas_swap_u16: Return value with the two bytes exchanged for the wire. */
+u32 func_L39_004B5938(u32 value) {
+    u32 low;
+    u32 high;
+    if ((s32)value < 0) {
+        high = (value << 8) & 0xFF00;
     } else {
-        r = (x << 8) & 0xFF00;
+        high = (value << 8) & 0xFF00;
     }
-    t = x >> 8;
-    if ((s32)x < 0) {
-        t &= 0xFF;
+    low = value >> 8;
+    if ((s32)value < 0) {
+        low &= 0xFF;
     } else {
-        t &= 0xFF;
+        low &= 0xFF;
     }
-    return r | t;
+    return high | low;
 }
 /* localdecomp:end func_L39_004B5938 */

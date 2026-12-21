@@ -1,42 +1,60 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_0059D8F0 */
+/*
+ * mp_service_start: Runs two kernel-service calls on the handle a0 (func_0012BF88 with 0, 0 and
+ * a scratch buffer, then func_0012C190) and returns 0 when both succeed, or the negative error.
+ * Returns -1 for a negative handle. Called by func_L39_0059D940, which passes it the id from
+ * func_0012C220.
+ */
 extern s32 func_12BF88(s32, s32, s32, void *);
 extern s32 func_12C190(s32);
 
-s32 func_L39_0059D8F0(s32 a0) {
-    s32 buf[2];
-    s32 r = -1;
+s32 func_L39_0059D8F0(s32 id) {
+    s32 scratch[2];
+    s32 result = -1;
 
-    if (a0 >= 0) {
-        r = func_12BF88(a0, 0, 0, buf);
-        if (r >= 0) {
-            r = func_12C190(a0);
-            if (r >= 0) {
-                r = 0;
+    if (id >= 0) {
+        result = func_12BF88(id, 0, 0, scratch);
+        if (result >= 0) {
+            result = func_12C190(id);
+            if (result >= 0) {
+                result = 0;
             }
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_0059D8F0 */
 
 /* localdecomp:start func_L39_0059D940 */
+/*
+ * mp_service_start_current: Gets an id from func_0012C220 and, if it is not negative, runs
+ * func_L39_0059D8F0 on it. Returns that result, or 0 when there is no id. Same code as
+ * rac4-decomp's func_0045F460.
+ */
 s32 func_0012C220();
 s32 func_L39_0059D8F0(s32);
 
 /* from rac4-decomp's func_0045F460 */
 s32 func_L39_0059D940(void) {
-    s32 temp_v0;
-    temp_v0 = func_0012C220();
-    if (temp_v0 >= 0) {
-        return func_L39_0059D8F0(temp_v0);
+    s32 id;
+    id = func_0012C220();
+    if (id >= 0) {
+        return func_L39_0059D8F0(id);
     }
     return 0;
 }
 /* localdecomp:end func_L39_0059D940 */
 
 /* localdecomp:start func_L39_0059D978 */
+/*
+ * mp_startup: Start-up of the multiplayer program, run from its entry (func_L39_0059DAD0) with
+ * the program name, an argument count and an argument list. It fades to black
+ * (func_L39_0058A5D0, 5), runs a long fixed series of engine initialisers (a loop
+ * over 8 slots in two groups of four is among them), calls func_L39_0059D940, and
+ * finally passes the arguments on to func_0012D318 (the C runtime's start).
+ */
 s32 func_L39_0059D940(void);
 extern void func_L39_0058A5D0(s32);
 extern void func_00194670(void);
@@ -62,7 +80,7 @@ extern void func_00192570(void);
 extern void func_00128FE0(void);
 extern void func_0012D318(void *, s32, void *);
 
-void func_L39_0059D978(void *a0, s32 a1, void *a2)
+void func_L39_0059D978(void *prog_name, s32 argc, void *argv)
 {
     s32 i;
 
@@ -91,6 +109,6 @@ void func_L39_0059D978(void *a0, s32 a1, void *a2)
     ((s32 (*)(void *))func_L39_0059D940)(D_L39_00242B88);
     func_00192570();
     func_00128FE0();
-    func_0012D318(a0, a1, a2);
+    func_0012D318(prog_name, argc, argv);
 }
 /* localdecomp:end func_L39_0059D978 */

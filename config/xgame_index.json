@@ -8,7 +8,7 @@
       "versions": [
         {"version": "pal", "report": "progress/report.json", "exclude": ["us"],
          "core": "baserom/boot_elf.elf",
-         "units": {"frontbin": "baserom/frontbin.elf", "boot_elf": "baserom/boot_elf.elf", "i5bootn": "baserom/i5bootn.elf"},
+         "units": {"frontbin": "baserom/frontbin.elf", "boot_elf": "baserom/boot_elf.elf", "i5bootn": "baserom/i5bootn.elf", "mp_core": "baserom/mp_core.elf"},
          "levels": ["baserom/levels", "(\\d\\d)_.*\\.elf$"],
          "asm": "asm/", "asm_exclude": ["asm/us/"]}
       ]

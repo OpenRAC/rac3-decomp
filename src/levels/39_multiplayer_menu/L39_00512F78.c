@@ -22,6 +22,8 @@ extern void func_L39_00515438(void *, void *);
 extern s32 func_L39_00510F60(void *, void *);
 extern s32 func_L39_00514AA0(void *, void *);
 
+/* montgomery_square: Montgomery squaring: r = a * a * R^-1 mod m, computing the cross products once, doubling, adding the squares and then reducing word by word with the constant minv; a final subtraction of m keeps the result below m.
+ * Parameters: a the number, m the modulus, minv its Montgomery constant, r the result. Returns 0 or an error. */
 s32 func_L39_00512F78(S_00512F78 *a, S_00512F78 *m, unsigned long minv, S_00512F78 *r) {
     s32 n;
     s32 n2;
@@ -93,6 +95,8 @@ extern s32 func_L39_00515180(s32, void *);
 extern s32 func_L39_00510F60(void *, void *);
 extern s32 func_L39_00514AA0(void *, void *);
 
+/* montgomery_multiply: Montgomery multiplication: r = a * b * R^-1 mod m, interleaving the multiply and the reduction word by word with the constant minv, and subtracting m at the end when needed.
+ * Parameters: a, b the factors, m the modulus, minv its constant, r the result. Returns 0 or an error. */
 s32 func_L39_00513178(S_00513178 *a, S_00513178 *b, S_00513178 *m, unsigned long minv, S_00513178 *r) {
     s32 n;
     s32 n2;

@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_00295F58 (src/mp_core/295F58.c): 250 -> 300; 12 -> 15 */
+/* NTSC-U version of func_00295F58 (src/mp_core/transition/queue_transition_movie.c): 250 -> 300; 12 -> 15 */
 
 /* localdecomp:start func_U_00295F48 */
 extern s16 D_U_001FC4E2[];

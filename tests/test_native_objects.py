@@ -274,7 +274,7 @@ class CorePlacementTest(unittest.TestCase):
     """Shared (PAL) core C at a 4-mod-8 place, and a function a whole file carries after its own
     object failed."""
     name = "func_00380000"
-    source = "src/mp_core/380000.c"
+    source = "src/mp_core/example/placement.c"
 
     def pieces(self, address, objects, derive, files=()):
         sections = [(".text", 0x380000, 0x20, 1, b"\0" * 0x20)]

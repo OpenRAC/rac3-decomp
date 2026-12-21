@@ -33,6 +33,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 _cwd = os.getcwd()
 os.chdir(ROOT)
+import symbols
 import targets  # noqa: E402
 import check as tf  # noqa: E402
 os.chdir(_cwd)
@@ -84,7 +85,7 @@ def _retail_words(func, size):
         else:
             if _retail is None:
                 _retail = tf.Retail(os.path.join(ROOT, targets.get().elf))
-            th = _words(_retail.read(int(func[5:13], 16), tf.retail_size(func, size)))
+            th = _words(_retail.read(symbols.function_address(func), tf.retail_size(func, size)))
         B = [_norm(w) for w in th]
         # jump-table address halves (lui 0x32 / addiu same reg) are relocations
         jr = set()

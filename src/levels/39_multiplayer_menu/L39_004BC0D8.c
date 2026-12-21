@@ -16,9 +16,10 @@ extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
 extern s32 D_L39_00443430[];
 extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
-void func_L39_004BC0D8(void *a) {
+/* ssl_dispatch_store_free: Release store through its registered method or record a missing hook. */
+void func_L39_004BC0D8(void *store) {
     if (D_L39_00443430[0] != 0) {
-        ((void (*)(void *))D_L39_00443430[0])(a);
+        ((void (*)(void *))D_L39_00443430[0])(store);
     } else {
         func_L39_004BC6C8(26, 146, 14, 0, 0);
     }

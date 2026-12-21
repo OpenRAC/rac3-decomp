@@ -1,25 +1,29 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_004C4EC0 */
-void func_L39_004C4EC0(void *arg0, s32 arg1) {
-    *(s32 *)((u8 *)arg0 + 0xC0) = arg1;
+/* ssl_set_info_callback: Install callback on ssl for handshake progress reports. */
+void func_L39_004C4EC0(void *ssl, s32 callback) {
+    *(s32 *)((u8 *)ssl + 0xC0) = callback;
 }
 /* localdecomp:end func_L39_004C4EC0 */
 
 /* localdecomp:start func_L39_004C4EC8 */
-void func_L39_004C4EC8(void *arg0, s32 arg1, s32 arg2) {
-    *(s32 *)((u8 *)arg0 + 0xC4) = arg1;
-    *(s32 *)((u8 *)arg0 + 0xC8) = arg2;
+/* ssl_set_message_callback: Install the message callback and its argument on ssl. */
+void func_L39_004C4EC8(void *ssl, s32 callback, s32 argument) {
+    *(s32 *)((u8 *)ssl + 0xC4) = callback;
+    *(s32 *)((u8 *)ssl + 0xC8) = argument;
 }
 /* localdecomp:end func_L39_004C4EC8 */
 
 LINKER_REMNANT("asm/levels", func_L39_004C4ED8);
 
 /* localdecomp:start func_L39_004C4EE0 */
-typedef struct S_004C4EE0 { char pad[0x30]; s32 v; } S_004C4EE0;
-s32 func_L39_004C4EE0(S_004C4EE0 *a) { return a->v; }
+typedef struct SslStateView_004C4EE0 { char pad[0x30]; s32 state; } SslStateView_004C4EE0;
+/* SSL_state: Return the current handshake state of ssl. */
+s32 func_L39_004C4EE0(SslStateView_004C4EE0 *ssl) { return ssl->state; }
 /* localdecomp:end func_L39_004C4EE0 */
 
 /* localdecomp:start func_L39_004C4EE8 */
+/* ssl_success_stub: Return 1 for an operation needing no setup. */
 s32 func_L39_004C4EE8(void) { return 1; }
 /* localdecomp:end func_L39_004C4EE8 */

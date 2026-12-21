@@ -3,41 +3,56 @@
 LINKER_REMNANT("asm/levels", func_L39_0067F8A8);
 
 /* localdecomp:start func_L39_0067F8B0 */
+/*
+ * If arg1 is not 0 copies up to 0x33 characters of it to the name text at +0x14 of the widget
+ * arg0 and ends it at +0x47.
+ */
 void func_00120D28(s32, s32, s32);
-void func_L39_0067F8B0(void *arg0, s32 arg1) {
-    if (arg1 != 0) {
-        func_00120D28(arg0 + 0x14, arg1, 0x33);
-        *(s8 *)((u8 *)arg0 + 0x47) = 0;
+void func_L39_0067F8B0(void *widget, s32 text) {
+    if (text != 0) {
+        func_00120D28(widget + 0x14, text, 0x33);
+        *(s8 *)((u8 *)widget + 0x47) = 0;
     }
 }
 /* localdecomp:end func_L39_0067F8B0 */
 
 /* localdecomp:start func_L39_0067F8E8 */
+/*
+ * mp_widget_get_position: Gives the widget's absolute position: asks its parent (+0x10) for its
+ * own position through the parent's class method at +0x30 and adds the widget's own offset
+ * (+0x50, +0x54). Both outputs are 0 for a widget without a parent.
+ */
 typedef struct S_0067F8E8_V { u8 pad0[0x30]; void (*f30)(void *, f32 *, f32 *); } S_0067F8E8_V;
 typedef struct S_0067F8E8_O { u8 pad0[0x60]; S_0067F8E8_V *vt; } S_0067F8E8_O;
-typedef struct S_0067F8E8 { u8 pad0[0x10]; S_0067F8E8_O *obj; u8 pad14[0x3C]; f32 x50; f32 x54; } S_0067F8E8;
+typedef struct S_0067F8E8 { u8 pad0[0x10]; S_0067F8E8_O *parent; u8 pad14[0x3C]; f32 x50; f32 x54; } S_0067F8E8;
 
-void func_L39_0067F8E8(S_0067F8E8 *a0, f32 *a1, f32 *a2) {
-    *a1 = 0.0f;
-    *a2 = 0.0f;
-    if (a0->obj != 0) {
-        a0->obj->vt->f30(a0->obj, a1, a2);
+void func_L39_0067F8E8(S_0067F8E8 *widget, f32 *x_out, f32 *y_out) {
+    *x_out = 0.0f;
+    *y_out = 0.0f;
+    if (widget->parent != 0) {
+        widget->parent->vt->f30(widget->parent, x_out, y_out);
     }
-    *a1 += a0->x50;
-    *a2 += a0->x54;
+    *x_out += widget->x50;
+    *y_out += widget->x54;
 }
 /* localdecomp:end func_L39_0067F8E8 */
 
 /* localdecomp:start func_L39_0067F968 */
-void func_L39_0067F968(void *arg0, f32 *arg1, f32 *arg2) {
-    *arg1 = *(f32 *)((u8 *)arg0 + 0x58);
-    *arg2 = *(f32 *)((u8 *)arg0 + 0x5C);
+/*
+ * Returns the widget's scale (+0x58, +0x5C) through the two pointers.
+ */
+void func_L39_0067F968(void *widget, f32 *scale_x, f32 *scale_y) {
+    *scale_x = *(f32 *)((u8 *)widget + 0x58);
+    *scale_y = *(f32 *)((u8 *)widget + 0x5C);
 }
 /* localdecomp:end func_L39_0067F968 */
 
 LINKER_REMNANT("asm/levels", func_L39_0067F980);
 
 /* localdecomp:start func_L39_0067F988 */
+/*
+ * Returns 0. A do-nothing class method.
+ */
 s32 func_L39_0067F988(void) {
     return 0;
 }

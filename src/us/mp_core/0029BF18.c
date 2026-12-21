@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_0029BF88 (src/mp_core/29BF88.c): 0.02 -> 0.0166667; 0.0004 -> 0.000277778 */
+/* NTSC-U version of func_0029BF88 (src/mp_core/moby/read_reaction_sequence.c): 0.02 -> 0.0166667; 0.0004 -> 0.000277778 */
 
 extern void func_U_0029BF18();
 

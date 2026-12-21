@@ -20,7 +20,9 @@ typedef struct Item_005103A0 {
 } Item_005103A0;
 extern u8 D_L39_0046F408[];
 
-s32 func_L39_005103A0(Ctx_005103A0 *ctx, Item_005103A0 *item, void **args, s32 *out) {
+/* asn1_encode_item: Core of the template driven encoder: walks the item array and writes each item into the context, producing the sequence of values and closing markers (0x103) that the length pass and the writer turn into bytes. It handles optional items, SEQUENCE and SET groups, repeated items (flag 0x400) with their callbacks, tagged items, and plain values taken from the slot table. Errors name the failing item through asn1_path_append_index.
+ * Parameters: ctx the encoder context, item the template array, args the value slots per tag, out receives the failing item name. Returns 0 or an error. */
+s32 func_L39_005103A0(Ctx_005103A0 *ctx, Item_005103A0 *item, void **args, s32 *err_name) {
     extern s32 func_L39_00510A78_005103A0(Ctx_005103A0 *, s32, Item_005103A0 *);
     extern s32 func_L39_0050CC90_005103A0(Ctx_005103A0 *, s32, s32, void *, s32);
     extern void func_L39_0050CE50_005103A0(u32 *, Item_005103A0 *);
@@ -40,7 +42,7 @@ s32 func_L39_005103A0(Ctx_005103A0 *ctx, Item_005103A0 *item, void **args, s32 *
     u32 d;
     s32 *v;
 
-    *out = 0;
+    *err_name = 0;
     count = -1;
     depth = ctx->depth;
     st = 0;
@@ -52,7 +54,7 @@ s32 func_L39_005103A0(Ctx_005103A0 *ctx, Item_005103A0 *item, void **args, s32 *
             if (rc != 0) {
                 st = ctx->f18;
                 func_L39_0050D780(&st);
-                return func_L39_0050D5B0(rc, item, st, -1, out);
+                return func_L39_0050D5B0(rc, item, st, -1, err_name);
             }
             if (depth < ctx->depth) {
                 if (ctx->frames[ctx->depth - 1]->f8 != 0x103) {
@@ -61,11 +63,11 @@ s32 func_L39_005103A0(Ctx_005103A0 *ctx, Item_005103A0 *item, void **args, s32 *
                 ctx->depth--;
                 rc = func_L39_00510A78_005103A0(ctx, num, item);
                 if (rc != 0) {
-                    return func_L39_0050D5B0(rc, item, st, -1, out);
+                    return func_L39_0050D5B0(rc, item, st, -1, err_name);
                 }
                 rc = func_L39_0050CC90_005103A0(ctx, 0x103, 0, 0, 0);
                 if (rc != 0) {
-                    return func_L39_0050D5B0(rc, item, st, -1, out);
+                    return func_L39_0050D5B0(rc, item, st, -1, err_name);
                 }
                 break;
             }
@@ -74,7 +76,7 @@ s32 func_L39_005103A0(Ctx_005103A0 *ctx, Item_005103A0 *item, void **args, s32 *
             if (v != 0) {
                 rc = func_L39_0050CC90_005103A0(ctx, 0x100, 0, (void *)v[0], v[1]);
                 if (rc != 0) {
-                    return func_L39_0050D5B0(rc, item, st, -1, out);
+                    return func_L39_0050D5B0(rc, item, st, -1, err_name);
                 }
                 break;
             }
@@ -83,20 +85,20 @@ s32 func_L39_005103A0(Ctx_005103A0 *ctx, Item_005103A0 *item, void **args, s32 *
             if (item->flags & 0x200) {
                 return 0;
             }
-            return func_L39_0050D5B0(0x809, item, st, -1, out);
+            return func_L39_0050D5B0(0x809, item, st, -1, err_name);
         }
         if ((flags & 0xC0) && !(flags & 0x1000)) {
             rc = func_L39_00510A78_005103A0(ctx, flags & 0x1FF, item);
             if (rc != 0) {
-                return func_L39_0050D5B0(rc, item, st, -1, out);
+                return func_L39_0050D5B0(rc, item, st, -1, err_name);
             }
             rc = func_L39_005103A0(ctx, item + 1, args, &st);
             if (rc != 0) {
-                return func_L39_0050D5B0(rc, item, st, -1, out);
+                return func_L39_0050D5B0(rc, item, st, -1, err_name);
             }
             rc = func_L39_0050CC90_005103A0(ctx, 0x103, 0, 0, 0);
             if (rc != 0) {
-                return func_L39_0050D5B0(rc, item, st, -1, out);
+                return func_L39_0050D5B0(rc, item, st, -1, err_name);
             }
             break;
         }
@@ -104,29 +106,29 @@ s32 func_L39_005103A0(Ctx_005103A0 *ctx, Item_005103A0 *item, void **args, s32 *
             if (item->flags & 0x200) {
                 return 0;
             }
-            return func_L39_0050D5B0(0x809, item, st, -1, out);
+            return func_L39_0050D5B0(0x809, item, st, -1, err_name);
         }
         if (flags & 0x400) {
             if (item->cb == 0) {
-                return func_L39_0050D5B0(0x804, item, st, -1, out);
+                return func_L39_0050D5B0(0x804, item, st, -1, err_name);
             }
             type = flags & 0x1FF;
             rc = func_L39_00510A78_005103A0(ctx, type, item);
             if (rc != 0) {
-                return func_L39_0050D5B0(rc, item, st, -1, out);
+                return func_L39_0050D5B0(rc, item, st, -1, err_name);
             }
             do {
                 rc = func_L39_005103A0(ctx, item + 1, args, &st);
                 count++;
                 if (rc != 0) {
-                    return func_L39_0050D5B0(rc, item, st, count, out);
+                    return func_L39_0050D5B0(rc, item, st, count, err_name);
                 }
                 d = ctx->depth;
                 rc = item->cb(ctx, type, 0, args[item->tag]);
                 if (rc != 0) {
                     st = ctx->f18;
                     func_L39_0050D780(&st);
-                    return func_L39_0050D5B0(rc, item, st, count, out);
+                    return func_L39_0050D5B0(rc, item, st, count, err_name);
                 }
             } while (!(d < ctx->depth) || ctx->frames[ctx->depth - 1]->f8 != 0x103);
             ctx->frames[ctx->depth - 1]->f0 = (flags == 0x431 || (flags & 0x3020) == 0x3020) ? (s32)(D_L39_0046F408 + 1) : 0;
@@ -135,18 +137,18 @@ s32 func_L39_005103A0(Ctx_005103A0 *ctx, Item_005103A0 *item, void **args, s32 *
         if (flags - 0x30 < 2 || (flags & 0x1000)) {
             rc = func_L39_00510A78_005103A0(ctx, flags & 0x1FF, item);
             if (rc != 0) {
-                return func_L39_0050D5B0(rc, item, st, -1, out);
+                return func_L39_0050D5B0(rc, item, st, -1, err_name);
             }
             for (i = 1; item[i].flags != 0x103; i += skip) {
                 rc = func_L39_005103A0(ctx, &item[i], args, &st);
                 if (rc != 0) {
-                    return func_L39_0050D5B0(rc, item, st, -1, out);
+                    return func_L39_0050D5B0(rc, item, st, -1, err_name);
                 }
                 func_L39_0050CE50_005103A0(&skip, &item[i]);
             }
             rc = func_L39_0050CC90_005103A0(ctx, 0x103, 0, (flags == 0x31 || (flags & 0x3020) == 0x3020) ? D_L39_0046F408 + 1 : 0, 0);
             if (rc != 0) {
-                return func_L39_0050D5B0(rc, item, st, -1, out);
+                return func_L39_0050D5B0(rc, item, st, -1, err_name);
             }
             break;
         }
@@ -156,12 +158,12 @@ done:
         if (ctx->depth != 0 && ctx->frames[ctx->depth - 1]->f8 == 0x103) {
             rc = func_L39_00510B58(ctx);
             if (rc != 0) {
-                return func_L39_0050D5B0(rc, item, st, -1, out);
+                return func_L39_0050D5B0(rc, item, st, -1, err_name);
             }
         }
         rc = func_L39_00510BA8(ctx);
         if (rc != 0) {
-            return func_L39_0050D5B0(rc, item, st, -1, out);
+            return func_L39_0050D5B0(rc, item, st, -1, err_name);
         }
     }
     return 0;
@@ -171,6 +173,8 @@ done:
 /* localdecomp:start func_L39_005108A0 */
 extern void func_L39_004F7510(void *, void *, s32);
 
+/* ber_write_header: Writes (or only measures, when out is 0) a BER header: the tag byte, any extra tag bytes, and the length in the short or the 0x81 to 0x84 long form, then the data bytes when given.
+ * Parameters: out the buffer or 0, outLen receives the total size, cap the buffer size, tag the tag byte, tagBytes extra tag bytes, data the content or 0, len its length. Returns 0 or 0x802 when the buffer is too small. */
 s32 func_L39_005108A0(s8 *out, s32 *outLen, u32 cap, s32 tag, u8 *tagBytes, void *data, u32 len) {
     s32 n;
     s32 l;
@@ -254,23 +258,25 @@ typedef struct { u32 n; s32 pad[3]; } S_00510A78_Res;
 extern u8 D_L39_0046F408[];
 extern void func_L39_0050CE50(S_00510A78_Res *, S_00510A78_Ent *);
 extern void func_L39_0050CC90(S_00510A78_Obj *, s32, s32, u8 *, s32);
-void func_L39_00510A78(S_00510A78_Obj *arg0, s32 arg1, S_00510A78_Ent *arg2) {
+/* ber_begin_constructed: Starts a constructed value in the output: when the group contains an item flagged 0x4000 it writes the tag and the indefinite length marker (0x80) straight to the sink, otherwise it adds a normal entry with the encoded length to be filled in later.
+ * Parameters: arg0 the writer, arg1 the tag, arg2 the template item. */
+void func_L39_00510A78(S_00510A78_Obj *writer, s32 tag, S_00510A78_Ent *item) {
     s8 buf[2];
     S_00510A78_Res res;
     u32 i;
 
-    func_L39_0050CE50(&res, arg2);
+    func_L39_0050CE50(&res, item);
     for (i = 0; i < res.n; i++) {
-        if (arg2[i].flags & 0x4000) {
+        if (item[i].flags & 0x4000) {
             break;
         }
     }
     if (i < res.n) {
-        buf[0] = arg1;
+        buf[0] = tag;
         buf[1] = 0x80;
-        arg0->unk1C->vt->fn0(arg0->unk1C, buf, 2);
+        writer->unk1C->vt->fn0(writer->unk1C, buf, 2);
     } else {
-        func_L39_0050CC90(arg0, arg1, 0, D_L39_0046F408, 0);
+        func_L39_0050CC90(writer, tag, 0, D_L39_0046F408, 0);
     }
 }
 /* localdecomp:end func_L39_00510A78 */

@@ -6,6 +6,11 @@ typedef struct S_00695FC0_G { u8 pad[0x38]; S_00695FC0_T *f38; } S_00695FC0_G;
 extern S_00695FC0_G *D_L39_0024D760;
 
 /* localdecomp:start func_L39_00696010 */
+/*
+ * Refreshes the clan list of the CLAN screen (screen 8, vtable D_L39_0047CC68): when the lobby
+ * data's change counter moved, copies up to the visible number of clan names (text 0x101D for a
+ * blank) into the list widget and places the separators (func_L39_0068A4A8).
+ */
 typedef struct S_00696010_E {
     u8 pad[0x1C];
     s32 f1C;
@@ -60,7 +65,7 @@ extern void func_L39_005958F8(u8 *, u8 *, s32);
 extern u8 *func_00381FF0(s32);
 extern void func_L39_0068A4A8(S_00696010_O *, s32, s32, s32, f32, f32, f32, f32);
 
-static __inline__ void fill_00696010(S_00696010_O *o, u8 **names)
+static __inline__ void fill_00696010(S_00696010_O *menu, u8 **names)
 {
     u8 bufs[64][0x50];
     u8 **np;
@@ -68,7 +73,7 @@ static __inline__ void fill_00696010(S_00696010_O *o, u8 **names)
     s32 j;
 
     j = 0;
-    if (j < o->f304) {
+    if (j < menu->f304) {
         np = names;
         q = bufs[0];
         do {
@@ -77,11 +82,11 @@ static __inline__ void fill_00696010(S_00696010_O *o, u8 **names)
             j++;
             np++;
             q += 0x50;
-        } while (j < o->f304);
+        } while (j < menu->f304);
     }
 }
 
-void func_L39_00696010(S_00696010_O *o)
+void func_L39_00696010(S_00696010_O *menu)
 {
     S_00696010_T *t = (S_00696010_T *)D_L39_0024D760->f38;
     S_00696010_L *list = 0;
@@ -96,49 +101,49 @@ void func_L39_00696010(S_00696010_O *o)
     if (t->f45C != 0 && t->f460 >= 0) {
         list = &t->f474[t->f460];
     }
-    if (o->f2AC == 1 && t->f464 == 0) {
-        o->f2B0 = t->f46C;
+    if (menu->f2AC == 1 && t->f464 == 0) {
+        menu->f2B0 = t->f46C;
         func_L39_006D1B40(t);
-        o->f2AC = 0;
+        menu->f2AC = 0;
     }
-    if (list == 0 || t->f46C == o->f2B0) {
+    if (list == 0 || t->f46C == menu->f2B0) {
         return;
     }
-    o->f2B0 = t->f46C;
+    menu->f2B0 = t->f46C;
     cnt = 64;
     if (list->f4 <= 63) {
         cnt = list->f4;
     }
-    o->f304 = cnt;
+    menu->f304 = cnt;
     sel = -1;
-    r = o->f118->f60->f8C(o->f118);
+    r = menu->f118->f60->f8C(menu->f118);
     if (r != -1) {
-        sel = o->f308[r];
+        sel = menu->f308[r];
     }
     cur = 0;
-    for (i = 0; i < o->f304; i++) {
+    for (i = 0; i < menu->f304; i++) {
         S_00696010_E *e = list->f8[i];
         names[i] = e->f28;
-        o->f308[i] = e->f1C;
+        menu->f308[i] = e->f1C;
         if (sel == e->f1C) {
             cur = i;
         }
     }
-    if (o->f304 > 0) {
-        fill_00696010(o, names);
-        o->f118->f60->f6C(o->f118, o->f304, names);
-        o->f118->f60->f88(o->f118, cur);
-        o->f118->f60->f20(o->f118, 3, 0);
-        n = o->f304;
+    if (menu->f304 > 0) {
+        fill_00696010(menu, names);
+        menu->f118->f60->f6C(menu->f118, menu->f304, names);
+        menu->f118->f60->f88(menu->f118, cur);
+        menu->f118->f60->f20(menu->f118, 3, 0);
+        n = menu->f304;
         if (n > 8) {
             n = 8;
         }
-        func_L39_0068A4A8(o, 0, n, 0x332299DE, 0.274f, 0.2528f, 0.053f, 0.32500002f);
+        func_L39_0068A4A8(menu, 0, n, 0x332299DE, 0.274f, 0.2528f, 0.053f, 0.32500002f);
     } else {
         u8 *empty[2] = { D_L39_00247FC0, func_00381FF0(0x101D) };
-        o->f118->f60->f6C(o->f118, 2, empty);
-        o->f118->f60->f20(o->f118, 2, 0);
-        func_L39_0068A4A8(o, 0, 0, 0x332299DE, 0.274f, 0.2528f, 0.053f, 0.32500002f);
+        menu->f118->f60->f6C(menu->f118, 2, empty);
+        menu->f118->f60->f20(menu->f118, 2, 0);
+        func_L39_0068A4A8(menu, 0, 0, 0x332299DE, 0.274f, 0.2528f, 0.053f, 0.32500002f);
     }
 }
 /* localdecomp:end func_L39_00696010 */

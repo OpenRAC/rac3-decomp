@@ -29,6 +29,16 @@ typedef struct S_00686768 {
 } S_00686768;
 
 /* localdecomp:start func_L39_00685E30 */
+/*
+ * mp_menu_manager_start: Starts the lobby's screen manager. arg0 and arg1 give the arena (start
+ * and size) the screens are built in; the manager takes its object (0x29C bytes) from it, and
+ * the rest is left for the screens (D_001DC208_sda, D_001DC20C_sda). Then it builds the screen
+ * object of every id 0 to 42 (func_L39_00686810) into the manager's table at +0x64; id 32
+ * shares the object of id 31 (the city lobby). Finally it sets the capacity limits of the
+ * multiplayer state record (D_L39_0024D760: lists of 0x40, 6, 0x10, 0xE0, 0x100, 0xF, 0xA and
+ * 0x32 entries), installs the chat message handler (func_L39_0067F210) and clears the two state
+ * bytes (D_L39_0024D764 and D_L39_0024D765 starts as 1).
+ */
 extern s32 func_L01_00521C90(s32, s32);
 extern void *func_L39_00687968(void *);
 extern s32 func_L39_00686810(void *, s32);
@@ -68,12 +78,12 @@ extern s32 D_001DC208_sda;
 __asm__(".extern D_001DC20C_sda, 4");
 extern s32 D_001DC20C_sda;
 
-void func_L39_00685E30(s32 arg0, s32 arg1) {
+void func_L39_00685E30(s32 arena_start, s32 arena_size) {
     s32 i;
 
-    D_001DC20C_sda = arg1;
-    D_001DC208_sda = arg0;
-    D_001DC204_sda = func_L39_00687968((void *)func_L01_00521C90(0x29C, arg0));
+    D_001DC20C_sda = arena_size;
+    D_001DC208_sda = arena_start;
+    D_001DC204_sda = func_L39_00687968((void *)func_L01_00521C90(0x29C, arena_start));
     D_001DC208_sda += 0x29C;
     D_001DC20C_sda -= 0x29C;
     for (i = 0; i < 0x2B; i++) {

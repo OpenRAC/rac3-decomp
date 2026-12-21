@@ -1,8 +1,10 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_004E1160 */
-s32 func_L39_004E1160(s32 arg0) {
-    switch (arg0) {
+/* evp_pkey_type: Map type and its aliases to the RSA, DSA or DH base ID. Return zero for unknown
+ * types. */
+s32 func_L39_004E1160(s32 type) {
+    switch (type) {
     case 6:
     case 0x13:
         return 6;

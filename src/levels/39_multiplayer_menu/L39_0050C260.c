@@ -8,27 +8,29 @@ extern void func_L39_004BEF28(void *);
 extern void *func_L39_004BEED8(s32);
 extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
-s32 func_L39_0050C260(S_0050C260 *s, P_0050C260 *p) {
-    if (s->f0 != 0) {
-        func_0011D534(s->fC, 0, s->f8);
-        if (s->f8 != p->f38) {
-            func_L39_004BEF28(s->fC);
-            s->fC = 0;
-            s->f8 = 0;
+/* evp_md_ctx_set_digest: Attaches a digest to a context: clears and, when the size differs, frees the old per-digest data block, allocates a new one of the digest's data size (+0x38) and clears it, and stores the digest and the size. Returns 1, or 0 when out of memory (ERR reason 0x21).
+ * Parameters: s the context, p the digest. */
+s32 func_L39_0050C260(S_0050C260 *ctx, P_0050C260 *md) {
+    if (ctx->f0 != 0) {
+        func_0011D534(ctx->fC, 0, ctx->f8);
+        if (ctx->f8 != md->f38) {
+            func_L39_004BEF28(ctx->fC);
+            ctx->fC = 0;
+            ctx->f8 = 0;
         }
     }
-    if (p != 0 && s->fC == 0) {
-        if ((s->fC = func_L39_004BEED8(p->f38)) == 0) {
+    if (md != 0 && ctx->fC == 0) {
+        if ((ctx->fC = func_L39_004BEED8(md->f38)) == 0) {
             func_L39_004BC6C8(6, 0x76, 0x21, 0, 0);
             return 0;
         }
     }
-    s->f0 = p;
-    if (p != 0) {
-        s->f8 = p->f38;
+    ctx->f0 = md;
+    if (md != 0) {
+        ctx->f8 = md->f38;
     }
-    if (s->f8 > 0) {
-        func_0011D534(s->fC, 0, s->f8);
+    if (ctx->f8 > 0) {
+        func_0011D534(ctx->fC, 0, ctx->f8);
     }
     return 1;
 }
@@ -44,28 +46,30 @@ s32 func_L39_005165D0(void *, s32, s32, s32);
 s32 func_L39_00516E78(void *, s32);
 void func_L39_005164E8(void *);
 
-s32 func_L39_0050C338(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    u8 buf[0xF0] __attribute__((aligned(8)));
-    void *ctx;
-    s32 r;
+/* pem_like_decode_run: Runs a decoder over a data source: it sets up a local state (or uses the given one), optionally applies a first step (arg1), then runs the main step with three arguments and, when that succeeds, the finishing step with arg2. The local state is released at the end. Returns 0 or the failing step's result.
+ * Parameters: arg0 an optional state, arg1 the first step argument, arg2 the final argument, arg3 to arg5 the main step arguments. */
+s32 func_L39_0050C338(void *state, void *step_a, s32 final_arg, s32 p1, s32 p2, s32 p3) {
+    u8 local_state[0xF0] __attribute__((aligned(8)));
+    void *st;
+    s32 result;
 
-    if (arg0 == 0) {
-        func_L39_005161F8(buf);
-        func_L39_00516228(buf, (s32)func_L39_00516008);
-        ctx = buf;
+    if (state == 0) {
+        func_L39_005161F8(local_state);
+        func_L39_00516228(local_state, (s32)func_L39_00516008);
+        st = local_state;
     } else {
-        func_L39_00516570(arg0);
-        ctx = arg0;
+        func_L39_00516570(state);
+        st = state;
     }
-    if (arg1 == 0 || (r = func_L39_00516238(ctx, arg1)) == 0) {
-        r = func_L39_005165D0(ctx, arg3, arg4, arg5);
-        if (r == 0) {
-            r = func_L39_00516E78(ctx, arg2);
+    if (step_a == 0 || (result = func_L39_00516238(st, step_a)) == 0) {
+        result = func_L39_005165D0(st, p1, p2, p3);
+        if (result == 0) {
+            result = func_L39_00516E78(st, final_arg);
         }
     }
-    if (arg0 == 0) {
-        func_L39_005164E8(buf);
+    if (state == 0) {
+        func_L39_005164E8(local_state);
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_0050C338 */

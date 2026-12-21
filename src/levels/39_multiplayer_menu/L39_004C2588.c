@@ -4,46 +4,47 @@
 /* best: 27 diff (3 wordings, all modes same). Retail frame 0x20 with $ra at 0x10 and ld $ra before $s0; body uses $a0 as base and $v0 for field, then move $a0,$v0. Ours: frame 0x10, $v0 base. Looks like a different compiler/flags (@ee29 rejects -fopt-stack). */
 typedef struct {
     u8 pad0[0x94];
-    void *f94;
+    void *read_buffer;
     u8 pad98[0x14];
-    void *fAC;
+    void *write_buffer;
     u8 padB0[0x18];
-    void *fC8;
+    void *expanded_data;
     u8 padCC[0x2C];
-    void *fF8;
-    void *fFC;
-} S_004C2588;
-typedef struct { u8 pad0[0x54]; S_004C2588 *f54; } T_004C2588;
+    void *md5_ctx;
+    void *sha1_ctx;
+} Ssl3FreeView_004C2588;
+typedef struct { u8 pad0[0x54]; Ssl3FreeView_004C2588 *ssl3; } Ssl3FreeView2_004C2588;
 extern void func_L39_004DE9B8(void *);
 extern void func_L39_004BEF28(void *);
 extern void func_L39_004C2778(void *);
 extern void func_0011D534(void *, s32, s32);
 
-void func_L39_004C2588(T_004C2588 *arg0) {
-    if (arg0->f54->fF8 != 0) {
-        func_L39_004DE9B8(arg0->f54->fF8);
+/* ssl3_free: Release the SSLv3 digests, record buffers and handshake state of ssl. */
+void func_L39_004C2588(Ssl3FreeView2_004C2588 *ssl) {
+    if (ssl->ssl3->md5_ctx != 0) {
+        func_L39_004DE9B8(ssl->ssl3->md5_ctx);
     }
-    if (arg0->f54->fFC != 0) {
-        func_L39_004DE9B8(arg0->f54->fFC);
+    if (ssl->ssl3->sha1_ctx != 0) {
+        func_L39_004DE9B8(ssl->ssl3->sha1_ctx);
     }
-    if (arg0->f54->f94 != 0) {
-        func_L39_004BEF28(arg0->f54->f94);
+    if (ssl->ssl3->read_buffer != 0) {
+        func_L39_004BEF28(ssl->ssl3->read_buffer);
     }
-    if (arg0->f54->fAC != 0) {
-        func_L39_004BEF28(arg0->f54->fAC);
+    if (ssl->ssl3->write_buffer != 0) {
+        func_L39_004BEF28(ssl->ssl3->write_buffer);
     }
-    if (arg0->f54->fC8 != 0) {
-        func_L39_004BEF28(arg0->f54->fC8);
+    if (ssl->ssl3->expanded_data != 0) {
+        func_L39_004BEF28(ssl->ssl3->expanded_data);
     }
-    func_L39_004C2778(arg0);
-    func_0011D534(arg0->f54, 0, 0x198);
-    func_L39_004BEF28(arg0->f54);
-    arg0->f54 = 0;
+    func_L39_004C2778(ssl);
+    func_0011D534(ssl->ssl3, 0, 0x198);
+    func_L39_004BEF28(ssl->ssl3);
+    ssl->ssl3 = 0;
 }
 /* localdecomp:end func_L39_004C2588 */
 
 /* localdecomp:start func_L39_004C2648 */
-typedef struct S3_004C2648 {
+typedef struct Ssl3ClearView_004C2648 {
     u8 pad0[0x94];
     u8 *rbuf_buf;
     s32 rbuf_len;
@@ -51,97 +52,99 @@ typedef struct S3_004C2648 {
     u8 *wbuf_buf;
     s32 wbuf_len;
     u8 padB4[4];
-    s32 fB8;
-    s32 fBC;
+    s32 remaining;
+    s32 offset;
     u8 padC0[8];
-    void *fC8;
+    void *expanded_data;
     u8 padCC[0x2C];
-    void *fF8;
-    void *fFC;
+    void *md5_ctx;
+    void *sha1_ctx;
     u8 pad100[0x14];
-    s32 f114;
-    s32 f118;
-    s32 f11C;
-    s32 f120;
+    s32 renegotiate;
+    s32 num_renegotiations;
+    s32 total_renegotiations;
+    s32 flags_reset;
     u8 pad124[0x198 - 0x124];
-} S3_004C2648;
+} Ssl3ClearView_004C2648;
 
-typedef struct S_004C2648 {
+typedef struct Ssl3ClearView2_004C2648 {
     s32 version;
     u8 pad4[0x48];
-    s32 f4C;
+    s32 packet_length;
     u8 pad50[4];
-    S3_004C2648 *s3;
-} S_004C2648;
+    Ssl3ClearView_004C2648 *s3;
+} Ssl3ClearView2_004C2648;
 
 extern void func_L39_004BEF28(void *);
 extern void func_L39_004C2778(void *);
 extern void func_L39_004C4E68(void *);
 extern void *func_0011D534_004C2648(void *, s32, s32);
 
-void func_L39_004C2648(S_004C2648 *s) {
-    u8 *rp = s->s3->rbuf_buf;
-    u8 *wp = s->s3->wbuf_buf;
-    s32 rlen = s->s3->rbuf_len;
-    s32 wlen = s->s3->wbuf_len;
-    void *a = s->s3->fF8;
-    void *b = s->s3->fFC;
+/* ssl3_clear: Reset ssl to SSLv3 while retaining the record buffers and digest contexts. */
+void func_L39_004C2648(Ssl3ClearView2_004C2648 *ssl) {
+    u8 *read_buf = ssl->s3->rbuf_buf;
+    u8 *write_buf = ssl->s3->wbuf_buf;
+    s32 rlen = ssl->s3->rbuf_len;
+    s32 wlen = ssl->s3->wbuf_len;
+    void *md5_ctx = ssl->s3->md5_ctx;
+    void *sha1_ctx = ssl->s3->sha1_ctx;
 
-    if (s->s3->fC8 != 0) {
-        func_L39_004BEF28(s->s3->fC8);
-        s->s3->fC8 = 0;
+    if (ssl->s3->expanded_data != 0) {
+        func_L39_004BEF28(ssl->s3->expanded_data);
+        ssl->s3->expanded_data = 0;
     }
-    func_L39_004C2778(s);
-    func_0011D534_004C2648(s->s3, 0, sizeof(S3_004C2648));
-    s->s3->rbuf_len = rlen;
-    s->s3->wbuf_len = wlen;
-    s->s3->rbuf_buf = rp;
-    s->s3->wbuf_buf = wp;
-    s->s3->fF8 = a;
-    s->s3->fFC = b;
-    if (s->s3->rbuf_buf != 0) {
-        func_0011D534_004C2648(s->s3->rbuf_buf, 0, s->s3->rbuf_len);
+    func_L39_004C2778(ssl);
+    func_0011D534_004C2648(ssl->s3, 0, sizeof(Ssl3ClearView_004C2648));
+    ssl->s3->rbuf_len = rlen;
+    ssl->s3->wbuf_len = wlen;
+    ssl->s3->rbuf_buf = read_buf;
+    ssl->s3->wbuf_buf = write_buf;
+    ssl->s3->md5_ctx = md5_ctx;
+    ssl->s3->sha1_ctx = sha1_ctx;
+    if (ssl->s3->rbuf_buf != 0) {
+        func_0011D534_004C2648(ssl->s3->rbuf_buf, 0, ssl->s3->rbuf_len);
     }
-    func_L39_004C4E68(s);
-    s->f4C = 0;
-    s->s3->f114 = 0;
-    s->s3->f118 = 0;
-    s->s3->f11C = 0;
-    s->s3->f120 = 0;
-    s->version = 0x300;
-    s->s3->fB8 = 0;
-    s->s3->fBC = 0;
+    func_L39_004C4E68(ssl);
+    ssl->packet_length = 0;
+    ssl->s3->renegotiate = 0;
+    ssl->s3->num_renegotiations = 0;
+    ssl->s3->total_renegotiations = 0;
+    ssl->s3->flags_reset = 0;
+    ssl->version = 0x300;
+    ssl->s3->remaining = 0;
+    ssl->s3->offset = 0;
 }
 /* localdecomp:end func_L39_004C2648 */
 
 /* localdecomp:start func_L39_004C2778 */
 typedef struct {
     u8 pad0[0x160];
-    void *f160;
+    void *temporary_dh;
     u8 pad164[0x17C - 0x164];
-    void *f17C;
-} S3_004C2778;
+    void *ca_names;
+} Ssl3CleanupHandshakeView_004C2778;
 typedef struct {
     u8 pad0[0x54];
-    S3_004C2778 *s3;
-} S_004C2778;
+    Ssl3CleanupHandshakeView_004C2778 *s3;
+} Ssl3CleanupHandshakeView2_004C2778;
 
 extern void func_L39_004EBF88(void *);
 extern void func_L39_004DD250(s32);
 extern void func_L39_004BBE28(void *);
 extern void func_L39_004CC510(void *, void (*)(void *));
 
-void func_L39_004C2778(void *arg0) {
-    S_004C2778 *s = arg0;
+/* ssl3_cleanup_handshake: Release temporary key material and requested CA names from connection. */
+void func_L39_004C2778(void *connection) {
+    Ssl3CleanupHandshakeView2_004C2778 *ssl = connection;
 
-    func_L39_004EBF88(s);
-    if (s->s3->f160 != 0) {
-        func_L39_004DD250((s32)s->s3->f160);
-        s->s3->f160 = 0;
+    func_L39_004EBF88(ssl);
+    if (ssl->s3->temporary_dh != 0) {
+        func_L39_004DD250((s32)ssl->s3->temporary_dh);
+        ssl->s3->temporary_dh = 0;
     }
-    if (s->s3->f17C != 0) {
-        func_L39_004CC510(s->s3->f17C, func_L39_004BBE28);
-        s->s3->f17C = 0;
+    if (ssl->s3->ca_names != 0) {
+        func_L39_004CC510(ssl->s3->ca_names, func_L39_004BBE28);
+        ssl->s3->ca_names = 0;
     }
 }
 /* localdecomp:end func_L39_004C2778 */
@@ -153,13 +156,13 @@ typedef struct {
     u8 pad8[0x118 - 0x8];
     s32 total_renegotiations;
     s32 num_renegotiations;
-} S3_004C27E0;
+} Ssl3CtrlView_004C27E0;
 typedef struct {
     u8 pad0[0x54];
-    S3_004C27E0 *s3;
+    Ssl3CtrlView_004C27E0 *s3;
     u8 pad58[0x88 - 0x58];
     void *certs;
-} S_004C27E0;
+} Ssl3CtrlView2_004C27E0;
 
 extern void *func_L39_004CC228(void *);
 extern s32 func_L39_004CC3E0(void *, void *);
@@ -167,38 +170,40 @@ extern void func_L39_004BBCC0(void *);
 extern void func_L39_004BBBA0(void *);
 extern void func_L39_004CC510(void *, void (*)(void *));
 
-s32 func_L39_004C27E0(S_004C27E0 *s, s32 cmd, s32 larg, void *parg) {
+/* ssl3_ctrl: Apply cmd to ssl using larg and parg. Return the requested counter, flags or
+ * command result. */
+s32 func_L39_004C27E0(Ssl3CtrlView2_004C27E0 *ssl, s32 cmd, s32 larg, void *parg) {
     s32 ret = 0;
 
     switch (cmd) {
     case 7:
         break;
     case 8:
-        ret = s->s3->num_renegotiations;
+        ret = ssl->s3->num_renegotiations;
         break;
     case 9:
-        ret = s->s3->num_renegotiations;
-        s->s3->num_renegotiations = 0;
+        ret = ssl->s3->num_renegotiations;
+        ssl->s3->num_renegotiations = 0;
         break;
     case 10:
-        ret = s->s3->total_renegotiations;
+        ret = ssl->s3->total_renegotiations;
         break;
     case 11:
-        ret = (s32)s->s3->flags;
+        ret = (s32)ssl->s3->flags;
         break;
     case 17:
-        if (s->certs == 0 && (s->certs = func_L39_004CC228(0)) == 0) {
+        if (ssl->certs == 0 && (ssl->certs = func_L39_004CC228(0)) == 0) {
             return 0;
         }
-        if (func_L39_004CC3E0(s->certs, parg) > 0) {
+        if (func_L39_004CC3E0(ssl->certs, parg) > 0) {
             func_L39_004BBCC0(parg);
             ret = 1;
         }
         break;
     case 18:
-        if (s->certs != 0) {
-            func_L39_004CC510(s->certs, func_L39_004BBBA0);
-            s->certs = 0;
+        if (ssl->certs != 0) {
+            func_L39_004CC510(ssl->certs, func_L39_004BBBA0);
+            ssl->certs = 0;
         }
         ret = 1;
         break;
@@ -213,16 +218,18 @@ extern s32 func_L39_004DD4C0(s32);
 extern void func_L39_004DD250(s32);
 extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
-s32 func_L39_004C28F0(s32 *arg0, s32 arg1) {
-    s32 p = func_L39_004DD5E0(arg1);
-    if (p == 0 || func_L39_004DD4C0(p) == 0) {
+/* ssl3_replace_temp_dh: Duplicate params and generate a temporary DH key. Replace slot and
+ * return 1 on success or zero. */
+s32 func_L39_004C28F0(s32 *slot, s32 params) {
+    s32 key = func_L39_004DD5E0(params);
+    if (key == 0 || func_L39_004DD4C0(key) == 0) {
         func_L39_004BC6C8(0x14, 0xD6, 0x805, 0, 0);
         return 0;
     }
-    if (*arg0 != 0) {
-        func_L39_004DD250(*arg0);
+    if (*slot != 0) {
+        func_L39_004DD250(*slot);
     }
-    *arg0 = p;
+    *slot = key;
     return 1;
 }
 /* localdecomp:end func_L39_004C28F0 */
@@ -231,16 +238,18 @@ s32 func_L39_004C28F0(s32 *arg0, s32 arg1) {
 extern s32 func_L39_004EAB38(s32);
 extern void func_L39_004EA410(s32);
 
-s32 func_L39_004C2978(s32 *arg0, s32 arg1) {
-    s32 p = func_L39_004EAB38(arg1);
-    if (p == 0) {
+/* ssl3_replace_temp_rsa: Duplicate the RSA key from source into slot. Return 1 on success or
+ * zero. */
+s32 func_L39_004C2978(s32 *slot, s32 source) {
+    s32 key = func_L39_004EAB38(source);
+    if (key == 0) {
         func_L39_004BC6C8(0x14, 0xD7, 0x804, 0, 0);
         return 0;
     }
-    if (*arg0 != 0) {
-        func_L39_004EA410(*arg0);
+    if (*slot != 0) {
+        func_L39_004EA410(*slot);
     }
-    *arg0 = p;
+    *slot = key;
     return 1;
 }
 /* localdecomp:end func_L39_004C2978 */
@@ -271,6 +280,8 @@ extern s32 func_L39_004CBF70(s32 *);
 extern s32 func_L39_004EA5A8(void *);
 extern s32 func_L39_004DD2D8(void *);
 
+/* ssl3_ctx_ctrl: Process certificate and temporary key controls on ctx using cmd, larg and parg.
+ * Return the command result. */
 long func_L39_004C29F0(CTX_004C29F0 *ctx, s32 cmd, long larg, void *parg) {
     CERT_004C29F0 *cert;
     long i;
@@ -382,8 +393,10 @@ extern s32 D_L39_004C4130[];
 extern void func_0011E788(void *, s32, s32, void *);
 extern void *func_L39_004E0D60(void *, void *, s32, s32, void *);
 
-SSL_CIPHER_004C2C10 *func_L39_004C2C10(const u8 *p) {
-    SSL_CIPHER_004C2C10 c, *cp = &c, **cpp;
+/* ssl3_get_cipher_by_char: Look up the two bytes at bytes in the sorted SSLv3 cipher index.
+ * Return a valid match or null. */
+SSL_CIPHER_004C2C10 *func_L39_004C2C10(const u8 *bytes) {
+    SSL_CIPHER_004C2C10 lookup, *probe = &lookup, **cpp;
     u64 id;
     s32 i;
 
@@ -394,9 +407,9 @@ SSL_CIPHER_004C2C10 *func_L39_004C2C10(const u8 *p) {
         }
         func_0011E788(D_L39_00443710, 0x23, 4, D_L39_004C4130);
     }
-    id = 0x03000000L | ((u64)p[0] << 8) | (u64)p[1];
-    c.id = id;
-    cpp = func_L39_004E0D60(&cp, D_L39_00443710, 0x23, 4, D_L39_004C4130);
+    id = 0x03000000L | ((u64)bytes[0] << 8) | (u64)bytes[1];
+    lookup.id = id;
+    cpp = func_L39_004E0D60(&probe, D_L39_00443710, 0x23, 4, D_L39_004C4130);
     if (cpp == 0 || !(*cpp)->valid) {
         return 0;
     }
@@ -407,17 +420,18 @@ SSL_CIPHER_004C2C10 *func_L39_004C2C10(const u8 *p) {
 /* localdecomp:start func_L39_004C2D18 */
 typedef struct {
     u8 pad0[8];
-    s64 f8;
-} S_004C2D18;
+    s64 id;
+} Ssl3PutCipherView_004C2D18;
 
-s32 func_L39_004C2D18(S_004C2D18 *a, u8 *out) {
+/* ssl3_put_cipher: Encode cipher into out if supplied. Return 2 or zero for a non-SSLv3 ID. */
+s32 func_L39_004C2D18(Ssl3PutCipherView_004C2D18 *cipher, u8 *out) {
     if (out != 0) {
-        s64 v = a->f8;
-        if ((v & 0xFF000000) != 0x3000000) {
+        s64 id = cipher->id;
+        if ((id & 0xFF000000) != 0x3000000) {
             return 0;
         }
-        out[1] = v;
-        out[0] = v >> 8;
+        out[1] = id;
+        out[0] = id >> 8;
     }
     return 2;
 }
@@ -429,50 +443,52 @@ LINKER_REMNANT("asm/levels", func_L39_004C2D58);
 typedef struct {
     u8 pad0[0x10C];
     s32 alert_dispatch;
-} S3_004C2D60;
+} Ssl3ShutdownView_004C2D60;
 typedef struct {
     u8 pad0[0x2C];
     s32 shutdown;
     s32 state;
     u8 pad34[0x20];
-    S3_004C2D60 *s3;
-} S_004C2D60;
+    Ssl3ShutdownView_004C2D60 *s3;
+} Ssl3ShutdownView2_004C2D60;
 
 extern s32 func_L39_004C3E28(void *, s32, s32, s32);
 extern s32 func_L39_004C9F50(void *, s32, s32);
 extern s32 func_L39_004CA000(void *);
 extern s32 func_L39_004C9678(void *, s32, void *, s32);
 
-s32 func_L39_004C2D60(S_004C2D60 *s) {
+/* ssl3_shutdown: Send and receive close notifications for ssl as configured. Return 1 when done,
+ * zero while incomplete or an I/O error. */
+s32 func_L39_004C2D60(Ssl3ShutdownView2_004C2D60 *ssl) {
     s32 ret;
 
-    if ((func_L39_004C3E28(s, 0x20, 0, 0) & 0x20000)
-        || (s->state == 0x4000 && (func_L39_004C3E28(s, 0x20, 0, 0) & 0x40000))) {
-        s->shutdown = 3;
+    if ((func_L39_004C3E28(ssl, 0x20, 0, 0) & 0x20000)
+        || (ssl->state == 0x4000 && (func_L39_004C3E28(ssl, 0x20, 0, 0) & 0x40000))) {
+        ssl->shutdown = 3;
         return 1;
     }
-    if (!(s->shutdown & 1)) {
-        s->shutdown |= 1;
-        ret = func_L39_004C9F50(s, 1, 0);
+    if (!(ssl->shutdown & 1)) {
+        ssl->shutdown |= 1;
+        ret = func_L39_004C9F50(ssl, 1, 0);
         if (ret <= 0) {
             return ret;
         }
-    } else if (s->s3->alert_dispatch) {
-        ret = func_L39_004CA000(s);
+    } else if (ssl->s3->alert_dispatch) {
+        ret = func_L39_004CA000(ssl);
         if (ret <= 0) {
             return ret;
         }
     }
-    if ((s->shutdown & 1) && (func_L39_004C3E28(s, 0x20, 0, 0) & 0x40000)) {
+    if ((ssl->shutdown & 1) && (func_L39_004C3E28(ssl, 0x20, 0, 0) & 0x40000)) {
         return 1;
     }
-    if (!(s->shutdown & 2)) {
-        ret = func_L39_004C9678(s, 0, 0, 0);
+    if (!(ssl->shutdown & 2)) {
+        ret = func_L39_004C9678(ssl, 0, 0, 0);
         if (ret <= 0) {
             return ret;
         }
     }
-    if (s->shutdown == 3 && !s->s3->alert_dispatch) {
+    if (ssl->shutdown == 3 && !ssl->s3->alert_dispatch) {
         return 1;
     }
     return 0;
@@ -485,54 +501,56 @@ typedef struct {
     s32 delay_buf_pop_ret;
     u8 padC[0x114 - 0xC];
     s32 renegotiate;
-} S3_004C2EA8;
+} Ssl3WriteView_004C2EA8;
 typedef struct {
     u8 pad0[0x10];
     void *wbio;
     void *bbio;
     s32 rwstate;
     u8 pad1C[0x54 - 0x1C];
-    S3_004C2EA8 *s3;
-} S_004C2EA8;
+    Ssl3WriteView_004C2EA8 *s3;
+} Ssl3WriteView2_004C2EA8;
 
 extern s32 *func_0011A6E0(void);
 extern s32 func_L39_004C31D8(void *);
 extern s32 func_L39_004C91C0(void *, s32, const void *, s32);
 extern s64 func_L39_004DAE48(void *, s32, s32, void *);
 
-s32 func_L39_004C2EA8(S_004C2EA8 *s, const void *buf, s32 len) {
+/* ssl3_write: Write len bytes of application data from buf through ssl, flushing delayed
+ * handshake output. Return bytes written or an I/O status. */
+s32 func_L39_004C2EA8(Ssl3WriteView2_004C2EA8 *ssl, const void *buf, s32 len) {
     s32 ret, n;
 
     *func_0011A6E0() = 0;
-    if (s->s3->renegotiate) {
-        func_L39_004C31D8(s);
+    if (ssl->s3->renegotiate) {
+        func_L39_004C31D8(ssl);
     }
-    if ((s->s3->flags & 4) && s->wbio == s->bbio) {
-        if (s->s3->delay_buf_pop_ret == 0) {
-            ret = func_L39_004C91C0(s, 0x17, buf, len);
+    if ((ssl->s3->flags & 4) && ssl->wbio == ssl->bbio) {
+        if (ssl->s3->delay_buf_pop_ret == 0) {
+            ret = func_L39_004C91C0(ssl, 0x17, buf, len);
             if (ret <= 0) {
                 return ret;
             }
-            s->s3->delay_buf_pop_ret = ret;
+            ssl->s3->delay_buf_pop_ret = ret;
         }
     flush:
-        s->rwstate = 2;
-        n = func_L39_004DAE48(s->wbio, 0xB, 0, 0);
+        ssl->rwstate = 2;
+        n = func_L39_004DAE48(ssl->wbio, 0xB, 0, 0);
         if (n <= 0) {
             return n;
         }
-        s->rwstate = 1;
-        func_L39_004C4E68(s);
-        s->s3->flags &= ~4;
-        ret = s->s3->delay_buf_pop_ret;
-        s->s3->delay_buf_pop_ret = 0;
+        ssl->rwstate = 1;
+        func_L39_004C4E68(ssl);
+        ssl->s3->flags &= ~4;
+        ret = ssl->s3->delay_buf_pop_ret;
+        ssl->s3->delay_buf_pop_ret = 0;
     } else {
-        ret = func_L39_004C91C0(s, 0x17, buf, len);
+        ret = func_L39_004C91C0(ssl, 0x17, buf, len);
         if (ret <= 0) {
             return ret;
         }
-        if ((s->s3->flags & 4) && s->wbio == s->bbio) {
-            s->s3->delay_buf_pop_ret = ret;
+        if ((ssl->s3->flags & 4) && ssl->wbio == ssl->bbio) {
+            ssl->s3->delay_buf_pop_ret = ret;
             goto flush;
         }
     }
@@ -546,36 +564,38 @@ typedef struct {
     s32 renegotiate;
     u8 pad118[8];
     s32 in_read_app_data;
-} S3_004C3000;
+} Ssl3ReadView_004C3000;
 typedef struct {
     u8 pad0[0x1C];
     s32 in_handshake;
     u8 pad20[0x54 - 0x20];
-    S3_004C3000 *s3;
-} S_004C3000;
+    Ssl3ReadView_004C3000 *s3;
+} Ssl3ReadView2_004C3000;
 
 extern s32 *func_0011A6E0(void);
 extern s32 func_L39_004C31D8(void *);
 extern s32 func_L39_004C9678(void *, s32, void *, s32);
 extern long func_L39_004DE0F0(void);
 
-s32 func_L39_004C3000(S_004C3000 *s, void *buf, s32 len) {
+/* ssl3_read: Read up to len application bytes into buf from ssl. Retry across renegotiation and
+ * return the count or I/O status. */
+s32 func_L39_004C3000(Ssl3ReadView2_004C3000 *ssl, void *buf, s32 len) {
     s32 ret;
 
     *func_0011A6E0() = 0;
-    if (s->s3->renegotiate) {
-        func_L39_004C31D8(s);
+    if (ssl->s3->renegotiate) {
+        func_L39_004C31D8(ssl);
     }
-    s->s3->in_read_app_data = 1;
-    ret = func_L39_004C9678(s, 0x17, buf, len);
-    if (ret == -1 && s->s3->in_read_app_data == 0) {
+    ssl->s3->in_read_app_data = 1;
+    ret = func_L39_004C9678(ssl, 0x17, buf, len);
+    if (ret == -1 && ssl->s3->in_read_app_data == 0) {
         func_L39_004DE0F0();
-        s->s3->in_read_app_data = 0;
-        s->in_handshake++;
-        ret = func_L39_004C9678(s, 0x17, buf, len);
-        s->in_handshake--;
+        ssl->s3->in_read_app_data = 0;
+        ssl->in_handshake++;
+        ret = func_L39_004C9678(ssl, 0x17, buf, len);
+        ssl->in_handshake--;
     } else {
-        s->s3->in_read_app_data = 0;
+        ssl->s3->in_read_app_data = 0;
     }
     return ret;
 }
@@ -587,35 +607,37 @@ typedef struct {
     u32 length;
     s32 off;
     u8 *data;
-} R_004C30E0;
+} Ssl3PeekView_004C30E0;
 typedef struct {
     u8 pad0[0xB4];
-    R_004C30E0 rrec;
-} S3_004C30E0;
+    Ssl3PeekView_004C30E0 rrec;
+} Ssl3PeekView2_004C30E0;
 typedef struct {
     u8 pad0[0x54];
-    S3_004C30E0 *s3;
-} S_004C30E0;
+    Ssl3PeekView2_004C30E0 *s3;
+} Ssl3PeekView3_004C30E0;
 
 extern void *func_0011D380(void *, const void *, unsigned int);
 
-s32 func_L39_004C30E0(S_004C30E0 *s, u8 *buf, u32 len) {
-    R_004C30E0 *rr = &s->s3->rrec;
+/* ssl3_peek: Copy up to len application bytes from ssl to buf without consuming them. Return the
+ * count or read status. */
+s32 func_L39_004C30E0(Ssl3PeekView3_004C30E0 *ssl, u8 *buf, u32 len) {
+    Ssl3PeekView_004C30E0 *record = &ssl->s3->rrec;
     u32 n;
 
-    if (rr->length == 0 || rr->type != 0x17) {
-        n = func_L39_004C3000((void *)s, buf, 1);
+    if (record->length == 0 || record->type != 0x17) {
+        n = func_L39_004C3000((void *)ssl, buf, 1);
         if ((s32)n <= 0) {
             return n;
         }
-        rr->length++;
-        rr->off--;
+        record->length++;
+        record->off--;
     }
     n = len;
-    if (rr->length < n) {
-        n = rr->length;
+    if (record->length < n) {
+        n = record->length;
     }
-    func_0011D380(buf, rr->data + rr->off, n);
+    func_0011D380(buf, record->data + record->off, n);
     return n;
 }
 /* localdecomp:end func_L39_004C30E0 */

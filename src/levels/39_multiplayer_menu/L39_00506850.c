@@ -1,8 +1,10 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_00506850 */
-s32 func_L39_00506850(void *arg0, s32 *arg1) {
-    *arg1 = *(s32 *)((u8 *)arg0 + 0x74);
+/* cipher_session_block_size: Stores the block size of the session (the word at +0x74) in *arg1 and returns 0.
+ * Parameters: arg0 the session, arg1 the output. */
+s32 func_L39_00506850(void *session, s32 *out) {
+    *out = *(s32 *)((u8 *)session + 0x74);
     return 0;
 }
 /* localdecomp:end func_L39_00506850 */

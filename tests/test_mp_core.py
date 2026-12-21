@@ -149,13 +149,14 @@ class MultiplayerCore(unittest.TestCase):
             for case in ("mp_receive", "mp_room", "mp_queue", "mp_lock", "mp_message", "mp_entries"):
                 with self.subTest(case=case):
                     exe = Path(tmp) / (case + ".exe" if os.name == "nt" else case)
-                    # The allocator registration routine is in the DME transport unit, and the
-                    # entry list code shares its file with the key routines: discard the
-                    # independent code and its PS2-only dependencies.
-                    link = []
-                    if case in ("mp_queue", "mp_entries"):
-                        strip = "-Wl,-dead_strip" if sys.platform == "darwin" else "-Wl,--gc-sections"
-                        link = ["-ffunction-sections", "-fdata-sections", strip]
+                    # Each subsystem file also defines functions with PS2-only dependencies.
+                    # Link only what this host test exercises.
+                    strip = "-Wl,-dead_strip" if sys.platform == "darwin" else "-Wl,--gc-sections"
+                    link = ["-ffunction-sections", "-fdata-sections", strip]
+                    if case == "mp_room" and sys.platform == "darwin":
+                        # Mach-O needs a segment as well as a section for the
+                        # two PS2 .sdata externs in this host-only test.
+                        link.append('-Dsection(x)=section("__DATA,__sdata")')
                     subprocess.run([CC, *link, "-std=c99", "-O2", "-DM2CTX", "-iquote", "include",
                                     "-iquote", ".", f"tests/{case}.c", "-o", str(exe)], cwd=ROOT, check=True)
                     subprocess.run([str(exe)], check=True)

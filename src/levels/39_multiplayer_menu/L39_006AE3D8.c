@@ -14,174 +14,177 @@ typedef struct {
 /* localdecomp:start func_L39_006AE3D8 */
 typedef struct {
     u8 pad0[0x1C4];
-    s32 f1C4;
+    s32 pressed;
     u8 pad1C8[0x558 - 0x1C8];
-    u8 f558;
+    u8 connected;
     u8 pad559[0x5C0 - 0x559];
-} PAD_006AE3D8;
+} LocalPlayersPressedData;
 typedef struct {
     u8 pad0[0x50];
-    u8 f50_0 : 6;
-    u8 f50_6 : 1;
-    u8 f50_7 : 1;
+    u8 flags : 6;
+    u8 hasSkin18 : 1;
+    u8 hasSkin21 : 1;
     u8 pad51[0x1F0 - 0x51];
-} P_006AE3D8;
+} LocalPlayersFlagsData;
 typedef struct {
     u8 names[8][16];
     u8 pad80[0x40];
-    u16 fC0[8];
-    u16 fD0[8];
+    u16 skins[8];
+    u16 teams[8];
     u8 padE0[0x180 - 0xE0];
-    s32 f180;
+    s32 mode;
     u8 pad184[0x19D - 0x184];
-    s8 f19D;
-} G_006AE3D8;
+    s8 teamPlay;
+} LocalPlayersSkinsData;
 typedef struct {
     u8 pad0[0x2A8];
-    s32 f2A8[4];
-    s32 f2B8[8];
-    u8 f2D8[4];
+    s32 padPorts[4];
+    s32 playersByPort[8];
+    u8 active[4];
     u8 names[4][0x20];
-    s32 f35C[4];
-    s32 f36C[4];
-    s32 f37C[4];
-    s32 f38C;
-    s32 f390;
-    s32 f394;
-} O_006AE3D8;
-extern PAD_006AE3D8 D_00225780[];
-extern PAD_006AE3D8 *D_L39_00241170[4] __attribute__((section(".sdata")));
+    s32 skins[4];
+    s32 teams[4];
+    s32 profiles[4];
+    s32 skinCount;
+    s32 teamCount;
+    s32 profileCount;
+} LocalPlayersScreen;
+extern LocalPlayersPressedData D_00225780[];
+extern LocalPlayersPressedData *D_L39_00241170[4] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_00241640, 16");
-extern G_006AE3D8 *D_L39_00241640;
+extern LocalPlayersSkinsData *D_L39_00241640;
 __asm__(".extern D_L39_00241120, 16");
 extern s32 *D_L39_00241120;
-extern G_006AE3D8 *D_001D5F30_sda;
-extern P_006AE3D8 D_001FC6B0_006AE3D8[];
-extern void func_L39_006AE8F8_006AE3D8(O_006AE3D8 *, s32, s32);
+extern LocalPlayersSkinsData *D_001D5F30_sda;
+extern LocalPlayersFlagsData D_001FC6B0_006AE3D8[];
+extern void func_L39_006AE8F8_006AE3D8(LocalPlayersScreen *, s32, s32);
 extern void func_001206F4(u8 *, u8 *);
 extern void func_L39_0059A660(s32, s32);
 
-void func_L39_006AE3D8(O_006AE3D8 *self) {
-    s32 i;
-    s32 j;
-    s32 k;
-    s32 n;
-    s32 m;
-    s32 q;
+/* mp_local_players_poll_pads: (screen) Process joins, departures and team, skin and profile
+ * edits. Compact active players into match slots. */
+void func_L39_006AE3D8(LocalPlayersScreen *screen) {
+    s32 player;
+    s32 port;
+    s32 slot;
+    s32 profileIndex;
+    s32 entry;
+    s32 matchSlot;
     s32 count = 0;
 
-    for (i = 0; i < 4; i++) {
-        if (self->f2D8[i]) {
-            PAD_006AE3D8 *pad = &D_00225780[self->f2A8[i]];
+    for (player = 0; player < 4; player++) {
+        if (screen->active[player]) {
+            LocalPlayersPressedData *pad = &D_00225780[screen->padPorts[player]];
             count++;
-            if ((pad->f1C4 & 0x10) || !pad->f558) {
-                self->f2D8[i] = 0;
+            if ((pad->pressed & 0x10) || !pad->connected) {
+                screen->active[player] = 0;
                 count--;
-                self->f2B8[self->f2A8[i]] = -1;
-                self->f2A8[i] = -1;
-            } else if (pad->f1C4 & 1) {
-                s32 b7 = 0;
-                s32 b6 = 0;
-                if (self->f37C[i] >= 0) {
-                    b6 = D_001FC6B0_006AE3D8[self->f37C[i]].f50_6;
-                    b7 = D_001FC6B0_006AE3D8[self->f37C[i]].f50_7;
+                screen->playersByPort[screen->padPorts[player]] = -1;
+                screen->padPorts[player] = -1;
+            } else if (pad->pressed & 1) {
+                s32 hasSkin21 = 0;
+                s32 hasSkin18 = 0;
+                if (screen->profiles[player] >= 0) {
+                    hasSkin18 = D_001FC6B0_006AE3D8[screen->profiles[player]].hasSkin18;
+                    hasSkin21 = D_001FC6B0_006AE3D8[screen->profiles[player]].hasSkin21;
                 }
-                self->f35C[i]--;
-                if (!b6 && self->f35C[i] == 0x12) {
-                    self->f35C[i]--;
+                screen->skins[player]--;
+                /* Skins 18 and 21 require separate unlocks in the selected profile. */
+                if (!hasSkin18 && screen->skins[player] == 0x12) {
+                    screen->skins[player]--;
                 }
-                if (self->f35C[i] < 0) {
-                    if (b7) {
-                        self->f35C[i] = self->f38C - 1;
+                if (screen->skins[player] < 0) {
+                    if (hasSkin21) {
+                        screen->skins[player] = screen->skinCount - 1;
                     } else {
-                        self->f35C[i] = self->f38C - 2;
+                        screen->skins[player] = screen->skinCount - 2;
                     }
                 }
-            } else if (pad->f1C4 & 2) {
-                s32 b7 = 0;
-                s32 b6 = 0;
-                if (self->f37C[i] >= 0) {
-                    b6 = D_001FC6B0_006AE3D8[self->f37C[i]].f50_6;
-                    b7 = D_001FC6B0_006AE3D8[self->f37C[i]].f50_7;
+            } else if (pad->pressed & 2) {
+                s32 hasSkin21 = 0;
+                s32 hasSkin18 = 0;
+                if (screen->profiles[player] >= 0) {
+                    hasSkin18 = D_001FC6B0_006AE3D8[screen->profiles[player]].hasSkin18;
+                    hasSkin21 = D_001FC6B0_006AE3D8[screen->profiles[player]].hasSkin21;
                 }
-                self->f35C[i]++;
-                if (!b6 && self->f35C[i] == 0x12) {
-                    self->f35C[i]++;
+                screen->skins[player]++;
+                if (!hasSkin18 && screen->skins[player] == 0x12) {
+                    screen->skins[player]++;
                 }
-                if (!b7 && self->f35C[i] == 0x15) {
-                    self->f35C[i] = 0x16;
+                if (!hasSkin21 && screen->skins[player] == 0x15) {
+                    screen->skins[player] = 0x16;
                 }
-                if (self->f35C[i] >= self->f38C) {
-                    self->f35C[i] = 0;
+                if (screen->skins[player] >= screen->skinCount) {
+                    screen->skins[player] = 0;
                 }
-            } else if (pad->f1C4 & 4) {
-                if (D_L39_00241640->f180 != 2 || D_L39_00241640->f19D != 0) {
-                    self->f36C[i]--;
-                    if (self->f36C[i] < 0) {
-                        self->f36C[i] = self->f390 - 1;
+            } else if (pad->pressed & 4) {
+                if (D_L39_00241640->mode != 2 || D_L39_00241640->teamPlay != 0) {
+                    screen->teams[player]--;
+                    if (screen->teams[player] < 0) {
+                        screen->teams[player] = screen->teamCount - 1;
                     }
                 }
-            } else if (pad->f1C4 & 8) {
-                if (D_L39_00241640->f180 != 2 || D_L39_00241640->f19D != 0) {
-                    self->f36C[i]++;
-                    if (self->f36C[i] >= self->f390) {
-                        self->f36C[i] = 0;
+            } else if (pad->pressed & 8) {
+                if (D_L39_00241640->mode != 2 || D_L39_00241640->teamPlay != 0) {
+                    screen->teams[player]++;
+                    if (screen->teams[player] >= screen->teamCount) {
+                        screen->teams[player] = 0;
                     }
                 }
-            } else if (pad->f1C4 & 0x8000) {
-                self->f37C[i]--;
-                if (self->f37C[i] < -1) {
-                    self->f37C[i] = self->f394 - 1;
+            } else if (pad->pressed & 0x8000) {
+                screen->profiles[player]--;
+                if (screen->profiles[player] < -1) {
+                    screen->profiles[player] = screen->profileCount - 1;
                 }
-                func_L39_006AE8F8_006AE3D8(self, 0, i);
-            } else if (pad->f1C4 & 0x2000) {
-                self->f37C[i]++;
-                if (self->f37C[i] >= self->f394) {
-                    self->f37C[i] = -1;
+                func_L39_006AE8F8_006AE3D8(screen, 0, player);
+            } else if (pad->pressed & 0x2000) {
+                screen->profiles[player]++;
+                if (screen->profiles[player] >= screen->profileCount) {
+                    screen->profiles[player] = -1;
                 }
-                func_L39_006AE8F8_006AE3D8(self, 0, i);
+                func_L39_006AE8F8_006AE3D8(screen, 0, player);
             }
         }
     }
     if (count < 4) {
-        for (j = 0; j < 8; j++) {
-            if (self->f2B8[j] < 0) {
-                PAD_006AE3D8 *pad = &D_00225780[j];
-                if (pad->f558 && (pad->f1C4 & 0x20)) {
-                    for (k = 0; k < 4; k++) {
-                        if (!self->f2D8[k]) {
+        for (port = 0; port < 8; port++) {
+            if (screen->playersByPort[port] < 0) {
+                LocalPlayersPressedData *pad = &D_00225780[port];
+                if (pad->connected && (pad->pressed & 0x20)) {
+                    for (slot = 0; slot < 4; slot++) {
+                        if (!screen->active[slot]) {
                             break;
                         }
                     }
-                    self->f2D8[k] = 1;
-                    self->f2A8[k] = j;
-                    self->f2B8[j] = k;
+                    screen->active[slot] = 1;
+                    screen->padPorts[slot] = port;
+                    screen->playersByPort[port] = slot;
                     count++;
                 }
             }
         }
     }
-    n = 0;
-    for (m = 0; m < 4; m++) {
-        if (self->f2D8[m]) {
-            G_006AE3D8 *g = D_001D5F30_sda;
-            D_L39_00241170[n] = &D_00225780[self->f2A8[m]];
-            g->fC0[n] = self->f35C[m];
-            g->fD0[n] = self->f36C[m];
-            func_001206F4(g->names[n], self->names[m]);
-            if (self->f37C[m] >= 0) {
-                func_L39_0059A660(self->f37C[m], m);
+    profileIndex = 0;
+    for (entry = 0; entry < 4; entry++) {
+        if (screen->active[entry]) {
+            LocalPlayersSkinsData *network = D_001D5F30_sda;
+            D_L39_00241170[profileIndex] = &D_00225780[screen->padPorts[entry]];
+            network->skins[profileIndex] = screen->skins[entry];
+            network->teams[profileIndex] = screen->teams[entry];
+            func_001206F4(network->names[profileIndex], screen->names[entry]);
+            if (screen->profiles[entry] >= 0) {
+                func_L39_0059A660(screen->profiles[entry], entry);
             }
-            n++;
+            profileIndex++;
         }
     }
-    for (q = n; q < 8; q++) {
-        if (q < 4) {
-            D_L39_00241170[q] = 0;
+    for (matchSlot = profileIndex; matchSlot < 8; matchSlot++) {
+        if (matchSlot < 4) {
+            D_L39_00241170[matchSlot] = 0;
         }
-        D_L39_00241640->fC0[q] = 0;
-        D_L39_00241640->fD0[q] = 0;
-        D_L39_00241640->names[q][0] = 0;
+        D_L39_00241640->skins[matchSlot] = 0;
+        D_L39_00241640->teams[matchSlot] = 0;
+        D_L39_00241640->names[matchSlot][0] = 0;
     }
     *D_L39_00241120 = count;
 }
@@ -189,28 +192,28 @@ void func_L39_006AE3D8(O_006AE3D8 *self) {
 
 /* localdecomp:start func_L39_006AE8F8 */
 typedef struct {
-    s32 f0;
+    s32 skin;
     u8 pad4[0x1D - 4];
     u8 name[0xEC - 0x1D];
-    u8 fEC;
+    u8 occupied;
     u8 padED[0x1F0 - 0xED];
-} P_006AE8F8;
+} LocalPlayersSkinData;
 typedef struct {
-    s32 v[4];
-} U_006AE8F8;
+    s32 suffixes[4];
+} LocalPlayersSuffixesRef;
 typedef struct {
     u8 pad0[0x2D8];
-    u8 f2D8[4];
+    u8 active[4];
     u8 names[4][0x20];
-    s32 f35C[4];
+    s32 skins[4];
     u8 pad36C[0x10];
-    s32 f37C[4];
+    s32 profiles[4];
     u8 pad38C[8];
-    s32 f394;
-} O_006AE8F8;
-extern P_006AE8F8 D_001FC6B0[];
+    s32 profileCount;
+} LocalPlayersScreen9;
+extern LocalPlayersSkinData D_001FC6B0[];
 extern u8 D_L39_00248BB0[];
-extern U_006AE8F8 D_L39_00248BB8;
+extern LocalPlayersSuffixesRef D_L39_00248BB8;
 extern u8 D_L39_00248BC8[];
 extern u8 *func_00381FF0(s32);
 extern s32 func_00120048(u8 *, u8 *, ...);
@@ -218,75 +221,78 @@ extern u32 func_00120884(u8 *);
 extern void func_00120D28(u8 *, u8 *, s32);
 extern s32 func_001205B0(u8 *, u8 *);
 
-void func_L39_006AE8F8(O_006AE8F8 *self, s32 all, s32 idx) {
-    u8 buf[32];
-    s32 count = -1;
+/* mp_local_players_load_profiles: (screen, all, player) Enumerate saved profiles or update one
+ * player. Add a suffix when another local player uses the same name. */
+void func_L39_006AE8F8(LocalPlayersScreen9 *screen, s32 all, s32 player) {
+    u8 candidate[32];
+    s32 profileIndex = -1;
     s32 i;
-    s32 k;
-    s32 n;
-    s32 m;
+    s32 profileSlot;
+    s32 suffix;
+    s32 other;
     s32 j;
 
     if (all) {
         for (i = 0; i < 4; i++) {
-            if (self->f2D8[i] && self->f37C[i] == -1) {
-                func_00120048(self->names[i], D_L39_00248BB0, func_00381FF0(0x1424), i + 1);
-                self->f35C[i] = 0;
+            if (screen->active[i] && screen->profiles[i] == -1) {
+                func_00120048(screen->names[i], D_L39_00248BB0, func_00381FF0(0x1424), i + 1);
+                screen->skins[i] = 0;
             }
         }
         for (j = 0; j < 8; j++) {
-            if (D_001FC6B0[j].fEC) {
-                count++;
+            /* Only occupied profile slots contribute a name to the selector. */
+            if (D_001FC6B0[j].occupied) {
+                profileIndex++;
             }
         }
-        self->f394 = count + 1;
+        screen->profileCount = profileIndex + 1;
     }
-    if (idx != -1) {
-        if (self->f37C[idx] == -1) {
-            func_00120048(self->names[idx], D_L39_00248BB0, func_00381FF0(0x1424), idx + 1);
-            self->f35C[idx] = 0;
+    if (player != -1) {
+        if (screen->profiles[player] == -1) {
+            func_00120048(screen->names[player], D_L39_00248BB0, func_00381FF0(0x1424), player + 1);
+            screen->skins[player] = 0;
         } else {
-            for (k = 0; k < 8; k++) {
-                if (D_001FC6B0[k].fEC) {
-                    U_006AE8F8 used = D_L39_00248BB8;
-                    count++;
-                    for (n = 3; n >= 0; n--) {
-                        if (n > 0) {
-                            if (func_00120884(D_001FC6B0[k].name) >= 14) {
-                                func_00120D28(buf, D_001FC6B0[k].name, 16);
-                                func_00120048(buf + 13, D_L39_00248BC8, n + 1);
+            for (profileSlot = 0; profileSlot < 8; profileSlot++) {
+                if (D_001FC6B0[profileSlot].occupied) {
+                    LocalPlayersSuffixesRef used = D_L39_00248BB8;
+                    profileIndex++;
+                    for (suffix = 3; suffix >= 0; suffix--) {
+                        if (suffix > 0) {
+                            if (func_00120884(D_001FC6B0[profileSlot].name) >= 14) {
+                                func_00120D28(candidate, D_001FC6B0[profileSlot].name, 16);
+                                func_00120048(candidate + 13, D_L39_00248BC8, suffix + 1);
                             } else {
-                                func_00120048(buf, D_L39_00248BB0, D_001FC6B0[k].name, n + 1);
+                                func_00120048(candidate, D_L39_00248BB0, D_001FC6B0[profileSlot].name, suffix + 1);
                             }
                         } else {
-                            func_00120D28(buf, D_001FC6B0[k].name, 16);
+                            func_00120D28(candidate, D_001FC6B0[profileSlot].name, 16);
                         }
-                        buf[15] = 0;
-                        for (m = 0; m < 4; m++) {
-                            if (func_001205B0(buf, self->names[m]) == 0) {
-                                used.v[n] = 0;
-                                m = 4;
+                        candidate[15] = 0;
+                        for (other = 0; other < 4; other++) {
+                            if (func_001205B0(candidate, screen->names[other]) == 0) {
+                                used.suffixes[suffix] = 0;
+                                other = 4;
                             }
                         }
                     }
-                    if (self->f2D8[idx] && self->f37C[idx] == count) {
-                        for (m = 0; m < 4; m++) {
-                            if (used.v[m]) {
-                                if (m > 0) {
-                                    if (func_00120884(D_001FC6B0[k].name) >= 14) {
-                                        func_00120D28(self->names[idx], D_001FC6B0[k].name, 16);
-                                        func_00120048(self->names[idx] + 13, D_L39_00248BC8, m + 1);
+                    if (screen->active[player] && screen->profiles[player] == profileIndex) {
+                        for (other = 0; other < 4; other++) {
+                            if (used.suffixes[other]) {
+                                if (other > 0) {
+                                    if (func_00120884(D_001FC6B0[profileSlot].name) >= 14) {
+                                        func_00120D28(screen->names[player], D_001FC6B0[profileSlot].name, 16);
+                                        func_00120048(screen->names[player] + 13, D_L39_00248BC8, other + 1);
                                     } else {
-                                        func_00120048(self->names[idx], D_L39_00248BB0, D_001FC6B0[k].name, m + 1);
+                                        func_00120048(screen->names[player], D_L39_00248BB0, D_001FC6B0[profileSlot].name, other + 1);
                                     }
                                 } else {
-                                    func_00120D28(self->names[idx], D_001FC6B0[k].name, 16);
+                                    func_00120D28(screen->names[player], D_001FC6B0[profileSlot].name, 16);
                                 }
                                 break;
                             }
                         }
-                        self->names[idx][15] = 0;
-                        self->f35C[idx] = D_001FC6B0[k].f0;
+                        screen->names[player][15] = 0;
+                        screen->skins[player] = D_001FC6B0[profileSlot].skin;
                     }
                 }
             }
@@ -299,70 +305,74 @@ void func_L39_006AE8F8(O_006AE8F8 *self, s32 all, s32 idx) {
 __asm__(".extern D_L39_00241640, 16");
 typedef struct {
     u8 pad0[0x20];
-    void (*f20)(void *, s32, s32);
-    void (*f24)(void *, void *);
+    void (*changeState)(void *, s32, s32);
+    void (*setText)(void *, void *);
     u8 pad28[0x50 - 0x28];
-    void (*f50)(void *, u32);
-} VT_006AED18;
+    void (*setColor)(void *, u32);
+} LocalPlayersWidgetMethods;
 typedef struct {
     u8 pad0[0x60];
-    VT_006AED18 *vt;
-} OBJ_006AED18;
+    LocalPlayersWidgetMethods *methods;
+} LocalPlayersWidget;
 typedef struct {
     u8 pad0[0x130];
-    OBJ_006AED18 *objs[4][4];
+    LocalPlayersWidget *objs[4][4];
     u8 pad170[0x2D8 - 0x170];
-    u8 enabled[4];
+    u8 active[4];
     u8 names[4][0x20];
-    s32 f35C[4];
-    s32 f36C[4];
-} SELF_006AED18;
+    s32 skins[4];
+    s32 teams[4];
+} LocalPlayersActiveData;
 extern s32 D_L39_004B14C0[];
 extern u32 func_L39_0066C788(s32);
 
-void func_L39_006AED18(void *arg0) {
-    SELF_006AED18 *self = arg0;
+/* mp_local_players_refresh_rows: (page) Update names, skin captions and colors and hide unused
+ * player rows. */
+void func_L39_006AED18(void *page) {
+    LocalPlayersActiveData *screen = page;
     s32 i;
-    OBJ_006AED18 **objs;
-    u8 *en;
-    OBJ_006AED18 *obj;
+    LocalPlayersWidget **items;
+    u8 *enabled;
+    LocalPlayersWidget *widget;
 
     if (D_L39_00241640 == 0) {
         return;
     }
     i = 0;
-    en = self->enabled;
-    objs = self->objs[0];
+    enabled = screen->active;
+    items = screen->objs[0];
     for (; i < 4; i++) {
-        if (en[i] != 0) {
-            objs[0]->vt->f24(objs[0], self->names[i]);
-            objs[0]->vt->f20(objs[0], 1, 0);
-            objs[8]->vt->f20(objs[8], 1, 0);
-            objs[4]->vt->f20(objs[4], 1, 0);
-            objs[12]->vt->f20(objs[12], 1, 0);
-            obj = objs[8];
-            obj->vt->f50(objs[8], func_L39_0066C788(self->f36C[i]));
-            objs[4]->vt->f50(objs[4], 0x8066CCFF);
-            obj = objs[12];
-            obj->vt->f24(objs[12], func_00381FF0(D_L39_004B14C0[self->f35C[i]]));
+        if (enabled[i] != 0) {
+            items[0]->methods->setText(items[0], screen->names[i]);
+            items[0]->methods->changeState(items[0], 1, 0);
+            items[8]->methods->changeState(items[8], 1, 0);
+            items[4]->methods->changeState(items[4], 1, 0);
+            items[12]->methods->changeState(items[12], 1, 0);
+            widget = items[8];
+            widget->methods->setColor(items[8], func_L39_0066C788(screen->teams[i]));
+            items[4]->methods->setColor(items[4], 0x8066CCFF);
+            widget = items[12];
+            widget->methods->setText(items[12], func_00381FF0(D_L39_004B14C0[screen->skins[i]]));
         } else {
-            objs[0]->vt->f20(objs[0], 1, 0);
-            obj = objs[0];
-            obj->vt->f24(objs[0], func_00381FF0(0xFF3));
-            objs[8]->vt->f20(objs[8], 0, 0);
-            objs[4]->vt->f20(objs[4], 0, 0);
-            objs[12]->vt->f20(objs[12], 0, 0);
+            items[0]->methods->changeState(items[0], 1, 0);
+            widget = items[0];
+            widget->methods->setText(items[0], func_00381FF0(0xFF3));
+            items[8]->methods->changeState(items[8], 0, 0);
+            items[4]->methods->changeState(items[4], 0, 0);
+            items[12]->methods->changeState(items[12], 0, 0);
         }
-        objs++;
+        items++;
     }
 }
 /* localdecomp:end func_L39_006AED18 */
 
 /* localdecomp:start func_L39_006AEF20 */
-void func_L39_006AEF20(u8 *a0) {
-    OBJ_006AEF20 *obj = *(OBJ_006AEF20 **)(a0 + 0x11C);
-    obj->vt->f20(obj, 3, 0);
-    obj = *(OBJ_006AEF20 **)(a0 + 0x11C);
-    obj->vt->f4C(obj, 0x40, 1);
+/* mp_local_players_enable_start: (screen) Restore the Start widget to its normal selectable
+ * state. */
+void func_L39_006AEF20(u8 *screen) {
+    OBJ_006AEF20 *widget = *(OBJ_006AEF20 **)(screen + 0x11C);
+    widget->vt->f20(widget, 3, 0);
+    widget = *(OBJ_006AEF20 **)(screen + 0x11C);
+    widget->vt->f4C(widget, 0x40, 1);
 }
 /* localdecomp:end func_L39_006AEF20 */

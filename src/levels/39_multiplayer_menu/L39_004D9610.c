@@ -3,14 +3,16 @@
 /* localdecomp:start func_L39_004D9610 */
 s32 func_L39_004B5748(s32, s32);
 
-s32 func_L39_004D9610(s32 arg0, s32 arg1, s32 arg2) {
-    s32 ret = func_L39_004B5748(arg0, arg2);
+/* dnas_read_error_reply: Translate the single response code in data into error. Return the
+ * consumed length or a negative status. */
+s32 func_L39_004D9610(s32 data, s32 length, s32 error) {
+    s32 ret = func_L39_004B5748(data, error);
     s32 n = ret;
 
     if (ret < 0) {
         return ret;
     }
-    ret = arg1;
+    ret = length;
     ret ^= n;
     ret = ret ? -0x6A : n;
     return ret;

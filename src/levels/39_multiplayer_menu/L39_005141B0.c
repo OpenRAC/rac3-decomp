@@ -18,6 +18,8 @@ extern s32 func_L39_00514750(void *, void *, void *, s32 *, s32 *, void *, void 
 extern s32 func_L39_00511268(s32, s32, s32);
 extern s32 func_L39_00510FF0(void *, void *, void *);
 
+/* bigint_ext_gcd: Extended Euclid algorithm: finds c and d so that c * a - d * b (or the sum, by sign) equals the gcd, and the gcd in e. It keeps the signs in x and y and works on copies in the order of the larger first.
+ * Parameters: a, b the numbers, c, d the coefficients, e the gcd. Returns 0 or an error. */
 s32 func_L39_005141B0(V_005141B0 *a, V_005141B0 *b, V_005141B0 *c, V_005141B0 *d, V_005141B0 *e) {
     V_005141B0 v0, v1, v2, v3, v4;
     s32 y = 1;

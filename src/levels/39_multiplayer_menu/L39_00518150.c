@@ -14,6 +14,8 @@ typedef struct {
 extern s32 func_L39_00518240(S_00518150 *, s32);
 extern void func_0011D534(void *, s32, s32);
 
+/* ber_node_alloc: Takes the next free node of a node table (growing the table by func_L39_00518240 when it is full), clears it (0x28 bytes) and gives its index.
+ * Parameters: p the table, out receives the index. Returns 0 or the grow error. */
 s32 func_L39_00518150(S_00518150 *p, s32 *out) {
     s32 r;
     if (p->count >= p->cap) {

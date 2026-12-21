@@ -14,10 +14,12 @@ typedef struct { s32 cap; s32 n; unsigned long *d; } S_00513350;
 
 extern void func_L39_00515258(unsigned long, void *, s32, s32, void *, s32);
 
-s32 func_L39_00513350(void *pa, void *pb, void *pr) {
-    S_00513350 *a = pa;
-    S_00513350 *b = pb;
-    S_00513350 *r = pr;
+/* bigint_mul: Multiplies two big numbers: r = a * b, schoolbook, one row of mul_add words per word of a, then trims the length.
+ * Parameters: pa, pb the factors, pr the result. Returns 0 or the grow error. */
+s32 func_L39_00513350(void *fa, void *fb, void *fr) {
+    S_00513350 *a = fa;
+    S_00513350 *b = fb;
+    S_00513350 *r = fr;
     s32 bn = b->n;
     s32 an = a->n;
     s32 len = bn + an;

@@ -24,6 +24,9 @@ extern u8 D_L39_0046EB18[];
 extern s32 func_L39_005047E8(u8 *t, u8 *f, s32 n);
 
 /* OpenSSL's EVP_DecodeUpdate */
+/* EVP_DecodeUpdate: Decodes base64 text incrementally: it collects characters (ignoring whitespace and noting "=" padding) and decodes each full group of four with EVP_DecodeBlock, keeping the leftover in the context.
+ * Parameters: ctx the context, out the output buffer, outl receives the byte count, in the input, inl its length.
+ * Returns 1 when more input is expected, 0 at the end of the data, -1 on a bad character or line. */
 s32 func_L39_005045C0(S_005045C0 *ctx, u8 *out, s32 *outl, u8 *in, s32 inl) {
     s32 seof = -1, eof = 0, rv = -1, ret = 0, i, v, tmp, n, ln, exp_nl;
     u8 *d;

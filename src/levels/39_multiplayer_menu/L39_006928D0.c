@@ -1,6 +1,11 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_006928D0 */
+/*
+ * Decides where the CHALLENGES screen goes on Triangle: returns 0 if the clan record is busy;
+ * otherwise asks for screen 8 (CLAN) when the player has no clan (+0 is -1) and screen 6 (clan
+ * members) when there is one, and returns 1.
+ */
 __asm__(".extern D_L39_0024D760, 16");
 
 typedef struct {
@@ -41,6 +46,12 @@ s32 func_L39_006928D0(void)
 /* localdecomp:end func_L39_006928D0 */
 
 /* localdecomp:start func_L39_00692918 */
+/*
+ * mp_challenges_list_a_refresh: Refreshes the first challenge list of the CHALLENGES screen
+ * (screen 5, vtable D_L39_0047C968): copies the challenger names (func_L39_005958F8) and
+ * details from the lobby data into the list widget when the data changed, and updates the
+ * buttons (func_L39_00692C38).
+ */
 __asm__(".extern D_L39_0024D760, 16");
 
 typedef struct {
@@ -111,7 +122,7 @@ extern void *func_001206F4(void *, void *);
 extern s32 func_00120884(char *);
 extern void func_L39_005958F8(char *, char *, s32);
 
-void func_L39_00692918(S_00692918 *this) {
+void func_L39_00692918(S_00692918 *menu) {
     char *names[16];
     char bufs[16][0x50];
     Net_00692918 *net = (Net_00692918 *)D_L39_0024D760->f38;
@@ -139,87 +150,91 @@ void func_L39_00692918(S_00692918 *this) {
     s32 old;
     s32 id;
 
-    if (this->unk2AC == 1) {
+    if (menu->unk2AC == 1) {
         if (net->unk4E4 != 0) {
             return;
         }
-        if (this->unk2AD == 0 && this->unk4F9 == 0 && this->unk745 == 0) {
+        if (menu->unk2AD == 0 && menu->unk4F9 == 0 && menu->unk745 == 0) {
             func_L39_006D2500(net, 0, 0);
-            this->unk2AD = 1;
-            this->unk2A8 = net->unk4EC;
-            this->unk2AC = 0;
+            menu->unk2AD = 1;
+            menu->unk2A8 = net->unk4EC;
+            menu->unk2AC = 0;
         }
     }
     if (net->unk4E4 != 0) {
         return;
     }
-    if (this->unk2AD == 0) {
+    if (menu->unk2AD == 0) {
         return;
     }
-    if (net->unk4EC == this->unk2A8) {
+    if (net->unk4EC == menu->unk2A8) {
         return;
     }
     list = 0;
     if (net->unk4DC != 0 && net->unk4E0 >= 0) {
         list = &net->lists[net->unk4E0];
     }
-    this->unk2AD = 0;
-    if (this->unk2AC == 1 && net->unk4E4 == 0) {
+    menu->unk2AD = 0;
+    if (menu->unk2AC == 1 && net->unk4E4 == 0) {
         func_L39_006D2500(net, 0, 0);
         id = net->unk4EC;
-        this->unk2A8 = id;
-        this->unk2AC = 0;
+        menu->unk2A8 = id;
+        menu->unk2AC = 0;
     }
     if (list == 0) {
         return;
     }
     id = net->unk4EC;
-    if (id == this->unk2A8) {
+    if (id == menu->unk2A8) {
         return;
     }
     cur = -1;
-    this->unk2A8 = id;
+    menu->unk2A8 = id;
     count = list->count;
-    this->unk2B0 = 0;
+    menu->unk2B0 = 0;
     sel = 0;
-    old = this->unk110->vtbl->unk8C(this->unk110);
+    old = menu->unk110->vtbl->unk8C(menu->unk110);
     if (old != -1) {
-        cur = this->unk2B4[old];
+        cur = menu->unk2B4[old];
     }
-    for (i = 0; i < count && this->unk2B0 < 16; i++) {
+    for (i = 0; i < count && menu->unk2B0 < 16; i++) {
         Item_00692918 *item = list->items[i];
         char *name;
 
         if (item->unk1C == net->unk0) {
-            this->unk2B4[this->unk2B0] = item->unk1C0;
+            menu->unk2B4[menu->unk2B0] = item->unk1C0;
             name = func_L39_006D31B8(net, item->unk20, item->unk20);
-            func_001206F4(this->unk2F4[this->unk2B0], name + 0x20);
-            names[this->unk2B0] = this->unk2F4[this->unk2B0];
-            if (cur == this->unk2B4[this->unk2B0]) {
-                sel = this->unk2B0;
+            func_001206F4(menu->unk2F4[menu->unk2B0], name + 0x20);
+            names[menu->unk2B0] = menu->unk2F4[menu->unk2B0];
+            if (cur == menu->unk2B4[menu->unk2B0]) {
+                sel = menu->unk2B0;
             }
-            this->unk2B0++;
+            menu->unk2B0++;
         }
     }
-    for (j = 0; j < this->unk2B0; j++) {
+    for (j = 0; j < menu->unk2B0; j++) {
         func_L39_005958F8(bufs[j], names[j], func_00120884(names[j]));
         names[j] = bufs[j];
     }
-    this->unk110->vtbl->unk6C(this->unk110, this->unk2B0, names);
-    this->unk110->vtbl->unk88(this->unk110, sel);
-    if (this->unk2B0 > 0) {
-        if (this->unk110->unk4 < 3) {
-            this->unk110->vtbl->unk1C(this->unk110, 3, 0);
+    menu->unk110->vtbl->unk6C(menu->unk110, menu->unk2B0, names);
+    menu->unk110->vtbl->unk88(menu->unk110, sel);
+    if (menu->unk2B0 > 0) {
+        if (menu->unk110->unk4 < 3) {
+            menu->unk110->vtbl->unk1C(menu->unk110, 3, 0);
         }
     } else {
-        if (this->unk110->unk4 >= 3) {
-            this->unk110->vtbl->unk1C(this->unk110, 2, 0);
+        if (menu->unk110->unk4 >= 3) {
+            menu->unk110->vtbl->unk1C(menu->unk110, 2, 0);
         }
     }
 }
 /* localdecomp:end func_L39_00692918 */
 
 /* localdecomp:start func_L39_00692C38 */
+/*
+ * mp_challenges_list_b_refresh: Refreshes the second challenge list of the CHALLENGES screen
+ * (screen 5, vtable D_L39_0047C968) from the lobby data, in the same way as func_L39_00692918.
+ */
 __asm__(".extern D_L39_0024D760, 16");
 
 typedef struct {
@@ -289,7 +304,7 @@ extern void *func_001206F4(void *, void *);
 extern s32 func_00120884(char *);
 extern void func_L39_005958F8(char *, char *, s32);
 
-void func_L39_00692C38(S_00692C38 *this) {
+void func_L39_00692C38(S_00692C38 *menu) {
     char *names[16];
     char bufs[16][0x50];
     Net_00692C38 *net = (Net_00692C38 *)D_L39_0024D760->f38;
@@ -301,80 +316,84 @@ void func_L39_00692C38(S_00692C38 *this) {
     s32 j;
     s32 old;
 
-    if (this->unk4F8 == 1) {
+    if (menu->unk4F8 == 1) {
         if (net->unk4E4 != 0) {
             return;
         }
-        if (this->unk2AD == 0 && this->unk4F9 == 0 && this->unk745 == 0) {
+        if (menu->unk2AD == 0 && menu->unk4F9 == 0 && menu->unk745 == 0) {
             func_L39_006D2500(net, 0, 0);
-            this->unk4F9 = 1;
-            this->unk4F4 = net->unk4EC;
-            this->unk4F8 = 0;
+            menu->unk4F9 = 1;
+            menu->unk4F4 = net->unk4EC;
+            menu->unk4F8 = 0;
         }
     }
     if (net->unk4E4 != 0) {
         return;
     }
-    if (this->unk4F9 == 0) {
+    if (menu->unk4F9 == 0) {
         return;
     }
-    if (net->unk4EC == this->unk4F4) {
+    if (net->unk4EC == menu->unk4F4) {
         return;
     }
     list = 0;
     if (net->unk4DC != 0 && net->unk4E0 >= 0) {
         list = &net->lists[net->unk4E0];
     }
-    this->unk4F9 = 0;
+    menu->unk4F9 = 0;
     if (list == 0) {
         return;
     }
-    if (net->unk4EC == this->unk4F4) {
+    if (net->unk4EC == menu->unk4F4) {
         return;
     }
     cur = -1;
-    this->unk4F4 = net->unk4EC;
+    menu->unk4F4 = net->unk4EC;
     count = list->count;
-    this->unk4FC = 0;
+    menu->unk4FC = 0;
     sel = 0;
-    old = this->unk114->vtbl->unk8C(this->unk114);
+    old = menu->unk114->vtbl->unk8C(menu->unk114);
     if (old != -1) {
-        cur = this->unk500[old];
+        cur = menu->unk500[old];
     }
-    for (i = 0; i < count && this->unk4FC < 16; i++) {
+    for (i = 0; i < count && menu->unk4FC < 16; i++) {
         Item_00692C38 *item = list->items[i];
         char *name;
 
         if (item->unk20 == net->unk0) {
-            this->unk500[this->unk4FC] = item->unk1C0;
+            menu->unk500[menu->unk4FC] = item->unk1C0;
             name = func_L39_006D31B8(net, item->unk1C, item->unk1C);
-            func_001206F4(this->unk540[this->unk4FC], name + 0x20);
-            names[this->unk4FC] = this->unk540[this->unk4FC];
-            if (cur == this->unk500[this->unk4FC]) {
-                sel = this->unk4FC;
+            func_001206F4(menu->unk540[menu->unk4FC], name + 0x20);
+            names[menu->unk4FC] = menu->unk540[menu->unk4FC];
+            if (cur == menu->unk500[menu->unk4FC]) {
+                sel = menu->unk4FC;
             }
-            this->unk4FC++;
+            menu->unk4FC++;
         }
     }
-    for (j = 0; j < this->unk4FC; j++) {
+    for (j = 0; j < menu->unk4FC; j++) {
         func_L39_005958F8(bufs[j], names[j], func_00120884(names[j]));
         names[j] = bufs[j];
     }
-    this->unk114->vtbl->unk6C(this->unk114, this->unk4FC, names);
-    this->unk114->vtbl->unk88(this->unk114, sel);
-    if (this->unk4FC > 0) {
-        if (this->unk114->unk4 < 3) {
-            this->unk114->vtbl->unk1C(this->unk114, 3, 0);
+    menu->unk114->vtbl->unk6C(menu->unk114, menu->unk4FC, names);
+    menu->unk114->vtbl->unk88(menu->unk114, sel);
+    if (menu->unk4FC > 0) {
+        if (menu->unk114->unk4 < 3) {
+            menu->unk114->vtbl->unk1C(menu->unk114, 3, 0);
         }
     } else {
-        if (this->unk114->unk4 >= 3) {
-            this->unk114->vtbl->unk1C(this->unk114, 2, 0);
+        if (menu->unk114->unk4 >= 3) {
+            menu->unk114->vtbl->unk1C(menu->unk114, 2, 0);
         }
     }
 }
 /* localdecomp:end func_L39_00692C38 */
 
 /* localdecomp:start func_L39_00692F20 */
+/*
+ * mp_challenges_list_c_refresh: Refreshes the third challenge list of the CHALLENGES screen
+ * (screen 5, vtable D_L39_0047C968) from the lobby data, in the same way as func_L39_00692918.
+ */
 __asm__(".extern D_L39_0024D760, 16");
 
 typedef struct S_00692F20_item {
@@ -455,7 +474,7 @@ extern void *func_001206F4(void *, void *);
 extern s32 func_00120884(char *);
 extern void func_L39_005958F8(char *, char *, s32);
 
-void func_L39_00692F20(S_00692F20_self *self)
+void func_L39_00692F20(S_00692F20_self *menu)
 {
     char *names[16];
     char bufs[16][0x50];
@@ -468,74 +487,74 @@ void func_L39_00692F20(S_00692F20_self *self)
     s32 j;
     s32 id;
 
-    if (self->f744 == 1) {
+    if (menu->f744 == 1) {
         if (m->f4E4) {
             return;
         }
-        if (!self->f2AD && !self->f4F9 && !self->f745) {
+        if (!menu->f2AD && !menu->f4F9 && !menu->f745) {
             func_L39_006D2500((Net_00692C38 *)m, 0, 1);
-            self->f745 = 1;
+            menu->f745 = 1;
             id = m->f4EC;
-            self->f744 = 0;
-            self->f740 = id;
+            menu->f744 = 0;
+            menu->f740 = id;
         }
     }
-    if (m->f4E4 == 0 && self->f745 != 0 && m->f4EC != self->f740) {
+    if (m->f4E4 == 0 && menu->f745 != 0 && m->f4EC != menu->f740) {
         entry = 0;
         if (m->f4DC && m->f4E0 >= 0) {
             entry = &m->f4F4[m->f4E0];
         }
-        self->f745 = 0;
-        if (entry && m->f4EC != self->f740) {
-            self->f740 = m->f4EC;
-            self->f748 = entry->f4;
-            if (self->f748 > 16) {
-                self->f748 = 16;
+        menu->f745 = 0;
+        if (entry && m->f4EC != menu->f740) {
+            menu->f740 = m->f4EC;
+            menu->f748 = entry->f4;
+            if (menu->f748 > 16) {
+                menu->f748 = 16;
             }
             sel = -1;
             selIdx = 0;
-            r = self->f118->f60->f8C(self->f118);
+            r = menu->f118->f60->f8C(menu->f118);
             if (r != -1) {
-                sel = self->f74C[r];
+                sel = menu->f74C[r];
             }
-            for (i = 0; i < self->f748; i++) {
+            for (i = 0; i < menu->f748; i++) {
                 S_00692F20_item *p = entry->f8[i];
                 S_00692F20_info *info;
 
-                self->f74C[i] = p->f1C0;
+                menu->f74C[i] = p->f1C0;
                 if (p->f20 == m->f0) {
                     info = (S_00692F20_info *)func_L39_006D31B8((Net_00692C38 *)m, p->f1C, p->f1C);
-                    func_001206F4(self->f78C[i], info->f20);
-                    self->f140C[i] = 0;
-                    names[i] = self->f78C[i];
-                    self->f145C[i] = info->f40;
-                    func_001206F4(self->f149C[i], info->f44);
+                    func_001206F4(menu->f78C[i], info->f20);
+                    menu->f140C[i] = 0;
+                    names[i] = menu->f78C[i];
+                    menu->f145C[i] = info->f40;
+                    func_001206F4(menu->f149C[i], info->f44);
                 } else {
                     info = (S_00692F20_info *)func_L39_006D31B8((Net_00692C38 *)m, p->f20, p->f20);
-                    func_001206F4(self->f78C[i], info->f20);
-                    names[i] = self->f78C[i];
-                    self->f140C[i] = 1;
-                    self->f141C[i] = p->f20;
-                    self->f145C[i] = info->f40;
-                    func_001206F4(self->f149C[i], info->f44);
+                    func_001206F4(menu->f78C[i], info->f20);
+                    names[i] = menu->f78C[i];
+                    menu->f140C[i] = 1;
+                    menu->f141C[i] = p->f20;
+                    menu->f145C[i] = info->f40;
+                    func_001206F4(menu->f149C[i], info->f44);
                 }
-                if (sel == self->f74C[i]) {
+                if (sel == menu->f74C[i]) {
                     selIdx = i;
                 }
             }
-            for (j = 0; j < self->f748; j++) {
+            for (j = 0; j < menu->f748; j++) {
                 func_L39_005958F8(bufs[j], names[j], func_00120884(names[j]));
                 names[j] = bufs[j];
             }
-            self->f118->f60->f6C(self->f118, self->f748, names);
-            self->f118->f60->f88(self->f118, selIdx);
-            if (self->f748 > 0) {
-                if (self->f118->f4 < 3) {
-                    self->f118->f60->f1C(self->f118, 3, 0);
+            menu->f118->f60->f6C(menu->f118, menu->f748, names);
+            menu->f118->f60->f88(menu->f118, selIdx);
+            if (menu->f748 > 0) {
+                if (menu->f118->f4 < 3) {
+                    menu->f118->f60->f1C(menu->f118, 3, 0);
                 }
             } else {
-                if (self->f118->f4 >= 3) {
-                    self->f118->f60->f1C(self->f118, 2, 0);
+                if (menu->f118->f4 >= 3) {
+                    menu->f118->f60->f1C(menu->f118, 2, 0);
                 }
             }
         }

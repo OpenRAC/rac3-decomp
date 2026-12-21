@@ -1,31 +1,33 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_006B5288 */
-void func_L39_006B5288(void *arg0, s32 arg1, s8 arg2) {
-    *(s8 *)((u8 *)arg0 + 0x2B4) = arg2;
-    *(s8 *)((u8 *)arg0 + 0x2B6) = 1;
-    *(s32 *)((u8 *)arg0 + 0x2A8) = arg1;
-    *(s32 *)((u8 *)arg0 + 0x2AC) = 0;
+/* mp_player_details_select: (screen, accountId, allowFollow) Set the target account and follow
+ * permission. Clear presence and request a new lookup. */
+void func_L39_006B5288(void *screen, s32 accountId, s8 allowFollow) {
+    *(s8 *)((u8 *)screen + 0x2B4) = allowFollow;
+    *(s8 *)((u8 *)screen + 0x2B6) = 1;
+    *(s32 *)((u8 *)screen + 0x2A8) = accountId;
+    *(s32 *)((u8 *)screen + 0x2AC) = 0;
 }
 /* localdecomp:end func_L39_006B5288 */
 
 /* localdecomp:start func_L39_006B52A0 */
-typedef struct G_006B52A0 {
+typedef struct PlayerDetailsClanData {
     u8 pad0[0x38];
-    s32 *f38;
-    void *f3C;
+    s32 *clan;
+    void *games;
     u8 pad40[0xC];
-    s32 *f4C;
-} G_006B52A0;
+    s32 *channels;
+} PlayerDetailsClanData;
 
-typedef struct T_006B52A0 {
+typedef struct PlayerDetailsScreen {
     u8 pad0[0x2AC];
-    s32 f2AC;
-    s32 f2B0;
-    u8 f2B4;
-} T_006B52A0;
+    s32 presence;
+    s32 worldId;
+    u8 allowFollow;
+} PlayerDetailsScreen;
 
-extern G_006B52A0 *D_001E2050_sda;
+extern PlayerDetailsClanData *D_001E2050_sda;
 extern char D_00248F10[];
 extern char D_00248F18[];
 extern void *func_L39_006D4380(void *);
@@ -36,67 +38,69 @@ extern void func_L39_006CC158(void *, s32);
 extern u8 *func_L39_006DB750(s32 *, s32);
 extern void func_001200E0(s32 type, s32 n, void *s);
 
-s32 func_L39_006B52A0(T_006B52A0 *this) {
-    G_006B52A0 *g = D_001E2050_sda;
+/* mp_player_details_can_follow: (screen) Return 1 if following is enabled and the destination
+ * is a city or an accessible clan channel. Otherwise return 0. */
+s32 func_L39_006B52A0(PlayerDetailsScreen *screen) {
+    PlayerDetailsClanData *lobby = D_001E2050_sda;
     u8 result = 0;
-    s32 id = this->f2B0;
-    u8 buf[0x1E0];
-    s32 a, b;
-    s32 idx;
-    s32 *pa;
-    s32 *pb;
-    s32 mode;
-    s32 *t;
-    u8 *e;
-    u8 *s;
-    void *p;
+    s32 worldId = screen->worldId;
+    u8 settings[0x1E0];
+    s32 firstClan, secondClan;
+    s32 channelId;
+    s32 *firstOut;
+    s32 *secondOut;
+    s32 kind;
+    s32 *clan;
+    u8 *channel;
+    u8 *prefix;
+    void *game;
 
-    if (id >= 0 && id != *g->f4C && this->f2B4 != 0) {
-        idx = id;
-        if (this->f2AC == 3) {
-            p = func_L39_006D4380(g->f3C);
-            if (p != 0) {
-                func_L39_006CC120(buf);
-                func_L39_006CC4F8(buf, p);
-                idx = func_L39_006CC350(buf, 2);
-                func_L39_006CC158(buf, 2);
+    if (worldId >= 0 && worldId != *lobby->channels && screen->allowFollow != 0) {
+        channelId = worldId;
+        if (screen->presence == 3) {
+            game = func_L39_006D4380(lobby->games);
+            if (game != 0) {
+                func_L39_006CC120(settings);
+                func_L39_006CC4F8(settings, game);
+                channelId = func_L39_006CC350(settings, 2);
+                func_L39_006CC158(settings, 2);
             }
         }
-        e = func_L39_006DB750(g->f4C, idx);
-        if (e != 0) {
-            s = e + 0x1C;
-            pa = &a;
-            pb = &b;
-            mode = 8;
-            if (s[0] == 'C') {
-                if (s[1] == 'Y') {
-                    mode = 1;
-                    ((void (*)(u8 *, char *, s32 *, s32 *))func_001200E0)(s + 2, D_00248F10, pa, pb);
+        channel = func_L39_006DB750(lobby->channels, channelId);
+        if (channel != 0) {
+            prefix = channel + 0x1C;
+            firstOut = &firstClan;
+            secondOut = &secondClan;
+            kind = 8;
+            if (prefix[0] == 'C') {
+                if (prefix[1] == 'Y') {
+                    kind = 1;
+                    ((void (*)(u8 *, char *, s32 *, s32 *))func_001200E0)(prefix + 2, D_00248F10, firstOut, secondOut);
 
-                } else if (s[1] == 'R') {
-                    mode = 4;
-                    ((void (*)(u8 *, char *, s32 *, s32 *))func_001200E0)(s + 2, D_00248F10, pa, pb);
+                } else if (prefix[1] == 'R') {
+                    kind = 4;
+                    ((void (*)(u8 *, char *, s32 *, s32 *))func_001200E0)(prefix + 2, D_00248F10, firstOut, secondOut);
 
-                } else if (s[1] == 'C') {
-                    mode = 2;
-                    ((void (*)(u8 *, char *, s32 *, s32 *))func_001200E0)(s + 2, D_00248F18, pa, pb);
+                } else if (prefix[1] == 'C') {
+                    kind = 2;
+                    ((void (*)(u8 *, char *, s32 *, s32 *))func_001200E0)(prefix + 2, D_00248F18, firstOut, secondOut);
 
                 }
-            } else if (s[0] == 'H') {
-                mode = 6;
-                ((void (*)(u8 *, char *, s32 *, s32 *))func_001200E0)(s + 2, D_00248F10, pa, pb);
+            } else if (prefix[0] == 'H') {
+                kind = 6;
+                ((void (*)(u8 *, char *, s32 *, s32 *))func_001200E0)(prefix + 2, D_00248F10, firstOut, secondOut);
 
             }
-            t = g->f38;
-            switch (mode) {
+            clan = lobby->clan;
+            switch (kind) {
             case 1:
                 result = 1;
                 break;
             case 2:
-                result = (*t == a || *t == b);
+                result = (*clan == firstClan || *clan == secondClan);
                 break;
             case 4:
-                result = (*t == a);
+                result = (*clan == firstClan);
                 break;
             }
         }
@@ -106,698 +110,707 @@ s32 func_L39_006B52A0(T_006B52A0 *this) {
 /* localdecomp:end func_L39_006B52A0 */
 
 /* localdecomp:start func_L39_006B5498 */
-typedef struct O_006B5498 O_006B5498;
+typedef struct PlayerDetailsWidget PlayerDetailsWidget;
 
-typedef struct V_006B5498 {
+typedef struct PlayerDetailsWidgetMethods {
     u8 pad0[0x1C];
-    void (*f1C)(O_006B5498 *, s32, s32);
-    void (*f20)(O_006B5498 *, s32, s32);
+    void (*setState)(PlayerDetailsWidget *, s32, s32);
+    void (*changeState)(PlayerDetailsWidget *, s32, s32);
     u8 pad24[0xB4 - 0x24];
-    void (*fB4)(O_006B5498 *);
-    void (*fB8)(O_006B5498 *, char *);
-} V_006B5498;
+    void (*resetText)(PlayerDetailsWidget *);
+    void (*setEditText)(PlayerDetailsWidget *, char *);
+} PlayerDetailsWidgetMethods;
 
-struct O_006B5498 {
+struct PlayerDetailsWidget {
     u8 pad0[0x60];
-    V_006B5498 *vt;
+    PlayerDetailsWidgetMethods *methods;
 };
 
-typedef struct F_006B5498 {
+typedef struct PlayerDetailsPendingData {
     u8 pad0[8];
-    u8 f8;
-} F_006B5498;
+    u8 pending;
+} PlayerDetailsPendingData;
 
-typedef struct P_006B5498 {
-    s32 f0;
+typedef struct PlayerDetailsClanIdData {
+    s32 clanId;
     u8 pad4[0x3BC - 4];
-    u8 f3BC;
+    u8 membersPending;
     u8 pad3BD[0x42C - 0x3BD];
-    u8 f42C;
-} P_006B5498;
+    u8 invitesPending;
+} PlayerDetailsClanIdData;
 
-typedef struct G_006B5498 {
+typedef struct PlayerDetailsAccountData {
     u8 pad0[0x30];
-    s32 *f30;
-    F_006B5498 *f34;
-    P_006B5498 *f38;
-    void *f3C;
-    F_006B5498 *f40;
-    void *f44;
-    void *f48;
-} G_006B5498;
+    s32 *account;
+    PlayerDetailsPendingData *buddies;
+    PlayerDetailsClanIdData *clan;
+    void *games;
+    PlayerDetailsPendingData *ignored;
+    void *rankings;
+    void *accounts;
+} PlayerDetailsAccountData;
 
-typedef struct R_006B5498 {
-    f32 a[4];
-    f32 b[4];
+typedef struct PlayerDetailsRatings {
+    f32 rating[4];
+    f32 deviation[4];
     u8 pad20[4];
-    s32 f24;
+    s32 clanId;
     u8 pad28[0xC];
-} R_006B5498;
+} PlayerDetailsRatings;
 
-typedef struct E_006B5498 {
+typedef struct PlayerDetailsAccountInfo {
     u8 pad0[0x1C];
     char name[0x24];
-    s32 f40;
-    s32 f44;
-    R_006B5498 r;
-} E_006B5498;
+    s32 presence;
+    s32 worldId;
+    PlayerDetailsRatings stats;
+} PlayerDetailsAccountInfo;
 
-typedef struct Q_006B5498 {
+typedef struct PlayerDetailsRank {
     u8 pad0[0x24];
-    s32 f24;
+    s32 clanId;
     u8 pad28[8];
-    s32 f30;
-} Q_006B5498;
+    s32 account;
+} PlayerDetailsRank;
 
-typedef struct T_006B5498 {
+typedef struct PlayerDetailsScreen11 {
     u8 pad0[0x114];
-    O_006B5498 *f114;
-    O_006B5498 *f118;
-    O_006B5498 *f11C;
+    PlayerDetailsWidget *playerName;
+    PlayerDetailsWidget *follow;
+    PlayerDetailsWidget *message;
     u8 pad120[0x13C - 0x120];
-    O_006B5498 *f13C;
-    O_006B5498 *f140;
-    O_006B5498 *f144;
-    O_006B5498 *f148;
-    O_006B5498 *f14C;
-    O_006B5498 *f150;
-    O_006B5498 *f154;
-    O_006B5498 *f158;
-    O_006B5498 *f15C;
-    O_006B5498 *f160;
+    PlayerDetailsWidget *onlineStatus;
+    PlayerDetailsWidget *location;
+    PlayerDetailsWidget *statOne;
+    PlayerDetailsWidget *statTwo;
+    PlayerDetailsWidget *statThree;
+    PlayerDetailsWidget *statFour;
+    PlayerDetailsWidget *statFive;
+    PlayerDetailsWidget *statSix;
+    PlayerDetailsWidget *statSeven;
+    PlayerDetailsWidget *clanName;
     u8 pad164[4];
-    O_006B5498 *f168;
-    O_006B5498 *f16C;
-    O_006B5498 *f170;
-    O_006B5498 *f174;
+    PlayerDetailsWidget *skillOne;
+    PlayerDetailsWidget *skillTwo;
+    PlayerDetailsWidget *skillThree;
+    PlayerDetailsWidget *skillFour;
     u8 pad178[0x2A8 - 0x178];
-    s32 f2A8;
-    s32 f2AC;
-    s32 f2B0;
+    s32 accountId;
+    s32 presence;
+    s32 worldId;
     u8 pad2B4;
-    u8 f2B5;
-    u8 f2B6;
+    u8 requestStats;
+    u8 requestAccount;
     char name[0x20];
-    char f2D7;
+    char unavailable;
     u8 pad2D8[0x2E1 - 0x2D8];
-    u8 f2E1;
+    u8 isIgnored;
     u8 pad2E2[7];
-    u8 f2E9;
-} T_006B5498;
+    u8 clanFlag;
+} PlayerDetailsScreen11;
 
-struct G_006B5F20;
+struct PlayerDetailsAccountData23;
 __asm__(".extern D_L39_0024D760, 16");
-extern struct G_006B5F20 *D_L39_0024D760;
+extern struct PlayerDetailsAccountData23 *D_L39_0024D760;
 extern char D_L39_00249038[];
 extern char D_001E1B28_sda[] __attribute__((section(".sdata")));
 extern char D_001DD930_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001E1B28_sda, 8");
 __asm__(".extern D_001DD930_sda, 8");
-extern E_006B5498 *func_L39_006D98C8(void *, s32);
-extern E_006B5498 *func_L39_006D9328(void *, s32);
+extern PlayerDetailsAccountInfo *func_L39_006D98C8(void *, s32);
+extern PlayerDetailsAccountInfo *func_L39_006D9328(void *, s32);
 extern s32 func_L39_006DF598(f32, f32);
 extern s32 func_L39_006D6E50(void *, s32, s32, s32 *);
-extern E_006B5498 *func_L39_006D6CF8(void *, s32, s32, s32);
+extern PlayerDetailsAccountInfo *func_L39_006D6CF8(void *, s32, s32, s32);
 extern u8 *func_L39_006D31B8(void *, s32, s32);
 extern void func_L39_005958F8(char *, char *, s32);
 extern char *func_00381FF0(s32);
 extern void func_00120D28(char *, char *, s32);
 extern s32 func_00120048(char *, char *, ...);
 extern s32 func_00120884(char *);
-extern s32 func_L39_006B52A0(T_006B52A0 *);
+extern s32 func_L39_006B52A0(PlayerDetailsScreen *);
 
-static __inline__ s32 id_006B5498(P_006B5498 *p) {
-    return p->f0;
+/* id_006B5498: (record) Return the record id. */
+static __inline__ s32 id_006B5498(PlayerDetailsClanIdData *record) {
+    return record->clanId;
 }
 
-void func_L39_006B5498(T_006B5498 *this) {
-    G_006B5498 *g = (G_006B5498 *)D_L39_0024D760;
-    void *list;
-    E_006B5498 *a;
-    E_006B5498 *b;
+/* mp_player_details_refresh_account: (screen) Wait for list requests to finish, then update the
+ * player's name, skill, career, clan and location. Enable actions based on presence. */
+void func_L39_006B5498(PlayerDetailsScreen11 *screen) {
+    PlayerDetailsAccountData *lobby = (PlayerDetailsAccountData *)D_L39_0024D760;
+    void *accounts;
+    PlayerDetailsAccountInfo *location;
+    PlayerDetailsAccountInfo *account;
     char *name;
-    s32 id;
+    s32 clanId;
     u8 ok;
 
-    if (g->f34->f8 != 0) return;
-    if (g->f40->f8 != 0) return;
-    if (g->f38->f42C != 0) return;
-    if (g->f38->f3BC != 0) return;
-    if (this->f2B6 == 0) {
-        if (this->f2B5 == 0) return;
+    if (lobby->buddies->pending != 0) return;
+    if (lobby->ignored->pending != 0) return;
+    if (lobby->clan->invitesPending != 0) return;
+    if (lobby->clan->membersPending != 0) return;
+    if (screen->requestAccount == 0) {
+        if (screen->requestStats == 0) return;
     }
 
-    list = g->f48;
-    a = func_L39_006D98C8(list, this->f2A8);
-    b = func_L39_006D9328(list, this->f2A8);
-    this->f2B6 = 0;
-    if (b != 0) {
-        func_00120D28(this->name, b->name, 0x20);
-        this->f2D7 = 0;
-        this->f2AC = b->f40;
+    accounts = lobby->accounts;
+    location = func_L39_006D98C8(accounts, screen->accountId);
+    account = func_L39_006D9328(accounts, screen->accountId);
+    screen->requestAccount = 0;
+    if (account != 0) {
+        func_00120D28(screen->name, account->name, 0x20);
+        screen->unavailable = 0;
+        screen->presence = account->presence;
     } else {
-        this->f2AC = 0;
+        screen->presence = 0;
     }
-    name = this->name;
-    if (a != 0) {
-        func_00120D28(name, b->name, 0x20);
-        this->f2D7 = 0;
-        this->f2B0 = a->f44;
-        if (a->f40 == 0) {
-            this->f2AC = 3;
-        } else if (a->f40 == 1) {
-            this->f2AC = 2;
+    name = screen->name;
+    if (location != 0) {
+        func_00120D28(name, account->name, 0x20);
+        screen->unavailable = 0;
+        screen->worldId = location->worldId;
+        if (location->presence == 0) {
+            screen->presence = 3;
+        } else if (location->presence == 1) {
+            screen->presence = 2;
         }
     } else {
-        this->f2B0 = -1;
+        screen->worldId = -1;
     }
 
-    if (b != 0) {
-        R_006B5498 r;
-        s32 n = 1;
+    if (account != 0) {
+        PlayerDetailsRatings stats;
+        s32 skill = 1;
         s32 i;
 
-        r = b->r;
-        id = r.f24;
+        stats = account->stats;
+        clanId = stats.clanId;
         for (i = 0; i < 4; i++) {
-            if (r.a[i] > 0.0f) {
-                n = (func_L39_006DF598(r.a[i], r.b[i]) < n) ? n : func_L39_006DF598(r.a[i], r.b[i]);
+            if (stats.rating[i] > 0.0f) {
+                skill = (func_L39_006DF598(stats.rating[i], stats.deviation[i]) < skill) ? skill : func_L39_006DF598(stats.rating[i], stats.deviation[i]);
             }
         }
-        this->f168->vt->f1C(this->f168, n > 0, 0);
-        this->f16C->vt->f1C(this->f16C, n >= 2, 0);
-        this->f170->vt->f1C(this->f170, n >= 3, 0);
-        this->f174->vt->f1C(this->f174, n >= 4, 0);
+        screen->skillOne->methods->setState(screen->skillOne, skill > 0, 0);
+        screen->skillTwo->methods->setState(screen->skillTwo, skill >= 2, 0);
+        screen->skillThree->methods->setState(screen->skillThree, skill >= 3, 0);
+        screen->skillFour->methods->setState(screen->skillFour, skill >= 4, 0);
     }
 
-    if (b != 0 && this->f2B5 != 0) {
-        s32 st[0x64];
-        char buf[0x100];
-        void *db = g->f44;
-        E_006B5498 *e;
-        u8 *s;
+    if (account != 0 && screen->requestStats != 0) {
+        s32 career[0x64];
+        char settings[0x100];
+        void *rankings = lobby->rankings;
+        PlayerDetailsAccountInfo *record;
+        u8 *clan;
 
-        if (func_L39_006D6E50(db, this->f2A8, 0, st) != 0) {
-            this->f2B5 = 0;
-            func_00120048(buf, D_L39_00249038, st[2]);
-            this->f144->vt->fB8(this->f144, buf);
-            func_00120048(buf, D_L39_00249038, st[3]);
-            this->f148->vt->fB8(this->f148, buf);
-            func_00120048(buf, D_L39_00249038, st[5]);
-            this->f14C->vt->fB8(this->f14C, buf);
-            func_00120048(buf, D_L39_00249038, st[6]);
-            this->f150->vt->fB8(this->f150, buf);
-            func_00120048(buf, D_L39_00249038, st[10]);
-            this->f154->vt->fB8(this->f154, buf);
-            func_00120048(buf, D_L39_00249038, st[11]);
-            this->f158->vt->fB8(this->f158, buf);
-            e = func_L39_006D6CF8(db, this->f2A8, 1, 0);
-            if (e != 0) {
-                func_00120048(buf, D_L39_00249038, *(s32 *)e->name);
+        if (func_L39_006D6E50(rankings, screen->accountId, 0, career) != 0) {
+            screen->requestStats = 0;
+            func_00120048(settings, D_L39_00249038, career[2]);
+            screen->statOne->methods->setEditText(screen->statOne, settings);
+            func_00120048(settings, D_L39_00249038, career[3]);
+            screen->statTwo->methods->setEditText(screen->statTwo, settings);
+            func_00120048(settings, D_L39_00249038, career[5]);
+            screen->statThree->methods->setEditText(screen->statThree, settings);
+            func_00120048(settings, D_L39_00249038, career[6]);
+            screen->statFour->methods->setEditText(screen->statFour, settings);
+            func_00120048(settings, D_L39_00249038, career[10]);
+            screen->statFive->methods->setEditText(screen->statFive, settings);
+            func_00120048(settings, D_L39_00249038, career[11]);
+            screen->statSix->methods->setEditText(screen->statSix, settings);
+            record = func_L39_006D6CF8(rankings, screen->accountId, 1, 0);
+            if (record != 0) {
+                func_00120048(settings, D_L39_00249038, *(s32 *)record->name);
             } else {
-                buf[0] = 0;
+                settings[0] = 0;
             }
-            this->f15C->vt->fB8(this->f15C, buf);
-            s = 0;
-            if (id != -1) {
-                s = func_L39_006D31B8(g->f38, this->f2A8, id);
+            screen->statSeven->methods->setEditText(screen->statSeven, settings);
+            clan = 0;
+            if (clanId != -1) {
+                clan = func_L39_006D31B8(lobby->clan, screen->accountId, clanId);
             }
-            if (s != 0) {
-                char *str = (char *)s + 0x20;
+            if (clan != 0) {
+                char *text = (char *)clan + 0x20;
 
-                this->f2E9 = 1;
-                func_L39_005958F8(D_001E1B28_sda, str, func_00120884(str));
-                this->f160->vt->fB8(this->f160, D_001E1B28_sda);
+                screen->clanFlag = 1;
+                func_L39_005958F8(D_001E1B28_sda, text, func_00120884(text));
+                screen->clanName->methods->setEditText(screen->clanName, D_001E1B28_sda);
             } else {
-                this->f2E9 = 0;
-                this->f160->vt->fB4(this->f160);
+                screen->clanFlag = 0;
+                screen->clanName->methods->resetText(screen->clanName);
             }
         }
     }
 
     func_L39_005958F8(D_001DD930_sda, name, func_00120884(name));
-    this->f114->vt->fB8(this->f114, D_001DD930_sda);
+    screen->playerName->methods->setEditText(screen->playerName, D_001DD930_sda);
 
-    if (*((G_006B5498 *)D_L39_0024D760)->f30 == this->f2A8) {
-        this->f13C->vt->fB8(this->f13C, func_00381FF0(0xFAE));
-        this->f140->vt->fB8(this->f140, func_00381FF0(0xFAC));
-        this->f118->vt->f20(this->f118, 2, 0);
-    } else if (this->f2AC == 0) {
-        this->f13C->vt->fB8(this->f13C, func_00381FF0(0xFAD));
-        this->f140->vt->fB8(this->f140, func_00381FF0(0xFAD));
-        this->f118->vt->f20(this->f118, 2, 0);
-        this->f11C->vt->f20(this->f11C, 2, 0);
-    } else if (this->f2AC == 1) {
-        this->f13C->vt->fB8(this->f13C, func_00381FF0(0xFAE));
-        this->f140->vt->fB8(this->f140, func_00381FF0(0xF76));
-        this->f118->vt->f20(this->f118, 2, 0);
-        this->f11C->vt->f20(this->f11C, 2, 0);
-    } else if (this->f2AC == 2) {
-        s32 avail = func_L39_006B52A0((T_006B52A0 *)this);
-        this->f13C->vt->fB8(this->f13C, func_00381FF0(0xFAE));
-        this->f140->vt->fB8(this->f140, func_00381FF0(0xFAF));
-        this->f118->vt->f20(this->f118, avail ? 3 : 2, 0);
-        ok = this->f2E1;
-        this->f11C->vt->f20(this->f11C, ok ? 2 : 3, 0);
-    } else if (this->f2AC == 3) {
+    if (*((PlayerDetailsAccountData *)D_L39_0024D760)->account == screen->accountId) {
+        screen->onlineStatus->methods->setEditText(screen->onlineStatus, func_00381FF0(0xFAE));
+        screen->location->methods->setEditText(screen->location, func_00381FF0(0xFAC));
+        screen->follow->methods->changeState(screen->follow, 2, 0);
+    } else if (screen->presence == 0) {
+        screen->onlineStatus->methods->setEditText(screen->onlineStatus, func_00381FF0(0xFAD));
+        screen->location->methods->setEditText(screen->location, func_00381FF0(0xFAD));
+        screen->follow->methods->changeState(screen->follow, 2, 0);
+        screen->message->methods->changeState(screen->message, 2, 0);
+    } else if (screen->presence == 1) {
+        screen->onlineStatus->methods->setEditText(screen->onlineStatus, func_00381FF0(0xFAE));
+        screen->location->methods->setEditText(screen->location, func_00381FF0(0xF76));
+        screen->follow->methods->changeState(screen->follow, 2, 0);
+        screen->message->methods->changeState(screen->message, 2, 0);
+    } else if (screen->presence == 2) {
+        s32 avail = func_L39_006B52A0((PlayerDetailsScreen *)screen);
+        screen->onlineStatus->methods->setEditText(screen->onlineStatus, func_00381FF0(0xFAE));
+        screen->location->methods->setEditText(screen->location, func_00381FF0(0xFAF));
+        screen->follow->methods->changeState(screen->follow, avail ? 3 : 2, 0);
+        ok = screen->isIgnored;
+        screen->message->methods->changeState(screen->message, ok ? 2 : 3, 0);
+    } else if (screen->presence == 3) {
         s32 avail = 0;
         u8 ready = 0;
 
-        if (this->f2B0 >= 0) {
-            Q_006B5498 *q = ((void *(*)(void *, s32))func_L39_006D4380)(g->f3C, this->f2B0);
-            if (q != 0) {
-                u8 buf[0x1E0];
-                P_006B5498 *t = g->f38;
-                s32 n;
+        if (screen->worldId >= 0) {
+            PlayerDetailsRank *game = ((void *(*)(void *, s32))func_L39_006D4380)(lobby->games, screen->worldId);
+            if (game != 0) {
+                u8 settings[0x1E0];
+                PlayerDetailsClanIdData *channel = lobby->clan;
+                s32 skill;
                 s32 room;
 
-                func_L39_006CC120(buf);
-                func_L39_006CC4F8(buf, q);
-                switch (func_L39_006CC350(buf, 0xC)) {
+                func_L39_006CC120(settings);
+                func_L39_006CC4F8(settings, game);
+                switch (func_L39_006CC350(settings, 0xC)) {
                 case 0:
                     ready = 1;
                     break;
                 case 2:
-                    ready = (id_006B5498(t) == func_L39_006CC350(buf, 0xD) || id_006B5498(t) == func_L39_006CC350(buf, 0xE));
+                    ready = (id_006B5498(channel) == func_L39_006CC350(settings, 0xD) || id_006B5498(channel) == func_L39_006CC350(settings, 0xE));
                     break;
                 case 1:
-                    ready = (id_006B5498(t) == func_L39_006CC350(buf, 0xD));
+                    ready = (id_006B5498(channel) == func_L39_006CC350(settings, 0xD));
                     break;
                 }
-                n = func_L39_006CC350(buf, 3);
-                room = q->f30 < q->f24;
-                ok = (n > 7) ? 0 : (ready != 0);
+                skill = func_L39_006CC350(settings, 3);
+                room = game->account < game->clanId;
+                ok = (skill > 7) ? 0 : (ready != 0);
                 ready = room ? ok : 0;
                 if (!ready) {
-                    avail = func_L39_006B52A0((T_006B52A0 *)this);
+                    avail = func_L39_006B52A0((PlayerDetailsScreen *)screen);
                 }
-                func_L39_006CC158(buf, 2);
+                func_L39_006CC158(settings, 2);
             }
         }
         if (ready) {
-            this->f13C->vt->fB8(this->f13C, func_00381FF0(0xFAE));
-            this->f140->vt->fB8(this->f140, func_00381FF0(0xFB0));
-            this->f118->vt->f20(this->f118, 3, 0);
-            this->f11C->vt->f20(this->f11C, 2, 0);
+            screen->onlineStatus->methods->setEditText(screen->onlineStatus, func_00381FF0(0xFAE));
+            screen->location->methods->setEditText(screen->location, func_00381FF0(0xFB0));
+            screen->follow->methods->changeState(screen->follow, 3, 0);
+            screen->message->methods->changeState(screen->message, 2, 0);
         } else {
-            this->f13C->vt->fB8(this->f13C, func_00381FF0(0xFAE));
-            this->f140->vt->fB8(this->f140, func_00381FF0(0xFB1));
-            this->f118->vt->f20(this->f118, avail ? 3 : 2, 0);
-            this->f11C->vt->f20(this->f11C, 2, 0);
+            screen->onlineStatus->methods->setEditText(screen->onlineStatus, func_00381FF0(0xFAE));
+            screen->location->methods->setEditText(screen->location, func_00381FF0(0xFB1));
+            screen->follow->methods->changeState(screen->follow, avail ? 3 : 2, 0);
+            screen->message->methods->changeState(screen->message, 2, 0);
         }
     }
 }
 /* localdecomp:end func_L39_006B5498 */
 
 /* localdecomp:start func_L39_006B5D00 */
-typedef struct E_006B5D00 {
+typedef struct PlayerDetailsAccountIdData {
     u8 pad0[0x1C];
-    s32 f1C;
-} E_006B5D00;
+    s32 accountId;
+} PlayerDetailsAccountIdData;
 
-typedef struct I_006B5D00 {
-    s32 f0;
+typedef struct PlayerDetailsBuddyPage {
+    s32 header;
     s32 count;
-    E_006B5D00 **arr;
-} I_006B5D00;
+    PlayerDetailsAccountIdData **entries;
+} PlayerDetailsBuddyPage;
 
-typedef struct L_006B5D00 {
-    u8 f0;
+typedef struct PlayerDetailsBuddyList {
+    u8 active;
     u8 pad1[3];
-    s32 f4;
-    u8 f8;
+    s32 currentGroup;
+    u8 pending;
     u8 pad9[7];
-    s32 f10;
+    s32 revision;
     u8 pad14[0x14];
-    I_006B5D00 items[1];
-} L_006B5D00;
+    PlayerDetailsBuddyPage items[1];
+} PlayerDetailsBuddyList;
 
-typedef struct B_006B5D00 {
-    u8 v;
-} B_006B5D00;
+typedef struct PlayerDetailsActiveRef {
+    u8 active;
+} PlayerDetailsActiveRef;
 
-typedef struct O_006B5D00 O_006B5D00;
+typedef struct PlayerDetailsWidget17 PlayerDetailsWidget17;
 
-typedef struct V_006B5D00 {
+typedef struct PlayerDetailsWidgetMethods16 {
     u8 pad0[0x20];
-    void (*f20)(O_006B5D00 *, s32, s32);
-} V_006B5D00;
+    void (*changeState)(PlayerDetailsWidget17 *, s32, s32);
+} PlayerDetailsWidgetMethods16;
 
-struct O_006B5D00 {
+struct PlayerDetailsWidget17 {
     u8 pad0[0x60];
-    V_006B5D00 *vt;
+    PlayerDetailsWidgetMethods16 *methods;
 };
 
-typedef struct T_006B5D00 {
+typedef struct PlayerDetailsAddBuddyData {
     u8 pad0[0x120];
-    O_006B5D00 *f120;
-    O_006B5D00 *f124;
-    O_006B5D00 *f128;
+    PlayerDetailsWidget17 *addBuddy;
+    PlayerDetailsWidget17 *removeBuddy;
+    PlayerDetailsWidget17 *ignore;
     u8 pad12C[0x2A8 - 0x12C];
-    s32 f2A8;
+    s32 accountId;
     u8 pad2AC[0x2D9 - 0x2AC];
-    u8 f2D9;
-    u8 f2DA;
+    u8 requestBuddies;
+    u8 isBuddy;
     u8 pad2DB;
-    s32 f2DC;
+    s32 buddyRevision;
     u8 pad2E0;
-    u8 f2E1;
-} T_006B5D00;
+    u8 isIgnored;
+} PlayerDetailsAddBuddyData;
 
-typedef struct G_006B5D00 {
+typedef struct PlayerDetailsAccountData19 {
     u8 pad0[0x30];
-    s32 *f30;
-    L_006B5D00 *f34;
-} G_006B5D00;
+    s32 *account;
+    PlayerDetailsBuddyList *buddies;
+} PlayerDetailsAccountData19;
 
 __asm__(".extern D_L39_0024D760, 16");
-extern struct G_006B5F20 *D_L39_0024D760;
+extern struct PlayerDetailsAccountData23 *D_L39_0024D760;
 extern s32 func_L39_006CD768(void *);
 
-void func_L39_006B5D00(T_006B5D00 *this) {
-    G_006B5D00 *g = (G_006B5D00 *)D_L39_0024D760;
-    L_006B5D00 *l = g->f34;
-    I_006B5D00 *p;
-    B_006B5D00 b;
+/* mp_player_details_refresh_buddy: (screen) Check the latest buddy list for the target and
+ * update the add and remove actions. */
+void func_L39_006B5D00(PlayerDetailsAddBuddyData *screen) {
+    PlayerDetailsAccountData19 *lobby = (PlayerDetailsAccountData19 *)D_L39_0024D760;
+    PlayerDetailsBuddyList *buddies = lobby->buddies;
+    PlayerDetailsBuddyPage *group;
+    PlayerDetailsActiveRef ready;
     u8 found;
     s32 i;
 
-    if (this->f2D9 != 0) {
-        if (l->f8 == 0) {
-            func_L39_006CD768(l);
-            this->f2D9 = 0;
+    if (screen->requestBuddies != 0) {
+        if (buddies->pending == 0) {
+            func_L39_006CD768(buddies);
+            screen->requestBuddies = 0;
         }
     }
-    if (l->f10 != this->f2DC) {
-        this->f2DC = l->f10;
-        b.v = 0;
-        p = 0;
-        if (l->f0 != 0 && l->f4 >= 0) {
-            p = &l->items[l->f4];
+    if (buddies->revision != screen->buddyRevision) {
+        screen->buddyRevision = buddies->revision;
+        ready.active = 0;
+        group = 0;
+        if (buddies->active != 0 && buddies->currentGroup >= 0) {
+            group = &buddies->items[buddies->currentGroup];
         }
-        if (p != 0) {
-            if (l->f8 == 0) {
-                b.v = 1;
+        if (group != 0) {
+            if (buddies->pending == 0) {
+                ready.active = 1;
             }
         }
-        if (!b.v || *g->f30 == this->f2A8) {
-            this->f120->vt->f20(this->f120, 2, 0);
-            this->f124->vt->f20(this->f124, 0, 0);
+        if (!ready.active || *lobby->account == screen->accountId) {
+            screen->addBuddy->methods->changeState(screen->addBuddy, 2, 0);
+            screen->removeBuddy->methods->changeState(screen->removeBuddy, 0, 0);
             return;
         }
         found = 0;
-        p = 0;
-        if (l->f0 != 0 && l->f4 >= 0) {
-            p = &l->items[l->f4];
+        group = 0;
+        if (buddies->active != 0 && buddies->currentGroup >= 0) {
+            group = &buddies->items[buddies->currentGroup];
         }
-        if (p != 0) {
-            for (i = 0; i < p->count; i++) {
-                if (p->arr[i]->f1C == this->f2A8) {
+        if (group != 0) {
+            for (i = 0; i < group->count; i++) {
+                if (group->entries[i]->accountId == screen->accountId) {
                     found = 1;
                     break;
                 }
             }
         }
-        this->f2DA = found;
-        if (this->f2DA) {
-            this->f120->vt->f20(this->f120, 0, 0);
-            this->f124->vt->f20(this->f124, 3, 0);
+        screen->isBuddy = found;
+        if (screen->isBuddy) {
+            screen->addBuddy->methods->changeState(screen->addBuddy, 0, 0);
+            screen->removeBuddy->methods->changeState(screen->removeBuddy, 3, 0);
         } else {
-            this->f120->vt->f20(this->f120, this->f2E1 ? 2 : 3, 0);
-            this->f124->vt->f20(this->f124, 0, 0);
+            screen->addBuddy->methods->changeState(screen->addBuddy, screen->isIgnored ? 2 : 3, 0);
+            screen->removeBuddy->methods->changeState(screen->removeBuddy, 0, 0);
         }
-        if (this->f2E1 == 0) {
-            this->f128->vt->f20(this->f128, this->f2DA ? 2 : 3, 0);
+        if (screen->isIgnored == 0) {
+            screen->ignore->methods->changeState(screen->ignore, screen->isBuddy ? 2 : 3, 0);
         }
     }
 }
 /* localdecomp:end func_L39_006B5D00 */
 
 /* localdecomp:start func_L39_006B5F20 */
-typedef struct E_006B5F20 {
+typedef struct PlayerDetailsAccountIdData20 {
     u8 pad0[0x1C];
-    s32 f1C;
-} E_006B5F20;
+    s32 accountId;
+} PlayerDetailsAccountIdData20;
 
-typedef struct I_006B5F20 {
-    s32 f0;
+typedef struct PlayerDetailsIgnorePage {
+    s32 header;
     s32 count;
-    E_006B5F20 **arr;
-} I_006B5F20;
+    PlayerDetailsAccountIdData20 **entries;
+} PlayerDetailsIgnorePage;
 
-typedef struct L_006B5F20 {
-    u8 f0;
+typedef struct PlayerDetailsIgnoreList {
+    u8 active;
     u8 pad1[3];
-    s32 f4;
-    u8 f8;
+    s32 currentGroup;
+    u8 pending;
     u8 pad9[7];
-    s32 f10;
+    s32 revision;
     u8 pad14[0x14];
-    I_006B5F20 items[1];
-} L_006B5F20;
+    PlayerDetailsIgnorePage items[1];
+} PlayerDetailsIgnoreList;
 
-typedef struct G_006B5F20 {
+typedef struct PlayerDetailsAccountData23 {
     u8 pad0[0x30];
-    s32 *f30;
+    s32 *account;
     u8 pad34[0xC];
-    L_006B5F20 *f40;
-} G_006B5F20;
+    PlayerDetailsIgnoreList *ignored;
+} PlayerDetailsAccountData23;
 
 /* The flag below lives in a byte-wide register in retail (it is zero-extended before its test and
  * set by a branch, not by sltiu); a plain u8 or s32 local is widened and folds to sltiu. */
-typedef struct B_006B5F20 {
-    u8 v;
-} B_006B5F20;
+typedef struct PlayerDetailsActiveRef24 {
+    u8 active;
+} PlayerDetailsActiveRef24;
 
-typedef struct O_006B5F20 O_006B5F20;
+typedef struct PlayerDetailsWidget26 PlayerDetailsWidget26;
 
-typedef struct V_006B5F20 {
+typedef struct PlayerDetailsWidgetMethods25 {
     u8 pad0[0x20];
-    void (*f20)(O_006B5F20 *, s32, s32);
-} V_006B5F20;
+    void (*changeState)(PlayerDetailsWidget26 *, s32, s32);
+} PlayerDetailsWidgetMethods25;
 
-struct O_006B5F20 {
+struct PlayerDetailsWidget26 {
     u8 pad0[0x60];
-    V_006B5F20 *vt;
+    PlayerDetailsWidgetMethods25 *methods;
 };
 
-typedef struct T_006B5F20 {
+typedef struct PlayerDetailsMessageData {
     u8 pad0[0x11C];
-    O_006B5F20 *f11C;
-    O_006B5F20 *f120;
+    PlayerDetailsWidget26 *message;
+    PlayerDetailsWidget26 *addBuddy;
     u8 pad124[4];
-    O_006B5F20 *f128;
-    O_006B5F20 *f12C;
+    PlayerDetailsWidget26 *ignore;
+    PlayerDetailsWidget26 *unignore;
     u8 pad130[0x2A8 - 0x130];
-    s32 f2A8;
+    s32 accountId;
     u8 pad2AC[0x2DA - 0x2AC];
-    u8 f2DA;
+    u8 isBuddy;
     u8 pad2DB[5];
-    u8 f2E0;
-    u8 f2E1;
+    u8 requestIgnore;
+    u8 isIgnored;
     u8 pad2E2[2];
-    s32 f2E4;
-} T_006B5F20;
+    s32 ignoreRevision;
+} PlayerDetailsMessageData;
 
 __asm__(".extern D_L39_0024D760, 16");
-extern G_006B5F20 *D_L39_0024D760;
-extern void func_L39_006D5D68(L_006B5F20 *);
+extern PlayerDetailsAccountData23 *D_L39_0024D760;
+extern void func_L39_006D5D68(PlayerDetailsIgnoreList *);
 
-void func_L39_006B5F20(T_006B5F20 *this) {
-    G_006B5F20 *g = D_L39_0024D760;
-    L_006B5F20 *l = g->f40;
-    I_006B5F20 *p;
-    B_006B5F20 b;
+/* mp_player_details_refresh_ignore: (screen) Update ignore membership and disable conflicting
+ * buddy actions. */
+void func_L39_006B5F20(PlayerDetailsMessageData *screen) {
+    PlayerDetailsAccountData23 *lobby = D_L39_0024D760;
+    PlayerDetailsIgnoreList *ignored = lobby->ignored;
+    PlayerDetailsIgnorePage *group;
+    PlayerDetailsActiveRef24 ready;
     u8 found;
     s32 i;
 
-    if (this->f2E0 != 0) {
-        if (l->f8 == 0) {
-            func_L39_006D5D68(l);
-            this->f2E0 = 0;
+    if (screen->requestIgnore != 0) {
+        if (ignored->pending == 0) {
+            func_L39_006D5D68(ignored);
+            screen->requestIgnore = 0;
         }
     }
-    if (l->f10 != this->f2E4) {
-        this->f2E4 = l->f10;
-        b.v = 0;
-        p = 0;
-        if (l->f0 != 0 && l->f4 >= 0) {
-            p = &l->items[l->f4];
+    if (ignored->revision != screen->ignoreRevision) {
+        screen->ignoreRevision = ignored->revision;
+        ready.active = 0;
+        group = 0;
+        if (ignored->active != 0 && ignored->currentGroup >= 0) {
+            group = &ignored->items[ignored->currentGroup];
         }
-        if (p != 0) {
-            if (l->f8 == 0) {
-                b.v = 1;
+        if (group != 0) {
+            if (ignored->pending == 0) {
+                ready.active = 1;
             }
         }
-        if (!b.v || *g->f30 == this->f2A8) {
-            this->f128->vt->f20(this->f128, 2, 0);
-            this->f12C->vt->f20(this->f12C, 0, 0);
+        if (!ready.active || *lobby->account == screen->accountId) {
+            screen->ignore->methods->changeState(screen->ignore, 2, 0);
+            screen->unignore->methods->changeState(screen->unignore, 0, 0);
             return;
         }
         found = 0;
-        p = 0;
-        if (l->f0 != 0 && l->f4 >= 0) {
-            p = &l->items[l->f4];
+        group = 0;
+        if (ignored->active != 0 && ignored->currentGroup >= 0) {
+            group = &ignored->items[ignored->currentGroup];
         }
-        if (p != 0) {
-            for (i = 0; i < p->count; i++) {
-                if (p->arr[i]->f1C == this->f2A8) {
+        if (group != 0) {
+            for (i = 0; i < group->count; i++) {
+                if (group->entries[i]->accountId == screen->accountId) {
                     found = 1;
                     break;
                 }
             }
         }
-        this->f2E1 = found;
-        if (this->f2E1) {
-            this->f128->vt->f20(this->f128, 0, 0);
-            this->f12C->vt->f20(this->f12C, 3, 0);
-            this->f11C->vt->f20(this->f11C, 2, 0);
+        screen->isIgnored = found;
+        if (screen->isIgnored) {
+            screen->ignore->methods->changeState(screen->ignore, 0, 0);
+            screen->unignore->methods->changeState(screen->unignore, 3, 0);
+            screen->message->methods->changeState(screen->message, 2, 0);
         } else {
-            this->f128->vt->f20(this->f128, this->f2DA ? 2 : 3, 0);
-            this->f12C->vt->f20(this->f12C, 0, 0);
+            screen->ignore->methods->changeState(screen->ignore, screen->isBuddy ? 2 : 3, 0);
+            screen->unignore->methods->changeState(screen->unignore, 0, 0);
         }
-        if (this->f2DA == 0) {
-            this->f120->vt->f20(this->f120, this->f2E1 ? 2 : 3, 0);
+        if (screen->isBuddy == 0) {
+            screen->addBuddy->methods->changeState(screen->addBuddy, screen->isIgnored ? 2 : 3, 0);
         }
     }
 }
 /* localdecomp:end func_L39_006B5F20 */
 
 /* localdecomp:start func_L39_006B6158 */
-typedef struct E_006B6158 {
+typedef struct PlayerDetailsAccountIdData28 {
     u8 pad0[0x1C];
-    s32 f1C;
-} E_006B6158;
+    s32 accountId;
+} PlayerDetailsAccountIdData28;
 
-typedef struct I_006B6158 {
-    s32 f0;
+typedef struct PlayerDetailsClanPage {
+    s32 header;
     s32 count;
-    E_006B6158 **arr;
-} I_006B6158;
+    PlayerDetailsAccountIdData28 **entries;
+} PlayerDetailsClanPage;
 
-typedef struct M_006B6158 {
-    u8 f0;
+typedef struct PlayerDetailsClanList {
+    u8 active;
     u8 pad1[3];
-    s32 f4;
-    u8 f8;
+    s32 currentGroup;
+    u8 pending;
     u8 pad9[7];
-    s32 f10;
+    s32 revision;
     u8 pad14[4];
-    I_006B6158 items[1];
-} M_006B6158;
+    PlayerDetailsClanPage items[1];
+} PlayerDetailsClanList;
 
-typedef struct L_006B6158 {
-    s32 f0;
+typedef struct PlayerDetailsClanIdData31 {
+    s32 clanId;
     u8 pad4[0x3B4 - 4];
-    M_006B6158 a;
+    PlayerDetailsClanList members;
     u8 pad3D8[0x424 - 0x3D8];
-    M_006B6158 b;
-} L_006B6158;
+    PlayerDetailsClanList invitations;
+} PlayerDetailsClanIdData31;
 
-typedef struct G_006B6158 {
+typedef struct PlayerDetailsClanData32 {
     u8 pad0[0x38];
-    L_006B6158 *f38;
-} G_006B6158;
+    PlayerDetailsClanIdData31 *clan;
+} PlayerDetailsClanData32;
 
-typedef struct B_006B6158 {
-    u8 v;
-} B_006B6158;
+typedef struct PlayerDetailsActiveRef33 {
+    u8 active;
+} PlayerDetailsActiveRef33;
 
-typedef struct T_006B6158 {
+typedef struct PlayerDetailsScreen34 {
     u8 pad0[0x2A8];
-    s32 f2A8;
+    s32 accountId;
     u8 pad2AC[0x2D8 - 0x2AC];
-    u8 f2D8;
+    u8 clanPending;
     u8 pad2D9[0x2E8 - 0x2D9];
-    u8 f2E8;
+    u8 requestClan;
     u8 pad2E9;
-    u8 f2EA;
-    u8 f2EB;
-    s32 f2EC;
-    s32 f2F0;
-} T_006B6158;
+    u8 isMember;
+    u8 invited;
+    s32 invitationRevision;
+    s32 memberRevision;
+} PlayerDetailsScreen34;
 
-struct G_006B5F20;
+struct PlayerDetailsAccountData23;
 __asm__(".extern D_L39_0024D760, 16");
-extern struct G_006B5F20 *D_L39_0024D760;
-extern void func_L39_006D1658(L_006B6158 *);
-extern void func_L39_006D08E8(L_006B6158 *);
+extern struct PlayerDetailsAccountData23 *D_L39_0024D760;
+extern void func_L39_006D1658(PlayerDetailsClanIdData31 *);
+extern void func_L39_006D08E8(PlayerDetailsClanIdData31 *);
 
-void func_L39_006B6158(T_006B6158 *this) {
-    L_006B6158 *l = ((G_006B6158 *)D_L39_0024D760)->f38;
-    I_006B6158 *p;
-    I_006B6158 *p2;
-    B_006B6158 b;
-    u8 found;
-    u8 found2;
+/* mp_player_details_refresh_clan: (screen) Compare the account with both the invitation and
+ * membership lists after their revisions change. */
+void func_L39_006B6158(PlayerDetailsScreen34 *screen) {
+    PlayerDetailsClanIdData31 *clan = ((PlayerDetailsClanData32 *)D_L39_0024D760)->clan;
+    PlayerDetailsClanPage *invitations;
+    PlayerDetailsClanPage *members;
+    PlayerDetailsActiveRef33 ready;
+    u8 invited;
+    u8 member;
     s32 i;
-    s32 id;
+    s32 accountId;
 
-    if (this->f2E8 != 0) {
-        if (l->f0 >= 0 && l->b.f8 == 0 && l->a.f8 == 0) {
-            func_L39_006D1658(l);
-            func_L39_006D08E8(l);
-            this->f2E8 = 0;
+    if (screen->requestClan != 0) {
+        if (clan->clanId >= 0 && clan->invitations.pending == 0 && clan->members.pending == 0) {
+            func_L39_006D1658(clan);
+            func_L39_006D08E8(clan);
+            screen->requestClan = 0;
         }
     }
-    if (l->b.f10 != this->f2EC || l->a.f10 != this->f2F0) {
-        b.v = 0;
-        p = 0;
-        if (l->a.f0 != 0 && l->a.f4 >= 0) {
-            p = &l->a.items[l->a.f4];
+    if (clan->invitations.revision != screen->invitationRevision || clan->members.revision != screen->memberRevision) {
+        ready.active = 0;
+        invitations = 0;
+        if (clan->members.active != 0 && clan->members.currentGroup >= 0) {
+            invitations = &clan->members.items[clan->members.currentGroup];
         }
-        if (p != 0) {
-            if (l->a.f8 == 0) {
-                b.v = 1;
+        if (invitations != 0) {
+            if (clan->members.pending == 0) {
+                ready.active = 1;
             }
         }
-        if (!b.v) {
+        if (!ready.active) {
             return;
         }
-        b.v = 0;
-        p = 0;
-        if (l->b.f0 != 0 && l->b.f4 >= 0) {
-            p = &l->b.items[l->b.f4];
+        ready.active = 0;
+        invitations = 0;
+        if (clan->invitations.active != 0 && clan->invitations.currentGroup >= 0) {
+            invitations = &clan->invitations.items[clan->invitations.currentGroup];
         }
-        if (p != 0) {
-            if (l->b.f8 == 0) {
-                b.v = 1;
+        if (invitations != 0) {
+            if (clan->invitations.pending == 0) {
+                ready.active = 1;
             }
         }
-        if (b.v) {
-            found = 0;
-            this->f2EC = l->b.f10;
-            id = this->f2A8;
-            this->f2F0 = l->a.f10;
-            p = 0;
-            if (l->b.f0 != 0 && l->b.f4 >= 0) {
-                p = &l->b.items[l->b.f4];
+        if (ready.active) {
+            invited = 0;
+            screen->invitationRevision = clan->invitations.revision;
+            accountId = screen->accountId;
+            screen->memberRevision = clan->members.revision;
+            invitations = 0;
+            if (clan->invitations.active != 0 && clan->invitations.currentGroup >= 0) {
+                invitations = &clan->invitations.items[clan->invitations.currentGroup];
             }
-            if (p != 0) {
-                for (i = 0; i < p->count; i++) {
-                    if (p->arr[i]->f1C == id) {
-                        found = 1;
+            if (invitations != 0) {
+                for (i = 0; i < invitations->count; i++) {
+                    if (invitations->entries[i]->accountId == accountId) {
+                        invited = 1;
                         break;
                     }
                 }
             }
-            this->f2EB = found;
-            found2 = 0;
-            id = this->f2A8;
-            p2 = 0;
-            if (l->a.f0 != 0 && l->a.f4 >= 0) {
-                p2 = &l->a.items[l->a.f4];
+            screen->invited = invited;
+            member = 0;
+            accountId = screen->accountId;
+            members = 0;
+            if (clan->members.active != 0 && clan->members.currentGroup >= 0) {
+                members = &clan->members.items[clan->members.currentGroup];
             }
-            if (p2 != 0) {
-                for (i = 0; i < p2->count; i++) {
-                    if (p2->arr[i]->f1C == id) {
-                        found2 = 1;
+            if (members != 0) {
+                for (i = 0; i < members->count; i++) {
+                    if (members->entries[i]->accountId == accountId) {
+                        member = 1;
                         break;
                     }
                 }
             }
-            this->f2EA = found2;
-            this->f2D8 = 0;
+            screen->isMember = member;
+            screen->clanPending = 0;
         }
     }
 }

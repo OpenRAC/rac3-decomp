@@ -39,6 +39,7 @@ import bisect
 import functools
 import hashlib
 import os
+import symbols
 import re
 import struct
 import subprocess
@@ -299,9 +300,9 @@ def write_target(target, path, with_c=False):
             os.makedirs(pd, exist_ok=True)
             starts = function_starts(target, a, n)
             cs = {x: v for x, v in cpieces.items() if a <= x < a + n}
-            # a C object starts a piece of its own even inside an inventory function: a whole
-            # file whose PAL source starts with the linker remnant the inventory keeps with the
-            # function before it (mp_core's src/mp_core/1532F8.c)
+            # A whole C object can start inside an inventory function when the inventory
+            # groups a leading remnant with the preceding function. The original object
+            # at 0x1532F8, now part of src/mp_core/dme/clock.c, is one example.
             starts.update({x: "f_%08X" % x for x in cs if x not in starts})
             order = sorted(starts)
             nxt = {x: next((y for y in order if y >= x + max(4, v[2])), a + n) for x, v in cs.items()}
@@ -440,6 +441,7 @@ def c_pieces(target, secs):
     pieces, values, where = {}, {}, {}
     core_readonly = []
     for addr, name, obj, native in sorted(cand):
+        emitted = symbols.source(program, name) if not native else name
         o = ls.read_object(obj)
         if any(section not in ls.RODATA for section in o["extra"]):
             continue
@@ -447,26 +449,26 @@ def c_pieces(target, secs):
             if not native:
                 core_readonly.append((name, addr, obj, [name], True))
             continue
-        if level is None and not native and o["defined"].get(name, 0):
+        if level is None and not native and o["defined"].get(emitted, 0):
             # the block's object has the linker fill before its function (TEXT_FILL, mp_core),
             # which the disc has right after the code before it: the function alone, as the
             # whole file's object has it at its place
             import c_function_slice
             from elftools.elf.elffile import ELFFile
             with open(obj, "rb") as fh:
-                sym = (ELFFile(fh).get_section_by_name(".symtab").get_symbol_by_name(name) or [None])[0]
+                sym = (ELFFile(fh).get_section_by_name(".symtab").get_symbol_by_name(emitted) or [None])[0]
             dest = os.path.join(ROOT, build_root(), target, "slices", name + ".o")
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             try:
                 # the compiler's extent of the function: the words after it are the disc's padding
-                c_function_slice.slice_text_function(obj, dest, name, sym["st_size"] if sym else 0)
+                c_function_slice.slice_text_function(obj, dest, emitted, sym["st_size"] if sym else 0)
             except ValueError as error:
                 dropped.append((addr, name, "its object has fill before it; " + str(error)))
                 continue
             obj = dest
             o = ls.read_object(obj)
         sec = next(((base, data) for base, data in code.values() if base <= addr < base + len(data)), None)
-        if sec is None or name not in o["defined"]:
+        if sec is None or emitted not in o["defined"]:
             dropped.append((addr, name, "not in a code section, or the object does not define it"))
             continue
         base, data = sec
@@ -540,7 +542,7 @@ def c_pieces(target, secs):
             if o.get("text_align", 8) != 4:
                 aligned = os.path.join(ROOT, build_root(), target, "align4", name + ".o")
                 try:
-                    c_text_align.copy_four_aligned_function(obj, aligned, name, size)
+                    c_text_align.copy_four_aligned_function(obj, aligned, emitted, size)
                 except ValueError as error:
                     dropped.append((addr, name, "starts on a 4-mod-8 address here; " + str(error)))
                     continue
@@ -569,7 +571,7 @@ def c_pieces(target, secs):
         resolver = _native_names(None, target) if rel.startswith("src/us/") else known
         o = ls.read_object(obj)
         end = us0 + len(o["text"])
-        if standalone and o["defined"].get(rel) != 0:
+        if standalone and o["defined"].get(symbols.source(program, rel)) != 0:
             dropped.append((us0, rel, "the object does not define the function at its start"))
             continue
         if standalone and any(x < end and us0 < x + piece[2] for x, piece in pieces.items()):

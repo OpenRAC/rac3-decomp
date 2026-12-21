@@ -25,11 +25,12 @@ import os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import srcfiles  # noqa: E402
+import symbols
 import targets  # noqa: E402
 ENTRY = re.compile(
-    r'(?:/\* localdecomp:start (func_[0-9A-F]{8}) \*/)'
-    r'|(?:^(INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\("([^"]+)",\s*(func_[0-9A-F]{8})\);)', re.M)
-SIZE = re.compile(r'nonmatching\s+(func_[0-9A-F]{8}),\s*0x([0-9A-Fa-f]+)')
+    r'(?:/\* localdecomp:start ([A-Za-z_]\w*) \*/)'
+    r'|(?:^(INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\("([^"]+)",\s*([A-Za-z_]\w*)\);)', re.M)
+SIZE = re.compile(r'nonmatching\s+([A-Za-z_]\w*),\s*0x([0-9A-Fa-f]+)')
 NOP = re.compile(r'^\s*/\* [0-9A-F]+ [0-9A-F]{8} 00000000 \*/\s+nop\s*$')
 
 
@@ -57,10 +58,10 @@ def scan(text, read=None):
         sm = SIZE.search(src)
         if not sm:
             continue
-        end = int(name[5:], 16) + int(sm.group(2), 16)
-        nxt = int(ents[i + 1][0][5:], 16)
+        end = symbols.function_address(name) + int(sm.group(2), 16)
+        nxt = symbols.function_address(ents[i + 1][0])
         t = targets.get()
-        if t.unit_for(int(name[5:], 16)) is not t.unit_for(nxt):
+        if t.unit_for(symbols.function_address(name)) is not t.unit_for(nxt):
             continue  # the next entry is in another code section
         gap = (nxt - end) // 4
         # the next function's .align 3 supplies the alignment nop; a 4-mod-8 one has .align 2

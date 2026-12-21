@@ -10,28 +10,31 @@ extern s32 func_L39_004FA1A0(s32 constructed, s32 length, s32 tag);
 extern void func_L39_004F9FF8(u8 **pp, s32 constructed, s32 length, s32 tag, s32 xclass);
 
 /* OpenSSL i2d_ASN1_SET */
-s32 func_L39_004FACB0(S_004FACB0 *a, u8 **pp, s32 (*func)(u8 *, u8 **), s32 ex_tag, s32 ex_class) {
-    s32 ret = 0, r;
+/* i2d_ASN1_SET: Encodes a STACK as a DER SET or SEQUENCE: sums the element sizes (walking from the last element), writes the header, then each element in order.
+ * Parameters: a the stack, pp the in/out write pointer (0 to only measure), func the element encoder, ex_tag and ex_class the outer tag and class.
+ * Returns the total encoded length, or 0 for a null stack. */
+s32 func_L39_004FACB0(S_004FACB0 *stack, u8 **pp, s32 (*encode_elem)(u8 *, u8 **), s32 ex_tag, s32 ex_class) {
+    s32 content_len = 0, total_len;
     s32 i;
     u8 *p;
 
-    if (a == 0) {
+    if (stack == 0) {
         return 0;
     }
-    for (i = a->num - 1; i >= 0; i--) {
-        ret += func(a->data[i], 0);
+    for (i = stack->num - 1; i >= 0; i--) {
+        content_len += encode_elem(stack->data[i], 0);
     }
-    r = func_L39_004FA1A0(1, ret, ex_tag);
+    total_len = func_L39_004FA1A0(1, content_len, ex_tag);
     if (pp == 0) {
-        return r;
+        return total_len;
     }
     p = *pp;
-    func_L39_004F9FF8(&p, 1, ret, ex_tag, ex_class);
-    for (i = 0; i < a->num; i++) {
-        func(a->data[i], &p);
+    func_L39_004F9FF8(&p, 1, content_len, ex_tag, ex_class);
+    for (i = 0; i < stack->num; i++) {
+        encode_elem(stack->data[i], &p);
     }
     *pp = p;
-    return r;
+    return total_len;
 }
 /* localdecomp:end func_L39_004FACB0 */
 
@@ -58,18 +61,21 @@ extern s32 func_L39_004CC3E0(void *, void *);
 extern void func_L39_004CC510(void *, void *);
 extern void func_L39_004CC538(void *);
 
-void *func_L39_004FADD8(void **a, u8 **pp, long length, void *(*func)(), void (*free_func)(void *), s32 ex_tag, s32 ex_class) {
+/* d2i_ASN1_SET: Decodes a DER SET or SEQUENCE of elements into a STACK: checks the outer tag and class, then calls the element decoder until the content is used up. On an element error the already decoded ones are freed.
+ * Parameters: a is an optional in/out stack, pp the in/out read pointer, length the bytes available, func the element decoder, free_func its destructor (or 0), ex_tag and ex_class the expected outer tag and class.
+ * Returns the stack, or 0 on error (ERR reasons 0x64 bad class, 0x69 bad tag, 0x7D too long, 0x70 element failed). */
+void *func_L39_004FADD8(void **out_stack, u8 **pp, long length, void *(*decode_elem)(), void (*free_elem)(void *), s32 ex_tag, s32 ex_class) {
     ASN1_CTX_004FADD8 c;
-    void *ret = 0;
-    void *s;
+    void *stack = 0;
+    void *elem;
 
-    if (a == 0 || *a == 0) {
-        ret = func_L39_004CC228(0);
-        if (ret == 0) {
+    if (out_stack == 0 || *out_stack == 0) {
+        stack = func_L39_004CC228(0);
+        if (stack == 0) {
             goto err;
         }
     } else {
-        ret = *a;
+        stack = *out_stack;
     }
 
     c.p = *pp;
@@ -100,27 +106,27 @@ void *func_L39_004FADD8(void **a, u8 **pp, long length, void *(*func)(), void (*
         if (((c.inf & 1) == 0) ? (c.slen <= 0) : (c.eos = func_L39_0050A5A0(&c.p, c.slen))) {
             break;
         }
-        s = func(0, &c.p, c.slen, c.max - c.p);
-        if (s == 0) {
+        elem = decode_elem(0, &c.p, c.slen, c.max - c.p);
+        if (elem == 0) {
             func_L39_004BC6C8(0xD, 0x84, 0x70, 0, 0);
             func_L39_004FA538(*pp, c.q - *pp);
             goto err;
         }
-        if (!func_L39_004CC3E0(ret, s)) {
+        if (!func_L39_004CC3E0(stack, elem)) {
             goto err;
         }
     }
-    if (a != 0) {
-        *a = ret;
+    if (out_stack != 0) {
+        *out_stack = stack;
     }
     *pp = c.p;
-    return ret;
+    return stack;
 err:
-    if (ret != 0 && (a == 0 || *a != ret)) {
-        if (free_func != 0) {
-            func_L39_004CC510(ret, free_func);
+    if (stack != 0 && (out_stack == 0 || *out_stack != stack)) {
+        if (free_elem != 0) {
+            func_L39_004CC510(stack, free_elem);
         } else {
-            func_L39_004CC538(ret);
+            func_L39_004CC538(stack);
         }
     }
     return 0;
@@ -148,68 +154,70 @@ extern s32 func_L39_0050A098(void *, u8 **, s32, s32);
 extern s32 func_L39_004F9B38(void *, u8 **);
 extern void *func_0011D380(void *, void *, s32);
 
-s32 func_L39_004FB050(S_004FB050 *a, u8 **pp) {
-    s32 r = 0;
+/* i2d_ASN1_TYPE: Encodes an ASN1_TYPE (a tagged union) as DER by dispatching on its type: NULL, INTEGER, BIT STRING, OCTET STRING, OBJECT, the string types, UTCTIME, and SET/SEQUENCE, which are copied as already encoded bytes.
+ * Parameters: a is the value, pp the in/out write pointer (0 to only measure). Returns the encoded length. */
+s32 func_L39_004FB050(S_004FB050 *atype, u8 **pp) {
+    s32 len = 0;
 
-    if (a == 0) {
+    if (atype == 0) {
         return 0;
     }
-    switch (a->type) {
+    switch (atype->type) {
     case 5:
         if (pp != 0) {
             func_L39_004F9FF8(pp, 0, 0, 5, 0);
         }
-        r = 2;
+        len = 2;
         break;
     case 2:
     case 0x102:
-        r = func_L39_004F9340(a->value, pp);
+        len = func_L39_004F9340(atype->value, pp);
         break;
     case 3:
-        r = func_L39_004F8A78(a->value, pp);
+        len = func_L39_004F8A78(atype->value, pp);
         break;
     case 4:
-        r = func_L39_004FAC48(a->value, pp);
+        len = func_L39_004FAC48(atype->value, pp);
         break;
     case 6:
-        r = func_L39_004F97C0(a->value, pp);
+        len = func_L39_004F97C0(atype->value, pp);
         break;
     case 0x13:
-        r = func_L39_0050A098(a->value, pp, 0x13, 0);
+        len = func_L39_0050A098(atype->value, pp, 0x13, 0);
         break;
     case 0x14:
-        r = func_L39_0050A098(a->value, pp, 0x14, 0);
+        len = func_L39_0050A098(atype->value, pp, 0x14, 0);
         break;
     case 0x16:
-        r = func_L39_0050A098(a->value, pp, 0x16, 0);
+        len = func_L39_0050A098(atype->value, pp, 0x16, 0);
         break;
     case 0x1b:
-        r = func_L39_0050A098(a->value, pp, 0x1b, 0);
+        len = func_L39_0050A098(atype->value, pp, 0x1b, 0);
         break;
     case 0x1c:
-        r = func_L39_0050A098(a->value, pp, 0x1c, 0);
+        len = func_L39_0050A098(atype->value, pp, 0x1c, 0);
         break;
     case 0x1e:
-        r = func_L39_0050A098(a->value, pp, 0x1e, 0);
+        len = func_L39_0050A098(atype->value, pp, 0x1e, 0);
         break;
     case 0x17:
-        r = func_L39_004F9B38(a->value, pp);
+        len = func_L39_004F9B38(atype->value, pp);
         break;
     case 0x10:
     case 0x11:
-        if (a->value == 0) {
-            r = 0;
+        if (atype->value == 0) {
+            len = 0;
         } else {
-            SetStr_004FB050 *s = a->value;
-            r = s->length;
+            SetStr_004FB050 *raw = atype->value;
+            len = raw->length;
             if (pp != 0) {
-                func_0011D380(*pp, s->data, r);
-                *pp += r;
+                func_0011D380(*pp, raw->data, len);
+                *pp += len;
             }
         }
         break;
     }
-    return r;
+    return len;
 }
 /* localdecomp:end func_L39_004FB050 */
 
@@ -254,63 +262,66 @@ extern void *func_L39_004F9B58(void *, u8 **, s32);
 extern STR_004FB2A0 *func_L39_004FA460(void);
 extern s32 func_L39_004FA380(STR_004FB2A0 *, u8 *, s32);
 
-T_004FB2A0 *func_L39_004FB2A0(T_004FB2A0 **a, u8 **pp, long length) {
-    T_004FB2A0 *ret = 0;
+/* d2i_ASN1_TYPE: Decodes a DER ASN1_TYPE: reads the tag and dispatches to the matching primitive decoder (NULL, INTEGER, BIT STRING, OCTET STRING, OBJECT, strings, UTCTIME, SET/SEQUENCE kept as raw bytes). Any previous content is cleared first.
+ * Parameters: a is an optional in/out value, pp the in/out read pointer, length the bytes available.
+ * Returns the value, or 0 on error (0x89 too long, 0x6A bad type). */
+T_004FB2A0 *func_L39_004FB2A0(T_004FB2A0 **out_type, u8 **pp, long length) {
+    T_004FB2A0 *atype = 0;
     u8 *p, *q, *max;
     long len;
     s32 tag, xclass;
 
-    if (a == 0 || *a == 0) {
-        ret = func_L39_004FB5C8();
-        if (ret == 0) {
+    if (out_type == 0 || *out_type == 0) {
+        atype = func_L39_004FB5C8();
+        if (atype == 0) {
             goto err;
         }
     } else {
-        ret = *a;
+        atype = *out_type;
     }
     q = p = *pp;
     max = p + length;
     if (func_L39_004F9E08(&q, &len, &tag, &xclass, length) & 0x80) {
         goto err;
     }
-    func_L39_004FB668(ret);
+    func_L39_004FB668(atype);
     switch (tag) {
     case 5:
         p = q;
-        ret->value.ptr = 0;
+        atype->value.ptr = 0;
         break;
     case 2:
-        if ((ret->value.ptr = func_L39_004F94F0(0, &p, max - p)) == 0) goto err;
+        if ((atype->value.ptr = func_L39_004F94F0(0, &p, max - p)) == 0) goto err;
         break;
     case 3:
-        if ((ret->value.ptr = func_L39_004F8B88(0, &p, max - p)) == 0) goto err;
+        if ((atype->value.ptr = func_L39_004F8B88(0, &p, max - p)) == 0) goto err;
         break;
     case 4:
-        if ((ret->value.ptr = func_L39_004FAC68(0, &p, max - p)) == 0) goto err;
+        if ((atype->value.ptr = func_L39_004FAC68(0, &p, max - p)) == 0) goto err;
         break;
     case 6:
-        if ((ret->value.ptr = func_L39_004F9870(0, &p, max - p)) == 0) goto err;
+        if ((atype->value.ptr = func_L39_004F9870(0, &p, max - p)) == 0) goto err;
         break;
     case 0x13:
-        if ((ret->value.ptr = func_L39_0050A580(0, &p, max - p)) == 0) goto err;
+        if ((atype->value.ptr = func_L39_0050A580(0, &p, max - p)) == 0) goto err;
         break;
     case 0x14:
-        if ((ret->value.ptr = func_L39_00509EA0(0, &p, max - p, 4)) == 0) goto err;
+        if ((atype->value.ptr = func_L39_00509EA0(0, &p, max - p, 4)) == 0) goto err;
         break;
     case 0x16:
-        if ((ret->value.ptr = func_L39_00509EA0(0, &p, max - p, 0x10)) == 0) goto err;
+        if ((atype->value.ptr = func_L39_00509EA0(0, &p, max - p, 0x10)) == 0) goto err;
         break;
     case 0x1b:
-        if ((ret->value.ptr = func_L39_00509EA0(0, &p, max - p, 0x80)) == 0) goto err;
+        if ((atype->value.ptr = func_L39_00509EA0(0, &p, max - p, 0x80)) == 0) goto err;
         break;
     case 0x1c:
-        if ((ret->value.ptr = func_L39_00509EA0(0, &p, max - p, 0x100)) == 0) goto err;
+        if ((atype->value.ptr = func_L39_00509EA0(0, &p, max - p, 0x100)) == 0) goto err;
         break;
     case 0x1e:
-        if ((ret->value.ptr = func_L39_00509EA0(0, &p, max - p, 0x800)) == 0) goto err;
+        if ((atype->value.ptr = func_L39_00509EA0(0, &p, max - p, 0x800)) == 0) goto err;
         break;
     case 0x17:
-        if ((ret->value.ptr = func_L39_004F9B58(0, &p, max - p)) == 0) goto err;
+        if ((atype->value.ptr = func_L39_004F9B58(0, &p, max - p)) == 0) goto err;
         break;
     case 0x10:
     case 0x11:
@@ -318,25 +329,25 @@ T_004FB2A0 *func_L39_004FB2A0(T_004FB2A0 **a, u8 **pp, long length) {
             func_L39_004BC6C8(0xD, 0x85, 0x89, 0, 0);
             goto err;
         }
-        if ((ret->value.ptr = func_L39_004FA460()) == 0) goto err;
-        ret->value.set->type = tag;
+        if ((atype->value.ptr = func_L39_004FA460()) == 0) goto err;
+        atype->value.set->type = tag;
         len += q - p;
-        if (!func_L39_004FA380(ret->value.set, p, len)) goto err;
+        if (!func_L39_004FA380(atype->value.set, p, len)) goto err;
         p += len;
         break;
     default:
         func_L39_004BC6C8(0xD, 0x85, 0x6A, 0, 0);
         goto err;
     }
-    ret->type = tag;
-    if (a != 0) {
-        *a = ret;
+    atype->type = tag;
+    if (out_type != 0) {
+        *out_type = atype;
     }
     *pp = p;
-    return ret;
+    return atype;
 err:
-    if (ret != 0 && (a == 0 || *a != ret)) {
-        func_L39_004FB620(ret);
+    if (atype != 0 && (out_type == 0 || *out_type != atype)) {
+        func_L39_004FB620(atype);
     }
     return 0;
 }

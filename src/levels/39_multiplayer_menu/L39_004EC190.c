@@ -8,7 +8,9 @@ void func_L39_004EACE8_004EACE8(s32 a0) __asm__("func_L39_004EACE8");
 /* localdecomp:start func_L39_004EC190 */
 extern s32 func_L39_004EC250(s32, s32, s32, s32, s32);
 
-s32 func_L39_004EC190(s32 a0, s32 a1, s32 a2) {
-    return func_L39_004EC250(a0, a1, 0, 0, a2);
+/* ssl3_cert_verify_mac: Write the CertificateVerify digest for ssl to out without a sender
+ * label. Return the digest length or zero on failure. */
+s32 func_L39_004EC190(s32 ssl, s32 digest, s32 out) {
+    return func_L39_004EC250(ssl, digest, 0, 0, out);
 }
 /* localdecomp:end func_L39_004EC190 */

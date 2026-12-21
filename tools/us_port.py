@@ -16,6 +16,7 @@ reported and left for a person.
 """
 import argparse
 import os
+import symbols
 import re
 import struct
 import subprocess
@@ -124,7 +125,8 @@ def substitute(text, pairs):
     return head + sep + body
 
 
-NAME = re.compile(r"\b(?:func|D)_[0-9A-F]{8}\w*")
+def referenced_names(text):
+    return {n for n in symbols.WORD.findall(text) if symbols.address(n) is not None}
 
 
 def context(program, pal, block):
@@ -135,11 +137,11 @@ def context(program, pal, block):
     os.environ["UYA_TARGET"] = program
     parts = bt.read_parts(targets.EXECUTABLES[program].path("parts"))
     ctx = bt.function_context(None, parts, pal, own_src=block)
-    used = set(NAME.findall(block))
+    used = referenced_names(block)
     out = []
     for line in ctx.splitlines():
-        names = NAME.findall(line)
-        if line.lstrip().startswith(("extern", "__asm__")) and names and not set(names) & used:
+        names = referenced_names(line)
+        if line.lstrip().startswith(("extern", "__asm__")) and names and not names & used:
             continue
         out.append(line)
     return bt.drop_repeated_typedefs(block, "\n".join(out) + "\n")
@@ -219,7 +221,7 @@ def port(row, a, tmp):
     program, pal, us = row["program"], row["pal"], row["us"]
     st = vm.pal_states()[(program, pal)]
     rel, size, paddr = st[1], st[2], st[3]
-    uaddr = int(us[5:], 16)
+    uaddr = symbols.function_address(us)
     pal_w = words_at(program, "pal", paddr, size)
     us_w = words_at(program, "us", uaddr, size)
     if pal_w is None or us_w is None or len(pal_w) != len(us_w):
@@ -261,13 +263,15 @@ def port(row, a, tmp):
     # the NTSC-U names: every relocated name as the address it has there (an alias keeps its suffix),
     # and the function's own name; all in one pass (rename_all)
     resident = vm.resident_end(program)
-    names = native_names(vals, resident)
+    import rename
+    native, _ = rename.rewrite(native, {v: k for k, v in symbols.tables()[0].get(program, {}).items()})
+    names = native_names({symbols.key(k): v for k, v in vals.items()}, resident)
     renamed = set(names.values())
     us = vm.native_name(us)
     names.setdefault(pal, us)
     native = rename_all(native, names)
     left = sorted(set(re.findall(r"\b(?:func|D)_[0-9A-F]{8}\w*", native)) - renamed)
-    left = [n for n in left if not (re.match(r"^(?:func|D)_([0-9A-F]{8})$", n) and int(n.split("_")[1], 16) < resident)]
+    left = [n for n in left if not (re.match(r"^(?:func|D)_([0-9A-F]{8})$", n) and symbols.address(n) < resident)]
     # a function the block declares without a relocation to it: its twin's or counterpart's name
     twins = {}
     for n in left:

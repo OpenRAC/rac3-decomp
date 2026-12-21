@@ -1,6 +1,13 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_00688460 */
+/*
+ * mp_menu_elements_create: Creates the GUI elements of a screen's panel: a shadow, a frame and a fill (the ids are also
+ * returned through p5, p3 and p4), two corner pieces (p1 and p2), a spinner, two scroll arrows
+ * and 30 + 1 + 2 text and arrow elements, all stored in the table at +0x64 of the object. The
+ * five floats are the panel's position, size and depth (f1 and f2 centre, f3 and f4 size, f5
+ * depth). Each element is attached to a slot container.
+ */
 typedef struct {
     u8 pad0[0x64];
     s32 unk64[0x29];
@@ -15,62 +22,71 @@ extern s32 func_L01_00516C78(s32, s32, s32);
 extern s32 D_L39_0024736C;
 __asm__(".extern D_L39_0024736C, 16");
 extern s32 D_001DBC5C_sda;
-void func_L39_00688460(void *a0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, void *p1, void *p2, void *p3, void *p4, void *p5) {
-    S_00688460 *p = (S_00688460 *)a0;
+void func_L39_00688460(void *menu, f32 x, f32 y, f32 width, f32 height, f32 depth, void *p1, void *p2, void *p3, void *p4, void *p5) {
+    S_00688460 *table = (S_00688460 *)menu;
     s32 i;
 
-    p->unk64[0] = *(s32 *)p5 = func_L39_0067F1B0();
-    func_003E8EF0(*(s32 *)p5, 0x3F, 0x80000000, f1, f2, f3 + 0.006f, f4 + 0.006f, f5);
+    table->unk64[0] = *(s32 *)p5 = func_L39_0067F1B0();
+    func_003E8EF0(*(s32 *)p5, 0x3F, 0x80000000, x, y, width + 0.006f, height + 0.006f, depth);
     func_003E8630(D_L39_0024736C, *(s32 *)p5);
-    p->unk64[1] = *(s32 *)p3 = func_L39_0067F1B0();
-    func_003E8EF0(*(s32 *)p3, 0x3F, 0x331465B7, f1, f2, f3 + 0.001f, f4 + 0.001f, f5);
+    table->unk64[1] = *(s32 *)p3 = func_L39_0067F1B0();
+    func_003E8EF0(*(s32 *)p3, 0x3F, 0x331465B7, x, y, width + 0.001f, height + 0.001f, depth);
     func_003E8630(D_001DBC5C_sda, *(s32 *)p3);
-    p->unk64[2] = *(s32 *)p4 = func_L39_0067F1B0();
-    func_003E8EF0(*(s32 *)p4, 0x40, 0x802299DE, f1, f2, f3, f4, f5);
+    table->unk64[2] = *(s32 *)p4 = func_L39_0067F1B0();
+    func_003E8EF0(*(s32 *)p4, 0x40, 0x802299DE, x, y, width, height, depth);
     func_003E8630(D_001DBC5C_sda, *(s32 *)p4);
-    p->unk64[3] = *(s32 *)p1 = func_L39_0067F1B0();
-    func_003E8EF0(*(s32 *)p1, 0x3D, 0x332299DE, f1, f2, f3, f4, f5);
+    table->unk64[3] = *(s32 *)p1 = func_L39_0067F1B0();
+    func_003E8EF0(*(s32 *)p1, 0x3D, 0x332299DE, x, y, width, height, depth);
     func_003E8630(D_001DBC5C_sda, *(s32 *)p1);
-    p->unk64[4] = *(s32 *)p2 = func_L39_0067F1B0();
-    func_003E8EF0(*(s32 *)p2, 0x3E, 0x332299DE, f1, f2, f3, f4, f5);
+    table->unk64[4] = *(s32 *)p2 = func_L39_0067F1B0();
+    func_003E8EF0(*(s32 *)p2, 0x3E, 0x332299DE, x, y, width, height, depth);
     func_003E8630(D_001DBC5C_sda, *(s32 *)p2);
-    p->unk64[5] = func_L39_0067F1B0();
-    func_003E51F8(p->unk64[5]);
-    func_L01_00516AA0(p->unk64[5], 1, 0);
-    func_L01_00516C78(p->unk64[5], 3, 3);
-    func_003E8630(D_L39_0024736C, p->unk64[5]);
-    p->unk64[6] = func_L39_0067F1B0();
-    func_003E8EF0(p->unk64[6], 0x80, 0x332299DE, 0.5f, 0.5f, 1.0f, 1.0f, 0.5f);
-    func_L01_00516AA0(p->unk64[6], 1, 0);
-    func_003E8630(D_L39_0024736C, p->unk64[6]);
-    p->unk64[7] = func_L39_0067F1B0();
-    func_003E8EF0(p->unk64[7], 0x80, 0x332299DE, 0.5f, 0.5f, 1.0f, -1.0f, 0.5f);
-    func_L01_00516AA0(p->unk64[7], 1, 0);
-    func_003E8630(D_L39_0024736C, p->unk64[7]);
+    table->unk64[5] = func_L39_0067F1B0();
+    func_003E51F8(table->unk64[5]);
+    func_L01_00516AA0(table->unk64[5], 1, 0);
+    func_L01_00516C78(table->unk64[5], 3, 3);
+    func_003E8630(D_L39_0024736C, table->unk64[5]);
+    table->unk64[6] = func_L39_0067F1B0();
+    func_003E8EF0(table->unk64[6], 0x80, 0x332299DE, 0.5f, 0.5f, 1.0f, 1.0f, 0.5f);
+    func_L01_00516AA0(table->unk64[6], 1, 0);
+    func_003E8630(D_L39_0024736C, table->unk64[6]);
+    table->unk64[7] = func_L39_0067F1B0();
+    func_003E8EF0(table->unk64[7], 0x80, 0x332299DE, 0.5f, 0.5f, 1.0f, -1.0f, 0.5f);
+    func_L01_00516AA0(table->unk64[7], 1, 0);
+    func_003E8630(D_L39_0024736C, table->unk64[7]);
     for (i = 0; i < 30; i++) {
-        p->unk64[8 + i] = func_L39_0067F1B0();
-        func_003E51F8(p->unk64[8 + i]);
-        func_L01_00516AA0(p->unk64[8 + i], 1, 0);
-        func_L01_00516C78(p->unk64[8 + i], 3, 3);
-        func_003E8630(D_L39_0024736C, p->unk64[8 + i]);
+        table->unk64[8 + i] = func_L39_0067F1B0();
+        func_003E51F8(table->unk64[8 + i]);
+        func_L01_00516AA0(table->unk64[8 + i], 1, 0);
+        func_L01_00516C78(table->unk64[8 + i], 3, 3);
+        func_003E8630(D_L39_0024736C, table->unk64[8 + i]);
     }
     for (i = 0; i < 1; i++) {
-        p->unk64[0x26 + i] = func_L39_0067F1B0();
-        func_003E9270(p->unk64[0x26 + i], 0x332299DE, 0.5f, 0.5f, 0.5f, 0.5f, 0.05f, 0.05f);
-        func_L01_00516AA0(p->unk64[0x26 + i], 1, 0);
-        func_003E8630(D_L39_0024736C, p->unk64[0x26 + i]);
+        table->unk64[0x26 + i] = func_L39_0067F1B0();
+        func_003E9270(table->unk64[0x26 + i], 0x332299DE, 0.5f, 0.5f, 0.5f, 0.5f, 0.05f, 0.05f);
+        func_L01_00516AA0(table->unk64[0x26 + i], 1, 0);
+        func_003E8630(D_L39_0024736C, table->unk64[0x26 + i]);
     }
     for (i = 0; i < 2; i++) {
-        p->unk64[0x27 + i] = func_L39_0067F1B0();
-        func_003E51F8(p->unk64[0x27 + i]);
-        func_L01_00516AA0(p->unk64[0x27 + i], 1, 0);
-        func_L01_00516C78(p->unk64[0x27 + i], 3, 3);
-        func_003E8630(D_L39_0024736C, p->unk64[0x27 + i]);
+        table->unk64[0x27 + i] = func_L39_0067F1B0();
+        func_003E51F8(table->unk64[0x27 + i]);
+        func_L01_00516AA0(table->unk64[0x27 + i], 1, 0);
+        func_L01_00516C78(table->unk64[0x27 + i], 3, 3);
+        func_003E8630(D_L39_0024736C, table->unk64[0x27 + i]);
     }
 }
 /* localdecomp:end func_L39_00688460 */
 
 /* localdecomp:start func_L39_006888B8 */
+/*
+ * mp_menu_frame_elements_create: Builds the elements every lobby screen shares and stores their
+ * ids in the shared frame element table D_L39_003D2880 (the GUI element ids of the title bar,
+ * background panels, footers and arrows that every lobby screen shares): the two backdrop
+ * strips, the title bar panels, the footer panels, corner and arrow pieces, the title and
+ * footer texts (texts 0xFFF, 0x218, 0xCD5, 0xFE4), the hint line (id 0x10, text 0xF69), 75 + 40
+ * text elements and 8 arrow elements for the row lists. It ends with func_L39_0068A9B8(0).
+ * Called once, when the first screen is built.
+ */
 typedef struct {
     s32 off;
     s32 len;

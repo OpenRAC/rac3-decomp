@@ -4,43 +4,46 @@
 typedef struct S_004F5100 { void *pad0; u32 *iv; u32 *buf; u32 bs; } S_004F5100;
 typedef struct S2_004F5100 { void *pad0; void *pad4; void (*enc)(void *, u32 *, u32 *); void (*dec)(void *, u32 *, u32 *); } S2_004F5100;
 
-s32 func_L39_004F5100(S_004F5100 *ctx, S2_004F5100 *ci, void *key, u8 *out, u32 *outlen, u8 *in, u32 inlen) {
-    u32 bs = ctx->bs;
-    u32 *buf = ctx->buf;
-    u32 nw = bs / 4;
-    u32 total = 0;
-    u32 i;
-    u32 j;
-    u32 k;
+/* cbc_encrypt_blocks: CBC-encrypts whole blocks with the cipher object ci. Each 8-byte half-block is loaded little-endian into a word buffer, XORed with the chaining value, run through ci->enc and written back little-endian; the output becomes the new chaining value. A trailing partial block is ignored.
+ * Parameters: ctx (chaining value, work buffer, block size), ci (cipher methods), key schedule, out, outlen (bytes written), in, inlen.
+ * Returns 0. */
+s32 func_L39_004F5100(S_004F5100 *state, S2_004F5100 *cipher, void *schedule, u8 *dst, u32 *dst_len, u8 *src, u32 src_len) {
+    u32 block_size = state->bs;
+    u32 *work = state->buf;
+    u32 words = block_size / 4;
+    u32 done = 0;
+    u32 byte_pos;
+    u32 word_pos;
+    u32 w;
 
-    while (inlen >= bs) {
-        for (i = 0, j = 0; i < bs; i += 8, j += 2) {
-            buf[j] = in[i] + (in[i + 1] << 8) + (in[i + 2] << 16) + (in[i + 3] << 24);
-            buf[j + 1] = in[i + 4] + (in[i + 5] << 8) + (in[i + 6] << 16) + (in[i + 7] << 24);
+    while (src_len >= block_size) {
+        for (byte_pos = 0, word_pos = 0; byte_pos < block_size; byte_pos += 8, word_pos += 2) {
+            work[word_pos] = src[byte_pos] + (src[byte_pos + 1] << 8) + (src[byte_pos + 2] << 16) + (src[byte_pos + 3] << 24);
+            work[word_pos + 1] = src[byte_pos + 4] + (src[byte_pos + 5] << 8) + (src[byte_pos + 6] << 16) + (src[byte_pos + 7] << 24);
         }
-        for (k = 0; k < nw; k++) {
-            buf[k] ^= ctx->iv[k];
+        for (w = 0; w < words; w++) {
+            work[w] ^= state->iv[w];
         }
-        ci->enc(key, buf, buf);
-        for (k = 0; k < nw; k++) {
-            ctx->iv[k] = buf[k];
+        cipher->enc(schedule, work, work);
+        for (w = 0; w < words; w++) {
+            state->iv[w] = work[w];
         }
-        for (i = 0, j = 0; i < bs; i += 8, j += 2) {
-            out[i] = buf[j];
-            out[i + 1] = buf[j] >> 8;
-            out[i + 2] = buf[j] >> 16;
-            out[i + 3] = buf[j] >> 24;
-            out[i + 4] = buf[j + 1];
-            out[i + 5] = buf[j + 1] >> 8;
-            out[i + 6] = buf[j + 1] >> 16;
-            out[i + 7] = buf[j + 1] >> 24;
+        for (byte_pos = 0, word_pos = 0; byte_pos < block_size; byte_pos += 8, word_pos += 2) {
+            dst[byte_pos] = work[word_pos];
+            dst[byte_pos + 1] = work[word_pos] >> 8;
+            dst[byte_pos + 2] = work[word_pos] >> 16;
+            dst[byte_pos + 3] = work[word_pos] >> 24;
+            dst[byte_pos + 4] = work[word_pos + 1];
+            dst[byte_pos + 5] = work[word_pos + 1] >> 8;
+            dst[byte_pos + 6] = work[word_pos + 1] >> 16;
+            dst[byte_pos + 7] = work[word_pos + 1] >> 24;
         }
-        inlen -= bs;
-        in += bs;
-        out += bs;
-        total += bs;
+        src_len -= block_size;
+        src += block_size;
+        dst += block_size;
+        done += block_size;
     }
-    *outlen = total;
+    *dst_len = done;
     return 0;
 }
 /* localdecomp:end func_L39_004F5100 */
@@ -49,43 +52,45 @@ s32 func_L39_004F5100(S_004F5100 *ctx, S2_004F5100 *ci, void *key, u8 *out, u32 
 typedef struct S_004F5320 { void *pad0; u32 *iv; u32 *buf; u32 bs; } S_004F5320;
 typedef struct S2_004F5320 { void *pad0; void *pad4; void (*enc)(void *, u32 *, u32 *); void (*dec)(void *, u32 *, u32 *); } S2_004F5320;
 
-s32 func_L39_004F5320(S_004F5320 *ctx, S2_004F5320 *ci, void *key, u8 *out, u32 *outlen, u8 *in, u32 inlen) {
-    u32 bs = ctx->bs;
-    u32 *buf = ctx->buf;
-    u32 nw = bs / 4;
-    u32 total = 0;
-    u32 i;
-    u32 j;
-    u32 k;
+/* cbc_decrypt_blocks: CBC-decrypts whole blocks with the cipher object ci: loads a block, runs ci->dec, XORs with the chaining value, writes it back, and takes the ciphertext block as the next chaining value. A trailing partial block is ignored.
+ * Parameters: as for cbc_encrypt_blocks. Returns 0. */
+s32 func_L39_004F5320(S_004F5320 *state, S2_004F5320 *cipher, void *schedule, u8 *dst, u32 *dst_len, u8 *src, u32 src_len) {
+    u32 block_size = state->bs;
+    u32 *work = state->buf;
+    u32 words = block_size / 4;
+    u32 done = 0;
+    u32 byte_pos;
+    u32 word_pos;
+    u32 w;
 
-    while (inlen >= bs) {
-        for (i = 0, j = 0; i < bs; i += 8, j += 2) {
-            buf[j] = in[i] + (in[i + 1] << 8) + (in[i + 2] << 16) + (in[i + 3] << 24);
-            buf[j + 1] = in[i + 4] + (in[i + 5] << 8) + (in[i + 6] << 16) + (in[i + 7] << 24);
+    while (src_len >= block_size) {
+        for (byte_pos = 0, word_pos = 0; byte_pos < block_size; byte_pos += 8, word_pos += 2) {
+            work[word_pos] = src[byte_pos] + (src[byte_pos + 1] << 8) + (src[byte_pos + 2] << 16) + (src[byte_pos + 3] << 24);
+            work[word_pos + 1] = src[byte_pos + 4] + (src[byte_pos + 5] << 8) + (src[byte_pos + 6] << 16) + (src[byte_pos + 7] << 24);
         }
-        ci->dec(key, buf, buf);
-        for (k = 0; k < nw; k++) {
-            buf[k] ^= ctx->iv[k];
+        cipher->dec(schedule, work, work);
+        for (w = 0; w < words; w++) {
+            work[w] ^= state->iv[w];
         }
-        for (k = 0; k < nw; k++) {
-            ctx->iv[k] = ((u32 *)in)[k];
+        for (w = 0; w < words; w++) {
+            state->iv[w] = ((u32 *)src)[w];
         }
-        for (i = 0, j = 0; i < bs; i += 8, j += 2) {
-            out[i] = buf[j];
-            out[i + 1] = buf[j] >> 8;
-            out[i + 2] = buf[j] >> 16;
-            out[i + 3] = buf[j] >> 24;
-            out[i + 4] = buf[j + 1];
-            out[i + 5] = buf[j + 1] >> 8;
-            out[i + 6] = buf[j + 1] >> 16;
-            out[i + 7] = buf[j + 1] >> 24;
+        for (byte_pos = 0, word_pos = 0; byte_pos < block_size; byte_pos += 8, word_pos += 2) {
+            dst[byte_pos] = work[word_pos];
+            dst[byte_pos + 1] = work[word_pos] >> 8;
+            dst[byte_pos + 2] = work[word_pos] >> 16;
+            dst[byte_pos + 3] = work[word_pos] >> 24;
+            dst[byte_pos + 4] = work[word_pos + 1];
+            dst[byte_pos + 5] = work[word_pos + 1] >> 8;
+            dst[byte_pos + 6] = work[word_pos + 1] >> 16;
+            dst[byte_pos + 7] = work[word_pos + 1] >> 24;
         }
-        inlen -= bs;
-        in += bs;
-        out += bs;
-        total += bs;
+        src_len -= block_size;
+        src += block_size;
+        dst += block_size;
+        done += block_size;
     }
-    *outlen = total;
+    *dst_len = done;
     return 0;
 }
 /* localdecomp:end func_L39_004F5320 */

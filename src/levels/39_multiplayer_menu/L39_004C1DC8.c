@@ -17,8 +17,10 @@ extern s32 func_L39_004C4130(const void *, const void *);
 extern void func_0011E788(void *, s32, s32, void *);
 extern void *func_L39_004E0D60(void *, void *, s32, s32, void *);
 
-SSL_CIPHER_004C1DC8 *func_L39_004C1DC8(const u8 *p) {
-    SSL_CIPHER_004C1DC8 c, *cp = &c, **cpp;
+/* ssl2_get_cipher_by_char: Decode three bytes through the sorted SSLv2 cipher index. Return a
+ * valid match or null. */
+SSL_CIPHER_004C1DC8 *func_L39_004C1DC8(const u8 *bytes) {
+    SSL_CIPHER_004C1DC8 lookup, *probe = &lookup, **cpp;
     u64 id;
     s32 i;
 
@@ -27,9 +29,9 @@ SSL_CIPHER_004C1DC8 *func_L39_004C1DC8(const u8 *p) {
         for (i = 0; i < 8; i++) { D_L39_004436F0[i] = (SSL_CIPHER_004C1DC8 *)&D_L39_00464928[i]; }
         func_0011E788(D_L39_004436F0, 8, 4, func_L39_004C4130);
     }
-    id = 0x02000000L | ((u64)p[0] << 16) | ((u64)p[1] << 8) | (u64)p[2];
-    c.id = id;
-    cpp = func_L39_004E0D60(&cp, D_L39_004436F0, 8, 4, func_L39_004C4130);
+    id = 0x02000000L | ((u64)bytes[0] << 16) | ((u64)bytes[1] << 8) | (u64)bytes[2];
+    lookup.id = id;
+    cpp = func_L39_004E0D60(&probe, D_L39_004436F0, 8, 4, func_L39_004C4130);
     if (cpp == 0 || !(*cpp)->valid) {
         return 0;
     }

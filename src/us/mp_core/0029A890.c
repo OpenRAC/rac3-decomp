@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_0029A8B8 (src/mp_core/29A8B8.c): it does not clear +0x44 when the set and the target are the same and bit 2 of +0x60 is set */
+/* NTSC-U version of func_0029A8B8 (src/mp_core/moby/state.c): it does not clear +0x44 when the set and the target are the same and bit 2 of +0x60 is set */
 
 /* localdecomp:start func_U_0029A890 */
 typedef int u128_t __attribute__((mode(TI)));

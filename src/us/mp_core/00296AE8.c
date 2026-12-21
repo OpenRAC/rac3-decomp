@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_00296AF8 (src/mp_core/296270.c): its fields +0x6A4.. are a word lower than PAL's +0x6A8.. */
+/* NTSC-U version of func_00296AF8 (src/mp_core/loading/match_screen.c): its fields +0x6A4.. are a word lower than PAL's +0x6A8.. */
 
 void func_U_00294A48(s32, s32);
 typedef struct {

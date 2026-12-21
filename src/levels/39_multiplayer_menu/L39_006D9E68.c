@@ -42,52 +42,55 @@ extern void *D_001DC204_sda;
 __asm__(".extern D_L39_0024D760, 16");
 extern u16 D_L39_00249EE8[];
 
-s32 func_L39_006D9E68(s32 a0, s32 a1, void *a2, s32 a3) {
-    Loc_006DA090 loc;
-    Obj_006DA090 *p;
-    s32 r;
-    s32 x;
-    s32 y;
-    void *z;
+/* mp_player_lookup_send_private: (service, accountId, message, skipPresence) Optionally check
+ * the recipient's presence, validate the text and send a direct line. Return 0 if blocked or
+ * failed, otherwise 1. */
+s32 func_L39_006D9E68(s32 service, s32 accountId, void *message, s32 skipPresence) {
+    Loc_006DA090 request;
+    Obj_006DA090 *lobby;
+    s32 success;
+    s32 connection;
+    s32 news;
+    void *players;
 
-    p = D_L39_0024D760;
-    x = p->f50;
-    y = p->f54;
-    z = *(void **)((u8 *)p + 0x48);
-    if (!a3) {
-        u8 *q = (u8 *)func_L39_006D9328(z, (void *)a1);
-        s32 s1 = 0;
-        s32 s2 = 0;
-        if (q != 0) {
-            s32 t = *(s32 *)(q + 0x40);
-            if (t == 0) {
-                s1 = func_00381FF0(0x1855);
-            } else if (t == 3) {
-                s1 = func_00381FF0(0x184F);
-                s2 = func_00381FF0(0x1854);
+    lobby = D_L39_0024D760;
+    connection = lobby->f50;
+    news = lobby->f54;
+    players = *(void **)((u8 *)lobby + 0x48);
+    if (!skipPresence) {
+        u8 *record = (u8 *)func_L39_006D9328(players, (void *)accountId);
+        s32 title = 0;
+        s32 detail = 0;
+        if (record != 0) {
+            s32 presence = *(s32 *)(record + 0x40);
+            if (presence == 0) {
+                title = func_00381FF0(0x1855);
+            } else if (presence == 3) {
+                title = func_00381FF0(0x184F);
+                detail = func_00381FF0(0x1854);
             }
         }
-        if (s1 != 0) {
-            func_L39_006872E8(D_001DC204_sda, s1, s2, 4, 0, 0.6f);
+        if (title != 0) {
+            func_L39_006872E8(D_001DC204_sda, title, detail, 4, 0, 0.6f);
             return 0;
         }
     }
-    r = func_L39_006DD608(y, a2, 0);
-    if (r != 0) {
-        loc.f00 = D_L39_00249EE8[0];
-        func_001206F4((u8 *)&loc + 0x15, x);
-        loc.f28 = 1;
-        loc.f2C = a1;
-        func_L39_005958A0(loc.f30, a2, 0x40);
-        func_001961E8(func_0017EC38(&loc));
+    success = func_L39_006DD608(news, message, 0);
+    if (success != 0) {
+        request.f00 = D_L39_00249EE8[0];
+        func_001206F4((u8 *)&request + 0x15, connection);
+        request.f28 = 1;
+        request.f2C = accountId;
+        func_L39_005958A0(request.f30, message, 0x40);
+        func_001961E8(func_0017EC38(&request));
         if (func_001961F8() != 0) {
-            p->f10 = 0x3F;
-            if (p->f14 == 0) {
-                p->f14 = 0x3F;
+            lobby->f10 = 0x3F;
+            if (lobby->f14 == 0) {
+                lobby->f14 = 0x3F;
             }
-            r = 0;
+            success = 0;
         }
     }
-    return r;
+    return success;
 }
 /* localdecomp:end func_L39_006D9E68 */

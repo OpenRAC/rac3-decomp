@@ -20,20 +20,22 @@ extern char D_L39_00475580[];
 extern char *D_L39_00464828[];
 extern STK_004BEC38 *D_L39_00464894 __attribute__((section(".data")));
 
-char *func_L39_004BEC38(s32 n) {
-    char *r;
+/* crypto_lock_name: Return the built-in or application lock name at index, using a fallback for
+ * unknown locks. */
+char *func_L39_004BEC38(s32 index) {
+    char *name;
 
-    if (n < 0)
-        r = D_L39_00475580;
-    else if (n < 27)
-        r = D_L39_00464828[n];
+    if (index < 0)
+        name = D_L39_00475580;
+    else if (index < 27)
+        name = D_L39_00464828[index];
     else if (D_L39_00464894 == 0)
-        r = D_L39_00475580;
-    else if (n - 27 >= D_L39_00464894->num)
-        r = D_L39_00475580;
+        name = D_L39_00475580;
+    else if (index - 27 >= D_L39_00464894->num)
+        name = D_L39_00475580;
     else
-        r = D_L39_00464894->data[n - 27];
-    return r;
+        name = D_L39_00464894->data[index - 27];
+    return name;
 }
 /* localdecomp:end func_L39_004BEC38 */
 

@@ -1,32 +1,40 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_00505048 */
-s32 func_L39_00505048(void *arg0) {
-    return (*(s32 *)((u8 *)arg0 + 0x34));
+/* evp_md_size: Returns the word at +0x34 of a digest object, the length of its output; callers compare it with a buffer length.
+ * Parameter arg0 is the digest. */
+s32 func_L39_00505048(void *md) {
+    return (*(s32 *)((u8 *)md + 0x34));
 }
 /* localdecomp:end func_L39_00505048 */
 
 /* localdecomp:start func_L39_00505050 */
 extern s32 func_L39_00505050();
 
-s32 func_L39_00505050(void *p) {
-    return *(s32 *)((u8 *)p + 0x0);
+/* evp_get_first_word_a: Returns the first word of an object.
+ * Parameter p is the object. */
+s32 func_L39_00505050(void *obj) {
+    return *(s32 *)((u8 *)obj + 0x0);
 }
 /* localdecomp:end func_L39_00505050 */
 
 /* localdecomp:start func_L39_00505058 */
 extern s32 func_L39_00505058();
 
-s32 func_L39_00505058(void *p) {
-    return *(s32 *)((u8 *)p + 0x0);
+/* evp_get_first_word_b: Returns the first word of an object (identical to evp_get_first_word_a).
+ * Parameter p is the object. */
+s32 func_L39_00505058(void *obj) {
+    return *(s32 *)((u8 *)obj + 0x0);
 }
 /* localdecomp:end func_L39_00505058 */
 
 /* localdecomp:start func_L39_00505060 */
 extern s32 func_L39_00505060();
 
-s32 func_L39_00505060(void *p) {
-    return *(s32 *)((u8 *)p + 0x0);
+/* evp_cipher_ctx_cipher: Returns the cipher of a cipher context: its first word.
+ * Parameter p is the context. */
+s32 func_L39_00505060(void *ctx) {
+    return *(s32 *)((u8 *)ctx + 0x0);
 }
 /* localdecomp:end func_L39_00505060 */
 
@@ -48,22 +56,24 @@ extern void func_L39_004BEF28(s32);
 extern s32 func_L39_004BEED8(s32);
 extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
-s32 func_L39_00505068(S_00505068 *arg0) {
-    arg0->f4 = 0;
-    if (arg0->f0 != 0 && arg0->f8 != arg0->f0->f38) {
-        if (arg0->fC != 0) {
-            func_0011D534(arg0->fC, 0, arg0->f8);
-            func_L39_004BEF28(arg0->fC);
+/* evp_md_ctx_set_data_size: Prepares the per-digest data block of a context: when the digest's data size (+0x38) differs from the current one it frees the old block and allocates a new one, then clears it. Returns 1, or 0 when out of memory (ERR reason 0x21).
+ * Parameter arg0 is the context (digest at +0, data size at +8, data at +0xC). */
+s32 func_L39_00505068(S_00505068 *ctx) {
+    ctx->f4 = 0;
+    if (ctx->f0 != 0 && ctx->f8 != ctx->f0->f38) {
+        if (ctx->fC != 0) {
+            func_0011D534(ctx->fC, 0, ctx->f8);
+            func_L39_004BEF28(ctx->fC);
         }
-        arg0->fC = func_L39_004BEED8(arg0->f0->f38);
-        if (arg0->fC == 0) {
+        ctx->fC = func_L39_004BEED8(ctx->f0->f38);
+        if (ctx->fC == 0) {
             func_L39_004BC6C8(6, 0x74, 0x21, 0, 0);
             return 0;
         }
-        arg0->f8 = arg0->f0->f38;
+        ctx->f8 = ctx->f0->f38;
     }
-    if (arg0->fC != 0) {
-        func_0011D534(arg0->fC, 0, arg0->f8);
+    if (ctx->fC != 0) {
+        func_0011D534(ctx->fC, 0, ctx->f8);
     }
     return 1;
 }
@@ -73,14 +83,16 @@ s32 func_L39_00505068(S_00505068 *arg0) {
 extern s32 func_L39_0050C260(s32 *, s32);
 extern void func_11D380(s32, s32, s32);
 
-s32 func_L39_00505120(s32 *self, s32 *src)
+/* EVP_MD_CTX_copy: Copies a digest context: sets up the destination for the same digest, copies the mode word and the digest data block.
+ * Parameters: self the destination, src the source. Returns 1, or 0 when the setup fails. */
+s32 func_L39_00505120(s32 *dst, s32 *src)
 {
-    if (!func_L39_0050C260(self, src[0])) {
+    if (!func_L39_0050C260(dst, src[0])) {
         return 0;
     }
-    self[1] = src[1];
+    dst[1] = src[1];
     if (src[3]) {
-        func_11D380(self[3], src[3], src[2]);
+        func_11D380(dst[3], src[3], src[2]);
     }
     return 1;
 }

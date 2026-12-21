@@ -25,10 +25,12 @@ extern u8 D_L39_00443078[];
 extern u8 D_L39_00443178[];
 extern u8 D_L39_004432B8[];
 
+/* dnas_trace_handshake: Track the version and handshake state of ssl. Reset captured traffic
+ * when the operation changes. */
 void func_L39_004B9C88(void *ssl) {
     s32 state;
     u32 i;
-    u8 *p;
+    u8 *bytes;
 
     if (func_001205B0(func_L39_004C4C58(ssl), D_L39_00474D58) == 0) {
         D_L39_00443074 = 2;
@@ -41,18 +43,18 @@ void func_L39_004B9C88(void *ssl) {
     }
     if (D_L39_004647A0 > 0 && D_L39_004647A8 == 3) {
         ((void (*)(void))func_L39_004BB368)();
-        p = D_L39_00443280;
+        bytes = D_L39_00443280;
         for (i = 0; i < 50; i++) {
-            p[i] = 0;
+            bytes[i] = 0;
         }
         D_L39_004647A0 = 0;
     }
     state = func_L39_004C4EE0(ssl);
     if (D_L39_00443278 == state) {
         if (D_L39_00464794[0] != 0) {
-            p = D_L39_00443078;
+            bytes = D_L39_00443078;
             for (i = 0; i < 0x100; i++) {
-                p[i] = 0;
+                bytes[i] = 0;
             }
             D_L39_00464794[0] = 0;
         }
@@ -154,14 +156,14 @@ void func_L39_004B9C88(void *ssl) {
             ((void (*)(void))func_L39_004BB368)();
         }
         if (D_L39_00464794[0] != 0) {
-            p = D_L39_004432B8;
+            bytes = D_L39_004432B8;
             for (i = 0; i < 0x100; i++) {
-                p[i] = 0;
+                bytes[i] = 0;
             }
             D_L39_004647A4 = 0;
-            p = D_L39_00443078;
+            bytes = D_L39_00443078;
             for (i = 0; i < 0x100; i++) {
-                p[i] = 0;
+                bytes[i] = 0;
             }
             D_L39_00464794[0] = 0;
         }
@@ -171,9 +173,9 @@ void func_L39_004B9C88(void *ssl) {
             ((void (*)(void))func_L39_004BB368)();
         }
         if (D_L39_00464798[0] != 0) {
-            p = D_L39_00443178;
+            bytes = D_L39_00443178;
             for (i = 0; i < 0x100; i++) {
-                p[i] = 0;
+                bytes[i] = 0;
             }
             D_L39_00464798[0] = 0;
         }
@@ -193,9 +195,11 @@ extern u8 D_L39_00443078[];
 extern u8 D_L39_00443178[];
 extern u8 D_L39_00443280[];
 
+/* dnas_trace_alert: Use the SSL callback flags in where and alert code in ret to record the
+ * direction and kind of alert for ssl. */
 void func_L39_004BA208(void *ssl, s32 where, s32 ret) {
     u32 i;
-    u8 *p;
+    u8 *bytes;
 
     if (where & 0x4000) {
         if (where & 8) {
@@ -381,9 +385,9 @@ void func_L39_004BA208(void *ssl, s32 where, s32 ret) {
                 if (D_L39_004647A8 == 3) {
                     ((void (*)(void))func_L39_004BB368)();
                 }
-                p = D_L39_00443280;
+                bytes = D_L39_00443280;
                 for (i = 0; i < 0x32; i++) {
-                    p[i] = 0;
+                    bytes[i] = 0;
                 }
                 D_L39_004647A0 = 0;
             }
@@ -391,18 +395,18 @@ void func_L39_004BA208(void *ssl, s32 where, s32 ret) {
             if (D_L39_004647A8 == 3) {
                 ((void (*)(void))func_L39_004BB368)();
             }
-            p = D_L39_00443078;
+            bytes = D_L39_00443078;
             for (i = 0; i < 0x100; i++) {
-                p[i] = 0;
+                bytes[i] = 0;
             }
             D_L39_00464794[0] = 0;
         } else if (D_L39_00464798[0] > 0 && (where & 8)) {
             if (D_L39_004647A8 == 3) {
                 ((void (*)(void))func_L39_004BB368)();
             }
-            p = D_L39_00443178;
+            bytes = D_L39_00443178;
             for (i = 0; i < 0x100; i++) {
-                p[i] = 0;
+                bytes[i] = 0;
             }
             D_L39_00464798[0] = 0;
         }
@@ -425,6 +429,7 @@ extern void func_00120D28(void *, void *, s32);
 extern char D_L39_004750A8[];
 extern char D_L39_004750B8[];
 
+/* fill_random_004BA760: Overwrite size bytes of scratch space at p. */
 static __inline__ void fill_random_004BA760(u8 *p, u32 size) {
     u32 i;
 
@@ -433,56 +438,58 @@ static __inline__ void fill_random_004BA760(u8 *p, u32 size) {
     }
 }
 
+/* dnas_check_server_name: Check the subject name in cert against the expected DNAS gateway.
+ * Return zero for a match or -1. */
 s32 func_L39_004BA760(void *cert) {
-    u8 buf[0x2000];
-    u8 host[0x100];
-    s32 a;
-    s64 b;
-    s32 c;
-    char *d;
-    s32 e;
-    void *ctx;
-    s32 n;
+    u8 subject_text[0x2000];
+    u8 expected[0x100];
+    s32 oid_length;
+    s64 oid;
+    s32 value_type;
+    char *value;
+    s32 value_length;
+    void *subject;
+    s32 count;
     s32 i;
     s32 ret;
-    char *name;
+    char *attribute;
 
-    ctx = func_L39_004CC800();
-    func_L39_004CC810(ctx, buf, 0x2000);
-    n = func_L39_004BBF08(ctx);
-    for (i = 0; i < n; i++) {
-        if (func_L39_004BBF98(func_L39_004BBF50(ctx, i), 0, &a, &b, &c, &d, &e)) {
-            name = func_L39_004BC4F8(a, b, 0);
-            if (func_001205B0(name ? name : D_L39_004750A8, D_L39_004750B8) == 0) {
+    subject = func_L39_004CC800();
+    func_L39_004CC810(subject, subject_text, 0x2000);
+    count = func_L39_004BBF08(subject);
+    for (i = 0; i < count; i++) {
+        if (func_L39_004BBF98(func_L39_004BBF50(subject, i), 0, &oid_length, &oid, &value_type, &value, &value_length)) {
+            attribute = func_L39_004BC4F8(oid_length, oid, 0);
+            if (func_001205B0(attribute ? attribute : D_L39_004750A8, D_L39_004750B8) == 0) {
                 break;
             }
         }
     }
-    if (i == n) {
+    if (i == count) {
         ret = -1;
     } else {
         DNAS_BEGIN(func_L39_004BA760, 0, func_L39_004BD350);
-        func_00120D28(host, DNAS_STRING("gate1.eu.dnas.playstation.org"), 0x100);
+        func_00120D28(expected, DNAS_STRING("gate1.eu.dnas.playstation.org"), 0x100);
         DNAS_END(func_L39_004BA760, 0, func_L39_004BD350);
         ret = 0;
-        if (func_001205B0(d, (char *)host) != 0) {
+        if (func_001205B0(value, (char *)expected) != 0) {
             ret = -1;
         }
     }
-    fill_random_004BA760(buf, 0x2000);
-    fill_random_004BA760(host, 0x100);
+    fill_random_004BA760(subject_text, 0x2000);
+    fill_random_004BA760(expected, 0x100);
     return ret;
 }
 /* localdecomp:end func_L39_004BA760 */
 
 /* localdecomp:start func_L39_004BAA78 */
-typedef struct S_004BAA78 {
+typedef struct DnasTrustAnchor_004BAA78 {
     /* 0x00 */ u8 *name;
     /* 0x04 */ s32 name_len;
     /* 0x08 */ u8 *key;
     /* 0x0C */ s32 key_len;
     /* 0x10 */ void *x509;
-} S_004BAA78;
+} DnasTrustAnchor_004BAA78;
 
 extern void *func_L39_004BBD50(void *);
 extern void *func_L39_004BBD98(void *);
@@ -493,23 +500,25 @@ extern void func_L39_004BC420(void *);
 extern void *func_L39_004BBDE0(void *);
 extern s32 func_L39_004BA760(void *);
 extern void func_L39_004BD350(s32, s32, s32, u32);
-extern S_004BAA78 D_L39_004646F8[];
+extern DnasTrustAnchor_004BAA78 D_L39_004646F8[];
 
-s32 func_L39_004BAA78(void *arg, void **chain, s32 n) {
+/* dnas_verify_chain: Verify n certificates in chain against a built-in issuer and check the leaf
+ * host. Return 1 for a verified chain or zero. */
+s32 func_L39_004BAA78(void *unused, void **chain, s32 n) {
     void *pkey;
-    u8 *p;
+    u8 *cursor;
     s32 ret;
     s32 i;
-    u32 j;
+    u32 anchor;
     s32 k;
-    void *name;
+    void *issuer;
     void *key;
-    u8 *t;
+    u8 *der;
 
     ret = 0;
     pkey = 0;
     DNAS_BEGIN(func_L39_004BAA78, 0, func_L39_004BD350);
-    DNAS_BYTES(t,
+    DNAS_BYTES(der,
         0x30, 0x82, 0x01, 0x22, 0x30, 0x0D, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01,
         0x01, 0x05, 0x00, 0x03, 0x82, 0x01, 0x0F, 0x00, 0x30, 0x82, 0x01, 0x0A, 0x02, 0x82, 0x01, 0x01,
         0x00, 0xA8, 0x9D, 0xF0, 0xF2, 0xBA, 0xBB, 0xD4, 0xFA, 0x09, 0x5C, 0xAB, 0x16, 0x35, 0xCE, 0xC9,
@@ -530,8 +539,8 @@ s32 func_L39_004BAA78(void *arg, void **chain, s32 n) {
         0x4F, 0x03, 0x28, 0x30, 0xE5, 0x94, 0xEE, 0x86, 0x4D, 0x62, 0x78, 0xC5, 0x7F, 0xEA, 0x61, 0xB2,
         0x41, 0x02, 0x03, 0x01, 0x00, 0x01
     );
-    D_L39_004646F8[0].key = t;
-    DNAS_BYTES(t,
+    D_L39_004646F8[0].key = der;
+    DNAS_BYTES(der,
         0x30, 0x5C, 0x30, 0x0D, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01, 0x05,
         0x00, 0x03, 0x4B, 0x00, 0x30, 0x48, 0x02, 0x41, 0x00, 0xCE, 0x73, 0x52, 0xAA, 0xE7, 0xFF, 0xA9,
         0xF7, 0xBE, 0x62, 0xE3, 0x5A, 0x6B, 0xC2, 0x06, 0x63, 0x64, 0xFC, 0xE9, 0xDC, 0x4F, 0xAA, 0x3F,
@@ -539,8 +548,8 @@ s32 func_L39_004BAA78(void *arg, void **chain, s32 n) {
         0x08, 0x16, 0x2E, 0x2E, 0x14, 0xBC, 0x2B, 0x11, 0x3E, 0x2F, 0x65, 0x03, 0x7F, 0xD7, 0x4E, 0x1E,
         0xDD, 0x11, 0x1F, 0x41, 0x6F, 0xC8, 0x1A, 0x6F, 0x0B, 0x02, 0x03, 0x01, 0x00, 0x01
     );
-    D_L39_004646F8[1].key = t;
-    DNAS_BYTES(t,
+    D_L39_004646F8[1].key = der;
+    DNAS_BYTES(der,
         0x30, 0x81, 0x9F, 0x30, 0x0D, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01,
         0x05, 0x00, 0x03, 0x81, 0x8D, 0x00, 0x30, 0x81, 0x89, 0x02, 0x81, 0x81, 0x00, 0xE5, 0x19, 0xBF,
         0x6D, 0xA3, 0x56, 0x61, 0x2D, 0x99, 0x48, 0x71, 0xF6, 0x67, 0xDE, 0xB9, 0x8D, 0xEB, 0xB7, 0x9E,
@@ -553,8 +562,8 @@ s32 func_L39_004BAA78(void *arg, void **chain, s32 n) {
         0xB0, 0x7B, 0x30, 0xBA, 0x2A, 0x2F, 0x31, 0xAA, 0xEE, 0xA3, 0x67, 0xDA, 0xDB, 0x02, 0x03, 0x01,
         0x00, 0x01
     );
-    D_L39_004646F8[2].key = t;
-    DNAS_BYTES(t,
+    D_L39_004646F8[2].key = der;
+    DNAS_BYTES(der,
         0x30, 0x81, 0x9F, 0x30, 0x0D, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01,
         0x05, 0x00, 0x03, 0x81, 0x8D, 0x00, 0x30, 0x81, 0x89, 0x02, 0x81, 0x81, 0x00, 0xB6, 0x5A, 0x8B,
         0xA3, 0x0D, 0x6A, 0x23, 0x83, 0x80, 0x6B, 0xCF, 0x39, 0x87, 0xF4, 0x21, 0x13, 0x33, 0x06, 0x4C,
@@ -567,8 +576,8 @@ s32 func_L39_004BAA78(void *arg, void **chain, s32 n) {
         0x71, 0xEA, 0x19, 0x24, 0x47, 0x04, 0x9E, 0x75, 0xBF, 0xC8, 0xA6, 0x00, 0x1F, 0x02, 0x03, 0x01,
         0x00, 0x01
     );
-    D_L39_004646F8[3].key = t;
-    DNAS_BYTES(t,
+    D_L39_004646F8[3].key = der;
+    DNAS_BYTES(der,
         0x30, 0x81, 0x9F, 0x30, 0x0D, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01,
         0x05, 0x00, 0x03, 0x81, 0x8D, 0x00, 0x30, 0x81, 0x89, 0x02, 0x81, 0x81, 0x00, 0xC9, 0x5C, 0x59,
         0x9E, 0xF2, 0x1B, 0x8A, 0x01, 0x14, 0xB4, 0x10, 0xDF, 0x04, 0x40, 0xDB, 0xE3, 0x57, 0xAF, 0x6A,
@@ -581,8 +590,8 @@ s32 func_L39_004BAA78(void *arg, void **chain, s32 n) {
         0x15, 0xED, 0x0F, 0xA2, 0x71, 0x64, 0x4C, 0x65, 0x2E, 0x81, 0x68, 0x45, 0xA7, 0x02, 0x03, 0x01,
         0x00, 0x01
     );
-    D_L39_004646F8[4].key = t;
-    DNAS_BYTES(t,
+    D_L39_004646F8[4].key = der;
+    DNAS_BYTES(der,
         0x30, 0x81, 0x9B, 0x30, 0x0D, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01,
         0x05, 0x00, 0x03, 0x81, 0x89, 0x00, 0x30, 0x81, 0x85, 0x02, 0x7E, 0x00, 0x92, 0xCE, 0x7A, 0xC1,
         0xAE, 0x83, 0x3E, 0x5A, 0xAA, 0x89, 0x83, 0x57, 0xAC, 0x25, 0x01, 0x76, 0x0C, 0xAD, 0xAE, 0x8E,
@@ -594,21 +603,21 @@ s32 func_L39_004BAA78(void *arg, void **chain, s32 n) {
         0x1E, 0x15, 0xD5, 0x49, 0x54, 0x2C, 0x73, 0x3A, 0x69, 0x82, 0xB1, 0x97, 0x39, 0x9C, 0x6D, 0x70,
         0x67, 0x48, 0xE5, 0xDD, 0x2D, 0xD6, 0xC8, 0x1E, 0x7B, 0x02, 0x03, 0x01, 0x00, 0x01
     );
-    D_L39_004646F8[5].key = t;
+    D_L39_004646F8[5].key = der;
     if (n == 0) {
         goto out;
     }
     for (i = 0;; i++) {
-        name = func_L39_004BBD50(chain[i]);
-        for (j = 0; j < 6; j++) {
-            if (func_L39_004BBE70(D_L39_004646F8[j].x509, name) == 0) {
+        issuer = func_L39_004BBD50(chain[i]);
+        for (anchor = 0; anchor < 6; anchor++) {
+            if (func_L39_004BBE70(D_L39_004646F8[anchor].x509, issuer) == 0) {
                 goto found;
             }
         }
         if (i + 1 >= n) {
             goto err;
         }
-        if (func_L39_004BBE70(name, func_L39_004BBD98(chain[i + 1])) != 0) {
+        if (func_L39_004BBE70(issuer, func_L39_004BBD98(chain[i + 1])) != 0) {
             goto err;
         }
     }
@@ -617,8 +626,8 @@ found:
     if (func_L39_004BA760(chain[0]) < 0) {
         goto out;
     }
-    p = D_L39_004646F8[j].key;
-    if (func_L39_004BC468(6, &pkey, &p, D_L39_004646F8[j].key_len) == 0) {
+    cursor = D_L39_004646F8[anchor].key;
+    if (func_L39_004BC468(6, &pkey, &cursor, D_L39_004646F8[anchor].key_len) == 0) {
         goto out;
     }
     if (func_L39_004BBBE8(chain[i], pkey) == 0) {
@@ -654,43 +663,46 @@ extern s32 D_L39_00464798[];
 extern u8 D_L39_00443078[];
 extern u8 D_L39_00443178[];
 
+/* dnas_capture_bio: On BIO read and write completion, save up to 255 bytes from buf using len.
+ * Return the original callback result ret. */
 long func_L39_004BB1E8(void *bio, s32 oper, u8 *buf, s32 len, long argl, long ret) {
-    s32 n;
+    s32 used;
     s32 i;
 
     if (ret < 0) {
         return ret;
     }
+    /* The high bit marks completion. Operations 2 and 3 are read and write. */
     if (oper == 0x82) {
-        n = D_L39_00464794[0];
-        if (n < 0xFF) {
-            if (n + len < 0xFF) {
-                u8 *p = D_L39_00443078 + n;
+        used = D_L39_00464794[0];
+        if (used < 0xFF) {
+            if (used + len < 0xFF) {
+                u8 *append = D_L39_00443078 + used;
                 for (i = 0; i < len; i++) {
-                    p[i] = buf[i];
+                    append[i] = buf[i];
                 }
                 D_L39_00464794[0] += len;
             } else {
-                u8 *q = D_L39_00443078 + n;
-                for (i = 0; i < 0xFF - n; i++) {
-                    q[i] = buf[i];
+                u8 *tail = D_L39_00443078 + used;
+                for (i = 0; i < 0xFF - used; i++) {
+                    tail[i] = buf[i];
                 }
                 D_L39_00464794[0] = 0xFF;
             }
         }
     } else if (oper == 0x83) {
-        n = D_L39_00464798[0];
-        if (n < 0xFF) {
-            if (n + len < 0xFF) {
-                u8 *p = D_L39_00443178 + n;
+        used = D_L39_00464798[0];
+        if (used < 0xFF) {
+            if (used + len < 0xFF) {
+                u8 *append = D_L39_00443178 + used;
                 for (i = 0; i < len; i++) {
-                    p[i] = buf[i];
+                    append[i] = buf[i];
                 }
                 D_L39_00464798[0] += len;
             } else {
-                u8 *q = D_L39_00443178 + n;
-                for (i = 0; i < 0xFF - n; i++) {
-                    q[i] = buf[i];
+                u8 *tail = D_L39_00443178 + used;
+                for (i = 0; i < 0xFF - used; i++) {
+                    tail[i] = buf[i];
                 }
                 D_L39_00464798[0] = 0xFF;
             }
@@ -704,18 +716,20 @@ long func_L39_004BB1E8(void *bio, s32 oper, u8 *buf, s32 len, long argl, long re
 extern s32 D_L39_00464798[];
 extern s32 D_L39_00464794[];
 
+/* dnas_end_capture: Walk the two recorded byte counts. The loop bodies are empty and callers use
+ * no return value. */
 s32 func_L39_004BB368(void) {
     s32 i;
-    s32 n;
+    s32 count;
 
-    n = D_L39_00464798[0];
-    if (n > 0) {
-        for (i = 0; i < n; i++) {
+    count = D_L39_00464798[0];
+    if (count > 0) {
+        for (i = 0; i < count; i++) {
         }
     }
-    n = D_L39_00464794[0];
-    if (n > 0) {
-        for (i = 0; i < n; i++) {
+    count = D_L39_00464794[0];
+    if (count > 0) {
+        for (i = 0; i < count; i++) {
         }
     }
 }

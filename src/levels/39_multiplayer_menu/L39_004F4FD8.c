@@ -2,35 +2,39 @@
 
 /* localdecomp:start func_L39_004F4FD8 */
 extern s32 D_L39_0046D814[];
-typedef struct S_004F4FD8 { u8 pad[0x30]; s32 *a; struct S_004F4FD8 *b; } S_004F4FD8;
+typedef struct S_004F4FD8 { u8 pad[0x30]; s32 *tag; struct S_004F4FD8 *self; } S_004F4FD8;
 
-s32 func_L39_004F4FD8(S_004F4FD8 *p) {
-    s32 r;
+/* crypto_handle_validate: Checks that p is tag handle made by crypto_handle_new: non-null, its self field at +0x34 points at itself and its tag at +0x30 is D_L39_0046D814.
+ * Returns 0 if valid, otherwise 0x204. */
+s32 func_L39_004F4FD8(S_004F4FD8 *handle) {
+    s32 err;
 
-    if (p == 0) goto fail;
-    if (p->b != p) goto fail;
-    r = 0;
-    if (p->b->a == D_L39_0046D814) goto done;
+    if (handle == 0) goto fail;
+    if (handle->self != handle) goto fail;
+    err = 0;
+    if (handle->self->tag == D_L39_0046D814) goto done;
 fail:
-    r = 0x204;
+    err = 0x204;
 done:
-    return r;
+    return err;
 }
 /* localdecomp:end func_L39_004F4FD8 */
 
 /* localdecomp:start func_L39_004F5010 */
-s32 func_L39_004F5010(void *p) {
-    s32 r = 0;
-    if (p != 0) {
-        r = func_L39_004F4FD8((S_004F4FD8 *)p) != 0 ? 0x21B : 0;
+/* crypto_handle_check: Returns 0x21B if the handle fails crypto_handle_validate, otherwise 0. A null pointer returns 0. */
+s32 func_L39_004F5010(void *handle) {
+    s32 err = 0;
+    if (handle != 0) {
+        err = func_L39_004F4FD8((S_004F4FD8 *)handle) != 0 ? 0x21B : 0;
     }
-    return r;
+    return err;
 }
 /* localdecomp:end func_L39_004F5010 */
 
 /* localdecomp:start func_L39_004F5040 */
-s32 func_L39_004F5040(s32 *out) {
-    *out = 0x10;
+/* crypto_get_value_0x10: Stores 0x10 in *out and returns 0. A method that reports a fixed size (16). */
+s32 func_L39_004F5040(s32 *size_out) {
+    *size_out = 0x10;
     return 0;
 }
 /* localdecomp:end func_L39_004F5040 */

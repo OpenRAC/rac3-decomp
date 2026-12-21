@@ -6,12 +6,14 @@ extern void *func_L39_004BFF90(void);
 extern void *func_L39_004C6250(void);
 extern void *func_L39_004CC5B8(void);
 
-void *func_L39_004BEF58(s32 ver) {
-    if (ver == 2) {
+/* ssl23_get_client_method: Select the client method for SSLv2, SSLv3 or TLS 1.0 by version.
+ * Return null if unsupported. */
+void *func_L39_004BEF58(s32 version) {
+    if (version == 2) {
         return func_L39_004BFF90();
-    } else if (ver == 0x300) {
+    } else if (version == 0x300) {
         return func_L39_004C6250();
-    } else if (ver == 0x301) {
+    } else if (version == 0x301) {
         return func_L39_004CC5B8();
     } else {
         return 0;
@@ -20,23 +22,24 @@ void *func_L39_004BEF58(s32 ver) {
 /* localdecomp:end func_L39_004BEF58 */
 
 /* localdecomp:start func_L39_004BEFB8 */
-typedef struct S_004BEFB8 {
+typedef struct Sslv23ClientMethodView_004BEFB8 {
     s32 version;
     void *f04[4];
     s32 (*ssl_connect)();
     void *f18[13];
     void *(*get_ssl_method)();
     void *f50[3];
-} S_004BEFB8;
+} Sslv23ClientMethodView_004BEFB8;
 
 extern s32 D_L39_004648B0 __attribute__((section(".data")));
-extern S_004BEFB8 D_L39_00443630;
-extern S_004BEFB8 *func_L39_004BFB18(void);
+extern Sslv23ClientMethodView_004BEFB8 D_L39_00443630;
+extern Sslv23ClientMethodView_004BEFB8 *func_L39_004BFB18(void);
 extern s32 func_L39_004BF110();
 extern void *func_L39_004BEF58();
 
 /* OpenSSL's SSLv23_client_method */
-S_004BEFB8 *func_L39_004BEFB8(void) {
+/* SSLv23_client_method: Initialize the negotiating client method once and return its address. */
+Sslv23ClientMethodView_004BEFB8 *func_L39_004BEFB8(void) {
     if (D_L39_004648B0) {
         D_L39_004648B0 = 0;
         D_L39_00443630 = *func_L39_004BFB18();
@@ -48,14 +51,14 @@ S_004BEFB8 *func_L39_004BEFB8(void) {
 /* localdecomp:end func_L39_004BEFB8 */
 
 /* localdecomp:start func_L39_004BF110 */
-typedef struct S_004BF110_ctx {
+typedef struct Ssl23ConnectView_004BF110 {
     u8 pad0[0x4C];
     s32 sess_connect;
     u8 pad50[0x7C - 0x50];
     void (*info_callback)();
-} S_004BF110_ctx;
+} Ssl23ConnectView_004BF110;
 
-typedef struct S_004BF110 {
+typedef struct Ssl23ConnectView2_004BF110 {
     u8 pad0[0x4];
     s32 type;
     u8 pad8[0x10 - 0x8];
@@ -75,27 +78,29 @@ typedef struct S_004BF110 {
     u8 padB4[0xC0 - 0xB4];
     void (*info_callback)();
     u8 padC4[0xDC - 0xC4];
-    S_004BF110_ctx *ctx;
+    Ssl23ConnectView_004BF110 *ctx;
     s32 debug;
-} S_004BF110;
+} Ssl23ConnectView2_004BF110;
 
 extern s32 func_L39_004E5090(void);
 extern void func_L39_004E5058(s32, s32);
 extern void func_L39_004DE0C8(void);
 extern s32 *func_0011A6E0(void);
-extern s32 func_L39_004C4EE0(S_004BF110 *);
-extern void func_L39_004C3688(S_004BF110 *);
+extern s32 func_L39_004C4EE0(Ssl23ConnectView2_004BF110 *);
+extern void func_L39_004C3688(Ssl23ConnectView2_004BF110 *);
 extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 extern void *func_L39_004DB110(void);
 extern s32 func_L39_004DB1C0(void *, s32);
-extern s32 func_L39_004C21E0(S_004BF110 *);
-extern s32 func_L39_004C23A0(S_004BF110 *);
-extern s32 func_L39_004BF3A0(S_004BF110 *);
-extern s32 func_L39_004BF630(S_004BF110 *);
+extern s32 func_L39_004C21E0(Ssl23ConnectView2_004BF110 *);
+extern s32 func_L39_004C23A0(Ssl23ConnectView2_004BF110 *);
+extern s32 func_L39_004BF3A0(Ssl23ConnectView2_004BF110 *);
+extern s32 func_L39_004BF630(Ssl23ConnectView2_004BF110 *);
 extern s32 func_L39_004DAE48(void *, s32, s32, s32);
 
 /* OpenSSL's ssl23_connect */
-s32 func_L39_004BF110(S_004BF110 *s) {
+/* ssl23_connect: Drive the version negotiation on ssl through both hello messages. Return the
+ * selected handshake result or an I/O status. */
+s32 func_L39_004BF110(Ssl23ConnectView2_004BF110 *ssl) {
     void *buf;
     void (*cb)() = 0;
     s32 ret = -1;
@@ -105,36 +110,36 @@ s32 func_L39_004BF110(S_004BF110 *s) {
     func_L39_004DE0C8();
     *func_0011A6E0() = 0;
 
-    if (s->info_callback != 0) {
-        cb = s->info_callback;
-    } else if (s->ctx->info_callback != 0) {
-        cb = s->ctx->info_callback;
+    if (ssl->info_callback != 0) {
+        cb = ssl->info_callback;
+    } else if (ssl->ctx->info_callback != 0) {
+        cb = ssl->ctx->info_callback;
     }
 
-    if (!(func_L39_004C4EE0(s) & 0x3000) || (func_L39_004C4EE0(s) & 0x4000)) {
-        func_L39_004C3688(s);
+    if (!(func_L39_004C4EE0(ssl) & 0x3000) || (func_L39_004C4EE0(ssl) & 0x4000)) {
+        func_L39_004C3688(ssl);
     }
-    s->in_handshake++;
+    ssl->in_handshake++;
 
     for (;;) {
-        state = s->state;
+        state = ssl->state;
 
-        switch (s->state) {
+        switch (ssl->state) {
         case 0x4000:
         case 0x1000:
         case 0x5000:
         case 0x1003:
-            if (s->session != 0) {
+            if (ssl->session != 0) {
                 func_L39_004BC6C8(0x14, 0x75, 0xDD, 0, 0);
                 ret = -1;
                 goto end;
             }
-            s->server = 0;
+            ssl->server = 0;
             if (cb != 0) {
-                cb(s, 0x10, 1);
+                cb(ssl, 0x10, 1);
             }
-            s->type = 0x1000;
-            if (s->init_buf == 0) {
+            ssl->type = 0x1000;
+            if (ssl->init_buf == 0) {
                 if ((buf = func_L39_004DB110()) == 0) {
                     ret = -1;
                     goto end;
@@ -143,35 +148,37 @@ s32 func_L39_004BF110(S_004BF110 *s) {
                     ret = -1;
                     goto end;
                 }
-                s->init_buf = buf;
+                ssl->init_buf = buf;
             }
-            if (!func_L39_004C21E0(s)) {
+            if (!func_L39_004C21E0(ssl)) {
                 ret = -1;
                 goto end;
             }
-            if (!func_L39_004C23A0(s)) {
+            if (!func_L39_004C23A0(ssl)) {
                 ret = -1;
                 goto end;
             }
-            s->state = 0x1210;
-            s->ctx->sess_connect++;
-            s->init_num = 0;
+            ssl->state = 0x1210;
+            ssl->ctx->sess_connect++;
+            ssl->init_num = 0;
             break;
 
+        /* Build or resume the compatible client hello. */
         case 0x1210:
         case 0x1211:
-            s->shutdown = 0;
-            ret = func_L39_004BF3A0(s);
+            ssl->shutdown = 0;
+            ret = func_L39_004BF3A0(ssl);
             if (ret <= 0) {
                 goto end;
             }
-            s->state = 0x1220;
-            s->init_num = 0;
+            ssl->state = 0x1220;
+            ssl->init_num = 0;
             break;
 
+        /* The reply selects the protocol-specific state machine. */
         case 0x1220:
         case 0x1221:
-            ret = func_L39_004BF630(s);
+            ret = func_L39_004BF630(ssl);
             if (ret >= 0) {
                 cb = 0;
             }
@@ -183,21 +190,21 @@ s32 func_L39_004BF110(S_004BF110 *s) {
             goto end;
         }
 
-        if (s->debug) {
-            func_L39_004DAE48(s->wbio, 0xB, 0, 0);
+        if (ssl->debug) {
+            func_L39_004DAE48(ssl->wbio, 0xB, 0, 0);
         }
 
-        if (cb != 0 && s->state != state) {
-            new_state = s->state;
-            s->state = state;
-            cb(s, 0x1001, 1);
-            s->state = new_state;
+        if (cb != 0 && ssl->state != state) {
+            new_state = ssl->state;
+            ssl->state = state;
+            cb(ssl, 0x1001, 1);
+            ssl->state = new_state;
         }
     }
 end:
-    s->in_handshake--;
+    ssl->in_handshake--;
     if (cb != 0) {
-        cb(s, 0x1002, ret);
+        cb(ssl, 0x1002, ret);
     }
     return ret;
 }

@@ -4,15 +4,17 @@
 extern s32 func_L39_004F6BF0(s32, s32 *, s32 *, s32, s32, s32);
 extern void func_L39_004F4F18(s32 *);
 
-s32 func_L39_004D1480(s32 a0) {
-    s32 buf[4];
-    s32 v;
-    s32 r;
+/* dnas_finish_encrypt: Finalize and release the encryption context. Return the finalization
+ * status. */
+s32 func_L39_004D1480(s32 context) {
+    s32 tail[4];
+    s32 length;
+    s32 status;
 
     do {
-        r = func_L39_004F6BF0(a0, buf, &v, 0, 0, 0);
+        status = func_L39_004F6BF0(context, tail, &length, 0, 0, 0);
     } while (0);
-    func_L39_004F4F18(&a0);
-    return r;
+    func_L39_004F4F18(&context);
+    return status;
 }
 /* localdecomp:end func_L39_004D1480 */

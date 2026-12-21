@@ -22,10 +22,12 @@ typedef struct {
 extern void func_L39_00507B18(void *);
 extern s32 func_L39_004F5D60(void *, void (*)(void));
 
-s32 func_L39_00507878(S_00507878 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7) {
-    s32 r = func_L39_004F5D60(arg0, func_L39_00507B18);
+/* alg_obj_call_method_10: Checks that the record is an algorithm object (type tag func_L39_00507B18), then calls method +0x10 of the inner object's method table with seven pass-through arguments.
+ * Parameters: arg0 the record (inner object at +0x28), a1 to a7 the arguments. Returns the type check error, or the method's result. */
+s32 func_L39_00507878(S_00507878 *rec, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7) {
+    s32 r = func_L39_004F5D60(rec, func_L39_00507B18);
     if (r == 0) {
-        r = arg0->inner->vt->f10(arg0->inner, a1, a2, a3, a4, a5, a6, a7);
+        r = rec->inner->vt->f10(rec->inner, a1, a2, a3, a4, a5, a6, a7);
     }
     return r;
 }
@@ -34,15 +36,17 @@ s32 func_L39_00507878(S_00507878 *arg0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, 
 /* localdecomp:start func_L39_00507930 */
 typedef struct V_00507930 { u8 pad[0x14]; s32 (*fn)(void *, s32, s32, s32, s32, s32, s32, s32); } V_00507930;
 typedef struct O_00507930 { u8 pad[0xC]; V_00507930 *vt; } O_00507930;
-s32 func_L39_00507930(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
+/* alg_obj_call_method_14: Like alg_obj_call_method_10 but calls method +0x14 of the inner object's method table.
+ * Parameters: arg0 the record, arg1 to arg7 the arguments. Returns the type check error, or 0 (the method's result is ignored). */
+s32 func_L39_00507930(void *rec, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
     s32 ret;
     O_00507930 *obj;
 
-    ret = func_L39_004F5D60(arg0, func_L39_00507B18);
+    ret = func_L39_004F5D60(rec, func_L39_00507B18);
     if (ret != 0) {
         return ret;
     }
-    obj = *(O_00507930 **)((u8 *)arg0 + 0x28);
+    obj = *(O_00507930 **)((u8 *)rec + 0x28);
     obj->vt->fn(obj, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
 }
 /* localdecomp:end func_L39_00507930 */
@@ -51,10 +55,12 @@ s32 func_L39_00507930(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
 typedef s32 (*Fn_005079E8)(void *, s32, s32, s32, s32, s32);
 
 
-s32 func_L39_005079E8(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    s32 r = func_L39_004F5D60(arg0, func_L39_00507B18);
+/* alg_obj_call_method_18: Like alg_obj_call_method_10 but calls method +0x18 with five arguments.
+ * Parameters: arg0 the record, arg1 to arg5 the arguments. */
+s32 func_L39_005079E8(void *rec, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    s32 r = func_L39_004F5D60(rec, func_L39_00507B18);
     if (r == 0) {
-        void *obj = *(void **)((u8 *)arg0 + 0x28);
+        void *obj = *(void **)((u8 *)rec + 0x28);
         r = (*(Fn_005079E8 *)((u8 *)(*(void **)((u8 *)obj + 0xC)) + 0x18))(obj, arg1, arg2, arg3, arg4, arg5);
     }
     return r;
@@ -65,10 +71,12 @@ s32 func_L39_005079E8(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
 typedef s32 (*Fn_00507A80)(void *, s32, s32, s32, s32, s32);
 
 
-s32 func_L39_00507A80(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    s32 r = func_L39_004F5D60(arg0, func_L39_00507B18);
+/* alg_obj_call_method_1c: Like alg_obj_call_method_10 but calls method +0x1C with five arguments.
+ * Parameters: arg0 the record, arg1 to arg5 the arguments. */
+s32 func_L39_00507A80(void *rec, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    s32 r = func_L39_004F5D60(rec, func_L39_00507B18);
     if (r == 0) {
-        void *obj = *(void **)((u8 *)arg0 + 0x28);
+        void *obj = *(void **)((u8 *)rec + 0x28);
         r = (*(Fn_00507A80 *)((u8 *)(*(void **)((u8 *)obj + 0xC)) + 0x1C))(obj, arg1, arg2, arg3, arg4, arg5);
     }
     return r;
@@ -76,8 +84,10 @@ s32 func_L39_00507A80(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
 /* localdecomp:end func_L39_00507A80 */
 
 /* localdecomp:start func_L39_00507B18 */
-void func_L39_00507B18(void *arg0) {
-    (**(void (***)(void *))((u8 *)arg0 + 0xC))(arg0);
+/* alg_obj_type_tag: Type tag of the algorithm objects: its address is what func_L39_004F5D60 compares against. The body calls the first method of the object's method table (+0xC).
+ * Parameter arg0 is the object. */
+void func_L39_00507B18(void *obj) {
+    (**(void (***)(void *))((u8 *)obj + 0xC))(obj);
 }
 /* localdecomp:end func_L39_00507B18 */
 
@@ -87,36 +97,40 @@ LINKER_REMNANT("asm/levels", func_L39_00507B40);
 extern s32 func_L39_004F6060(void *, void *, s32);
 extern s32 func_L39_004F5EA0(void *, void *, void *);
 
-s32 func_L39_00507B48(void *arg0, void *arg1, u32 *arg2) {
-    u32 *buf;
+/* alg_register_params: Checks an algorithm parameter triple (first at most 0x10, second at most 0xFF, third exactly 0x40; error 0x21D otherwise), copies it into a new 12-byte pool record and adds it as an entry of the context.
+ * Parameters: arg0 the entry key, arg1 the context, arg2 the triple. */
+s32 func_L39_00507B48(void *key, void *ctx, u32 *params) {
+    u32 *rec;
     s32 r;
-    if (arg2[0] > 0x10 || arg2[1] > 0xFF || arg2[2] != 0x40) {
+    if (params[0] > 0x10 || params[1] > 0xFF || params[2] != 0x40) {
         return 0x21D;
     }
-    r = func_L39_004F6060(arg1, &buf, 0x10);
+    r = func_L39_004F6060(ctx, &rec, 0x10);
     if (r != 0) {
         return r;
     }
-    buf[0] = arg2[0];
-    buf[1] = arg2[1];
-    buf[2] = arg2[2];
-    return func_L39_004F5EA0(arg1, arg0, buf);
+    rec[0] = params[0];
+    rec[1] = params[1];
+    rec[2] = params[2];
+    return func_L39_004F5EA0(ctx, key, rec);
 }
 /* localdecomp:end func_L39_00507B48 */
 
 LINKER_REMNANT("asm/levels", func_L39_00507C00);
 
 /* localdecomp:start func_L39_00507C20 */
-s32 func_L39_00507C20(void *arg0, void *arg1) {
-    s32 *buf;
+/* alg_register_size_16: Adds a pool record holding the number 0x10 as an entry of the context.
+ * Parameters: arg0 the entry key, arg1 the context. Returns 0 or an error code. */
+s32 func_L39_00507C20(void *key, void *ctx) {
+    s32 *rec;
     s32 ret;
 
-    ret = func_L39_004F6060(arg1, &buf, 4);
+    ret = func_L39_004F6060(ctx, &rec, 4);
     if (ret != 0) {
         return ret;
     }
-    *buf = 0x10;
-    return func_L39_004F5EA0(arg1, arg0, buf);
+    *rec = 0x10;
+    return func_L39_004F5EA0(ctx, key, rec);
 }
 /* localdecomp:end func_L39_00507C20 */
 
@@ -125,13 +139,15 @@ extern s32 func_L39_004F5F38(void *, void *, void *);
 extern s32 func_L39_00506700(s32, void *, void *, s32, void *, void *, s32, s32);
 extern u8 D_L39_0046D6F8[];
 
-s32 func_L39_00507C80(void *arg0, void *arg1) {
-    void *buf;
+/* alg_make_cipher_session: Looks the algorithm set up in the context and creates a cipher session from it (func_L39_00506700 with mode 3).
+ * Parameters: arg0 the algorithm key, arg1 the context. Returns the session, or 0 when the lookup fails. */
+s32 func_L39_00507C80(void *key, void *ctx) {
+    void *rec;
 
-    if (func_L39_004F5F38(arg1, &buf, arg0) != 0) {
+    if (func_L39_004F5F38(ctx, &rec, key) != 0) {
         return 0;
     }
-    return func_L39_00506700(0, (u8 *)arg1 + 0x14, arg0, 0, D_L39_0046D6F8, buf, 0, 3);
+    return func_L39_00506700(0, (u8 *)ctx + 0x14, key, 0, D_L39_0046D6F8, rec, 0, 3);
 }
 /* localdecomp:end func_L39_00507C80 */
 
@@ -146,31 +162,33 @@ s32 func_L39_004F5EA0(void *, void *, void *);
 s32 func_L39_005070D0();
 extern u8 D_L39_0046EF40[];
 
-s32 func_L39_00507D00(void *arg0, void *arg1, A_00507D00 *arg2) {
-    A_00507D00 *a;
-    B_00507D00 *b;
+/* alg_register_key_info_8: Registers an 8-byte key description: allocates the record, lets the pool prepare it (func_L39_004F60D8), keeps the second word, and adds two entries to the context, one of them with the helper func_L39_005070D0 as its callback.
+ * Parameters: arg0 the entry key, arg1 the context, arg2 the two-word description. */
+s32 func_L39_00507D00(void *key, void *ctx, A_00507D00 *info) {
+    A_00507D00 *rec;
+    B_00507D00 *hook;
     s32 ret;
 
-    ret = func_L39_004F6060(arg1, &a, 8);
+    ret = func_L39_004F6060(ctx, &rec, 8);
     if (ret != 0) {
         return ret;
     }
-    ret = func_L39_004F60D8(arg1, a, arg2->f0, arg2->f4);
+    ret = func_L39_004F60D8(ctx, rec, info->f0, info->f4);
     if (ret != 0) {
         return ret;
     }
-    a->f4 = arg2->f4;
-    ret = func_L39_004F6060(arg1, &b, 8);
+    rec->f4 = info->f4;
+    ret = func_L39_004F6060(ctx, &hook, 8);
     if (ret != 0) {
         return ret;
     }
-    b->f0 = a;
-    b->f4 = func_L39_005070D0;
-    ret = func_L39_004F5EA0(arg1, D_L39_0046EF40, b);
+    hook->f0 = rec;
+    hook->f4 = func_L39_005070D0;
+    ret = func_L39_004F5EA0(ctx, D_L39_0046EF40, hook);
     if (ret != 0) {
         return ret;
     }
-    return func_L39_004F5EA0(arg1, arg0, a);
+    return func_L39_004F5EA0(ctx, key, rec);
 }
 /* localdecomp:end func_L39_00507D00 */
 
@@ -179,12 +197,14 @@ LINKER_REMNANT("asm/levels", func_L39_00507DC8);
 /* localdecomp:start func_L39_00507DD0 */
 void func_L39_004F7510(void *, void *, s32);
 
-s32 func_L39_00507DD0(void *arg0, void *arg1, void *arg2) {
-    if (!(*(s32 *)((u8 *)arg1 + 0x2C) & 2)) {
+/* alg_set_iv_8: Copies 8 bytes (an IV) into the algorithm object of a record whose flag 2 at +0x2C is set, and links the record back (+0x30). Returns 0, or 0x203 when the flag is not set.
+ * Parameters: arg0 unused, arg1 the record, arg2 the 8 bytes. */
+s32 func_L39_00507DD0(void *arg0, void *rec, void *iv) {
+    if (!(*(s32 *)((u8 *)rec + 0x2C) & 2)) {
         return 0x203;
     }
-    func_L39_004F7510((u8 *)*(void **)((u8 *)arg1 + 0x28) + 0x34, arg2, 8);
-    *(void **)((u8 *)*(void **)((u8 *)arg1 + 0x28) + 0x30) = arg1;
+    func_L39_004F7510((u8 *)*(void **)((u8 *)rec + 0x28) + 0x34, iv, 8);
+    *(void **)((u8 *)*(void **)((u8 *)rec + 0x28) + 0x30) = rec;
     return 0;
 }
 /* localdecomp:end func_L39_00507DD0 */
@@ -200,45 +220,49 @@ s32 func_L39_004F5EA0(void *, void *, void *);
 s32 func_L39_005070D0();
 extern u8 D_L39_0046EF40[];
 
-s32 func_L39_00507E28(void *arg0, void *arg1, A_00507E28 *arg2) {
-    A_00507E28 *a;
-    B_00507E28 *b;
+/* alg_register_key_info_12: Same as alg_register_key_info_8 for a 12-byte description (three words).
+ * Parameters: arg0 the entry key, arg1 the context, arg2 the description. */
+s32 func_L39_00507E28(void *key, void *ctx, A_00507E28 *info) {
+    A_00507E28 *rec;
+    B_00507E28 *hook;
     s32 ret;
 
-    ret = func_L39_004F6060(arg1, &a, 12);
+    ret = func_L39_004F6060(ctx, &rec, 12);
     if (ret != 0) {
         return ret;
     }
-    ret = func_L39_004F60D8(arg1, a, arg2->f0, arg2->f4);
+    ret = func_L39_004F60D8(ctx, rec, info->f0, info->f4);
     if (ret != 0) {
         return ret;
     }
-    a->f4 = arg2->f4;
-    a->f8 = arg2->f8;
-    ret = func_L39_004F6060(arg1, &b, 8);
+    rec->f4 = info->f4;
+    rec->f8 = info->f8;
+    ret = func_L39_004F6060(ctx, &hook, 8);
     if (ret != 0) {
         return ret;
     }
-    b->f0 = a;
-    b->f4 = func_L39_005070D0;
-    ret = func_L39_004F5EA0(arg1, D_L39_0046EF40, b);
+    hook->f0 = rec;
+    hook->f4 = func_L39_005070D0;
+    ret = func_L39_004F5EA0(ctx, D_L39_0046EF40, hook);
     if (ret != 0) {
         return ret;
     }
-    return func_L39_004F5EA0(arg1, arg0, a);
+    return func_L39_004F5EA0(ctx, key, rec);
 }
 /* localdecomp:end func_L39_00507E28 */
 
 /* localdecomp:start func_L39_00507F00 */
 void *func_L39_0050C4B0(void *obj, s32 arg1, s32 arg2, s32 arg3);
 
-s32 func_L39_00507F00(void *arg0, void *arg1) {
-    s32 buf;
+/* alg_make_slot_by_key: Looks the algorithm set up in the context and creates a slot object from it (func_L39_0050C4B0).
+ * Parameters: arg0 the algorithm key, arg1 the context. Returns the object, or 0 when the lookup fails. */
+s32 func_L39_00507F00(void *key, void *ctx) {
+    s32 rec;
 
-    if (func_L39_004F5F38(arg1, &buf, arg0) != 0) {
+    if (func_L39_004F5F38(ctx, &rec, key) != 0) {
         return 0;
     }
-    return (s32)func_L39_0050C4B0(0, (s32)((u8 *)arg1 + 0x14), (s32)arg0, buf);
+    return (s32)func_L39_0050C4B0(0, (s32)((u8 *)ctx + 0x14), (s32)key, rec);
 }
 /* localdecomp:end func_L39_00507F00 */
 
@@ -252,26 +276,28 @@ s32 func_L39_004F6060(void *, void *, s32);
 s32 func_L39_004F60D8(void *, void *, s32, s32);
 s32 func_L39_004F5EA0(void *, void *, void *);
 
-s32 func_L39_00507F68(void *arg0, void *arg1, s32 *arg2) {
-    void *a;
-    s32 *b;
-    s32 *c;
+/* alg_register_length_entry: Finds two entries of the context (keys D_L39_0046EEE0 and D_L39_0046EEF0), allocates a pool record with a copy of the length word of the argument, links it in and adds it as an entry; clears bit 2 of the context flags. Returns 0 or an error code (0x203 when the second entry is missing).
+ * Parameters: arg0 the entry key, arg1 the context, arg2 the two-word argument. */
+s32 func_L39_00507F68(void *key, void *ctx, s32 *arg) {
+    void *first;
+    s32 *slot_ptr;
+    s32 *rec;
     s32 r;
 
-    r = func_L39_004F5F38(arg1, &a, D_L39_0046EEE0);
+    r = func_L39_004F5F38(ctx, &first, D_L39_0046EEE0);
     if (r != 0) {
-        r = func_L39_004F5F38(arg1, &b, D_L39_0046EEF0);
+        r = func_L39_004F5F38(ctx, &slot_ptr, D_L39_0046EEF0);
         if (r != 0) {
             return 0x203;
         }
-        r = func_L39_004F6060(arg1, &c, 8);
+        r = func_L39_004F6060(ctx, &rec, 8);
         if (r == 0) {
-            c[1] = arg2[1];
-            *b = (s32)c;
-            r = func_L39_004F60D8(arg1, c, arg2[0], c[1]);
+            rec[1] = arg[1];
+            *slot_ptr = (s32)rec;
+            r = func_L39_004F60D8(ctx, rec, arg[0], rec[1]);
             if (r == 0) {
-                *(s32 *)((u8 *)arg1 + 0x2C) &= ~4;
-                r = func_L39_004F5EA0(arg1, arg0, c);
+                *(s32 *)((u8 *)ctx + 0x2C) &= ~4;
+                r = func_L39_004F5EA0(ctx, key, rec);
             }
         }
     }
@@ -281,14 +307,18 @@ s32 func_L39_00507F68(void *arg0, void *arg1, s32 *arg2) {
 
 /* localdecomp:start func_L39_00508040 */
 extern s32 func_L39_004F5EA0(void *, void *, void *);
-void func_L39_00508040(void *a0, void *a1) { func_L39_004F5EA0(a1, a0, 0); }
+/* alg_clear_entry: Sets the entry of the context under a key to 0.
+ * Parameters: a0 the key, a1 the context. */
+void func_L39_00508040(void *key, void *ctx) { func_L39_004F5EA0(ctx, key, 0); }
 /* localdecomp:end func_L39_00508040 */
 
 /* localdecomp:start func_L39_00508068 */
 extern u8 D_L39_0046EF10[];
 
-s32 func_L39_00508068(void **arg0) {
-    *arg0 = D_L39_0046EF10;
+/* alg_get_table_46ef10: Stores the address D_L39_0046EF10 in *arg0 and returns 0.
+ * Parameter arg0 receives the pointer. */
+s32 func_L39_00508068(void **out) {
+    *out = D_L39_0046EF10;
     return 0;
 }
 /* localdecomp:end func_L39_00508068 */
@@ -301,10 +331,12 @@ typedef struct {
 
 S_00508080 *func_L39_0050C878(s32, void *);
 
-S_00508080 *func_L39_00508080(void *arg0, u8 *arg1) {
+/* alg_make_slot_flagged: Creates a slot object for the context (func_L39_0050C878) and sets its flags word (+0x2C) to 0xF1.
+ * Parameters: arg0 unused, arg1 the context. Returns the object, or 0. */
+S_00508080 *func_L39_00508080(void *arg0, u8 *ctx) {
     S_00508080 *p;
 
-    p = func_L39_0050C878(0, arg1 + 0x14);
+    p = func_L39_0050C878(0, ctx + 0x14);
     if (p != 0) {
         p->unk2C = 0xF1;
     }
@@ -320,18 +352,20 @@ typedef struct {
     s32 (*f4)(s32, void *, void *);
 } S_005080B8;
 
-s32 func_L39_005080B8(void *arg0, u8 *arg1, void *arg2) {
-    S_005080B8 *h;
+/* alg_call_registered_hook: Calls the hook registered under D_L39_0046EF40 (a function and its data) with the record's object and a user argument. Returns 0x203 when the record lacks flag 8, otherwise the lookup error or the hook's result.
+ * Parameters: arg0 unused, arg1 the record, arg2 the argument. */
+s32 func_L39_005080B8(void *arg0, u8 *rec, void *arg) {
+    S_005080B8 *hook;
     s32 ret;
 
-    if (!(*(s32 *)(arg1 + 0x2C) & 8)) {
+    if (!(*(s32 *)(rec + 0x2C) & 8)) {
         return 0x203;
     }
-    ret = func_L39_004F5F38(arg1, &h, D_L39_0046EF40);
+    ret = func_L39_004F5F38(rec, &hook, D_L39_0046EF40);
     if (ret != 0) {
         return ret;
     }
-    return h->f4(*(s32 *)(arg1 + 0x28), h->f0, arg2);
+    return hook->f4(*(s32 *)(rec + 0x28), hook->f0, arg);
 }
 /* localdecomp:end func_L39_005080B8 */
 
@@ -351,49 +385,53 @@ struct S_00508128 {
 };
 extern s32 func_L39_005084A8(void *, void **, void *);
 
-s32 func_L39_00508128(s32 *ctx, S_00508128 *obj, s32 type, void *key, void *arg4, E_00508128 **list, void *arg6) {
-    void *tmp;
-    s32 last;
-    s32 r;
+/* alg_try_descriptors: Tries a null-terminated list of algorithm descriptors one by one for one object: skips those for another algorithm id or direction, prepares the key if the descriptor needs one, and calls the object's method (+0xC). Stops at the first success and keeps the descriptor's id. Fatal errors (0x206, 0x20B, 0x207) are returned at once; otherwise it moves on and finally returns the last error (0x221 when none matched).
+ * Parameters: ctx the context, obj the algorithm object, type the direction (1 encrypt, 0 decrypt), key the key block, arg4 unused value, list the descriptor list, arg6 passed on. */
+s32 func_L39_00508128(s32 *ctx_words, S_00508128 *obj, s32 direction, void *key, void *extra, E_00508128 **descs, void *extra2) {
+    void *key_data;
+    s32 last_err;
+    s32 status;
 
-    last = 0x221;
-    for (; *list != 0; list++) {
-        if ((*list)->f0 != obj->f4) {
+    last_err = 0x221;
+    for (; *descs != 0; descs++) {
+        if ((*descs)->f0 != obj->f4) {
             continue;
         }
-        if ((*list)->f4 != type) {
+        if ((*descs)->f4 != direction) {
             continue;
         }
-        if ((*list)->f8 != 0) {
-            r = func_L39_005084A8(key, &tmp, (*list)->f8);
-            if (r != 0) {
-                if (r == 0x206 || r == 0x20B || r == 0x207) {
-                    return r;
+        if ((*descs)->f8 != 0) {
+            status = func_L39_005084A8(key, &key_data, (*descs)->f8);
+            if (status != 0) {
+                if (status == 0x206 || status == 0x20B || status == 0x207) {
+                    return status;
                 }
-                last = r;
+                last_err = status;
                 continue;
             }
         } else {
-            tmp = 0;
+            key_data = 0;
         }
-        r = obj->fC(obj, tmp, arg4, *list, ctx[1], arg6);
-        if (r != 0) {
-            if (r == 0x206 || r == 0x20B || r == 0x207) {
-                return r;
+        status = obj->fC(obj, key_data, extra, *descs, ctx_words[1], extra2);
+        if (status != 0) {
+            if (status == 0x206 || status == 0x20B || status == 0x207) {
+                return status;
             }
-            last = r;
+            last_err = status;
             continue;
         }
-        obj->f0 = (*list)->fC;
-        return r;
+        obj->f0 = (*descs)->fC;
+        return status;
     }
-    return last;
+    return last_err;
 }
 /* localdecomp:end func_L39_00508128 */
 
 /* localdecomp:start func_L39_00508278 */
-s32 func_L39_00508278(u32 arg0) {
-    switch (arg0) {
+/* crypto_error_to_status: Maps a low level crypto error number (0 to 20) to the framework status code (0x201 to 0x227); unknown numbers map to 0x208.
+ * Parameter arg0 is the error. */
+s32 func_L39_00508278(u32 err) {
+    switch (err) {
     case 0: return 0;
     case 1: return 0x207;
     case 2: return 0x208;
@@ -421,11 +459,13 @@ s32 func_L39_00508278(u32 arg0) {
 /* localdecomp:start func_L39_00508340 */
 u32 func_L39_00508A98(s32, s32);
 
-s32 func_L39_00508340(s32 *arg0, s32 *arg1) {
-    if (func_L39_00508A98(arg1[0], arg1[1]) > 0x800) {
+/* alg_check_size_limit: Checks that a size computed by func_L39_00508A98 from two words is at most 0x800; stores 0x40 in *arg0 and returns 0, or returns 7 when it is too large.
+ * Parameters: arg0 the output, arg1 the two words. */
+s32 func_L39_00508340(s32 *out, s32 *in) {
+    if (func_L39_00508A98(in[0], in[1]) > 0x800) {
         return 7;
     }
-    *arg0 = 0x40;
+    *out = 0x40;
     return 0;
 }
 /* localdecomp:end func_L39_00508340 */
@@ -433,15 +473,18 @@ s32 func_L39_00508340(s32 *arg0, s32 *arg1) {
 /* localdecomp:start func_L39_00508388 */
 extern void func_L39_00508E58(void **p, void *a0, void *a1, void *a2, void *a3, void *a4, void *a5, void *a6);
 extern void func_L39_005090B8(void *, void *);
-void func_L39_00508388(void *a0, void *a1) {
-    func_L39_00508E58((void **)((u8 *)a0 + 0x24), 0, 0, 0, 0, 0, 0, 0);
-    func_L39_005090B8(a0, a1);
+/* alg_reset_and_release: Clears the table at +0x24 of the record (func_L39_00508E58 with zero arguments), then releases the record with func_L39_005090B8.
+ * Parameters: a0 the record, a1 passed on. */
+void func_L39_00508388(void *rec, void *ctx) {
+    func_L39_00508E58((void **)((u8 *)rec + 0x24), 0, 0, 0, 0, 0, 0, 0);
+    func_L39_005090B8(rec, ctx);
 }
 /* localdecomp:end func_L39_00508388 */
 
 /* localdecomp:start func_L39_005083E0 */
 void func_L39_005091E8();
 
+/* alg_call_5091e8: Calls func_L39_005091E8 with no arguments. */
 void func_L39_005083E0() {
     func_L39_005091E8();
 }
@@ -450,19 +493,23 @@ void func_L39_005083E0() {
 /* localdecomp:start func_L39_005083F8 */
 void func_L39_00509388(s32, s32, s32 *);
 
-void func_L39_005083F8(s32 arg0, s32 arg1, s32 *arg2) {
-    *arg2 = 0;
-    func_L39_00509388(arg0, arg1, arg2);
+/* alg_clear_out_then_call: Sets *arg2 to 0 and then calls func_L39_00509388 (arg0, arg1, arg2).
+ * Parameters: arg0, arg1 passed on, arg2 the output. */
+void func_L39_005083F8(s32 arg0, s32 arg1, s32 *out) {
+    *out = 0;
+    func_L39_00509388(arg0, arg1, out);
 }
 /* localdecomp:end func_L39_005083F8 */
 
 /* localdecomp:start func_L39_00508410 */
-s32 func_L39_00508410(u32 *arg0, u32 *arg1, u32 arg2) {
-    u32 a = *arg0;
-    if (arg2 % a != 0) {
-        arg2 += a - arg2 % a;
+/* round_up_to_block: Rounds a length up to a multiple of the block size and stores it in *arg1; returns 0.
+ * Parameters: arg0 points at the block size, arg1 the output, arg2 the length. */
+s32 func_L39_00508410(u32 *block_size_ptr, u32 *out, u32 len) {
+    u32 block_size = *block_size_ptr;
+    if (len % block_size != 0) {
+        len += block_size - len % block_size;
     }
-    *arg1 = arg2;
+    *out = len;
     return 0;
 }
 /* localdecomp:end func_L39_00508410 */

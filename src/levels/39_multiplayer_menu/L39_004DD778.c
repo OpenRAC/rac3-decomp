@@ -6,16 +6,17 @@ extern s32 func_L39_004BC6C8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 /* localdecomp:start func_L39_004DD778 */
 typedef struct {
     char _p0[0x10];
-    void (*f10)(s32 arg0, s32 arg1, unsigned long arg2);
-} S2_4DD778;
+    void (*update)(s32 arg0, s32 arg1, unsigned long arg2);
+} DigestMethod_004DD778;
 typedef struct {
-    S2_4DD778 *f0;
+    DigestMethod_004DD778 *method;
     char _p4[0xC - 0x4];
-    s32 fC;
-} S1_4DD778;
+    s32 state;
+} DigestContext_004DD778;
 
 /* from rac4-decomp's func_L00_00519578 */
-void func_L39_004DD778(S1_4DD778 *arg0, s32 arg1, u32 arg2) {
-    arg0->f0->f10(arg0->fC, arg1, arg2);
+/* evp_digest_update: Pass length bytes of data to the active digest method of ctx. */
+void func_L39_004DD778(DigestContext_004DD778 *ctx, s32 data, u32 length) {
+    ctx->method->update(ctx->state, data, length);
 }
 /* localdecomp:end func_L39_004DD778 */

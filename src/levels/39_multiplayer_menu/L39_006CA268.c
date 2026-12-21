@@ -11,10 +11,12 @@ __asm__(".extern D_L39_0024D760, 16");
 extern s32 *D_L39_0024D760;
 extern s32 func_L39_006D0078(void *);
 
-s32 func_L39_006CA268(u8 *arg0)
+/* mp_clan_invites_revoke: (screen) Request cancellation and flag the outgoing list for refresh.
+ * Return 1. The caller also passes the selected id. */
+s32 func_L39_006CA268(u8 *screen)
 {
     func_L39_006D0078((void *)D_L39_0024D760[0x38 / 4]);
-    arg0[0x2A8] = 1;
+    screen[0x2A8] = 1;
     return 1;
 }
 /* localdecomp:end func_L39_006CA268 */

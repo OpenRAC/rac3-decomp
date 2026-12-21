@@ -16,63 +16,63 @@ long func_00130760(long, long);
 
 /* localdecomp:start func_L39_006D05A0 */
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-} E_006D05A0;
+    s32 compare;
+    s32 count;
+    s32 entries;
+} RetryListsPage;
 typedef struct {
     u8 _p0[0x3B4];
-    u8 f3B4;
+    u8 membersActive;
     u8 _p3B5[3];
-    s32 f3B8;
-    u8 f3BC;
+    s32 membersCurrent;
+    u8 membersPending;
     u8 _p3BD[3];
-    s32 f3C0;
+    s32 membersStartedAt;
     u8 _p3C4[0x3CC - 0x3C4];
-    E_006D05A0 e[1];
+    RetryListsPage members[1];
     u8 _p3D8[0x3EC - 0x3D8];
-    u8 f3EC;
+    u8 messagesActive;
     u8 _p3ED[7];
-    u8 f3F4;
+    u8 messagesPending;
     u8 _p3F5[3];
-    s32 f3F8;
+    s32 messagesStartedAt;
     u8 _p3FC[0x424 - 0x3FC];
-    u8 f424;
+    u8 sentActive;
     u8 _p425[7];
-    u8 f42C;
+    u8 sentPending;
     u8 _p42D[3];
-    s32 f430;
+    s32 sentStartedAt;
     u8 _p434[0x45C - 0x434];
-    u8 f45C;
+    u8 invitesActive;
     u8 _p45D[7];
-    u8 f464;
+    u8 invitesPending;
     u8 _p465[3];
-    s32 f468;
+    s32 invitesStartedAt;
     u8 _p46C[0x494 - 0x46C];
-    s32 f494;
-    s32 f498;
-    u8 f49C;
+    s32 statId;
+    s32 ladderType;
+    u8 ladderActive;
     u8 _p49D[7];
-    u8 f4A4;
+    u8 ladderPending;
     u8 _p4A5[3];
-    s32 f4A8;
+    s32 ladderStartedAt;
     u8 _p4AC[0x4D4 - 0x4AC];
-    u8 f4D4;
+    u8 challengeFilter;
     u8 _p4D5[3];
-    s32 f4D8;
-    u8 f4DC;
+    s32 challengeStatus;
+    u8 challengesActive;
     u8 _p4DD[7];
-    u8 f4E4;
+    u8 challengesPending;
     u8 _p4E5[3];
-    s32 f4E8;
+    s32 challengesStartedAt;
     u8 _p4EC[0x514 - 0x4EC];
-    u8 f514;
-    u8 f515;
+    u8 historyFilter;
+    u8 historyActive;
     u8 _p516[0x51C - 0x516];
-    u8 f51C;
+    u8 historyPending;
     u8 _p51D[3];
-    s32 f520;
-} S_006D05A0;
+    s32 historyStartedAt;
+} RetryListsState;
 
 long func_0012DCB0(void);
 long func_00130760(long, long);
@@ -88,61 +88,64 @@ extern u8 D_L39_0024A0E4;
 extern s32 D_L39_002467DC __attribute__((section(".data")));
 extern s32 D_L39_002467E0 __attribute__((section(".data")));
 
-s32 func_L39_006D05A0(S_006D05A0 *a) {
-    s32 r = 1;
-    E_006D05A0 *e;
+/* mp_clan_retry_lists: (clan) Retry clan lists pending for more than 15 seconds and service
+ * deferred member notifications. Return 0 if any request expired, otherwise 1. */
+s32 func_L39_006D05A0(RetryListsState *clan) {
+    s32 result = 1;
+    RetryListsPage *members;
 
-    if (a->f3B4 != 0 && a->f3BC != 0
-        && (s32)func_00130760(func_0012DCB0(), 0x24000) - a->f3C0 >= 15001) {
-        a->f3BC = 0;
-        r = 0;
-        func_L39_006D08E8((u8 *)a);
+    if (clan->membersActive != 0 && clan->membersPending != 0
+        && (s32)func_00130760(func_0012DCB0(), 0x24000) - clan->membersStartedAt >= 15001) {
+        clan->membersPending = 0;
+        result = 0;
+        func_L39_006D08E8((u8 *)clan);
     }
-    if (a->f3EC != 0 && a->f3F4 != 0
-        && (s32)func_00130760(func_0012DCB0(), 0x24000) - a->f3F8 >= 15001) {
-        a->f3F4 = 0;
-        r = 0;
-        func_L39_006D0DD0((u8 *)a);
+    if (clan->messagesActive != 0 && clan->messagesPending != 0
+        && (s32)func_00130760(func_0012DCB0(), 0x24000) - clan->messagesStartedAt >= 15001) {
+        clan->messagesPending = 0;
+        result = 0;
+        func_L39_006D0DD0((u8 *)clan);
     }
-    if (a->f424 != 0 && a->f42C != 0
-        && (s32)func_00130760(func_0012DCB0(), 0x24000) - a->f430 >= 15001) {
-        a->f42C = 0;
-        r = 0;
-        func_L39_006D1658((u8 *)a);
+    if (clan->sentActive != 0 && clan->sentPending != 0
+        && (s32)func_00130760(func_0012DCB0(), 0x24000) - clan->sentStartedAt >= 15001) {
+        clan->sentPending = 0;
+        result = 0;
+        func_L39_006D1658((u8 *)clan);
     }
-    if (a->f45C != 0 && a->f464 != 0
-        && (s32)func_00130760(func_0012DCB0(), 0x24000) - a->f468 >= 15001) {
-        a->f464 = 0;
-        r = 0;
-        func_L39_006D1B40((u8 *)a);
+    if (clan->invitesActive != 0 && clan->invitesPending != 0
+        && (s32)func_00130760(func_0012DCB0(), 0x24000) - clan->invitesStartedAt >= 15001) {
+        clan->invitesPending = 0;
+        result = 0;
+        func_L39_006D1B40((u8 *)clan);
     }
-    if (a->f49C != 0 && a->f4A4 != 0
-        && (s32)func_00130760(func_0012DCB0(), 0x24000) - a->f4A8 >= 15001) {
-        a->f4A4 = 0;
-        r = 0;
-        func_L39_006D2030(a, a->f494, a->f498, 1);
+    /* Retry the ladder from rank one with the saved stat and type. */
+    if (clan->ladderActive != 0 && clan->ladderPending != 0
+        && (s32)func_00130760(func_0012DCB0(), 0x24000) - clan->ladderStartedAt >= 15001) {
+        clan->ladderPending = 0;
+        result = 0;
+        func_L39_006D2030(clan, clan->statId, clan->ladderType, 1);
     }
-    if (a->f4DC != 0 && a->f4E4 != 0
-        && (s32)func_00130760(func_0012DCB0(), 0x24000) - a->f4E8 >= 15001) {
-        a->f4E4 = 0;
-        r = 0;
-        func_L39_006D2500(a, a->f4D4, a->f4D8);
+    if (clan->challengesActive != 0 && clan->challengesPending != 0
+        && (s32)func_00130760(func_0012DCB0(), 0x24000) - clan->challengesStartedAt >= 15001) {
+        clan->challengesPending = 0;
+        result = 0;
+        func_L39_006D2500(clan, clan->challengeFilter, clan->challengeStatus);
     }
-    if (a->f515 != 0 && a->f51C != 0
-        && (s32)func_00130760(func_0012DCB0(), 0x24000) - a->f520 >= 15001) {
-        a->f51C = 0;
-        r = 0;
-        func_L39_006D29F0(a, a->f514);
+    if (clan->historyActive != 0 && clan->historyPending != 0
+        && (s32)func_00130760(func_0012DCB0(), 0x24000) - clan->historyStartedAt >= 15001) {
+        clan->historyPending = 0;
+        result = 0;
+        func_L39_006D29F0(clan, clan->historyFilter);
     }
-    if (D_L39_0024A0E4 != 0 && a->f3BC == 0 && D_L39_002467DC == 0 && D_L39_002467E0 == 0) {
-        e = 0;
-        if (a->f3B4 != 0 && a->f3B8 >= 0) {
-            e = &a->e[a->f3B8];
+    if (D_L39_0024A0E4 != 0 && clan->membersPending == 0 && D_L39_002467DC == 0 && D_L39_002467E0 == 0) {
+        members = 0;
+        if (clan->membersActive != 0 && clan->membersCurrent >= 0) {
+            members = &clan->members[clan->membersCurrent];
         }
-        if (e != 0 && e->f4 > 0) {
+        if (members != 0 && members->count > 0) {
             func_L39_006DF168();
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_006D05A0 */

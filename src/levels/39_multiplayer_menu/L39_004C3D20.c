@@ -1,26 +1,27 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_004C3D20 */
-typedef struct Type1 Type1;
-typedef struct Type2 {
+typedef struct SslReadConnection_004C3D20 SslReadConnection_004C3D20;
+typedef struct SslReadMethod_004C3D20 {
     char _p0[0x18];
-    s32 (*f18)(Type1 *arg0);
-} Type2;
-struct Type1 {
+    s32 (*read)(SslReadConnection_004C3D20 *arg0);
+} SslReadMethod_004C3D20;
+struct SslReadConnection_004C3D20 {
     char _p0[0x8];
-    Type2 *f8;
+    SslReadMethod_004C3D20 *method;
     char _pC[0x18 - 0xC];
-    s32 f18;
+    s32 rwstate;
     char _p1C[0x2C - 0x1C];
-    s32 f2C;
+    s32 shutdown;
 };
 
 /* from rac4-decomp's func_L00_004FFB20, renamed */
-s32 func_L39_004C3D20(Type1 *arg0) {
-    if ((arg0->f2C & 2) == 0) {
-        return arg0->f8->f18(arg0);
+/* ssl_read: Return the protocol read result for ssl, or zero after a received shutdown. */
+s32 func_L39_004C3D20(SslReadConnection_004C3D20 *ssl) {
+    if ((ssl->shutdown & 2) == 0) {
+        return ssl->method->read(ssl);
     }
-    arg0->f18 = 1;
+    ssl->rwstate = 1;
     return 0;
 }
 /* localdecomp:end func_L39_004C3D20 */

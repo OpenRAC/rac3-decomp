@@ -35,6 +35,7 @@ import os.path
 S=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.join(S, 'tools'))
+import symbols
 import targets
 T=targets.from_argv()   # --target boot_elf: that target's sources and asm
 import srcfiles
@@ -49,14 +50,14 @@ def dec(w):
     if op==0x1F: return 'sq $%d, %d($%d)'%(rt,imm,rs)
     return None
 def gen(n):
-    s=open(os.path.join(S, T.unit_for(int(n[5:],16)).asm_dir, n+'.s')).read()
+    s=open(os.path.join(S, T.unit_for(symbols.function_address(n)).asm_dir, n+'.s')).read()
     body=s.split('glabel %s'%n)[1].split('endlabel')[0]
     lines=[]
     for l in body.splitlines():
         st=l.strip()
         if not st or st.startswith('.align'): continue
         m=re.match(r'\.L([0-9A-F]+):',st)
-        if m: lines.append(('lab','.L%s_%s:'%(m.group(1),n[5:]))); continue
+        if m: lines.append(('lab','.L%s_%s:'%(m.group(1),symbols.key(n)[5:]))); continue
         m=re.match(r'\.word\s+(0x[0-9A-Fa-f]+|func_0)',st)
         if m:
             w=0 if m.group(1)=='func_0' else int(m.group(1),16)
@@ -65,10 +66,10 @@ def gen(n):
         m=re.search(r'\*/\s+(.*)',l)
         if m:
             ins=re.sub(r'\s+',' ',m.group(1).split('/*')[0].split('#')[0].strip())
-            ins=re.sub(r'\.L([0-9A-F]+)',lambda x:'.L%s_%s'%(x.group(1),n[5:]),ins)
+            ins=re.sub(r'\.L([0-9A-F]+)',lambda x:'.L%s_%s'%(x.group(1),symbols.key(n)[5:]),ins)
             ins=re.sub(r'\((0x[0-9A-F]+) >> 16\)',lambda x:hex(int(x.group(1),16)>>16),ins)
             ins=re.sub(r'\((0x[0-9A-F]+) & 0xFFFF\)',lambda x:hex(int(x.group(1),16)&0xFFFF),ins)
-            if '%hi(' in ins or '%lo(' in ins or 'func_' in ins or 'D_' in ins: return None
+            if '%hi(' in ins or '%lo(' in ins or 'func_' in ins or 'D_' in ins or any(symbols.key(w) != w for w in symbols.WORD.findall(ins)): return None
             lines.append(('i',ins)); continue
         return None
     # find final jr $31

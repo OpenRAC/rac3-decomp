@@ -17,24 +17,24 @@ extern s32 *D_00241120;
 __asm__(".extern D_00241120, 16");
 extern s32 D_002404C0;
 __asm__(".extern D_002404C0, 16");
-typedef struct S_006AF070 {
+typedef struct LocalPlayersHostStateData {
     u8 pad0[0xF0];
-    s16 fF0;
+    s16 hostState;
     u8 pad1[0x174 - 0xF2];
-    s32 f174;
-    s32 f178;
-    s16 f17C;
-} S_006AF070;
-extern S_006AF070 *D_00241640;
+    s32 startTime;
+    s32 players;
+    s16 level;
+} LocalPlayersHostStateData;
+extern LocalPlayersHostStateData *D_00241640;
 __asm__(".extern D_00241640, 16");
-typedef struct Vt_006AF070 {
+typedef struct LocalPlayersWidgetMethods {
     u8 pad0[0xF0];
-    void (*fF0)(void *);
-} Vt_006AF070;
-typedef struct Obj_006AF070 {
+    void (*close)(void *);
+} LocalPlayersWidgetMethods;
+typedef struct LocalPlayersWidget {
     u8 pad0[0x60];
-    Vt_006AF070 *f60;
-} Obj_006AF070;
+    LocalPlayersWidgetMethods *methods;
+} LocalPlayersWidget;
 extern s32 func_L39_006CC238(s32, s32);
 extern void func_L39_006CC2A8(s32, void *, s32);
 extern void func_199A20(void);
@@ -42,28 +42,30 @@ extern void func_L39_00689A70(void);
 extern void func_L39_0059A578(s32, s32);
 extern int func_19D510(void);
 
-void func_L39_006AF070(Obj_006AF070 *self)
+/* mp_local_players_start: (screen) Set host state 7, schedule the start 600 clock units ahead
+ * and hand off to the map loader. */
+void func_L39_006AF070(LocalPlayersWidget *screen)
 {
-    u8 *g = D_1A5CD0;
-    s32 r;
-    s32 v;
+    u8 *network = D_1A5CD0;
+    s32 option;
+    s32 level;
 
-    r = func_L39_006CC238(3, *(s32 *)(g + 0x5F4));
-    if (r < 8) {
-        func_L39_006CC2A8(3, g + 0x5F4, r + 8);
+    option = func_L39_006CC238(3, *(s32 *)(network + 0x5F4));
+    if (option < 8) {
+        func_L39_006CC2A8(3, network + 0x5F4, option + 8);
     }
-    D_00241640->fF0 = 7;
-    D_00241640->f174 = *(s32 *)(g + 0x128) + 600;
+    D_00241640->hostState = 7;
+    D_00241640->startTime = *(s32 *)(network + 0x128) + 600;
     func_199A20();
-    self->f60->fF0(self);
+    screen->methods->close(screen);
     func_L39_00689A70();
-    *(s32 *)(g + 0x130) = *D_00241120;
-    D_00241640->f178 = *D_00241120;
-    v = D_00241640->f17C;
-    if (*D_00241120 >= 2 && v <= 45) {
-        v += 10;
+    *(s32 *)(network + 0x130) = *D_00241120;
+    D_00241640->players = *D_00241120;
+    level = D_00241640->level;
+    if (*D_00241120 >= 2 && level <= 45) {
+        level += 10;
     }
-    func_L39_0059A578(v, 0);
+    func_L39_0059A578(level, 0);
     D_002404C0 = func_19D510();
 }
 /* localdecomp:end func_L39_006AF070 */

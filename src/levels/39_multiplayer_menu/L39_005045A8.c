@@ -21,10 +21,12 @@ typedef struct Type1 {
 } Type1;
 
 /* from rac4-decomp's func_L00_005403B8, renamed */
-void func_L39_005045A8(Type1 *arg0) {
-    arg0->f5C = 0;
-    arg0->f0 = 0;
-    arg0->f58 = 0;
-    arg0->f4 = 30;
+/* EVP_DecodeInit: Prepares a base64 decoding context: clears the pending count, the line number and the newline flag, and sets the line length to 30 bytes.
+ * Parameter arg0 is the context. */
+void func_L39_005045A8(Type1 *ctx) {
+    ctx->f5C = 0;
+    ctx->f0 = 0;
+    ctx->f58 = 0;
+    ctx->f4 = 30;
 }
 /* localdecomp:end func_L39_005045A8 */

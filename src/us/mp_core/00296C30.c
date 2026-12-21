@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_00296C40 (src/mp_core/296270.c): 25 -> 30 (also 25.0f -> 30.0f); 250 -> 300 */
+/* NTSC-U version of func_00296C40 (src/mp_core/loading/match_screen.c): 25 -> 30 (also 25.0f -> 30.0f); 250 -> 300 */
 
 void func_U_00294A48(s32, s32);
 typedef struct {

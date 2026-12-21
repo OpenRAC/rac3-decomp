@@ -9,14 +9,16 @@ typedef struct {
 
 extern s32 func_L39_00512948(s32, S_00511188_Big *);
 
-s32 func_L39_00511188(unsigned long w, S_00511188_Big *b) {
+/* bigint_add_word: Adds one 64 bit word to a big number in place, carrying upwards and growing the number by one word when the carry runs out.
+ * Parameters: w the word, b the number. Returns 0 or the grow error. */
+s32 func_L39_00511188(unsigned long addend, S_00511188_Big *b) {
     unsigned long *words = b->words;
     s32 i;
     s32 n;
     s32 ret;
 
-    words[0] += w;
-    if (words[0] >= w) {
+    words[0] += addend;
+    if (words[0] >= addend) {
         return 0;
     }
     n = b->count;
@@ -49,6 +51,8 @@ extern s32 func_L39_00512A40(s32, S_00511268 *);
 extern s32 func_L39_00515180(s32, S_00511268 *);
 extern void func_L39_004F7510(void *, void *, s32);
 
+/* bigint_sub: Subtracts two big numbers: r = a - b, with borrow propagation. When b is larger than a it returns 0x109. The result length is trimmed.
+ * Parameters: a, b the operands, r the result. */
 s32 func_L39_00511268(S_00511268 *a, S_00511268 *b, S_00511268 *r)
 {
     s32 max, min, i, j, carry, ret;
@@ -117,17 +121,19 @@ typedef struct {
     unsigned long *words;
 } S_00511480_Big;
 
-s32 func_L39_00511480(unsigned long arg0, S_00511480_Big *arg1) {
-    unsigned long *words = arg1->words;
+/* bigint_sub_word: Subtracts one 64 bit word from a big number in place, borrowing from higher words and shrinking its length when the top word becomes zero. Underflow gives 0x109.
+ * Parameters: arg0 the word, arg1 the number. */
+s32 func_L39_00511480(unsigned long subtrahend, S_00511480_Big *num) {
+    unsigned long *words = num->words;
     s32 i;
     s32 n;
 
-    if (words[0] >= arg0) {
-        words[0] -= arg0;
+    if (words[0] >= subtrahend) {
+        words[0] -= subtrahend;
         return 0;
     }
-    words[0] -= arg0;
-    n = arg1->count - 1;
+    words[0] -= subtrahend;
+    n = num->count - 1;
     i = 1;
     if (i <= n) {
         if (--words[i] == (unsigned long)-1) {
@@ -145,7 +151,7 @@ s32 func_L39_00511480(unsigned long arg0, S_00511480_Big *arg1) {
         return 0x109;
     }
     if (words[i] == 0) {
-        arg1->count--;
+        num->count--;
     }
     return 0;
 }

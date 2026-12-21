@@ -18,6 +18,8 @@ extern s32 func_L39_0050C690(void *, s32, s32 *, s32, s32, s32, s32, s32);
 extern s32 func_L39_0050C720(void *, s32, s32 *, s32, s32, s32);
 extern void *func_L39_004F7510(void *, void *, u32);
 
+/* rsa_decrypt_block: Decrypts a block into dst: it runs the transform (alg_vt8_call_checked_b), finishes it, then the unpad method (+4 of its table) and copies the data out. The data must leave room for the 11 bytes of PKCS#1 padding (0x20C otherwise) and fit in max (0x218 otherwise).
+ * Parameters: p the object, dst the output, len receives the length, max its size, a4 and a5 the arguments. */
 s32 func_L39_00517308(S_00517308 *p, void *dst, u32 *len, u32 max, s32 a4, s32 a5) {
     s32 hdr[2];
     s32 x;
@@ -73,6 +75,8 @@ extern s32 func_L39_0050C690(void *, s32, s32 *, s32, s32, s32, s32, s32);
 extern s32 func_L39_0050C720(void *, s32, s32 *, s32, s32, s32);
 extern void *func_L39_004F7510(void *, void *, u32);
 
+/* rsa_decrypt_block_inplace: The in place form of rsa_decrypt_block: the input is decrypted from buf and the result is copied back into the same buffer.
+ * Parameters: p the object, buf the data, len in/out the length, max the buffer size, a4 and a5 the arguments. */
 s32 func_L39_00517408(T_00517408 *p, void *buf, u32 *len, u32 max, s32 a4, s32 a5) {
     S_00517408 hdr;
     s32 n;
@@ -119,6 +123,8 @@ typedef struct S_00517510 {
     s32 f3C;
 } S_00517510;
 
+/* rsa_set_block_size: Sets up the block buffer of an RSA object from the key size: it reads the size (func_L39_0050C568), needs at least 12 bytes (0x217 otherwise), stores the usable data size (size minus the 11 bytes of padding when flag is set), clears and resizes the buffer.
+ * Parameters: arg0 the object, flag 1 for the encrypt side. */
 s32 func_L39_00517510(void *arg0, s32 flag) {
     S_00517510 *p = arg0;
     u32 sz;

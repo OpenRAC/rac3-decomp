@@ -9,39 +9,41 @@ extern PKEY_004EB798 *func_L39_004BBDE0(void *);
 extern s32 func_L39_004BBD08(void *);
 
 /* OpenSSL's ssl_cert_type(X509 *x, EVP_PKEY *pkey) */
-s32 func_L39_004EB798(void *x, PKEY_004EB798 *pkey) {
-    PKEY_004EB798 *pk;
-    s32 ret = -1;
-    s32 i, j;
+/* ssl_cert_type: Return the SSL certificate slot for pkey or the key in certificate. Use the
+ * signing algorithm to distinguish DH slots. Return -1 if unsupported. */
+s32 func_L39_004EB798(void *certificate, PKEY_004EB798 *pkey) {
+    PKEY_004EB798 *key;
+    s32 slot = -1;
+    s32 type, signature_type;
 
     if (pkey == 0) {
-        pk = func_L39_004BBDE0(x);
+        key = func_L39_004BBDE0(certificate);
     } else {
-        pk = pkey;
+        key = pkey;
     }
-    if (pk != 0) {
-        i = pk->type;
-        if (i == 6) {
-            ret = 0;
-        } else if (i == 0x74) {
-            ret = 2;
-        } else if (i == 0x1C) {
-            if (x == 0) {
-                ret = 4;
+    if (key != 0) {
+        type = key->type;
+        if (type == 6) {
+            slot = 0;
+        } else if (type == 0x74) {
+            slot = 2;
+        } else if (type == 0x1C) {
+            if (certificate == 0) {
+                slot = 4;
             } else {
-                j = func_L39_004BBD08(x);
-                if (j == 6) {
-                    ret = 3;
-                } else if (j == 0x74) {
-                    ret = 4;
+                signature_type = func_L39_004BBD08(certificate);
+                if (signature_type == 6) {
+                    slot = 3;
+                } else if (signature_type == 0x74) {
+                    slot = 4;
                 } else {
-                    ret = -1;
+                    slot = -1;
                 }
             }
         } else {
-            ret = -1;
+            slot = -1;
         }
     }
-    return ret;
+    return slot;
 }
 /* localdecomp:end func_L39_004EB798 */

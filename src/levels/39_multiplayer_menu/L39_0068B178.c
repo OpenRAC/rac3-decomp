@@ -4,96 +4,115 @@
 s32 func_L39_0068B3C0();
 
 /* localdecomp:start func_L39_0068B178 */
+/*
+ * Returns the index of the first widget of the menu whose state is 3 or more (selectable), or
+ * -1.
+ */
 typedef struct S_68B178_B {
     char _p0[0x4];
-    s32 f4;
+    s32 state;
 } S_68B178_B;
 typedef struct S_68B178_A {
     char _p0[0x10C];
-    s32 f10C;
-    S_68B178_B *f110[1];
+    s32 widget_count;
+    S_68B178_B *widgets[1];
 } S_68B178_A;
 
 /* from rac4-decomp's func_L00_0071B768 */
-s32 func_L39_0068B178(S_68B178_A *arg0) {
-    s32 r = -1;
+s32 func_L39_0068B178(S_68B178_A *menu) {
+    s32 found = -1;
     s32 i;
-    for (i = 0; i < arg0->f10C; i++) {
-        if (arg0->f110[i]->f4 >= 3) {
-            r = i;
+    for (i = 0; i < menu->widget_count; i++) {
+        if (menu->widgets[i]->state >= 3) {
+            found = i;
             break;
         }
     }
-    return r;
+    return found;
 }
 /* localdecomp:end func_L39_0068B178 */
 
 /* localdecomp:start func_L39_0068B1E0 */
-typedef struct { u8 pad0[4]; s32 f4; } E_0068B1E0;
+/*
+ * Returns the index of the next selectable widget (state 3 or more) after start, wrapping
+ * around the list; start of -1 means the highlighted widget. Returns -1 if there is none.
+ */
+typedef struct { u8 pad0[4]; s32 state; } E_0068B1E0;
 typedef struct { u8 pad0[0x10C]; s32 count; E_0068B1E0 *items[1]; } L_0068B1E0;
 
-s32 func_L39_0068B1E0(L_0068B1E0 *self, s32 start) {
+s32 func_L39_0068B1E0(L_0068B1E0 *menu, s32 start) {
     s32 found = -1;
     s32 i;
-    s32 idx;
+    s32 index;
     s32 n;
-    if (start == -1) start = *(s32 *)((u8 *)self + 0x290);
-    for (i = 0; i < self->count; i++) {
-        n = self->count;
-        idx = (start + 1 + i) % n;
-        if (self->items[idx]->f4 >= 3) { found = idx; break; }
+    if (start == -1) start = *(s32 *)((u8 *)menu + 0x290);
+    for (i = 0; i < menu->count; i++) {
+        n = menu->count;
+        index = (start + 1 + i) % n;
+        if (menu->items[index]->state >= 3) { found = index; break; }
     }
     return found;
 }
 /* localdecomp:end func_L39_0068B1E0 */
 
 /* localdecomp:start func_L39_0068B260 */
-typedef struct { s32 unk0; s32 unk4; } S_0068B260_E;
-typedef struct { u8 pad[0x10C]; s32 unk10C; S_0068B260_E *unk110[(0x290 - 0x110) / 4]; s32 unk290; } S_0068B260;
-s32 func_L39_0068B260(S_0068B260 *arg0, s32 arg1) {
-    s32 r = -1;
+/*
+ * Returns the index of the previous selectable widget (state 3 or more) before arg1, wrapping
+ * around; arg1 of -1 means the highlighted widget (or the first one if none). Returns -1 if
+ * there is none.
+ */
+typedef struct { s32 unk0; s32 state; } S_0068B260_E;
+typedef struct { u8 pad[0x10C]; s32 widget_count; S_0068B260_E *widgets[(0x290 - 0x110) / 4]; s32 highlighted; } S_0068B260;
+s32 func_L39_0068B260(S_0068B260 *menu, s32 start) {
+    s32 found = -1;
     s32 i;
-    if (arg1 == -1) {
-        arg1 = arg0->unk290;
+    if (start == -1) {
+        start = menu->highlighted;
     }
-    if (arg1 == -1) {
-        arg1 = 0;
+    if (start == -1) {
+        start = 0;
     }
-    for (i = 0; i < arg0->unk10C; i++) {
-        s32 idx = (arg1 - 1 - i + arg0->unk10C) % arg0->unk10C;
-        if (arg0->unk110[idx]->unk4 >= 3) {
-            r = idx;
+    for (i = 0; i < menu->widget_count; i++) {
+        s32 idx = (start - 1 - i + menu->widget_count) % menu->widget_count;
+        if (menu->widgets[idx]->state >= 3) {
+            found = idx;
             break;
         }
     }
-    return r;
+    return found;
 }
 /* localdecomp:end func_L39_0068B260 */
 
 /* localdecomp:start func_L39_0068B2F8 */
+/*
+ * mp_menu_select_item: Moves a menu's highlight to widget sel (-1 for none). The old widget
+ * gets message 3 through its vtable (+0x1C) when its state is 3 or more, and the new one
+ * message 4 with arg; if the new widget's state is below 3 the highlight becomes -1. Returns
+ * the old index. The port calls it to choose a row.
+ */
 typedef struct E_0068B2F8 E_0068B2F8;
-typedef struct { u8 pad0[0x1C]; void (*msg)(E_0068B2F8 *, s32, s32); } V_0068B2F8;
-struct E_0068B2F8 { u8 pad0[4]; s32 f4; u8 pad8[0x58]; V_0068B2F8 *vt; };
+typedef struct { u8 pad0[0x1C]; void (*message)(E_0068B2F8 *, s32, s32); } V_0068B2F8;
+struct E_0068B2F8 { u8 pad0[4]; s32 state; u8 pad8[0x58]; V_0068B2F8 *vt; };
 typedef struct { u8 pad0[0x110]; E_0068B2F8 *items[1]; } L_0068B2F8;
 extern void func_L01_0041BE20(s32);
 
-s32 func_L39_0068B2F8(L_0068B2F8 *self, s32 sel, s32 arg) {
-    s32 old = *(s32 *)((u8 *)self + 0x290);
-    E_0068B2F8 *e;
+s32 func_L39_0068B2F8(L_0068B2F8 *menu, s32 index, s32 arg) {
+    s32 old = *(s32 *)((u8 *)menu + 0x290);
+    E_0068B2F8 *widget;
 
     if (old >= 0) {
-        e = self->items[old];
-        if (e->f4 >= 3) {
-            e->vt->msg(e, 3, 0);
+        widget = menu->items[old];
+        if (widget->state >= 3) {
+            widget->vt->message(widget, 3, 0);
         }
     }
-    *(s32 *)((u8 *)self + 0x290) = sel;
-    if (sel >= 0) {
-        e = self->items[sel];
-        if (e->f4 >= 3) {
-            e->vt->msg(e, 4, arg);
+    *(s32 *)((u8 *)menu + 0x290) = index;
+    if (index >= 0) {
+        widget = menu->items[index];
+        if (widget->state >= 3) {
+            widget->vt->message(widget, 4, arg);
         } else {
-            *(s32 *)((u8 *)self + 0x290) = -1;
+            *(s32 *)((u8 *)menu + 0x290) = -1;
         }
     }
     func_L01_0041BE20(1);
@@ -102,36 +121,41 @@ s32 func_L39_0068B2F8(L_0068B2F8 *self, s32 sel, s32 arg) {
 /* localdecomp:end func_L39_0068B2F8 */
 
 /* localdecomp:start func_L39_0068B3C0 */
+/*
+ * Keeps a menu's highlight valid: with no highlight it picks the first selectable widget, and
+ * when the highlighted widget is no longer selectable (state below 3) it moves to the next one.
+ * A widget that is at state 3 is sent message 4 again. Returns the old highlight.
+ */
 typedef struct {
     s32 pad0;
-    s32 unk4;
+    s32 state_field;
 } S1_68B3C0;
 typedef struct {
     u8 pad0[0x110];
-    S1_68B3C0 *unk110[(0x290 - 0x110) / 4];
-    s32 unk290;
+    S1_68B3C0 *widgets[(0x290 - 0x110) / 4];
+    s32 highlighted;
 } S0_68B3C0;
 s32 func_L39_0068B1E0();
 s32 func_L39_0068B2F8();
 
 /* from rac4-decomp's func_L00_0071B9B0 */
-s32 func_L39_0068B3C0(S0_68B3C0 *arg0) {
-    s32 temp_s1;
-    s32 temp_v1;
-    s32 var_v0;
-    temp_s1 = arg0->unk290;
-    if (temp_s1 == -1) {
-        var_v0 = func_L39_0068B178((S_68B178_A *)arg0);
+s32 func_L39_0068B3C0(S0_68B3C0 *menu) {
+    s32 old;
+    s32 state;
+    s32 index;
+    old = menu->highlighted;
+    if (old == -1) {
+        index = func_L39_0068B178((S_68B178_A *)menu);
         goto block_4;
     }
-    temp_v1 = arg0->unk110[temp_s1]->unk4;
-    if (temp_v1 < 3) {
-        var_v0 = func_L39_0068B1E0(arg0, -1);
+    state = menu->widgets[old]->state_field;
+    if (state < 3) {
+        index = func_L39_0068B1E0(menu, -1);
 block_4:
-        func_L39_0068B2F8(arg0, var_v0, 0);
-        return temp_s1;
+        func_L39_0068B2F8(menu, index, 0);
+        return old;
     }
-    if (temp_v1 < 4) func_L39_0068B2F8(arg0, temp_s1, 0);
-    return temp_s1;
+    if (state < 4) func_L39_0068B2F8(menu, old, 0);
+    return old;
 }
 /* localdecomp:end func_L39_0068B3C0 */

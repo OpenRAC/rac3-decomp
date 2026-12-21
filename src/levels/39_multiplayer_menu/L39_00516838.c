@@ -20,33 +20,35 @@ typedef struct {
 
 typedef s32 (*F_00516838)(void *, s32, long *, long, long, long);
 
-s32 func_L39_00516838(T_00516838 *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
+/* script_vm_op_call_host: Script opcode handler: calls the host callback stored at +0xC8 with the VM, its user value, the registers and three operands (each a literal or a register). In mode 1 the current node count is checked and lowered around the call (0x3 when it is zero). A VM with no callback gives 2.
+ * Parameters: a0 the VM, a1 the mode, a2 to a4 the operands. Returns the callback result or an error. */
+s32 func_L39_00516838(T_00516838 *vm, s32 mode, s32 a2, s32 a3, s32 a4) {
     C_00516838 *c = 0;
     long x, y, z;
     s32 sync;
     s32 r;
 
-    if (a0->fC8 == 0) {
+    if (vm->fC8 == 0) {
         return 2;
     }
-    x = (a2 & 0x80) ? *(a0->regs + (a2 & 0xF)) : a2;
-    y = (a3 & 0x80) ? *(a0->regs + (a3 & 0xF)) : a3;
-    z = (a4 & 0x80) ? *(a0->regs + (a4 & 0xF)) : a4;
-    if (a0->fD0 < 0) {
-        a0->fD8 = 0;
+    x = (a2 & 0x80) ? *(vm->regs + (a2 & 0xF)) : a2;
+    y = (a3 & 0x80) ? *(vm->regs + (a3 & 0xF)) : a3;
+    z = (a4 & 0x80) ? *(vm->regs + (a4 & 0xF)) : a4;
+    if (vm->fD0 < 0) {
+        vm->fD8 = 0;
     } else {
-        a0->fD8 = (C_00516838 *)(a0->f10 + a0->fD0 * 0x28);
+        vm->fD8 = (C_00516838 *)(vm->f10 + vm->fD0 * 0x28);
     }
-    sync = a1 == 1;
+    sync = mode == 1;
     if (sync) {
-        c = a0->fD8;
+        c = vm->fD8;
         if (c->count == 0) {
             return 3;
         }
         c->count--;
         c->depth++;
     }
-    r = ((F_00516838)a0->fC8)(a0, a0->fCC, a0->regs, x, y, z);
+    r = ((F_00516838)vm->fC8)(vm, vm->fCC, vm->regs, x, y, z);
     if (sync) {
         c->count++;
         c->depth--;
@@ -76,24 +78,26 @@ typedef struct {
 
 extern s32 func_L39_005175B0(void *, long *);
 
-s32 func_L39_00516960(T_00516960 *a0, s32 op, s32 a2, s32 a3, s32 a4) {
+/* script_vm_op_node_flags: Script opcode handler for the flags of the current node: op 0 reads its type bits, value and low flags into registers, op 1 writes the node (or a copy of it with the value set to 2 when a3 is not 0) to a register through func_L39_005175B0. No node gives 2.
+ * Parameters: a0 the VM, op, a2 to a4 the operands. */
+s32 func_L39_00516960(T_00516960 *vm, s32 op, s32 a2, s32 a3, s32 a4) {
     E_00516960 *e;
     E_00516960 tmp;
     E_00516960 *p;
 
-    if (a0->fD0 < 0) {
+    if (vm->fD0 < 0) {
         return 2;
     }
-    e = (E_00516960 *)(a0->f10 + a0->fD0 * 0x28);
+    e = (E_00516960 *)(vm->f10 + vm->fD0 * 0x28);
     if (op == 0) {
         if (a2 & 0x80) {
-            *(a0->regs + (a2 & 0xF)) = e->f14 & 0xC0;
+            *(vm->regs + (a2 & 0xF)) = e->f14 & 0xC0;
         }
         if (a3 & 0x80) {
-            *(a0->regs + (a3 & 0xF)) = e->f10;
+            *(vm->regs + (a3 & 0xF)) = e->f10;
         }
         if (a4 & 0x80) {
-            *(a0->regs + (a4 & 0xF)) = e->f14 & 0x2F;
+            *(vm->regs + (a4 & 0xF)) = e->f14 & 0x2F;
         }
         return 0;
     }
@@ -102,7 +106,7 @@ s32 func_L39_00516960(T_00516960 *a0, s32 op, s32 a2, s32 a3, s32 a4) {
     }
     if (a2 & 0x80) {
         if (a3 & 0x80) {
-            a3 = *(a0->regs + (a3 & 0xF));
+            a3 = *(vm->regs + (a3 & 0xF));
         }
         if (a3 != 0) {
             tmp = *e;
@@ -111,7 +115,7 @@ s32 func_L39_00516960(T_00516960 *a0, s32 op, s32 a2, s32 a3, s32 a4) {
         } else {
             p = e;
         }
-        return func_L39_005175B0(p, a0->regs + (a2 & 0xF));
+        return func_L39_005175B0(p, vm->regs + (a2 & 0xF));
     }
     return 2;
 }
@@ -129,18 +133,20 @@ typedef struct {
 /* the low six bits of an entry's flags byte */
 static __inline__ s32 lo_00516A88(u8 b) { return b & 0x3F; }
 
-s32 func_L39_00516A88(T_00516838 *a0, s32 op, s32 a2, s32 a3, s32 a4) {
+/* script_vm_op_node_test: Script opcode handler that compares the current node with the operands (its kind, value and flag bits) and gives a result: bit 0 kind differs, bit 1 value differs, bit 2 flags differ. With bit 3 of op set the result goes to register 0; otherwise a non zero result returns 3.
+ * Parameters: a0 the VM, op, a2 to a4 the operands. */
+s32 func_L39_00516A88(T_00516838 *vm, s32 op, s32 a2, s32 a3, s32 a4) {
     E_00516A88 *e;
     long x, y, z;
     s32 r;
 
-    if (a0->fD0 < 0) {
+    if (vm->fD0 < 0) {
         return 2;
     }
-    e = (E_00516A88 *)(a0->f10 + a0->fD0 * 0x28);
-    x = (a2 & 0x80) ? *(a0->regs + (a2 & 0xF)) : a2;
-    y = (a3 & 0x80) ? *(a0->regs + (a3 & 0xF)) : a3;
-    z = (a4 & 0x80) ? *(a0->regs + (a4 & 0xF)) : a4;
+    e = (E_00516A88 *)(vm->f10 + vm->fD0 * 0x28);
+    x = (a2 & 0x80) ? *(vm->regs + (a2 & 0xF)) : a2;
+    y = (a3 & 0x80) ? *(vm->regs + (a3 & 0xF)) : a3;
+    z = (a4 & 0x80) ? *(vm->regs + (a4 & 0xF)) : a4;
     if (!(op & 4)) {
         r = 0;
         if (((op & 3) << 6) != (e->f14 & 0xC0)) {
@@ -160,7 +166,7 @@ s32 func_L39_00516A88(T_00516838 *a0, s32 op, s32 a2, s32 a3, s32 a4) {
         }
     }
     if (op & 8) {
-        a0->regs[0] = r;
+        vm->regs[0] = r;
         return 0;
     }
     return r ? 3 : 0;
@@ -178,18 +184,20 @@ typedef struct {
     long regs[16];
 } T_00516BB8;
 
-s32 func_L39_00516BB8(T_00516BB8 *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
+/* script_vm_op_branch: Script opcode handler for conditional jumps: ops 0 to 5 test a value (equal, not equal, less or equal, greater or equal and so on) and jump to the label a3 | (a4 << 8) when true; op 6 reads the saved position into a register and op 7 saves the position. An unknown label gives 2.
+ * Parameters: a0 the VM, a1 the operation, a2 the tested value, a3 and a4 the label bytes. */
+s32 func_L39_00516BB8(T_00516BB8 *vm, s32 cond, s32 a2, s32 a3, s32 a4) {
     long x;
     s32 gt, eq, neg;
     s32 r;
 
     a3 = a3 | (a4 << 8);
-    x = (a2 & 0x80) ? *(a0->regs + (a2 & 0xF)) : a2;
+    x = (a2 & 0x80) ? *(vm->regs + (a2 & 0xF)) : a2;
     gt = x > 0;
     eq = x == 0;
     neg = (u64)x >> 63;
     r = 0;
-    switch (a1) {
+    switch (cond) {
     case 0:
         r = eq;
         break;
@@ -211,36 +219,38 @@ s32 func_L39_00516BB8(T_00516BB8 *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
         if (!(a2 & 0x80)) {
             return 2;
         }
-        *(a0->regs + (a2 & 0xF)) = a0->f20;
+        *(vm->regs + (a2 & 0xF)) = vm->f20;
         break;
     case 7:
-        a0->f20 = x;
+        vm->f20 = x;
         r = 0;
         break;
     default:
         return 2;
     }
     if (r != 0) {
-        if (a3 >= a0->f28) {
+        if (a3 >= vm->f28) {
             return 2;
         }
-        a0->f20 = a0->f40[a3];
+        vm->f20 = vm->f40[a3];
     }
     return 0;
 }
 /* localdecomp:end func_L39_00516BB8 */
 
 /* localdecomp:start func_L39_00516CB8 */
-s32 func_L39_00516CB8(T_00516838 *a0, s32 op, s32 a2, s32 a3, s32 a4) {
+/* script_vm_op_arith: Script opcode handler for arithmetic into a register: add, subtract, multiply, divide, remainder, or, and, xor of two operands (each a literal or a register). Division by 0 gives 5, a bad operation or a non register target gives 2.
+ * Parameters: a0 the VM, op, a2 the target register, a3 and a4 the operands. */
+s32 func_L39_00516CB8(T_00516838 *vm, s32 op, s32 a2, s32 a3, s32 a4) {
     long *dst;
     long x, y;
 
     if (!(a2 & 0x80)) {
         return 2;
     }
-    dst = a0->regs + (a2 & 0xF);
-    x = (a3 & 0x80) ? *(a0->regs + (a3 & 0xF)) : a3;
-    y = (a4 & 0x80) ? *(a0->regs + (a4 & 0xF)) : a4;
+    dst = vm->regs + (a2 & 0xF);
+    x = (a3 & 0x80) ? *(vm->regs + (a3 & 0xF)) : a3;
+    y = (a4 & 0x80) ? *(vm->regs + (a4 & 0xF)) : a4;
     switch (op) {
     case 0:
         *dst = x + y;
@@ -288,13 +298,15 @@ typedef struct {
     long regs[16];
 } T_00516DC8;
 
-s32 func_L39_00516DC8(T_00516DC8 *a0, s32 op, s32 a2, s32 a3, s32 a4) {
+/* script_vm_op_load: Script opcode handler that loads a value into a register: op 0 a 16 bit literal, op 1 the high half added over the low 16 bits, op 2 the next word of the program. A bad target gives 2.
+ * Parameters: a0 the VM, op, a2 the target register, a3 and a4 the literal bytes. */
+s32 func_L39_00516DC8(T_00516DC8 *vm, s32 op, s32 a2, s32 a3, s32 a4) {
     long *dst;
 
     if (!(a2 & 0x80)) {
         return 2;
     }
-    dst = a0->regs + (a2 & 0xF);
+    dst = vm->regs + (a2 & 0xF);
     switch (op) {
     case 0:
         *dst = a3 | (a4 << 8);
@@ -303,7 +315,7 @@ s32 func_L39_00516DC8(T_00516DC8 *a0, s32 op, s32 a2, s32 a3, s32 a4) {
         *dst = *(u16 *)dst | ((long)(a3 | (a4 << 8)) << 16);
         break;
     case 2:
-        *dst = a0->f1C[a0->f20++];
+        *dst = vm->f1C[vm->f20++];
         break;
     default:
         return 2;
@@ -313,6 +325,7 @@ s32 func_L39_00516DC8(T_00516DC8 *a0, s32 op, s32 a2, s32 a3, s32 a4) {
 /* localdecomp:end func_L39_00516DC8 */
 
 /* localdecomp:start func_L39_00516E70 */
+/* script_vm_op_invalid: Script opcode handler for an unused opcode: returns 2. */
 s32 func_L39_00516E70(void) {
     return 2;
 }
@@ -336,33 +349,35 @@ typedef struct {
     long fE0;
 } T_00516E78;
 
-s32 func_L39_00516E78(T_00516E78 *a0, s32 a1) {
+/* script_vm_run: Runs a script program: it fetches each instruction (a word whose low byte holds the handler group in the high nibble and the operation in the low nibble, with three operand bytes above it), calls the handler from the table at +0, and stops at the end word 0, on an error, or after opcode 1. With the trace flag (bit 1 of +0xE0) it calls the host callback before each instruction. A position past the program end gives 9.
+ * Parameters: a0 the VM, a1 the user value passed to the callback. Returns 0 or an error. */
+s32 func_L39_00516E78(T_00516E78 *vm, s32 user) {
     s32 r = 0;
     s32 trace;
     unsigned long *code;
     unsigned long ins;
     u32 op;
 
-    a0->f20 = 0;
-    trace = a0->fE0 & 2;
-    code = a0->f1C;
-    if (trace && a0->fC8 == 0) {
+    vm->f20 = 0;
+    trace = vm->fE0 & 2;
+    code = vm->f1C;
+    if (trace && vm->fC8 == 0) {
         trace = 0;
     }
-    a0->fCC = a1;
+    vm->fCC = user;
     for (;;) {
-        if (a0->f18 < a0->f20) {
+        if (vm->f18 < vm->f20) {
             return 9;
         }
-        if (trace && (r = ((F_00516E78)a0->fC8)(a0, a0->fCC, a0->regs, 0xFFFFFFFF, 0, 0)) != 0) {
+        if (trace && (r = ((F_00516E78)vm->fC8)(vm, vm->fCC, vm->regs, 0xFFFFFFFF, 0, 0)) != 0) {
             break;
         }
-        ins = code[a0->f20++];
+        ins = code[vm->f20++];
         if (ins == 0) {
             return r;
         }
         op = ins & 0xFF;
-        r = a0->f0[op >> 4](a0, op & 0xF, (ins >> 8) & 0xFF, (ins >> 16) & 0xFF, (ins >> 24) & 0xFF);
+        r = vm->f0[op >> 4](vm, op & 0xF, (ins >> 8) & 0xFF, (ins >> 16) & 0xFF, (ins >> 24) & 0xFF);
         if (r != 0) {
             break;
         }

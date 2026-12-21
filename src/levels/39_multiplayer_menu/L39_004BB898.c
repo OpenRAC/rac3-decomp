@@ -6,15 +6,17 @@ extern s32 D_L39_004433BC[];
 __asm__(".extern D_L39_004433B8, 8");
 __asm__(".extern D_L39_004433BC, 8");
 
-s32 func_L39_004BB898(s32 idx, s32 val) {
+/* ssl_set_cert_option: Set certificate dispatch option zero or one to value. Return zero for an
+ * unsupported index or 1 otherwise. */
+s32 func_L39_004BB898(s32 index, s32 value) {
     s32 ret = 1;
 
-    switch (idx) {
+    switch (index) {
     case 0:
-        D_L39_004433B8[0] = val;
+        D_L39_004433B8[0] = value;
         break;
     case 1:
-        D_L39_004433BC[0] = val;
+        D_L39_004433BC[0] = value;
         break;
     default:
         ret = 0;
@@ -136,174 +138,176 @@ __asm__(".extern D_L39_00443490, 8");
 __asm__(".extern D_L39_00443494, 16");
 __asm__(".extern D_L39_00443498, 8");
 
-s32 func_L39_004BB8C8(s32 idx, s32 val) {
+/* ssl_set_cert_method: Install method in the certificate dispatch slot selected by index. Return
+ * 1 for a known slot or zero. */
+s32 func_L39_004BB8C8(s32 index, s32 method) {
     s32 ret = 1;
 
-    switch (idx) {
+    switch (index) {
     case 1:
-        D_L39_004433C0[0] = val;
+        D_L39_004433C0[0] = method;
         break;
     case 2:
-        D_L39_004433C4[0] = val;
+        D_L39_004433C4[0] = method;
         break;
     case 3:
-        D_L39_004433C8[0] = (s32 (*)(void))val;
+        D_L39_004433C8[0] = (s32 (*)(void))method;
         break;
     case 4:
-        D_L39_004433CC[0] = val;
+        D_L39_004433CC[0] = method;
         break;
     case 5:
-        D_L39_004433D0[0] = (s32 (*)(void))val;
+        D_L39_004433D0[0] = (s32 (*)(void))method;
         break;
     case 6:
-        D_L39_004433D4[0] = (s32 (*)(void))val;
+        D_L39_004433D4[0] = (s32 (*)(void))method;
         break;
     case 7:
-        D_L39_004433D8[0] = val;
+        D_L39_004433D8[0] = method;
         break;
     case 8:
-        D_L39_004433DC[0] = (s32 (*)(void))val;
+        D_L39_004433DC[0] = (s32 (*)(void))method;
         break;
     case 9:
-        D_L39_004433E0[0] = val;
+        D_L39_004433E0[0] = method;
         break;
     case 10:
-        D_L39_004433E4[0] = (s32 (*)(void))val;
+        D_L39_004433E4[0] = (s32 (*)(void))method;
         break;
     case 11:
-        D_L39_004433E8[0] = (s32 (*)(void))val;
+        D_L39_004433E8[0] = (s32 (*)(void))method;
         break;
     case 12:
-        D_L39_004433EC[0] = (s32 (*)(void))val;
+        D_L39_004433EC[0] = (s32 (*)(void))method;
         break;
     case 13:
-        D_L39_004433F0[0] = val;
+        D_L39_004433F0[0] = method;
         break;
     case 14:
-        D_L39_004433F4[0] = val;
+        D_L39_004433F4[0] = method;
         break;
     case 15:
-        D_L39_004433F8[0] = val;
+        D_L39_004433F8[0] = method;
         break;
     case 16:
-        D_L39_004433FC[0] = val;
+        D_L39_004433FC[0] = method;
         break;
     case 17:
-        D_L39_00443400[0] = val;
+        D_L39_00443400[0] = method;
         break;
     case 18:
-        D_L39_00443404[0] = val;
+        D_L39_00443404[0] = method;
         break;
     case 19:
-        D_L39_00443408[0] = val;
+        D_L39_00443408[0] = method;
         break;
     case 21:
-        D_L39_0044340C[0] = (s32 (*)(void))val;
+        D_L39_0044340C[0] = (s32 (*)(void))method;
         break;
     case 22:
-        D_L39_00443410[0] = val;
+        D_L39_00443410[0] = method;
         break;
     case 31:
-        D_L39_00443414[0] = val;
+        D_L39_00443414[0] = method;
         break;
     case 23:
-        D_L39_00443418[0] = val;
+        D_L39_00443418[0] = method;
         break;
     case 24:
-        D_L39_0044341C[0] = (s32 (*)(void))val;
+        D_L39_0044341C[0] = (s32 (*)(void))method;
         break;
     case 25:
-        D_L39_00443420[0] = (s32 (*)(void))val;
+        D_L39_00443420[0] = (s32 (*)(void))method;
         break;
     case 26:
-        D_L39_00443424[0] = val;
+        D_L39_00443424[0] = method;
         break;
     case 35:
-        D_L39_0044342C[0] = (s32 (*)(void))val;
+        D_L39_0044342C[0] = (s32 (*)(void))method;
         break;
     case 36:
-        D_L39_00443430[0] = val;
+        D_L39_00443430[0] = method;
         break;
     case 37:
-        D_L39_00443434[0] = val;
+        D_L39_00443434[0] = method;
         break;
     case 38:
-        D_L39_00443438[0] = val;
+        D_L39_00443438[0] = method;
         break;
     case 39:
-        D_L39_0044343C[0] = val;
+        D_L39_0044343C[0] = method;
         break;
     case 27:
-        D_L39_00443428[0] = (s32 (*)(void))val;
+        D_L39_00443428[0] = (s32 (*)(void))method;
         break;
     case 40:
-        D_L39_00443440[0] = (s32 (*)(void))val;
+        D_L39_00443440[0] = (s32 (*)(void))method;
         break;
     case 41:
-        D_L39_00443444[0] = val;
+        D_L39_00443444[0] = method;
         break;
     case 42:
-        D_L39_00443448[0] = val;
+        D_L39_00443448[0] = method;
         break;
     case 43:
-        D_L39_0044344C[0] = val;
+        D_L39_0044344C[0] = method;
         break;
     case 44:
-        D_L39_00443450[0] = (s32 (*)(void))val;
+        D_L39_00443450[0] = (s32 (*)(void))method;
         break;
     case 45:
-        D_L39_00443454[0] = (s32 (*)(void))val;
+        D_L39_00443454[0] = (s32 (*)(void))method;
         break;
     case 46:
-        D_L39_00443458[0] = val;
+        D_L39_00443458[0] = method;
         break;
     case 47:
-        D_L39_0044345C[0] = val;
+        D_L39_0044345C[0] = method;
         break;
     case 48:
-        D_L39_00443460[0] = val;
+        D_L39_00443460[0] = method;
         break;
     case 49:
-        D_L39_00443464[0] = val;
+        D_L39_00443464[0] = method;
         break;
     case 50:
-        D_L39_00443468[0] = val;
+        D_L39_00443468[0] = method;
         break;
     case 59:
-        D_L39_0044346C[0] = val;
+        D_L39_0044346C[0] = method;
         break;
     case 28:
-        D_L39_00443470[0] = val;
+        D_L39_00443470[0] = method;
         break;
     case 33:
-        D_L39_00443480[0] = val;
+        D_L39_00443480[0] = method;
         break;
     case 32:
-        D_L39_0044347C[0] = (s32 (*)(void))val;
+        D_L39_0044347C[0] = (s32 (*)(void))method;
         break;
     case 34:
-        D_L39_00443484[0] = val;
+        D_L39_00443484[0] = method;
         break;
     case 29:
-        D_L39_00443474[0] = (s32 (*)(void))val;
+        D_L39_00443474[0] = (s32 (*)(void))method;
         break;
     case 30:
-        D_L39_00443478[0] = (s32 (*)(void))val;
+        D_L39_00443478[0] = (s32 (*)(void))method;
         break;
     case 52:
-        D_L39_00443488[0] = val;
+        D_L39_00443488[0] = method;
         break;
     case 53:
-        D_L39_0044348C[0] = val;
+        D_L39_0044348C[0] = method;
         break;
     case 51:
-        D_L39_00443490[0] = val;
+        D_L39_00443490[0] = method;
         break;
     case 54:
-        D_L39_00443494[0] = (s32 (*)(void))val;
+        D_L39_00443494[0] = (s32 (*)(void))method;
         break;
     case 55:
-        D_L39_00443498[0] = val;
+        D_L39_00443498[0] = method;
         break;
     default:
         ret = 0;

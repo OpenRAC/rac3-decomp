@@ -31,31 +31,35 @@ extern s32 func_L39_004F60D8(void *, s32 *, s32, s32);
 extern s32 func_L39_004F5F38(void *, s32 *, void *);
 extern s32 func_L39_004F5EA0(void *, void *, void *);
 
-s32 func_L39_004F48B8(void *a0, C_004F48B8 *ctx, A_004F48B8 *a) {
-    E_004F48B8 *e0;
-    E_004F48B8 *e1;
-    E_004F48B8 *e2;
-    O_004F48B8 *o;
-    s32 r;
+/* crypto_algorithm_set_create: Builds a 0x28-byte record that names three algorithms and registers it in the context under entry_key.
+ * Each of the three name strings (names->f0, f8, f10) is looked up in its own table (D_L39_0046D650, D_L39_0046D678, D_L39_0046D698); the second and third entries also get their parameter objects. Fails with 0x201 when the third entry has type 2 and the second is not type 6 or 7.
+ * Parameters: entry_key is the key the record is stored under, ctx the pool context (flags at +0x2C get bit 3), names the five-word request.
+ * Returns 0 or a library error code. */
+s32 func_L39_004F48B8(void *entry_key, C_004F48B8 *ctx, A_004F48B8 *names) {
+    E_004F48B8 *first;
+    E_004F48B8 *second;
+    E_004F48B8 *third;
+    O_004F48B8 *set;
+    s32 err;
 
-    if ((r = func_L39_004F7320(&e0, D_L39_0046D650, a->f0)) != 0) return r;
-    if ((r = func_L39_004F7320(&e1, D_L39_0046D678, a->f8)) != 0) return r;
-    if ((r = func_L39_004F7320(&e2, D_L39_0046D698, a->f10)) != 0) return r;
-    if (e2->type == 2 && e1->type != 6 && e1->type != 7) return 0x201;
-    if ((r = func_L39_004F6060(ctx, &o, 0x28)) != 0) return r;
-    o->f20 = e2->type;
-    if ((r = func_L39_004F60D8(ctx, &o->f0, a->f0, func_L39_004F7648(a->f0) + 1)) != 0) return r;
-    o->f18 = (s32)e0->obj;
-    if ((r = e0->obj->vt->f0(e0->obj, ctx, a->f4)) != 0) return r;
-    if ((r = func_L39_004F5F38(ctx, &o->f4, e0->obj)) != 0) return r;
-    if ((r = func_L39_004F60D8(ctx, &o->f8, a->f8, func_L39_004F7648(a->f8) + 1)) != 0) return r;
-    o->f24 = e1->type;
-    o->f1C = (s32)e1->obj;
-    if ((r = e1->obj->vt->f0(e1->obj, ctx, a->fC)) != 0) return r;
-    if ((r = func_L39_004F5F38(ctx, &o->fC, e1->obj)) != 0) return r;
-    if ((r = func_L39_004F60D8(ctx, &o->f10, a->f10, func_L39_004F7648(a->f10) + 1)) != 0) return r;
+    if ((err = func_L39_004F7320(&first, D_L39_0046D650, names->f0)) != 0) return err;
+    if ((err = func_L39_004F7320(&second, D_L39_0046D678, names->f8)) != 0) return err;
+    if ((err = func_L39_004F7320(&third, D_L39_0046D698, names->f10)) != 0) return err;
+    if (third->type == 2 && second->type != 6 && second->type != 7) return 0x201;
+    if ((err = func_L39_004F6060(ctx, &set, 0x28)) != 0) return err;
+    set->f20 = third->type;
+    if ((err = func_L39_004F60D8(ctx, &set->f0, names->f0, func_L39_004F7648(names->f0) + 1)) != 0) return err;
+    set->f18 = (s32)first->obj;
+    if ((err = first->obj->vt->f0(first->obj, ctx, names->f4)) != 0) return err;
+    if ((err = func_L39_004F5F38(ctx, &set->f4, first->obj)) != 0) return err;
+    if ((err = func_L39_004F60D8(ctx, &set->f8, names->f8, func_L39_004F7648(names->f8) + 1)) != 0) return err;
+    set->f24 = second->type;
+    set->f1C = (s32)second->obj;
+    if ((err = second->obj->vt->f0(second->obj, ctx, names->fC)) != 0) return err;
+    if ((err = func_L39_004F5F38(ctx, &set->fC, second->obj)) != 0) return err;
+    if ((err = func_L39_004F60D8(ctx, &set->f10, names->f10, func_L39_004F7648(names->f10) + 1)) != 0) return err;
     ctx->flags |= 8;
-    return func_L39_004F5EA0(ctx, a0, o);
+    return func_L39_004F5EA0(ctx, entry_key, set);
 }
 /* localdecomp:end func_L39_004F48B8 */
 
@@ -76,12 +80,14 @@ typedef struct {
 extern s32 func_L39_004F5F38(void *, s32 *, void *);
 extern s32 func_L39_00506700(s32, void *, s32, s32, s32, s32, s32, s32);
 
-s32 func_L39_004F4AE8(void *a0, void *a1) {
+/* crypto_algorithm_set_apply: Looks up the algorithm set registered under key a0 in context a1 and passes its fields to func_L39_00506700 with the context's field at +0x14.
+ * Returns that call's result, or 0 if the lookup fails. */
+s32 func_L39_004F4AE8(void *key, void *ctx) {
     S_004F4AE8 *p;
-    if (func_L39_004F5F38(a1, (s32 *)&p, a0) != 0) {
+    if (func_L39_004F5F38(ctx, (s32 *)&p, key) != 0) {
         return 0;
     }
-    return func_L39_00506700(0, (u8 *)a1 + 0x14, p->f18, p->f4, p->f1C, p->fC, p->f20, p->f24);
+    return func_L39_00506700(0, (u8 *)ctx + 0x14, p->f18, p->f4, p->f1C, p->fC, p->f20, p->f24);
 }
 /* localdecomp:end func_L39_004F4AE8 */
 
@@ -96,14 +102,16 @@ extern s32 func_L39_004F6060(void *, void *, s32);
 extern void func_L39_004F7510(void *, void *, s32);
 extern s32 func_L39_004F5EA0(void *, void *, void *);
 
-s32 func_L39_004F4B68(void *a0, void *a1, void *a2) {
+/* param_u32_create: Creates a 4-byte parameter: copies four bytes from src into a new pool buffer and registers it in the context under key.
+ * Parameters: key, ctx (pool context), src. Returns 0 or an error code from the allocator or the entry list. */
+s32 func_L39_004F4B68(void *key, void *ctx, void *src) {
     void *buf;
-    s32 r = func_L39_004F6060(a1, &buf, 4);
-    if (r == 0) {
-        func_L39_004F7510(buf, a2, 4);
-        r = func_L39_004F5EA0(a1, a0, buf);
+    s32 err = func_L39_004F6060(ctx, &buf, 4);
+    if (err == 0) {
+        func_L39_004F7510(buf, src, 4);
+        err = func_L39_004F5EA0(ctx, key, buf);
     }
-    return r;
+    return err;
 }
 /* localdecomp:end func_L39_004F4B68 */
 
@@ -116,18 +124,20 @@ extern s32 func_L39_004F6060(void *, void *, s32);
 extern s32 func_L39_004F60D8(void *, s32 *, s32, s32);
 extern s32 func_L39_004F5EA0(void *, void *, void *);
 
-s32 func_L39_004F4BE8(void *a0, void *a1, s32 *a2) {
+/* param_bytes_create: Creates a byte-string parameter: src is a pointer and length pair. The bytes are copied into a pool buffer and the length is stored in the second word of the new 8-byte record, which is registered under key.
+ * Parameters: key, ctx (pool context), src (pointer, length). Returns 0 or an error code. */
+s32 func_L39_004F4BE8(void *key, void *ctx, s32 *src) {
     s32 *buf;
-    s32 r = func_L39_004F6060(a1, &buf, 8);
-    if (r != 0) {
-        return r;
+    s32 err = func_L39_004F6060(ctx, &buf, 8);
+    if (err != 0) {
+        return err;
     }
-    r = func_L39_004F60D8(a1, buf, a2[0], a2[1]);
-    if (r != 0) {
-        return r;
+    err = func_L39_004F60D8(ctx, buf, src[0], src[1]);
+    if (err != 0) {
+        return err;
     }
-    buf[1] = a2[1];
-    return func_L39_004F5EA0(a1, a0, buf);
+    buf[1] = src[1];
+    return func_L39_004F5EA0(ctx, key, buf);
 }
 /* localdecomp:end func_L39_004F4BE8 */
 

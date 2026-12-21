@@ -26,6 +26,8 @@ typedef struct S_00517888 {
 extern s32 func_L39_00518150(S_00517888 *, s32 *);
 extern s32 func_L39_00518468(N_00517888 *, u8 *, s32);
 
+/* ber_parse_tree: Parses a BER encoded buffer into a tree of nodes, each with its tag, length, content, parent, next sibling and first child. A small state machine reads a node header (ber_node_read_header), descends into constructed nodes (including indefinite length ones), and climbs back out at the end of each one. It gives the number of bytes used in *outlen.
+ * Parameters: ctx the node table, buf the data, len its size, outlen receives the bytes used. Returns 0 or an error state (3 length wrap, 0xB bad end marker, 0xC bad indefinite length). */
 s32 func_L39_00517888(S_00517888 *ctx, u8 *buf, long len, long *outlen) {
     s32 idx;
     u8 *p = buf;
@@ -183,6 +185,8 @@ extern void func_L39_00518440(N_00517888 *, s32);
 extern s32 func_L39_00518200(N_00517888 *, N_00517888 *);
 extern void func_L39_005181D8(N_00517888 *, N_00517888 *);
 
+/* script_vm_op_build_node: Script opcode handler that builds the output tree: it takes a free node (or the current one, with bit 3 of op), then op 0 calls the host callback, op 1 calls it for a value and strips a leading sign byte, op 2 sets the node from register values, op 3 sets an integer, op 4 sets a one byte boolean (D_L39_00479A60 or 00479A68), op 8 sets the tag and flags and op 9 sets the length. The node is linked after the previous one, as a child or sibling.
+ * Parameters: ctx the VM, op, ra, rb, rc the operands (each a literal or a register). Returns 0 or an error. */
 s32 func_L39_00517B80(C_00517B80 *ctx, s32 op, s32 ra, s32 rb, s32 rc) {
     unsigned long a, b, c;
     s32 idx;
@@ -279,6 +283,8 @@ typedef struct {
 
 extern void *func_L39_004BEF00(void *, s32, s32);
 
+/* script_vm_push_regs: Pushes the values of n registers (the operands that name one) onto the VM stack, growing the stack by 6 words when it is full. A failed grow gives 3.
+ * Parameters: a0 the VM, buf the operand bytes, n their count. */
 s32 func_L39_00517E58(s32 a0, s32 *buf, s32 n) {
     S_00517E58 *p = (S_00517E58 *)a0;
     s32 i;

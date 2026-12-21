@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_00295378 (src/mp_core/295378.c): 5 -> 6 */
+/* NTSC-U version of func_00295378 (src/mp_core/transition/draw_fade.c): 5 -> 6 */
 
 /* localdecomp:start func_U_00295368 */
 typedef struct {

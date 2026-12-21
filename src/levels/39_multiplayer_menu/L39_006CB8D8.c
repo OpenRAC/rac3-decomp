@@ -3,41 +3,43 @@
 /* localdecomp:start func_L39_006CB8D8 */
 extern void func_L39_00688460(void *, void *, void *, void *, void *, void *, f32, f32, f32, f32, f32);
 
-void func_L39_006CB8D8(void *object)
+/* mp_team_skin_frame: (screen) Create the shared frame and highlight elements for team and skin
+ * picker. */
+void func_L39_006CB8D8(void *screen)
 {
-    u8 buf[16];
+    u8 scratch[16];
 
-    func_L39_00688460(object, buf, buf, buf, buf, buf, 0.6f, 0.5f, 1.0f, 1.0f, 1.5f);
+    func_L39_00688460(screen, scratch, scratch, scratch, scratch, scratch, 0.6f, 0.5f, 1.0f, 1.0f, 1.5f);
 }
 /* localdecomp:end func_L39_006CB8D8 */
 
 /* localdecomp:start func_L39_006CB930 */
-typedef struct S_006CB930V {
+typedef struct TeamSkinWidgetMethods {
     u8 pad[0x1C];
-    void (*f1C)(void *, s32, s32);
-    void (*f20)(void *, s32, s32);
+    void (*setState)(void *, s32, s32);
+    void (*changeState)(void *, s32, s32);
     u8 pad2[0x40 - 0x24];
-    void (*f40)(void *, s32);
-    void (*f44)(void *, s32, f32, f32);
+    void (*setFont)(void *, s32);
+    void (*setTextOffset)(void *, s32, f32, f32);
     u8 pad3[0x4C - 0x48];
-    void (*f4C)(void *, s32, s32);
+    void (*setFlags)(void *, s32, s32);
     u8 pad4[0x6C - 0x50];
-    s32 (*f6C)(void *, u32, void *);
+    s32 (*setChoices)(void *, u32, void *);
     u8 pad5[0x88 - 0x70];
-    void (*f88)(void *, s32);
-} S_006CB930V;
-typedef struct S_006CB930D { u8 pad[0x60]; S_006CB930V *vt; } S_006CB930D;
-typedef struct S_006CB930C { s32 v[8]; } S_006CB930C;
-typedef struct S_006CB930O {
+    void (*setSelection)(void *, s32);
+} TeamSkinWidgetMethods;
+typedef struct TeamSkinWidget { u8 pad[0x60]; TeamSkinWidgetMethods *methods; } TeamSkinWidget;
+typedef struct TeamSkinLabelsRef { s32 labels[8]; } TeamSkinLabelsRef;
+typedef struct TeamSkinScreen {
     u8 pad[0x110];
-    S_006CB930D *dev[2];
+    TeamSkinWidget *items[2];
     u8 pad2[0x2A8 - 0x118];
-    s32 *p2A8;
-    s32 *p2AC;
+    s32 *teamOut;
+    s32 *skinOut;
     s32 pad3;
-    u32 n2B4;
-    u8 b2B8;
-} S_006CB930O;
+    u32 teamCount;
+    u8 allowTeam;
+} TeamSkinScreen;
 
 extern s32 func_L39_0066C7D8(s32);
 extern void func_L39_0067F100(s32);
@@ -50,49 +52,51 @@ extern void func_L39_006B7E68(void *);
 extern s32 D_001DE380_sda;
 __asm__(".extern D_001DE380_sda, 4");
 
-void func_L39_006CB930(S_006CB930O *object)
+/* mp_team_skin_open: (screen) Screen 34 (team and skin picker). Load up to eight teams, apply
+ * the caller's permissions and restore the current team and skin. */
+void func_L39_006CB930(TeamSkinScreen *screen)
 {
-    S_006CB930C colors;
-    S_006CB930C src;
-    S_006CB930D **dev;
+    TeamSkinLabelsRef colors;
+    TeamSkinLabelsRef teamLabels;
+    TeamSkinWidget **item;
     s32 i;
 
-    src.v[0] = func_L39_0066C7D8(0);
-    src.v[1] = func_L39_0066C7D8(1);
-    src.v[2] = func_L39_0066C7D8(2);
-    src.v[3] = func_L39_0066C7D8(3);
-    src.v[4] = func_L39_0066C7D8(4);
-    src.v[5] = func_L39_0066C7D8(5);
-    src.v[6] = func_L39_0066C7D8(6);
-    src.v[7] = func_L39_0066C7D8(7);
-    colors = src;
+    teamLabels.labels[0] = func_L39_0066C7D8(0);
+    teamLabels.labels[1] = func_L39_0066C7D8(1);
+    teamLabels.labels[2] = func_L39_0066C7D8(2);
+    teamLabels.labels[3] = func_L39_0066C7D8(3);
+    teamLabels.labels[4] = func_L39_0066C7D8(4);
+    teamLabels.labels[5] = func_L39_0066C7D8(5);
+    teamLabels.labels[6] = func_L39_0066C7D8(6);
+    teamLabels.labels[7] = func_L39_0066C7D8(7);
+    colors = teamLabels;
     func_L39_0067F100(0x420000);
-    func_L39_0068AAB8(object);
-    func_L39_0068A4A8(object, 0, 1, 0.602f, 0.666f, 0.065f, 0.435f, 0x332299DE);
-    func_L39_00689F00(object, 0, 3, 3, 1.5f, 1.5f, 0.435f, 0.048f, 0.05f, 0.1f);
-    func_L39_0068A6D0(object, 0, 0x332299DE, 0.602f, 0.667f, 0.455f, 0.15f);
+    func_L39_0068AAB8(screen);
+    func_L39_0068A4A8(screen, 0, 1, 0.602f, 0.666f, 0.065f, 0.435f, 0x332299DE);
+    func_L39_00689F00(screen, 0, 3, 3, 1.5f, 1.5f, 0.435f, 0.048f, 0.05f, 0.1f);
+    func_L39_0068A6D0(screen, 0, 0x332299DE, 0.602f, 0.667f, 0.455f, 0.15f);
 
-    dev = object->dev;
+    item = screen->items;
     for (i = 1; i >= 0; i--) {
-        (*dev)->vt->f4C(*dev, 0x40, 1);
-        (*dev)->vt->f40(*dev, 1);
-        (*dev)->vt->f44(*dev, 1, 0.41500002f, 0.0f);
-        dev++;
+        (*item)->methods->setFlags(*item, 0x40, 1);
+        (*item)->methods->setFont(*item, 1);
+        (*item)->methods->setTextOffset(*item, 1, 0.41500002f, 0.0f);
+        item++;
     }
 
-    if (object->b2B8 != 0) {
-        object->dev[0]->vt->f1C(object->dev[0], 3, 0);
-        func_L39_0068B2F8(object, 0, 0);
+    if (screen->allowTeam != 0) {
+        screen->items[0]->methods->setState(screen->items[0], 3, 0);
+        func_L39_0068B2F8(screen, 0, 0);
     } else {
-        object->dev[0]->vt->f1C(object->dev[0], 2, 0);
-        func_L39_0068B2F8(object, 1, 0);
+        screen->items[0]->methods->setState(screen->items[0], 2, 0);
+        func_L39_0068B2F8(screen, 1, 0);
     }
-    object->dev[0]->vt->f6C(object->dev[0], (object->n2B4 > 8) ? 8 : object->n2B4, &colors);
-    if (object->p2A8 != 0) {
-        object->dev[0]->vt->f88(object->dev[0], *object->p2A8);
+    screen->items[0]->methods->setChoices(screen->items[0], (screen->teamCount > 8) ? 8 : screen->teamCount, &colors);
+    if (screen->teamOut != 0) {
+        screen->items[0]->methods->setSelection(screen->items[0], *screen->teamOut);
     }
-    if (object->p2AC != 0) {
-        object->dev[1]->vt->f88(object->dev[1], *object->p2AC);
+    if (screen->skinOut != 0) {
+        screen->items[1]->methods->setSelection(screen->items[1], *screen->skinOut);
     }
     func_L39_006B7E68(&D_001DE380_sda);
 }

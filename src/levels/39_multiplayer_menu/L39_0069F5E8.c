@@ -1,16 +1,18 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_0069F5E8 */
-typedef struct Type1 {
+typedef struct WeaponsScreen {
     char _p0[0x2a8];
-    u8 f2a8[20];
-} Type1;
+    u8 enabled[20];
+} WeaponsScreen;
 
 /* from rac4-decomp's func_L00_00763480 */
-void func_L39_0069F5E8(Type1 *arg0, u8 *arg1) {
+/* mp_weapons_load: (screen, enabled) Copy eight availability bytes into the picker before the
+ * overlay runs. */
+void func_L39_0069F5E8(WeaponsScreen *screen, u8 *enabled) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        arg0->f2a8[i] = arg1[i];
+        screen->enabled[i] = enabled[i];
     }
 }
 /* localdecomp:end func_L39_0069F5E8 */
@@ -18,14 +20,15 @@ void func_L39_0069F5E8(Type1 *arg0, u8 *arg1) {
 /* localdecomp:start func_L39_0069F618 */
 typedef struct {
     char _p0[0x2A8];
-    u8 f2A8[8];
-} S_69F618;
+    u8 enabled[8];
+} WeaponsScreen2;
 
 /* from rac4-decomp's func_L00_007634B0 */
-void func_L39_0069F618(S_69F618 *arg0, u8 *arg1) {
+/* mp_weapons_store: (screen, enabled) Copy the eight edited flags back to the caller. */
+void func_L39_0069F618(WeaponsScreen2 *screen, u8 *enabled) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        arg1[i] = arg0->f2A8[i];
+        enabled[i] = screen->enabled[i];
     }
 }
 /* localdecomp:end func_L39_0069F618 */

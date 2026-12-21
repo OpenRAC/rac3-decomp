@@ -8,13 +8,15 @@ typedef struct {
 
 s32 func_L39_004EEFF0(s32, s32);
 
-s32 func_L39_00505C60(S_00505C60 *arg0, s32 arg1) {
-    s32 n = arg0->f0;
+/* sk_delete_ptr: Removes the first element of a stack that equals a value, and returns it; returns 0 when it is not in the stack.
+ * Parameters: arg0 the stack (count at +0, data at +4), arg1 the value. */
+s32 func_L39_00505C60(S_00505C60 *st, s32 p) {
+    s32 num = st->f0;
     s32 i;
 
-    for (i = 0; i < n; i++) {
-        if (arg0->f4[i] == arg1) {
-            return func_L39_004EEFF0((s32)arg0, i);
+    for (i = 0; i < num; i++) {
+        if (st->f4[i] == p) {
+            return func_L39_004EEFF0((s32)st, i);
         }
     }
     return 0;
@@ -30,14 +32,16 @@ typedef struct {
 extern void *func_L39_004CC800(void *);
 extern s32 func_L39_004F16C0(void *, void *);
 
-void *func_L39_00505CC0(S_00505CC0 *list, void *key) {
+/* stack_find_by_name: Walks a stack of objects and returns the first one whose name (func_L39_004CC800 of the object) compares equal to key, or 0.
+ * Parameters: list the stack, key the name. */
+void *func_L39_00505CC0(S_00505CC0 *st, void *name) {
     s32 i;
-    void *e;
+    void *elem;
 
-    for (i = 0; i < list->count; i++) {
-        e = list->items[i];
-        if (func_L39_004F16C0(func_L39_004CC800(e), key) == 0) {
-            return e;
+    for (i = 0; i < st->count; i++) {
+        elem = st->items[i];
+        if (func_L39_004F16C0(func_L39_004CC800(elem), name) == 0) {
+            return elem;
         }
     }
     return 0;
@@ -61,22 +65,24 @@ struct S_00505D50 {
     s32 f10;
 };
 
+/* X509_LOOKUP_new: Creates a certificate lookup of the given method type and runs the method's init when it has one; frees it again when init fails.
+ * Parameter type the lookup method. Returns the lookup, or 0. */
 S_00505D50 *func_L39_00505D50(T_00505D50 *type) {
-    S_00505D50 *o = func_L39_004BEED8(sizeof(S_00505D50));
+    S_00505D50 *ctx = func_L39_004BEED8(sizeof(S_00505D50));
 
-    if (o == 0) {
+    if (ctx == 0) {
         return 0;
     }
-    o->f0 = 0;
-    o->f4 = 0;
-    o->type = type;
-    o->fC = 0;
-    o->f10 = 0;
-    if (type->init != 0 && type->init(o) == 0) {
-        func_L39_004BEF28(o);
+    ctx->f0 = 0;
+    ctx->f4 = 0;
+    ctx->type = type;
+    ctx->fC = 0;
+    ctx->f10 = 0;
+    if (type->init != 0 && type->init(ctx) == 0) {
+        func_L39_004BEF28(ctx);
         return 0;
     }
-    return o;
+    return ctx;
 }
 /* localdecomp:end func_L39_00505D50 */
 
@@ -94,14 +100,16 @@ struct S_00505DD0 {
     T_00505DD0 *type;
 };
 
-void func_L39_00505DD0(S_00505DD0 *o) {
-    if (o == 0) {
+/* X509_LOOKUP_free: Frees a lookup: calls the method's free hook when it has one, then frees the memory. A null pointer is ignored.
+ * Parameter o is the lookup. */
+void func_L39_00505DD0(S_00505DD0 *ctx) {
+    if (ctx == 0) {
         return;
     }
-    if (o->type != 0 && o->type->free != 0) {
-        o->type->free(o);
+    if (ctx->type != 0 && ctx->type->free != 0) {
+        ctx->type->free(ctx);
     }
-    func_L39_004BEF28(o);
+    func_L39_004BEF28(ctx);
 }
 /* localdecomp:end func_L39_00505DD0 */
 
@@ -118,14 +126,16 @@ typedef struct {
     M_00505E28 *f8;
 } S_00505E28;
 
-s32 func_L39_00505E28(void *arg0) {
-    M_00505E28 *m = ((S_00505E28 *)arg0)->f8;
+/* X509_LOOKUP_init: Initialises a lookup through its method (init at +0x10). Returns 0 without a method, the method's result, or 1 when the method has no init.
+ * Parameter arg0 is the lookup. */
+s32 func_L39_00505E28(void *ctx) {
+    M_00505E28 *method = ((S_00505E28 *)ctx)->f8;
 
-    if (m == 0) {
+    if (method == 0) {
         return 0;
     }
-    if (m->f10 != 0) {
-        return m->f10(arg0);
+    if (method->f10 != 0) {
+        return method->f10(ctx);
     }
     return 1;
 }
@@ -134,16 +144,18 @@ s32 func_L39_00505E28(void *arg0) {
 /* localdecomp:start func_L39_00505E68 */
 typedef s32 (*Fn_00505E68)(void *);
 
-s32 func_L39_00505E68(void *arg0) {
-    void *p = *(void **)((u8 *)arg0 + 8);
+/* X509_LOOKUP_shutdown: Shuts a lookup down through its method (shutdown at +0x14). Returns -1 without a method, the method's result, or 1 when the method has no shutdown.
+ * Parameter arg0 is the lookup. */
+s32 func_L39_00505E68(void *ctx) {
+    void *method = *(void **)((u8 *)ctx + 8);
     Fn_00505E68 fn;
 
-    if (p == 0) {
+    if (method == 0) {
         return -1;
     }
-    fn = *(Fn_00505E68 *)((u8 *)p + 0x14);
+    fn = *(Fn_00505E68 *)((u8 *)method + 0x14);
     if (fn != 0) {
-        return fn(arg0);
+        return fn(ctx);
     }
     return 1;
 }
@@ -152,14 +164,16 @@ s32 func_L39_00505E68(void *arg0) {
 /* localdecomp:start func_L39_00505EA8 */
 typedef s32 (*Fn_00505EA8)(void *, s32, void *, void *);
 
-s32 func_L39_00505EA8(void *arg0, s32 arg1, void *arg2, void *arg3) {
-    void *p = *(void **)((u8 *)arg0 + 8);
+/* X509_LOOKUP_ctrl: Control call of a lookup: forwards a command to its method (ctrl at +0x18) when the lookup is usable.
+ * Parameters: arg0 the lookup, arg1 the command, arg2 and arg3 the arguments. Returns the method's result, or 0. */
+s32 func_L39_00505EA8(void *ctx, s32 cmd, void *argc, void *argl) {
+    void *method = *(void **)((u8 *)ctx + 8);
     Fn_00505EA8 fn;
 
-    if (p == 0 || (fn = *(Fn_00505EA8 *)((u8 *)p + 0x18)) == 0 || *(s32 *)((u8 *)arg0 + 4) != 0) {
+    if (method == 0 || (fn = *(Fn_00505EA8 *)((u8 *)method + 0x18)) == 0 || *(s32 *)((u8 *)ctx + 4) != 0) {
         return 0;
     }
-    return fn(arg0, arg1, arg2, arg3);
+    return fn(ctx, cmd, argc, argl);
 }
 /* localdecomp:end func_L39_00505EA8 */
 
@@ -171,24 +185,26 @@ typedef struct {
 
 extern s32 func_L39_004CC3E0(void *, void *);
 
-void *func_L39_00505EE8(void *arg0, s32 arg1) {
-    L_00505EE8 *list = *(L_00505EE8 **)((u8 *)arg0 + 8);
+/* X509_STORE_add_lookup: Returns the store's lookup of the given method, creating and adding a new one when there is none.
+ * Parameters: arg0 the store (lookup list at +8), arg1 the method. Returns the lookup, or 0. */
+void *func_L39_00505EE8(void *store, s32 method) {
+    L_00505EE8 *list = *(L_00505EE8 **)((u8 *)store + 8);
     s32 i;
-    void *e;
+    void *lookup;
 
     for (i = 0; i < list->count; i++) {
-        e = list->items[i];
-        if (arg1 == *(s32 *)((u8 *)e + 8)) {
-            return e;
+        lookup = list->items[i];
+        if (method == *(s32 *)((u8 *)lookup + 8)) {
+            return lookup;
         }
     }
-    e = func_L39_00505D50((T_00505D50 *)arg1);
-    if (e != 0) {
-        *(void **)((u8 *)e + 0x10) = arg0;
-        if (func_L39_004CC3E0(*(void **)((u8 *)arg0 + 8), e)) {
-            return e;
+    lookup = func_L39_00505D50((T_00505D50 *)method);
+    if (lookup != 0) {
+        *(void **)((u8 *)lookup + 0x10) = store;
+        if (func_L39_004CC3E0(*(void **)((u8 *)store + 8), lookup)) {
+            return lookup;
         }
-        func_L39_00505DD0((S_00505DD0 *)e);
+        func_L39_00505DD0((S_00505DD0 *)lookup);
     }
     return 0;
 }
@@ -197,9 +213,11 @@ void *func_L39_00505EE8(void *arg0, s32 arg1) {
 /* localdecomp:start func_L39_00505F88 */
 extern void func_L39_004F47F8(s32);
 typedef struct S_00505F88 { s32 f0; s32 f4; } S_00505F88;
-void func_L39_00505F88(S_00505F88 *p) {
-    if (p->f0 == 1) {
-        func_L39_004F47F8(p->f4);
+/* x509_object_up_ref: Raises the reference count of the certificate in a store object when the object is a certificate (type 1).
+ * Parameter p is the store object. */
+void func_L39_00505F88(S_00505F88 *obj) {
+    if (obj->f0 == 1) {
+        func_L39_004F47F8(obj->f4);
     }
 }
 /* localdecomp:end func_L39_00505F88 */
@@ -207,9 +225,11 @@ void func_L39_00505F88(S_00505F88 *p) {
 /* localdecomp:start func_L39_00505FA8 */
 extern void func_L39_004F4818(s32);
 typedef struct S_00505FA8 { s32 f0; s32 f4; } S_00505FA8;
-void func_L39_00505FA8(S_00505FA8 *p) {
-    if (p->f0 == 1) {
-        func_L39_004F4818(p->f4);
+/* x509_object_free_contents: Frees the certificate held by a store object when the object is a certificate (type 1).
+ * Parameter p is the store object. */
+void func_L39_00505FA8(S_00505FA8 *obj) {
+    if (obj->f0 == 1) {
+        func_L39_004F4818(obj->f4);
     }
 }
 /* localdecomp:end func_L39_00505FA8 */
@@ -229,34 +249,36 @@ void func_L39_00505F88();
 void func_L39_00505FA8();
 void *func_L39_004BCC38(void *, void *);
 void *func_L39_004BCD28(void *, void *);
-s32 func_L39_00505FC8(u8 *ctx, void *x) {
-    S_00505FC8 *obj;
-    S_00505FC8 *r;
-    s32 ret = 1;
+/* X509_STORE_add_cert: Adds a certificate to a store: wraps it in a store object, takes the store lock, and inserts it into the store's hash table; when one with the same subject is already there the new one is dropped and error 0x9B (cert already in hash table) is raised.
+ * Parameters: ctx the store (hash table at +4), x the certificate. Returns 1 on success, 0 on failure. */
+s32 func_L39_00505FC8(u8 *ctx, void *cert) {
+    S_00505FC8 *entry;
+    S_00505FC8 *old;
+    s32 ok = 1;
 
-    if (x == 0) {
+    if (cert == 0) {
         return 0;
     }
-    obj = func_L39_004BEED8(sizeof(S_00505FC8));
-    if (obj == 0) {
+    entry = func_L39_004BEED8(sizeof(S_00505FC8));
+    if (entry == 0) {
         func_L39_004BC6C8(0xB, 0xE8, 0x21, 0, 0);
         return 0;
     }
-    obj->type = 1;
-    obj->data = x;
+    entry->type = 1;
+    entry->data = cert;
     func_L39_004BECC0(9, 0xB, D_L39_00479638, 0x48);
-    func_L39_00505F88(obj);
-    r = func_L39_004BCC38(*(void **)(ctx + 4), obj);
-    if (r != 0) {
-        func_L39_004BCD28(*(void **)(ctx + 4), obj);
-        func_L39_00505FA8(obj);
-        func_L39_004BEF28(obj);
-        func_L39_004BCC38(*(void **)(ctx + 4), r);
+    func_L39_00505F88(entry);
+    old = func_L39_004BCC38(*(void **)(ctx + 4), entry);
+    if (old != 0) {
+        func_L39_004BCD28(*(void **)(ctx + 4), entry);
+        func_L39_00505FA8(entry);
+        func_L39_004BEF28(entry);
+        func_L39_004BCC38(*(void **)(ctx + 4), old);
         func_L39_004BC6C8(0xB, 0xE8, 0x9B, 0, 0);
-        ret = 0;
+        ok = 0;
     }
     func_L39_004BECC0(10, 0xB, D_L39_00479638, 0x57);
-    return ret;
+    return ok;
 }
 /* localdecomp:end func_L39_00505FC8 */
 
@@ -271,19 +293,21 @@ extern void func_L39_004E5210(s32, s32, s32, s32);
 extern s32 func_L39_004E51C0(s32, s32);
 extern void func_L39_004E5168(s32);
 
-s32 func_L39_005060F8(s32 *arg0) {
-    s32 a = func_L39_004E5108();
-    s32 b = func_L39_004E5108();
-    s32 r;
+/* tmp_pair_apply: Makes two temporaries, sets up the first, optionally computes a value from the argument's fields when its type word is 0x17, applies one operation to the pair and releases both. Returns that result.
+ * Parameter arg0 is a record of three words (value, type, source). */
+s32 func_L39_005060F8(s32 *rec) {
+    s32 first = func_L39_004E5108();
+    s32 second = func_L39_004E5108();
+    s32 result;
 
-    func_L39_004E4C68(a);
-    if (arg0[1] == 0x17) {
-        func_L39_004E5210(arg0[2], arg0[0], 1, b);
+    func_L39_004E4C68(first);
+    if (rec[1] == 0x17) {
+        func_L39_004E5210(rec[2], rec[0], 1, second);
     }
-    r = func_L39_004E51C0(b, a);
-    func_L39_004E5168(b);
-    func_L39_004E5168(a);
-    return r;
+    result = func_L39_004E51C0(second, first);
+    func_L39_004E5168(second);
+    func_L39_004E5168(first);
+    return result;
 }
 /* localdecomp:end func_L39_005060F8 */
 

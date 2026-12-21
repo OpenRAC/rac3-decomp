@@ -69,6 +69,7 @@ tool, or a header no compile includes (include/names.h), none.
 import argparse
 import hashlib
 import os
+import symbols
 import re
 import subprocess
 import sys
@@ -223,18 +224,18 @@ def file_pieces(write=True):
             u = t.unit_for(s0)
             end = starts[i + 1] if i + 1 < len(starts) and t.unit_for(starts[i + 1]) is u else u.end
             inside = [r for r in m.rows if r["program"] == program and r["pal"] != "-" and r["state"] != "near"
-                      and s0 <= int(r["pal"][5:], 16) < end]
+                      and s0 <= symbols.function_address(r["pal"]) < end]
             # An unpaired remnant gives no function address. The linker still verifies its
             # bytes as part of the whole object before selecting any of that object's C.
-            deltas = {int(r["place"], 16) - int(r["pal"][5:], 16) if r["status"] in ("match", "asm") else None
+            deltas = {int(r["place"], 16) - symbols.function_address(r["pal"]) if r["status"] in ("match", "asm") else None
                       for r in inside if not (r["state"] == "LINKER_REMNANT" and r["status"] == "none")}
             if len(deltas) != 1 or None in deltas or not inside:
                 continue
             delta = deltas.pop()
-            src = os.path.join(ROOT, t.workdir(u), os.path.splitext(os.path.basename(rel))[0] + ".o")
+            src = os.path.join(ROOT, t.workdir(u), sf.object_stem(rel) + ".o")
             if not os.path.exists(src):
                 continue
-            obj = os.path.join(OUT, "files", program, os.path.splitext(os.path.basename(rel))[0] + ".o")
+            obj = os.path.join(OUT, "files", program, sf.object_stem(rel) + ".o")
             if write:
                 os.makedirs(os.path.dirname(obj), exist_ok=True)
                 shutil.copy(src, obj)
@@ -248,7 +249,7 @@ def file_pieces(write=True):
         native = ls.read_object(os.path.join(ROOT, obj))
         if not native["extra"] or native["defined"].get(name) != 0:
             continue
-        start = int(vm.us_name(name)[5:], 16)
+        start = symbols.function_address(vm.us_name(name))
         rows.append((program, rel, start, start, obj, [name]))
     if write:
         with open(FILES, "w") as f:
@@ -385,7 +386,7 @@ def compile_one(item, a, tmp, notes=None, run=check_process):
                         raise ValueError("no row in config/us/map.tsv")
                     # calls to the file's other functions stay references to their names, which
                     # tools/asm_build.py resolves and checks at the NTSC-U place
-                    c_function_slice.slice_text_function(obj, obj, name, row["size"], calls_out=True,
+                    c_function_slice.slice_text_function(obj, obj, symbols.source(program, name), row["size"], calls_out=True,
                                                          function_addends=True)
                 except (OSError, ValueError) as error:
                     if isinstance(error, OSError) and notes is not None:

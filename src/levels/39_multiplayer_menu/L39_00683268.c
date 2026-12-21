@@ -33,6 +33,13 @@ extern s32 func_L01_00517538(s32, f32, f32);
 extern s32 func_L01_00516AA0(s32, s32, s32);
 
 /* localdecomp:start func_L39_00683268 */
+/*
+ * mp_slider_update: Per-frame update of the slider widget class (vtable D_L39_0047BC68: minimum
+ * +0x78, maximum +0x7C, value +0x80, step +0x84). Clamps the value, shows or hides the three
+ * elements with the widget state, places the track at the widget position (scaled to 0.4 of its
+ * height) and the thumb and its highlight along the track in proportion to the value
+ * (func_003C4088 interpolates between the track's ends, less a quarter of its height).
+ */
 extern s32 func_L01_00516AA0(s32, s32, s32);
 extern s32 func_L01_00516470(s32, f32, f32);
 extern s32 func_L01_00517538(s32, f32, f32);
@@ -41,7 +48,7 @@ extern f32 func_003C4088(f32, f32, f32);
 void func_L39_00683268(void *arg0) {
     u8 *self = arg0;
     f32 x, y, w, h;
-    f32 pos;
+    f32 thumb_x;
 
     if (*(s32 *)(self + 0x70) == -1) {
         return;
@@ -59,11 +66,11 @@ void func_L39_00683268(void *arg0) {
         (*(Vt_00685D48 **)(self + 0x60))->f34(self, &w, &h);
         func_L01_00516470(*(s32 *)(self + 0x6C), x, y);
         func_L01_00517538(*(s32 *)(self + 0x6C), *(f32 *)(self + 0x58), *(f32 *)(self + 0x5C) * 0.4f);
-        pos = func_003C4088(x - w * 0.5f + h * 0.25f, x + w * 0.5f - h * 0.25f,
+        thumb_x = func_003C4088(x - w * 0.5f + h * 0.25f, x + w * 0.5f - h * 0.25f,
                             (f32)(*(s32 *)(self + 0x80) - *(s32 *)(self + 0x78)) /
                             (f32)(*(s32 *)(self + 0x7C) - *(s32 *)(self + 0x78)));
-        func_L01_00516470(*(s32 *)(self + 0x70), pos, y);
-        func_L01_00516470(*(s32 *)(self + 0x74), pos, y);
+        func_L01_00516470(*(s32 *)(self + 0x70), thumb_x, y);
+        func_L01_00516470(*(s32 *)(self + 0x74), thumb_x, y);
         func_L01_00517538(*(s32 *)(self + 0x70), *(f32 *)(self + 0x5C) * 0.5f, *(f32 *)(self + 0x5C));
         func_L01_00517538(*(s32 *)(self + 0x74), *(f32 *)(self + 0x5C) * 0.5f, *(f32 *)(self + 0x5C));
     }

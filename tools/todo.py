@@ -52,6 +52,7 @@ import argparse, collections, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import dnas  # noqa: E402
+import symbols
 import targets  # noqa: E402
 GP = 0x1DC8B0
 LIT_START = 0x1D5680
@@ -83,7 +84,7 @@ def raw_instruction(word, operands):
 
 
 def classify(name):
-    unit = targets.get().unit_for(int(name[5:], 16))
+    unit = targets.get().unit_for(symbols.function_address(name))
     s = open(os.path.join(ROOT, unit.asm_dir, name + ".s"), errors="ignore").read()
     ins = []
     for line in s.splitlines():
@@ -127,7 +128,7 @@ def classify(name):
     if not has_return:
         return "odd", size
     for k, (w, o, operands) in enumerate(ins):
-        if o == "j" and "func_" in operands:
+        if o == "j" and "func_" in symbols.key(operands.strip()):
             nxt = ins[k + 1] if k + 1 < len(ins) else (0, "", "")
             delay_restore = nxt[1] == "addiu" and re.match(r"\$sp, \$sp, 0x", nxt[2])
             ra_reload = any(p[1] in ("ld", "lw", "lq") and p[2].startswith("$31,") for p in ins[max(0, k - 4):k])
@@ -157,9 +158,9 @@ def main():
     args = ap.parse_args()
     import srcfiles
     text = srcfiles.read_all(ROOT)
-    names = re.findall(r'INCLUDE_ASM\("[^"]+",\s*(func_[0-9A-Fa-f]{8})\)', text)
+    names = re.findall(r'INCLUDE_ASM\("[^"]+",\s*(\w+)\)', text)
     if args.unit:
-        names = [n for n in names if t.unit(args.unit).contains(int(n[5:], 16))]
+        names = [n for n in names if t.unit(args.unit).contains(symbols.function_address(n))]
     rows = [(n,) + classify(n) for n in names]
     count, size = collections.Counter(), collections.Counter()
     for _, b, sz in rows:
@@ -177,7 +178,7 @@ def main():
         with open(args.tsv, "w") as f:
             f.write("function\taddress\tsize\tbucket\n")
             for n, b, sz in sorted(rows, key=lambda r: (order.index(r[1]), r[2])):
-                f.write(f"{n}\t0x{n[5:]}\t0x{sz:X}\t{b}\n")
+                f.write(f"{n}\t0x{symbols.function_address(n):08X}\t0x{sz:X}\t{b}\n")
         print("wrote", args.tsv)
 
 

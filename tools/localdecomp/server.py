@@ -30,6 +30,9 @@ import threading
 import urllib.parse
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import symbols as game_symbols  # noqa: E402
+
 # ---------------------------------------------------------------------------
 # Configuration - edit these to match your machine if they differ.
 # ---------------------------------------------------------------------------
@@ -345,8 +348,7 @@ class Project:
         found = sf.find_function(name, files, str(self.root))
         if found:
             return self.root / found[0]
-        m = re.search(r"func_([0-9A-Fa-f]{8})", name)
-        return self.root / sf.file_for_address(files, int(m.group(1), 16) if m else 0)
+        return self.root / sf.file_for_address(files, game_symbols.function_address(name))
 
     def refresh_declarations(self, path: Path):
         """Update a file's declarations from other files after a save
@@ -380,11 +382,10 @@ class Project:
         localdecomp uses the same table so a function is always test-built
         with the flags its range really uses."""
         default = ["-O2", "-G8"]
-        m = re.search(r"func_([0-9A-Fa-f]{8})", name or "")
         path = self.parts_path
-        if not m or not path.exists():
+        if not game_symbols.is_function(name or "") or not path.exists():
             return default
-        addr = int(m.group(1), 16)
+        addr = game_symbols.function_address(name)
         # Work-in-progress overrides for functions still INCLUDE_ASM in the source files
         # (text_parts.txt can't carry @ps2as for them: the asm needs macro.inc).
         # config/frontbin/localdecomp_flags.txt lines: `func_XXXXXXXX <flags...>`
@@ -392,7 +393,7 @@ class Project:
         if ov.exists():
             for line in ov.read_text().splitlines():
                 fields = line.split("#", 1)[0].split()
-                if len(fields) >= 2 and fields[0].lower() == ("func_%08x" % addr):
+                if len(fields) >= 2 and fields[0].lower() == name.lower():
                     return fields[1:]
         best = None
         for line in path.read_text().splitlines():
@@ -460,7 +461,7 @@ class Project:
             if not m_name:
                 # splat disassembles a few functions (COP0 code, the last one)
                 # as data; list them only when the sources include them as code.
-                m_name = re.search(r"^dlabel\s+(func_[0-9A-Fa-f]{8})\b", content, re.MULTILINE)
+                m_name = re.search(r"^dlabel\s+(\w+)\b", content, re.MULTILINE)
                 if m_name and not re.search(
                         rf'INCLUDE_ASM\([^)]*,\s*{m_name.group(1)}\s*\)', text_c):
                     m_name = None
@@ -470,7 +471,7 @@ class Project:
             )
             # (a one-word function written as a raw .word has no address
             # comment; its name still gives the address)
-            if not m_name or not (m_addr or re.fullmatch(r"func_[0-9A-Fa-f]{8}", m_name.group(1))):
+            if not m_name or not (m_addr or game_symbols.is_function(m_name[1])):
                 continue
             name = m_name.group(1)
             vaddr = _func_vaddr(name, content)
@@ -814,20 +815,8 @@ class Project:
         return git_commit_and_push(self.root, label, paths)
 
     def find_referenced_symbols(self, asm_text: str, c_source: str):
-        """
-        Collect every external symbol this build might need pinned:
-          - data globals referenced via %hi/%lo/%gp_rel in the TARGET asm
-            (ground truth for what the real function touches)
-          - anything matching the D_XXXXXXXX / func_XXXXXXXX auto-naming
-            convention appearing in the user's C source, including function
-            CALLS (which never show up as %hi/%lo/%gp_rel -- those relocate
-            differently, via plain jal/j to an absolute or PC-region address)
-        This over-collects a little (e.g. local variable names that happen to
-        start with func_) but resolve_symbol_address() only succeeds for the
-        real convention, so stray matches are harmlessly dropped later as
-        "unresolved" only if actually referenced as an extern the linker
-        needs -- and the linker link step is the real authority: if a symbol
-        genuinely isn't needed, an unused PROVIDE() is harmless.
+        """Collect relocation targets and C references, including direct calls.
+        The linker ignores unused PROVIDE entries. The caller excludes the owner.
         """
         syms = set()
         for pat in (
@@ -837,17 +826,8 @@ class Project:
         ):
             syms.update(re.findall(pat, asm_text))
 
-        # Anything named like the D_/func_/jtbl_ auto-convention in the C
-        # source (covers function calls, which don't show up via
-        # %hi/%lo/%gp_rel). splat doesn't always zero-pad to 8 hex digits
-        # (e.g. D_1A1ED0 for 0x001A1ED0), so accept 5-8 digits here too --
-        # matching resolve_symbol_address's own tolerance.
-        syms.update(re.findall(r"\b(D_[0-9A-Fa-f]{5,8}\w*)\b", c_source))
-        syms.update(re.findall(r"\b(func_[0-9A-Fa-f]{5,8}\w*)\b", c_source))
-        syms.update(re.findall(r"\b(jtbl_[0-9A-Fa-f]{5,8}\w*)\b", c_source))
-
-        # Never pin the function being defined itself.
-        syms.discard(None)
+        syms.update(n for n in game_symbols.WORD.findall(c_source)
+                    if game_symbols.address(n) is not None)
         return sorted(syms)
 
 
@@ -886,19 +866,8 @@ _build_lock = threading.Lock()
 
 
 def resolve_symbol_address(sym_hint: str):
-    """
-    D_001D5B90 / func_0037D100 / jtbl_00317FE0-style names encode their own
-    address, matching splat's own auto-naming convention for data, code, and
-    jump-table symbols. splat does NOT always zero-pad to 8 hex digits --
-    an address below 0x01000000 can come out as e.g. D_1A1ED0 (6 digits) --
-    so this accepts 5-8 hex digits rather than requiring exactly 8.
-    Anything else (a renamed symbol) falls back to None -- add it to
-    symbol_addrs.txt instead, which load_manual_symbol_addrs() checks first.
-    """
-    m = re.match(r"^(?:D|func|jtbl)_([0-9A-Fa-f]{5,8})(?:_\w*)?$", sym_hint)
-    if m:
-        return int(m.group(1), 16)
-    return None
+    """Resolve the program's real names and splat's short or suffixed labels."""
+    return game_symbols.address(sym_hint)
 
 
 def _text_c_context(project, func_name, c_source):
@@ -1340,9 +1309,8 @@ def _func_vaddr(name: str, asm_text: str):
     no such comment on their first instructions, and the first comment found
     would be a few instructions in, so the target bytes were sliced too late
     (seen on func_00388698: a byte-identical build scored 56%)."""
-    m = re.fullmatch(r"func_([0-9A-Fa-f]{8})", name or "")
-    if m:
-        return int(m.group(1), 16)
+    if game_symbols.is_function(name or ""):
+        return game_symbols.function_address(name)
     m = re.search(r"/\*\s*[0-9A-Fa-f]+\s+([0-9A-Fa-f]+)\s+[0-9A-Fa-f]+\s*\*/", asm_text)
     return int(m.group(1), 16) if m else None
 

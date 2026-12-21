@@ -15,9 +15,9 @@ extern s32 func_L39_004F6198(void *, void *, void *, s32);
 
 /* localdecomp:start func_L39_004F6198 */
 typedef struct E_004F6198 {
-    s32 a;
-    s32 b;
-    s32 c;
+    s32 ptr;
+    s32 size;
+    s32 free_fn;
 } E_004F6198;
 typedef struct V_004F6198 {
     u32 count;
@@ -28,29 +28,31 @@ extern void *func_L39_004F7590(void *n);
 extern void func_L39_004F7510(void *dst, const void *src, u32 n);
 extern void func_L39_004F7620(void *);
 
-s32 func_L39_004F6198(void *arg, void *a, void *b, s32 c)
+/* pool_track: Appends ptr record (ptr, size, free_fn) to ptr growable list: when it is full, the capacity grows by 10 entries (12 bytes each) and the old entries are copied over.
+ * Parameters: arg is the list (count, capacity, array), ptr, size, free_fn the entry fields. Returns 0, or 0x206 when the allocation fails. */
+s32 func_L39_004F6198(void *list_raw, void *ptr, void *size, s32 free_fn)
 {
-    V_004F6198 *v = arg;
-    E_004F6198 *nd;
-    u32 ncap;
-    u32 n;
+    V_004F6198 *list = list_raw;
+    E_004F6198 *new_data;
+    u32 new_cap;
+    u32 used;
 
-    n = v->count;
-    if (v->cap < n + 1) {
-        ncap = n + 10;
-        nd = func_L39_004F7590((void *)(ncap * sizeof(E_004F6198)));
-        if (nd == 0) {
+    used = list->count;
+    if (list->cap < used + 1) {
+        new_cap = used + 10;
+        new_data = func_L39_004F7590((void *)(new_cap * sizeof(E_004F6198)));
+        if (new_data == 0) {
             return 0x206;
         }
-        func_L39_004F7510(nd, v->data, v->count * sizeof(E_004F6198));
-        func_L39_004F7620(v->data);
-        v->data = nd;
-        v->cap = ncap;
-        n = v->count;
+        func_L39_004F7510(new_data, list->data, list->count * sizeof(E_004F6198));
+        func_L39_004F7620(list->data);
+        list->data = new_data;
+        list->cap = new_cap;
+        used = list->count;
     }
-    v->data[n].a = (s32)a;
-    v->data[v->count].b = (s32)b;
-    v->data[v->count++].c = c;
+    list->data[used].ptr = (s32)ptr;
+    list->data[list->count].size = (s32)size;
+    list->data[list->count++].free_fn = free_fn;
     return 0;
 }
 /* localdecomp:end func_L39_004F6198 */

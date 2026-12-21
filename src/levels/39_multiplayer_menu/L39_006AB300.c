@@ -7,49 +7,51 @@
  * (mine swapped). Tried: declaration order, ddx/ddy statement order, block-scoped ddx/ddy (worse),
  * an items pointer local (worse). The dy<0 / dy>0 / else-continue shape of pass 2 was what fixed
  * the branch layout. */
-typedef struct VT_006AB300 {
+typedef struct KeyboardWidgetMethods {
     char _p0[0x30];
-    void (*f30)(void *, f32 *, f32 *);
-} VT_006AB300;
-typedef struct O_006AB300 {
+    void (*getPosition)(void *, f32 *, f32 *);
+} KeyboardWidgetMethods;
+typedef struct KeyboardWidget {
     char _p0[0x60];
-    VT_006AB300 *vt;
-} O_006AB300;
-typedef struct S_006AB300 {
+    KeyboardWidgetMethods *methods;
+} KeyboardWidget;
+typedef struct KeyboardScreen {
     char _p0[0x110];
-    O_006AB300 *items[52];
+    KeyboardWidget *items[52];
     char _p1e0[0x290 - 0x1E0];
-    s32 cur;
-} S_006AB300;
+    s32 focus;
+} KeyboardScreen;
 extern s32 func_L39_0068B2F8(void *, s32, s32);
 
-void func_L39_006AB300(S_006AB300 *self, s32 dx, s32 dy)
+/* mp_keyboard_move: (screen, dx, dy) Find the nearest key in the requested direction and move
+ * the focus there. */
+void func_L39_006AB300(KeyboardScreen *screen, s32 dx, s32 dy)
 {
     f32 x0, y0, x, y, x2, y2;
     f32 ddy, ddx;
     f32 ddy2, ddx2;
     f32 bestX, bestY;
-    s32 best, i;
+    s32 nearest, i;
     s32 j;
 
-    if ((u32)(self->cur - 2) >= 50) {
-        func_L39_0068B2F8(self, 8, 0);
+    if ((u32)(screen->focus - 2) >= 50) {
+        func_L39_0068B2F8(screen, 8, 0);
         return;
     }
-    if (self->cur == 0x12 && dx < 0) {
-        func_L39_0068B2F8(self, 0x1C, 0);
+    if (screen->focus == 0x12 && dx < 0) {
+        func_L39_0068B2F8(screen, 0x1C, 0);
         return;
     }
-    best = self->cur;
+    nearest = screen->focus;
 
-    self->items[best]->vt->f30(self->items[best], &x0, &y0);
+    screen->items[nearest]->methods->getPosition(screen->items[nearest], &x0, &y0);
     bestY = 1.0f;
     bestX = 1.0f;
     for (i = 2; i < 52; i++) {
-        if (i == self->cur) {
+        if (i == screen->focus) {
             continue;
         }
-        self->items[i]->vt->f30(self->items[i], &x, &y);
+        screen->items[i]->methods->getPosition(screen->items[i], &x, &y);
         ddx = x - x0;
         ddy = y - y0;
         if (dx < 0) {
@@ -57,7 +59,7 @@ void func_L39_006AB300(S_006AB300 *self, s32 dx, s32 dy)
                 if (__builtin_fabsf(ddx) < bestX || -ddy < bestY) {
                     bestX = __builtin_fabsf(ddx);
                     bestY = -ddy;
-                    best = i;
+                    nearest = i;
                 }
             }
         } else if (dx > 0) {
@@ -65,31 +67,31 @@ void func_L39_006AB300(S_006AB300 *self, s32 dx, s32 dy)
                 if (__builtin_fabsf(ddx) < bestX || ddy < bestY) {
                     bestX = __builtin_fabsf(ddx);
                     bestY = ddy;
-                    best = i;
+                    nearest = i;
                 }
             }
         } else if (dy < 0) {
             if (-ddx < bestX && ddx < 0.0f && __builtin_fabsf(ddy) < 0.001f) {
                 bestX = -ddx;
                 bestY = ddy;
-                best = i;
+                nearest = i;
             }
         } else if (dy > 0) {
             if (ddx < bestX && 0.0f < ddx && __builtin_fabsf(ddy) < 0.001f) {
                 bestX = ddx;
                 bestY = ddy;
-                best = i;
+                nearest = i;
             }
         }
     }
-    if (best == self->cur) {
+    if (nearest == screen->focus) {
         bestY = 0.0f;
         bestX = 0.0f;
         for (j = 2; j < 52; j++) {
-            if (j == self->cur) {
+            if (j == screen->focus) {
                 continue;
             }
-            self->items[j]->vt->f30(self->items[j], &x2, &y2);
+            screen->items[j]->methods->getPosition(screen->items[j], &x2, &y2);
             ddx2 = x2 - x0;
             ddy2 = y2;
             ddy2 -= y0;
@@ -98,7 +100,7 @@ void func_L39_006AB300(S_006AB300 *self, s32 dx, s32 dy)
                     if (__builtin_fabsf(ddx2) < bestX || bestY < ddy2) {
                         bestX = __builtin_fabsf(ddx2);
                         bestY = ddy2;
-                        best = j;
+                        nearest = j;
                     }
                 }
             } else if (dx > 0) {
@@ -106,7 +108,7 @@ void func_L39_006AB300(S_006AB300 *self, s32 dx, s32 dy)
                     if (__builtin_fabsf(ddx2) < bestX || bestY < -ddy2) {
                         bestX = __builtin_fabsf(ddx2);
                         bestY = ddy2;
-                        best = j;
+                        nearest = j;
                     }
                 }
             } else {
@@ -119,11 +121,11 @@ void func_L39_006AB300(S_006AB300 *self, s32 dx, s32 dy)
                 if (bestX < ddx2 && __builtin_fabsf(ddy2) < 0.001f) {
                     bestX = ddx2;
                     bestY = ddy2;
-                    best = j;
+                    nearest = j;
                 }
             }
         }
     }
-    func_L39_0068B2F8(self, best, 0);
+    func_L39_0068B2F8(screen, nearest, 0);
 }
 /* localdecomp:end func_L39_006AB300 */

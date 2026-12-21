@@ -3,54 +3,56 @@
 /* localdecomp:start func_L39_006A03B0 */
 typedef struct {
     char _p0[0xE0];
-    s16 hE0[8];
-    s16 hF0[8];
-} S_006A03B0_p;
+    s16 clientIds[8];
+    s16 slotStates[8];
+} MatchRulesClientIdsData;
 typedef struct {
     char _p0[0x8];
-    s32 w8;
+    s32 clientId;
     char _p1[0x169 - 0xC];
-    u8 b169;
+    u8 hostChanged;
     char _p2[0x2EC - 0x16A];
-    s32 w2EC;
-} S_006A03B0_g;
+    s32 leaveFlag;
+} MatchRulesClientIdData;
 typedef struct {
     char _p0[0x284];
-    s32 f284;
-} S_006A03B0_s;
+    s32 nextScreen;
+} MatchRulesMenuStack;
 
-extern S_006A03B0_p *D_001D5F30_sda;
-extern S_006A03B0_s *D_001DC204_sda;
-extern S_006A03B0_g D_001A5CD0;
+extern MatchRulesClientIdsData *D_001D5F30_sda;
+extern MatchRulesMenuStack *D_001DC204_sda;
+extern MatchRulesClientIdData D_001A5CD0;
 extern void func_L39_006A0540(void *);
 extern s32 func_L39_0068AEF8(void *, s32);
 
-s32 func_L39_006A03B0(void *a0, s32 a1) {
+/* mp_match_rules_input: (screen, event) Service slot notices and dismiss on confirmation,
+ * removal, a room change or match start. Return 1 for a handled event, 0 otherwise. */
+s32 func_L39_006A03B0(void *screen, s32 event) {
     s32 i;
-    s32 idx;
+    s32 localSlot;
 
-    func_L39_006A0540(a0);
+    func_L39_006A0540(screen);
     if (D_001D5F30_sda != 0) {
-        idx = -1;
+        localSlot = -1;
         for (i = 0; i < 8; i++) {
-            if (D_001D5F30_sda->hE0[i] == D_001A5CD0.w8) {
-                idx = i;
+            if (D_001D5F30_sda->clientIds[i] == D_001A5CD0.clientId) {
+                localSlot = i;
                 break;
             }
         }
-        if (idx < 0) {
+        if (localSlot < 0) {
             return 0;
         }
-        if ((D_001D5F30_sda != 0 && D_001D5F30_sda->hF0[idx] == 5) || D_001A5CD0.b169 != 0
-            || D_001A5CD0.w2EC != 0 || (D_001D5F30_sda != 0 && D_001D5F30_sda->hF0[0] >= 7)) {
-            D_001DC204_sda->f284 = 0x2C;
+        if ((D_001D5F30_sda != 0 && D_001D5F30_sda->slotStates[localSlot] == 5) || D_001A5CD0.hostChanged != 0
+            || D_001A5CD0.leaveFlag != 0 || (D_001D5F30_sda != 0 && D_001D5F30_sda->slotStates[0] >= 7)) {
+            D_001DC204_sda->nextScreen = 0x2C;
             return 1;
         }
     }
-    if (a1 == 7) {
-        D_001DC204_sda->f284 = 0x2C;
+    if (event == 7) {
+        D_001DC204_sda->nextScreen = 0x2C;
         return 1;
     }
-    return func_L39_0068AEF8(a0, a1) != 0;
+    return func_L39_0068AEF8(screen, event) != 0;
 }
 /* localdecomp:end func_L39_006A03B0 */

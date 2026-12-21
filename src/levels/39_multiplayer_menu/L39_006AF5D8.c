@@ -27,12 +27,12 @@ extern G_006AF570 *D_L39_0024D760;
 /* localdecomp:start func_L39_006AF5D8 */
 typedef struct {
     u8 pad0[0xD8];
-    void (*fD8)(void *, f32, f32);
-} VT_006AF5D8;
+    void (*setScroll)(void *, f32, f32);
+} LicenseWidgetMethods;
 typedef struct {
     u8 pad0[0x60];
-    VT_006AF5D8 *vt;
-} OBJ_006AF5D8;
+    LicenseWidgetMethods *methods;
+} LicenseWidget;
 extern s32 func_L39_0068AEF8(void *, s32);
 extern s32 func_L39_00688340(s32, s32, s32);
 extern void func_L39_006AF7D0(void *);
@@ -40,55 +40,57 @@ extern void func_L39_006AF7A8(void *);
 extern u8 D_001A5D44 __attribute__((section(".data")));
 typedef struct {
     char _p0[0x284];
-    s32 f284;
-} G_006AF5D8;
+    s32 nextScreen;
+} LicenseMenuStack;
 __asm__(".extern D_L39_00247914, 16");
-extern G_006AF5D8 *D_L39_00247914;
+extern LicenseMenuStack *D_L39_00247914;
 __asm__(".extern D_001DD524_sda, 4");
 extern f32 D_001DD524_sda;
 
-s32 func_L39_006AF5D8(u8 *self, s32 msg) {
-    OBJ_006AF5D8 *obj;
-    f32 lim;
+/* mp_license_input: (screen, event) Scroll the agreement, record acceptance and continue to
+ * announcements, or decline and end the session. Return 1 for a handled event, 0 otherwise. */
+s32 func_L39_006AF5D8(u8 *screen, s32 event) {
+    LicenseWidget *widget;
+    f32 scrollLimit;
 
-    if (func_L39_0068AEF8(self, msg) != 0) {
+    if (func_L39_0068AEF8(screen, event) != 0) {
         return 1;
     }
-    if (msg == 8) {
+    if (event == 8) {
         func_L39_00688340(4, 0, 0);
         D_L39_0024D760->f30->f2C = 1;
         D_001A5D44 = 1;
-        D_L39_00247914->f284 = 2;
+        D_L39_00247914->nextScreen = 2;
         return 1;
-    } else if (msg == 6) {
+    } else if (event == 6) {
         func_L39_00688340(0x17, 0, 0);
-        func_L39_006AF7D0(self);
-        func_L39_006AF7A8(self);
-        D_L39_00247914->f284 = 0x2C;
+        func_L39_006AF7D0(screen);
+        func_L39_006AF7A8(screen);
+        D_L39_00247914->nextScreen = 0x2C;
         return 1;
-    } else if (msg == 1 || msg == 14) {
-        *(f32 *)(self + 0x2A8) += 0.03f;
-        if (*(f32 *)(self + 0x2A8) > 0.0f) {
-            *(f32 *)(self + 0x2A8) = 0.0f;
+    } else if (event == 1 || event == 14) {
+        *(f32 *)(screen + 0x2A8) += 0.03f;
+        if (*(f32 *)(screen + 0x2A8) > 0.0f) {
+            *(f32 *)(screen + 0x2A8) = 0.0f;
         }
-        obj = *(OBJ_006AF5D8 **)(self + 0x114);
-        obj->vt->fD8(obj, 0.0f, *(f32 *)(self + 0x2A8));
+        widget = *(LicenseWidget **)(screen + 0x114);
+        widget->methods->setScroll(widget, 0.0f, *(f32 *)(screen + 0x2A8));
         return 1;
-    } else if (msg == 2 || msg == 15) {
-        if (*(f32 *)(self + 0x2A8) < -50.0f) {
-            *(f32 *)(self + 0x2A8) = -50.0f;
+    } else if (event == 2 || event == 15) {
+        if (*(f32 *)(screen + 0x2A8) < -50.0f) {
+            *(f32 *)(screen + 0x2A8) = -50.0f;
         } else {
-            lim = D_001DD524_sda;
-            *(f32 *)(self + 0x2A8) -= 0.03f;
-            if (*(f32 *)(self + 0x2A8) < lim) {
-                *(f32 *)(self + 0x2A8) = lim;
+            scrollLimit = D_001DD524_sda;
+            *(f32 *)(screen + 0x2A8) -= 0.03f;
+            if (*(f32 *)(screen + 0x2A8) < scrollLimit) {
+                *(f32 *)(screen + 0x2A8) = scrollLimit;
             }
-            obj = *(OBJ_006AF5D8 **)(self + 0x114);
-            obj->vt->fD8(obj, 0.0f, *(f32 *)(self + 0x2A8));
+            widget = *(LicenseWidget **)(screen + 0x114);
+            widget->methods->setScroll(widget, 0.0f, *(f32 *)(screen + 0x2A8));
         }
         return 1;
     } else {
-        if (msg == 5) {
+        if (event == 5) {
             return 1;
         }
         return 0;

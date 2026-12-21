@@ -6,22 +6,24 @@ extern s32 func_L39_00506198(void);
 extern s32 func_L39_005061B8(void);
 extern s32 func_11C090(s32);
 extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
-s32 func_L39_00500A90(void *self, s32 a1, s32 a2, long a3) {
-    void *p = ((void **)self)[3];
-    s32 r = 0;
-    if (a1 == 2) {
-        if (a3 == 3) {
-            r = func_L39_00500C78(p, func_L39_00506198(), 1);
-            if (r == 0) {
+/* dir_ctrl: Control call of the directory lookup: command 2 adds directories. With argument type 3 (default) it adds the default certificate directory and then the one from the environment; otherwise it adds the directory given.
+ * Parameters: self the lookup, a1 the command, a2 the string argument, a3 the type. Returns 1 on success, 0 on failure. */
+s32 func_L39_00500A90(void *self, s32 cmd, s32 argp, long argl) {
+    void *ctx = ((void **)self)[3];
+    s32 ret = 0;
+    if (cmd == 2) {
+        if (argl == 3) {
+            ret = func_L39_00500C78(ctx, func_L39_00506198(), 1);
+            if (ret == 0) {
                 func_L39_004BC6C8(0xB, 0xD7, 0x9C, 0, 0);
             } else {
-                r = func_L39_00500C78(p, func_11C090(func_L39_005061B8()), 1);
+                ret = func_L39_00500C78(ctx, func_11C090(func_L39_005061B8()), 1);
             }
         } else {
-            r = func_L39_00500C78(p, a2, a3);
+            ret = func_L39_00500C78(ctx, argp, argl);
         }
     }
-    return r;
+    return ret;
 }
 /* localdecomp:end func_L39_00500A90 */
 
@@ -30,13 +32,15 @@ extern void *func_L39_004BEED8(s32 size);
 extern s32 func_L39_004DB110(void);
 extern void func_L39_004BEF28(void *p);
 typedef struct S_00500B50 { s32 a0, a4, a8, aC, a10; } S_00500B50;
+/* new_dir: Creates the state of the directory lookup: a 0x14-byte record with a text buffer and an empty directory list, stored at +0xC of the lookup. Returns 1, or 0 when out of memory.
+ * Parameter self is the lookup. */
 s32 func_L39_00500B50(void *self) {
-    S_00500B50 *p = func_L39_004BEED8(0x14);
-    if (p == 0) return 0;
-    p->a0 = func_L39_004DB110();
-    if (p->a0 == 0) { func_L39_004BEF28(p); return 0; }
-    p->a4 = 0; p->a8 = 0; p->aC = 0; p->a10 = 0;
-    ((s32 *)self)[3] = (s32)p;
+    S_00500B50 *ctx = func_L39_004BEED8(0x14);
+    if (ctx == 0) return 0;
+    ctx->a0 = func_L39_004DB110();
+    if (ctx->a0 == 0) { func_L39_004BEF28(ctx); return 0; }
+    ctx->a4 = 0; ctx->a8 = 0; ctx->aC = 0; ctx->a10 = 0;
+    ((s32 *)self)[3] = (s32)ctx;
     return 1;
 }
 /* localdecomp:end func_L39_00500B50 */
@@ -51,25 +55,27 @@ typedef struct L_00500BC8 {
 struct S_004DB110_00500EC8;
 extern void func_L39_004DB168(struct S_004DB110_00500EC8 *);
 
+/* free_dir: Frees the directory lookup state: every directory name, the name and flag arrays, the text buffer and the record.
+ * Parameter self is the lookup. */
 void func_L39_00500BC8(void *self) {
-    L_00500BC8 *list = ((L_00500BC8 **)self)[3];
+    L_00500BC8 *ctx = ((L_00500BC8 **)self)[3];
     s32 i;
 
-    for (i = 0; i < list->count; i++) {
-        if (list->names[i] != 0) {
-            func_L39_004BEF28(list->names[i]);
+    for (i = 0; i < ctx->count; i++) {
+        if (ctx->names[i] != 0) {
+            func_L39_004BEF28(ctx->names[i]);
         }
     }
-    if (list->names != 0) {
-        func_L39_004BEF28(list->names);
+    if (ctx->names != 0) {
+        func_L39_004BEF28(ctx->names);
     }
-    if (list->values != 0) {
-        func_L39_004BEF28(list->values);
+    if (ctx->values != 0) {
+        func_L39_004BEF28(ctx->values);
     }
-    if (list->f0 != 0) {
-        func_L39_004DB168(list->f0);
+    if (ctx->f0 != 0) {
+        func_L39_004DB168(ctx->f0);
     }
-    func_L39_004BEF28(list);
+    func_L39_004BEF28(ctx);
 }
 /* localdecomp:end func_L39_00500BC8 */
 
@@ -88,13 +94,15 @@ typedef struct S_00500C78 {
     s32 *values;
     s32 capacity;
 } S_00500C78;
-s32 func_L39_00500C78(void *p0, s32 a1, s32 value) {
-    S_00500C78 *self = p0;
-    char *str = (char *)a1;
-    char *cur;
-    char *tok;
-    char *start;
-    s32 len;
+/* add_cert_dir: Adds the directories in a colon separated list (skipping empty parts and ones already present), each with the file type it is for. The arrays grow by 10 entries at a time.
+ * Parameters: p0 the directory state, a1 the list string, value the file type. Returns 1 on success, 0 on failure. */
+s32 func_L39_00500C78(void *ctx, s32 dir, s32 type) {
+    S_00500C78 *ctx_state = ctx;
+    char *str = (char *)dir;
+    char *ptr;
+    char *token_start;
+    char *name;
+    s32 name_len;
     s32 i;
     char **names;
     s32 *values;
@@ -102,53 +110,53 @@ s32 func_L39_00500C78(void *p0, s32 a1, s32 value) {
     if (str == 0 || func_120884(str) == 0) {
         return 0;
     }
-    cur = str;
-    tok = cur;
+    ptr = str;
+    token_start = ptr;
     for (;;) {
         goto test;
     adv:
-        cur++;
+        ptr++;
     test:
-        if (*cur != ':' && *cur != 0) {
+        if (*ptr != ':' && *ptr != 0) {
             goto adv;
         }
-        start = tok;
-        len = cur - start;
-        tok = cur + 1;
-        if (len == 0) {
+        name = token_start;
+        name_len = ptr - name;
+        token_start = ptr + 1;
+        if (name_len == 0) {
             continue;
         }
-        for (i = 0; i < self->count; i++) {
-            func_120B70(self->names[i], start, len);
+        for (i = 0; i < ctx_state->count; i++) {
+            func_120B70(ctx_state->names[i], name, name_len);
         }
-        if (self->capacity < self->count + 1) {
-            self->capacity += 10;
-            names = func_L39_004BEED8(self->capacity * 4);
-            values = func_L39_004BEED8(self->capacity * 4);
+        if (ctx_state->capacity < ctx_state->count + 1) {
+            ctx_state->capacity += 10;
+            names = func_L39_004BEED8(ctx_state->capacity * 4);
+            values = func_L39_004BEED8(ctx_state->capacity * 4);
             if (names == 0 || values == 0) {
                 func_L39_004BC6C8(0xB, 0xD5, 0x21, 0, 0);
                 return 0;
             }
-            func_11D380(names, self->names, (self->capacity - 10) * 4);
-            func_11D380(values, self->values, (self->capacity - 10) * 4);
-            if (self->names != 0) {
-                func_L39_004BEF28(self->names);
+            func_11D380(names, ctx_state->names, (ctx_state->capacity - 10) * 4);
+            func_11D380(values, ctx_state->values, (ctx_state->capacity - 10) * 4);
+            if (ctx_state->names != 0) {
+                func_L39_004BEF28(ctx_state->names);
             }
-            if (self->values != 0) {
-                func_L39_004BEF28(self->values);
+            if (ctx_state->values != 0) {
+                func_L39_004BEF28(ctx_state->values);
             }
-            self->names = names;
-            self->values = values;
+            ctx_state->names = names;
+            ctx_state->values = values;
         }
-        self->values[self->count] = value;
-        self->names[self->count] = func_L39_004BEED8(len + 1);
-        if (self->names[self->count] == 0) {
+        ctx_state->values[ctx_state->count] = type;
+        ctx_state->names[ctx_state->count] = func_L39_004BEED8(name_len + 1);
+        if (ctx_state->names[ctx_state->count] == 0) {
             return 0;
         }
-        func_120D28(self->names[self->count], start, len);
-        self->names[self->count][len] = 0;
-        self->count++;
-        if (*cur == 0) {
+        func_120D28(ctx_state->names[ctx_state->count], name, name_len);
+        ctx_state->names[ctx_state->count][name_len] = 0;
+        ctx_state->count++;
+        if (*ptr == 0) {
             break;
         }
         goto adv;
@@ -207,53 +215,55 @@ extern long func_L39_004F1800(void *);
 extern s32 func_L39_00501200(S_00500EC8 *, char *, s32);
 extern s32 func_L39_004BECC0(s32, s32, char *, s32);
 extern s32 *func_L39_004BCDE0(s32, C_00500EC8 *);
-s32 func_L39_00500EC8(S_00500EC8 *self, s32 mode, void *arg, s32 *out) {
+/* get_cert_by_subject: Looks up a certificate or CRL by subject name in the lookup directories: it builds the hashed file names "<hash>.<n>" for each directory, loads each existing file, and then searches the store for the subject.
+ * Parameters: self the lookup, mode the object type (1 certificate, 2 CRL), arg the subject name, out receives the found object (two words). Returns 1 when found, else 0. */
+s32 func_L39_00500EC8(S_00500EC8 *self, s32 type, void *name, s32 *ret_obj) {
     A_00500EC8 a;
     char st[0x70];
     C_00500EC8 c;
     s32 result;
-    long id;
-    S_004DB110_00500EC8 *ctx;
-    L_00500EC8 *list;
+    long hash;
+    S_004DB110_00500EC8 *buf_state;
+    L_00500EC8 *dirs;
     s32 i;
     s32 j;
     s32 *r;
 
-    ctx = 0;
+    buf_state = 0;
     result = 0;
-    if (arg == 0) {
+    if (name == 0) {
         return 0;
     }
-    c.mode = mode;
-    if (mode == 1) {
-        a.unk30 = arg;
+    c.mode = type;
+    if (type == 1) {
+        a.unk30 = name;
         a.unk4 = a.unk1C;
         c.arg = &a;
-    } else if (mode != 2) {
+    } else if (type != 2) {
         func_L39_004BC6C8(0xB, 0xD8, 0xA5, 0, 0);
         goto end;
     }
-    ctx = (S_004DB110_00500EC8 *)func_L39_004DB110();
-    if (ctx == 0) {
+    buf_state = (S_004DB110_00500EC8 *)func_L39_004DB110();
+    if (buf_state == 0) {
         func_L39_004BC6C8(0xB, 0xD8, 0x807, 0, 0);
         goto end;
     }
-    list = self->list;
-    id = func_L39_004F1800(arg);
-    for (i = 0; i < list->count; i++) {
-        if (func_L39_004DB1C0(ctx, func_120884(list->names[i]) + 0x11) == 0) {
+    dirs = self->list;
+    hash = func_L39_004F1800(name);
+    for (i = 0; i < dirs->count; i++) {
+        if (func_L39_004DB1C0(buf_state, func_120884(dirs->names[i]) + 0x11) == 0) {
             func_L39_004BC6C8(0xB, 0xD8, 0x21, 0, 0);
             goto end;
         }
         j = 0;
         for (;;) {
-            func_120048(ctx->buf, D_L39_004794A8, list->names[i], id, D_L39_004794A0, j);
+            func_120048(buf_state->buf, D_L39_004794A8, dirs->names[i], hash, D_L39_004794A0, j);
             j++;
-            if (func_126A58(ctx->buf, st) < 0) {
+            if (func_126A58(buf_state->buf, st) < 0) {
                 break;
             }
-            if (mode == 1) {
-                if (func_L39_00501200(self, ctx->buf, list->values[i]) == 0) {
+            if (type == 1) {
+                if (func_L39_00501200(self, buf_state->buf, dirs->values[i]) == 0) {
                     break;
                 }
             }
@@ -263,14 +273,14 @@ s32 func_L39_00500EC8(S_00500EC8 *self, s32 mode, void *arg, s32 *out) {
         func_L39_004BECC0(6, 0xB, D_L39_004794B8, 0x138);
         if (r != 0) {
             result = 1;
-            out[0] = r[0];
-            out[1] = r[1];
+            ret_obj[0] = r[0];
+            ret_obj[1] = r[1];
             goto end;
         }
     }
 end:
-    if (ctx != 0) {
-        func_L39_004DB168(ctx);
+    if (buf_state != 0) {
+        func_L39_004DB168(buf_state);
     }
     return result;
 }

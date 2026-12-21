@@ -34,6 +34,10 @@ s32 func_L39_00688340(s32, s32, s32);
 extern S_00683550 *func_L39_0067EE40(void *, void *);
 
 /* localdecomp:start func_L39_00683180 */
+/*
+ * mp_slider_forget_elements: Class method of the slider widget class (vtable D_L39_0047BC68:
+ * minimum +0x78, maximum +0x7C, value +0x80, step +0x84): forgets the five elements (ids -1).
+ */
 typedef struct S_00683180 {
     u8 pad0[0x64];
     s32 f64;
@@ -43,37 +47,43 @@ typedef struct S_00683180 {
     s32 f74;
 } S_00683180;
 
-void func_L39_00683180(S_00683180 *arg0) {
-    arg0->f6C = -1;
-    arg0->f70 = -1;
-    arg0->f74 = -1;
-    arg0->f64 = -1;
-    arg0->f68 = -1;
+void func_L39_00683180(S_00683180 *self) {
+    self->f6C = -1;
+    self->f70 = -1;
+    self->f74 = -1;
+    self->f64 = -1;
+    self->f68 = -1;
 }
 /* localdecomp:end func_L39_00683180 */
 
 /* localdecomp:start func_L39_006831A0 */
+/*
+ * mp_slider_input: Class method of the slider widget class (vtable D_L39_0047BC68: minimum
+ * +0x78, maximum +0x7C, value +0x80, step +0x84): handles a menu event. Right (4) or Cross (7)
+ * adds the step to the value, Left (3) subtracts it, each with the move sound (3). The value is
+ * then clamped to the minimum and maximum. Returns 1 when the event was used.
+ */
 s32 func_L39_00688340(s32, s32, s32);
 
-s32 func_L39_006831A0(void *arg0, s32 arg1) {
-    s32 r = 0;
-    s32 cur;
+s32 func_L39_006831A0(void *self, s32 event) {
+    s32 used = 0;
+    s32 value;
 
-    if (arg1 == 4 || arg1 == 7) {
-        r = 1;
-        *(s32 *)((u8 *)arg0 + 0x80) += *(s32 *)((u8 *)arg0 + 0x84);
+    if (event == 4 || event == 7) {
+        used = 1;
+        *(s32 *)((u8 *)self + 0x80) += *(s32 *)((u8 *)self + 0x84);
         func_L39_00688340(3, 0, 0);
-    } else if (arg1 == 3) {
-        r = 1;
-        *(s32 *)((u8 *)arg0 + 0x80) -= *(s32 *)((u8 *)arg0 + 0x84);
+    } else if (event == 3) {
+        used = 1;
+        *(s32 *)((u8 *)self + 0x80) -= *(s32 *)((u8 *)self + 0x84);
         func_L39_00688340(3, 0, 0);
     }
-    cur = *(s32 *)((u8 *)arg0 + 0x80);
-    if (*(s32 *)((u8 *)arg0 + 0x7C) < cur) {
-        *(s32 *)((u8 *)arg0 + 0x80) = *(s32 *)((u8 *)arg0 + 0x7C);
-    } else if (cur < *(s32 *)((u8 *)arg0 + 0x78)) {
-        *(s32 *)((u8 *)arg0 + 0x80) = *(s32 *)((u8 *)arg0 + 0x78);
+    value = *(s32 *)((u8 *)self + 0x80);
+    if (*(s32 *)((u8 *)self + 0x7C) < value) {
+        *(s32 *)((u8 *)self + 0x80) = *(s32 *)((u8 *)self + 0x7C);
+    } else if (value < *(s32 *)((u8 *)self + 0x78)) {
+        *(s32 *)((u8 *)self + 0x80) = *(s32 *)((u8 *)self + 0x78);
     }
-    return r;
+    return used;
 }
 /* localdecomp:end func_L39_006831A0 */

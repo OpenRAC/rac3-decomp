@@ -42,31 +42,35 @@ extern s32 func_L39_004ECAB8(u8 *);
 extern s32 func_L39_004ECAD8(s32, s32, s32);
 extern s32 func_L39_004ECB48(s32 *);
 
+/* ssl_read_clock: Read the console clock and convert the packed calendar to seconds from the
+ * epoch. Return -1 on a clock error. */
 s32 func_L39_004ECA10(void) {
-    u8 buf[8];
-    s32 v[7];
+    u8 bcd[8];
+    s32 calendar[7];
 
-    if (func_139328(buf) == 0 || buf[0] != 0) {
+    if (func_139328(bcd) == 0 || bcd[0] != 0) {
         return -1;
     }
     do {
-        v[5] = func_L39_004ECAB8(buf + 7) + 100;
-        v[4] = func_L39_004ECAB8(buf + 6) - 1;
-        v[3] = func_L39_004ECAB8(buf + 5);
+        /* The clock gives a two-digit year relative to 2000. The calendar uses 1900. */
+        calendar[5] = func_L39_004ECAB8(bcd + 7) + 100;
+        calendar[4] = func_L39_004ECAB8(bcd + 6) - 1;
+        calendar[3] = func_L39_004ECAB8(bcd + 5);
     } while (0);
-    do { v[2] = func_L39_004ECAB8(buf + 3); } while (0);
-    do { v[1] = func_L39_004ECAB8(buf + 2); } while (0);
-    v[0] = func_L39_004ECAB8(buf + 1);
-    v[6] = func_L39_004ECAD8(v[5] + 0x76C, v[4], v[3]);
-    return func_L39_004ECB48(v);
+    do { calendar[2] = func_L39_004ECAB8(bcd + 3); } while (0);
+    do { calendar[1] = func_L39_004ECAB8(bcd + 2); } while (0);
+    calendar[0] = func_L39_004ECAB8(bcd + 1);
+    calendar[6] = func_L39_004ECAD8(calendar[5] + 0x76C, calendar[4], calendar[3]);
+    return func_L39_004ECB48(calendar);
 }
 /* localdecomp:end func_L39_004ECA10 */
 
 /* localdecomp:start func_L39_004ECAB8 */
-s32 func_L39_004ECAB8(u8 *arg0) {
-    u8 temp_v1;
+/* bcd_to_decimal: Return the decimal value of the two packed digits at byte. */
+s32 func_L39_004ECAB8(u8 *byte) {
+    u8 packed;
 
-    temp_v1 = *arg0;
-    return ((temp_v1 >> 4) * 0xA) + (temp_v1 & 0xF);
+    packed = *byte;
+    return ((packed >> 4) * 0xA) + (packed & 0xF);
 }
 /* localdecomp:end func_L39_004ECAB8 */

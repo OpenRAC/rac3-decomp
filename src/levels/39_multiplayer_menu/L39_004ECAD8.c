@@ -9,6 +9,8 @@ extern s32 func_L39_004ECAD8(s32, s32, s32);
 /* localdecomp:start func_L39_004ECAD8 */
 extern const u16 D_L39_00477878[][13];
 
+/* calendar_day_of_year: Return the one-based day of year for the zero-based month and supplied
+ * day, accounting for leap years. */
 s32 func_L39_004ECAD8(s32 year, s32 month, s32 day) {
     return D_L39_00477878[(year % 4 == 0 && (year % 100 != 0 || year % 400 == 0))][month] + day;
 }
@@ -20,20 +22,22 @@ extern const u16 D_L39_00477878[][13];
 
 typedef struct {
     s32 tm_sec, tm_min, tm_hour, tm_mday, tm_mon, tm_year, tm_yday, tm_isdst;
-} S_004ECB48;
+} CalendarEpochSecondsView_004ECB48;
 
 extern long func_L39_004ECC60(s32, s32, s32, s32, s32, void *);
 
-long func_L39_004ECB48(s32 *arg) {
-    S_004ECB48 *tp = (S_004ECB48 *)arg;
-    S_004ECB48 tm;
-    long t0;
-    s32 sec = tp->tm_sec;
-    s32 min = tp->tm_min;
-    s32 hour = tp->tm_hour;
-    s32 mday = tp->tm_mday;
-    s32 mon = tp->tm_mon;
-    s32 year_requested = tp->tm_year;
+/* calendar_epoch_seconds: Normalize the month and clamp seconds in the supplied calendar. Return
+ * seconds relative to January 1, 1970. */
+long func_L39_004ECB48(s32 *calendar) {
+    CalendarEpochSecondsView_004ECB48 *input = (CalendarEpochSecondsView_004ECB48 *)calendar;
+    CalendarEpochSecondsView_004ECB48 epoch;
+    long elapsed;
+    s32 sec = input->tm_sec;
+    s32 min = input->tm_min;
+    s32 hour = input->tm_hour;
+    s32 mday = input->tm_mday;
+    s32 mon = input->tm_mon;
+    s32 year_requested = input->tm_year;
     s32 mon_remainder = mon % 12;
     s32 negative_mon_remainder = mon_remainder < 0;
     s32 mon_years = mon / 12 - negative_mon_remainder;
@@ -46,10 +50,10 @@ long func_L39_004ECB48(s32 *arg) {
     if (59 < sec)
         sec = 59;
 
-    tm.tm_year = 70;
-    tm.tm_yday = tm.tm_hour = tm.tm_min = tm.tm_sec = 0;
-    t0 = func_L39_004ECC60(year, yday, hour, min, sec, &tm);
-    return t0;
+    epoch.tm_year = 70;
+    epoch.tm_yday = epoch.tm_hour = epoch.tm_min = epoch.tm_sec = 0;
+    elapsed = func_L39_004ECC60(year, yday, hour, min, sec, &epoch);
+    return elapsed;
 }
 /* localdecomp:end func_L39_004ECB48 */
 
@@ -57,24 +61,26 @@ long func_L39_004ECB48(s32 *arg) {
 /* from glibc's mktime.c ydhms_tm_diff */
 typedef struct {
     s32 sec, min, hour, mday, mon, year, yday;
-} S_004ECC60;
+} CalendarSecondsDifferenceView_004ECC60;
 
-long func_L39_004ECC60(s32 year, s32 yday, s32 hour, s32 min, s32 sec, void *arg) {
-    S_004ECC60 *tp = arg;
+/* calendar_seconds_difference: Return the difference in seconds between year, yday, hour, min,
+ * sec and base, including leap days. Return 1 if base is null. */
+long func_L39_004ECC60(s32 year, s32 yday, s32 hour, s32 min, s32 sec, void *base) {
+    CalendarSecondsDifferenceView_004ECC60 *reference = base;
 
-    if (!tp) {
+    if (!reference) {
         return 1;
     } else {
-        s32 a4 = (year >> 2) + (1900 >> 2) - !(year & 3);
-        s32 b4 = (tp->year >> 2) + (1900 >> 2) - !(tp->year & 3);
-        s32 a100 = a4 / 25 - (a4 % 25 < 0);
-        s32 b100 = b4 / 25 - (b4 % 25 < 0);
-        s32 a400 = a100 >> 2;
-        s32 b400 = b100 >> 2;
-        s32 intervening_leap_days = (a4 - b4) - (a100 - b100) + (a400 - b400);
-        long years = year - (long)tp->year;
-        long days = 365 * years + intervening_leap_days + (yday - tp->yday);
-        return 60 * (60 * (24 * days + (hour - tp->hour)) + (min - tp->min)) + (sec - tp->sec);
+        s32 target_quads = (year >> 2) + (1900 >> 2) - !(year & 3);
+        s32 base_quads = (reference->year >> 2) + (1900 >> 2) - !(reference->year & 3);
+        s32 target_centuries = target_quads / 25 - (target_quads % 25 < 0);
+        s32 base_centuries = base_quads / 25 - (base_quads % 25 < 0);
+        s32 target_cycles = target_centuries >> 2;
+        s32 base_cycles = base_centuries >> 2;
+        s32 intervening_leap_days = (target_quads - base_quads) - (target_centuries - base_centuries) + (target_cycles - base_cycles);
+        long years = year - (long)reference->year;
+        long days = 365 * years + intervening_leap_days + (yday - reference->yday);
+        return 60 * (60 * (24 * days + (hour - reference->hour)) + (min - reference->min)) + (sec - reference->sec);
     }
 }
 /* localdecomp:end func_L39_004ECC60 */
@@ -82,10 +88,12 @@ long func_L39_004ECC60(s32 year, s32 yday, s32 hour, s32 min, s32 sec, void *arg
 /* localdecomp:start func_L39_004ECD80 */
 extern u8 D_L39_004788B0[];
 
-s32 func_L39_004ECD80(u8 *a0) {
+/* des_check_key_parity: Return 1 if all eight bytes of key have the required odd parity,
+ * otherwise zero. */
+s32 func_L39_004ECD80(u8 *key) {
     u32 i;
     for (i = 0; i < 8; i++) {
-        if (a0[i] != D_L39_004788B0[a0[i]]) {
+        if (key[i] != D_L39_004788B0[key[i]]) {
             return 0;
         }
     }
@@ -98,11 +106,13 @@ extern s32 func_0011D2EC(void *, void *, s32);
 extern u8 D_L39_0046D430[];
 
 /* OpenSSL's des_is_weak_key: memcmp against the 16 weak keys */
-s32 func_L39_004ECDC8(void *a0) {
+/* des_is_weak_key: Return 1 if key matches one of the 16 listed weak or semi-weak DES keys,
+ * otherwise zero. */
+s32 func_L39_004ECDC8(void *key) {
     s32 i;
-    u8 *p = D_L39_0046D430;
-    for (i = 0; i < 16; i++, p += 8) {
-        if (func_0011D2EC(p, a0, 8) == 0) {
+    u8 *entry = D_L39_0046D430;
+    for (i = 0; i < 16; i++, entry += 8) {
+        if (func_0011D2EC(entry, key, 8) == 0) {
             return 1;
         }
     }

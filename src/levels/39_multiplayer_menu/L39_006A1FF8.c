@@ -8,45 +8,49 @@ extern void func_L39_0067F168();
 extern void func_L39_0068ADC8(void *p);
 extern T *D_L39_0024D760;
 
-void func_L39_006A1FF8(void *owner) {
+/* mp_find_game_close: (screen) Clear the game list flag before popping the GUI slot and closing
+ * the screen. */
+void func_L39_006A1FF8(void *screen) {
     D_L39_0024D760->f70[0x10] = 0;
     func_L39_0067F168();
-    func_L39_0068ADC8(owner);
+    func_L39_0068ADC8(screen);
 }
 /* localdecomp:end func_L39_006A1FF8 */
 
 /* localdecomp:start func_L39_006A2038 */
-typedef struct O_006A2038 O_006A2038;
+typedef struct FindGameWidget FindGameWidget;
 typedef struct {
     u8 pad0[0x1C];
-    s32 (*f1C)(O_006A2038 *, s32, s32);
+    s32 (*setState)(FindGameWidget *, s32, s32);
     u8 pad20[0xB4 - 0x20];
-    void (*fB4)(O_006A2038 *);
-    void (*fB8)(O_006A2038 *, s32);
-} V_006A2038;
-struct O_006A2038 { u8 pad[0x60]; V_006A2038 *vt; };
+    void (*clearText)(FindGameWidget *);
+    void (*setEditText)(FindGameWidget *, s32);
+} FindGameWidgetMethods;
+struct FindGameWidget { u8 pad[0x60]; FindGameWidgetMethods *methods; };
 typedef struct {
     u8 pad0[0x110];
-    O_006A2038 *f110[13];
+    FindGameWidget *items[13];
     u8 pad144[0x2B4 - 0x144];
-    s32 f2B4;
-} S_006A2038;
+    s32 skill;
+} FindGameScreen;
 extern s32 func_00381FF0(s32);
 
-void func_L39_006A2038(S_006A2038 *arg0) {
+/* mp_find_game_show_skill: (screen) Light the first zero to four markers according to the
+ * selected skill threshold. */
+void func_L39_006A2038(FindGameScreen *screen) {
     s32 i;
-    if (arg0->f2B4 > 0) {
-        arg0->f110[3]->vt->fB4(arg0->f110[3]);
+    if (screen->skill > 0) {
+        screen->items[3]->methods->clearText(screen->items[3]);
     } else {
-        arg0->f110[3]->vt->fB8(arg0->f110[3], func_00381FF0(0xFBF));
+        screen->items[3]->methods->setEditText(screen->items[3], func_00381FF0(0xFBF));
     }
     for (i = 0; i < 4; i++) {
-        if (arg0->f2B4 < i + 1) {
-            O_006A2038 *o = arg0->f110[i + 9];
-            o->vt->f1C(o, 0, 0);
+        if (screen->skill < i + 1) {
+            FindGameWidget *widget = screen->items[i + 9];
+            widget->methods->setState(widget, 0, 0);
         } else {
-            O_006A2038 *o = arg0->f110[i + 9];
-            o->vt->f1C(o, 1, 0);
+            FindGameWidget *widget = screen->items[i + 9];
+            widget->methods->setState(widget, 1, 0);
         }
     }
 }
@@ -54,23 +58,25 @@ void func_L39_006A2038(S_006A2038 *arg0) {
 
 /* localdecomp:start func_L39_006A2138 */
 void func_L39_006CC8F0(void *, s32, s32, s32);
-void func_L39_006A2138(u8 *arg0, long arg1, s32 arg2) {
-    void *p;
-    if (arg1 == 0) {
-        p = arg0 + 0x10C4;
-        *(void **)(arg0 + 0x1640) = p;
-        *(s32 *)(arg0 + 0x2AC) = arg2;
-        func_L39_006CC8F0(p, 0xD, 2, arg2);
-    } else if (arg1 == 1) {
-        p = arg0 + 0x1298;
-        *(void **)(arg0 + 0x1640) = p;
-        *(s32 *)(arg0 + 0x2AC) = arg2;
-        func_L39_006CC8F0(p, 0xD, 2, arg2);
-    } else if (arg1 == 2) {
-        p = arg0 + 0x146C;
-        *(void **)(arg0 + 0x1640) = p;
-        *(s32 *)(arg0 + 0x2AC) = arg2;
-        func_L39_006CC8F0(p, 0xD, 2, arg2);
+/* mp_find_game_select_filters: (screen, preset, location) Switch between the three saved
+ * filters and seed field 13 with the city or clan id. */
+void func_L39_006A2138(u8 *screen, long preset, s32 location) {
+    void *filters;
+    if (preset == 0) {
+        filters = screen + 0x10C4;
+        *(void **)(screen + 0x1640) = filters;
+        *(s32 *)(screen + 0x2AC) = location;
+        func_L39_006CC8F0(filters, 0xD, 2, location);
+    } else if (preset == 1) {
+        filters = screen + 0x1298;
+        *(void **)(screen + 0x1640) = filters;
+        *(s32 *)(screen + 0x2AC) = location;
+        func_L39_006CC8F0(filters, 0xD, 2, location);
+    } else if (preset == 2) {
+        filters = screen + 0x146C;
+        *(void **)(screen + 0x1640) = filters;
+        *(s32 *)(screen + 0x2AC) = location;
+        func_L39_006CC8F0(filters, 0xD, 2, location);
     }
 }
 /* localdecomp:end func_L39_006A2138 */

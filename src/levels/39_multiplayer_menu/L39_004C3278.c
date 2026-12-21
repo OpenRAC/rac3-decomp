@@ -9,6 +9,8 @@ s32 func_L39_004DB660();
 s32 func_L39_004E4F28(s32);
 void *func_L39_004E9D70(s32);
 
+/* ssl_library_init: Register algorithms, certificate methods and random services for the SSL
+ * library. Return 1. */
 s32 func_L39_004C3278(void) {
     func_L39_004C4EF8();
     func_L39_004C32C8();

@@ -24,6 +24,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import progress  # noqa: E402
+import symbols
 import targets  # noqa: E402
 
 
@@ -49,15 +50,11 @@ def misplaced(elf_path):
         e = ELFFile(f)
         st = e.get_section_by_name(".symtab")
         for s in st.iter_symbols() if st else []:
-            parts = s.name.split("_")
-            if parts[0] in ("func", "D", "jtbl") and len(parts) == 2 and len(parts[1]) == 8 \
-                    and s["st_shndx"] != "SHN_ABS":
-                try:
-                    a = int(parts[1], 16)
-                except ValueError:
-                    continue
-                if a != s["st_value"]:
-                    out.append((a, s["st_value"], s.name))
+            if s["st_shndx"] == "SHN_ABS":
+                continue
+            a = symbols.address(s.name)
+            if a is not None and a != s["st_value"]:
+                out.append((a, s["st_value"], s.name))
     return sorted(out)
 
 
@@ -114,11 +111,11 @@ def errors_to_functions(log, hold):
         for addr, start, body in chunks:
             if start <= n < start + body.count("\n") + 1 and "localdecomp:start" in body:
                 owner = addr
-        c = re.search(r"conflicting types for `(func_[0-9A-F]{8})'", m.group(3))
-        if owner is None and c:
-            owner = int(c.group(1)[5:], 16)
+        c = re.search(r"conflicting types for `(\w+)'", m.group(3))
+        if owner is None and c and symbols.is_function(c[1]):
+            owner = symbols.function_address(c[1])
         if owner is not None:
-            t = next((t for t in targets.TARGETS.values()
+            t = next((t for t in targets.EXECUTABLES.values()
                       if any(rel.startswith(u.src_dir + "/") for u in t.units)), None)
             found.add("func_%08X %s" % (owner, t.name if t else "?"))
     with open(hold, "a") as f:
@@ -140,7 +137,7 @@ def sizes(t, hold):
     starts = sorted((addr for _, _, addr, _ in es))
     bad = []
     for rel, (u, items) in by_file.items():
-        stem = os.path.splitext(os.path.basename(rel))[0]
+        stem = sf.object_stem(rel)
         obj = os.path.join(t.workdir(u), stem + ".o")
         if not os.path.exists(obj):
             continue
@@ -148,7 +145,7 @@ def sizes(t, hold):
             e = ELFFile(f)
             st = e.get_section_by_name(".symtab")
             text = e.get_section_by_name(".text")
-            syms = {s.name: s["st_value"] for s in st.iter_symbols() if s.name.startswith("func_")} if st else {}
+            syms = {symbols.key(s.name): s["st_value"] for s in st.iter_symbols() if symbols.is_function(s.name)} if st else {}
             tsize = text["sh_size"] if text else 0
         items.sort()
         base = items[0][0]

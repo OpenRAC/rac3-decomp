@@ -11,17 +11,19 @@ extern s32 func_003E8630(s32, s32);
 extern s32 D_001DBC5C_sda;
 typedef struct {
     u8 pad0[0x2B0];
-    s32 a, b, c, d, e, f, g;
-} S_006A0998;
-void func_L39_006A0998(S_006A0998 *a0)
+    s32 innerFrame, outerFrame, backdrop, leftEdge, border, highlight, separator;
+} ErrorDialogScreen;
+/* mp_error_dialog_frame: (screen) Allocate the frame, movable button highlight and separator
+ * line. */
+void func_L39_006A0998(ErrorDialogScreen *screen)
 {
-    func_L39_00688460(a0, &a0->b, &a0->e, &a0->c, &a0->d, &a0->a,
+    func_L39_00688460(screen, &screen->outerFrame, &screen->border, &screen->backdrop, &screen->leftEdge, &screen->innerFrame,
                       0.5f, 0.5f, 1.0f, 1.0f, 0.7f);
-    a0->f = func_L39_0067F1B0();
-    func_003E9270(a0->f, 0x332299DE, 0.5f, 0.58f, 0.25f, 0.05f, 0.004f, 0.005f);
-    func_003E8630(D_001DBC5C_sda, a0->f);
-    a0->g = func_L39_0067F1B0();
-    func_003E9138(a0->g, 0x332299DE, 0, 0.5f, 0.36f, 0.44f, 0.005f);
-    func_003E8630(D_001DBC5C_sda, a0->g);
+    screen->highlight = func_L39_0067F1B0();
+    func_003E9270(screen->highlight, 0x332299DE, 0.5f, 0.58f, 0.25f, 0.05f, 0.004f, 0.005f);
+    func_003E8630(D_001DBC5C_sda, screen->highlight);
+    screen->separator = func_L39_0067F1B0();
+    func_003E9138(screen->separator, 0x332299DE, 0, 0.5f, 0.36f, 0.44f, 0.005f);
+    func_003E8630(D_001DBC5C_sda, screen->separator);
 }
 /* localdecomp:end func_L39_006A0998 */

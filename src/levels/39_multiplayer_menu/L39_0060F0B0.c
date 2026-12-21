@@ -1,9 +1,13 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_0060F0B0 */
-void func_L39_0060F0B0(void **arg0, s32 arg1) {
-    if (arg1 >= 0) {
-        *(s32 *)((u8 *)(*arg0) + 0x41D8) = arg1;
+/*
+ * If arg1 is not negative, stores it in the word at +0x41D8 of the structure that *arg0 points
+ * to.
+ */
+void func_L39_0060F0B0(void **owner, s32 value) {
+    if (value >= 0) {
+        *(s32 *)((u8 *)(*owner) + 0x41D8) = value;
     }
 }
 /* localdecomp:end func_L39_0060F0B0 */

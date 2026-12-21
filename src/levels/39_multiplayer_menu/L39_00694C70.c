@@ -4,6 +4,11 @@
 extern void *func_00381FF0(s32);
 
 /* localdecomp:start func_L39_00694C70 */
+/*
+ * Fills the clan message widgets of the CLAN MESSAGE screen (screen 7, vtable D_L39_0047CB68):
+ * looks up the clan (func_L39_006D6E50), asks the clan operation (func_L39_006D2F18) and sets
+ * the title (func_L39_00689BD8, text 0x1328 for the heading) and the message text.
+ */
 typedef struct W_00694C70 W_00694C70;
 typedef struct {
     u8 pad0[0x1C];
@@ -45,7 +50,7 @@ extern u8 *func_L39_006D31B8(s32 *, s32, s32);
 extern s32 func_L39_006D6E50(s32, s32, s32, s32 *);
 extern int func_00120048(char *, char *, ...);
 
-void func_L39_00694C70(S_00694C70 *p)
+void func_L39_00694C70(S_00694C70 *menu)
 {
     s32 *s = D_L39_0024D760_00694C70->f38;
     s32 a;
@@ -53,35 +58,35 @@ void func_L39_00694C70(S_00694C70 *p)
     s32 st[100];
     char buf[16];
 
-    func_0038CAD0(&p->f3cc);
-    if (p->f3cc > 0) {
+    func_0038CAD0(&menu->f3cc);
+    if (menu->f3cc > 0) {
         return;
     }
     func_L39_006CEA18(s, 0);
-    p->f3cc = 750;
-    func_L39_00689BD8(p, s + 1);
+    menu->f3cc = 750;
+    func_L39_00689BD8(menu, s + 1);
     if (func_L39_006D2F18(s, &a, &b)) {
         u8 *r = func_L39_006D31B8(s, b, a);
         if (r) {
-            p->f12c->vt->text(p->f12c, (char *)(r + 0x20));
-            p->f134->vt->set(p->f134, 3, 0);
+            menu->f12c->vt->text(menu->f12c, (char *)(r + 0x20));
+            menu->f134->vt->set(menu->f134, 3, 0);
         } else {
             D_L39_0024D760_00694C70->f14 = 0;
-            p->f12c->vt->text(p->f12c, (char *)func_00381FF0(0x1328));
-            p->f134->vt->set(p->f134, 2, 0);
+            menu->f12c->vt->text(menu->f12c, (char *)func_00381FF0(0x1328));
+            menu->f134->vt->set(menu->f134, 2, 0);
         }
     } else {
-        p->f134->vt->set(p->f134, 2, 0);
-        p->f12c->vt->text(p->f12c, (char *)func_00381FF0(0x1328));
+        menu->f134->vt->set(menu->f134, 2, 0);
+        menu->f12c->vt->text(menu->f12c, (char *)func_00381FF0(0x1328));
     }
     if (func_L39_006D6E50(D_L39_0024D760_00694C70->f44, *s, 1, st)) {
         func_00120048(buf, D_L39_00247EF8, st[2], st[3]);
-        p->f124->vt->text(p->f124, buf);
+        menu->f124->vt->text(menu->f124, buf);
         func_00120048(buf, D_L39_00247EF8, st[0], st[1]);
-        p->f128->vt->text(p->f128, buf);
+        menu->f128->vt->text(menu->f128, buf);
     } else {
-        p->f124->vt->clear(p->f124);
-        p->f128->vt->clear(p->f128);
+        menu->f124->vt->clear(menu->f124);
+        menu->f128->vt->clear(menu->f128);
     }
 }
 /* localdecomp:end func_L39_00694C70 */
@@ -89,6 +94,12 @@ void func_L39_00694C70(S_00694C70 *p)
 LINKER_REMNANT("asm/levels", func_L39_00694E60);
 
 /* localdecomp:start func_L39_00694E78 */
+/*
+ * mp_clan_message_screen_init: Constructor of the CLAN MESSAGE screen (screen 7, vtable
+ * D_L39_0047CB68). Runs the menu base constructor, sets the vtable and arena and builds its
+ * items (a heading, the message text and the buttons, text 0x1010) into widgets through
+ * mp_menu_build_items.
+ */
 typedef struct {
     s32 f0;
     char pad4[0x44];
@@ -151,16 +162,16 @@ static __inline__ void text_00694E78(B_00694E78 *it, s32 name, f32 x, f32 y, f32
     }
 }
 
-void *func_L39_00694E78(u8 *p)
+void *func_L39_00694E78(u8 *menu)
 {
     A_00694E78 a;
     B_00694E78 b;
     C_00694E78 c;
     C_00694E78 *pc;
 
-    func_L39_00688388(p);
-    *(u8 **)(p + 0x60) = D_L39_0047CB68;
-    *(u8 **)(p + 0x2A4) = p + 0x2BC;
+    func_L39_00688388(menu);
+    *(u8 **)(menu + 0x60) = D_L39_0047CB68;
+    *(u8 **)(menu + 0x2A4) = menu + 0x2BC;
     label_00694E78(&a, (s32)D_L39_00247F58, 0.5f, 0.27f, 0.8f, 0.25f, 0x24);
     text_00694E78(&b, (s32)D_L39_00247F60, 0.5f, 0.635f, 0.78f, 0.41f, func_00381FF0(0x1010));
     pc = &c;
@@ -174,8 +185,8 @@ void *func_L39_00694E78(u8 *p)
     c.f54 = &b;
     c.f4C = 2;
     c.f50 = &a;
-    func_L39_00689670(p, pc);
-    return p;
+    func_L39_00689670(menu, pc);
+    return menu;
 }
 /* localdecomp:end func_L39_00694E78 */
 

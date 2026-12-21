@@ -45,6 +45,7 @@ import argparse, os, re, shlex, subprocess, sys, tempfile, importlib.util
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import symbols
 import targets  # noqa: E402
 
 
@@ -206,12 +207,12 @@ def main():
 
     tf = load("check")
     src = open(args.file).read()
-    name = args.name or next(iter(dict.fromkeys(tf.FUNC_DEF_RE.findall(src))), None)
+    name = args.name or next(iter(tf.definitions(src)), None)
     if not name:
         sys.exit("no func_XXXXXXXX definition found; pass the function name")
     if re.fullmatch(r"func_L\d\d_[0-9A-Fa-f]{8}", name):
         return setup_level(args, name, src, t, tf)
-    unit = t.unit_for(int(name[5:], 16)) if re.fullmatch(r"func_[0-9A-Fa-f]{8}", name) else None
+    unit = t.unit_for(symbols.function_address(name)) if symbols.is_function(name) else None
     asm_path = os.path.join(ROOT, unit.asm_dir if unit else t.units[0].asm_dir, name + ".s")
     if not os.path.exists(asm_path):
         sys.exit(f"{asm_path} not found (is {name} still INCLUDE_ASM?)")
@@ -232,7 +233,7 @@ def main():
     open(os.path.join(d, "prelude.c"), "w").write("\n".join(h.strip() for h in hints) + "\n")
 
     # ---- flags ----
-    flags = tf.apply_overrides(tf.flags_for(int(name[5:], 16)), args.mode, args.asm)
+    flags = tf.apply_overrides(tf.flags_for(symbols.function_address(name)), args.mode, args.asm)
     cc_flags = tf.expand(flags, args.toolchain)
     gcc = os.path.join(args.toolchain, "bin", "ee-gcc2953.exe")
     runner = [args.runner] if args.runner else []

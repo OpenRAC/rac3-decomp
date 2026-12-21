@@ -3,8 +3,8 @@
 typedef void (*FnVt_006C7F08)(void *, s32, s32);
 
 /* localdecomp:start func_L39_006C69C0 */
-typedef struct { s32 a, b, c, type; } S_006C69C0;
-extern S_006C69C0 D_L39_004B1768_006C69C0[][25];
+typedef struct { s32 statId, textId, flags, type; } StatsStatIdData;
+extern StatsStatIdData D_L39_004B1768_006C69C0[][25];
 extern char D_002497D0[];
 extern f32 D_001DDFFC_sda;
 extern f32 D_001DE000_sda;
@@ -19,44 +19,46 @@ __asm__(".extern D_001DDF58_sda, 4");
 __asm__(".extern D_001DDF10_sda, 4");
 
 void func_L39_0068A4A8(void *, s32, s32, u32, f32, f32, f32, f32);
-typedef struct O_006C69C0 O_006C69C0;
+typedef struct StatsWidget StatsWidget;
 typedef struct {
     u8 pad[0x6C];
-    void (*f6C)(O_006C69C0 *, s32, char **);
+    void (*setChoices)(StatsWidget *, s32, char **);
     u8 pad2[0x94 - 0x70];
-    void (*f94)(O_006C69C0 *, f32);
-} Vt_006C69C0;
-struct O_006C69C0 { u8 pad[0x60]; Vt_006C69C0 *vt; };
+    void (*setScale)(StatsWidget *, f32);
+} StatsWidgetMethods;
+struct StatsWidget { u8 pad[0x60]; StatsWidgetMethods *methods; };
 
-void func_L39_006C69C0(u8 *arg0, s32 idx) {
+/* mp_stats_fill_choices: (screen, tab) List up to 25 stat labels and fit the bars to 13 visible
+ * rows. A tab of -1 reuses the current category. */
+void func_L39_006C69C0(u8 *screen, s32 tab) {
     char *names[25];
     s32 count;
     s32 i;
-    s32 n;
+    s32 lastRow;
 
-    if (idx == -1) {
-        idx = *(s32 *)(arg0 + 0xD4C);
+    if (tab == -1) {
+        tab = *(s32 *)(screen + 0xD4C);
     }
     count = 0;
-    for (i = 0; i < 25 && D_L39_004B1768_006C69C0[idx][i].a != 0; i++) {
-        if (D_L39_004B1768_006C69C0[idx][i].b != 0) {
-            names[i] = (char *)func_00381FF0(D_L39_004B1768_006C69C0[idx][i].b);
+    for (i = 0; i < 25 && D_L39_004B1768_006C69C0[tab][i].statId != 0; i++) {
+        if (D_L39_004B1768_006C69C0[tab][i].textId != 0) {
+            names[i] = (char *)func_00381FF0(D_L39_004B1768_006C69C0[tab][i].textId);
         } else {
             names[i] = D_002497D0;
         }
         count++;
     }
-    (*(O_006C69C0 **)(arg0 + 0x12C))->vt->f6C(*(O_006C69C0 **)(arg0 + 0x12C), count, names);
-    if (idx == 6) {
-        (*(O_006C69C0 **)(arg0 + 0x12C))->vt->f94(*(O_006C69C0 **)(arg0 + 0x12C), D_001DDFFC_sda);
+    (*(StatsWidget **)(screen + 0x12C))->methods->setChoices(*(StatsWidget **)(screen + 0x12C), count, names);
+    if (tab == 6) {
+        (*(StatsWidget **)(screen + 0x12C))->methods->setScale(*(StatsWidget **)(screen + 0x12C), D_001DDFFC_sda);
     } else {
-        (*(O_006C69C0 **)(arg0 + 0x12C))->vt->f94(*(O_006C69C0 **)(arg0 + 0x12C), D_001DE000_sda);
+        (*(StatsWidget **)(screen + 0x12C))->methods->setScale(*(StatsWidget **)(screen + 0x12C), D_001DE000_sda);
     }
-    n = count - 1;
-    if (n >= 13) {
-        n = 12;
+    lastRow = count - 1;
+    if (lastRow >= 13) {
+        lastRow = 12;
     }
-    func_L39_0068A4A8(arg0, 0, n, 0x332299DE, D_001DDF58_sda, 0.265f, D_001DDF10_sda, D_001DDF60_sda - 0.035f);
+    func_L39_0068A4A8(screen, 0, lastRow, 0x332299DE, D_001DDF58_sda, 0.265f, D_001DDF10_sda, D_001DDF60_sda - 0.035f);
 }
 /* localdecomp:end func_L39_006C69C0 */
 
@@ -66,18 +68,18 @@ void func_L39_006C69C0(u8 *arg0, s32 idx) {
  * $v0/$v1 swapped vs retail. Tried: items pointer walk, items[i] index, it/vt/fn temps, i
  * scoped per branch, void *arg0 + local struct, `count >= i`. ee29: no match.
  * $gp floats need `.extern X, 4` hints; D_001DE008_sda array uses a size-8 hint (real size unknown). */
-typedef struct W_006C6B30 W_006C6B30;
+typedef struct StatsWidget5 StatsWidget5;
 typedef struct {
     u8 pad0[0x1C];
-    s32 (*setState)(W_006C6B30 *, s32, s32);
+    s32 (*setState)(StatsWidget5 *, s32, s32);
     u8 pad20[0x88 - 0x20];
-    void (*select)(W_006C6B30 *, s32);
+    void (*setSelection)(StatsWidget5 *, s32);
     u8 pad8C[0xB8 - 0x8C];
-    void (*setText)(W_006C6B30 *, u8 *);
-} VT_006C6B30;
-struct W_006C6B30 {
+    void (*setEditText)(StatsWidget5 *, u8 *);
+} StatsWidgetMethods4;
+struct StatsWidget5 {
     u8 pad0[0x60];
-    VT_006C6B30 *vt;
+    StatsWidgetMethods4 *methods;
 };
 
 __asm__(".extern D_001DDF3C_sda, 4");
@@ -140,82 +142,84 @@ extern void func_L39_0068A7B8(void *, s32, u32, f32, f32, f32, f32);
 
 typedef struct {
     u8 pad0[0x110];
-    W_006C6B30 *items[7]; /* 0x110 */
-    W_006C6B30 *w12C, *w130, *w134, *w138, *w13C, *w140, *w144, *w148;
+    StatsWidget5 *items[7]; /* 0x110 */
+    StatsWidget5 *statList, *statTitle, *label, *categoryTitle, *tabTitle, *rangeLabel, *scoreLabel, *rankLabel;
     u8 pad14C[0x19C - 0x14C];
-    W_006C6B30 *w19C, *w1A0;
+    StatsWidget5 *categoryPanel, *listPanel;
     u8 pad1A4[0xB64 - 0x1A4];
-    s32 sel; /* 0xB64 */
+    s32 statIndex; /* 0xB64 */
     u8 padB68[0xD4C - 0xB68];
-    s32 mode; /* 0xD4C */
-    s32 count; /* 0xD50 */
-} S_006C6B30;
+    s32 tab; /* 0xD4C */
+    s32 lastTab; /* 0xD50 */
+} StatsScreen;
 
 
-void func_L39_006C6B30(S_006C6B30 *self, s32 mode, s32 arg2) {
+/* mp_stats_set_layout: (screen, mode, showRanks) Use mode 0 for category buttons and mode 1 for
+ * the stat list. Show the results panel only when requested. */
+void func_L39_006C6B30(StatsScreen *screen, s32 mode, s32 showRanks) {
     s32 i;
 
     if (mode == 0) {
-        for (i = 0; i <= self->count; i++) {
-            self->items[i]->vt->setState(self->items[i], 3, 0);
+        for (i = 0; i <= screen->lastTab; i++) {
+            screen->items[i]->methods->setState(screen->items[i], 3, 0);
         }
-        self->w138->vt->setState(self->w138, 1, 0);
-        self->w19C->vt->setState(self->w19C, 1, 0);
-        self->w1A0->vt->setState(self->w1A0, 1, 0);
-        self->w12C->vt->setState(self->w12C, 0, 0);
-        func_L39_006C7E98(self);
-        self->w130->vt->setState(self->w130, 0, 0);
-        self->w140->vt->setState(self->w140, 0, 0);
-        self->w148->vt->setState(self->w148, 0, 0);
-        self->w144->vt->setState(self->w144, 0, 0);
-        self->w13C->vt->setState(self->w13C, 0, 0);
-        func_L39_0068A6D0(self, 0, D_001DDF58_sda, D_001DDF3C_sda, D_001DDF60_sda, D_001DDF44_sda, 0x332299DE);
-        func_L39_0068A4A8(self, 0, 5, 0x332299DE, D_001DDF58_sda, D_001DDFBC_sda, D_001DDFC0_sda, D_001DDF60_sda - 0.035f);
-        func_L39_0068A6D0(self, 1, D_001DDF58_sda, D_001DDF4C_sda, D_001DDF60_sda, D_001DDF54_sda, 0x332299DE);
-        func_L39_0068A6D0(self, 2, D_001DDF68_sda, D_001DDF6C_sda, D_001DDF70_sda, D_001DDF74_sda, 0x332299DE);
-        func_L39_0068A4A8(self, 3, 0, 0x332299DE, D_001DE054_sda, D_001DE058_sda, D_001DE05C_sda, D_001DE060_sda);
-        func_L39_0068A7B8(self, 0, 0x331465B7, D_001DDF58_sda, D_001DDFF0_sda, D_001DDFF4_sda, D_001DDF60_sda - 0.02f);
-        func_L39_0068A7B8(self, 1, 0, 0.0f, 0.0f, 0.0f, 0.0f);
+        screen->categoryTitle->methods->setState(screen->categoryTitle, 1, 0);
+        screen->categoryPanel->methods->setState(screen->categoryPanel, 1, 0);
+        screen->listPanel->methods->setState(screen->listPanel, 1, 0);
+        screen->statList->methods->setState(screen->statList, 0, 0);
+        func_L39_006C7E98(screen);
+        screen->statTitle->methods->setState(screen->statTitle, 0, 0);
+        screen->rangeLabel->methods->setState(screen->rangeLabel, 0, 0);
+        screen->rankLabel->methods->setState(screen->rankLabel, 0, 0);
+        screen->scoreLabel->methods->setState(screen->scoreLabel, 0, 0);
+        screen->tabTitle->methods->setState(screen->tabTitle, 0, 0);
+        func_L39_0068A6D0(screen, 0, D_001DDF58_sda, D_001DDF3C_sda, D_001DDF60_sda, D_001DDF44_sda, 0x332299DE);
+        func_L39_0068A4A8(screen, 0, 5, 0x332299DE, D_001DDF58_sda, D_001DDFBC_sda, D_001DDFC0_sda, D_001DDF60_sda - 0.035f);
+        func_L39_0068A6D0(screen, 1, D_001DDF58_sda, D_001DDF4C_sda, D_001DDF60_sda, D_001DDF54_sda, 0x332299DE);
+        func_L39_0068A6D0(screen, 2, D_001DDF68_sda, D_001DDF6C_sda, D_001DDF70_sda, D_001DDF74_sda, 0x332299DE);
+        func_L39_0068A4A8(screen, 3, 0, 0x332299DE, D_001DE054_sda, D_001DE058_sda, D_001DE05C_sda, D_001DE060_sda);
+        func_L39_0068A7B8(screen, 0, 0x331465B7, D_001DDF58_sda, D_001DDFF0_sda, D_001DDFF4_sda, D_001DDF60_sda - 0.02f);
+        func_L39_0068A7B8(screen, 1, 0, 0.0f, 0.0f, 0.0f, 0.0f);
     } else if (mode == 1) {
-        VT_006C6B30 *vt;
+        StatsWidgetMethods4 *methods;
 
-        for (i = 0; i <= self->count; i++) {
-            self->items[i]->vt->setState(self->items[i], 0, 0);
+        for (i = 0; i <= screen->lastTab; i++) {
+            screen->items[i]->methods->setState(screen->items[i], 0, 0);
         }
-        self->w138->vt->setState(self->w138, 0, 0);
-        self->w19C->vt->setState(self->w19C, 0, 0);
-        self->w12C->vt->setState(self->w12C, 3, 0);
-        if (arg2) {
-            func_L39_006C7F08(self);
-            self->w1A0->vt->setState(self->w1A0, 0, 0);
-            self->w130->vt->setState(self->w130, 1, 0);
-            self->w140->vt->setState(self->w140, 1, 0);
-            self->w148->vt->setState(self->w148, 1, 0);
-            self->w144->vt->setState(self->w144, 1, 0);
+        screen->categoryTitle->methods->setState(screen->categoryTitle, 0, 0);
+        screen->categoryPanel->methods->setState(screen->categoryPanel, 0, 0);
+        screen->statList->methods->setState(screen->statList, 3, 0);
+        if (showRanks) {
+            func_L39_006C7F08(screen);
+            screen->listPanel->methods->setState(screen->listPanel, 0, 0);
+            screen->statTitle->methods->setState(screen->statTitle, 1, 0);
+            screen->rangeLabel->methods->setState(screen->rangeLabel, 1, 0);
+            screen->rankLabel->methods->setState(screen->rankLabel, 1, 0);
+            screen->scoreLabel->methods->setState(screen->scoreLabel, 1, 0);
         } else {
-            func_L39_006C7E98(self);
-            self->w1A0->vt->setState(self->w1A0, 1, 0);
-            self->w130->vt->setState(self->w130, 0, 0);
-            self->w140->vt->setState(self->w140, 0, 0);
-            self->w148->vt->setState(self->w148, 0, 0);
-            self->w144->vt->setState(self->w144, 0, 0);
+            func_L39_006C7E98(screen);
+            screen->listPanel->methods->setState(screen->listPanel, 1, 0);
+            screen->statTitle->methods->setState(screen->statTitle, 0, 0);
+            screen->rangeLabel->methods->setState(screen->rangeLabel, 0, 0);
+            screen->rankLabel->methods->setState(screen->rankLabel, 0, 0);
+            screen->scoreLabel->methods->setState(screen->scoreLabel, 0, 0);
         }
-        self->w13C->vt->setState(self->w13C, 1, 0);
-        vt = self->w13C->vt;
-        vt->setText(self->w13C, (u8 *)func_00381FF0(D_001DE008_sda[self->mode]));
-        func_L39_0068A6D0(self, 0, D_001DDF58_sda, D_001DDF5C_sda, D_001DDF60_sda, D_001DDF64_sda, 0x332299DE);
-        func_L39_0068A6D0(self, 1, D_001DDF58_sda, D_001DDF5C_sda, D_001DDF60_sda, D_001DDF64_sda, 0x332299DE);
-        func_L39_0068A6D0(self, 2, D_001DDF68_sda, D_001DDF6C_sda, D_001DDF70_sda, D_001DDF74_sda, 0x332299DE);
-        if (arg2) {
-            func_L39_0068A7B8(self, 0, 0x331465B7, D_001DDF68_sda, D_001DDFD0_sda, D_001DDFD4_sda, D_001DDF70_sda - 0.02f);
-            func_L39_0068A4A8(self, 3, 9, 0x332299DE, D_001DDF68_sda, D_001DE058_sda, D_001DDFC8_sda, D_001DDF70_sda - 0.035f);
+        screen->tabTitle->methods->setState(screen->tabTitle, 1, 0);
+        methods = screen->tabTitle->methods;
+        methods->setEditText(screen->tabTitle, (u8 *)func_00381FF0(D_001DE008_sda[screen->tab]));
+        func_L39_0068A6D0(screen, 0, D_001DDF58_sda, D_001DDF5C_sda, D_001DDF60_sda, D_001DDF64_sda, 0x332299DE);
+        func_L39_0068A6D0(screen, 1, D_001DDF58_sda, D_001DDF5C_sda, D_001DDF60_sda, D_001DDF64_sda, 0x332299DE);
+        func_L39_0068A6D0(screen, 2, D_001DDF68_sda, D_001DDF6C_sda, D_001DDF70_sda, D_001DDF74_sda, 0x332299DE);
+        if (showRanks) {
+            func_L39_0068A7B8(screen, 0, 0x331465B7, D_001DDF68_sda, D_001DDFD0_sda, D_001DDFD4_sda, D_001DDF70_sda - 0.02f);
+            func_L39_0068A4A8(screen, 3, 9, 0x332299DE, D_001DDF68_sda, D_001DE058_sda, D_001DDFC8_sda, D_001DDF70_sda - 0.035f);
         } else {
-            func_L39_0068A7B8(self, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f);
-            func_L39_0068A4A8(self, 3, 0, 0x332299DE, D_001DE054_sda, D_001DE058_sda, D_001DE05C_sda, D_001DE060_sda);
+            func_L39_0068A7B8(screen, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f);
+            func_L39_0068A4A8(screen, 3, 0, 0x332299DE, D_001DE054_sda, D_001DE058_sda, D_001DE05C_sda, D_001DE060_sda);
         }
-        func_L39_0068A7B8(self, 1, 0x331465B7, D_001DDF58_sda, D_001DDFE0_sda, D_001DDFE4_sda, D_001DDF60_sda - 0.02f);
-        func_L39_006C69C0((u8 *)self, -1);
-        self->w12C->vt->select(self->w12C, self->sel);
+        func_L39_0068A7B8(screen, 1, 0x331465B7, D_001DDF58_sda, D_001DDFE0_sda, D_001DDFE4_sda, D_001DDF60_sda - 0.02f);
+        func_L39_006C69C0((u8 *)screen, -1);
+        screen->statList->methods->setSelection(screen->statList, screen->statIndex);
     }
 }
 /* localdecomp:end func_L39_006C6B30 */
@@ -223,12 +227,12 @@ void func_L39_006C6B30(S_006C6B30 *self, s32 mode, s32 arg2) {
 /* localdecomp:start func_L39_006C7128 */
 typedef void (*FnP_006C7128)(void *, void *);
 typedef void (*FnI_006C7128)(void *, s32);
-typedef struct { s32 w[0x23]; } Blk_006C7128;
-typedef struct { char *s; s32 n; } Str_006C7128;
-typedef struct O_006C7128 O_006C7128;
-typedef struct { u8 pad[0x50]; void (*f50)(O_006C7128 *, s32); } Vt_006C7128;
-struct O_006C7128 { u8 pad[0x60]; Vt_006C7128 *vt; };
-typedef struct { u8 pad[0x110]; O_006C7128 *objs[0x296]; } P_006C7128;
+typedef struct { s32 words[0x23]; } StatsWordsRef;
+typedef struct { char *text; s32 count; } StatsTextData;
+typedef struct StatsWidget10 StatsWidget10;
+typedef struct { u8 pad[0x50]; void (*setColor)(StatsWidget10 *, s32); } StatsWidgetMethods9;
+struct StatsWidget10 { u8 pad[0x60]; StatsWidgetMethods9 *methods; };
+typedef struct { u8 pad[0x110]; StatsWidget10 *items[0x296]; } StatsTable;
 extern void *D_0024D760[] __attribute__((section(".sdata")));
 extern u8 D_001A5CD0[];
 extern char D_003847C8[];
@@ -240,7 +244,7 @@ extern char D_002497E0[];
 extern char D_00249780[];
 extern char D_00249788[];
 extern s32 D_001DDF0C_sda;
-extern Str_006C7128 D_001E1C50_sda;
+extern StatsTextData D_001E1C50_sda;
 __asm__(".extern D_001E1C50_sda, 8");
 s32 func_00381FF0(s32);
 s32 func_00120884(s32);
@@ -248,7 +252,7 @@ s32 func_00120048(char *, const char *, ...);
 s32 func_L39_006D6750(u8 *, s32, s32, s32);
 u8 *func_L39_006D6CF8(u8 *, s32, s32, s32);
 s32 func_L39_006D6E50(u8 *, s32, s32, void *);
-void func_L39_005958A0(Str_006C7128 *, s32, s32);
+void func_L39_005958A0(StatsTextData *, s32, s32);
 void func_L39_006C7D28(u8 *, s32, s32, void *);
 void func_L39_006C7E10(u8 *, s32);
 void func_L39_006C7FA0(u8 *, s32);
@@ -256,285 +260,290 @@ s32 func_L39_006C7CE8(u8 *);
 void func_L39_006C7C40(u8 *, s32);
 void func_L39_006C7B40(u8 *, char *, s32, s32);
 
-void func_L39_006C7128(u8 *p) {
-    char buf[0x20];
+/* mp_stats_refresh_players: (screen) Request a page and the local rank once, then wait for a
+ * new revision. Display up to ten players and highlight the local account and buddies. */
+void func_L39_006C7128(u8 *screen) {
+    char score[0x20];
     char *names[12];
-    char *blank[12];
-    char *one;
-    u8 *g = *(u8 **)((u8 *)D_0024D760[0] + 0x44);
-    u8 *entry;
-    u8 *list;
-    u8 *r;
-    s32 sel;
+    char *scores[12];
+    char *emptyLabel;
+    u8 *stats = *(u8 **)((u8 *)D_0024D760[0] + 0x44);
+    u8 *page;
+    u8 *buddies;
+    u8 *rank;
+    s32 row;
     s32 i;
-    s32 n;
-    s32 *vals;
-    u8 *gs0;
+    s32 scoreIndex;
+    s32 *values;
+    u8 *session;
 
-    if (p[0x2AC] == 1) {
-        if (g[8]) {
+    if (screen[0x2AC] == 1) {
+        if (stats[8]) {
             return;
         }
-        if (!p[0x2B4]) {
-            p[0x2B4] = 1;
-            func_L39_006D6750(g, *(s32 *)(p + 0xBA4), 1, *(s32 *)(p + 0xBA8));
-            gs0 = D_001A5CD0;
-            *(s32 *)(p + 0x2B0) = *(s32 *)(g + 0x10);
-            r = func_L39_006D6CF8(g, *(s32 *)(gs0 + 0x34), *(s32 *)(p + 0xBA4), 1);
-            if (r) {
-                *(s32 *)(p + 0xBAC) = *(s32 *)(r + 0x20);
-                *(s32 *)(p + 0xD48) = *(s32 *)(r + 0x1C);
+        if (!screen[0x2B4]) {
+            /* Keep the query outstanding until the list revision changes. */
+            screen[0x2B4] = 1;
+            func_L39_006D6750(stats, *(s32 *)(screen + 0xBA4), 1, *(s32 *)(screen + 0xBA8));
+            session = D_001A5CD0;
+            *(s32 *)(screen + 0x2B0) = *(s32 *)(stats + 0x10);
+            rank = func_L39_006D6CF8(stats, *(s32 *)(session + 0x34), *(s32 *)(screen + 0xBA4), 1);
+            if (rank) {
+                *(s32 *)(screen + 0xBAC) = *(s32 *)(rank + 0x20);
+                *(s32 *)(screen + 0xD48) = *(s32 *)(rank + 0x1C);
             }
-            p[0x2AC] = 0;
+            screen[0x2AC] = 0;
         }
     }
-    if (g[8] || !p[0x2B4] || *(s32 *)(g + 0x10) == *(s32 *)(p + 0x2B0)) {
+    if (stats[8] || !screen[0x2B4] || *(s32 *)(stats + 0x10) == *(s32 *)(screen + 0x2B0)) {
         return;
     }
-    entry = 0;
-    if (g[0] && *(s32 *)(g + 4) >= 0) {
-        entry = g + (*(s32 *)(g + 4) * 12 + 0x68);
+    page = 0;
+    if (stats[0] && *(s32 *)(stats + 4) >= 0) {
+        page = stats + (*(s32 *)(stats + 4) * 12 + 0x68);
     }
-    p[0x2B4] = 0;
-    vals = (s32 *)(p + 0xBB8);
-    if (*(s32 *)(p + 0xBB4) == 0) {
-        if (func_L39_006D6E50(g, *(s32 *)(D_001A5CD0 + 0x34), 0, vals)) {
-            *(s32 *)(p + 0xBB4) = 1;
+    screen[0x2B4] = 0;
+    values = (s32 *)(screen + 0xBB8);
+    if (*(s32 *)(screen + 0xBB4) == 0) {
+        if (func_L39_006D6E50(stats, *(s32 *)(D_001A5CD0 + 0x34), 0, values)) {
+            *(s32 *)(screen + 0xBB4) = 1;
         }
     }
-    if (*(s32 *)(p + 0xBB4)) {
-        func_L39_006C7B40(p, buf, *(s32 *)((u8 *)vals + (*(s32 *)(p + 0xBA4) << 2)), *(s32 *)(p + 0xD48));
-        func_00120048(D_0024D400, D_002497D8, func_00381FF0(0x1940), buf);
-        func_00120048(D_0024D428, D_002497E0, func_00381FF0(0x1941), *(s32 *)(p + 0xD48));
-        ((FnP_006C7128)((void **)(*(O_006C7128 **)(p + 0x144))->vt)[0xB8 / 4])(*(void **)(p + 0x144), D_0024D400);
-        ((FnP_006C7128)((void **)(*(O_006C7128 **)(p + 0x148))->vt)[0xB8 / 4])(*(void **)(p + 0x148), D_0024D428);
+    if (*(s32 *)(screen + 0xBB4)) {
+        func_L39_006C7B40(screen, score, *(s32 *)((u8 *)values + (*(s32 *)(screen + 0xBA4) << 2)), *(s32 *)(screen + 0xD48));
+        func_00120048(D_0024D400, D_002497D8, func_00381FF0(0x1940), score);
+        func_00120048(D_0024D428, D_002497E0, func_00381FF0(0x1941), *(s32 *)(screen + 0xD48));
+        ((FnP_006C7128)((void **)(*(StatsWidget10 **)(screen + 0x144))->methods)[0xB8 / 4])(*(void **)(screen + 0x144), D_0024D400);
+        ((FnP_006C7128)((void **)(*(StatsWidget10 **)(screen + 0x148))->methods)[0xB8 / 4])(*(void **)(screen + 0x148), D_0024D428);
     }
-    if (!entry || *(s32 *)(g + 0x10) == *(s32 *)(p + 0x2B0)) {
+    if (!page || *(s32 *)(stats + 0x10) == *(s32 *)(screen + 0x2B0)) {
         return;
     }
-    *(s32 *)(p + 0x2B0) = *(s32 *)(g + 0x10);
-    if ((*(s32 *)(p + 0x2B8) = *(s32 *)(entry + 4)) == 0 && *(s32 *)(p + 0xBA8) == 1) {
-        s32 a;
-        p[0xB60] = 0;
-        one = (char *)func_00381FF0(0x1328);
-        a = func_00381FF0(0x1328);
-        func_L39_005958A0(&D_001E1C50_sda, a, func_00120884(func_00381FF0(0x1328)));
-        one = (char *)&D_001E1C50_sda;
-        func_L39_006C7D28(p, 0, 1, &one);
-        func_L39_006C7E10(p, 1);
-        func_L39_006C7FA0(p, 2);
+    *(s32 *)(screen + 0x2B0) = *(s32 *)(stats + 0x10);
+    if ((*(s32 *)(screen + 0x2B8) = *(s32 *)(page + 4)) == 0 && *(s32 *)(screen + 0xBA8) == 1) {
+        s32 emptyText;
+        screen[0xB60] = 0;
+        emptyLabel = (char *)func_00381FF0(0x1328);
+        emptyText = func_00381FF0(0x1328);
+        func_L39_005958A0(&D_001E1C50_sda, emptyText, func_00120884(func_00381FF0(0x1328)));
+        emptyLabel = (char *)&D_001E1C50_sda;
+        func_L39_006C7D28(screen, 0, 1, &emptyLabel);
+        func_L39_006C7E10(screen, 1);
+        func_L39_006C7FA0(screen, 2);
         return;
     }
-    p[0xB60] = 1;
-    if (*(s32 *)(p + 0x2B8) > 10) {
-        *(s32 *)(p + 0x2B8) = 10;
+    screen[0xB60] = 1;
+    if (*(s32 *)(screen + 0x2B8) > 10) {
+        *(s32 *)(screen + 0x2B8) = 10;
     }
-    sel = func_L39_006C7CE8(p);
-    list = *(u8 **)((u8 *)D_0024D760[0] + 0x34);
-    if (*(s32 *)(p + 0x2B8) - 1 < sel) {
-        sel = 0;
+    row = func_L39_006C7CE8(screen);
+    buddies = *(u8 **)((u8 *)D_0024D760[0] + 0x34);
+    if (*(s32 *)(screen + 0x2B8) - 1 < row) {
+        row = 0;
     }
-    for (i = 0; i < *(s32 *)(p + 0x2B8); i++) {
-        u8 *e = ((u8 **)*(u8 **)(entry + 8))[i];
-        s32 id;
+    for (i = 0; i < *(s32 *)(screen + 0x2B8); i++) {
+        u8 *record = ((u8 **)*(u8 **)(page + 8))[i];
+        s32 accountId;
         s32 found;
-        s32 res;
-        u8 *gs;
-        names[i] = (char *)(e + 0x28);
-        *(s32 *)((p + (i << 2)) + 0x2BC) = *(s32 *)(e + 0x24);
-        *(Blk_006C7128 *)(p + i * 0x8C + 0x2F8) = *(Blk_006C7128 *)(e + 0x148);
-        func_L39_006C7B40(p, D_003847C8 + i * 30, *(s32 *)(e + 0x20), *(s32 *)(p + 0xBA8) + i);
-        ((P_006C7128 *)p)->objs[i + 15]->vt->f50(((P_006C7128 *)p)->objs[i + 15], 0x8066CCFF);
-        ((P_006C7128 *)p)->objs[i + 25]->vt->f50(((P_006C7128 *)p)->objs[i + 25], 0x8066CCFF);
-        gs = D_001A5CD0;
-        id = *(s32 *)(e + 0x24);
-        res = id == *(s32 *)(gs + 0x34);
-        if (!res) {
-            u8 *t;
+        s32 highlight;
+        u8 *network;
+        names[i] = (char *)(record + 0x28);
+        *(s32 *)((screen + (i << 2)) + 0x2BC) = *(s32 *)(record + 0x24);
+        *(StatsWordsRef *)(screen + i * 0x8C + 0x2F8) = *(StatsWordsRef *)(record + 0x148);
+        func_L39_006C7B40(screen, D_003847C8 + i * 30, *(s32 *)(record + 0x20), *(s32 *)(screen + 0xBA8) + i);
+        ((StatsTable *)screen)->items[i + 15]->methods->setColor(((StatsTable *)screen)->items[i + 15], 0x8066CCFF);
+        ((StatsTable *)screen)->items[i + 25]->methods->setColor(((StatsTable *)screen)->items[i + 25], 0x8066CCFF);
+        network = D_001A5CD0;
+        accountId = *(s32 *)(record + 0x24);
+        highlight = accountId == *(s32 *)(network + 0x34);
+        if (!highlight) {
+            u8 *buddyPage;
             found = 0;
-            t = 0;
-            if (list[0] && *(s32 *)(list + 4) >= 0) {
-                t = list + (*(s32 *)(list + 4) * 12 + 0x28);
+            buddyPage = 0;
+            if (buddies[0] && *(s32 *)(buddies + 4) >= 0) {
+                buddyPage = buddies + (*(s32 *)(buddies + 4) * 12 + 0x28);
             }
-            if (t) {
+            if (buddyPage) {
                 s32 j;
-                for (j = 0; j < *(s32 *)(t + 4); j++) {
-                    if (*(s32 *)(((u8 **)*(u8 **)(t + 8))[j] + 0x1C) == id) {
+                for (j = 0; j < *(s32 *)(buddyPage + 4); j++) {
+                    if (*(s32 *)(((u8 **)*(u8 **)(buddyPage + 8))[j] + 0x1C) == accountId) {
                         found = 1;
                         break;
                     }
                 }
             }
-            res = found;
-            if (!res || p[0xBB0]) {
+            highlight = found;
+            if (!highlight || screen[0xBB0]) {
                 continue;
             }
         }
-        ((P_006C7128 *)p)->objs[i + 15]->vt->f50(((P_006C7128 *)p)->objs[i + 15], D_001DDF0C_sda);
-        ((P_006C7128 *)p)->objs[i + 25]->vt->f50(((P_006C7128 *)p)->objs[i + 25], D_001DDF0C_sda);
+        ((StatsTable *)screen)->items[i + 15]->methods->setColor(((StatsTable *)screen)->items[i + 15], D_001DDF0C_sda);
+        ((StatsTable *)screen)->items[i + 25]->methods->setColor(((StatsTable *)screen)->items[i + 25], D_001DDF0C_sda);
     }
-    func_L39_006C7D28(p, 0, *(s32 *)(p + 0x2B8), names);
-    func_L39_006C7C40(p, sel);
-    if (*(s32 *)(p + 0x2B8) < 10) {
-        *(s32 *)(p + 0xBAC) = *(s32 *)(p + 0xBA8) + *(s32 *)(p + 0x2B8);
+    func_L39_006C7D28(screen, 0, *(s32 *)(screen + 0x2B8), names);
+    func_L39_006C7C40(screen, row);
+    if (*(s32 *)(screen + 0x2B8) < 10) {
+        *(s32 *)(screen + 0xBAC) = *(s32 *)(screen + 0xBA8) + *(s32 *)(screen + 0x2B8);
     }
-    for (n = 0; n < *(s32 *)(p + 0x2B8); n++) {
-        blank[n] = D_003847C8 + n * 30;
+    for (scoreIndex = 0; scoreIndex < *(s32 *)(screen + 0x2B8); scoreIndex++) {
+        scores[scoreIndex] = D_003847C8 + scoreIndex * 30;
     }
-    func_L39_006C7D28(p, 1, *(s32 *)(p + 0x2B8), blank);
-    func_L39_006C7C40(p, sel);
-    if (!p[0xB61]) {
-        func_L39_006C7E10(p, 1);
+    func_L39_006C7D28(screen, 1, *(s32 *)(screen + 0x2B8), scores);
+    func_L39_006C7C40(screen, row);
+    if (!screen[0xB61]) {
+        func_L39_006C7E10(screen, 1);
     }
-    if (*(s32 *)(p + 0xBA8) == 1) {
+    if (*(s32 *)(screen + 0xBA8) == 1) {
         func_00120048(D_0024D3E0, D_00249780, func_00381FF0(0x190A));
     } else {
-        func_00120048(D_0024D3E0, D_00249788, func_00381FF0(0x190B), *(s32 *)(p + 0xBA8), *(s32 *)(p + 0xBA8) + *(s32 *)(p + 0x2B8) - 1);
+        func_00120048(D_0024D3E0, D_00249788, func_00381FF0(0x190B), *(s32 *)(screen + 0xBA8), *(s32 *)(screen + 0xBA8) + *(s32 *)(screen + 0x2B8) - 1);
     }
-    ((FnP_006C7128)((void **)(*(O_006C7128 **)(p + 0x140))->vt)[0xB8 / 4])(*(void **)(p + 0x140), D_0024D3E0);
+    ((FnP_006C7128)((void **)(*(StatsWidget10 **)(screen + 0x140))->methods)[0xB8 / 4])(*(void **)(screen + 0x140), D_0024D3E0);
 }
 /* localdecomp:end func_L39_006C7128 */
 
 /* localdecomp:start func_L39_006C7800 */
-typedef struct O_006C7800 O_006C7800;
+typedef struct StatsWidget13 StatsWidget13;
 typedef struct {
     u8 pad0[0xB8];
-    void (*fB8)(O_006C7800 *, char *);
-} V_006C7800;
-struct O_006C7800 {
+    void (*setEditText)(StatsWidget13 *, char *);
+} StatsWidgetMethods12;
+struct StatsWidget13 {
     u8 pad0[0x60];
-    V_006C7800 *vt;
+    StatsWidgetMethods12 *methods;
 };
 typedef struct {
     u8 pad0[0x18];
-    s32 f18;
-    char f1C[0x20];
-    s32 f3C;
+    s32 clanId;
+    char name[0x20];
+    s32 score;
     u8 pad40[4];
-    u8 f44;
-} P_006C7800;
+    u8 endOfList;
+} StatsClanIdData;
 typedef struct {
-    s32 f0;
-    s32 f4;
-    P_006C7800 **f8;
-} E_006C7800;
+    s32 header;
+    s32 count;
+    StatsClanIdData **records;
+} StatsHeaderData;
 typedef struct {
     u8 pad0[0x49C];
-    u8 f49C;
-    s32 f4A0;
-    u8 f4A4;
-    s32 f4A8;
-    s32 f4AC;
+    u8 available;
+    s32 currentGroup;
+    u8 pending;
+    s32 state;
+    s32 revision;
     u8 pad4B0[4];
-    E_006C7800 f4B4[1];
-} A_006C7800;
+    StatsHeaderData groups[1];
+} StatsClanList;
 typedef struct {
     u8 pad0[0x38];
-    A_006C7800 *f38;
-} G_006C7800;
+    StatsClanList *clans;
+} StatsClansData;
 typedef struct {
     u8 pad0[0x140];
-    O_006C7800 *f140;
+    StatsWidget13 *rangeLabel;
     u8 pad144[0x2B8 - 0x144];
-    s32 f2B8;
+    s32 playerCount;
     u8 pad2BC[0xB2C - 0x2BC];
-    u8 fB2C;
-    s32 fB30;
-    s32 fB34;
-    s32 fB38[10];
-    u8 fB60;
-    u8 fB61;
+    u8 requestClans;
+    s32 clanRevision;
+    s32 clanCount;
+    s32 clanIds[10];
+    u8 hasRows;
+    u8 showScores;
     u8 padB62[0xBA4 - 0xB62];
-    s32 fBA4;
-    s32 fBA8;
-    s32 fBAC;
-} S_006C7800;
+    s32 statId;
+    s32 firstRank;
+    s32 lastRank;
+} StatsRangeLabelData;
 
 extern char D_002497E8[];
-extern Str_006C7128 D_001E1C90_sda;
+extern StatsTextData D_001E1C90_sda;
 __asm__(".extern D_001E1C90_sda, 8");
 
-void func_L39_006C7800(S_006C7800 *this) {
+/* mp_stats_refresh_clans: (screen) Request clan standings and update names, scores and ids on a
+ * new revision. Show a disabled placeholder for an empty result. */
+void func_L39_006C7800(StatsRangeLabelData *screen) {
     char *names[10];
-    char *nums[10];
-    char *msg[1];
-    char *buf;
-    A_006C7800 *a = ((G_006C7800 *)D_0024D760[0])->f38;
-    E_006C7800 *e = 0;
+    char *scores[10];
+    char *message[1];
+    char *buffer;
+    StatsClanList *clans = ((StatsClansData *)D_0024D760[0])->clans;
+    StatsHeaderData *page = 0;
 
-    if (a->f49C != 0 && a->f4A0 >= 0) {
-        e = &a->f4B4[a->f4A0];
+    if (clans->available != 0 && clans->currentGroup >= 0) {
+        page = &clans->groups[clans->currentGroup];
     }
-    if (this->fB2C == 1 && a->f4A4 == 0) {
-        func_L39_006D2030(a, this->fBA4, 1, this->fBA8);
-        this->fB30 = a->f4AC;
-        this->fB2C = 0;
+    if (screen->requestClans == 1 && clans->pending == 0) {
+        func_L39_006D2030(clans, screen->statId, 1, screen->firstRank);
+        screen->clanRevision = clans->revision;
+        screen->requestClans = 0;
     }
-    if (e != 0 && a->f4AC != this->fB30) {
-        buf = D_0024D3E0;
-        this->fB30 = a->f4AC;
-        this->fB34 = e->f4;
-        if (this->fB34 == 0) {
-            s32 s;
-            this->fB60 = 0;
-            msg[0] = (char *)func_00381FF0(0x1328);
-            s = func_00381FF0(0x1328);
-            func_L39_005958A0(&D_001E1C90_sda, s, func_00120884(func_00381FF0(0x1328)));
-            msg[0] = (char *)&D_001E1C90_sda;
-            func_L39_006C7D28((u8 *)this, 0, 1, (s32 *)msg);
-            func_L39_006C7E10((u8 *)this, 1);
-            func_L39_006C7FA0((u8 *)this, 2);
+    if (page != 0 && clans->revision != screen->clanRevision) {
+        buffer = D_0024D3E0;
+        screen->clanRevision = clans->revision;
+        screen->clanCount = page->count;
+        if (screen->clanCount == 0) {
+            s32 emptyText;
+            screen->hasRows = 0;
+            message[0] = (char *)func_00381FF0(0x1328);
+            emptyText = func_00381FF0(0x1328);
+            func_L39_005958A0(&D_001E1C90_sda, emptyText, func_00120884(func_00381FF0(0x1328)));
+            message[0] = (char *)&D_001E1C90_sda;
+            func_L39_006C7D28((u8 *)screen, 0, 1, (s32 *)message);
+            func_L39_006C7E10((u8 *)screen, 1);
+            func_L39_006C7FA0((u8 *)screen, 2);
         } else {
             s32 i;
             s32 j;
 
-            this->fB60 = 1;
-            if (this->fB34 > 10) {
-                this->fB34 = 10;
+            screen->hasRows = 1;
+            if (screen->clanCount > 10) {
+                screen->clanCount = 10;
             }
             do {
-                ((void (*)(u8 *))func_L39_006C7CE8)((u8 *)this);
+                ((void (*)(u8 *))func_L39_006C7CE8)((u8 *)screen);
             } while (0);
-            for (i = 0; i < this->fB34; i++) {
-                P_006C7800 *p = e->f8[i];
-                names[i] = p->f1C;
-                this->fB38[i] = p->f18;
-                func_00120048(D_003847C8 + i * 30, D_002497E8, p->f3C);
-                if (p->f44 != 0) {
+            for (i = 0; i < screen->clanCount; i++) {
+                StatsClanIdData *record = page->records[i];
+                names[i] = record->name;
+                screen->clanIds[i] = record->clanId;
+                func_00120048(D_003847C8 + i * 30, D_002497E8, record->score);
+                if (record->endOfList != 0) {
                     break;
                 }
             }
-            func_L39_006C7D28((u8 *)this, 0, this->fB34, (s32 *)names);
-            func_L39_006C7C40((u8 *)this, 0);
-            if (this->fB34 < 10) {
-                this->fBAC = this->fBA8 + this->fB34;
+            func_L39_006C7D28((u8 *)screen, 0, screen->clanCount, (s32 *)names);
+            func_L39_006C7C40((u8 *)screen, 0);
+            if (screen->clanCount < 10) {
+                screen->lastRank = screen->firstRank + screen->clanCount;
             }
-            for (j = 0; j < this->fB34; j++) {
-                nums[j] = D_003847C8 + j * 30;
+            for (j = 0; j < screen->clanCount; j++) {
+                scores[j] = D_003847C8 + j * 30;
             }
-            func_L39_006C7D28((u8 *)this, 1, this->fB34, (s32 *)nums);
-            func_L39_006C7C40((u8 *)this, 0);
-            if (this->fB61 == 0) {
-                func_L39_006C7E10((u8 *)this, 1);
+            func_L39_006C7D28((u8 *)screen, 1, screen->clanCount, (s32 *)scores);
+            func_L39_006C7C40((u8 *)screen, 0);
+            if (screen->showScores == 0) {
+                func_L39_006C7E10((u8 *)screen, 1);
             }
-            if (this->fBA8 == 1) {
-                char *fmt = D_00249780;
-                char *t = (char *)func_00381FF0(0x190A);
-                func_00120048(buf, fmt, t);
+            if (screen->firstRank == 1) {
+                char *format = D_00249780;
+                char *label = (char *)func_00381FF0(0x190A);
+                func_00120048(buffer, format, label);
             } else {
-                char *fmt = D_00249788;
-                char *t = (char *)func_00381FF0(0x190B);
-                func_00120048(buf, fmt, t, this->fBA8, this->fBA8 + this->f2B8 - 1);
+                char *format = D_00249788;
+                char *label = (char *)func_00381FF0(0x190B);
+                func_00120048(buffer, format, label, screen->firstRank, screen->firstRank + screen->playerCount - 1);
             }
-            this->f140->vt->fB8(this->f140, buf);
+            screen->rangeLabel->methods->setEditText(screen->rangeLabel, buffer);
         }
     }
 }
 /* localdecomp:end func_L39_006C7800 */
 
 /* localdecomp:start func_L39_006C7B40 */
-typedef struct { s32 a, b, c, type; } S_006C7B40;
-extern S_006C7B40 D_L39_004B1768[][25];
+typedef struct { s32 statId, textId, flags, type; } StatsStatIdData19;
+extern StatsStatIdData19 D_L39_004B1768[][25];
 extern f32 D_001A6A24 __attribute__((section(".data")));
 extern char D_002497E8[];
 extern char D_002497F0[];
@@ -542,18 +551,20 @@ extern char D_002497F8[];
 s32 func_001321C8(f32);
 s32 func_00120048(char *, const char *, ...);
 
-void func_L39_006C7B40(u8 *arg0, char *buf, s32 value, s32 arg3) {
-    s32 type = D_L39_004B1768[*(s32 *)(arg0 + 0xD4C)][*(s32 *)(arg0 + 0xB64)].type;
+/* mp_stats_format_value: (screen, text, value, rank) Format the selected stat as a scaled
+ * number, rank or integer. Round large integers to thousands. */
+void func_L39_006C7B40(u8 *screen, char *text, s32 value, s32 rank) {
+    s32 format = D_L39_004B1768[*(s32 *)(screen + 0xD4C)][*(s32 *)(screen + 0xB64)].type;
 
-    if (type == 1) {
-        func_00120048(buf, D_002497F0, func_001321C8(value / D_001A6A24));
-    } else if (type == 2) {
-        func_00120048(buf, D_002497E8, arg3);
+    if (format == 1) {
+        func_00120048(text, D_002497F0, func_001321C8(value / D_001A6A24));
+    } else if (format == 2) {
+        func_00120048(text, D_002497E8, rank);
     } else if (value > 99999) {
         value = (value + 500) / 1000;
-        func_00120048(buf, D_002497F8, value);
+        func_00120048(text, D_002497F8, value);
     } else {
-        func_00120048(buf, D_002497E8, value);
+        func_00120048(text, D_002497E8, value);
     }
 }
 /* localdecomp:end func_L39_006C7B40 */

@@ -53,6 +53,7 @@ import difflib, hashlib, json, os, re, shutil, struct, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import symbols
 import targets  # noqa: E402
 import srcfiles as sf  # noqa: E402
 import build_text as bt  # noqa: E402
@@ -459,11 +460,11 @@ def main():
         out = []
         for line in open(path_from):
             body = line.split("#", 1)[0].split()
-            if not body or not body[0].startswith("func_"):
+            if not body or not symbols.is_function(body[0]):
                 continue
-            fa = int(body[0][5:], 16)
+            fa = symbols.function_address(body[0])
             if fa in same:
-                out.append(" ".join(["func_%08X" % fmap[fa]] + body[1:]))
+                out.append(" ".join([symbols.source("boot_elf", "func_%08X" % fmap[fa])] + body[1:]))
         open(path_to, "w", newline="").write(NL.join(out) + (NL if out else ""))
         return len(out)
     print("carried over: %d sq_ra_funcs, %d divs_nops lines"

@@ -23,9 +23,11 @@ typedef struct {
 
 extern s32 D_L39_0046F414[];
 
-s32 func_L39_0050F1C0(void *arg)
+/* date_record_normalise_to_utc: Applies the zone offset of a date record (in minutes, at +0x12) to its fields so the record is in UTC: minutes and hours are carried into the day, month and year using the month length table D_L39_0046F414 (29 days for a leap February). A year of 10000 or more gives 0x804. The offset is cleared afterwards. A record with no offset is left alone.
+ * Parameter arg is the date record. Returns 0 or 0x804. */
+s32 func_L39_0050F1C0(void *date)
 {
-    S_0050F1C0 *s = arg;
+    S_0050F1C0 *s = date;
     s32 year;
     s32 month;
     s32 day;
@@ -98,7 +100,9 @@ typedef struct Out_0050F358 {
     s32 fC;
 } Out_0050F358;
 
-s32 func_L39_0050F358(Out_0050F358 *out, u8 *str, u32 len, u32 *pos, u32 mode) {
+/* generalized_time_parse_fraction: Parses the digits after the point of a GeneralizedTime into the date record: the fraction is scaled to six digits, then stored as fractional hours (converted to minutes and seconds), fractional minutes (converted to seconds) or microseconds, depending on mode (1, 2 or 3). More than six digits or a stray character gives 0x804.
+ * Parameters: out the date record, str the text, len its length, pos the in/out read index, mode which field the fraction belongs to. */
+s32 func_L39_0050F358(Out_0050F358 *out, u8 *text, u32 len, u32 *pos, u32 field) {
     u32 i;
     u32 start;
     u32 val;
@@ -112,10 +116,10 @@ s32 func_L39_0050F358(Out_0050F358 *out, u8 *str, u32 len, u32 *pos, u32 mode) {
 
     if (i < len) {
         do {
-            if ((u8)(str[i] - '0') < 10) {
-                val = val * 10 + (str[i] - '0');
+            if ((u8)(text[i] - '0') < 10) {
+                val = val * 10 + (text[i] - '0');
             } else {
-                if (str[i] == '+' || str[i] == '-' || str[i] == 'Z') {
+                if (text[i] == '+' || text[i] == '-' || text[i] == 'Z') {
                     break;
                 }
                 return 0x804;
@@ -134,7 +138,7 @@ s32 func_L39_0050F358(Out_0050F358 *out, u8 *str, u32 len, u32 *pos, u32 mode) {
         } while (n < 6);
     }
     *pos = i;
-    switch (mode) {
+    switch (field) {
     case 1:
         val = (s32)((u64)(val % 1000000) * 3600);
         out->f8 = val / 60;

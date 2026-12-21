@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_00295F20 (src/mp_core/295F20.c): 5 -> 6; 250 -> 300 */
+/* NTSC-U version of func_00295F20 (src/mp_core/transition/queue_transition_movie.c): 5 -> 6; 250 -> 300 */
 
 /* localdecomp:start func_U_00295F10 */
 extern void func_U_00294A48(s32, s32);

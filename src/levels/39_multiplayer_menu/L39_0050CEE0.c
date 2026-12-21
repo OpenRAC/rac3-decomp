@@ -12,6 +12,8 @@ extern u8 D_L39_0046F408[];
 extern s32 func_L39_005108A0(u8 *, u32 *, s32, u32, s32, s32, u32);
 s32 func_L39_0050CEE0(u32 *len, s32 *count, S_0050CEE0 **nodes);
 
+/* ber_tokens_encoded_length: Computes the DER length of a group of BER tokens: recursively for a constructed group (terminated by flag 0x103), or the sum of the piece lengths for a primitive one, plus the header size from func_L39_005108A0. Lengths that wrap give 0x802.
+ * Parameters: len receives the total length, count the number of tokens used, nodes the token pointer array. Returns 0 or 0x802. */
 s32 func_L39_0050CEE0(u32 *len, s32 *count, S_0050CEE0 **nodes) {
     u32 sublen;
     s32 subcount;
@@ -75,6 +77,8 @@ extern s32 func_L39_0050D3D8(u32 *, void *, u32, u8 *, u32);
 extern s32 func_L39_005108A0(u8 *, u32 *, s32, u32, s32, s32, u32);
 void func_L39_0050D0C0(u8 *buf, u32 *len, s32 size, s32 *count, S_0050D0C0 **nodes, s32 idx);
 
+/* ber_tokens_encode_backwards: Writes the encoding of a group of BER tokens into the end of a buffer, working from the last token back: contents are copied to buf + size minus the length so far, and the headers are written with func_L39_005108A0. Nested groups recurse, and a group marked as a set is re-sorted with func_L39_0050D3D8 (its pieces are moved when that reports a shift).
+ * Parameters: buf and size the output buffer, len receives the bytes written, count the tokens used, nodes the token array, idx the index of the last token. */
 void func_L39_0050D0C0(u8 *buf, u32 *len, s32 size, s32 *count, S_0050D0C0 **nodes, s32 idx) {
     u32 sublen;
     s32 subcount;

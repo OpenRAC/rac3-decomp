@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_0027B1C0 (src/mp_core/27B100.c): the loop does not call func_0027B100, which NTSC-U does not have */
+/* NTSC-U version of func_0027B1C0 (src/mp_core/mp/front_end.c): the loop does not call func_0027B100, which NTSC-U does not have */
 
 typedef unsigned int U128_0027B100 __attribute__((mode(TI)));
 /* localdecomp:start func_U_0027B200 */

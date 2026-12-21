@@ -32,9 +32,10 @@ void func_L39_005C1A60(s32, s32, s32);
 s32 func_L39_0067F168();
 
 /* from rac4-decomp's func_L00_007457B0, renamed */
-void func_L39_006A74B8(s32 arg0) {
+/* mp_results_close: (screen) Pop the results page and reset the shared display effect. */
+void func_L39_006A74B8(s32 screen) {
     func_L39_0067F168();
-    func_L39_0068ADC8(arg0);
+    func_L39_0068ADC8(screen);
     func_L39_005C1A60(0, 0, 0x400);
 }
 /* localdecomp:end func_L39_006A74B8 */

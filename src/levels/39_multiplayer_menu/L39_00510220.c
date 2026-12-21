@@ -24,6 +24,8 @@ typedef struct {
 extern s32 func_L39_00510220(I_0050F5B8 *);
 
 /* localdecomp:start func_L39_00510220 */
+/* asn1_item_is_streamed: Scans a template item array from the item p to the end of its group and returns 1 when any item in it has a streaming flag (0x8800), otherwise 0.
+ * Parameter p is the item array. */
 s32 func_L39_00510220(I_0050F5B8 *p)
 {
     s32 n = 0;
@@ -57,11 +59,13 @@ s32 func_L39_00510220(I_0050F5B8 *p)
 extern void func_L39_004F74E8(void *, int, int);
 extern int func_L39_00515BD8(void *);
 
-void func_L39_00510298(char *a, int b)
+/* asn1_encode_ctx_init: Initialises an encoder context: clears 0x18 bytes after the first word, runs func_L39_00515BD8 on it and, when that succeeds, stores the argument b at +0x1C.
+ * Parameters: a the context, b the value stored. */
+void func_L39_00510298(char *ctx, int sink)
 {
-    func_L39_004F74E8(a + 4, 0, 0x18);
-    if (func_L39_00515BD8(a) == 0)
-        *(int *)(a + 0x1C) = b;
+    func_L39_004F74E8(ctx + 4, 0, 0x18);
+    if (func_L39_00515BD8(ctx) == 0)
+        *(int *)(ctx + 0x1C) = sink;
 }
 /* localdecomp:end func_L39_00510298 */
 
@@ -79,19 +83,21 @@ extern void func_L39_004F74E8(void *, s32, s32);
 extern void func_L39_004F7620(void *);
 extern void func_L39_00515C28(void *);
 
-void func_L39_005102E8(S_005102E8 *a0) {
+/* asn1_encode_ctx_free: Frees an encoder context: its scratch buffer (cleared first), each collected item, the item array, and the nested state at +0.
+ * Parameter a0 is the context. */
+void func_L39_005102E8(S_005102E8 *ctx) {
     u32 i;
 
-    if (a0->buf != 0) {
-        func_L39_004F74E8(a0->buf, 0, a0->size);
-        func_L39_004F7620(a0->buf);
+    if (ctx->buf != 0) {
+        func_L39_004F74E8(ctx->buf, 0, ctx->size);
+        func_L39_004F7620(ctx->buf);
     }
-    for (i = 0; i < a0->count; i++) {
-        func_L39_004F7620(a0->items[i]);
+    for (i = 0; i < ctx->count; i++) {
+        func_L39_004F7620(ctx->items[i]);
     }
-    func_L39_004F7620(a0->items);
-    if (a0->f0 != 0) {
-        func_L39_00515C28(a0);
+    func_L39_004F7620(ctx->items);
+    if (ctx->f0 != 0) {
+        func_L39_00515C28(ctx);
     }
 }
 /* localdecomp:end func_L39_005102E8 */

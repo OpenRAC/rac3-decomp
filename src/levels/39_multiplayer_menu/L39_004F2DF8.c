@@ -58,6 +58,9 @@ extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
 extern void func_L39_004FA538(u8 *, s32);
 extern void func_L39_004F3458(S_004F2DF8 *);
 
+/* d2i_X509_CINF: Decodes a DER X509_CINF (the signed part of a certificate) in OpenSSL's M_ASN1_D2I style.
+ * Parameters: a is an optional in/out pointer to reuse an existing object, pp is the in/out read pointer, length the bytes available.
+ * Returns the object, or 0 after ERR_put_error and asn1_add_error. Version, serial, signature, issuer, validity, subject, key, then UIDs and extensions for v2 and v3. */
 S_004F2DF8 *func_L39_004F2DF8(S_004F2DF8 **a, u8 **pp, s64 length) {
     S_004F2DF8 *ret = 0;
     ASN1_CTX_004F2DF8 c;

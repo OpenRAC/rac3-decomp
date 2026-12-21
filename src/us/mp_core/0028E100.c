@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_0028E140 (src/mp_core/28E140.c): its two loop bounds 3 -> 4 and 4 -> 5 */
+/* NTSC-U version of func_0028E140 (src/mp_core/input/controller.c): its two loop bounds 3 -> 4 and 4 -> 5 */
 
 /* localdecomp:start func_U_0028E100 */
 typedef struct {

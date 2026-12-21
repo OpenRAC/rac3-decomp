@@ -5,10 +5,12 @@ extern int func_L39_0050A178(int, int, int, int, int);
 extern void func_L39_004BC6C8(int, int, int, int, int);
 extern s32 func_L39_004F9C00(s32);
 extern void func_L39_004FA4E8(s32);
-s32 func_L39_004F9B58(s32 *a0, s32 a1, s32 a2) {
+/* d2i_ASN1_UTCTIME: Decodes a DER UTCTime: reads the string with tag 0x17, then checks it with ASN1_UTCTIME_check. A bad string is freed and gives 0 (reason 0x7B).
+ * Parameters: a0 the optional in/out value, a1 the in/out read pointer, a2 the bytes available. */
+s32 func_L39_004F9B58(s32 *a, s32 pp, s32 length) {
     s32 p;
 
-    p = func_L39_0050A178((s32)a0, a1, a2, 0x17, 0);
+    p = func_L39_0050A178((s32)a, pp, length, 0x17, 0);
     if (p == 0) {
         func_L39_004BC6C8(0xD, 0x87, 4, 0, 0);
         return 0;
@@ -17,7 +19,7 @@ s32 func_L39_004F9B58(s32 *a0, s32 a1, s32 a2) {
         return p;
     }
     func_L39_004BC6C8(0xD, 0x87, 0x7B, 0, 0);
-    if (a0 != 0 && *a0 == p) {
+    if (a != 0 && *a == p) {
         return 0;
     }
     func_L39_004FA4E8(p);
@@ -36,8 +38,10 @@ extern s32 D_L39_0046EA10[8]; /* min */
 extern s32 D_L39_0046EA30[8]; /* max */
 
 /* OpenSSL ASN1_UTCTIME_check */
-s32 func_L39_004F9C00(s32 arg0) {
-    S_004F9C00 *d = (S_004F9C00 *)arg0;
+/* ASN1_UTCTIME_check: Checks the text of a UTCTime: type 0x17, at least 11 characters, two digit year, month, day, hour and minute within their ranges (tables D_L39_0046EA10 and D_L39_0046EA30), optional seconds, and a Z or a +/-HHMM zone. Returns 1 when valid, otherwise 0.
+ * Parameter arg0 is the UTCTime string. */
+s32 func_L39_004F9C00(s32 tm) {
+    S_004F9C00 *d = (S_004F9C00 *)tm;
     char *a;
     s32 n, i, l, o;
 
@@ -107,6 +111,8 @@ extern s32 func_L39_004F9F38(u8 **pp, s32 *outp, long *out, s32 n);
 extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
 /* OpenSSL ASN1_get_object */
+/* ASN1_get_object: Reads a DER header: the class and constructed bits, the tag (including the long form), and the length with asn1_get_length. It returns the constructed bit ored with the indefinite length flag, or 0x80 on error (reason 0x78, too long).
+ * Parameters: pp the in/out read pointer, plength receives the content length, ptag the tag, pclass the class, omax the bytes available. */
 s32 func_L39_004F9E08(u8 **pp, long *plength, s32 *ptag, s32 *pclass, long omax) {
     s32 i, ret;
     long l;

@@ -1,6 +1,11 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_00689420 */
+/*
+ * mp_menu_busy_icon_show: Shows the busy icon: if its elements exist (the table D_L39_003D2880
+ * from +0x260), places five rings at the screen centre and rotates the sixth element by one
+ * 60th of a turn per call (counter D_001DC354_sda).
+ */
 extern s32 D_L39_003D2880[];
 extern s32 D_001DC354_sda;
 __asm__(".extern D_001DC354_sda, 4");
@@ -31,6 +36,10 @@ void func_L39_00689420(void) {
 /* localdecomp:end func_L39_00689420 */
 
 /* localdecomp:start func_L39_00689570 */
+/*
+ * mp_menu_busy_icon_spin: Turns the busy icon one step (a 60th of a turn) while its first
+ * element reports a flag.
+ */
 extern s32 D_L39_003D2880[];
 extern s32 D_001DC354_sda;
 __asm__(".extern D_001DC354_sda, 4");

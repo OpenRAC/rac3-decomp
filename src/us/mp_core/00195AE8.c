@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_001959F8 (src/mp_core/1959F8.c): 20 -> 16 */
+/* NTSC-U version of func_001959F8 (src/mp_core/net/update.c): 20 -> 16 */
 #include "structs/mp_net.h"
 
 typedef struct {

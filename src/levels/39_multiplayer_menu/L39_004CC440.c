@@ -1,28 +1,30 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_004CC440 */
-typedef struct { s32 n; void *p; } S_004CC440;
+typedef struct { s32 count; void *items; } SkZeroView_004CC440;
 extern void *func_0011D534(void *, s32, u32);
 
-void func_L39_004CC440(S_004CC440 *arg0) {
-    if (arg0 != 0 && arg0->n > 0) {
-        func_0011D534(arg0->p, 0, arg0->n * 4);
-        arg0->n = 0;
+/* sk_zero: Clear the used slots of stack and reset its count without releasing the items. */
+void func_L39_004CC440(SkZeroView_004CC440 *stack) {
+    if (stack != 0 && stack->count > 0) {
+        func_0011D534(stack->items, 0, stack->count * 4);
+        stack->count = 0;
     }
 }
 /* localdecomp:end func_L39_004CC440 */
 
 /* localdecomp:start func_L39_004CC480 */
-typedef struct { s32 n; void **p; } S_004CC480;
-void func_L39_004CC480(S_004CC480 *a0, void (*fn)(void *)) {
+typedef struct { s32 count; void **items; } SkClearItemsView_004CC480;
+/* sk_clear_items: Call release on each non-null item and empty stack. */
+void func_L39_004CC480(SkClearItemsView_004CC480 *stack, void (*release)(void *)) {
     s32 i;
-    if (a0 != 0) {
-        for (i = 0; i < a0->n; i++) {
-            if (a0->p[i] != 0) {
-                fn(a0->p[i]);
+    if (stack != 0) {
+        for (i = 0; i < stack->count; i++) {
+            if (stack->items[i] != 0) {
+                release(stack->items[i]);
             }
         }
-        func_L39_004CC440((void *)a0);
+        func_L39_004CC440((void *)stack);
     }
 }
 /* localdecomp:end func_L39_004CC480 */
@@ -31,23 +33,26 @@ void func_L39_004CC480(S_004CC480 *a0, void (*fn)(void *)) {
 extern void func_L39_004CC480();
 extern void func_L39_004CC538(void *);
 
-void func_L39_004CC510(void *arg0, void (*arg1)(void *)) {
-    func_L39_004CC480(arg0, arg1);
-    func_L39_004CC538(arg0);
+/* sk_pop_free: Call release on the items of stack, then free the stack itself. */
+void func_L39_004CC510(void *stack, void (*release)(void *)) {
+    /* Release the values before their container. */
+    func_L39_004CC480(stack, release);
+    func_L39_004CC538(stack);
 }
 /* localdecomp:end func_L39_004CC510 */
 
 /* localdecomp:start func_L39_004CC538 */
-typedef struct { void *f0; void *f4; } S_004CC538;
+typedef struct { void *count; void *items; } SkFreeView_004CC538;
 extern void func_L39_004BEF28(void *);
 
-void func_L39_004CC538(void *arg0) {
-    S_004CC538 *p = arg0;
-    if (p != 0) {
-        if (p->f4 != 0) {
-            func_L39_004BEF28(p->f4);
+/* sk_free: Release the item array and stack container. The caller owns the items. */
+void func_L39_004CC538(void *stack_arg) {
+    SkFreeView_004CC538 *stack = stack_arg;
+    if (stack != 0) {
+        if (stack->items != 0) {
+            func_L39_004BEF28(stack->items);
         }
-        func_L39_004BEF28(p);
+        func_L39_004BEF28(stack);
     }
 }
 /* localdecomp:end func_L39_004CC538 */
@@ -55,14 +60,15 @@ void func_L39_004CC538(void *arg0) {
 /* localdecomp:start func_L39_004CC588 */
 extern void *func_L39_004CC5B8(void);
 
-void *func_L39_004CC588(s32 id) {
-    void *r;
-    if (id == 0x301) {
-        r = func_L39_004CC5B8();
+/* tls1_client_method_for_version: Return the TLS 1.0 client method for version 0x301 or null. */
+void *func_L39_004CC588(s32 version) {
+    void *method;
+    if (version == 0x301) {
+        method = func_L39_004CC5B8();
     } else {
-        r = 0;
+        method = 0;
     }
-    return r;
+    return method;
 }
 /* localdecomp:end func_L39_004CC588 */
 
@@ -86,6 +92,8 @@ extern s32 func_L39_004C63A8(void *);
 extern void *func_L39_004CC588(s32);
 
 /* OpenSSL's TLSv1_client_method */
+/* TLSv1_client_method: Build the TLS client method once with the SSLv3 handshake driver and
+ * return it. */
 void *func_L39_004CC5B8(void) {
     if (D_L39_0046576C) {
         D_L39_0046576C = 0;
@@ -98,6 +106,7 @@ void *func_L39_004CC5B8(void) {
 /* localdecomp:end func_L39_004CC5B8 */
 
 /* localdecomp:start func_L39_004CC710 */
+/* tls1_default_timeout: Return the two-hour TLS session timeout in seconds. */
 s32 func_L39_004CC710(void) {
     return 7200;
 }
@@ -106,42 +115,47 @@ s32 func_L39_004CC710(void) {
 /* localdecomp:start func_L39_004CC718 */
 extern char D_L39_004657D0[];
 
+/* tls1_base_method: Return the common TLS 1.0 protocol method table. */
 void *func_L39_004CC718(void) {
     return D_L39_004657D0;
 }
 /* localdecomp:end func_L39_004CC718 */
 
 /* localdecomp:start func_L39_004CC728 */
-typedef struct S_004CC728 S_004CC728;
-typedef struct { u8 pad[8]; void (*fn)(S_004CC728 *); } V_004CC728;
-struct S_004CC728 { u8 pad[8]; V_004CC728 *vt; };
-extern s32 func_L39_004C24C8(S_004CC728 *);
+typedef struct Tls1NewView_004CC728 Tls1NewView_004CC728;
+typedef struct { u8 pad[8]; void (*clear)(Tls1NewView_004CC728 *); } Tls1NewView2_004CC728;
+struct Tls1NewView_004CC728 { u8 pad[8]; Tls1NewView2_004CC728 *vt; };
+extern s32 func_L39_004C24C8(Tls1NewView_004CC728 *);
 
-s32 func_L39_004CC728(S_004CC728 *arg0) {
-    if (func_L39_004C24C8(arg0) == 0) {
+/* tls1_new: Allocate SSLv3 record state and apply the TLS reset method to ssl. Return 1 on
+ * success or zero. */
+s32 func_L39_004CC728(Tls1NewView_004CC728 *ssl) {
+    if (func_L39_004C24C8(ssl) == 0) {
         return 0;
     }
-    arg0->vt->fn(arg0);
+    ssl->vt->clear(ssl);
     return 1;
 }
 /* localdecomp:end func_L39_004CC728 */
 
 /* localdecomp:start func_L39_004CC770 */
 extern void func_L39_004C2588(void *);
-void func_L39_004CC770(void *a0) { func_L39_004C2588(a0); }
+/* tls1_free: Release the SSLv3 record state used by the TLS connection ssl. */
+void func_L39_004CC770(void *ssl) { func_L39_004C2588(ssl); }
 /* localdecomp:end func_L39_004CC770 */
 
 /* localdecomp:start func_L39_004CC778 */
 /* OpenSSL t1_lib.c's tls1_clear: ssl3_clear(s), then s->version = TLS1_VERSION */
-typedef struct S_004CC778 {
+typedef struct Tls1ClearView_004CC778 {
     s32 version;
-} S_004CC778;
+} Tls1ClearView_004CC778;
 
-extern void func_L39_004C2648(S_004CC778 *);
+extern void func_L39_004C2648(Tls1ClearView_004CC778 *);
 
-void func_L39_004CC778(S_004CC778 *s) {
-    func_L39_004C2648(s);
-    s->version = 0x301;
+/* tls1_clear: Clear the shared record state of ssl and restore the TLS 1.0 version. */
+void func_L39_004CC778(Tls1ClearView_004CC778 *ssl) {
+    func_L39_004C2648(ssl);
+    ssl->version = 0x301;
 }
 /* localdecomp:end func_L39_004CC778 */
 
@@ -157,6 +171,7 @@ extern void func_L39_004E4DC8();
 extern void func_L39_004E4E78();
 extern void func_L39_004E4ED8();
 
+/* ssl_register_time_methods: Install the SSL time conversion and comparison hooks. Return 1. */
 s32 func_L39_004CC7A8(void) {
     func_L39_004E4CA8((s32)func_L39_004E4CB8);
     func_L01_00415DC8((s32)func_L39_004E4D18);
@@ -168,18 +183,19 @@ s32 func_L39_004CC7A8(void) {
 /* localdecomp:end func_L39_004CC7A8 */
 
 /* localdecomp:start func_L39_004CC800 */
-typedef struct S_004CC800_inner {
+typedef struct X509SubjectNameView_004CC800 {
     u8 pad0[0x14];
-    s32 field14;
-} S_004CC800_inner;
+    s32 subject;
+} X509SubjectNameView_004CC800;
 
-typedef struct S_004CC800 {
+typedef struct X509SubjectNameView2_004CC800 {
     s32 pad0;
-    S_004CC800_inner *field4;
-} S_004CC800;
+    X509SubjectNameView_004CC800 *cert_info;
+} X509SubjectNameView2_004CC800;
 
-s32 func_L39_004CC800(S_004CC800 *arg0) {
-    return arg0->field4->field14;
+/* x509_subject_name: Return the subject name in the signed certificate information. */
+s32 func_L39_004CC800(X509SubjectNameView2_004CC800 *certificate) {
+    return certificate->cert_info->subject;
 }
 /* localdecomp:end func_L39_004CC800 */
 
@@ -204,7 +220,9 @@ extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 extern void func_L39_004BEF28(void *);
 
 /* OpenSSL's X509_NAME_oneline */
-char *func_L39_004CC810(NAME_004CC810 *a, char *buf, s32 len) {
+/* X509_NAME_oneline: Render name as slash-separated attributes, escaping nonprinting bytes.
+ * Return buf or allocated text if buf is null, or null on error. */
+char *func_L39_004CC810(NAME_004CC810 *name, char *buf, s32 len) {
     NE_004CC810 *ne;
     s32 i;
     s32 n, lold, l, l1, l2, num, j, type;
@@ -215,7 +233,7 @@ char *func_L39_004CC810(NAME_004CC810 *a, char *buf, s32 len) {
     s32 gs_doit[4];
     char tmp_buf[80];
 
-    if (a == 0) {
+    if (name == 0) {
         return D_L39_00475F40;
     }
     if (buf == 0) {
@@ -227,8 +245,8 @@ char *func_L39_004CC810(NAME_004CC810 *a, char *buf, s32 len) {
 
     len--;
     l = 0;
-    for (i = 0; i < a->entries->num; i++) {
-        ne = a->entries->data[i];
+    for (i = 0; i < name->entries->num; i++) {
+        ne = name->entries->data[i];
         n = func_L39_004E0C88(ne->object);
         if ((n == 0) || ((s = func_L39_004E0B10(n)) == 0)) {
             func_L39_004D9CA0(tmp_buf, sizeof(tmp_buf), ne->object);

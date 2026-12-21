@@ -46,6 +46,7 @@ import collections
 import gzip
 import json
 import os
+import symbols
 import re
 import shutil
 import struct
@@ -60,7 +61,7 @@ OUT = os.path.join(ROOT, "build", "idioms")
 RAW = os.path.join(OUT, "raw")
 DB = os.path.join(OUT, "db.json.gz")
 REPORT = os.path.join(ROOT, "docs", "matching", "IDIOMS.md")
-CORE = ("frontbin", "boot_elf", "i5bootn")
+CORE = ("frontbin", "boot_elf", "i5bootn", "mp_core")
 LIBRARY_FLAGS = ("@ee29", "@ee296", "@eeas")
 MAX_EXAMPLES = 3
 
@@ -375,9 +376,9 @@ def normalise_c(text, helpers=frozenset()):
                 out.append("m")
             elif nxt == "(":
                 out.append("F")
-            elif re.match(r"^D_", t):
+            elif re.match(r"^D_", symbols.key(t)):
                 out.append("G")
-            elif re.match(r"^(func_|fe_func_)", t):
+            elif re.match(r"^(func_|fe_func_)", symbols.key(t)):
                 out.append("F")
             else:
                 out.append("v")
@@ -394,7 +395,7 @@ def normalise_c(text, helpers=frozenset()):
 # --------------------------------------------------------------------------------------------
 
 ASM_BLOCK_RE = re.compile(r"^(INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\(.*\);[^\n]*$", re.M)
-C_BLOCK_RE = re.compile(r"/\* localdecomp:start (func_\w+) \*/")
+C_BLOCK_RE = re.compile(r"/\* localdecomp:start (\w+) \*/")
 STABN_RE = re.compile(r"^\s*\.stabn\s+68,0,(\d+),\$LM(\d+)\s*$")
 STABS_FILE_RE = re.compile(r'^\s*\.stabs\s+"((?:\\.|[^"\\])*)",(100|132),')
 LM_RE = re.compile(r"^\$LM(\d+):", re.M)
@@ -466,10 +467,9 @@ def retail_words(program, name, size):
     if m:
         path, addr = levels.elf_path(int(m.group(1))), int(m.group(2), 16)
     else:
-        m = re.match(r"^func_([0-9A-Fa-f]{8})$", name)
-        if not m or program not in CORE:
+        if not symbols.is_function(name) or program not in CORE:
             return None
-        path, addr = targets.get(program).path("elf"), int(m.group(1), 16)
+        path, addr = targets.get(program).path("elf"), symbols.function_address(name)
     if path not in _RETAIL:
         _RETAIL[path] = check.Retail(path) if os.path.exists(path) else None
     r = _RETAIL[path]

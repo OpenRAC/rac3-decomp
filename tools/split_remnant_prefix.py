@@ -21,11 +21,12 @@ import os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import srcfiles  # noqa: E402
+import symbols
 import targets  # noqa: E402
 
 
 def NM_for(name):
-    return os.path.join(ROOT, targets.get().unit_for(int(name[5:], 16)).asm_dir)
+    return os.path.join(ROOT, targets.get().unit_for(symbols.function_address(name)).asm_dir)
 INS = re.compile(r'^\s*/\* [0-9A-F]+ ([0-9A-F]{8}) ([0-9A-F]{8}) \*/\s*(.*)$')
 BRANCH = re.compile(r'^(j|jr|jal|jalr|b\w*|bc\d\w*)\s')
 
@@ -65,7 +66,7 @@ def main():
     apply = "--apply" in sys.argv
     text = srcfiles.read_all(ROOT)
     edits = []
-    names = re.findall(r'^INCLUDE_ASM\("[^"]+", (func_[0-9A-F]{8})\);', text, re.M)
+    names = re.findall(r'^INCLUDE_ASM\("[^"]+", (\w+)\);', text, re.M)
     todo = []
     for n in names:
         p = os.path.join(NM_for(n), n + ".s")
@@ -83,7 +84,7 @@ def main():
     os.makedirs(REM, exist_ok=True)
     for n, lines, ins, k in todo:
         lnl = "\r\n" if lines and lines[0].endswith("\r\n") else "\n"
-        start = int(n[5:], 16)
+        start = symbols.function_address(n)
         real = ins[k][1]
         new = "func_%08X" % real
         split_line = ins[k][0]
@@ -107,7 +108,7 @@ def main():
     def edit(text):
         nl = "\r\n" if "\r\n" in text else "\n"
         for n, new in edits:
-            folder = targets.get().unit_for(int(n[5:], 16)).asm_dir
+            folder = targets.get().unit_for(symbols.function_address(n)).asm_dir
             text = text.replace(f'INCLUDE_ASM("{folder}", {n});',
                                 f'LINKER_REMNANT("{targets.get().remnants}", {n});{nl}{nl}'
                                 f'INCLUDE_ASM("{folder}", {new});', 1)

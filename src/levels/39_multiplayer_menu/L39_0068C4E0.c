@@ -1,6 +1,15 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_0068C4E0 */
+/*
+ * mp_profiles_login: Logs in the profile arg1 to the account service. A profile with a stored
+ * name uses it; otherwise the player is asked for a name with the on-screen keyboard (text
+ * 0x1183, up to 16 characters) until a non-empty one is entered (an empty one shows text
+ * 0x1B9E). While it runs the status text is 0xF76. On success it flags the screen (+0x2B9),
+ * refreshes the lobby tables and sets the status 0xF77; on failure the status depends on the
+ * service's error: 0x12D5 for -0x3E6, 0x12D0 for -0x3D2 and 0xF78 otherwise. Returns non-zero
+ * on success.
+ */
 typedef struct {
     u8 pad0[0x1D];
     u8 key[0x20];
@@ -35,57 +44,57 @@ extern s32 func_L39_006CEA18(void *, s32);
 extern void func_L39_006D2EF0(void *, s32, s32);
 extern void func_L39_0059A660(s32, s32);
 
-s32 func_L39_0068C4E0(u8 *arg0, s32 arg1)
+s32 func_L39_0068C4E0(u8 *screen, s32 profile)
 {
     u8 buf[0x11];
-    u8 *key = D_001FC6B0_0068C4E0[arg1].key;
-    u8 *p;
-    s32 r;
-    void *ui;
+    u8 *key = D_001FC6B0_0068C4E0[profile].key;
+    u8 *lobby;
+    s32 ok;
+    void *manager;
 
-    (*(s32 *)(arg0 + 0x338))++;
+    (*(s32 *)(screen + 0x338))++;
     func_0011D534(buf, 0, 0x11);
-    if (D_001FC6B0_0068C4E0[arg1].flags & 1) {
-        func_00120D28((s32)buf, (s32)D_001FC6B0_0068C4E0[arg1].name, 0x10);
+    if (D_001FC6B0_0068C4E0[profile].flags & 1) {
+        func_00120D28((s32)buf, (s32)D_001FC6B0_0068C4E0[profile].name, 0x10);
     } else {
         while (!func_00120884(buf)) {
-            ui = D_001DC204_sda;
-            func_L39_00687450(ui, func_00381FF0(0x1183), buf, 3, 0x11, 0, 0);
+            manager = D_001DC204_sda;
+            func_L39_00687450(manager, func_00381FF0(0x1183), buf, 3, 0x11, 0, 0);
             if (!func_00120884(buf)) {
-                ui = D_001DC204_sda;
-                func_L39_006872E8(ui, 0, func_00381FF0(0x1B9E), 4, 0, 0.6f);
+                manager = D_001DC204_sda;
+                func_L39_006872E8(manager, 0, func_00381FF0(0x1B9E), 4, 0, 0.6f);
             }
         }
     }
-    func_L39_00689AC8(arg0, func_00381FF0(0xF76));
-    r = func_L39_006CCD08(D_L39_0024D760->p30, key, (s32)buf);
+    func_L39_00689AC8(screen, func_00381FF0(0xF76));
+    ok = func_L39_006CCD08(D_L39_0024D760->p30, key, (s32)buf);
     do {
-        if (r) {
-            arg0[0x2B9] = 1;
+        if (ok) {
+            screen[0x2B9] = 1;
             func_L39_006DE030(D_L39_0024D760->p54);
             func_L39_006CEA18(D_L39_0024D760->p38, 1);
-            p = D_L39_0024D760->p38;
-            if (*(s32 *)p >= 0 && p[0x34]) {
-                func_L39_006D2EF0(p, -1, -1);
+            lobby = D_L39_0024D760->p38;
+            if (*(s32 *)lobby >= 0 && lobby[0x34]) {
+                func_L39_006D2EF0(lobby, -1, -1);
             }
-            func_L39_0059A660(arg1, 0);
-            func_L39_00689AC8(arg0, func_00381FF0(0xF77));
+            func_L39_0059A660(profile, 0);
+            func_L39_00689AC8(screen, func_00381FF0(0xF77));
         } else {
             switch (*(s32 *)(D_L39_0024D760->p30 + 0x6C)) {
             case -0x3E6:
-                func_L39_00689AC8(arg0, func_00381FF0(0x12D5));
+                func_L39_00689AC8(screen, func_00381FF0(0x12D5));
                 break;
             case -0x3D2:
-                func_L39_00689AC8(arg0, func_00381FF0(0x12D0));
+                func_L39_00689AC8(screen, func_00381FF0(0x12D0));
                 break;
             default:
-                func_L39_00689AC8(arg0, func_00381FF0(0xF78));
+                func_L39_00689AC8(screen, func_00381FF0(0xF78));
                 break;
             }
         }
     } while (0);
-    (*(s32 *)(arg0 + 0x338))--;
-    return r;
+    (*(s32 *)(screen + 0x338))--;
+    return ok;
 }
 /* localdecomp:end func_L39_0068C4E0 */
 

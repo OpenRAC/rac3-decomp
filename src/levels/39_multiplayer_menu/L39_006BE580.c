@@ -6,36 +6,40 @@ s32 func_L39_0067F168(void);
 void func_L39_0068ADC8(void *);
 
 /* localdecomp:start func_L39_006BE580 */
-void func_L39_006BE580(s32 *arg0, s32 *arg1) {
-    s32 temp_v1;
+/* mp_city_swap_names: (first, second) Swap two name pointers during the player list sort. */
+void func_L39_006BE580(s32 *first, s32 *second) {
+    s32 saved;
 
-    temp_v1 = *arg0;
-    *arg0 = *arg1;
-    *arg1 = temp_v1;
+    saved = *first;
+    *first = *second;
+    *second = saved;
 }
 /* localdecomp:end func_L39_006BE580 */
 
 /* localdecomp:start func_L39_006BE598 */
-void func_L39_006BE598(s32 *arg0, s32 *arg1) {
-    s32 temp_v1;
+/* mp_city_swap_accounts: (first, second) Swap the account ids paired with two player names. */
+void func_L39_006BE598(s32 *first, s32 *second) {
+    s32 saved;
 
-    temp_v1 = *arg0;
-    *arg0 = *arg1;
-    *arg1 = temp_v1;
+    saved = *first;
+    *first = *second;
+    *second = saved;
 }
 /* localdecomp:end func_L39_006BE598 */
 
 /* localdecomp:start func_L39_006BE5B0 */
-typedef struct S_006BE5B0 {
-    s32 w[0x23];
-} S_006BE5B0;
+typedef struct CityWordsRef {
+    s32 words[0x23];
+} CityWordsRef;
 
-void func_L39_006BE5B0(S_006BE5B0 *arg0, S_006BE5B0 *arg1) {
-    S_006BE5B0 temp;
+/* mp_city_swap_players: (first, second) Exchange the two player records to match the sorted
+ * display order. */
+void func_L39_006BE5B0(CityWordsRef *first, CityWordsRef *second) {
+    CityWordsRef saved;
 
-    temp = *arg0;
-    *arg0 = *arg1;
-    *arg1 = temp;
+    saved = *first;
+    *first = *second;
+    *second = saved;
 }
 /* localdecomp:end func_L39_006BE5B0 */
 
@@ -60,38 +64,38 @@ typedef struct {
     /* 0x04 */ char label[0x34];
     /* 0x38 */ f32 x;
     /* 0x3C */ f32 y;
-    /* 0x40 */ f32 w;
-    /* 0x44 */ f32 h;
-} Base_006BE7E0;
+    /* 0x40 */ f32 width;
+    /* 0x44 */ f32 height;
+} StagingItem;
 
 typedef struct {
-    Base_006BE7E0 b;
+    StagingItem base;
     u8 pad48[8];
-} Label_006BE7E0;
+} StagingLabel;
 
 typedef struct {
-    Base_006BE7E0 b;
-    u8 f48;
+    StagingItem base;
+    u8 textMode;
     u8 pad49[3];
-    s32 f4C;
-} Choice_006BE7E0;
+    s32 imageIndex;
+} StagingLabel4;
 
 typedef struct {
-    Base_006BE7E0 b;
-    s32 f48;
-    f32 f4C;
-    s32 f50;
-    f32 f54;
-    s32 f58;
-    s32 f5C;
-} Value_006BE7E0;
+    StagingItem base;
+    s32 u0;
+    f32 u1;
+    s32 v0;
+    f32 v1;
+    s32 imageId;
+    s32 color;
+} StagingIcon;
 
 typedef struct {
-    Base_006BE7E0 b;
-    s32 f48;
-    s32 count;
-    Base_006BE7E0 *items[0x60];
-} Desc_006BE7E0;
+    StagingItem base;
+    s32 pageId;
+    s32 itemCount;
+    StagingItem *items[0x60];
+} StagingPage;
 
 extern u8 D_L39_0047E998[];
 __asm__(".extern D_L39_00249550, 4");
@@ -124,357 +128,365 @@ extern void func_L39_00689670(void *, void *);
  * Body = retail's instructions with symbol names (functions via config/levels/functions.tsv, data as the C names);
  * no branches, so no short-loop .words; no divs_nops row. */
 #if 0 /* C version (1939 diff under --as ps2as) */
-static __inline__ void item_base_006BE7E0(Base_006BE7E0 *b, s32 label, f32 x, f32 y, f32 w, f32 h)
+/* item_base_006BE7E0: (item, label, x, y, width, height) Prepare the base item description. */
+static __inline__ void item_base_006BE7E0(StagingItem *item, s32 label, f32 x, f32 y, f32 width, f32 height)
 {
-    b->type = 0;
-    func_L39_0068CD28((u8 *)b, label, x, y, w, h);
+    item->type = 0;
+    func_L39_0068CD28((u8 *)item, label, x, y, width, height);
 }
-static __inline__ void label_init(Label_006BE7E0 *p, s32 label, f32 x, f32 y, f32 w, f32 h)
+/* label_init: (item, label, x, y, width, height) Prepare the label description. */
+static __inline__ void label_init(StagingLabel *item, s32 label, f32 x, f32 y, f32 width, f32 height)
 {
-    item_base_006BE7E0(&p->b, label, x, y, w, h);
-    p->b.type = 1;
+    item_base_006BE7E0(&item->base, label, x, y, width, height);
+    item->base.type = 1;
 }
-static __inline__ void choice_init(Choice_006BE7E0 *p, s32 label, f32 x, f32 y, f32 w, f32 h, s32 v)
+/* choice_init: (item, label, x, y, width, height, value) Prepare the image panel description. */
+static __inline__ void choice_init(StagingLabel4 *item, s32 label, f32 x, f32 y, f32 width, f32 height, s32 value)
 {
-    item_base_006BE7E0(&p->b, label, x, y, w, h);
-    p->b.type = 4;
-    p->f4C = v;
-    p->f48 = 0;
+    item_base_006BE7E0(&item->base, label, x, y, width, height);
+    item->base.type = 4;
+    item->imageIndex = value;
+    item->textMode = 0;
 }
-static __inline__ void value_init(Value_006BE7E0 *p, s32 label, f32 x, f32 y, f32 w, f32 h, s32 id)
+/* value_init: (item, label, x, y, width, height, id) Prepare the image cell description. */
+static __inline__ void value_init(StagingIcon *item, s32 label, f32 x, f32 y, f32 width, f32 height, s32 id)
 {
-    item_base_006BE7E0(&p->b, label, x, y, w, h);
-    p->b.type = 12;
-    p->f5C = 0x706EC8FF;
-    p->f48 = 0;
-    p->f58 = id;
-    p->f50 = 0;
-    p->f54 = 1.0f;
-    p->f4C = 1.0f;
+    item_base_006BE7E0(&item->base, label, x, y, width, height);
+    item->base.type = 12;
+    item->color = 0x706EC8FF;
+    item->u0 = 0;
+    item->imageId = id;
+    item->v0 = 0;
+    item->v1 = 1.0f;
+    item->u1 = 1.0f;
 }
-/* FAKEMATCH: value_init with the 0x706EC8FF word passed in (from the volatile local m below), for items 9..61 */
-static __inline__ void value_init_m(Value_006BE7E0 *p, s32 label, f32 x, f32 y, f32 w, f32 h, s32 id, s32 m)
+/* FAKEMATCH: value_init with the 0x706EC8FF word passed in (from the volatile local iconColor below), for items 9..61 */
+/* value_init_m: (item, label, x, y, width, height, id, iconColor) Prepare the image cell
+ * description. */
+static __inline__ void value_init_m(StagingIcon *item, s32 label, f32 x, f32 y, f32 width, f32 height, s32 id, s32 iconColor)
 {
-    item_base_006BE7E0(&p->b, label, x, y, w, h);
-    p->b.type = 12;
-    p->f5C = m;
-    p->f48 = 0;
-    p->f58 = id;
-    p->f50 = 0;
-    p->f54 = 1.0f;
-    p->f4C = 1.0f;
+    item_base_006BE7E0(&item->base, label, x, y, width, height);
+    item->base.type = 12;
+    item->color = iconColor;
+    item->u0 = 0;
+    item->imageId = id;
+    item->v0 = 0;
+    item->v1 = 1.0f;
+    item->u1 = 1.0f;
 }
-void *func_L39_006BE7E0(u8 *this)
+/* mp_staging_init: (screen) Screen 33 (staging room). Build the match summary, commands and ten
+ * columns for eight players. The page groups widgets by column. Return the initialized screen. */
+void *func_L39_006BE7E0(u8 *screen)
 {
-    Label_006BE7E0 i0;
-    Label_006BE7E0 i1;
-    Label_006BE7E0 i2;
-    Label_006BE7E0 i3;
-    Label_006BE7E0 i4;
-    Label_006BE7E0 i5;
-    Choice_006BE7E0 i6;
-    Label_006BE7E0 i7;
-    Label_006BE7E0 i8;
-    Value_006BE7E0 i9;
-    Label_006BE7E0 i10;
-    Label_006BE7E0 i11;
-    Label_006BE7E0 i12;
-    Label_006BE7E0 i13;
-    Value_006BE7E0 i14;
-    Value_006BE7E0 i15;
-    Value_006BE7E0 i16;
-    Value_006BE7E0 i17;
-    Value_006BE7E0 i18;
-    Value_006BE7E0 i19;
-    Label_006BE7E0 i20;
-    Value_006BE7E0 i21;
-    Value_006BE7E0 i22;
-    Label_006BE7E0 i23;
-    Value_006BE7E0 i24;
-    Value_006BE7E0 i25;
-    Value_006BE7E0 i26;
-    Value_006BE7E0 i27;
-    Value_006BE7E0 i28;
-    Value_006BE7E0 i29;
-    Label_006BE7E0 i30;
-    Value_006BE7E0 i31;
-    Value_006BE7E0 i32;
-    Label_006BE7E0 i33;
-    Value_006BE7E0 i34;
-    Value_006BE7E0 i35;
-    Value_006BE7E0 i36;
-    Value_006BE7E0 i37;
-    Value_006BE7E0 i38;
-    Value_006BE7E0 i39;
-    Label_006BE7E0 i40;
-    Value_006BE7E0 i41;
-    Value_006BE7E0 i42;
-    Label_006BE7E0 i43;
-    Value_006BE7E0 i44;
-    Value_006BE7E0 i45;
-    Value_006BE7E0 i46;
-    Value_006BE7E0 i47;
-    Value_006BE7E0 i48;
-    Value_006BE7E0 i49;
-    Label_006BE7E0 i50;
-    Value_006BE7E0 i51;
-    Value_006BE7E0 i52;
-    Label_006BE7E0 i53;
-    Value_006BE7E0 i54;
-    Value_006BE7E0 i55;
-    Value_006BE7E0 i56;
-    Value_006BE7E0 i57;
-    Value_006BE7E0 i58;
-    Value_006BE7E0 i59;
-    Label_006BE7E0 i60;
-    Value_006BE7E0 i61;
-    Value_006BE7E0 i62;
-    Label_006BE7E0 i63;
-    Value_006BE7E0 i64;
-    Value_006BE7E0 i65;
-    Value_006BE7E0 i66;
-    Value_006BE7E0 i67;
-    Value_006BE7E0 i68;
-    Value_006BE7E0 i69;
-    Label_006BE7E0 i70;
-    Value_006BE7E0 i71;
-    Value_006BE7E0 i72;
-    Label_006BE7E0 i73;
-    Value_006BE7E0 i74;
-    Value_006BE7E0 i75;
-    Value_006BE7E0 i76;
-    Value_006BE7E0 i77;
-    Value_006BE7E0 i78;
-    Value_006BE7E0 i79;
-    Label_006BE7E0 i80;
-    Value_006BE7E0 i81;
-    Value_006BE7E0 i82;
-    Label_006BE7E0 i83;
-    Value_006BE7E0 i84;
-    Value_006BE7E0 i85;
-    Value_006BE7E0 i86;
-    Value_006BE7E0 i87;
-    Value_006BE7E0 i88;
-    Value_006BE7E0 i89;
-    Label_006BE7E0 i90;
-    Value_006BE7E0 i91;
-    Value_006BE7E0 i92;
-    Value_006BE7E0 i93;
-    Value_006BE7E0 i94;
-    Desc_006BE7E0 page;
+    StagingLabel title;
+    StagingLabel map;
+    StagingLabel mode;
+    StagingLabel invite;
+    StagingLabel start;
+    StagingLabel details;
+    StagingLabel4 caption;
+    StagingLabel playerCount;
+    StagingLabel columnHeading;
+    StagingIcon headerA;
+    StagingLabel headerB;
+    StagingLabel headerC;
+    StagingLabel headerD;
+    StagingLabel name1;
+    StagingIcon skillA1;
+    StagingIcon skillB1;
+    StagingIcon skillC1;
+    StagingIcon skillD1;
+    StagingIcon voice1;
+    StagingIcon team1;
+    StagingLabel skin1;
+    StagingIcon ready1;
+    StagingIcon marker1;
+    StagingLabel name2;
+    StagingIcon skillA2;
+    StagingIcon skillB2;
+    StagingIcon skillC2;
+    StagingIcon skillD2;
+    StagingIcon voice2;
+    StagingIcon team2;
+    StagingLabel skin2;
+    StagingIcon ready2;
+    StagingIcon marker2;
+    StagingLabel name3;
+    StagingIcon skillA3;
+    StagingIcon skillB3;
+    StagingIcon skillC3;
+    StagingIcon skillD3;
+    StagingIcon voice3;
+    StagingIcon team3;
+    StagingLabel skin3;
+    StagingIcon ready3;
+    StagingIcon marker3;
+    StagingLabel name4;
+    StagingIcon skillA4;
+    StagingIcon skillB4;
+    StagingIcon skillC4;
+    StagingIcon skillD4;
+    StagingIcon voice4;
+    StagingIcon team4;
+    StagingLabel skin4;
+    StagingIcon ready4;
+    StagingIcon marker4;
+    StagingLabel name5;
+    StagingIcon skillA5;
+    StagingIcon skillB5;
+    StagingIcon skillC5;
+    StagingIcon skillD5;
+    StagingIcon voice5;
+    StagingIcon team5;
+    StagingLabel skin5;
+    StagingIcon ready5;
+    StagingIcon marker5;
+    StagingLabel name6;
+    StagingIcon skillA6;
+    StagingIcon skillB6;
+    StagingIcon skillC6;
+    StagingIcon skillD6;
+    StagingIcon voice6;
+    StagingIcon team6;
+    StagingLabel skin6;
+    StagingIcon ready6;
+    StagingIcon marker6;
+    StagingLabel name7;
+    StagingIcon skillA7;
+    StagingIcon skillB7;
+    StagingIcon skillC7;
+    StagingIcon skillD7;
+    StagingIcon voice7;
+    StagingIcon team7;
+    StagingLabel skin7;
+    StagingIcon ready7;
+    StagingIcon marker7;
+    StagingLabel name8;
+    StagingIcon skillA8;
+    StagingIcon skillB8;
+    StagingIcon skillC8;
+    StagingIcon skillD8;
+    StagingIcon voice8;
+    StagingIcon team8;
+    StagingLabel skin8;
+    StagingIcon ready8;
+    StagingIcon marker8;
+    StagingIcon arrowUp;
+    StagingIcon arrowDown;
+    StagingPage page;
     /* FAKEMATCH: retail keeps the first 0x706EC8FF pseudo (items 9..61) in a stack slot and reloads it per item;
        a volatile local after page gives the same per-item lw (slot 0x23B0 here, retail 0x23B4) */
-    volatile s32 m;
+    volatile s32 iconColor;
 
-    m = 0x706EC8FF; /* FAKEMATCH: see m */
-    func_L39_00688388(this);
-    *(u8 **)(this + 0x60) = D_L39_0047E998;
-    *(u8 *)(this + 0x2B4) = 0;
-    *(u8 *)(this + 0x2C0) = 0;
-    *(u8 **)(this + 0x2A4) = this + 0x304;
-    *(s32 *)(this + 0x2B0) = -1;
-    *(s32 *)(this + 0x2AC) = -1;
+    iconColor = 0x706EC8FF; /* FAKEMATCH: see iconColor */
+    func_L39_00688388(screen);
+    *(u8 **)(screen + 0x60) = D_L39_0047E998;
+    *(u8 *)(screen + 0x2B4) = 0;
+    *(u8 *)(screen + 0x2C0) = 0;
+    *(u8 **)(screen + 0x2A4) = screen + 0x304;
+    *(s32 *)(screen + 0x2B0) = -1;
+    *(s32 *)(screen + 0x2AC) = -1;
 
-    label_init(&i0, (s32)D_L39_00249550, 0.5f, 0.163f, 0.825f, 0.05f);
-    label_init(&i1, (s32)D_L39_00249550, 0.287f, 0.227f, 0.38f, 0.38f);
-    label_init(&i2, (s32)D_L39_00249550, 0.287f, 0.269f, 0.38f, 0.38f);
-    label_init(&i3, func_0059A970(0xFD1), 0.287f, 0.34149998f, 0.38f, 0.05f);
-    label_init(&i4, func_0059A970(0xFF9), 0.287f, 0.3905f, 0.38f, 0.05f);
-    label_init(&i5, func_0059A970(0x1666), 0.287f, 0.3905f, 0.38f, 0.05f);
-    choice_init(&i6, (s32)D_L39_00249550, 0.704f, 0.31f, 0.39999998f, 0.21000001f, 0x25);
-    label_init(&i7, func_0059A970(0x1332), D_L39_00249578, 0.46488887f, D_L39_002495A0, 0.05f);
-    label_init(&i8, func_0059A970(0x1607), ((D_L39_0024957C + D_L39_00249580) * 0.5f), 0.46488887f, D_L39_002495C0, 0.05f);
-    value_init_m(&i9, (s32)D_L39_00249550, D_L39_0024958C, 0.46488887f, 0.03f, 0.04f, 0xED3F, m);
-    label_init(&i10, func_0059A970(0x1631), D_L39_00249590, 0.46488887f, D_L39_002495B8, 0.05f);
-    label_init(&i11, func_0059A970(0x1632), D_L39_00249594, 0.46488887f, D_L39_002495BC, 0.05f);
-    label_init(&i12, func_0059A970(0x1633), D_L39_00249598, 0.46488887f, D_L39_002495C0, 0.05f);
-    label_init(&i13, (s32)D_L39_00249550, D_L39_00249578, 0.51066667f, D_L39_002495A0, 0.05f);
-    value_init_m(&i14, (s32)D_L39_00249550, D_L39_0024957C, 0.51066667f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i15, (s32)D_L39_00249550, D_L39_00249580, 0.51066667f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i16, (s32)D_L39_00249550, D_L39_00249584, 0.51066667f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i17, (s32)D_L39_00249550, D_L39_00249588, 0.51066667f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i18, (s32)D_L39_00249550, D_L39_0024958C, 0.51066667f, 0.03f, 0.04f, 0xED3D, m);
-    value_init_m(&i19, (s32)D_L39_00249550, D_L39_00249590, 0.51066667f, 0.021f, 0.027999999f, 0xED3D, m);
-    label_init(&i20, (s32)D_L39_00249550, D_L39_00249594, 0.51066667f, D_L39_002495AC, 0.05f);
-    value_init_m(&i21, (s32)D_L39_00249550, D_L39_00249598, 0.51066667f, 0.03f, 0.04f, 0xED3D, m);
-    value_init_m(&i22, (s32)D_L39_00249550, D_L39_00249590, 0.51066667f, 0.03f, 0.04f, 0xED3D, m);
-    label_init(&i23, (s32)D_L39_00249550, D_L39_00249578, 0.55644447f, D_L39_002495A0, 0.05f);
-    value_init_m(&i24, (s32)D_L39_00249550, D_L39_0024957C, 0.55644447f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i25, (s32)D_L39_00249550, D_L39_00249580, 0.55644447f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i26, (s32)D_L39_00249550, D_L39_00249584, 0.55644447f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i27, (s32)D_L39_00249550, D_L39_00249588, 0.55644447f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i28, (s32)D_L39_00249550, D_L39_0024958C, 0.55644447f, 0.03f, 0.04f, 0xED3D, m);
-    value_init_m(&i29, (s32)D_L39_00249550, D_L39_00249590, 0.55644447f, 0.021f, 0.027999999f, 0xED3D, m);
-    label_init(&i30, (s32)D_L39_00249550, D_L39_00249594, 0.55644447f, D_L39_002495AC, 0.05f);
-    value_init_m(&i31, (s32)D_L39_00249550, D_L39_00249598, 0.55644447f, 0.03f, 0.04f, 0xED3D, m);
-    value_init_m(&i32, (s32)D_L39_00249550, D_L39_00249590, 0.55644447f, 0.03f, 0.04f, 0xED3D, m);
-    label_init(&i33, (s32)D_L39_00249550, D_L39_00249578, 0.6022222f, D_L39_002495A0, 0.05f);
-    value_init_m(&i34, (s32)D_L39_00249550, D_L39_0024957C, 0.6022222f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i35, (s32)D_L39_00249550, D_L39_00249580, 0.6022222f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i36, (s32)D_L39_00249550, D_L39_00249584, 0.6022222f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i37, (s32)D_L39_00249550, D_L39_00249588, 0.6022222f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i38, (s32)D_L39_00249550, D_L39_0024958C, 0.6022222f, 0.03f, 0.04f, 0xED3D, m);
-    value_init_m(&i39, (s32)D_L39_00249550, D_L39_00249590, 0.6022222f, 0.021f, 0.027999999f, 0xED3D, m);
-    label_init(&i40, (s32)D_L39_00249550, D_L39_00249594, 0.6022222f, D_L39_002495AC, 0.05f);
-    value_init_m(&i41, (s32)D_L39_00249550, D_L39_00249598, 0.6022222f, 0.03f, 0.04f, 0xED3D, m);
-    value_init_m(&i42, (s32)D_L39_00249550, D_L39_00249590, 0.6022222f, 0.03f, 0.04f, 0xED3D, m);
-    label_init(&i43, (s32)D_L39_00249550, D_L39_00249578, 0.648f, D_L39_002495A0, 0.05f);
-    value_init_m(&i44, (s32)D_L39_00249550, D_L39_0024957C, 0.648f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i45, (s32)D_L39_00249550, D_L39_00249580, 0.648f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i46, (s32)D_L39_00249550, D_L39_00249584, 0.648f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i47, (s32)D_L39_00249550, D_L39_00249588, 0.648f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i48, (s32)D_L39_00249550, D_L39_0024958C, 0.648f, 0.03f, 0.04f, 0xED3D, m);
-    value_init_m(&i49, (s32)D_L39_00249550, D_L39_00249590, 0.648f, 0.021f, 0.027999999f, 0xED3D, m);
-    label_init(&i50, (s32)D_L39_00249550, D_L39_00249594, 0.648f, D_L39_002495AC, 0.05f);
-    value_init_m(&i51, (s32)D_L39_00249550, D_L39_00249598, 0.648f, 0.03f, 0.04f, 0xED3D, m);
-    value_init_m(&i52, (s32)D_L39_00249550, D_L39_00249590, 0.648f, 0.03f, 0.04f, 0xED3D, m);
-    label_init(&i53, (s32)D_L39_00249550, D_L39_00249578, 0.6937778f, D_L39_002495A0, 0.05f);
-    value_init_m(&i54, (s32)D_L39_00249550, D_L39_0024957C, 0.6937778f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i55, (s32)D_L39_00249550, D_L39_00249580, 0.6937778f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i56, (s32)D_L39_00249550, D_L39_00249584, 0.6937778f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i57, (s32)D_L39_00249550, D_L39_00249588, 0.6937778f, 0.03f, 0.04f, 0xED26, m);
-    value_init_m(&i58, (s32)D_L39_00249550, D_L39_0024958C, 0.6937778f, 0.03f, 0.04f, 0xED3D, m);
-    value_init_m(&i59, (s32)D_L39_00249550, D_L39_00249590, 0.6937778f, 0.021f, 0.027999999f, 0xED3D, m);
-    label_init(&i60, (s32)D_L39_00249550, D_L39_00249594, 0.6937778f, D_L39_002495AC, 0.05f);
-    value_init_m(&i61, (s32)D_L39_00249550, D_L39_00249598, 0.6937778f, 0.03f, 0.04f, 0xED3D, m);
-    value_init(&i62, (s32)D_L39_00249550, D_L39_00249590, 0.6937778f, 0.03f, 0.04f, 0xED3D);
-    label_init(&i63, (s32)D_L39_00249550, D_L39_00249578, 0.73955554f, D_L39_002495A0, 0.05f);
-    value_init(&i64, (s32)D_L39_00249550, D_L39_0024957C, 0.73955554f, 0.03f, 0.04f, 0xED26);
-    value_init(&i65, (s32)D_L39_00249550, D_L39_00249580, 0.73955554f, 0.03f, 0.04f, 0xED26);
-    value_init(&i66, (s32)D_L39_00249550, D_L39_00249584, 0.73955554f, 0.03f, 0.04f, 0xED26);
-    value_init(&i67, (s32)D_L39_00249550, D_L39_00249588, 0.73955554f, 0.03f, 0.04f, 0xED26);
-    value_init(&i68, (s32)D_L39_00249550, D_L39_0024958C, 0.73955554f, 0.03f, 0.04f, 0xED3D);
-    value_init(&i69, (s32)D_L39_00249550, D_L39_00249590, 0.73955554f, 0.021f, 0.027999999f, 0xED3D);
-    label_init(&i70, (s32)D_L39_00249550, D_L39_00249594, 0.73955554f, D_L39_002495AC, 0.05f);
-    value_init(&i71, (s32)D_L39_00249550, D_L39_00249598, 0.73955554f, 0.03f, 0.04f, 0xED3D);
-    value_init(&i72, (s32)D_L39_00249550, D_L39_00249590, 0.73955554f, 0.03f, 0.04f, 0xED3D);
-    label_init(&i73, (s32)D_L39_00249550, D_L39_00249578, 0.78533334f, D_L39_002495A0, 0.05f);
-    value_init(&i74, (s32)D_L39_00249550, D_L39_0024957C, 0.78533334f, 0.03f, 0.04f, 0xED26);
-    value_init(&i75, (s32)D_L39_00249550, D_L39_00249580, 0.78533334f, 0.03f, 0.04f, 0xED26);
-    value_init(&i76, (s32)D_L39_00249550, D_L39_00249584, 0.78533334f, 0.03f, 0.04f, 0xED26);
-    value_init(&i77, (s32)D_L39_00249550, D_L39_00249588, 0.78533334f, 0.03f, 0.04f, 0xED26);
-    value_init(&i78, (s32)D_L39_00249550, D_L39_0024958C, 0.78533334f, 0.03f, 0.04f, 0xED3D);
-    value_init(&i79, (s32)D_L39_00249550, D_L39_00249590, 0.78533334f, 0.021f, 0.027999999f, 0xED3D);
-    label_init(&i80, (s32)D_L39_00249550, D_L39_00249594, 0.78533334f, D_L39_002495AC, 0.05f);
-    value_init(&i81, (s32)D_L39_00249550, D_L39_00249598, 0.78533334f, 0.03f, 0.04f, 0xED3D);
-    value_init(&i82, (s32)D_L39_00249550, D_L39_00249590, 0.78533334f, 0.03f, 0.04f, 0xED3D);
-    label_init(&i83, (s32)D_L39_00249550, D_L39_00249578, 0.83111113f, D_L39_002495A0, 0.05f);
-    value_init(&i84, (s32)D_L39_00249550, D_L39_0024957C, 0.83111113f, 0.03f, 0.04f, 0xED26);
-    value_init(&i85, (s32)D_L39_00249550, D_L39_00249580, 0.83111113f, 0.03f, 0.04f, 0xED26);
-    value_init(&i86, (s32)D_L39_00249550, D_L39_00249584, 0.83111113f, 0.03f, 0.04f, 0xED26);
-    value_init(&i87, (s32)D_L39_00249550, D_L39_00249588, 0.83111113f, 0.03f, 0.04f, 0xED26);
-    value_init(&i88, (s32)D_L39_00249550, D_L39_0024958C, 0.83111113f, 0.03f, 0.04f, 0xED3D);
-    value_init(&i89, (s32)D_L39_00249550, D_L39_00249590, 0.83111113f, 0.021f, 0.027999999f, 0xED3D);
-    label_init(&i90, (s32)D_L39_00249550, D_L39_00249594, 0.83111113f, D_L39_002495AC, 0.05f);
-    value_init(&i91, (s32)D_L39_00249550, D_L39_00249598, 0.83111113f, 0.03f, 0.04f, 0xED3D);
-    value_init(&i92, (s32)D_L39_00249550, D_L39_00249590, 0.83111113f, 0.03f, 0.04f, 0xED3D);
-    value_init(&i93, (s32)D_L39_00249550, D_L39_0024959C, 0.46488887f, 0.03f, 0.04f, 0xED2B);
-    value_init(&i94, (s32)D_L39_00249550, D_L39_0024959C, 0.46488887f, 0.03f, 0.04f, 0xED2B);
-    item_base_006BE7E0(&page.b, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    page.f48 = 0x2E;
-    page.count = 0;
-    page.b.x = 0;
-    page.b.y = 0;
-    page.b.w = 1.0f;
-    page.b.h = 1.0f;
-    page.items[0] = &i0;
-    page.items[1] = &i1;
-    page.items[2] = &i2;
-    page.items[3] = &i3;
-    page.items[4] = &i4;
-    page.items[5] = &i5;
-    page.items[6] = &i6;
-    page.items[7] = &i7;
-    page.items[8] = &i8;
-    page.items[9] = &i9;
-    page.items[10] = &i10;
-    page.items[11] = &i11;
-    page.items[12] = &i12;
-    page.items[13] = &i93;
-    page.items[14] = &i94;
-    page.items[15] = &i13;
-    page.items[16] = &i23;
-    page.items[17] = &i33;
-    page.items[18] = &i43;
-    page.items[19] = &i53;
-    page.items[20] = &i63;
-    page.items[21] = &i73;
-    page.items[22] = &i83;
-    page.items[23] = &i14;
-    page.items[24] = &i24;
-    page.items[25] = &i34;
-    page.items[26] = &i44;
-    page.items[27] = &i54;
-    page.items[28] = &i64;
-    page.items[29] = &i74;
-    page.items[30] = &i84;
-    page.items[31] = &i15;
-    page.items[32] = &i25;
-    page.items[33] = &i35;
-    page.items[34] = &i45;
-    page.items[35] = &i55;
-    page.items[36] = &i65;
-    page.items[37] = &i75;
-    page.items[38] = &i85;
-    page.items[39] = &i16;
-    page.items[40] = &i26;
-    page.items[41] = &i36;
-    page.items[42] = &i46;
-    page.items[43] = &i56;
-    page.items[44] = &i66;
-    page.items[45] = &i76;
-    page.items[46] = &i86;
-    page.items[47] = &i17;
-    page.items[48] = &i27;
-    page.items[49] = &i37;
-    page.items[50] = &i47;
-    page.items[51] = &i57;
-    page.items[52] = &i67;
-    page.items[53] = &i77;
-    page.items[54] = &i87;
-    page.items[55] = &i18;
-    page.items[56] = &i28;
-    page.items[57] = &i38;
-    page.items[58] = &i48;
-    page.items[59] = &i58;
-    page.items[60] = &i68;
-    page.items[61] = &i78;
-    page.items[62] = &i88;
-    page.items[63] = &i22;
-    page.items[64] = &i32;
-    page.items[65] = &i42;
-    page.items[66] = &i52;
-    page.items[67] = &i62;
-    page.items[68] = &i72;
-    page.items[69] = &i82;
-    page.items[70] = &i92;
-    page.items[71] = &i19;
-    page.items[72] = &i29;
-    page.items[73] = &i39;
-    page.items[74] = &i49;
-    page.items[75] = &i59;
-    page.items[76] = &i69;
-    page.items[77] = &i79;
-    page.items[78] = &i89;
-    page.items[79] = &i20;
-    page.items[80] = &i30;
-    page.items[81] = &i40;
-    page.items[82] = &i50;
-    page.items[83] = &i60;
-    page.items[84] = &i70;
-    page.items[85] = &i80;
-    page.items[86] = &i90;
-    page.items[87] = &i21;
-    page.items[88] = &i31;
-    page.items[89] = &i41;
-    page.items[90] = &i51;
-    page.items[91] = &i61;
-    page.items[92] = &i71;
-    page.items[93] = &i81;
-    page.items[94] = &i91;
-    page.count = 0x5F;
-    func_L39_00689670(this, &page);
-    return this;
+    label_init(&title, (s32)D_L39_00249550, 0.5f, 0.163f, 0.825f, 0.05f);
+    label_init(&map, (s32)D_L39_00249550, 0.287f, 0.227f, 0.38f, 0.38f);
+    label_init(&mode, (s32)D_L39_00249550, 0.287f, 0.269f, 0.38f, 0.38f);
+    label_init(&invite, func_0059A970(0xFD1), 0.287f, 0.34149998f, 0.38f, 0.05f);
+    label_init(&start, func_0059A970(0xFF9), 0.287f, 0.3905f, 0.38f, 0.05f);
+    label_init(&details, func_0059A970(0x1666), 0.287f, 0.3905f, 0.38f, 0.05f);
+    choice_init(&caption, (s32)D_L39_00249550, 0.704f, 0.31f, 0.39999998f, 0.21000001f, 0x25);
+    label_init(&playerCount, func_0059A970(0x1332), D_L39_00249578, 0.46488887f, D_L39_002495A0, 0.05f);
+    label_init(&columnHeading, func_0059A970(0x1607), ((D_L39_0024957C + D_L39_00249580) * 0.5f), 0.46488887f, D_L39_002495C0, 0.05f);
+    value_init_m(&headerA, (s32)D_L39_00249550, D_L39_0024958C, 0.46488887f, 0.03f, 0.04f, 0xED3F, iconColor);
+    label_init(&headerB, func_0059A970(0x1631), D_L39_00249590, 0.46488887f, D_L39_002495B8, 0.05f);
+    label_init(&headerC, func_0059A970(0x1632), D_L39_00249594, 0.46488887f, D_L39_002495BC, 0.05f);
+    label_init(&headerD, func_0059A970(0x1633), D_L39_00249598, 0.46488887f, D_L39_002495C0, 0.05f);
+    label_init(&name1, (s32)D_L39_00249550, D_L39_00249578, 0.51066667f, D_L39_002495A0, 0.05f);
+    value_init_m(&skillA1, (s32)D_L39_00249550, D_L39_0024957C, 0.51066667f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillB1, (s32)D_L39_00249550, D_L39_00249580, 0.51066667f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillC1, (s32)D_L39_00249550, D_L39_00249584, 0.51066667f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillD1, (s32)D_L39_00249550, D_L39_00249588, 0.51066667f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&voice1, (s32)D_L39_00249550, D_L39_0024958C, 0.51066667f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init_m(&team1, (s32)D_L39_00249550, D_L39_00249590, 0.51066667f, 0.021f, 0.027999999f, 0xED3D, iconColor);
+    label_init(&skin1, (s32)D_L39_00249550, D_L39_00249594, 0.51066667f, D_L39_002495AC, 0.05f);
+    value_init_m(&ready1, (s32)D_L39_00249550, D_L39_00249598, 0.51066667f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init_m(&marker1, (s32)D_L39_00249550, D_L39_00249590, 0.51066667f, 0.03f, 0.04f, 0xED3D, iconColor);
+    label_init(&name2, (s32)D_L39_00249550, D_L39_00249578, 0.55644447f, D_L39_002495A0, 0.05f);
+    value_init_m(&skillA2, (s32)D_L39_00249550, D_L39_0024957C, 0.55644447f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillB2, (s32)D_L39_00249550, D_L39_00249580, 0.55644447f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillC2, (s32)D_L39_00249550, D_L39_00249584, 0.55644447f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillD2, (s32)D_L39_00249550, D_L39_00249588, 0.55644447f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&voice2, (s32)D_L39_00249550, D_L39_0024958C, 0.55644447f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init_m(&team2, (s32)D_L39_00249550, D_L39_00249590, 0.55644447f, 0.021f, 0.027999999f, 0xED3D, iconColor);
+    label_init(&skin2, (s32)D_L39_00249550, D_L39_00249594, 0.55644447f, D_L39_002495AC, 0.05f);
+    value_init_m(&ready2, (s32)D_L39_00249550, D_L39_00249598, 0.55644447f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init_m(&marker2, (s32)D_L39_00249550, D_L39_00249590, 0.55644447f, 0.03f, 0.04f, 0xED3D, iconColor);
+    label_init(&name3, (s32)D_L39_00249550, D_L39_00249578, 0.6022222f, D_L39_002495A0, 0.05f);
+    value_init_m(&skillA3, (s32)D_L39_00249550, D_L39_0024957C, 0.6022222f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillB3, (s32)D_L39_00249550, D_L39_00249580, 0.6022222f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillC3, (s32)D_L39_00249550, D_L39_00249584, 0.6022222f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillD3, (s32)D_L39_00249550, D_L39_00249588, 0.6022222f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&voice3, (s32)D_L39_00249550, D_L39_0024958C, 0.6022222f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init_m(&team3, (s32)D_L39_00249550, D_L39_00249590, 0.6022222f, 0.021f, 0.027999999f, 0xED3D, iconColor);
+    label_init(&skin3, (s32)D_L39_00249550, D_L39_00249594, 0.6022222f, D_L39_002495AC, 0.05f);
+    value_init_m(&ready3, (s32)D_L39_00249550, D_L39_00249598, 0.6022222f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init_m(&marker3, (s32)D_L39_00249550, D_L39_00249590, 0.6022222f, 0.03f, 0.04f, 0xED3D, iconColor);
+    label_init(&name4, (s32)D_L39_00249550, D_L39_00249578, 0.648f, D_L39_002495A0, 0.05f);
+    value_init_m(&skillA4, (s32)D_L39_00249550, D_L39_0024957C, 0.648f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillB4, (s32)D_L39_00249550, D_L39_00249580, 0.648f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillC4, (s32)D_L39_00249550, D_L39_00249584, 0.648f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillD4, (s32)D_L39_00249550, D_L39_00249588, 0.648f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&voice4, (s32)D_L39_00249550, D_L39_0024958C, 0.648f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init_m(&team4, (s32)D_L39_00249550, D_L39_00249590, 0.648f, 0.021f, 0.027999999f, 0xED3D, iconColor);
+    label_init(&skin4, (s32)D_L39_00249550, D_L39_00249594, 0.648f, D_L39_002495AC, 0.05f);
+    value_init_m(&ready4, (s32)D_L39_00249550, D_L39_00249598, 0.648f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init_m(&marker4, (s32)D_L39_00249550, D_L39_00249590, 0.648f, 0.03f, 0.04f, 0xED3D, iconColor);
+    label_init(&name5, (s32)D_L39_00249550, D_L39_00249578, 0.6937778f, D_L39_002495A0, 0.05f);
+    value_init_m(&skillA5, (s32)D_L39_00249550, D_L39_0024957C, 0.6937778f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillB5, (s32)D_L39_00249550, D_L39_00249580, 0.6937778f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillC5, (s32)D_L39_00249550, D_L39_00249584, 0.6937778f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&skillD5, (s32)D_L39_00249550, D_L39_00249588, 0.6937778f, 0.03f, 0.04f, 0xED26, iconColor);
+    value_init_m(&voice5, (s32)D_L39_00249550, D_L39_0024958C, 0.6937778f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init_m(&team5, (s32)D_L39_00249550, D_L39_00249590, 0.6937778f, 0.021f, 0.027999999f, 0xED3D, iconColor);
+    label_init(&skin5, (s32)D_L39_00249550, D_L39_00249594, 0.6937778f, D_L39_002495AC, 0.05f);
+    value_init_m(&ready5, (s32)D_L39_00249550, D_L39_00249598, 0.6937778f, 0.03f, 0.04f, 0xED3D, iconColor);
+    value_init(&marker5, (s32)D_L39_00249550, D_L39_00249590, 0.6937778f, 0.03f, 0.04f, 0xED3D);
+    label_init(&name6, (s32)D_L39_00249550, D_L39_00249578, 0.73955554f, D_L39_002495A0, 0.05f);
+    value_init(&skillA6, (s32)D_L39_00249550, D_L39_0024957C, 0.73955554f, 0.03f, 0.04f, 0xED26);
+    value_init(&skillB6, (s32)D_L39_00249550, D_L39_00249580, 0.73955554f, 0.03f, 0.04f, 0xED26);
+    value_init(&skillC6, (s32)D_L39_00249550, D_L39_00249584, 0.73955554f, 0.03f, 0.04f, 0xED26);
+    value_init(&skillD6, (s32)D_L39_00249550, D_L39_00249588, 0.73955554f, 0.03f, 0.04f, 0xED26);
+    value_init(&voice6, (s32)D_L39_00249550, D_L39_0024958C, 0.73955554f, 0.03f, 0.04f, 0xED3D);
+    value_init(&team6, (s32)D_L39_00249550, D_L39_00249590, 0.73955554f, 0.021f, 0.027999999f, 0xED3D);
+    label_init(&skin6, (s32)D_L39_00249550, D_L39_00249594, 0.73955554f, D_L39_002495AC, 0.05f);
+    value_init(&ready6, (s32)D_L39_00249550, D_L39_00249598, 0.73955554f, 0.03f, 0.04f, 0xED3D);
+    value_init(&marker6, (s32)D_L39_00249550, D_L39_00249590, 0.73955554f, 0.03f, 0.04f, 0xED3D);
+    label_init(&name7, (s32)D_L39_00249550, D_L39_00249578, 0.78533334f, D_L39_002495A0, 0.05f);
+    value_init(&skillA7, (s32)D_L39_00249550, D_L39_0024957C, 0.78533334f, 0.03f, 0.04f, 0xED26);
+    value_init(&skillB7, (s32)D_L39_00249550, D_L39_00249580, 0.78533334f, 0.03f, 0.04f, 0xED26);
+    value_init(&skillC7, (s32)D_L39_00249550, D_L39_00249584, 0.78533334f, 0.03f, 0.04f, 0xED26);
+    value_init(&skillD7, (s32)D_L39_00249550, D_L39_00249588, 0.78533334f, 0.03f, 0.04f, 0xED26);
+    value_init(&voice7, (s32)D_L39_00249550, D_L39_0024958C, 0.78533334f, 0.03f, 0.04f, 0xED3D);
+    value_init(&team7, (s32)D_L39_00249550, D_L39_00249590, 0.78533334f, 0.021f, 0.027999999f, 0xED3D);
+    label_init(&skin7, (s32)D_L39_00249550, D_L39_00249594, 0.78533334f, D_L39_002495AC, 0.05f);
+    value_init(&ready7, (s32)D_L39_00249550, D_L39_00249598, 0.78533334f, 0.03f, 0.04f, 0xED3D);
+    value_init(&marker7, (s32)D_L39_00249550, D_L39_00249590, 0.78533334f, 0.03f, 0.04f, 0xED3D);
+    label_init(&name8, (s32)D_L39_00249550, D_L39_00249578, 0.83111113f, D_L39_002495A0, 0.05f);
+    value_init(&skillA8, (s32)D_L39_00249550, D_L39_0024957C, 0.83111113f, 0.03f, 0.04f, 0xED26);
+    value_init(&skillB8, (s32)D_L39_00249550, D_L39_00249580, 0.83111113f, 0.03f, 0.04f, 0xED26);
+    value_init(&skillC8, (s32)D_L39_00249550, D_L39_00249584, 0.83111113f, 0.03f, 0.04f, 0xED26);
+    value_init(&skillD8, (s32)D_L39_00249550, D_L39_00249588, 0.83111113f, 0.03f, 0.04f, 0xED26);
+    value_init(&voice8, (s32)D_L39_00249550, D_L39_0024958C, 0.83111113f, 0.03f, 0.04f, 0xED3D);
+    value_init(&team8, (s32)D_L39_00249550, D_L39_00249590, 0.83111113f, 0.021f, 0.027999999f, 0xED3D);
+    label_init(&skin8, (s32)D_L39_00249550, D_L39_00249594, 0.83111113f, D_L39_002495AC, 0.05f);
+    value_init(&ready8, (s32)D_L39_00249550, D_L39_00249598, 0.83111113f, 0.03f, 0.04f, 0xED3D);
+    value_init(&marker8, (s32)D_L39_00249550, D_L39_00249590, 0.83111113f, 0.03f, 0.04f, 0xED3D);
+    value_init(&arrowUp, (s32)D_L39_00249550, D_L39_0024959C, 0.46488887f, 0.03f, 0.04f, 0xED2B);
+    value_init(&arrowDown, (s32)D_L39_00249550, D_L39_0024959C, 0.46488887f, 0.03f, 0.04f, 0xED2B);
+    item_base_006BE7E0(&page.base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    page.pageId = 0x2E;
+    page.itemCount = 0;
+    page.base.x = 0;
+    page.base.y = 0;
+    page.base.width = 1.0f;
+    page.base.height = 1.0f;
+    page.items[0] = &title;
+    page.items[1] = &map;
+    page.items[2] = &mode;
+    page.items[3] = &invite;
+    page.items[4] = &start;
+    page.items[5] = &details;
+    page.items[6] = &caption;
+    page.items[7] = &playerCount;
+    page.items[8] = &columnHeading;
+    page.items[9] = &headerA;
+    page.items[10] = &headerB;
+    page.items[11] = &headerC;
+    page.items[12] = &headerD;
+    page.items[13] = &arrowUp;
+    page.items[14] = &arrowDown;
+    page.items[15] = &name1;
+    page.items[16] = &name2;
+    page.items[17] = &name3;
+    page.items[18] = &name4;
+    page.items[19] = &name5;
+    page.items[20] = &name6;
+    page.items[21] = &name7;
+    page.items[22] = &name8;
+    page.items[23] = &skillA1;
+    page.items[24] = &skillA2;
+    page.items[25] = &skillA3;
+    page.items[26] = &skillA4;
+    page.items[27] = &skillA5;
+    page.items[28] = &skillA6;
+    page.items[29] = &skillA7;
+    page.items[30] = &skillA8;
+    page.items[31] = &skillB1;
+    page.items[32] = &skillB2;
+    page.items[33] = &skillB3;
+    page.items[34] = &skillB4;
+    page.items[35] = &skillB5;
+    page.items[36] = &skillB6;
+    page.items[37] = &skillB7;
+    page.items[38] = &skillB8;
+    page.items[39] = &skillC1;
+    page.items[40] = &skillC2;
+    page.items[41] = &skillC3;
+    page.items[42] = &skillC4;
+    page.items[43] = &skillC5;
+    page.items[44] = &skillC6;
+    page.items[45] = &skillC7;
+    page.items[46] = &skillC8;
+    page.items[47] = &skillD1;
+    page.items[48] = &skillD2;
+    page.items[49] = &skillD3;
+    page.items[50] = &skillD4;
+    page.items[51] = &skillD5;
+    page.items[52] = &skillD6;
+    page.items[53] = &skillD7;
+    page.items[54] = &skillD8;
+    page.items[55] = &voice1;
+    page.items[56] = &voice2;
+    page.items[57] = &voice3;
+    page.items[58] = &voice4;
+    page.items[59] = &voice5;
+    page.items[60] = &voice6;
+    page.items[61] = &voice7;
+    page.items[62] = &voice8;
+    page.items[63] = &marker1;
+    page.items[64] = &marker2;
+    page.items[65] = &marker3;
+    page.items[66] = &marker4;
+    page.items[67] = &marker5;
+    page.items[68] = &marker6;
+    page.items[69] = &marker7;
+    page.items[70] = &marker8;
+    page.items[71] = &team1;
+    page.items[72] = &team2;
+    page.items[73] = &team3;
+    page.items[74] = &team4;
+    page.items[75] = &team5;
+    page.items[76] = &team6;
+    page.items[77] = &team7;
+    page.items[78] = &team8;
+    page.items[79] = &skin1;
+    page.items[80] = &skin2;
+    page.items[81] = &skin3;
+    page.items[82] = &skin4;
+    page.items[83] = &skin5;
+    page.items[84] = &skin6;
+    page.items[85] = &skin7;
+    page.items[86] = &skin8;
+    page.items[87] = &ready1;
+    page.items[88] = &ready2;
+    page.items[89] = &ready3;
+    page.items[90] = &ready4;
+    page.items[91] = &ready5;
+    page.items[92] = &ready6;
+    page.items[93] = &ready7;
+    page.items[94] = &ready8;
+    page.itemCount = 0x5F;
+    func_L39_00689670(screen, &page);
+    return screen;
 }
 #endif
 __asm__(
@@ -3002,9 +3014,11 @@ LINKER_REMNANT("asm/levels", func_L39_006C0F08);
 extern u8 D_L39_0047E998[];
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
-void func_L39_006C0F10(void *object, s32 flags)
+/* mp_staging_destroy: (screen, flags) Restore the staging room method table and call the base
+ * destructor with the supplied flags. */
+void func_L39_006C0F10(void *screen, s32 flags)
 {
-    *(void **)((u8 *)object + 96) = D_L39_0047E998;
-    func_L39_00688400(object, flags);
+    *(void **)((u8 *)screen + 96) = D_L39_0047E998;
+    func_L39_00688400(screen, flags);
 }
 /* localdecomp:end func_L39_006C0F10 */

@@ -1,97 +1,101 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_006D4ED8 */
-typedef struct G_006D4ED8 {
+typedef struct RoomSlotUpdateSettings {
     char names[8][16];
     char tags[8][8];
-    s16 sC0[8];
-    s16 sD0[8];
+    s16 skins[8];
+    s16 teams[8];
     s16 ids[8];
-    s16 sF0[8];
-} G_006D4ED8;
+    s16 states[8];
+} RoomSlotUpdateSettings;
 
-typedef struct H_006D4ED8 {
+typedef struct RoomSlotUpdateNetwork {
     u8 pad0[4];
-    s32 w4;
-    s32 w8;
+    s32 connection;
+    s32 clientId;
     u8 padC[0x16C - 0xC];
-    s32 w16C;
-} H_006D4ED8;
+    s32 hostId;
+} RoomSlotUpdateNetwork;
 
-typedef struct M_006D4ED8 {
-    s32 f0;
-    u8 b4;
-    u8 b5;
-    u8 b6;
+typedef struct RoomSlotUpdateMessage {
+    s32 localIndex;
+    u8 team;
+    u8 skin;
+    u8 state;
     char name[16];
-    char tag[5];
-} M_006D4ED8;
+    char Message[5];
+} RoomSlotUpdateMessage;
 
-typedef struct E_006D4ED8 {
+typedef struct RoomSlotUpdateLobby {
     u8 pad0[0x10];
-    s32 f10;
-    s32 f14;
-} E_006D4ED8;
+    s32 error;
+    s32 firstError;
+} RoomSlotUpdateLobby;
 
 extern u8 D_001A5CD0[];
 __asm__(".extern D_L39_0024D760, 16");
 extern void *D_L39_0024D760;
 __asm__(".extern D_L39_00241640, 16");
-extern G_006D4ED8 *D_L39_00241640;
+extern RoomSlotUpdateSettings *D_L39_00241640;
 __asm__(".extern D_L39_00240640, 16");
 extern s32 D_L39_00240640;
 s32 func_0019B788(void);
 void *func_00120D28(void *, void *, s32);
 void func_0014AD08(s32, s32, s32, s32, s32, void *);
 
-s32 func_L39_006D4ED8(void *arg0, s32 n, char *name, s32 a3, s32 a4, s32 a5, char *tag)
+/* mp_room_slot_update: (screen, localIndex, name, skin, team, state, clanTag) Find this
+ * console's nth player. Update the host's slot locally or send the new fields to the host.
+ * Return 0 if absent, otherwise 1. */
+s32 func_L39_006D4ED8(void *screen, s32 localIndex, char *name, s32 skin, s32 team, s32 state, char *clanTag)
 {
-    M_006D4ED8 m;
-    E_006D4ED8 *e;
-    s32 idx;
-    s32 k;
+    RoomSlotUpdateMessage update;
+    RoomSlotUpdateLobby *lobby;
+    s32 slot;
+    s32 localCount;
     s32 i;
 
-    idx = -1;
-    k = 0;
-    e = (E_006D4ED8 *)D_L39_0024D760;
+    slot = -1;
+    localCount = 0;
+    lobby = (RoomSlotUpdateLobby *)D_L39_0024D760;
     for (i = 0; i < 8; i++) {
-        if (D_L39_00241640->ids[i] == ((H_006D4ED8 *)D_001A5CD0)->w8) {
-            if (k++ == n) {
-                idx = i;
+        if (D_L39_00241640->ids[i] == ((RoomSlotUpdateNetwork *)D_001A5CD0)->clientId) {
+            /* Split-screen players share a client id. Count only this console's matches. */
+            if (localCount++ == localIndex) {
+                slot = i;
                 break;
             }
         }
     }
-    if (idx < 0) {
-        e->f10 = 0x30;
-        if (e->f14 == 0) {
-            e->f14 = 0x30;
+    if (slot < 0) {
+        lobby->error = 0x30;
+        if (lobby->firstError == 0) {
+            lobby->firstError = 0x30;
         }
         return 0;
     }
     if (func_0019B788() != 0) {
-        func_00120D28(D_L39_00241640->names[idx], name, 0x10);
-        D_L39_00241640->names[idx][15] = 0;
-        if (tag != 0) {
-            func_00120D28(D_L39_00241640->tags[idx], tag, 4);
-            D_L39_00241640->tags[idx][4] = 0;
+        func_00120D28(D_L39_00241640->names[slot], name, 0x10);
+        D_L39_00241640->names[slot][15] = 0;
+        if (clanTag != 0) {
+            func_00120D28(D_L39_00241640->tags[slot], clanTag, 4);
+            D_L39_00241640->tags[slot][4] = 0;
         } else {
-            D_L39_00241640->tags[idx][0] = 0;
+            D_L39_00241640->tags[slot][0] = 0;
         }
-        D_L39_00241640->sD0[idx] = a4;
-        D_L39_00241640->sC0[idx] = a3;
-        D_L39_00241640->sF0[idx] = a5;
+        D_L39_00241640->teams[slot] = team;
+        D_L39_00241640->skins[slot] = skin;
+        D_L39_00241640->states[slot] = state;
     } else {
-        m.b6 = a5;
-        m.f0 = n;
-        m.b5 = a3;
-        m.b4 = a4;
-        func_00120D28(m.name, name, 0x10);
-        m.name[15] = 0;
-        func_00120D28(m.tag, tag, 4);
-        m.tag[4] = 0;
-        func_0014AD08(0x50, ((H_006D4ED8 *)D_001A5CD0)->w4, ((H_006D4ED8 *)D_001A5CD0)->w16C, D_L39_00240640, 0x20, &m);
+        update.state = state;
+        update.localIndex = localIndex;
+        update.skin = skin;
+        update.team = team;
+        func_00120D28(update.name, name, 0x10);
+        update.name[15] = 0;
+        func_00120D28(update.Message, clanTag, 4);
+        update.Message[4] = 0;
+        func_0014AD08(0x50, ((RoomSlotUpdateNetwork *)D_001A5CD0)->connection, ((RoomSlotUpdateNetwork *)D_001A5CD0)->hostId, D_L39_00240640, 0x20, &update);
     }
     return 1;
 }
@@ -99,78 +103,80 @@ s32 func_L39_006D4ED8(void *arg0, s32 n, char *name, s32 a3, s32 a4, s32 a5, cha
 
 /* localdecomp:start func_L39_006D50F0 */
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-} S_006D50F0_L;
+    s32 compare;
+    s32 count;
+    s32 entries;
+} InitializePage;
 typedef struct {
-    s8 f0;
+    s8 addPending;
     u8 pad1[7];
-    s8 f8;
+    s8 removePending;
     u8 pad9[7];
-    s8 f10;
+    s8 polling;
     u8 pad11[3];
-    s32 f14;
-    s32 f18;
-    s8 f1C;
+    s32 interval;
+    s32 current;
+    s8 listPending;
     u8 pad1D[3];
-    s32 f20;
-    s32 f24;
-    s32 f28;
-    S_006D50F0_L f2C;
-    S_006D50F0_L f38;
-    s32 f44;
-    s32 f48;
-} S_006D50F0;
+    s32 startedAt;
+    s32 revision;
+    s32 capacity;
+    InitializePage firstPage;
+    InitializePage secondPage;
+    s32 pool;
+    s32 pointers;
+} InitializeState;
 s32 func_L39_006E16A0(s32, s32, s32, s32);
 s32 func_L39_006E1648(s32, s32, s32, s32);
 void func_0011D534(s32 *, s32, s32);
 
-s32 func_L39_006D50F0(s32 arg0, s32 arg1, s32 arg2) {
-    S_006D50F0 *p = (S_006D50F0 *)arg0;
-    u32 r;
-    u32 m;
-    u32 rem;
-    u32 a;
-    u32 b;
-    s32 n;
-    S_006D50F0_L *l;
-    S_006D50F0_L *l2;
+/* mp_game_list_initialize: (storage, size, capacity) Build two pages sharing a pool of 400-byte
+ * records and set the default interval to ten seconds. Return the list address. */
+s32 func_L39_006D50F0(s32 storage, s32 size, s32 capacity) {
+    InitializeState *list = (InitializeState *)storage;
+    u32 cursor;
+    u32 alignment;
+    u32 remainder;
+    u32 aligned;
+    u32 base;
+    s32 poolBytes;
+    InitializePage *firstPage;
+    InitializePage *secondPage;
 
-    p->f0 = 0;
-    p->f8 = 0;
-    p->f10 = 0;
-    p->f14 = 10000;
-    p->f18 = -1;
-    p->f1C = 0;
-    p->f24 = p->f20 = -1;
-    p->f28 = arg2;
-    b = arg0 + 0x4C;
-    m = 4;
-    rem = b % m;
-    if (rem != 0) {
-        b += m - rem;
+    list->addPending = 0;
+    list->removePending = 0;
+    list->polling = 0;
+    list->interval = 10000;
+    list->current = -1;
+    list->listPending = 0;
+    list->revision = list->startedAt = -1;
+    list->capacity = capacity;
+    base = storage + 0x4C;
+    alignment = 4;
+    remainder = base % alignment;
+    if (remainder != 0) {
+        base += alignment - remainder;
     }
-    r = b;
-    n = func_L39_006E16A0(r, arg2 * 2, 400, 4);
-    p->f44 = func_L39_006E1648(r, n, 400, 4);
-    r += n;
-    rem = r % m;
-    a = r;
-    if (rem != 0) {
-        a = r + (m - rem);
+    cursor = base;
+    poolBytes = func_L39_006E16A0(cursor, capacity * 2, 400, 4);
+    list->pool = func_L39_006E1648(cursor, poolBytes, 400, 4);
+    cursor += poolBytes;
+    remainder = cursor % alignment;
+    aligned = cursor;
+    if (remainder != 0) {
+        aligned = cursor + (alignment - remainder);
     }
-    r = a;
-    p->f48 = r;
-    l = &p->f2C;
-    l2 = &p->f38;
-    func_0011D534((s32 *)r, 0, p->f28 * 8);
-    l->f0 = 0;
-    l->f8 = p->f48;
-    l->f4 = 0;
-    l2->f0 = 0;
-    l2->f8 = p->f28 * 4 + p->f48;
-    l2->f4 = 0;
-    return arg0;
+    cursor = aligned;
+    list->pointers = cursor;
+    firstPage = &list->firstPage;
+    secondPage = &list->secondPage;
+    func_0011D534((s32 *)cursor, 0, list->capacity * 8);
+    firstPage->compare = 0;
+    firstPage->entries = list->pointers;
+    firstPage->count = 0;
+    secondPage->compare = 0;
+    secondPage->entries = list->capacity * 4 + list->pointers;
+    secondPage->count = 0;
+    return storage;
 }
 /* localdecomp:end func_L39_006D50F0 */

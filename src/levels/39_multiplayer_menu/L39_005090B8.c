@@ -28,37 +28,39 @@ extern s32 func_L39_00511540(void *);
 extern void *func_L39_004F7590(s32);
 extern s32 func_L39_0050CA80(s32);
 
-s32 func_L39_005090B8(S_005090B8 *s, In_005090B8 *in) {
-    N_005090B8 t;
-    s32 r;
+/* rsa_public_key_load: Loads an RSA public key (a modulus and an exponent, each as bytes and length) into big numbers, checks the exponent is valid, and allocates a block buffer of the modulus length in bytes. Returns 0, or a mapped error code.
+ * Parameters: s the key record, in the two byte strings. */
+s32 func_L39_005090B8(S_005090B8 *key, In_005090B8 *src) {
+    N_005090B8 one;
+    s32 status;
 
-    func_L39_005128E8(&s->n);
-    func_L39_005128E8(&s->e);
-    func_L39_005128E8(&t);
-    s->buf = 0;
+    func_L39_005128E8(&key->n);
+    func_L39_005128E8(&key->e);
+    func_L39_005128E8(&one);
+    key->buf = 0;
     do {
-        if ((r = func_L39_005115B8(in->n, in->nlen, &s->n)) != 0)
+        if ((status = func_L39_005115B8(src->n, src->nlen, &key->n)) != 0)
             break;
-        if ((r = func_L39_005115B8(in->e, in->elen, &s->e)) != 0)
+        if ((status = func_L39_005115B8(src->e, src->elen, &key->e)) != 0)
             break;
-        if ((r = func_L39_005119F0(1, &t)) != 0)
+        if ((status = func_L39_005119F0(1, &one)) != 0)
             break;
-        if (!func_L39_00510F60(&s->e, &t)) {
-            r = 0x11;
-            break;
-        }
-        s->len = (func_L39_00511540(&s->n) + 7) / 8;
-        if ((s->buf = func_L39_004F7590(s->len)) == 0) {
-            r = 0x10;
+        if (!func_L39_00510F60(&key->e, &one)) {
+            status = 0x11;
             break;
         }
-        s->f8 = 0;
+        key->len = (func_L39_00511540(&key->n) + 7) / 8;
+        if ((key->buf = func_L39_004F7590(key->len)) == 0) {
+            status = 0x10;
+            break;
+        }
+        key->f8 = 0;
     } while (0);
-    func_L39_005128F8(&t);
-    if (r == 0) {
+    func_L39_005128F8(&one);
+    if (status == 0) {
         return 0;
     }
-    return func_L39_0050CA80(r);
+    return func_L39_0050CA80(status);
 }
 /* localdecomp:end func_L39_005090B8 */
 
@@ -73,61 +75,65 @@ extern void func_L39_004F7510(void *, void *, u32);
 struct S_005093A8;
 extern s32 func_L39_005093A8(struct S_005093A8 *, u8 *, u32 *, u32, u8 *, void *);
 
-s32 func_L39_005091E8(S_005091E8 *ctx, u8 *out, u32 *outl, u32 outSize, u8 *in, u32 inl, s32 arg6) {
-    u32 done;
-    u32 bufLen;
-    u32 n;
-    s32 r;
-    u8 *buf;
+/* rsa_public_encrypt_update: Feeds data to the RSA public operation block by block: bytes are collected until a whole block (the modulus length) is available, each full block is processed by func_L39_005093A8 and its output appended. The rest stays in the key buffer. Returns 0 or the mapped error code.
+ * Parameters: ctx the key (block size, buffer, filled count), out the output, outl receives the byte count, outSize the output size, in the input, inl its length, arg6 passed on. */
+s32 func_L39_005091E8(S_005091E8 *key, u8 *out, u32 *outl, u32 out_size, u8 *in, u32 inl, s32 arg6) {
+    u32 written;
+    u32 buffered;
+    u32 block_size;
+    s32 status;
+    u8 *key_buf;
 
     *outl = 0;
-    bufLen = ctx->bufLen;
-    n = ctx->blockSize;
-    if (bufLen + inl < n) {
-        func_L39_004F7510(ctx->buf + bufLen, in, inl);
-        ctx->bufLen += inl;
+    buffered = key->bufLen;
+    block_size = key->blockSize;
+    if (buffered + inl < block_size) {
+        func_L39_004F7510(key->buf + buffered, in, inl);
+        key->bufLen += inl;
         return 0;
     }
-    if (bufLen != 0) {
-        n -= bufLen;
-        func_L39_004F7510(ctx->buf + bufLen, in, n);
-        in += n;
-        inl -= n;
-        r = func_L39_005093A8((struct S_005093A8 *)ctx, out, &done, outSize, ctx->buf, (void *)arg6);
-        if (r != 0) {
-            return func_L39_0050CA80(r);
+    if (buffered != 0) {
+        block_size -= buffered;
+        func_L39_004F7510(key->buf + buffered, in, block_size);
+        in += block_size;
+        inl -= block_size;
+        status = func_L39_005093A8((struct S_005093A8 *)key, out, &written, out_size, key->buf, (void *)arg6);
+        if (status != 0) {
+            return func_L39_0050CA80(status);
         }
-        outSize -= done;
-        out += done;
-        *outl += done;
-        n = ctx->blockSize;
+        out_size -= written;
+        out += written;
+        *outl += written;
+        block_size = key->blockSize;
     }
-    if (inl >= n) {
+    if (inl >= block_size) {
         do {
-            r = func_L39_005093A8((struct S_005093A8 *)ctx, out, &done, outSize, in, (void *)arg6);
-            if (r != 0) {
-                return func_L39_0050CA80(r);
+            status = func_L39_005093A8((struct S_005093A8 *)key, out, &written, out_size, in, (void *)arg6);
+            if (status != 0) {
+                return func_L39_0050CA80(status);
             }
-            outSize -= done;
-            inl -= ctx->blockSize;
-            in += ctx->blockSize;
-            out += done;
-            *outl += done;
-        } while (inl >= ctx->blockSize);
+            out_size -= written;
+            inl -= key->blockSize;
+            in += key->blockSize;
+            out += written;
+            *outl += written;
+        } while (inl >= key->blockSize);
     }
-    buf = ctx->buf;
-    ctx->bufLen = inl;
-    func_L39_004F7510(buf, in, inl);
+    key_buf = key->buf;
+    key->bufLen = inl;
+    func_L39_004F7510(key_buf, in, inl);
     return 0;
 }
 /* localdecomp:end func_L39_005091E8 */
 
 /* localdecomp:start func_L39_00509388 */
-s32 func_L39_00509388(S_005090B8 *s) {
-    if (s->f8 != 0) {
+/* rsa_public_final: Finishes the public operation: returns 6 when data is still buffered, otherwise 0.
+ * Parameter s is the key. */
+s32 func_L39_00509388(S_005090B8 *key) {
+    if (key->f8 != 0) {
         return 6;
     }
-    s->f8 = 0;
+    key->f8 = 0;
     return 0;
 }
 /* localdecomp:end func_L39_00509388 */
@@ -156,33 +162,35 @@ typedef struct S_005093A8 {
 
 extern s32 func_L39_00511750(void *, u32, u32, u32 *, u8 *);
 
-s32 func_L39_005093A8(S_005093A8 *key, u8 *out, u32 *outlen, u32 outmax, u8 *in, void *ctx) {
-    N_005093A8 b;
-    N_005093A8 a;
-    s32 err;
+/* rsa_public_op: Applies the public operation to one block: reads the input as a big number, runs the key's operation (modular exponentiation with its exponent and modulus) and writes the result as bytes of the modulus length. Returns 0, 10 when the output is too small, or the mapped error code.
+ * Parameters: key the key, out the output, outlen receives the length, outmax the output size, in the input block, ctx the temporaries. */
+s32 func_L39_005093A8(S_005093A8 *key, u8 *out, u32 *outlen, u32 out_max, u8 *in_block, void *temps) {
+    N_005093A8 input;
+    N_005093A8 result;
+    s32 status;
 
-    func_L39_005128E8(&a);
-    func_L39_005128E8(&b);
+    func_L39_005128E8(&result);
+    func_L39_005128E8(&input);
     do {
         *outlen = key->len;
-        if (*outlen > outmax) {
-            err = 10;
+        if (*outlen > out_max) {
+            status = 10;
             break;
         }
-        if ((err = func_L39_005115B8(in, key->len, &b)) != 0) {
+        if ((status = func_L39_005115B8(in_block, key->len, &input)) != 0) {
             break;
         }
-        if ((err = key->op(&b, &key->exp, &key->mod, &a, ctx)) != 0) {
+        if ((status = key->op(&input, &key->exp, &key->mod, &result, temps)) != 0) {
             break;
         }
-        err = func_L39_00511750(&a, (func_L39_00511540(&key->mod) + 7) / 8, outmax, outlen, out);
+        status = func_L39_00511750(&result, (func_L39_00511540(&key->mod) + 7) / 8, out_max, outlen, out);
     } while (0);
-    func_L39_005128F8(&b);
-    func_L39_005128F8(&a);
-    if (err == 0) {
+    func_L39_005128F8(&input);
+    func_L39_005128F8(&result);
+    if (status == 0) {
         return 0;
     }
-    return func_L39_0050CA80(err);
+    return func_L39_0050CA80(status);
 }
 /* localdecomp:end func_L39_005093A8 */
 
@@ -190,12 +198,14 @@ s32 func_L39_005093A8(S_005093A8 *key, u8 *out, u32 *outlen, u32 outmax, u8 *in,
 extern void func_L39_004F74E8(void *, s32, s32);
 extern void func_L39_004F7620(void *);
 
-void func_L39_005094F8(S_005090B8 *s) {
-    func_L39_005128F8(&s->n);
-    func_L39_005128F8(&s->e);
-    if (s->buf != 0) {
-        func_L39_004F74E8(s->buf, 0, s->len);
-        func_L39_004F7620(s->buf);
+/* rsa_public_key_free: Releases an RSA public key: clears its modulus and exponent and wipes and frees its block buffer.
+ * Parameter s is the key. */
+void func_L39_005094F8(S_005090B8 *key) {
+    func_L39_005128F8(&key->n);
+    func_L39_005128F8(&key->e);
+    if (key->buf != 0) {
+        func_L39_004F74E8(key->buf, 0, key->len);
+        func_L39_004F7620(key->buf);
     }
 }
 /* localdecomp:end func_L39_005094F8 */
@@ -203,12 +213,14 @@ void func_L39_005094F8(S_005090B8 *s) {
 DNAS_KEY_TABLE("asm/levels", func_L39_00509558);
 
 /* localdecomp:start func_L39_00509DF8 */
-s32 func_L39_00509DF8(s32 key, s32 count, s32 *list) {
-    s32 i = 0;
+/* alg_id_not_in_list: Returns 0 when the key value appears in the list of count values, 1 when it does not.
+ * Parameters: key the value, count the list length, list the values. */
+s32 func_L39_00509DF8(s32 value, s32 count, s32 *values) {
+    s32 idx = 0;
     if (count > 0) {
         do {
-            if (key == *list++) return 0;
-        } while (++i < count);
+            if (value == *values++) return 0;
+        } while (++idx < count);
     }
     return 1;
 }
@@ -217,26 +229,28 @@ s32 func_L39_00509DF8(s32 key, s32 count, s32 *list) {
 /* localdecomp:start func_L39_00509E38 */
 /* Ported from rac4-decomp/src/pal/game/00405D38.c. */
 
+/* alg_mask_nibbles: Keeps the low three bits of each of the seven low nibbles of a value and rebuilds the top nibble from the value's top four bits (the top bit of that nibble is dropped).
+ * Parameter value is the input. Returns the result. */
 u32 func_L39_00509E38(s32 value) {
-    u32 out;
-    s32 top;
-    s32 nib;
-    s32 high;
+    u32 result;
+    s32 top_nibble;
+    s32 nibble;
+    s32 high_bits;
     s32 i;
 
-    out = 0;
-    top = value >> 28;
-    nib = 0xF;
-    nib = top & nib;
-    if ((top & 7) != 0) {
-        high = nib - (nib & 8);
+    result = 0;
+    top_nibble = value >> 28;
+    nibble = 0xF;
+    nibble = top_nibble & nibble;
+    if ((top_nibble & 7) != 0) {
+        high_bits = nibble - (nibble & 8);
     } else {
-        high = 5;
+        high_bits = 5;
     }
     for (i = 0; i < 7; i++) {
-        out |= ((value >> (i * 4)) & 7) << (i * 4);
+        result |= ((value >> (i * 4)) & 7) << (i * 4);
     }
-    return (out & 0xFFFFFFF) | (high << 28);
+    return (result & 0xFFFFFFF) | (high_bits << 28);
 }
 
 /* localdecomp:end func_L39_00509E38 */

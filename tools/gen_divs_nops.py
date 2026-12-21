@@ -63,7 +63,7 @@ def main():
     allf = "--all" in sys.argv
     import srcfiles
     text = srcfiles.read_all(ROOT)
-    todo = set(re.findall(r'INCLUDE_ASM\("[^"]+",\s*(func_[0-9A-Fa-f]+)\)', text))
+    todo = set(re.findall(r'INCLUDE_ASM\("[^"]+",\s*(\w+)\)', text))
     keep = {}
     if os.path.exists(OUT):
         for l in open(OUT):
@@ -73,7 +73,7 @@ def main():
     rows = []
     paths = []
     for u in t.units:
-        paths += glob.glob(os.path.join(ROOT, u.asm_dir, "func_*.s"))
+        paths += glob.glob(os.path.join(ROOT, u.asm_dir, "*.s"))
     for p in sorted(paths, key=os.path.basename):
         name = os.path.basename(p)[:-2]
         if not allf and name not in todo:

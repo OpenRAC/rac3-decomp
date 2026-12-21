@@ -14,14 +14,14 @@ extern s32 **func_L39_004BD178(S_004BCDE0 *, s32, s32 *);
 extern void *func_L39_004BEF00(void *, s32, s32);
 extern unsigned long func_130D30(unsigned long, unsigned long);
 
-typedef struct N_004BCED8 {
+typedef struct HashNode_004BCED8 {
     s32 pad0;
-    struct N_004BCED8 *next;
+    struct HashNode_004BCED8 *next;
     unsigned long key;
-} N_004BCED8;
+} HashNode_004BCED8;
 
-typedef struct T_004BCED8 {
-    N_004BCED8 **buckets;
+typedef struct HashTable_004BCED8 {
+    HashNode_004BCED8 **buckets;
     s32 pad4;
     s32 pad8;
     s32 count;
@@ -35,65 +35,66 @@ typedef struct T_004BCED8 {
     unsigned long shrinks;
     u8 pad58[0xA0 - 0x58];
     s32 fails;
-} T_004BCED8;
+} HashTable_004BCED8;
 
-void func_L39_004BCED8(T_004BCED8 *t) {
-    u32 old;
-    N_004BCED8 **newb;
-    N_004BCED8 **pp;
-    N_004BCED8 *n;
-    N_004BCED8 **nb;
+/* lh_expand: Split the next bucket of table. Grow its bucket array at the end of a split round. */
+void func_L39_004BCED8(HashTable_004BCED8 *table) {
+    u32 split;
+    HashNode_004BCED8 **new_bucket;
+    HashNode_004BCED8 **link;
+    HashNode_004BCED8 *node;
+    HashNode_004BCED8 **buckets;
     u32 newsize;
     u32 i;
     unsigned long size;
 
-    old = t->p;
-    newb = &t->buckets[old + t->maxp];
-    t->count++;
-    t->added++;
-    t->p = old + 1;
-    pp = &t->buckets[old];
-    *newb = 0;
-    size = t->size;
-    while ((n = *pp) != 0) {
-        if (func_130D30(n->key, size) != old) {
-            *pp = n->next;
-            n->next = *newb;
-            *newb = n;
+    split = table->p;
+    new_bucket = &table->buckets[split + table->maxp];
+    table->count++;
+    table->added++;
+    table->p = split + 1;
+    link = &table->buckets[split];
+    *new_bucket = 0;
+    size = table->size;
+    while ((node = *link) != 0) {
+        if (func_130D30(node->key, size) != split) {
+            *link = node->next;
+            node->next = *new_bucket;
+            *new_bucket = node;
         } else {
-            pp = &n->next;
+            link = &node->next;
         }
     }
-    if (t->p >= t->maxp) {
-        newsize = t->size * 2;
-        nb = func_L39_004BEF00(t->buckets, t->size * 8, t->size * 4);
-        if (nb == 0) {
-            t->p = 0;
-            t->fails++;
+    if (table->p >= table->maxp) {
+        newsize = table->size * 2;
+        buckets = func_L39_004BEF00(table->buckets, table->size * 8, table->size * 4);
+        if (buckets == 0) {
+            table->p = 0;
+            table->fails++;
             return;
         }
-        for (i = t->size; i < newsize; i++) {
-            nb[i] = 0;
+        for (i = table->size; i < newsize; i++) {
+            buckets[i] = 0;
         }
-        t->buckets = nb;
-        t->maxp = t->size;
-        t->size = newsize;
-        t->grows++;
-        t->p = 0;
+        table->buckets = buckets;
+        table->maxp = table->size;
+        table->size = newsize;
+        table->grows++;
+        table->p = 0;
     }
 }
 /* localdecomp:end func_L39_004BCED8 */
 
 /* localdecomp:start func_L39_004BD050 */
 extern void *func_L39_004BEF00(void *, s32, s32);
-typedef struct N_004BD050 {
+typedef struct HashNode_004BD050 {
     s32 pad0;
-    struct N_004BD050 *next;
+    struct HashNode_004BD050 *next;
     unsigned long key;
-} N_004BD050;
+} HashNode_004BD050;
 
-typedef struct T_004BD050 {
-    N_004BD050 **buckets;
+typedef struct HashTable_004BD050 {
+    HashNode_004BD050 **buckets;
     s32 pad4;
     s32 pad8;
     s32 count;
@@ -105,89 +106,93 @@ typedef struct T_004BD050 {
     unsigned long shrinks;
     u8 pad58[0xA0 - 0x58];
     s32 fails;
-} T_004BD050;
+} HashTable_004BD050;
 
-void func_L39_004BD050(T_004BD050 *t) {
-    N_004BD050 *last;
-    N_004BD050 *n;
-    N_004BD050 **nb;
+/* lh_contract: Merge the last active bucket of table and shrink the array when a split round is
+ * undone. */
+void func_L39_004BD050(HashTable_004BD050 *table) {
+    HashNode_004BD050 *last;
+    HashNode_004BD050 *node;
+    HashNode_004BD050 **buckets;
 
-    last = t->buckets[t->p + t->maxp - 1];
-    t->buckets[t->p + t->maxp - 1] = 0;
-    if (t->p == 0) {
-        nb = func_L39_004BEF00(t->buckets, (t->size >> 1) * 4, t->size * 4);
-        if (nb == 0) {
-            t->fails++;
+    last = table->buckets[table->p + table->maxp - 1];
+    table->buckets[table->p + table->maxp - 1] = 0;
+    if (table->p == 0) {
+        buckets = func_L39_004BEF00(table->buckets, (table->size >> 1) * 4, table->size * 4);
+        if (buckets == 0) {
+            table->fails++;
             return;
         }
-        t->shrinks++;
-        t->size >>= 1;
-        t->maxp >>= 1;
-        t->p = t->maxp - 1;
-        t->buckets = nb;
+        table->shrinks++;
+        table->size >>= 1;
+        table->maxp >>= 1;
+        table->p = table->maxp - 1;
+        table->buckets = buckets;
     } else {
-        t->p--;
+        table->p--;
     }
-    t->count--;
-    t->removed++;
-    n = t->buckets[t->p];
-    if (n == 0) {
-        t->buckets[t->p] = last;
+    table->count--;
+    table->removed++;
+    node = table->buckets[table->p];
+    if (node == 0) {
+        table->buckets[table->p] = last;
     } else {
-        while (n->next != 0) {
-            n = n->next;
+        while (node->next != 0) {
+            node = node->next;
         }
-        n->next = last;
+        node->next = last;
     }
 }
 /* localdecomp:end func_L39_004BD050 */
 
 /* localdecomp:start func_L39_004BD178 */
-typedef struct N_004BD178 {
+typedef struct HashNode_004BD178 {
     void *key;
-    struct N_004BD178 *next;
+    struct HashNode_004BD178 *next;
     unsigned long hash;
-} N_004BD178;
+} HashNode_004BD178;
 typedef struct {
-    N_004BD178 **buckets;
+    HashNode_004BD178 **buckets;
     s32 (*cmp)(void *, void *);
     unsigned long (*hashfn)(void *);
     char _pC[4];
-    u32 f10;
-    u32 f14;
-    u32 f18;
+    u32 allocated;
+    u32 split;
+    u32 split_limit;
     char _p1C[0x58 - 0x1C];
-    long f58;
-    long f60;
+    long hash_calls;
+    long comparisons;
     char _p68[0x98 - 0x68];
-    long f98;
-} H_004BD178;
+    long hash_comparisons;
+} HashTable_004BD178;
 
 extern unsigned long func_130D30(unsigned long, unsigned long);
 
-s32 **func_L39_004BD178(S_004BCDE0 *self, s32 arg1, s32 *arg2) {
-    H_004BD178 *h = (H_004BD178 *)self;
-    void *key = (void *)arg1;
-    unsigned long *hashp = (unsigned long *)arg2;
+/* lh_find_slot: Hash lookup into hash_out and walk the matching bucket of table. Return the link
+ * to the node or insertion point. */
+s32 **func_L39_004BD178(S_004BCDE0 *table, s32 lookup, s32 *hash_out) {
+    HashTable_004BD178 *h = (HashTable_004BD178 *)table;
+    void *key = (void *)lookup;
+    unsigned long *hashp = (unsigned long *)hash_out;
     unsigned long hash;
-    unsigned long idx;
+    unsigned long bucket;
     s32 (*cmp)(void *, void *);
-    N_004BD178 **slot;
-    N_004BD178 *n;
+    HashNode_004BD178 **slot;
+    HashNode_004BD178 *n;
 
     hash = h->hashfn(key);
-    h->f58++;
+    h->hash_calls++;
     *hashp = hash;
-    idx = func_130D30(hash, h->f18);
-    if (idx < h->f14) {
-        idx = func_130D30(hash, h->f10);
+    bucket = func_130D30(hash, h->split_limit);
+    if (bucket < h->split) {
+        bucket = func_130D30(hash, h->allocated);
     }
-    slot = &h->buckets[(s32)idx];
+    slot = &h->buckets[(s32)bucket];
     cmp = h->cmp;
     for (n = *slot; n != 0; n = n->next) {
-        h->f98++;
+        h->hash_comparisons++;
         if (n->hash == hash) {
-            h->f60++;
+            h->comparisons++;
             if (cmp(n->key, key) == 0) {
                 break;
             }

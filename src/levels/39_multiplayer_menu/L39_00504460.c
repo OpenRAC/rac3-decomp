@@ -15,8 +15,10 @@ typedef struct S_00504410 {
 extern S_00504410 *func_L39_004DBA08(void);
 
 /* localdecomp:start func_L39_00504460 */
-void func_L39_00504460(s32 arg0) {
-    S_00504410 *p = func_L39_004DBA08();
-    p->f28 = arg0;
+/* lib_state_set_field_28: Stores a value in the word at +0x28 of the library state record.
+ * Parameter arg0 the value. */
+void func_L39_00504460(s32 value) {
+    S_00504410 *state = func_L39_004DBA08();
+    state->f28 = value;
 }
 /* localdecomp:end func_L39_00504460 */

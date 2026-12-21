@@ -1,17 +1,18 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_004CA2E8 */
-typedef struct { u8 pad[8]; unsigned long key; } S_004CA2E8;
+typedef struct { u8 pad[8]; unsigned long key; } SslCipherCodeCompareView_004CA2E8;
 
-s32 func_L39_004CA2E8(S_004CA2E8 **a, S_004CA2E8 **b) {
+/* ssl_cipher_code_compare: Compare cipher IDs without their version byte. Return -1, zero or 1. */
+s32 func_L39_004CA2E8(SslCipherCodeCompareView_004CA2E8 **left, SslCipherCodeCompareView_004CA2E8 **right) {
     unsigned long mask = 0xFFFFFF;
-    unsigned long x = (*a)->key;
-    unsigned long y = (*b)->key;
-    x &= mask;
-    y &= mask;
-    if (x == y) {
+    unsigned long first = (*left)->key;
+    unsigned long second = (*right)->key;
+    first &= mask;
+    second &= mask;
+    if (first == second) {
         return 0;
     }
-    return (y < x) ? 1 : -1;
+    return (second < first) ? 1 : -1;
 }
 /* localdecomp:end func_L39_004CA2E8 */

@@ -1,8 +1,10 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_004C6098 */
-s32 func_L39_004C6098(s32 arg0) {
-    switch (arg0) {
+/* ssl2_error_reason: Translate a peer error code into the reason recorded on the SSL error
+ * queue. */
+s32 func_L39_004C6098(s32 code) {
+    switch (code) {
     case 1: return 0xCB;
     case 2: return 0xCA;
     case 4: return 0xC9;

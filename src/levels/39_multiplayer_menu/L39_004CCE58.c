@@ -9,6 +9,8 @@ extern s32 D_L39_00465848;
 extern s32 func_L39_004D0B08(void);
 extern void func_L39_004B76F8(void);
 
+/* dnas_device_shutdown: Stop the device service and release its heap reference. Return zero or
+ * -1. */
 s32 func_L39_004CCE58(void) {
     s32 ret = -1;
 
@@ -44,6 +46,7 @@ extern s32 func_L39_004D0C78(void);
 extern s32 func_L39_004D1C18(s32 a0, s32 a1, s32 a2, s32 a3);
 extern s32 func_L39_004D1D28(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
 
+/* copy_004CCF68: Copy n bytes from the source to the destination. */
 static __inline__ void copy_004CCF68(u8 *dst, u8 *src, u32 n) {
     s32 i;
     for (i = 0; i < n; i++) {
@@ -51,6 +54,7 @@ static __inline__ void copy_004CCF68(u8 *dst, u8 *src, u32 n) {
     }
 }
 
+/* randfill_004CCF68: Fill n bytes at dst from the DNAS random generator. */
 static __inline__ void randfill_004CCF68(u8 *dst, u32 n) {
     s32 i;
     for (i = 0; i < n; i++) {
@@ -58,11 +62,13 @@ static __inline__ void randfill_004CCF68(u8 *dst, u32 n) {
     }
 }
 
-s32 func_L39_004CCF68(u8 *ctx, u8 *out) {
-    u8 id[40];
-    u8 b30[56];
-    u8 b70[32];
-    u8 b90[40];
+/* dnas_build_device_report: Collect device, version and title records for input into out. Return
+ * the 256-byte report length or a negative status. */
+s32 func_L39_004CCF68(u8 *input, u8 *out) {
+    u8 device_record[40];
+    u8 extra_record[56];
+    u8 version_record[32];
+    u8 title_record[40];
     u8 key[16];
     u8 type;
     s32 ret;
@@ -76,7 +82,7 @@ s32 func_L39_004CCF68(u8 *ctx, u8 *out) {
         ret = -8;
         goto cleanup;
     }
-    if (func_L39_004D3FA0(ctx, &type) < 0) {
+    if (func_L39_004D3FA0(input, &type) < 0) {
         ret = -0x193;
         goto cleanup;
     }
@@ -84,26 +90,26 @@ s32 func_L39_004CCF68(u8 *ctx, u8 *out) {
         ret = -0x193;
         goto cleanup;
     }
-    if (func_L39_004CE750(id) < 0) {
+    if (func_L39_004CE750(device_record) < 0) {
         ret = -0x191;
         goto cleanup;
     }
-    if (func_L39_004CEA80(b30) < 0) {
+    if (func_L39_004CEA80(extra_record) < 0) {
         ret = -0x191;
         goto cleanup;
     }
     if (type == 0) {
-        if (func_L39_004CEFC0(b70) < 0) {
+        if (func_L39_004CEFC0(version_record) < 0) {
             ret = -0x192;
             goto cleanup;
         }
-        if (func_L39_004CF508(b90) < 0) {
+        if (func_L39_004CF508(title_record) < 0) {
             ret = -0x192;
             goto cleanup;
         }
     }
     if (type == 1) {
-        if (func_L39_004D40A8(ctx, b70, b90) < 0) {
+        if (func_L39_004D40A8(input, version_record, title_record) < 0) {
             ret = -0x193;
             goto cleanup;
         }
@@ -111,13 +117,13 @@ s32 func_L39_004CCF68(u8 *ctx, u8 *out) {
     for (i = 0; i < 0x100; i++) {
         out[i] = 0;
     }
-    copy_004CCF68(out, id, 40);
+    copy_004CCF68(out, device_record, 40);
     p = out + 40;
-    copy_004CCF68(p, b30, 56);
+    copy_004CCF68(p, extra_record, 56);
     p += 56;
-    copy_004CCF68(p, b90, 40);
+    copy_004CCF68(p, title_record, 40);
     p += 40;
-    copy_004CCF68(p, b70, 32);
+    copy_004CCF68(p, version_record, 32);
     p = out + 0xE8;
     for (k = 0; k < 16; k++) {
         p[k] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
@@ -153,10 +159,10 @@ s32 func_L39_004CCF68(u8 *ctx, u8 *out) {
     }
     ret = 0x100;
 cleanup:
-    randfill_004CCF68(b70, 32);
-    randfill_004CCF68(id, 40);
-    randfill_004CCF68(b30, 56);
-    randfill_004CCF68(b90, 40);
+    randfill_004CCF68(version_record, 32);
+    randfill_004CCF68(device_record, 40);
+    randfill_004CCF68(extra_record, 56);
+    randfill_004CCF68(title_record, 40);
     randfill_004CCF68(key, 16);
     DNAS_END(func_L39_004CCF68, 0, func_L39_004F7890);
     return ret;
@@ -172,8 +178,10 @@ extern s32 func_L39_004D1FB8(s32, s32, s32, s32, s32, s32, s32);
 extern s32 func_L39_004D2AF8(u8 *, u8 *, u8 *, u8 *, u8 *);
 extern s32 func_L39_004D0C78(void);
 
-s32 func_L39_004CD638(void *a0, void *a1, void *a2, void *a3, void *a4) {
-    u8 data[0x120];
+/* dnas_process_challenge: Process challenge with input and report. Fill response and tag and
+ * return zero or a negative status. */
+s32 func_L39_004CD638(void *input, void *report, void *challenge, void *response, void *tag) {
+    u8 decoded[0x120];
     u8 key[32];
     s32 ret;
     u32 i;
@@ -187,18 +195,18 @@ s32 func_L39_004CD638(void *a0, void *a1, void *a2, void *a3, void *a4) {
         ret = -0x191;
         goto wipe;
     }
-    if (func_L39_004D1FB8((s32)a2, (s32)key, (s32)(key + 16), (s32)(key + 8), (s32)data, (s32)(key + 24), 0x24) < 0) {
+    if (func_L39_004D1FB8((s32)challenge, (s32)key, (s32)(key + 16), (s32)(key + 8), (s32)decoded, (s32)(key + 24), 0x24) < 0) {
         ret = -0x191;
         goto wipe;
     }
-    if (func_L39_004D2AF8(a0, a1, data, a3, a4) < 0) {
+    if (func_L39_004D2AF8(input, report, decoded, response, tag) < 0) {
         ret = -0x1F5;
         goto wipe;
     }
     ret = 0;
 wipe:
     {
-        u8 *q = data;
+        u8 *q = decoded;
         for (i = 0; i < 0x120; i++) {
             q[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
@@ -217,6 +225,8 @@ wipe:
 /* localdecomp:start func_L39_004CD8E8 */
 extern s32 D_L39_00465848;
 
+/* dnas_write_empty_word: Write four placeholder bytes to buf for the optional request field.
+ * Return 4 or -8 before initialization. */
 s32 func_L39_004CD8E8(u8 *buf) {
     s32 ret;
     u32 i;
@@ -238,6 +248,8 @@ s32 func_L39_004CD8E8(u8 *buf) {
 /* localdecomp:start func_L39_004CDA00 */
 extern s32 D_L39_00465848;
 
+/* dnas_write_empty_id: Fill the optional ID at buf with 16 placeholder bytes. Return 16 or -8
+ * before initialization. */
 s32 func_L39_004CDA00(u8 *buf) {
     s32 ret;
     u32 i;
@@ -259,6 +271,8 @@ s32 func_L39_004CDA00(u8 *buf) {
 /* localdecomp:start func_L39_004CDB18 */
 extern s32 D_L39_00465848;
 
+/* dnas_reply_tag_size: Return the 16-byte reply tag length or -8 if the device layer is
+ * inactive. */
 s32 func_L39_004CDB18(void) {
     s32 ret;
 
@@ -275,6 +289,7 @@ s32 func_L39_004CDB18(void) {
 /* localdecomp:start func_L39_004CDC00 */
 extern s32 D_L39_00465848;
 
+/* dnas_optional_mode: Return zero for the default device mode or -8 before initialization. */
 s32 func_L39_004CDC00(void) {
     s32 ret;
 
@@ -293,6 +308,7 @@ LINKER_REMNANT("asm/levels", func_L39_004CDCE8);
 /* localdecomp:start func_L39_004CDCF0 */
 extern s32 D_L39_00465848;
 
+/* dnas_reply_size: Return the 144-byte reply length or -8 before initialization. */
 s32 func_L39_004CDCF0(void) {
     s32 ret;
 
@@ -309,6 +325,7 @@ s32 func_L39_004CDCF0(void) {
 /* localdecomp:start func_L39_004CDDD8 */
 extern s32 D_L39_00465848;
 
+/* dnas_device_ready: Return 1 when the device service is available or -8 otherwise. */
 s32 func_L39_004CDDD8(void) {
     s32 ret;
 
@@ -325,17 +342,19 @@ s32 func_L39_004CDDD8(void) {
 /* localdecomp:start func_L39_004CDEC0 */
 typedef struct {
     u8 b[8];
-} S_004CDEC0;
+} DnasDecodeResourceView_004CDEC0;
 
-extern S_004CDEC0 D_L39_00475F50;
+extern DnasDecodeResourceView_004CDEC0 D_L39_00475F50;
 extern s32 func_L39_004D1CA0(s32, s32, s32, s32);
 
-s32 func_L39_004CDEC0(s32 a0, s32 a1, s32 a2) {
-    S_004CDEC0 key = D_L39_00475F50;
+/* dnas_decode_resource: Decode blocks of resource data from source to destination using the
+ * built-in resource key. Return the operation status. */
+s32 func_L39_004CDEC0(s32 source, s32 destination, s32 blocks) {
+    DnasDecodeResourceView_004CDEC0 key = D_L39_00475F50;
     s32 ret;
 
     DNAS_BEGIN(func_L39_004CDEC0, 0, func_L39_004F7890);
-    ret = func_L39_004D1CA0(a0, (s32)&key, a1, a2);
+    ret = func_L39_004D1CA0(source, (s32)&key, destination, blocks);
     DNAS_END(func_L39_004CDEC0, 0, func_L39_004F7890);
     return ret;
 }
@@ -344,16 +363,18 @@ s32 func_L39_004CDEC0(s32 a0, s32 a1, s32 a2) {
 /* localdecomp:start func_L39_004CDFE0 */
 typedef struct {
     u8 b[24];
-} S_004CDFE0;
+} DnasGetTitlePathView_004CDFE0;
 
-extern S_004CDFE0 D_L39_00475F58;
+extern DnasGetTitlePathView_004CDFE0 D_L39_00475F58;
 
-s32 func_L39_004CDFE0(s32 a0) {
-    S_004CDFE0 key = D_L39_00475F58;
+/* dnas_get_title_path: Fill path with the fixed-length location of the title information file.
+ * Return the decode status. */
+s32 func_L39_004CDFE0(s32 path) {
+    DnasGetTitlePathView_004CDFE0 encoded = D_L39_00475F58;
     s32 ret;
 
     DNAS_BEGIN(func_L39_004CDFE0, 0, func_L39_004F7890);
-    ret = func_L39_004CDEC0((s32)&key, a0, 3);
+    ret = func_L39_004CDEC0((s32)&encoded, path, 3);
     DNAS_END(func_L39_004CDFE0, 0, func_L39_004F7890);
     return ret;
 }
@@ -363,11 +384,12 @@ s32 func_L39_004CDFE0(s32 a0) {
 typedef struct {
     s32 value;
     u8 key[8];
-} S_004CE100;
+} DnasReadDeviceRecordView_004CE100;
 
 extern s32 func_L39_004D05D8(u8 *, s32, s32);
 extern s32 func_L39_004D0C78(void);
 
+/* copy_004CE100: Copy n bytes from the source to the destination. */
 static __inline__ void copy_004CE100(u8 *dst, u8 *src, s32 n) {
     s32 i;
     for (i = 0; i < n; i++) {
@@ -375,6 +397,7 @@ static __inline__ void copy_004CE100(u8 *dst, u8 *src, s32 n) {
     }
 }
 
+/* randfill_004CE100: Fill n bytes at dst from the DNAS random generator. */
 static __inline__ void randfill_004CE100(u8 *dst, u32 n) {
     u32 i;
     for (i = 0; i < n; i++) {
@@ -382,18 +405,20 @@ static __inline__ void randfill_004CE100(u8 *dst, u32 n) {
     }
 }
 
+/* dnas_read_device_record: Copy eight bytes from the first driver query into out. Return the
+ * record status or zero on RPC failure. */
 s32 func_L39_004CE100(u8 *out) {
-    S_004CE100 rec;
+    DnasReadDeviceRecordView_004CE100 record;
     s32 ret;
 
     DNAS_BEGIN(func_L39_004CE100, 0, func_L39_004F7890);
-    if (func_L39_004D05D8((u8 *)&rec, sizeof(rec), 0xDCD29) < 0) {
+    if (func_L39_004D05D8((u8 *)&record, sizeof(record), 0xDCD29) < 0) {
         ret = 0;
     } else {
-        ret = rec.value;
-        copy_004CE100(out, rec.key, 8);
+        ret = record.value;
+        copy_004CE100(out, record.key, 8);
     }
-    randfill_004CE100((u8 *)&rec, sizeof(rec));
+    randfill_004CE100((u8 *)&record, sizeof(record));
     DNAS_END(func_L39_004CE100, 0, func_L39_004F7890);
     return ret;
 }
@@ -403,6 +428,7 @@ s32 func_L39_004CE100(u8 *out) {
 extern s32 func_L39_004D05D8(u8 *, s32, s32);
 extern s32 func_L39_004D0C78(void);
 
+/* copy_004CE2D0: Copy n bytes from the source to the destination. */
 static __inline__ void copy_004CE2D0(u8 *dst, u8 *src, s32 n) {
     s32 i;
     for (i = 0; i < n; i++) {
@@ -410,6 +436,7 @@ static __inline__ void copy_004CE2D0(u8 *dst, u8 *src, s32 n) {
     }
 }
 
+/* randfill_004CE2D0: Fill n bytes at dst from the DNAS random generator. */
 static __inline__ void randfill_004CE2D0(u8 *dst, u32 n) {
     u32 i;
     for (i = 0; i < n; i++) {
@@ -417,18 +444,20 @@ static __inline__ void randfill_004CE2D0(u8 *dst, u32 n) {
     }
 }
 
+/* dnas_read_unit_record: Copy eight bytes from the second driver query into out. Return the
+ * record status or zero on RPC failure. */
 s32 func_L39_004CE2D0(u8 *out) {
-    u8 buf[12];
+    u8 record[12];
     s32 ret;
 
     DNAS_BEGIN(func_L39_004CE2D0, 0, func_L39_004F7890);
-    if (func_L39_004D05D8(buf, 12, 0x57709) < 0) {
+    if (func_L39_004D05D8(record, 12, 0x57709) < 0) {
         ret = 0;
     } else {
-        ret = *(s32 *)buf;
-        copy_004CE2D0(out, buf + 4, 8);
+        ret = *(s32 *)record;
+        copy_004CE2D0(out, record + 4, 8);
     }
-    randfill_004CE2D0(buf, 12);
+    randfill_004CE2D0(record, 12);
     DNAS_END(func_L39_004CE2D0, 0, func_L39_004F7890);
     return ret;
 }
@@ -439,6 +468,7 @@ extern s32 func_L39_004CE100(u8 *);
 extern s32 func_L39_004CE2D0(u8 *);
 extern s32 func_L39_004D0C78(void);
 
+/* randfill_004CE4A0: Fill n bytes at dst from the DNAS random generator. */
 static __inline__ void randfill_004CE4A0(u8 *dst, s32 n) {
     s32 i;
     for (i = 0; i < n; i++) {
@@ -446,35 +476,37 @@ static __inline__ void randfill_004CE4A0(u8 *dst, s32 n) {
     }
 }
 
+/* dnas_pack_device_data: Combine fields of the two device records in out. Return the packed size
+ * or a negative error. */
 s32 func_L39_004CE4A0(u8 *out) {
-    u8 a[8];
-    u8 b[8];
+    u8 device[8];
+    u8 unit[8];
     s32 ret;
     s32 i;
 
     DNAS_BEGIN(func_L39_004CE4A0, 0, func_L39_004F7890);
     if (D_L39_00465848 != 1) {
         ret = -8;
-    } else if (func_L39_004CE100(a) == 0) {
+    } else if (func_L39_004CE100(device) == 0) {
         ret = -0x191;
-    } else if (func_L39_004CE2D0(b) == 0) {
+    } else if (func_L39_004CE2D0(unit) == 0) {
         ret = -0x191;
     } else {
-        out[0] = b[2];
-        out[1] = b[1];
-        out[2] = b[0];
-        out[3] = a[0];
-        out[4] = a[7];
-        out[5] = a[6];
-        out[6] = a[5];
-        out[7] = a[4];
+        out[0] = unit[2];
+        out[1] = unit[1];
+        out[2] = unit[0];
+        out[3] = device[0];
+        out[4] = device[7];
+        out[5] = device[6];
+        out[6] = device[5];
+        out[7] = device[4];
         for (i = 7; i >= 0; i--) {
             out[8 + i] = 0;
         }
         ret = 0x10;
     }
-    randfill_004CE4A0(a, 8);
-    randfill_004CE4A0(b, 8);
+    randfill_004CE4A0(device, 8);
+    randfill_004CE4A0(unit, 8);
     DNAS_END(func_L39_004CE4A0, 0, func_L39_004F7890);
     return ret;
 }
@@ -489,6 +521,7 @@ extern s32 func_L39_004CE4A0(u8 *);
 extern s32 func_L39_004D4730(u8 *, s32, u8 *, u8 *, s32, u8 *, u8 *, u8 *, u8 *, s32);
 extern s32 func_L39_004D0C78(void);
 
+/* copy_004CE750: Copy n bytes from the source to the destination. */
 static __inline__ void copy_004CE750(u8 *dst, u8 *src, u32 n) {
     u32 i;
     for (i = 0; i < n; i++) {
@@ -496,6 +529,7 @@ static __inline__ void copy_004CE750(u8 *dst, u8 *src, u32 n) {
     }
 }
 
+/* randfill_004CE750: Fill n bytes at dst from the DNAS random generator. */
 static __inline__ void randfill_004CE750(u8 *dst, u32 n) {
     u32 i;
     for (i = 0; i < n; i++) {
@@ -503,19 +537,21 @@ static __inline__ void randfill_004CE750(u8 *dst, u32 n) {
     }
 }
 
+/* dnas_make_device_record: Format the device data and clock into a 40-byte record at out. Return
+ * zero or -1. */
 s32 func_L39_004CE750(u8 *out) {
     u8 key[16];
     u8 id[8];
-    u8 info[16];
-    u8 buf[16];
+    u8 clock[16];
+    u8 scratch[16];
     s32 ret = -1;
 
     DNAS_BEGIN(func_L39_004CE750, 0, func_L39_004F7890);
-    if (func_L39_004CFF30(info) == 1) {
-        copy_004CE750(id, info, 8);
+    if (func_L39_004CFF30(clock) == 1) {
+        copy_004CE750(id, clock, 8);
         if (func_L39_004CE4A0(key) < 0) {
             ret = -1;
-        } else if (func_L39_004D4730(out, 0x28, buf, key, 0x10, D_L39_00469F78, id,
+        } else if (func_L39_004D4730(out, 0x28, scratch, key, 0x10, D_L39_00469F78, id,
                                      D_L39_00469FB8, D_L39_00469FD8, 2) < 0) {
             ret = -1;
         } else {
@@ -530,6 +566,8 @@ s32 func_L39_004CE750(u8 *out) {
 
 /* localdecomp:start func_L39_004CE968 */
 extern s32 D_L39_00465848;
+/* dnas_write_empty_device_data: Fill buf with the 32-byte placeholder used by the extended
+ * report. Return 32 or -8. */
 s32 func_L39_004CE968(u8 *buf) {
     s32 ret;
     u32 i;
@@ -556,6 +594,7 @@ extern s32 func_L39_004CE968(u8 *);
 extern s32 func_L39_004D4730(u8 *, s32, u8 *, u8 *, s32, u8 *, u8 *, u8 *, u8 *, s32);
 extern s32 func_L39_004D0C78(void);
 
+/* copy_004CEA80: Copy n bytes from the source to the destination. */
 static __inline__ void copy_004CEA80(u8 *dst, u8 *src, u32 n) {
     u32 i;
     for (i = 0; i < n; i++) {
@@ -563,6 +602,7 @@ static __inline__ void copy_004CEA80(u8 *dst, u8 *src, u32 n) {
     }
 }
 
+/* randfill_004CEA80: Fill n bytes at dst from the DNAS random generator. */
 static __inline__ void randfill_004CEA80(u8 *dst, u32 n) {
     u32 i;
     for (i = 0; i < n; i++) {
@@ -570,19 +610,21 @@ static __inline__ void randfill_004CEA80(u8 *dst, u32 n) {
     }
 }
 
+/* dnas_make_extended_record: Format the placeholder and clock into a 56-byte record at out.
+ * Return zero or -1. */
 s32 func_L39_004CEA80(u8 *out) {
     u8 key[32];
     u8 id[8];
-    u8 info[16];
-    u8 buf[16];
+    u8 clock[16];
+    u8 scratch[16];
     s32 ret = -1;
 
     DNAS_BEGIN(func_L39_004CEA80, 0, func_L39_004F7890);
-    if (func_L39_004CFF30(info) == 1) {
-        copy_004CEA80(id, info, 8);
+    if (func_L39_004CFF30(clock) == 1) {
+        copy_004CEA80(id, clock, 8);
         if (func_L39_004CE968(key) < 0) {
             ret = -1;
-        } else if (func_L39_004D4730(out, 0x38, buf, key, 0x20, D_L39_00469F98, id,
+        } else if (func_L39_004D4730(out, 0x38, scratch, key, 0x20, D_L39_00469F98, id,
                                      D_L39_00469FB8, D_L39_00469FD8, 2) < 0) {
             ret = -1;
         } else {
@@ -599,6 +641,7 @@ s32 func_L39_004CEA80(u8 *out) {
 extern s32 func_L39_004D05D8(u8 *, s32, s32);
 extern s32 func_L39_004D0C78(void);
 
+/* copy_004CEC98: Copy n bytes from the source to the destination. */
 static __inline__ void copy_004CEC98(u8 *dst, u8 *src, s32 n) {
     s32 i;
     for (i = 0; i < n; i++) {
@@ -606,6 +649,7 @@ static __inline__ void copy_004CEC98(u8 *dst, u8 *src, s32 n) {
     }
 }
 
+/* randfill_004CEC98: Fill n bytes at dst from the DNAS random generator. */
 static __inline__ void randfill_004CEC98(u8 *dst, u32 n) {
     u32 i;
     for (i = 0; i < n; i++) {
@@ -613,18 +657,20 @@ static __inline__ void randfill_004CEC98(u8 *dst, u32 n) {
     }
 }
 
+/* dnas_read_version_record: Query the driver for a five-byte version record at out. Return its
+ * status or zero. */
 s32 func_L39_004CEC98(u8 *out) {
-    u8 buf[9];
+    u8 record[9];
     s32 ret;
 
     DNAS_BEGIN(func_L39_004CEC98, 0, func_L39_004F7890);
-    if (func_L39_004D05D8(buf, 9, 0xC9C69) < 0) {
+    if (func_L39_004D05D8(record, 9, 0xC9C69) < 0) {
         ret = 0;
     } else {
-        ret = *(s32 *)buf;
-        copy_004CEC98(out, buf + 4, 5);
+        ret = *(s32 *)record;
+        copy_004CEC98(out, record + 4, 5);
     }
-    randfill_004CEC98(buf, 9);
+    randfill_004CEC98(record, 9);
     DNAS_END(func_L39_004CEC98, 0, func_L39_004F7890);
     return ret;
 }
@@ -634,8 +680,10 @@ s32 func_L39_004CEC98(u8 *out) {
 extern s32 D_L39_00465848;
 extern s32 func_L39_004CEC98(u8 *);
 
+/* dnas_unpack_version: Expand the packed version fields into out in display order. Return five
+ * bytes or a negative status. */
 s32 func_L39_004CEE68(u8 *out) {
-    u8 buf[8];
+    u8 record[8];
     s32 ret;
     s32 i;
     u8 *p;
@@ -645,17 +693,17 @@ s32 func_L39_004CEE68(u8 *out) {
         ret = -8;
     } else {
         ret = -0x192;
-        if (func_L39_004CEC98(buf) != 0) {
+        if (func_L39_004CEC98(record) != 0) {
             ret = 5;
-            out[0] = buf[3] >> 4;
-            out[1] = buf[3] & 0xF;
-            out[2] = buf[2];
-            out[3] = buf[1];
-            out[4] = buf[0];
+            out[0] = record[3] >> 4;
+            out[1] = record[3] & 0xF;
+            out[2] = record[2];
+            out[3] = record[1];
+            out[4] = record[0];
         }
     }
     i = 4;
-    p = &buf[4];
+    p = &record[4];
     for (; i >= 0; i--) {
         *p-- = 0;
     }
@@ -673,33 +721,35 @@ extern u8 D_L39_0046A008[];
 extern u8 D_L39_00469FE0[];
 extern u8 D_L39_0046A000[];
 
-s32 func_L39_004CEFC0(u8 *a0) {
-    u8 key[16];
+/* dnas_make_version_record: Build the 32-byte report record from the device version and clock.
+ * Return zero or -1. */
+s32 func_L39_004CEFC0(u8 *record) {
+    u8 version[16];
     u8 iv[16];
-    u8 id[16];
-    u8 out[16];
+    u8 clock[16];
+    u8 scratch[16];
     s32 ret = -1;
     u32 i;
     s32 j;
 
     DNAS_BEGIN(func_L39_004CEFC0, 0, func_L39_004F7890);
-    if (func_L39_004CFF30(id) == 1) {
-        u8 *s = id;
+    if (func_L39_004CFF30(clock) == 1) {
+        u8 *s = clock;
         u8 *d = iv;
 
         for (i = 0; i < 8; i++) {
             d[i] = s[i];
         }
         ret = -1;
-        if (func_L39_004CEE68(key) >= 0) {
-            if (func_L39_004D4730(a0, 0x20, out, key, 5, D_L39_0046A008, iv, D_L39_00469FE0,
+        if (func_L39_004CEE68(version) >= 0) {
+            if (func_L39_004D4730(record, 0x20, scratch, version, 5, D_L39_0046A008, iv, D_L39_00469FE0,
                                   D_L39_0046A000, 2) >= 0) {
                 ret = 0;
             }
         }
     }
     {
-        u8 *p = key;
+        u8 *p = version;
 
         for (j = 0; j < 5; j++) {
             p[j] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
@@ -719,6 +769,7 @@ extern void *func_L39_004B7748(u32);
 extern void func_L39_004B7A80(void *);
 extern s32 func_L39_004CF720(s8 *);
 
+/* copy_004CF1D8: Copy n bytes from the source to the destination. */
 static __inline__ void copy_004CF1D8(u8 *dst, s8 *src, s32 n) {
     s32 i;
     for (i = 0; i < n; i++) {
@@ -726,6 +777,7 @@ static __inline__ void copy_004CF1D8(u8 *dst, s8 *src, s32 n) {
     }
 }
 
+/* wipe_004CF1D8: Overwrite the temporary buffer with pseudorandom bytes. */
 static __inline__ void wipe_004CF1D8(char *dst, u32 n) {
     u32 i;
     for (i = 0; i < n; i++) {
@@ -733,13 +785,15 @@ static __inline__ void wipe_004CF1D8(char *dst, u32 n) {
     }
 }
 
+/* dnas_read_title_id: Read the first line of the title file and copy the identifier to out
+ * without separators. Return 9 or a negative error. */
 s32 func_L39_004CF1D8(u8 *out) {
     char path[24];
     s8 *buf = 0;
     s32 fd = -1;
     s32 ret;
     s32 size;
-    s8 *p;
+    s8 *cursor;
     s32 i;
 
     DNAS_BEGIN(func_L39_004CF1D8, 0, func_L39_004F7890);
@@ -779,35 +833,35 @@ s32 func_L39_004CF1D8(u8 *out) {
         goto out;
     }
     fd = -1;
-    p = buf;
+    cursor = buf;
     i = 0;
-    while (*p != '\n' && i < size) {
-        p++;
+    while (*cursor != '\n' && i < size) {
+        cursor++;
         i++;
     }
     if (i == size) {
         ret = -0x192;
         goto out;
     }
-    *p = 0;
-    p = buf;
+    *cursor = 0;
+    cursor = buf;
     i = 0;
-    while (*p != ':' && i < size) {
-        p++;
+    while (*cursor != ':' && i < size) {
+        cursor++;
         i++;
     }
     if (i == size) {
         ret = -0x192;
         goto out;
     }
-    p += 2;
-    if ((u32)func_L39_004CF720(p) < 11) {
+    cursor += 2;
+    if ((u32)func_L39_004CF720(cursor) < 11) {
         ret = -0x192;
         goto out;
     }
-    copy_004CF1D8(out, p, 4);
-    copy_004CF1D8(out + 4, p + 5, 3);
-    copy_004CF1D8(out + 7, p + 9, 2);
+    copy_004CF1D8(out, cursor, 4);
+    copy_004CF1D8(out + 4, cursor + 5, 3);
+    copy_004CF1D8(out + 7, cursor + 9, 2);
     func_L39_004B7A80(buf);
     buf = 0;
     ret = 9;
@@ -833,33 +887,35 @@ extern u8 D_L39_0046A028[];
 extern u8 D_L39_00469FE0[];
 extern u8 D_L39_0046A000[];
 
-s32 func_L39_004CF508(u8 *a0) {
-    u8 key[16];
+/* dnas_make_title_record: Format the title ID and clock into the 40-byte report record. Return
+ * zero or -1. */
+s32 func_L39_004CF508(u8 *record) {
+    u8 title[16];
     u8 iv[16];
-    u8 id[16];
-    u8 out[16];
+    u8 clock[16];
+    u8 scratch[16];
     s32 ret = -1;
     u32 i;
     s32 j;
 
     DNAS_BEGIN(func_L39_004CF508, 0, func_L39_004F7890);
-    if (func_L39_004CFF30(id) == 1) {
-        u8 *s = id;
+    if (func_L39_004CFF30(clock) == 1) {
+        u8 *s = clock;
         u8 *d = iv;
 
         for (i = 0; i < 8; i++) {
             d[i] = s[i];
         }
         ret = -1;
-        if (func_L39_004CF1D8(key) >= 0) {
-            if (func_L39_004D4730(a0, 0x28, out, key, 9, D_L39_0046A028, iv, D_L39_00469FE0,
+        if (func_L39_004CF1D8(title) >= 0) {
+            if (func_L39_004D4730(record, 0x28, scratch, title, 9, D_L39_0046A028, iv, D_L39_00469FE0,
                                   D_L39_0046A000, 2) >= 0) {
                 ret = 0;
             }
         }
     }
     {
-        u8 *p = key;
+        u8 *p = title;
 
         for (j = 0; j < 5; j++) {
             p[j] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
@@ -871,28 +927,30 @@ s32 func_L39_004CF508(u8 *a0) {
 /* localdecomp:end func_L39_004CF508 */
 
 /* localdecomp:start func_L39_004CF720 */
-s32 func_L39_004CF720(s8 *s) {
-    s8 *start = s;
+/* dnas_string_length: Return the byte count before the terminator of text. */
+s32 func_L39_004CF720(s8 *text) {
+    s8 *start = text;
 
-    while (*s != 0) {
-        s++;
+    while (*text != 0) {
+        text++;
     }
-    return s - start;
+    return text - start;
 }
 /* localdecomp:end func_L39_004CF720 */
 
 /* localdecomp:start func_L39_004CF758 */
-s32 func_L39_004CF758(u8 *a, u8 *b, u32 n) {
+/* dnas_compare_bytes: Compare length bytes of left and right in order. Return -1, zero or 1. */
+s32 func_L39_004CF758(u8 *left, u8 *right, u32 length) {
     s32 ret;
     u32 i;
 
     DNAS_BEGIN(func_L39_004CF758, 0, func_L39_004F7890);
-    for (i = 0; i < n; i++) {
-        if (a[i] < b[i]) {
+    for (i = 0; i < length; i++) {
+        if (left[i] < right[i]) {
             ret = -1;
             goto out;
         }
-        if (a[i] > b[i]) {
+        if (left[i] > right[i]) {
             ret = 1;
             goto out;
         }
@@ -919,23 +977,25 @@ typedef struct {
     u16 ehsize;
     u16 phentsize;
     u16 phnum;
-} S_004CF890_ehdr;
+} DnasCheckModuleView_004CF890;
 
 typedef struct {
     u32 type;
     u32 offset;
-} S_004CF890_phdr;
+} DnasCheckModuleView2_004CF890;
 
+/* dnas_check_module: Check the ELF header, IOP module segment and version of elf. Return zero if
+ * accepted or -1. */
 s32 func_L39_004CF890(u8 *elf) {
-    S_004CF890_ehdr *eh = (S_004CF890_ehdr *)elf;
-    S_004CF890_phdr *ph;
+    DnasCheckModuleView_004CF890 *header = (DnasCheckModuleView_004CF890 *)elf;
+    DnasCheckModuleView2_004CF890 *program;
     s32 ret = -1;
 
     DNAS_BEGIN(func_L39_004CF890, 0, func_L39_004F7890);
-    ph = (S_004CF890_phdr *)(elf + eh->phoff);
-    if (eh->class_data == 0x101 && eh->machine == 8 && eh->phentsize == 0x20 && eh->phnum == 2
-        && ph->type == 0x70000080 && (eh->type == 0xFF80 || eh->type == 2)) {
-        ret = *(u16 *)(elf + ph->offset + 0x18) == 0x203 ? 0 : -1;
+    program = (DnasCheckModuleView2_004CF890 *)(elf + header->phoff);
+    if (header->class_data == 0x101 && header->machine == 8 && header->phentsize == 0x20 && header->phnum == 2
+        && program->type == 0x70000080 && (header->type == 0xFF80 || header->type == 2)) {
+        ret = *(u16 *)(elf + program->offset + 0x18) == 0x203 ? 0 : -1;
     } else {
         ret = -1;
     }
@@ -955,35 +1015,37 @@ extern s32 func_00126600(s32);
 extern s32 func_0012C2C0(s32, s32, s32);
 extern s32 func_0012BAA8(s32);
 
+/* dnas_load_module: Transfer size bytes of the validated image to IOP memory. Return the module
+ * load result or -1. */
 s32 func_L39_004CFA00(u8 *image, s32 size) {
-    s32 dma[4];
-    s32 iop = 0;
+    s32 transfer[4];
+    s32 address = 0;
     s32 ret = -1;
-    s32 id;
+    s32 dma_id;
 
     DNAS_BEGIN(func_L39_004CFA00, 0, func_L39_004F7890);
     func_00129490(0);
     if (func_0012B8B8() >= 0 && func_L39_004CF890(image) >= 0) {
-        iop = func_0012B940(size);
-        if (iop != 0) {
-            dma[0] = (s32)image;
-            dma[2] = size;
-            dma[1] = iop;
-            dma[3] = 0;
+        address = func_0012B940(size);
+        if (address != 0) {
+            transfer[0] = (s32)image;
+            transfer[2] = size;
+            transfer[1] = address;
+            transfer[3] = 0;
             func_001264E0(0);
-            id = func_00126620(dma, 1);
-            if (id != 0) {
-                while ((id = func_00126600(id)) >= 0) {
+            dma_id = func_00126620(transfer, 1);
+            if (dma_id != 0) {
+                while ((dma_id = func_00126600(dma_id)) >= 0) {
                 }
                 ret = -1;
-                if (func_0012C2C0(iop, 0, 0) >= 0) {
-                    ret = func_0012BAA8(iop) < 0 ? -1 : 0;
+                if (func_0012C2C0(address, 0, 0) >= 0) {
+                    ret = func_0012BAA8(address) < 0 ? -1 : 0;
                 }
             }
         }
     }
-    if (iop != 0) {
-        func_0012BAA8(iop);
+    if (address != 0) {
+        func_0012BAA8(address);
     }
     DNAS_END(func_L39_004CFA00, 0, func_L39_004F7890);
     return ret;
@@ -1004,8 +1066,10 @@ extern s32 func_L39_004CFA00(u8 *, s32);
 extern s32 func_L39_004D51F0(u8 *, u32, s32);
 extern s32 func_L39_004D0C78(void);
 
+/* dnas_bind_driver: Load the device module if absent and bind the RPC client once. Return zero
+ * or an error. */
 s32 func_L39_004CFBA8(void) {
-    u8 *buf = 0;
+    u8 *image = 0;
     s32 ret = -1;
     u32 i;
 
@@ -1014,18 +1078,18 @@ s32 func_L39_004CFBA8(void) {
         return 0;
     }
     if (func_L39_004CFE20() == 0) {
-        buf = (u8 *)func_L39_004B7FF0(0x40, 0x4710);
-        if (buf == 0) {
+        image = (u8 *)func_L39_004B7FF0(0x40, 0x4710);
+        if (image == 0) {
             ret = -1;
             goto cleanup;
         }
         if (func_L39_004D1E58((s32)D_L39_00465850, (s32)D_L39_00469F20[0], (s32)D_L39_00469F20[1],
-                              (s32)D_L39_00469F20[2], (s32)(buf + 0x30), (s32)D_L39_00469F20[3], 0x8DA) < 0) {
+                              (s32)D_L39_00469F20[2], (s32)(image + 0x30), (s32)D_L39_00469F20[3], 0x8DA) < 0) {
             ret = -1;
             goto cleanup;
         }
-        if (func_L39_004CFA00(buf + 0x40,
-                              ((buf[0x30] << 24 | buf[0x31] << 16 | buf[0x32] << 8 | buf[0x33]) + 0x3F) & ~0x3F) < 0) {
+        if (func_L39_004CFA00(image + 0x40,
+                              ((image[0x30] << 24 | image[0x31] << 16 | image[0x32] << 8 | image[0x33]) + 0x3F) & ~0x3F) < 0) {
             ret = -1;
             goto cleanup;
         }
@@ -1040,11 +1104,11 @@ s32 func_L39_004CFBA8(void) {
     ret = 0;
     D_L39_00465848 = 1;
 cleanup:
-    if (buf != 0) {
+    if (image != 0) {
         for (i = 0; i < 0x4710; i++) {
-            buf[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            image[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
-        func_L39_004B7A80(buf);
+        func_L39_004B7A80(image);
     }
     DNAS_END(func_L39_004CFBA8, 0, func_L39_004F7890);
     return ret;
@@ -1054,6 +1118,7 @@ cleanup:
 /* localdecomp:start func_L39_004CFE20 */
 extern s32 func_0012C220(char *);
 
+/* dnas_driver_present: Return 1 if the IOP module search finds the device driver or zero. */
 s32 func_L39_004CFE20(void) {
     s32 ret;
 
@@ -1069,6 +1134,7 @@ extern s32 D_L39_00465848;
 extern s32 func_L39_004D05D8(u8 *, s32, s32);
 extern s32 func_L39_004D0C78(void);
 
+/* copy_004CFF30: Copy n bytes from the source to the destination. */
 static __inline__ void copy_004CFF30(u8 *dst, u8 *src, u32 n) {
     u32 i;
     for (i = 0; i < n; i++) {
@@ -1076,6 +1142,7 @@ static __inline__ void copy_004CFF30(u8 *dst, u8 *src, u32 n) {
     }
 }
 
+/* randfill_004CFF30: Fill n bytes at dst from the DNAS random generator. */
 static __inline__ void randfill_004CFF30(u8 *dst, u32 n) {
     u32 i;
     for (i = 0; i < n; i++) {
@@ -1083,8 +1150,10 @@ static __inline__ void randfill_004CFF30(u8 *dst, u32 n) {
     }
 }
 
+/* dnas_read_clock: Copy the driver clock to out and return its status. Supply fallback time
+ * fields on failure and return zero. */
 s32 func_L39_004CFF30(u8 *out) {
-    u8 buf[12];
+    u8 record[12];
     s32 ret;
 
     DNAS_BEGIN(func_L39_004CFF30, 0, func_L39_004F7890);
@@ -1094,17 +1163,17 @@ s32 func_L39_004CFF30(u8 *out) {
         out[3] = 1;
         out[2] = 1;
         out[1] = 1;
-    } else if (func_L39_004D05D8(buf, 12, 0x22799) < 0) {
+    } else if (func_L39_004D05D8(record, 12, 0x22799) < 0) {
         ret = 0;
         out[5] = 1;
         out[3] = 1;
         out[2] = 1;
         out[1] = 1;
     } else {
-        ret = *(s32 *)buf;
-        copy_004CFF30(out, buf + 4, 8);
+        ret = *(s32 *)record;
+        copy_004CFF30(out, record + 4, 8);
     }
-    randfill_004CFF30(buf, 12);
+    randfill_004CFF30(record, 12);
     DNAS_END(func_L39_004CFF30, 0, func_L39_004F7890);
     return ret;
 }
@@ -1114,15 +1183,16 @@ s32 func_L39_004CFF30(u8 *out) {
 extern s32 func_L39_004D0C78(void);
 extern u8 D_L39_00469F40[];
 
-void func_L39_004D0138(u8 *arg0) {
+/* dnas_prepare_rpc_nonce: Fill the 16-byte request nonce with randomized data. */
+void func_L39_004D0138(u8 *nonce) {
     s32 i;
     s32 j;
 
     for (i = 0; i < 16; i++) {
-        arg0[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+        nonce[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
     }
     for (j = 0; j < 16; j++) {
-        arg0[j] ^= D_L39_00469F40[j];
+        nonce[j] ^= D_L39_00469F40[j];
     }
 }
 /* localdecomp:end func_L39_004D0138 */
@@ -1132,6 +1202,7 @@ extern u8 D_L39_00469F40[];
 extern void func_L39_004D2468(u8 *, s32, u8 *);
 extern s32 func_L39_004D0C78(void);
 
+/* copy_004D0228: Copy n bytes from the source to the destination. */
 static __inline__ void copy_004D0228(u8 *dst, u8 *src, s32 n) {
     s32 i;
     for (i = 0; i < n; i++) {
@@ -1139,6 +1210,7 @@ static __inline__ void copy_004D0228(u8 *dst, u8 *src, s32 n) {
     }
 }
 
+/* randfill_004D0228: Fill n bytes at dst from the DNAS random generator. */
 static __inline__ void randfill_004D0228(u8 *dst, s32 n) {
     s32 i;
     for (i = 0; i < n; i++) {
@@ -1146,25 +1218,28 @@ static __inline__ void randfill_004D0228(u8 *dst, s32 n) {
     }
 }
 
-void func_L39_004D0228(u8 *a0, u8 *a1, u8 *out) {
-    u8 buf[48];
+/* dnas_rpc_digest: Compute the driver message digest from request and reply into out and
+ * overwrite scratch space. */
+void func_L39_004D0228(u8 *request, u8 *reply, u8 *out) {
+    u8 scratch[48];
     s32 i;
 
-    copy_004D0228(buf, a0, 16);
-    copy_004D0228(buf + 16, a1, 16);
-    copy_004D0228(buf + 32, a0, 16);
+    copy_004D0228(scratch, request, 16);
+    copy_004D0228(scratch + 16, reply, 16);
+    copy_004D0228(scratch + 32, request, 16);
     for (i = 0; i < 16; i++) {
-        buf[i + 16] ^= D_L39_00469F40[i];
-        buf[i + 32] ^= D_L39_00469F40[i];
+        scratch[i + 16] ^= D_L39_00469F40[i];
+        scratch[i + 32] ^= D_L39_00469F40[i];
     }
-    func_L39_004D2468(buf, 48, out);
-    randfill_004D0228(buf, 48);
+    func_L39_004D2468(scratch, 48, out);
+    randfill_004D0228(scratch, 48);
 }
 /* localdecomp:end func_L39_004D0228 */
 
 /* localdecomp:start func_L39_004D03B8 */
 extern s32 func_L39_004D0C78(void);
 
+/* randfill_004D03B8: Fill n bytes at dst from the DNAS random generator. */
 static __inline__ void randfill_004D03B8(u8 *dst, s32 n) {
     s32 i;
     for (i = 0; i < n; i++) {
@@ -1172,22 +1247,24 @@ static __inline__ void randfill_004D03B8(u8 *dst, s32 n) {
     }
 }
 
+/* dnas_decode_rpc_data: Transform len reply bytes in data in place using key and a rolling
+ * history. */
 void func_L39_004D03B8(u8 *data, u8 *key, u32 len) {
-    u8 buf[2][20];
+    u8 history[2][20];
     u32 i;
 
     for (i = 0; i < len; i++) {
         if (i < 20) {
-            buf[(i / 20) & 1][i % 20] = data[i];
+            history[(i / 20) & 1][i % 20] = data[i];
             data[i] ^= key[i % 20];
         } else {
-            buf[(i / 20) & 1][i % 20] = data[i];
+            history[(i / 20) & 1][i % 20] = data[i];
             data[i] ^= key[i % 20];
-            data[i] ^= buf[(i / 20 + 1) & 1][i % 20];
+            data[i] ^= history[(i / 20 + 1) & 1][i % 20];
         }
     }
-    randfill_004D03B8(buf[0], 20);
-    randfill_004D03B8(buf[1], 20);
+    randfill_004D03B8(history[0], 20);
+    randfill_004D03B8(history[1], 20);
 }
 /* localdecomp:end func_L39_004D03B8 */
 
@@ -1201,11 +1278,13 @@ extern s32 func_L39_004CF758(u8 *, u8 *, u32);
 extern void func_L39_004D0228(u8 *, u8 *, u8 *);
 extern void func_L39_004D03B8(u8 *, u8 *, u32);
 
-s32 func_L39_004D05D8(u8 *dst, s32 size, s32 fno) {
+/* dnas_driver_query: Issue command to the device driver and copy size bytes into destination
+ * after validating the response. Return zero or -1. */
+s32 func_L39_004D05D8(u8 *destination, s32 size, s32 command) {
     u8 len = size;
     u8 hash[20];
-    u8 key[16];
-    u8 out[20];
+    u8 nonce[16];
+    u8 digest[20];
     s32 ret;
     s32 i;
     s32 j;
@@ -1213,7 +1292,7 @@ s32 func_L39_004D05D8(u8 *dst, s32 size, s32 fno) {
     u8 *q;
 
     DNAS_BEGIN(func_L39_004D05D8, 0, func_L39_004F7890);
-    func_L39_004D0138(key);
+    func_L39_004D0138(nonce);
     {
         u8 *b = D_L39_00443880;
 
@@ -1223,7 +1302,7 @@ s32 func_L39_004D05D8(u8 *dst, s32 size, s32 fno) {
     }
     {
         u8 *d = D_L39_00443880;
-        u8 *s = key;
+        u8 *s = nonce;
 
         for (j = 0; j < 16; j++) {
             d[j] = s[j];
@@ -1238,19 +1317,20 @@ s32 func_L39_004D05D8(u8 *dst, s32 size, s32 fno) {
         }
     }
     for (k = 0; k < 8; k++) {
-        *(D_L39_00443890 + k) ^= key[k];
+        *(D_L39_00443890 + k) ^= nonce[k];
     }
-    if (func_L39_004D5288(D_L39_00443B00, fno, 0, (s32)D_L39_00443880, 640, D_L39_00443880, 640, 0, 0) < 0) {
+    if (func_L39_004D5288(D_L39_00443B00, command, 0, (s32)D_L39_00443880, 640, D_L39_00443880, 640, 0, 0) < 0) {
         ret = -1;
     } else {
         ret = -1;
-        func_L39_004D0228(key, D_L39_00443880, out);
-        func_L39_004D03B8(D_L39_00443880 + 16, out, 0x270);
+        func_L39_004D0228(nonce, D_L39_00443880, digest);
+        func_L39_004D03B8(D_L39_00443880 + 16, digest, 0x270);
         func_L39_004D2468(D_L39_00443880, len + 16, hash);
         q = D_L39_00443880 + 16;
+        /* Publish only a reply with a matching digest. */
         if (func_L39_004CF758(hash, q + len, 20) == 0) {
             for (j = 0; j < len; j++) {
-                dst[j] = q[j];
+                destination[j] = q[j];
             }
             ret = 0;
         }
@@ -1271,16 +1351,16 @@ s32 func_L39_004D05D8(u8 *dst, s32 size, s32 fno) {
         }
     }
     {
-        u8 *b = key;
+        u8 *b = nonce;
 
-        for (i = 0; i < sizeof(key); i++) {
+        for (i = 0; i < sizeof(nonce); i++) {
             b[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     {
-        u8 *b = out;
+        u8 *b = digest;
 
-        for (i = 0; i < sizeof(out); i++) {
+        for (i = 0; i < sizeof(digest); i++) {
             b[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
@@ -1295,14 +1375,16 @@ extern s32 func_0012BF88(s32, s32, s32, void *);
 extern s32 func_0012C190(s32);
 extern s32 D_L39_0046584C;
 
+/* dnas_unload_driver: Stop and unload the device driver and clear the binding flag. Return zero
+ * or -1. */
 s32 func_L39_004D0B08(void) {
     s32 ret = -1;
-    s32 fd;
+    s32 module_id;
     u8 buf[16];
 
     DNAS_BEGIN(func_L39_004D0B08, 0, func_L39_004F7890);
-    fd = func_0012C220(DNAS_STRING("Sys1_driver04"));
-    if (fd >= 0 && func_0012BF88(fd, 0, 0, buf) >= 0 && func_0012C190(fd) >= 0) {
+    module_id = func_0012C220(DNAS_STRING("Sys1_driver04"));
+    if (module_id >= 0 && func_0012BF88(module_id, 0, 0, buf) >= 0 && func_0012C190(module_id) >= 0) {
         ret = 0;
         D_L39_0046584C = 0;
     }

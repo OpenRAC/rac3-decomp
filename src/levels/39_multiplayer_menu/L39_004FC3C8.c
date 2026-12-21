@@ -18,6 +18,8 @@ typedef struct S_004FC3C8 {
     char _p10C[4];
 } S_004FC3C8;
 
+/* BN_CTX_new: Allocates a big number context (0x110 bytes: a counter and 12 temporary big numbers), initialises it and marks it as heap allocated (flag 1 at +0x108).
+ * Returns the context, or 0 when out of memory. */
 void *func_L39_004FC3C8(void) {
     S_004FC3C8 *obj = func_L39_004BEED8(sizeof(S_004FC3C8));
 
@@ -33,11 +35,13 @@ void *func_L39_004FC3C8(void) {
 /* localdecomp:start func_L39_004FC410 */
 extern void func_0011D534(void *, s32, s32);
 
-void func_L39_004FC410(void *p) {
-    s32 *arg0 = (s32 *)p;
-    func_0011D534(arg0, 0, 0x110);
-    arg0[0] = 0;
-    arg0[0x108 / 4] = 0;
+/* BN_CTX_init: Clears a big number context: zeroes all 0x110 bytes, so the temporary counter and the flags are 0.
+ * Parameter p is the context. */
+void func_L39_004FC410(void *ctx) {
+    s32 *ctx_words = (s32 *)ctx;
+    func_0011D534(ctx_words, 0, 0x110);
+    ctx_words[0] = 0;
+    ctx_words[0x108 / 4] = 0;
 }
 /* localdecomp:end func_L39_004FC410 */
 
@@ -52,15 +56,17 @@ typedef struct S_004FC448 {
     s32 f108;
 } S_004FC448;
 
-void func_L39_004FC448(void *p) {
-    S_004FC448 *obj = p;
+/* BN_CTX_free: Frees a big number context: clears each of its 12 temporary big numbers and frees the context itself when it was heap allocated (flag 1).
+ * Parameter p is the context. */
+void func_L39_004FC448(void *ctx) {
+    S_004FC448 *ctx_obj = ctx;
     s32 i;
 
     for (i = 0; i < 12; i++) {
-        func_L39_004FC1A0(obj->items[i]);
+        func_L39_004FC1A0(ctx_obj->items[i]);
     }
-    if (obj->f108 & 1) {
-        func_L39_004BEF28(obj);
+    if (ctx_obj->f108 & 1) {
+        func_L39_004BEF28(ctx_obj);
     }
 }
 /* localdecomp:end func_L39_004FC448 */
@@ -81,29 +87,31 @@ extern void *func_L39_004BEED8(s32);
 extern void func_L39_004BEF28(void *);
 extern s32 func_L39_00505980(u32, s32, s32, s32);
 
-void *func_L39_004FC4B8(void *arg0, s32 newCap) {
-    Vec_004FC4B8 *vec = arg0;
+/* bn_expand: Makes sure a big number has room for newCap words (8 bytes each, plus one spare): allocates a larger array, copies the used words and frees the old one. Fails when the array is static (flag 2) or the allocation fails. The code also calls func_L39_00505980 with a source line (340), a debug leftover of the original.
+ * Parameters: arg0 the big number, newCap the wanted size in words. Returns the big number, or 0 on failure. */
+void *func_L39_004FC4B8(void *a, s32 words) {
+    Vec_004FC4B8 *bn = a;
     char buf[16];
-    void *mem;
+    void *new_d;
 
     buf[0] = 0;
     func_L39_00505980((u32)buf, (s32)D_L39_00478F08, 340, ++D_L39_0046EA50);
-    if (vec->capacity < newCap) {
-        if (vec->flags & 2) {
+    if (bn->capacity < words) {
+        if (bn->flags & 2) {
             return 0;
         }
-        mem = func_L39_004BEED8((newCap + 1) * 8);
-        if (mem == 0) {
+        new_d = func_L39_004BEED8((words + 1) * 8);
+        if (new_d == 0) {
             return 0;
         }
-        if (vec->data != 0) {
-            func_0011D380(mem, vec->data, vec->count * 8);
-            func_L39_004BEF28(vec->data);
+        if (bn->data != 0) {
+            func_0011D380(new_d, bn->data, bn->count * 8);
+            func_L39_004BEF28(bn->data);
         }
-        vec->data = mem;
-        vec->capacity = newCap;
+        bn->data = new_d;
+        bn->capacity = words;
     }
-    return vec;
+    return bn;
 }
 /* localdecomp:end func_L39_004FC4B8 */
 
@@ -112,10 +120,12 @@ void *func_L39_004FC4B8(void *arg0, s32 newCap) {
 s32 func_L39_004FC380();
 s32 func_L39_004FC5C0(s32, s32);
 
-s32 func_L39_004FC580(s32 arg0) {
-    s32 v = func_L39_004FC380();
-    if (v == 0) return 0;
-    return func_L39_004FC5C0(v, arg0);
+/* BN_dup: Makes a copy of a big number: creates a new one and copies into it. Returns the copy, or 0 on failure.
+ * Parameter arg0 is the source. */
+s32 func_L39_004FC580(s32 a) {
+    s32 t = func_L39_004FC380();
+    if (t == 0) return 0;
+    return func_L39_004FC5C0(t, a);
 }
 /* localdecomp:end func_L39_004FC580 */
 
@@ -130,9 +140,11 @@ typedef struct {
 extern void *func_L39_004FC4B8(void *, s32);
 extern void *func_0011D380(void *, const void *, unsigned int);
 
-s32 func_L39_004FC5C0(s32 arg0, s32 arg1) {
-    S_004FC5C0 *a = (S_004FC5C0 *)arg0;
-    S_004FC5C0 *b = (S_004FC5C0 *)arg1;
+/* BN_copy: Copies big number b into a: grows a when needed, copies the digits, the length and the sign. Returns a, or 0 when it cannot grow.
+ * Parameters: arg0 the destination, arg1 the source. */
+s32 func_L39_004FC5C0(s32 a_, s32 b_) {
+    S_004FC5C0 *a = (S_004FC5C0 *)a_;
+    S_004FC5C0 *b = (S_004FC5C0 *)b_;
     if (a == b) {
         return (s32)a;
     }
@@ -156,12 +168,14 @@ s32 func_L39_004FC5C0(s32 arg0, s32 arg1) {
 
 /* localdecomp:start func_L39_004FC668 */
 extern s32 func_L39_004FC158(BitSet_004FCA98 *);
+/* BN_get_word: Returns the value of a big number when it fits in one word, otherwise -1 (all ones).
+ * Parameter a is the big number. */
 unsigned long func_L39_004FC668(BitSet_004FCA98 *a) {
-    unsigned long r = 0;
+    unsigned long ret = 0;
     s32 i;
     if ((func_L39_004FC158(a) + 7) / 8 > 8) return -1;
-    for (i = a->f4 - 1; i >= 0; i--) r = a->f0[i];
-    return r;
+    for (i = a->f4 - 1; i >= 0; i--) ret = a->f0[i];
+    return ret;
 }
 /* localdecomp:end func_L39_004FC668 */
 
@@ -174,6 +188,8 @@ typedef struct {
 } BN_004FC6F8;
 extern void *func_L39_004FC4B8(void *, s32);
 
+/* BN_set_word: Sets a big number to the single word w (the sign is cleared, the length is 0 for zero, else 1).
+ * Parameters: a the big number, w the value. Returns 1, or 0 when it cannot grow. */
 s32 func_L39_004FC6F8(BN_004FC6F8 *a, unsigned long w) {
     s32 i;
     s32 n;
@@ -209,69 +225,75 @@ typedef struct {
 
 extern void *func_L39_004FC4B8(void *, s32);
 
-void *func_L39_004FC780(const u8 *s, s32 len, BigNum_004FC780 *ret) {
-    u32 i;
-    u32 m;
-    u32 n;
-    unsigned long l;
+/* BN_bin2bn: Reads a big-endian byte string into a big number (creating one when ret is 0): packs the bytes 8 per word, most significant word last, then trims leading zero words.
+ * Parameters: s the bytes, len their count, ret an optional destination. Returns the big number, or 0 on failure. */
+void *func_L39_004FC780(const u8 *bytes, s32 len, BigNum_004FC780 *bn) {
+    u32 words;
+    u32 byte_in_word;
+    u32 remaining;
+    unsigned long word;
 
-    if (ret == 0) {
-        ret = (BigNum_004FC780 *) func_L39_004FC380();
+    if (bn == 0) {
+        bn = (BigNum_004FC780 *) func_L39_004FC380();
     }
-    if (ret == 0) {
+    if (bn == 0) {
         return 0;
     }
-    l = 0;
-    n = len;
-    if (n == 0) {
-        ret->top = 0;
-        return ret;
+    word = 0;
+    remaining = len;
+    if (remaining == 0) {
+        bn->top = 0;
+        return bn;
     }
-    if (((((s32) (n + 2) * 8 + 63) / 64 <= ret->dmax) ? ret : func_L39_004FC4B8(ret, (s32) (n + 2) * 8 / 64 + 1)) == 0) {
+    if (((((s32) (remaining + 2) * 8 + 63) / 64 <= bn->dmax) ? bn : func_L39_004FC4B8(bn, (s32) (remaining + 2) * 8 / 64 + 1)) == 0) {
         return 0;
     }
-    i = ((n - 1) / 8) + 1;
-    m = (n - 1) % 8;
-    ret->top = i;
-    while (n-- > 0) {
-        l = (l << 8) | *(s++);
-        if (m-- == 0) {
-            unsigned long *d = ret->d;
+    words = ((remaining - 1) / 8) + 1;
+    byte_in_word = (remaining - 1) % 8;
+    bn->top = words;
+    while (remaining-- > 0) {
+        word = (word << 8) | *(bytes++);
+        if (byte_in_word-- == 0) {
+            unsigned long *d = bn->d;
 
-            d[--i] = l;
-            l = 0;
-            m = 7;
+            d[--words] = word;
+            word = 0;
+            byte_in_word = 7;
         }
     }
-    func_L39_004FC318(ret);
-    return ret;
+    func_L39_004FC318(bn);
+    return bn;
 }
 /* localdecomp:end func_L39_004FC780 */
 
 /* localdecomp:start func_L39_004FC8C0 */
 extern s32 func_L39_004FC158(BitSet_004FCA98 *);
-s32 func_L39_004FC8C0(BitSet_004FCA98 *p, u8 *out) {
-    s32 n = (func_L39_004FC158(p) + 7) / 8;
-    s32 i = n;
-    while (i-- > 0) *out++ = p->f0[i / 8] >> ((i % 8) * 8);
-    return n;
+/* BN_bn2bin: Writes a big number as big-endian bytes, without leading zeros.
+ * Parameters: p the big number, out the buffer. Returns the number of bytes written. */
+s32 func_L39_004FC8C0(BitSet_004FCA98 *a, u8 *out) {
+    s32 nbytes = (func_L39_004FC158(a) + 7) / 8;
+    s32 idx = nbytes;
+    while (idx-- > 0) *out++ = a->f0[idx / 8] >> ((idx % 8) * 8);
+    return nbytes;
 }
 /* localdecomp:end func_L39_004FC8C0 */
 
 /* localdecomp:start func_L39_004FC960 */
-s32 func_L39_004FC960(BitSet_004FCA98 *a0, BitSet_004FCA98 *a1) {
+/* BN_ucmp: Compares magnitudes of two big numbers: by length first, then digit by digit from the top.
+ * Parameters: a0, a1. Returns a positive, negative or zero value. */
+s32 func_L39_004FC960(BitSet_004FCA98 *a, BitSet_004FCA98 *b) {
     s32 i;
-    unsigned long *pa;
-    unsigned long *pb;
-    i = a0->f4 - a1->f4;
+    unsigned long *ap;
+    unsigned long *bp;
+    i = a->f4 - b->f4;
     if (i != 0) {
         return i;
     }
-    pa = a0->f0;
-    pb = a1->f0;
-    for (i = a0->f4 - 1; i >= 0; i--) {
-        if (pa[i] != pb[i]) {
-            return (pa[i] > pb[i]) ? 1 : -1;
+    ap = a->f0;
+    bp = b->f0;
+    for (i = a->f4 - 1; i >= 0; i--) {
+        if (ap[i] != bp[i]) {
+            return (ap[i] > bp[i]) ? 1 : -1;
         }
     }
     return 0;
@@ -286,6 +308,8 @@ typedef struct {
     s32 fC;
 } S_004FC9D0;
 
+/* BN_cmp: Compares two signed big numbers: negative numbers sort below positive ones; then the lengths, then the digits from the top. A null argument sorts below a non-null one.
+ * Parameters: a, b. Returns 1 when a is greater, -1 when it is smaller, 0 when equal. */
 s32 func_L39_004FC9D0(S_004FC9D0 *a, S_004FC9D0 *b) {
     s32 gt, lt;
     s32 i;

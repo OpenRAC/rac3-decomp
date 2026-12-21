@@ -9,9 +9,10 @@ typedef struct S_004FA4E8 {
     void *data;
 } S_004FA4E8;
 
-void func_L39_004FA4E8(S_004FA4E8 *a) {
-    if (a == 0) return;
-    if (a->data != 0) func_L39_004BEF28(a->data);
-    func_L39_004BEF28(a);
+/* ASN1_STRING_free: Frees an ASN1_STRING and its data. A null pointer is ignored. */
+void func_L39_004FA4E8(S_004FA4E8 *str) {
+    if (str == 0) return;
+    if (str->data != 0) func_L39_004BEF28(str->data);
+    func_L39_004BEF28(str);
 }
 /* localdecomp:end func_L39_004FA4E8 */

@@ -26,7 +26,9 @@ typedef struct {
 
 extern s32 func_L39_0050F358(void *, const u8 *, u32, u32 *, u32);
 
-s32 func_L39_0050EC58(S_0050EC58 *out, const u8 *s, u32 len)
+/* generalized_time_parse: Parses a GeneralizedTime string (YYYYMMDDHH, then optional minutes and seconds, an optional fraction after . or , and a zone of Z or +/-HHMM) into a date record, checking each field. The record is validated at the end with func_L39_0050F1C0.
+ * Parameters: out the date record, s the text, len its length. Returns 0 or 0x804. */
+s32 func_L39_0050EC58(S_0050EC58 *out, const u8 *text, u32 len)
 {
     u32 pos;
     s32 state;
@@ -37,20 +39,20 @@ s32 func_L39_0050EC58(S_0050EC58 *out, const u8 *s, u32 len)
     ((s32 (*)(void *, s32, s32))func_L39_004F74E8)(out, 0, 0x14);
     rc = 0;
     state = 1;
-    if (!((u8)(s[0] - '0') < 10 && (u8)(s[1] - '0') < 10 && (u8)(s[2] - '0') < 10 && (u8)(s[3] - '0') < 10 &&
-          (u8)(s[4] - '0') < 10 && (u8)(s[5] - '0') < 10 && (u8)(s[6] - '0') < 10 && (u8)(s[7] - '0') < 10 &&
-          (u8)(s[8] - '0') < 10 && (u8)(s[9] - '0') < 10))
+    if (!((u8)(text[0] - '0') < 10 && (u8)(text[1] - '0') < 10 && (u8)(text[2] - '0') < 10 && (u8)(text[3] - '0') < 10 &&
+          (u8)(text[4] - '0') < 10 && (u8)(text[5] - '0') < 10 && (u8)(text[6] - '0') < 10 && (u8)(text[7] - '0') < 10 &&
+          (u8)(text[8] - '0') < 10 && (u8)(text[9] - '0') < 10))
         return 0x804;
-    out->year = (s[0] - '0') * 1000;
-    out->year += (s[1] - '0') * 100;
-    out->year += (s[2] - '0') * 10;
-    out->year += s[3] - '0';
-    out->month = (s[4] - '0') * 10;
-    out->month += s[5] - '0';
-    out->day = (s[6] - '0') * 10;
-    out->day += s[7] - '0';
-    out->hour = (s[8] - '0') * 10;
-    out->hour += s[9] - '0';
+    out->year = (text[0] - '0') * 1000;
+    out->year += (text[1] - '0') * 100;
+    out->year += (text[2] - '0') * 10;
+    out->year += text[3] - '0';
+    out->month = (text[4] - '0') * 10;
+    out->month += text[5] - '0';
+    out->day = (text[6] - '0') * 10;
+    out->day += text[7] - '0';
+    out->hour = (text[8] - '0') * 10;
+    out->hour += text[9] - '0';
     if (out->year >= 10000 || out->month == 0 || out->month > 12 || out->day == 0 ||
         out->day > ((out->year % 4 == 0 && out->month == 2) ? 29 : (u32)D_L39_0046F414[out->month]) ||
         out->hour >= 24)
@@ -61,11 +63,11 @@ s32 func_L39_0050EC58(S_0050EC58 *out, const u8 *s, u32 len)
             rc = 0x804;
             break;
         }
-        switch (s[pos]) {
+        switch (text[pos]) {
         case ',':
         case '.':
             pos++;
-            rc = func_L39_0050F358(out, s, len, &pos, state);
+            rc = func_L39_0050F358(out, text, len, &pos, state);
             if (rc)
                 return 0x804;
             state = 3;
@@ -77,19 +79,19 @@ s32 func_L39_0050EC58(S_0050EC58 *out, const u8 *s, u32 len)
         case '+':
         case '-':
             pos++;
-            if ((u8)(s[pos] - '0') >= 10 || (u8)(s[pos + 1] - '0') >= 10 || (u8)(s[pos + 2] - '0') >= 10 ||
-                (u8)(s[pos + 3] - '0') >= 10) {
+            if ((u8)(text[pos] - '0') >= 10 || (u8)(text[pos + 1] - '0') >= 10 || (u8)(text[pos + 2] - '0') >= 10 ||
+                (u8)(text[pos + 3] - '0') >= 10) {
                 rc = 0x804;
                 break;
             }
             {
-                u32 h = (s[pos] - '0') * 10 + (s[pos + 1] - '0');
-                u32 m = (s[pos + 2] - '0') * 10 + (s[pos + 3] - '0');
+                u32 h = (text[pos] - '0') * 10 + (text[pos + 1] - '0');
+                u32 m = (text[pos + 2] - '0') * 10 + (text[pos + 3] - '0');
                 if (h < 24 && m < 60) {
                     s32 off;
                     out->offset = m + h * 60;
                     off = out->offset;
-                    if (s[pos - 1] == '-')
+                    if (text[pos - 1] == '-')
                         off = -off;
                     out->offset = off;
                     pos += 4;
@@ -100,14 +102,14 @@ s32 func_L39_0050EC58(S_0050EC58 *out, const u8 *s, u32 len)
             }
             break;
         default:
-            if ((u8)(s[pos] - '0') >= 10 || (u8)(s[pos + 1] - '0') >= 10) {
+            if ((u8)(text[pos] - '0') >= 10 || (u8)(text[pos + 1] - '0') >= 10) {
                 rc = 0x804;
                 break;
             }
             switch (state) {
             case 1:
-                out->minute = (s[pos] - '0') * 10;
-                out->minute += s[pos + 1] - '0';
+                out->minute = (text[pos] - '0') * 10;
+                out->minute += text[pos + 1] - '0';
                 if (out->minute >= 60) {
                     rc = 0x804;
                     break;
@@ -116,8 +118,8 @@ s32 func_L39_0050EC58(S_0050EC58 *out, const u8 *s, u32 len)
                 state = 2;
                 break;
             case 2:
-                out->second = (s[pos] - '0') * 10;
-                out->second += s[pos + 1] - '0';
+                out->second = (text[pos] - '0') * 10;
+                out->second += text[pos + 1] - '0';
                 if (out->second >= 60) {
                     rc = 0x804;
                     break;

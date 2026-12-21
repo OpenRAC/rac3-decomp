@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U counterpart of func_002960C0 (src/mp_core/2960C0.c), which config/us/map.tsv does not pair: 75 -> 90, 25 -> 30 (75.0f -> 90.0f, 25.0f -> 30.0f) */
+/* NTSC-U counterpart of func_002960C0 (src/mp_core/loading/splash.c), which config/us/map.tsv does not pair: 75 -> 90, 25 -> 30 (75.0f -> 90.0f, 25.0f -> 30.0f) */
 
 /* localdecomp:start func_U_002960B0 */
 typedef struct {

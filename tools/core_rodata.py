@@ -110,7 +110,7 @@ def per_file(t, u, obj, script, segments, place):
     files = [(rel, start) for rel, start in sf.read_file_list(t.path("files")) if u.contains(start)]
     fobjs = []
     for rel, start in files:
-        p = os.path.join(t.workdir(u), os.path.splitext(os.path.basename(rel))[0] + ".o").replace(os.sep, "/")
+        p = os.path.join(t.workdir(u), sf.object_stem(rel) + ".o").replace(os.sep, "/")
         if not os.path.exists(os.path.join(ROOT, p)):
             raise ValueError("%s: no object %s (tools/build_text.py makes one per file)" % (rel, p))
         fobjs.append((rel, start, p, ls.read_object(os.path.join(ROOT, p))))

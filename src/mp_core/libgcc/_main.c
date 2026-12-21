@@ -1,7 +1,7 @@
 /* mp_core: relocated for the PAL multiplayer executable from src/boot_elf/core/libgcc/_main.c. */
 /* boot_elf: libgcc, L__main module (__do_global_ctors, __main; the linker
-   dead-stripped __do_global_dtors, its last word is func_0012E768 in
-   124988.c). From GCC 2.95.2's gcc/libgcc2.c, built the way Sony's prebuilt
+   dead-stripped __do_global_dtors, its last word is func_0012E768
+   below). From GCC 2.95.2's gcc/libgcc2.c, built the way Sony's prebuilt
    libgcc.a was: with Sony's ee-gcc 2.9-ee-991111 (@ee29 in
    targets/boot_elf/text_parts.txt). Changes from GCC's text are marked
    "boot_elf:". See src/libgcc/README.md.  */
@@ -48,6 +48,8 @@ Boston, MA 02111-1307, USA.  */
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
+
+LINKER_REMNANT("asm/mp_core/remnants", func_0012E768);
 
 /* localdecomp:start func_0012E770 */
 /* libgcc2.c: ON_EXIT is empty on a target without atexit (gbl-ctors.h), so

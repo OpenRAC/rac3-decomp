@@ -8,7 +8,7 @@ typedef struct {
     unsigned long id;
     unsigned long algorithms;
     unsigned long algorithm2;
-} C_004CB258;
+} SslCipherDescriptionView_004CB258;
 
 extern char D_L39_00475E30[];
 extern char D_L39_00475E38[];
@@ -39,7 +39,9 @@ extern char *func_001206F4(char *, char *);
 extern void *func_L39_004BEED8(s32);
 extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
-char *func_L39_004CB258(C_004CB258 *cipher, char *buf, s32 len) {
+/* SSL_CIPHER_description: Format protocol, key exchange, authentication, cipher and MAC details
+ * for cipher in buf of size len. Return the description or null. */
+char *func_L39_004CB258(SslCipherDescriptionView_004CB258 *cipher, char *buf, s32 len) {
     s32 is_export, kl;
     char *ver, *exp;
     char *kx, *au, *enc, *mac;

@@ -29,6 +29,7 @@ import importlib.util, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import srcfiles  # noqa: E402
+import symbols
 import targets  # noqa: E402
 
 
@@ -43,13 +44,13 @@ def main():
     src = srcfiles.read_all(ROOT)
     moved = {k: 0 for k in DEST}
     renames = []
-    for name in re.findall(r'INCLUDE_ASM\("[^"]+",\s*(func_[0-9A-Fa-f]{8})\)', src):
+    for name in re.findall(r'INCLUDE_ASM\("[^"]+",\s*(\w+)\)', src):
         bucket, _ = triage.classify(name)
         if bucket not in DEST:
             continue
         folder, macro = DEST[bucket]
         os.makedirs(os.path.join(ROOT, folder), exist_ok=True)
-        old_path = os.path.join(ROOT, t.unit_for(int(name[5:], 16)).asm_dir, name + ".s")
+        old_path = os.path.join(ROOT, t.unit_for(symbols.function_address(name)).asm_dir, name + ".s")
         new_path = os.path.join(ROOT, folder, name + ".s")
         if os.path.exists(old_path):
             os.replace(old_path, new_path)
@@ -58,7 +59,7 @@ def main():
         # This .s is final source, so turn that line into a comment.
         if os.path.exists(new_path):
             s_src = open(new_path, newline="").read()
-            s_src = re.sub(r"^nonmatching (func_[0-9A-Fa-f]{8})(, *0x[0-9A-Fa-f]+)?[ \t]*(\r?)$",
+            s_src = re.sub(r"^nonmatching (\w+)(, *0x[0-9A-Fa-f]+)?[ \t]*(\r?)$",
                            r"/* nonmatching \1\2 -- marker removed: final source */\3",
                            s_src, flags=re.M)
             open(new_path, "w", newline="").write(s_src)

@@ -20,6 +20,8 @@ extern s32 func_L39_00510F60(void *, void *);
 extern s32 func_L39_00511268(s32, s32, s32);
 extern s32 func_L39_00510FF0(void *, void *, void *);
 
+/* bigint_add_signed: Adds two signed big numbers given as magnitudes with signs: result magnitude arg4 and its sign in arg5. The larger magnitude decides the sign, equal signs add and different signs subtract.
+ * Parameters: arg0 and arg1 the first magnitude and sign, arg2 and arg3 the second magnitude and sign, arg4 the result, arg5 receives the sign. */
 s32 func_L39_00514BE0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 *arg5)
 {
     if (func_L39_00510F60((void *)arg0, (void *)arg2) >= 0) {
@@ -43,6 +45,8 @@ extern s32 func_L39_00512A40(s32, void *);
 extern void func_L39_005128F8(void *);
 extern s32 func_L39_004F7538(void *, void *, s32);
 
+/* bigint_shift_words_left: Multiplies a big number by 2^(64 n): moves its words up by n and zeroes the low n words, growing the array when needed.
+ * Parameters: n the number of words, s the number. Returns 0 or an error. */
 s32 func_L39_00514CF8(s32 n, S_00514CF8 *s) {
     S_00514CF8 tmp;
     s32 old;

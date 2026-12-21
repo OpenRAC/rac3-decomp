@@ -16,10 +16,10 @@ __asm__(".extern D_L39_0024D760, 16");
 extern u8 *D_L39_0024D760;
 extern char D_L39_002494F0[];
 extern char D_L39_0037D7C8[][0x40];
-typedef struct { s32 w[0x23]; } S_006BDE00;
-typedef struct { s32 f0; s32 count; u8 **items; } L_006BDE00;
-typedef struct { u8 pad[0x178]; L_006BDE00 lists[1]; } G_006BDE00;
-typedef struct { u8 pad[0x28]; L_006BDE00 lists[1]; } O_006BDE00;
+typedef struct { s32 words[0x23]; } CityWordsRef;
+typedef struct { s32 header; s32 count; u8 **items; } CityHeaderData;
+typedef struct { u8 pad[0x178]; CityHeaderData lists[1]; } CityData;
+typedef struct { u8 pad[0x28]; CityHeaderData lists[1]; } CityData4;
 s32 func_L39_006DAB18(void *);
 s32 func_00381FF0(s32);
 s32 func_00120048(void *, char *, ...);
@@ -27,113 +27,115 @@ s32 func_00120884(char *);
 void func_L39_005958F8(void *, void *, s32);
 void func_L39_006BE580(s32 *, s32 *);
 void func_L39_006BE598(s32 *, s32 *);
-void func_L39_006BE5B0(S_006BDE00 *, S_006BDE00 *);
+void func_L39_006BE5B0(CityWordsRef *, CityWordsRef *);
 
 typedef struct {
     u8 pad0[0x134];
-    u8 *f134;
-    u8 *f138;
+    u8 *heading;
+    u8 *playerList;
     u8 pad13C[0x314 - 0x13C];
-    u8 f314;
+    u8 requestPlayers;
     u8 pad315[3];
-    s32 f318;
-    s32 f31C;
+    s32 changingCity;
+    s32 revision;
     s32 count;
     s32 ids[0xE0];
     u8 pad6A4[0x784 - 0x6A4];
-    S_006BDE00 entries[0xE0];
-} M_006BDE00;
+    CityWordsRef entries[0xE0];
+} CityHeadingData;
 
-void func_L39_006BDE00(M_006BDE00 *arg0) {
+/* mp_city_refresh_players: (screen) Fetch channel players, keep names and account records
+ * together while sorting and restore the selected account. */
+void func_L39_006BDE00(CityHeadingData *screen) {
     char *names[0xE0];
-    u8 *game = *(u8 **)(D_L39_0024D760 + 0x4C);
-    u8 *list = 0;
-    u8 *other;
-    u8 *obj;
-    s32 sel;
-    s32 cur;
-    s32 best;
+    u8 *channels = *(u8 **)(D_L39_0024D760 + 0x4C);
+    u8 *group = 0;
+    u8 *buddies;
+    u8 *widget;
+    s32 selection;
+    s32 selectedId;
+    s32 selectedRow;
     s32 i;
-    s32 k;
-    s32 v;
-    s32 n;
+    s32 otherRow;
+    s32 value;
+    s32 total;
     s32 j;
-    s32 m;
+    s32 entryIndex;
 
-    if (*(s32 *)(game + 0x170) >= 0) {
-        list = (u8 *)&((G_006BDE00 *)game)->lists[*(s32 *)(game + 0x170)];
+    if (*(s32 *)(channels + 0x170) >= 0) {
+        group = (u8 *)&((CityData *)channels)->lists[*(s32 *)(channels + 0x170)];
     }
-    other = *(u8 **)(D_L39_0024D760 + 0x34);
-    if (arg0->f314 == 1 && *(u8 *)(game + 0x15D) == 0 && arg0->f318 == 0) {
-        func_L39_006DAB18(game);
-        sel = (arg0->f31C = *(s32 *)(game + 0x164));
-        arg0->f314 = 0;
+    buddies = *(u8 **)(D_L39_0024D760 + 0x34);
+    if (screen->requestPlayers == 1 && *(u8 *)(channels + 0x15D) == 0 && screen->changingCity == 0) {
+        func_L39_006DAB18(channels);
+        selection = (screen->revision = *(s32 *)(channels + 0x164));
+        screen->requestPlayers = 0;
     }
-    obj = arg0->f138;
-    (*(void (**)(void *, f32, f32))(*(u8 **)(obj + 0x60) + 0x28))(obj, 0.725f, 0.685f);
-    obj = arg0->f138;
-    (*(void (**)(void *, f32))(*(u8 **)(obj + 0x60) + 0x90))(obj, 0.049f);
+    widget = screen->playerList;
+    (*(void (**)(void *, f32, f32))(*(u8 **)(widget + 0x60) + 0x28))(widget, 0.725f, 0.685f);
+    widget = screen->playerList;
+    (*(void (**)(void *, f32))(*(u8 **)(widget + 0x60) + 0x90))(widget, 0.049f);
 
-    if (list == 0 || *(s32 *)(game + 0x164) == arg0->f31C) {
+    if (group == 0 || *(s32 *)(channels + 0x164) == screen->revision) {
         return;
     }
-    func_00120048(arg0->f134 + 0x14, D_L39_002494F0, func_00381FF0(0x1005), *(s32 *)(list + 4));
-    arg0->f31C = *(s32 *)(game + 0x164);
-    n = *(s32 *)(list + 4);
-    arg0->count = n;
-    if (n > 0xE0) {
-        arg0->count = 0xE0;
+    func_00120048(screen->heading + 0x14, D_L39_002494F0, func_00381FF0(0x1005), *(s32 *)(group + 4));
+    screen->revision = *(s32 *)(channels + 0x164);
+    total = *(s32 *)(group + 4);
+    screen->count = total;
+    if (total > 0xE0) {
+        screen->count = 0xE0;
     }
-    obj = arg0->f138;
-    sel = (*(s32 (**)(void *))(*(u8 **)(obj + 0x60) + 0x8C))(obj);
-    cur = -1;
-    if (sel != -1) {
-        cur = arg0->ids[sel];
+    widget = screen->playerList;
+    selection = (*(s32 (**)(void *))(*(u8 **)(widget + 0x60) + 0x8C))(widget);
+    selectedId = -1;
+    if (selection != -1) {
+        selectedId = screen->ids[selection];
     }
-    best = 0;
-    for (j = 0; j < arg0->count; j++) {
-        u8 *e = (*(u8 ***)(list + 8))[j];
-        names[j] = (char *)(e + 0x20);
-        arg0->ids[j] = *(s32 *)(e + 0x1C);
-        arg0->entries[j] = *(S_006BDE00 *)(e + 0x40);
-        if (cur == *(s32 *)(e + 0x1C)) {
-            best = j;
+    selectedRow = 0;
+    for (j = 0; j < screen->count; j++) {
+        u8 *record = (*(u8 ***)(group + 8))[j];
+        names[j] = (char *)(record + 0x20);
+        screen->ids[j] = *(s32 *)(record + 0x1C);
+        screen->entries[j] = *(CityWordsRef *)(record + 0x40);
+        if (selectedId == *(s32 *)(record + 0x1C)) {
+            selectedRow = j;
         }
     }
-    k = 0;
-    for (i = 0; i < arg0->count; i++) {
-        s32 id = arg0->ids[i];
+    otherRow = 0;
+    for (i = 0; i < screen->count; i++) {
+        s32 id = screen->ids[i];
         s32 found = 0;
-        u8 *q = 0;
-        if (*other != 0 && *(s32 *)(other + 4) >= 0) {
-            q = (u8 *)&((O_006BDE00 *)other)->lists[*(s32 *)(other + 4)];
+        u8 *otherEntry = 0;
+        if (*buddies != 0 && *(s32 *)(buddies + 4) >= 0) {
+            otherEntry = (u8 *)&((CityData4 *)buddies)->lists[*(s32 *)(buddies + 4)];
         }
-        if (q != 0) {
-            s32 t;
-            for (t = 0; t < *(s32 *)(q + 4); t++) {
-                if (*(s32 *)((*(u8 ***)(q + 8))[t] + 0x1C) == id) {
+        if (otherEntry != 0) {
+            s32 label;
+            for (label = 0; label < *(s32 *)(otherEntry + 4); label++) {
+                if (*(s32 *)((*(u8 ***)(otherEntry + 8))[label] + 0x1C) == id) {
                     found = 1;
                     break;
                 }
             }
         }
-        sel = found;
-        if (sel) {
-            func_L39_006BE580((s32 *)&names[k], (s32 *)&names[i]);
-            func_L39_006BE598(&arg0->ids[k], &arg0->ids[i]);
-            func_L39_006BE5B0(&arg0->entries[k], &arg0->entries[i]);
-            k++;
+        selection = found;
+        if (selection) {
+            func_L39_006BE580((s32 *)&names[otherRow], (s32 *)&names[i]);
+            func_L39_006BE598(&screen->ids[otherRow], &screen->ids[i]);
+            func_L39_006BE5B0(&screen->entries[otherRow], &screen->entries[i]);
+            otherRow++;
         }
     }
-    for (m = 0; m < arg0->count; m++) {
-        func_L39_005958F8(D_L39_0037D7C8[m], names[m], func_00120884(names[m]));
-        names[m] = D_L39_0037D7C8[m];
+    for (entryIndex = 0; entryIndex < screen->count; entryIndex++) {
+        func_L39_005958F8(D_L39_0037D7C8[entryIndex], names[entryIndex], func_00120884(names[entryIndex]));
+        names[entryIndex] = D_L39_0037D7C8[entryIndex];
     }
-    obj = arg0->f138;
-    (*(void (**)(void *, s32, char **))(*(u8 **)(obj + 0x60) + 0x6C))(obj, arg0->count, names);
-    obj = arg0->f138;
-    (*(void (**)(void *, s32))(*(u8 **)(obj + 0x60) + 0x88))(obj, best);
-    obj = arg0->f138;
-    (*(void (**)(void *, f32))(*(u8 **)(obj + 0x60) + 0xE4))(obj, 0.31f);
+    widget = screen->playerList;
+    (*(void (**)(void *, s32, char **))(*(u8 **)(widget + 0x60) + 0x6C))(widget, screen->count, names);
+    widget = screen->playerList;
+    (*(void (**)(void *, s32))(*(u8 **)(widget + 0x60) + 0x88))(widget, selectedRow);
+    widget = screen->playerList;
+    (*(void (**)(void *, f32))(*(u8 **)(widget + 0x60) + 0xE4))(widget, 0.31f);
 }
 /* localdecomp:end func_L39_006BDE00 */

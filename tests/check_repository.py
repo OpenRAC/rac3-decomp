@@ -20,7 +20,7 @@ keeps working on its own (`--obj`, `--no-git`, ...).
    draft in nonmatching/ has its row in nonmatching/README.md.
 4. The level code: every level has its configuration, and src/levels/ holds every shared and
    level-specific function of config/levels/functions.tsv once, each file with its flags line.
-5. The readable names (docs/contributing/names.md): config/names.tsv is valid and include/names.h is what
+5. The readable names (docs/contributing/names.md): config/names.tsv and the mp_core identifiers agree and include/names.h is what
    tools/names.py header makes from it (tools/names.py check).
 6. No game data or build output is tracked: no ELF, flat binary, object, disc image or
    archive of game files, nothing under asm/, build/, baserom/ or a toolchain folder, no
@@ -224,7 +224,7 @@ def check_nonmatching(errors):
 
 
 def check_names(errors):
-    """config/names.tsv is valid and include/names.h is current (tools/names.py check)."""
+    """Validate scoped identifiers, variants and the remaining reference header (tools/names.py check)."""
     import names
     errors += ["names: " + e for e in names.check(names.read_table())]
 
@@ -245,6 +245,11 @@ def main() -> int:
     check_game_data(errors)
     check_line_endings(errors)
     check_tables(errors)
+    import move_src
+    try:
+        move_src.check(ROOT)
+    except (OSError, ValueError) as exc:
+        errors.append(f"mp_core layout: {exc}")
     check_levels(errors)
     check_progress(errors)
     check_nonmatching(errors)

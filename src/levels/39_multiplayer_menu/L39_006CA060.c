@@ -12,52 +12,54 @@ s32 func_L39_006872E8(s32 *, s32, s32, s32, s32, f32);
 s32 func_L39_006D6E50(void *, s32, s32, void *);
 void func_L39_006CFEA8(void *, s32, void *);
 
-typedef struct E_006CA060 {
-    s32 x0;
-    s32 n;
+typedef struct ClanInvitesHeaderData {
+    s32 header;
+    s32 count;
     u8 **items;
-} E_006CA060;
+} ClanInvitesHeaderData;
 
-s32 func_L39_006CA060(u8 *arg0, s32 arg1)
+/* mp_clan_invites_send: (screen, accountId) Check membership and ignore status before inviting
+ * someone. Return 1 for a new or existing invitation, 0 for an ineligible or unknown account. */
+s32 func_L39_006CA060(u8 *screen, s32 accountId)
 {
-    u8 buf[0x190];
-    u8 *mgr;
-    s32 *cur;
-    u8 *t;
-    E_006CA060 *e;
+    u8 stats[0x190];
+    u8 *lobby;
+    s32 *clan;
+    u8 *ignoreList;
+    ClanInvitesHeaderData *page;
     s8 found;
     s32 hit;
-    s32 dup;
+    s32 duplicate;
     s32 i;
     s32 j;
-    s32 n;
-    s32 *m1;
-    s32 *m2;
-    s32 *m3;
+    s32 inviteCount;
+    s32 *membershipDialog;
+    s32 *ignoreDialog;
+    s32 *errorDialog;
 
-    if (arg1 == D_001A5D04[0]) {
+    if (accountId == D_001A5D04[0]) {
         return 0;
     }
-    mgr = (u8 *)D_L39_0024D760;
-    cur = *(s32 **)(mgr + 0x38);
-    if (func_L39_006D6E50(*(void **)(mgr + 0x44), arg1, 0, buf)) {
-        if (*(s32 *)(buf + 0x30) == *cur) {
+    lobby = (u8 *)D_L39_0024D760;
+    clan = *(s32 **)(lobby + 0x38);
+    if (func_L39_006D6E50(*(void **)(lobby + 0x44), accountId, 0, stats)) {
+        if (*(s32 *)(stats + 0x30) == *clan) {
             return 0;
         }
-        if (*(s32 *)(buf + 0x30) >= 0) {
-            m1 = (s32 *)D_L39_00247914;
-            func_L39_006872E8(m1, func_00381FF0(0xFA5), func_00381FF0(0x1874), 4, 0, 0.6f);
+        if (*(s32 *)(stats + 0x30) >= 0) {
+            membershipDialog = (s32 *)D_L39_00247914;
+            func_L39_006872E8(membershipDialog, func_00381FF0(0xFA5), func_00381FF0(0x1874), 4, 0, 0.6f);
             return 0;
         }
-        t = *(u8 **)(mgr + 0x40);
+        ignoreList = *(u8 **)(lobby + 0x40);
         hit = 0;
-        e = 0;
-        if (t[0] != 0 && *(s32 *)(t + 4) >= 0) {
-            e = (E_006CA060 *)(t + 0x28 + *(s32 *)(t + 4) * 12);
+        page = 0;
+        if (ignoreList[0] != 0 && *(s32 *)(ignoreList + 4) >= 0) {
+            page = (ClanInvitesHeaderData *)(ignoreList + 0x28 + *(s32 *)(ignoreList + 4) * 12);
         }
-        if (e != 0) {
-            for (i = 0; i < e->n; i++) {
-                if (*(s32 *)(e->items[i] + 0x1C) == arg1) {
+        if (page != 0) {
+            for (i = 0; i < page->count; i++) {
+                if (*(s32 *)(page->items[i] + 0x1C) == accountId) {
                     hit = 1;
                     break;
                 }
@@ -65,24 +67,24 @@ s32 func_L39_006CA060(u8 *arg0, s32 arg1)
         }
         found = hit;
         if (found) {
-            m2 = (s32 *)D_L39_00247914;
-            func_L39_006872E8(m2, func_00381FF0(0xFA5), func_00381FF0(0x1875), 4, 0, 0.6f);
+            ignoreDialog = (s32 *)D_L39_00247914;
+            func_L39_006872E8(ignoreDialog, func_00381FF0(0xFA5), func_00381FF0(0x1875), 4, 0, 0.6f);
             return 0;
         }
-        n = *(s32 *)(arg0 + 0x2B0);
-        dup = 0;
-        for (j = 0; j < n; j++) {
-            dup |= ((s32 *)(arg0 + 0x2B4))[j] == arg1;
+        inviteCount = *(s32 *)(screen + 0x2B0);
+        duplicate = 0;
+        for (j = 0; j < inviteCount; j++) {
+            duplicate |= ((s32 *)(screen + 0x2B4))[j] == accountId;
         }
-        if (dup) {
+        if (duplicate) {
             return 1;
         }
-        func_L39_006CFEA8(cur, arg1, cur + 1);
-        arg0[0x2A8] = 1;
+        func_L39_006CFEA8(clan, accountId, clan + 1);
+        screen[0x2A8] = 1;
         return 1;
     }
-    m3 = (s32 *)D_L39_00247914;
-    func_L39_006872E8(m3, func_00381FF0(0xFA5), (s32)D_L39_002498D0, 4, 0, 0.6f);
+    errorDialog = (s32 *)D_L39_00247914;
+    func_L39_006872E8(errorDialog, func_00381FF0(0xFA5), (s32)D_L39_002498D0, 4, 0, 0.6f);
     return 0;
 }
 /* localdecomp:end func_L39_006CA060 */

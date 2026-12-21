@@ -2,14 +2,16 @@
 
 /* localdecomp:start func_L39_0050CE50 */
 typedef struct T_0050CE50 { s32 pos; } T_0050CE50;
-void func_L39_0050CE50(T_0050CE50 *self, u32 *entries) {
+/* ber_skip_element_tokens: Advances the cursor past one element in an array of 5 word BER tokens: it counts the opening tokens (flag 0x20, kinds 0x30 and 0x31, or tagged constructed ones) and the closing marker 0x103 until the nesting depth is back to zero.
+ * Parameters: self the cursor (its position is the first field), entries the token array. */
+void func_L39_0050CE50(T_0050CE50 *cursor, u32 *entries) {
     s32 depth = 0;
-    self->pos = 0;
+    cursor->pos = 0;
     for (;;) {
-        s32 i = self->pos;
+        s32 i = cursor->pos;
         u32 flags = entries[i * 5];
         u32 kind;
-        self->pos = i + 1;
+        cursor->pos = i + 1;
         kind = flags & 0xFFFF75FF;
         if (flags & 0x20) {
             if (kind - 0x30 < 2 || (flags & 0x1400) == 0x1000) depth++;

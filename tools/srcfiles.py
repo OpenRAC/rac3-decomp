@@ -25,6 +25,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import symbols
 import targets  # noqa: E402
 
 
@@ -54,6 +55,14 @@ def read_file_list(path=None):
             rel, start = line.split()[:2]
             out.append((rel, int(start, 16)))
     return out
+
+
+def object_stem(rel):
+    """mp_core has equal basenames in different subsystems. Keep their paths distinct
+    in both the PAL work directory and the NTSC-U whole-file cache."""
+    path = rel.replace("\\", "/")
+    stem = os.path.splitext(path)[0]
+    return stem[len("src/mp_core/"):] if path.startswith("src/mp_core/") else os.path.basename(stem)
 
 
 def file_for_address(files, addr):
@@ -227,8 +236,8 @@ def _split_top(s):
 
 _PAD = r"(?:[ \t\r\n]*^TEXT_PADDING\(\w+\);[^\n]*\n?)?"
 BLOCK_RE = re.compile(
-    r"(/\* localdecomp:start (func_[0-9A-Fa-f]{8}) \*/.*?/\* localdecomp:end \2 \*/\n?" + _PAD + ")"
-    r"|(^(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\(\"[^\"]*\",\s*(func_[0-9A-Fa-f]{8})\);[^\n]*\n?"
+    r"(/\* localdecomp:start ([A-Za-z_]\w*) \*/.*?/\* localdecomp:end \2 \*/\n?" + _PAD + ")"
+    r"|(^(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\(\"[^\"]*\",\s*([A-Za-z_]\w*)\);[^\n]*\n?"
     r"(?:INCLUDE_RODATA\(\"[^\"]*\",\s*\w+\);[^\n]*\n?)*" + _PAD + ")", re.S | re.M)
 
 
@@ -241,7 +250,7 @@ def split_chunks(text):
         if m.start() > pos:
             chunks.append((None, text.count("\n", 0, pos) + 1, text[pos:m.start()]))
         name = m.group(2) or m.group(4)
-        chunks.append((int(name[5:], 16), text.count("\n", 0, m.start()) + 1, m.group(0)))
+        chunks.append((symbols.function_address(name), text.count("\n", 0, m.start()) + 1, m.group(0)))
         pos = m.end()
     if pos < len(text):
         chunks.append((None, text.count("\n", 0, pos) + 1, text[pos:]))
@@ -298,19 +307,19 @@ def iter_all(files=None, root=ROOT):
 
 
 def is_own_chunk(body, name):
-    return ("localdecomp:start " + name) in body or bool(
-        re.search(r"(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\([^)]*\b%s\)" % re.escape(name), body))
+    m = BLOCK_RE.search(body)
+    return bool(m and symbols.key(m[2] or m[4]) == symbols.key(name))
 
 
 def find_function(name, files=None, root=ROOT):
     """(rel path, file text, start offset, end offset) of `name`'s block, or None."""
     files = files or read_file_list()
-    addr = int(name[5:], 16)
+    addr = symbols.function_address(name)
     order = [file_for_address(files, addr)] + [r for r, _ in files]
     for rel in order:
         text = read_source(rel, root)
         for m in BLOCK_RE.finditer(text):
-            if (m.group(2) or m.group(4)) == name:
+            if symbols.key(m.group(2) or m.group(4)) == symbols.key(name):
                 return rel, text, m.start(), m.end()
     return None
 

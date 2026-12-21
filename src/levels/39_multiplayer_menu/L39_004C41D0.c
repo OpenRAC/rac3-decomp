@@ -3,18 +3,20 @@
 /* localdecomp:start func_L39_004C41D0 */
 typedef struct {
     char _p0[0x3C];
-    s32 (*f3C)(void *, u8 *);
-} V_004C41D0;
+    s32 (*encode_cipher)(void *, u8 *);
+} SslEncodeCipherListView_004C41D0;
 typedef struct {
     char _p0[0x8];
-    V_004C41D0 *f8;
-} S_004C41D0;
+    SslEncodeCipherListView_004C41D0 *method;
+} SslEncodeCipherListView2_004C41D0;
 typedef struct {
     s32 count;
     void **items;
-} L_004C41D0;
+} SslEncodeCipherListView3_004C41D0;
 
-s32 func_L39_004C41D0(S_004C41D0 *arg0, L_004C41D0 *list, u8 *buf) {
+/* ssl_encode_cipher_list: Write list to buf using the cipher format of ssl. Return the number of
+ * bytes written. */
+s32 func_L39_004C41D0(SslEncodeCipherListView2_004C41D0 *ssl, SslEncodeCipherListView3_004C41D0 *list, u8 *buf) {
     u8 *start;
     s32 i;
 
@@ -23,7 +25,7 @@ s32 func_L39_004C41D0(S_004C41D0 *arg0, L_004C41D0 *list, u8 *buf) {
     }
     start = buf;
     for (i = 0; i < list->count; i++) {
-        s32 n = arg0->f8->f3C(list->items[i], buf);
+        s32 n = ssl->method->encode_cipher(list->items[i], buf);
         if (buf != 0) {
             buf += n;
         }

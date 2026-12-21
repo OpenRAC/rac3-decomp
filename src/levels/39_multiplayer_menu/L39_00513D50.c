@@ -11,18 +11,20 @@ extern unsigned long func_001306F8(unsigned long, unsigned long);
 /* localdecomp:start func_L39_00513D50 */
 extern void func_L39_00513DF0(unsigned long, unsigned long, unsigned long, unsigned long *, unsigned long *);
 
-void func_L39_00513D50(unsigned long hi, unsigned long lo, unsigned long d, unsigned long *quot, unsigned long *rem)
+/* div_128_by_64: Divides a 128 bit value (hi:lo) by a 64 bit divisor in two 32 bit halves. When hi is not below the divisor the result is all ones with remainder 0.
+ * Parameters: hi, lo the dividend words, d the divisor, quot and rem receive the results. */
+void func_L39_00513D50(unsigned long hi, unsigned long lo, unsigned long d, unsigned long *quotient, unsigned long *remainder)
 {
     unsigned long q1, r1, q2, r2;
 
     if (lo < hi) {
         func_L39_00513DF0(hi, lo, d, &q1, &r1);
         func_L39_00513DF0(hi, r1, d << 32, &q2, &r2);
-        *quot = (q1 << 32) + q2;
-        *rem = r2;
+        *quotient = (q1 << 32) + q2;
+        *remainder = r2;
     } else {
-        *quot = -1;
-        *rem = 0;
+        *quotient = -1;
+        *remainder = 0;
     }
 }
 /* localdecomp:end func_L39_00513D50 */
@@ -31,6 +33,8 @@ void func_L39_00513D50(unsigned long hi, unsigned long lo, unsigned long d, unsi
 extern long func_00130760(long, long);
 extern unsigned long func_001306F8(unsigned long, unsigned long);
 
+/* div_128_by_64_half: Core of the 128 by 64 bit division step: estimates the quotient from the top half of the divisor with the long division helper, multiplies it back (four 32 bit products) and corrects it downwards while the product is too big.
+ * Parameters: d the divisor, h and l the dividend, qp and rp receive the quotient and remainder. */
 void func_L39_00513DF0(unsigned long d, unsigned long h, unsigned long l,
                        unsigned long *qp, unsigned long *rp) {
     unsigned long dh;
@@ -84,6 +88,8 @@ typedef struct BN_00513FA0 { s32 s; s32 n; u64 *p; s32 pad; } BN_00513FA0;
 extern s32 func_L39_00510EF0(void *, void *);
 extern void func_L39_005128F8(void *);
 
+/* bigint_gcd: Greatest common divisor of two big numbers by the Euclid algorithm: c = gcd(a, b), repeated remainders with the buffers rotating. A result of zero gives 0x10A.
+ * Parameters: a, b the numbers, c the result. */
 s32 func_L39_00513FA0(BN_00513FA0 *a, BN_00513FA0 *b, BN_00513FA0 *c)
 {
     BN_00513FA0 t0, t1;

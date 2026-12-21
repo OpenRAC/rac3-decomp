@@ -5,8 +5,9 @@ extern void func_L39_0068ADC8(void *);
 extern void func_L39_006A5CB0(void *);
 
 extern s32 func_L39_0067F168();
-void func_L39_006A5CB0(void *p) {
-    func_L39_0067F168(p);
-    func_L39_0068ADC8(p);
+/* mp_invite_close: (screen) Pop the GUI slot and close the Game invitation widgets. */
+void func_L39_006A5CB0(void *screen) {
+    func_L39_0067F168(screen);
+    func_L39_0068ADC8(screen);
 }
 /* localdecomp:end func_L39_006A5CB0 */

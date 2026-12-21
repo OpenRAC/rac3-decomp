@@ -3,6 +3,8 @@
 /* localdecomp:start func_L39_00515438 */
 typedef struct { s32 cap; s32 n; unsigned long *d; } S_00515438;
 extern unsigned long func_001306F8(unsigned long, unsigned long);
+/* bigint_square_words: Squares the words of a big number into r (the first step of a Montgomery squaring): each word gives its square at the matching double position, built from 32 bit products, with the carry run added at the end.
+ * Parameters: a the number, b the result array (already holding the cross products). */
 void func_L39_00515438(S_00515438 *a, S_00515438 *b) {
     unsigned long c;
     s32 i;
@@ -60,6 +62,8 @@ void func_L39_00515438(S_00515438 *a, S_00515438 *b) {
 typedef struct { u8 *s; s32 len; } S_005155E8;
 extern s32 func_L39_004F60D8(void *, void *, u8 *, s32);
 
+/* key_fields_copy_trimmed: Copies n length prefixed byte strings (the fields of a key record) from a source record to a destination one: leading zero bytes are dropped and each string is stored with pool_alloc_copy.
+ * Parameters: dst, src the records, base the first field of the source, fields the field addresses, n their count, ctx the pool. Returns 0 or the pool error. */
 s32 func_L39_005155E8(u8 *dst, u8 *src, u8 *base, u8 **fields, u32 n, void *ctx) {
     u32 i;
     s32 r;
@@ -92,6 +96,8 @@ typedef struct {
     s32 *f1C, *f20, *f24;
 } S_00515708;
 extern s32 func_L39_00515778(void *, S_00515708 *);
+/* rsa_key_copy_two_prime: Copies a two prime RSA private key record (modulus, public exponent, private exponent and the per prime tables, count fixed to 2) into a local record and deep copies it with rsa_key_copy.
+ * Parameters: a the pool, p the key record. */
 void func_L39_00515708(void *a, P_00515708 *p) {
     S_00515708 t;
     s32 *pa = p->a;
@@ -124,6 +130,8 @@ extern s32 func_L39_004F6060(void *, void *, s32);
 extern s32 func_L39_004F5EA0(void *, void *, void *);
 extern u8 D_L39_0046F468[];
 
+/* rsa_key_copy: Deep copies a multi prime RSA private key into a new record held by the pool: it lays out the list of every field (n, e, d, then the primes, exponents and coefficients of each prime), allocates the tables and copies the fields with key_fields_copy_trimmed, then registers the new key under D_L39_0046F468.
+ * Parameters: ctx the pool, arg the key record. Returns 0, 0x206 when out of memory, or a copy error. */
 s32 func_L39_00515778(void *ctx, S_00515708 *arg) {
     K_00515778 *s = (K_00515778 *)arg;
     K_00515778 *p = 0;

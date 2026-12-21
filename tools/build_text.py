@@ -51,7 +51,6 @@ import srcfiles as sf  # noqa: E402
 import targets  # noqa: E402
 from srcfiles import strip_comments, declarations_only, EXTERN_HINT_RE  # noqa: E402,F401
 
-FUNC_RE = re.compile(r'func_([0-9A-Fa-f]{8})')
 _EXTERN_HINT_RE = EXTERN_HINT_RE
 
 
@@ -636,7 +635,8 @@ def main():
     def build_file(rel, start, reuse_only=False):
         text = sf.read_source(rel)
         prelude, _, chunks = sf.split_file(text)
-        stem = os.path.splitext(os.path.basename(rel))[0]
+        stem = sf.object_stem(rel)
+        os.makedirs(os.path.join(workdir, os.path.dirname(stem)), exist_ok=True)
         # a chunk whose address the splitter could not read (0) is in this file's part,
         # not the first part's
         chunks = [(c[0] or start,) + tuple(c[1:]) for c in chunks]
@@ -650,7 +650,7 @@ def main():
         sobjs = []
         # slices go in their own folder, so workdir holds one .o per file
         sdir = os.path.join(workdir, 'slices')
-        os.makedirs(sdir, exist_ok=True)
+        os.makedirs(os.path.join(sdir, os.path.dirname(stem)), exist_ok=True)
         # the declarations of the chunks before the last slice, each taken once
         decls = [declarations_only(body) for _, _, body in chunks[:slices[-1][1][0]]]
         for k, (fl, idxs) in enumerate(slices):

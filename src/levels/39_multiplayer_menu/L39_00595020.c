@@ -1,6 +1,14 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_00595020 */
+/*
+ * charset_setup: Prepares the game's text code page tables before a conversion. The table
+ * D_L39_004AD9C0 starts with a pair of marker bytes: if the first is 0xFF the second is set to
+ * 0xFE and the table is treated as big-endian (D_001D714D = 0), otherwise if the second is 0xFF
+ * the first is set to 0xFE and it is little-endian (D_001D714D = 1). D_001D714C is set to 1
+ * (table loaded), D_001D7150 points at the entries after the marker and D_001D7148 gets the
+ * entry count from func_0038E1C8.
+ */
 extern u8 D_L39_004AD9C0[];
 extern u8 D_001D714C_sda;
 extern u8 D_001D714D_sda;
@@ -24,6 +32,11 @@ void func_L39_00595020(void) {
 /* localdecomp:end func_L39_00595020 */
 
 /* localdecomp:start func_L39_00595098 */
+/*
+ * ucs2_to_utf8_char: Writes the UTF-8 bytes (1 to 6, then a 0 terminator) for the character
+ * whose 16-bit big-endian code is at src (two bytes) into dst. The longer 4, 5 and 6 byte forms
+ * are included, though a 16-bit code only ever needs up to 3.
+ */
 void func_L39_00595098(u8 *src, u8 *dst) {
     u32 c = ((src[0] << 8) | src[1]) & 0xFFFF;
 

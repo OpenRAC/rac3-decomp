@@ -4,100 +4,106 @@ typedef void (*FnVt_006C7F08)(void *, s32, s32);
 
 /* localdecomp:start func_L39_006C8050 */
 typedef struct {
-    s32 kind;
+    s32 type;
     char text[0x34];
-    f32 r, g, b, a;
-    s32 unk48;
-    s32 unk4C;
-} T_006C8050;
+    f32 x, y, width, height;
+    s32 textMode;
+    s32 imageIndex;
+} CitySelectItem;
 typedef struct {
-    T_006C8050 t;
-    s32 text;
-    s32 unk54;
-    s32 unk58;
-    s32 unk5C;
-    s32 unk60;
-    s32 unk64;
+    CitySelectItem base;
+    s32 rowText;
+    s32 visibleRows;
+    s32 rowCount;
+    s32 scroll;
+    s32 selection;
+    s32 rowOffset;
     s32 pad[2];
-} B_006C8050;
+} CitySelectChoice;
 typedef struct {
-    T_006C8050 t;
-    T_006C8050 *a;
-    B_006C8050 *b;
-    T_006C8050 *c;
+    CitySelectItem base;
+    CitySelectItem *title;
+    CitySelectChoice *list;
+    CitySelectItem *back;
     u8 pad5C[0x1D0 - 0x5C];
-} D_006C8050;
+} CitySelectPage;
 extern char D_L39_00249860[];
 extern u8 D_L39_0047EBA0[];
 extern s32 func_00381FF0(s32);
 void *func_L39_00688388(void *);
 void func_L39_0068CD28(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
-void func_L39_00689670(void *, D_006C8050 *);
+void func_L39_00689670(void *, CitySelectPage *);
 
-static __inline__ void lab_006C8050(T_006C8050 *t, s32 text, f32 r, f32 g, f32 b, f32 a) {
-    t->kind = 0;
-    func_L39_0068CD28((u8 *)t, text, r, g, b, a);
+/* lab_006C8050: (item, text, x, y, width, height) Prepare the base item description. */
+static __inline__ void lab_006C8050(CitySelectItem *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
+    item->type = 0;
+    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
 }
 
-static __inline__ void A_init_006C8050(T_006C8050 *t, s32 text, f32 r, f32 g, f32 b, f32 a) {
-    lab_006C8050(t, text, r, g, b, a);
-    t->kind = 1;
+/* A_init_006C8050: (item, text, x, y, width, height) Prepare the label description. */
+static __inline__ void A_init_006C8050(CitySelectItem *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
+    lab_006C8050(item, text, x, y, width, height);
+    item->type = 1;
 }
 
-static __inline__ void B_init_006C8050(B_006C8050 *t, s32 text, s32 n) {
-    lab_006C8050(&t->t, (s32)D_L39_00249860, 0.5f, 0.55f, 0.4f, 0.4f);
-    t->text = text;
-    t->t.kind = 5;
-    t->t.unk48 = 0;
-    t->t.unk4C = 0;
-    t->unk54 = n;
-    t->unk58 = 0;
-    t->unk5C = 0;
-    t->unk60 = -1;
-    t->unk64 = 0;
+/* B_init_006C8050: (item, text, limit) Prepare the scrolling list description. */
+static __inline__ void B_init_006C8050(CitySelectChoice *item, s32 text, s32 limit) {
+    lab_006C8050(&item->base, (s32)D_L39_00249860, 0.5f, 0.55f, 0.4f, 0.4f);
+    item->rowText = text;
+    item->base.type = 5;
+    item->base.textMode = 0;
+    item->base.imageIndex = 0;
+    item->visibleRows = limit;
+    item->rowCount = 0;
+    item->scroll = 0;
+    item->selection = -1;
+    item->rowOffset = 0;
 }
 
-static __inline__ void D_init_006C8050(D_006C8050 *t) {
-    lab_006C8050(&t->t, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    t->t.unk48 = 0x2E;
-    t->t.unk4C = 0;
-    t->t.r = 0;
-    t->t.g = 0;
-    t->t.b = 1.0f;
-    t->t.a = 1.0f;
+/* D_init_006C8050: (page) Prepare the page description. */
+static __inline__ void D_init_006C8050(CitySelectPage *page) {
+    lab_006C8050(&page->base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    page->base.textMode = 0x2E;
+    page->base.imageIndex = 0;
+    page->base.x = 0;
+    page->base.y = 0;
+    page->base.width = 1.0f;
+    page->base.height = 1.0f;
 }
 
-void *func_L39_006C8050(u8 *self) {
-    T_006C8050 a;
-    B_006C8050 b;
-    T_006C8050 c;
-    D_006C8050 d;
+/* mp_city_select_init: (screen) Screen 36 (City Select). Create the title, scrolling city list
+ * and back prompt. Mark the frame handles unused. Return the initialized screen. */
+void *func_L39_006C8050(u8 *screen) {
+    CitySelectItem title;
+    CitySelectChoice cities;
+    CitySelectItem back;
+    CitySelectPage page;
 
-    func_L39_00688388(self);
-    *(u8 **)(self + 0x2A4) = self + 0x3AC;
-    *(u8 **)(self + 0x60) = D_L39_0047EBA0;
+    func_L39_00688388(screen);
+    *(u8 **)(screen + 0x2A4) = screen + 0x3AC;
+    *(u8 **)(screen + 0x60) = D_L39_0047EBA0;
 
-    A_init_006C8050(&a, func_00381FF0(0xFB6), 0.5f, 0.32f, 1.0f, 1.0f);
-    B_init_006C8050(&b, func_00381FF0(0x1019), 7);
-    A_init_006C8050(&c, func_00381FF0(0x124), 0.624f, 0.772f, 1.0f, 1.0f);
-    D_init_006C8050(&d);
-    d.b = &b;
-    d.c = &c;
-    d.t.unk4C = 3;
-    d.a = &a;
-    func_L39_00689670(self, &d);
+    A_init_006C8050(&title, func_00381FF0(0xFB6), 0.5f, 0.32f, 1.0f, 1.0f);
+    B_init_006C8050(&cities, func_00381FF0(0x1019), 7);
+    A_init_006C8050(&back, func_00381FF0(0x124), 0.624f, 0.772f, 1.0f, 1.0f);
+    D_init_006C8050(&page);
+    page.list = &cities;
+    page.back = &back;
+    page.base.imageIndex = 3;
+    page.title = &title;
+    func_L39_00689670(screen, &page);
 
-    *(s32 *)(self + 0x380) = -1;
-    *(s32 *)(self + 0x384) = -1;
-    *(s32 *)(self + 0x388) = -1;
-    *(s32 *)(self + 0x38C) = -1;
-    *(s32 *)(self + 0x398) = -1;
-    *(s32 *)(self + 0x390) = -1;
-    *(s32 *)(self + 0x39C) = -1;
-    *(s32 *)(self + 0x3A0) = -1;
-    *(s32 *)(self + 0x3A4) = -1;
-    *(s32 *)(self + 0x3A8) = 0;
-    return self;
+    *(s32 *)(screen + 0x380) = -1;
+    *(s32 *)(screen + 0x384) = -1;
+    *(s32 *)(screen + 0x388) = -1;
+    *(s32 *)(screen + 0x38C) = -1;
+    *(s32 *)(screen + 0x398) = -1;
+    *(s32 *)(screen + 0x390) = -1;
+    *(s32 *)(screen + 0x39C) = -1;
+    *(s32 *)(screen + 0x3A0) = -1;
+    *(s32 *)(screen + 0x3A4) = -1;
+    *(s32 *)(screen + 0x3A8) = 0;
+    return screen;
 }
 /* localdecomp:end func_L39_006C8050 */
 

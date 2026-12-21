@@ -10,6 +10,8 @@ s32 func_L39_004E1060(void *);
 void *func_L39_004F18C0(void *);
 s32 func_L39_004E0F28(void *, void *);
 void func_L39_004BC6C8(s32, s32, s32, s32, s32);
+/* X509_get_pubkey_parameters: Gives a key without parameters the DSA parameters of the first certificate in the chain that has them, and copies them to the earlier certificates and to the key itself.
+ * Parameters: pkey the key, chain the certificate stack. Returns 1 on success, 0 when no certificate has the parameters (reasons 0xA1, 0xA2). */
 s32 func_L39_005061D8(void *pkey, S_005061D8 *chain) {
     void *ktmp = 0;
     void *ktmp2;
@@ -52,30 +54,32 @@ s32 func_L39_004FB050(void *, u8 **);
 s32 func_L39_004FA1A0(s32, s32, s32);
 void func_L39_004F9FF8(u8 **, s32, s32, s32, s32);
 
-s32 func_L39_00506300(S_00506300 *a, u8 **pp) {
-    s32 len;
-    s32 ret;
+/* i2d_X509_ALGOR: Encodes an X509_ALGOR as DER: a SEQUENCE of the algorithm OBJECT and the optional parameter.
+ * Parameters: a the value, pp the in/out write pointer (0 to only measure). Returns the encoded length. */
+s32 func_L39_00506300(S_00506300 *algor, u8 **pp) {
+    s32 content_len;
+    s32 total_len;
     u8 *p;
 
-    if (a == 0) {
+    if (algor == 0) {
         return 0;
     }
-    len = func_L39_004F97C0(a->f0, 0);
-    if (a->f4 != 0) {
-        len += func_L39_004FB050(a->f4, 0);
+    content_len = func_L39_004F97C0(algor->f0, 0);
+    if (algor->f4 != 0) {
+        content_len += func_L39_004FB050(algor->f4, 0);
     }
-    ret = func_L39_004FA1A0(1, len, 16);
+    total_len = func_L39_004FA1A0(1, content_len, 16);
     if (pp == 0) {
-        return ret;
+        return total_len;
     }
     p = *pp;
-    func_L39_004F9FF8(&p, 1, len, 16, 0);
-    func_L39_004F97C0(a->f0, &p);
-    if (a->f4 != 0) {
-        func_L39_004FB050(a->f4, &p);
+    func_L39_004F9FF8(&p, 1, content_len, 16, 0);
+    func_L39_004F97C0(algor->f0, &p);
+    if (algor->f4 != 0) {
+        func_L39_004FB050(algor->f4, &p);
     }
     *pp = p;
-    return ret;
+    return total_len;
 }
 /* localdecomp:end func_L39_00506300 */
 
@@ -111,8 +115,10 @@ extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 extern void func_L39_004FA538(u8 *, s32);
 extern void func_L39_00506630(S_005063D0 *);
 
-void *func_L39_005063D0(void *arg0, u8 **pp, s64 length) {
-    S_005063D0 **a = arg0;
+/* d2i_X509_ALGOR: Decodes a DER X509_ALGOR: a SEQUENCE of the algorithm OBJECT and an optional parameter (an ASN1_TYPE).
+ * Parameters: arg0 an optional in/out object, pp the in/out read pointer, length the bytes available. Returns the object, or 0 on error. */
+void *func_L39_005063D0(void *out_algor, u8 **pp, s64 length) {
+    S_005063D0 **a = out_algor;
     ASN1_CTX_005063D0 c;
     S_005063D0 *ret = 0;
 
@@ -174,6 +180,7 @@ err:
 extern void *func_L39_004BEED8(s32);
 extern void *func_L39_004E0A58(s32);
 
+/* X509_ALGOR_new: Allocates an X509_ALGOR with a new empty OBJECT and no parameter. Returns it, or 0 when out of memory. */
 S_005063D0 *func_L39_005065C8(void) {
     S_005063D0 *p = func_L39_004BEED8(sizeof(S_005063D0));
 
@@ -194,11 +201,13 @@ S_005063D0 *func_L39_005065C8(void) {
 extern void func_L39_004F9A88(void *);
 extern void func_L39_004BEF28(void *);
 
-void func_L39_00506630(S_005063D0 *a) {
-    if (a == 0) return;
-    func_L39_004F9A88(a->algorithm);
-    func_L39_004FB620(a->parameter);
-    func_L39_004BEF28(a);
+/* X509_ALGOR_free: Frees an X509_ALGOR: the algorithm OBJECT, the parameter and the structure. A null pointer is ignored.
+ * Parameter a is the object. */
+void func_L39_00506630(S_005063D0 *algor) {
+    if (algor == 0) return;
+    func_L39_004F9A88(algor->algorithm);
+    func_L39_004FB620(algor->parameter);
+    func_L39_004BEF28(algor);
 }
 /* localdecomp:end func_L39_00506630 */
 

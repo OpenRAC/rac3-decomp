@@ -35,6 +35,7 @@ import argparse, bisect, collections, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import symbols
 import targets  # noqa: E402
 import srcfiles as sf  # noqa: E402
 import build_text as bt  # noqa: E402
@@ -42,13 +43,12 @@ import bootstrap_boot_elf as bs  # noqa: E402
 
 FB, BE = bs.FB, bs.BE
 NL = "\r\n"
-ASM_RE = re.compile(r'^INCLUDE_ASM\("%s",\s*(func_[0-9A-F]{8})\);[^\n]*\n(?:INCLUDE_RODATA\([^\n]*\n)*'
+ASM_RE = re.compile(r'^INCLUDE_ASM\("%s",\s*([A-Za-z_]\w*)\);[^\n]*\n(?:INCLUDE_RODATA\([^\n]*\n)*'
                     % re.escape(BE.unit("text").asm_dir), re.M)
 # D_/func_<hex>, with an optional alias suffix: _<owner function address> or a
 # word (frontbin has a few like D_001D9C48_g)
 NAME_RE = re.compile(r"\b(D|func)_([0-9A-Fa-f]+)((?:_\w+)?)\b")
 INS = re.compile(r"/\*\s*[0-9A-F]+\s+([0-9A-F]{8})\s+([0-9A-F]{8})\s*\*/\s+(\S+)\s*(.*)$")
-SYM = re.compile(r"\b((?:D|func|jtbl)_[0-9A-Fa-f]+)\b")
 GPD = re.compile(r"(-?0x[0-9A-Fa-f]+|-?\d+)\(\$gp\)|\$gp,\s*(-?0x[0-9A-Fa-f]+|-?\d+)")
 
 
@@ -74,7 +74,7 @@ def pair_functions():
 def asm_file(t, addr):
     unit = t.unit_for(addr)
     for d in ([unit.asm_dir] if unit else []) + [t.handwritten, t.remnants]:
-        p = os.path.join(ROOT, d, "func_%08X.s" % addr)
+        p = os.path.join(ROOT, d, symbols.source(t.name, "func_%08X" % addr) + ".s")
         if os.path.exists(p):
             return p
     return None
@@ -87,7 +87,7 @@ def refs(path):
         if not m:
             continue
         ops = m.group(4).split("/*")[0]
-        r = [int(x.split("_")[1], 16) for x in SYM.findall(ops)]
+        r = [a for x in symbols.WORD.findall(ops) if (a := symbols.address(x)) is not None]
         for g in GPD.finditer(ops):
             r.append(BE.gp + int(g.group(1) or g.group(2), 0))
         out.append(r)
@@ -159,8 +159,8 @@ def frontbin_blocks():
     out, free = {}, {}
     for rel, _ in sf.read_file_list(FB.path("files")):
         txt = sf.read_source(rel)
-        for m in re.finditer(r"/\* localdecomp:start (func_[0-9A-F]{8}) \*/\n(.*?)/\* localdecomp:end \1 \*/", txt, re.S):
-            out[int(m.group(1)[5:], 16)] = m.group(2)
+        for m in re.finditer(r"/\* localdecomp:start ([A-Za-z_]\w*) \*/\n(.*?)/\* localdecomp:end \1 \*/", txt, re.S):
+            out[symbols.function_address(m.group(1))] = m.group(2)
         _, _, chunks = sf.split_file(txt)
         for a, _, body in chunks:
             if not sf.BLOCK_RE.match(body.lstrip("\n")) and body.strip():
@@ -170,7 +170,7 @@ def frontbin_blocks():
 
 def insert_free(free):
     """Put translated free-standing text in front of each twin's entry (once)."""
-    ent = re.compile(r'^(?:/\* localdecomp:start (func_[0-9A-F]{8}) \*/|(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT)\("[^"]*",\s*(func_[0-9A-F]{8})\);)', re.M)
+    ent = re.compile(r'^(?:/\* localdecomp:start ([A-Za-z_]\w*) \*/|(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT)\("[^"]*",\s*([A-Za-z_]\w*)\);)', re.M)
     n = 0
     for rel, _ in boot_files():
         path = os.path.join(ROOT, rel)
@@ -178,7 +178,7 @@ def insert_free(free):
 
         def sub(m):
             nonlocal n
-            a = int((m.group(1) or m.group(2))[5:], 16)
+            a = symbols.function_address(m.group(1) or m.group(2))
             t = free.get(a)
             if not t or t in txt:
                 return m.group(0)
@@ -204,7 +204,7 @@ def insert_blocks(blocks):
         txt = raw.replace("\r\n", "\n")
 
         def sub(m):
-            a = int(m.group(1)[5:], 16)
+            a = symbols.function_address(m.group(1))
             if a not in blocks:
                 return m.group(0)
             done.add(a)
@@ -225,14 +225,14 @@ def revert_blocks(addrs, rodata):
         txt = open(path, "rb").read().decode().replace("\r\n", "\n")
 
         def sub(m):
-            a = int(m.group(1)[5:], 16)
+            a = symbols.function_address(m.group(1))
             if a not in addrs:
                 return m.group(0)
             lines = ['INCLUDE_ASM("%s", %s);' % (unit.asm_dir, m.group(1))]
             lines += ['INCLUDE_RODATA("%s/rodata", %s);' % (unit.asm_dir, t) for t in rodata.get(a, [])]
             return "\n".join(lines) + "\n"
 
-        new = re.sub(r"/\* localdecomp:start (func_[0-9A-F]{8}) \*/\n.*?/\* localdecomp:end \1 \*/\n", sub, txt, flags=re.S)
+        new = re.sub(r"/\* localdecomp:start ([A-Za-z_]\w*) \*/\n.*?/\* localdecomp:end \1 \*/\n", sub, txt, flags=re.S)
         if new != txt:
             open(path, "wb").write(new.replace("\n", NL).encode())
 
@@ -240,7 +240,7 @@ def revert_blocks(addrs, rodata):
 def overlay_c():
     out = set()
     for rel, _ in boot_files():
-        out |= {int(n[5:], 16) for n in re.findall(r"localdecomp:start (func_[0-9A-F]{8})", sf.read_source(rel))}
+        out |= {symbols.function_address(n) for n in re.findall(r"localdecomp:start ([A-Za-z_]\w*)", sf.read_source(rel))}
     return out
 
 
@@ -329,7 +329,7 @@ def write_symbols():
         used |= {m.group(0) for m in NAME_RE.finditer(txt)}
     c_defs = set()
     for rel, _ in sf.read_file_list(BE.path("files")):
-        c_defs |= set(re.findall(r"localdecomp:start (func_[0-9A-F]{8})", sf.read_source(rel)))
+        c_defs |= set(re.findall(r"localdecomp:start ([A-Za-z_]\w*)", sf.read_source(rel)))
     add = sorted(n for n in used - have - defined - c_defs)
     with open(path, "ab") as f:
         for n in add:

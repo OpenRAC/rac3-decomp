@@ -6,137 +6,139 @@ extern u8 *D_L39_0024D760;
 /* localdecomp:start func_L39_006BE260 */
 __asm__(".extern D_L39_0024D760, 16");
 
-typedef struct S_006BE260_item {
+typedef struct CityWorldIdData {
     char pad0[0x1C];
-    s32 f1C;
+    s32 worldId;
     char pad20[0x2C];
-    char f4C[0x12];
-    u8 f5E;
-} S_006BE260_item;
+    char name[0x12];
+    u8 nameEnd;
+} CityWorldIdData;
 
-typedef struct S_006BE260_entry {
-    s32 f0;
-    s32 f4;
-    S_006BE260_item **f8;
-} S_006BE260_entry;
+typedef struct CityHeaderData {
+    s32 header;
+    s32 count;
+    CityWorldIdData **records;
+} CityHeaderData;
 
-typedef struct S_006BE260_mgr {
+typedef struct CityCurrentGroupData {
     char pad0[0x18];
-    s32 f18;
-    u8 f1C;
-    s32 f20;
-    s32 f24;
-    s32 f28;
-    S_006BE260_entry f2C[1];
-} S_006BE260_mgr;
+    s32 currentGroup;
+    u8 pending;
+    s32 state;
+    s32 revision;
+    s32 timer;
+    CityHeaderData groups[1];
+} CityCurrentGroupData;
 
-typedef struct S_006BE260_list S_006BE260_list;
+typedef struct CityWidget CityWidget;
 
-typedef struct S_006BE260_vt {
+typedef struct CityWidgetMethods {
     char pad0[0x28];
-    void (*f28)(S_006BE260_list *, f32, f32);
+    void (*setPosition)(CityWidget *, f32, f32);
     char pad2C[0x40];
-    void (*f6C)(S_006BE260_list *, s32, char **);
+    void (*setChoices)(CityWidget *, s32, char **);
     char pad70[0x18];
-    void (*f88)(S_006BE260_list *, s32);
-    s32 (*f8C)(S_006BE260_list *);
-    void (*f90)(S_006BE260_list *, f32);
+    void (*setSelection)(CityWidget *, s32);
+    s32 (*getSelection)(CityWidget *);
+    void (*setRowHeight)(CityWidget *, f32);
     char pad94[0x50];
-    void (*fE4)(S_006BE260_list *, f32);
-} S_006BE260_vt;
+    void (*setListWidth)(CityWidget *, f32);
+} CityWidgetMethods;
 
-struct S_006BE260_list {
+struct CityWidget {
     char pad0[0x60];
-    S_006BE260_vt *f60;
+    CityWidgetMethods *methods;
 };
 
-typedef struct S_006BE260_self {
+typedef struct CityScreen {
     char pad0[0x12C];
-    char *f12C;
-    S_006BE260_list *f130;
+    char *heading;
+    CityWidget *gameList;
     char pad134[0x15C];
-    s32 f290;
+    s32 focus;
     char pad294[0x84];
-    s32 f318;
+    s32 changingCity;
     char pad31C[0x7EE8];
-    u8 f8204;
-    s32 f8208;
-    s32 f820C;
-    S_006BE260_item *f8210[0xE0];
-    u8 f8590[4];
-} S_006BE260_self;
+    u8 requestGames;
+    s32 gameRevision;
+    s32 gameCount;
+    CityWorldIdData *games[0xE0];
+    u8 filters[4];
+} CityScreen;
 
 extern s32 func_L39_006D5AB8(u8 *);
 extern char *func_00381FF0(s32);
 extern s32 func_00120048(u8 *, u8 *, ...);
-extern s32 func_L39_006CCA88(u8 *, S_006BE260_item *, s32);
+extern s32 func_L39_006CCA88(u8 *, CityWorldIdData *, s32);
 extern s32 func_00120884(char *);
 extern void func_L39_005958F8(char *, char *, s32);
 extern u8 D_L39_002494F0[];
 extern char D_L39_00380FC8[][0x40];
 
-void func_L39_006BE260(S_006BE260_self *self)
+/* mp_city_refresh_games: (screen) Filter up to 224 games from the latest group and keep focus
+ * on the same world. Leave the list if empty. */
+void func_L39_006BE260(CityScreen *screen)
 {
     char *names[0xE0];
-    S_006BE260_mgr *m = *(S_006BE260_mgr **)(D_L39_0024D760 + 0x70);
-    S_006BE260_entry *entry;
-    s32 sel;
-    s32 selIdx;
+    CityCurrentGroupData *browser = *(CityCurrentGroupData **)(D_L39_0024D760 + 0x70);
+    CityHeaderData *group;
+    s32 selectedWorld;
+    s32 selectedRow;
     s32 count;
     s32 i;
     s32 j;
-    s32 r;
-    s32 id;
-    s32 cur;
+    s32 oldRow;
+    s32 revision;
+    s32 currentRevision;
 
-    entry = 0;
-    if (m->f18 >= 0) {
-        entry = &m->f2C[m->f18];
+    group = 0;
+    if (browser->currentGroup >= 0) {
+        group = &browser->groups[browser->currentGroup];
     }
-    if (self->f8204 == 1 && !m->f1C && !self->f318) {
-        func_L39_006D5AB8((u8 *)m);
-        id = m->f24;
-        self->f8204 = 0;
-        self->f8208 = id;
+    if (screen->requestGames == 1 && !browser->pending && !screen->changingCity) {
+        func_L39_006D5AB8((u8 *)browser);
+        revision = browser->revision;
+        screen->requestGames = 0;
+        screen->gameRevision = revision;
     }
-    self->f130->f60->f28(self->f130, 0.725f, 0.315f);
-    self->f130->f60->f90(self->f130, 0.0575f);
-    if (entry && m->f24 != self->f8208) {
-        sel = -1;
-        selIdx = 0;
-        func_00120048((u8 *)self->f12C + 0x14, D_L39_002494F0, func_00381FF0(0x1006), entry->f4);
-        cur = m->f24;
-        self->f820C = 0;
-        self->f8208 = cur;
-        count = entry->f4;
-        r = self->f130->f60->f8C(self->f130);
-        if (r != -1) {
-            S_006BE260_item *p = self->f8210[r];
-            if (p) {
-                sel = p->f1C;
+    screen->gameList->methods->setPosition(screen->gameList, 0.725f, 0.315f);
+    screen->gameList->methods->setRowHeight(screen->gameList, 0.0575f);
+    if (group && browser->revision != screen->gameRevision) {
+        selectedWorld = -1;
+        selectedRow = 0;
+        func_00120048((u8 *)screen->heading + 0x14, D_L39_002494F0, func_00381FF0(0x1006), group->count);
+        currentRevision = browser->revision;
+        screen->gameCount = 0;
+        screen->gameRevision = currentRevision;
+        count = group->count;
+        oldRow = screen->gameList->methods->getSelection(screen->gameList);
+        if (oldRow != -1) {
+            CityWorldIdData *previous = screen->games[oldRow];
+            if (previous) {
+                selectedWorld = previous->worldId;
             }
         }
-        for (i = 0; i < count && self->f820C < 0xE0; i++) {
-            S_006BE260_item *item = entry->f8[i];
-            if (func_L39_006CCA88(self->f8590, item, 0)) {
-                self->f8210[self->f820C] = item;
-                item->f5E = 0;
-                names[self->f820C] = item->f4C;
-                if (sel == item->f1C) {
-                    selIdx = self->f820C;
+        for (i = 0; i < count && screen->gameCount < 0xE0; i++) {
+            CityWorldIdData *item = group->records[i];
+            if (func_L39_006CCA88(screen->filters, item, 0)) {
+                screen->games[screen->gameCount] = item;
+                item->nameEnd = 0;
+                names[screen->gameCount] = item->name;
+                if (selectedWorld == item->worldId) {
+                    selectedRow = screen->gameCount;
                 }
-                self->f820C++;
+                screen->gameCount++;
             }
         }
-        for (j = 0; j < self->f820C; j++) {
+        for (j = 0; j < screen->gameCount; j++) {
             func_L39_005958F8(D_L39_00380FC8[j], names[j], func_00120884(names[j]));
             names[j] = D_L39_00380FC8[j];
         }
-        self->f130->f60->f6C(self->f130, self->f820C, names);
-        self->f130->f60->f88(self->f130, selIdx);
-        self->f130->f60->fE4(self->f130, 0.23f);
-        if (self->f290 == 8 && self->f820C == 0) {
-            self->f290 = 7;
+        screen->gameList->methods->setChoices(screen->gameList, screen->gameCount, names);
+        screen->gameList->methods->setSelection(screen->gameList, selectedRow);
+        screen->gameList->methods->setListWidth(screen->gameList, 0.23f);
+        if (screen->focus == 8 && screen->gameCount == 0) {
+            screen->focus = 7;
         }
     }
 }

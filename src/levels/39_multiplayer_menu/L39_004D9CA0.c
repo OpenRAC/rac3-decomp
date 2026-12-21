@@ -1,13 +1,13 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_004D9CA0 */
-typedef struct S_004D9CA0 {
+typedef struct Asn1ObjectToTextView_004D9CA0 {
     /* 0x00 */ s32 pad0[3];
     /* 0x0C */ s32 len;
     /* 0x10 */ u8 *data;
-} S_004D9CA0;
+} Asn1ObjectToTextView_004D9CA0;
 
-extern s32 func_L39_004E0C88(S_004D9CA0 *);
+extern s32 func_L39_004E0C88(Asn1ObjectToTextView_004D9CA0 *);
 extern u8 *func_L39_004E0BC8(s32);
 extern u8 *func_L39_004E0B10(s32);
 extern long func_00130760(long, long);
@@ -17,80 +17,82 @@ extern void func_00120D28(void *, void *, s32);
 extern u8 D_L39_00476188[];
 extern u8 D_L39_00476190[];
 
-s32 func_L39_004D9CA0(u8 *dst, s32 n, S_004D9CA0 *src) {
+/* asn1_object_to_text: Format the object name or dotted identifier in dst within capacity.
+ * Return the text length. */
+s32 func_L39_004D9CA0(u8 *dst, s32 capacity, Asn1ObjectToTextView_004D9CA0 *object) {
     u8 buf[0x30];
-    s32 r;
+    s32 nid;
     s32 total;
     s32 i;
     s32 len;
-    long x;
-    u8 *p;
+    long component;
+    u8 *cursor;
 
-    if (n <= 0) {
+    if (capacity <= 0) {
         return 0;
     }
-    if (src == 0 || src->data == 0) {
+    if (object == 0 || object->data == 0) {
         *dst = 0;
         return 0;
     }
-    r = func_L39_004E0C88(src);
-    if (r == 0) {
+    nid = func_L39_004E0C88(object);
+    if (nid == 0) {
         i = 0;
-        len = src->len;
-        p = src->data;
-        x = 0;
+        len = object->len;
+        cursor = object->data;
+        component = 0;
         if (len > 0) {
-            x = *p & 0x7F;
-            if (*p & 0x80) {
+            component = *cursor & 0x7F;
+            if (*cursor & 0x80) {
                 do {
                     i++;
-                    x <<= 7;
+                    component <<= 7;
                     if (i >= len) {
                         break;
                     }
-                    x |= p[i] & 0x7F;
-                } while (p[i] & 0x80);
+                    component |= cursor[i] & 0x7F;
+                } while (cursor[i] & 0x80);
             }
         }
-        r = func_00130760(x, 0x28);
+        nid = func_00130760(component, 0x28);
         i++;
-        if (r > 2) {
-            r = 2;
+        if (nid > 2) {
+            nid = 2;
         }
-        func_00120048(buf, D_L39_00476188, r, x - r * 0x28);
-        x = 0;
-        r = func_00120884(buf);
-        func_00120D28(dst, buf, n);
-        n -= r;
-        dst += r;
-        total = r;
+        func_00120048(buf, D_L39_00476188, nid, component - nid * 0x28);
+        component = 0;
+        nid = func_00120884(buf);
+        func_00120D28(dst, buf, capacity);
+        capacity -= nid;
+        dst += nid;
+        total = nid;
         if (i < len) {
             do {
-                x |= p[i] & 0x7F;
-                if ((p[i] & 0x80) == 0) {
-                    func_00120048(buf, D_L39_00476190, x);
-                    r = func_00120884(buf);
-                    if (n > 0) {
-                        func_00120D28(dst, buf, n);
+                component |= cursor[i] & 0x7F;
+                if ((cursor[i] & 0x80) == 0) {
+                    func_00120048(buf, D_L39_00476190, component);
+                    nid = func_00120884(buf);
+                    if (capacity > 0) {
+                        func_00120D28(dst, buf, capacity);
                     }
-                    n -= r;
-                    dst += r;
-                    total += r;
-                    x = 0;
+                    capacity -= nid;
+                    dst += nid;
+                    total += nid;
+                    component = 0;
                 }
                 i++;
-                x <<= 7;
+                component <<= 7;
             } while (i < len);
         }
     } else {
-        u8 *s = func_L39_004E0BC8(r);
+        u8 *s = func_L39_004E0BC8(nid);
         if (s == 0) {
-            s = func_L39_004E0B10(r);
+            s = func_L39_004E0B10(nid);
         }
-        func_00120D28(dst, s, n);
+        func_00120D28(dst, s, capacity);
         total = func_00120884(s);
     }
-    dst[n - 1] = 0;
+    dst[capacity - 1] = 0;
     return total;
 }
 /* localdecomp:end func_L39_004D9CA0 */
@@ -98,62 +100,65 @@ s32 func_L39_004D9CA0(u8 *dst, s32 n, S_004D9CA0 *src) {
 /* localdecomp:start func_L39_004D9ED8 */
 extern char D_L39_0046A330[];
 
+/* bio_buffer_method: Return the method table for the buffering BIO filter. */
 void *func_L39_004D9ED8(void) {
     return D_L39_0046A330;
 }
 /* localdecomp:end func_L39_004D9ED8 */
 
 /* localdecomp:start func_L39_004D9EE8 */
-typedef struct B_004D9EE8 {
-    /* 0x00 */ s32 size0;
-    /* 0x04 */ s32 size1;
-    /* 0x08 */ u8 *buf0;
-    /* 0x0C */ s32 n0;
-    /* 0x10 */ s32 pos0;
-    /* 0x14 */ u8 *buf1;
-    /* 0x18 */ s32 n1;
-    /* 0x1C */ s32 pos1;
-} B_004D9EE8;
+typedef struct BioBufferNewView_004D9EE8 {
+    /* 0x00 */ s32 input_size;
+    /* 0x04 */ s32 output_size;
+    /* 0x08 */ u8 *input;
+    /* 0x0C */ s32 input_length;
+    /* 0x10 */ s32 input_offset;
+    /* 0x14 */ u8 *output;
+    /* 0x18 */ s32 output_length;
+    /* 0x1C */ s32 output_offset;
+} BioBufferNewView_004D9EE8;
 
-typedef struct S_004D9EE8 {
+typedef struct BioBufferNewView2_004D9EE8 {
     /* 0x00 */ s32 pad0[3];
-    /* 0x0C */ s32 fC;
-    /* 0x10 */ s32 f10;
-    /* 0x14 */ s32 f14;
+    /* 0x0C */ s32 initialized;
+    /* 0x10 */ s32 shutdown;
+    /* 0x14 */ s32 flags;
     /* 0x18 */ s32 pad18[2];
-    /* 0x20 */ B_004D9EE8 *f20;
-} S_004D9EE8;
+    /* 0x20 */ BioBufferNewView_004D9EE8 *data;
+} BioBufferNewView2_004D9EE8;
 
 extern void *func_L39_004BEED8(s32);
 extern void func_L39_004BEF28(void *);
 
-s32 func_L39_004D9EE8(S_004D9EE8 *arg0) {
-    B_004D9EE8 *b;
+/* bio_buffer_new: Allocate separate 1 KiB input and output buffers for bio. Return 1 on success
+ * or zero. */
+s32 func_L39_004D9EE8(BioBufferNewView2_004D9EE8 *bio) {
+    BioBufferNewView_004D9EE8 *context;
 
-    b = func_L39_004BEED8(0x20);
-    if (b == 0) {
+    context = func_L39_004BEED8(0x20);
+    if (context == 0) {
         return 0;
     }
-    b->buf0 = func_L39_004BEED8(0x400);
-    if (b->buf0 == 0) {
-        func_L39_004BEF28(b);
+    context->input = func_L39_004BEED8(0x400);
+    if (context->input == 0) {
+        func_L39_004BEF28(context);
         return 0;
     }
-    b->buf1 = func_L39_004BEED8(0x400);
-    if (b->buf1 == 0) {
-        func_L39_004BEF28(b->buf0);
-        func_L39_004BEF28(b);
+    context->output = func_L39_004BEED8(0x400);
+    if (context->output == 0) {
+        func_L39_004BEF28(context->input);
+        func_L39_004BEF28(context);
         return 0;
     }
-    b->n0 = 0;
-    b->size0 = 0x400;
-    b->size1 = 0x400;
-    b->pos0 = 0;
-    b->n1 = 0;
-    b->pos1 = 0;
-    arg0->fC = 1;
-    arg0->f20 = b;
-    arg0->f14 = 0;
+    context->input_length = 0;
+    context->input_size = 0x400;
+    context->output_size = 0x400;
+    context->input_offset = 0;
+    context->output_length = 0;
+    context->output_offset = 0;
+    bio->initialized = 1;
+    bio->data = context;
+    bio->flags = 0;
     return 1;
 }
 /* localdecomp:end func_L39_004D9EE8 */
@@ -161,136 +166,140 @@ s32 func_L39_004D9EE8(S_004D9EE8 *arg0) {
 /* localdecomp:start func_L39_004D9F90 */
 extern void func_L39_004BEF28(void *);
 
-typedef struct S20_004D9F90 {
+typedef struct BioBufferFreeView_004D9F90 {
     u8 pad0[0x8];
-    void *f8;
+    void *input;
     u8 padC[0x14 - 0xC];
-    void *f14;
-} S20_004D9F90;
+    void *output;
+} BioBufferFreeView_004D9F90;
 
-typedef struct S_004D9F90 {
+typedef struct BioBufferFreeView2_004D9F90 {
     u8 pad0[0xC];
-    s32 fC;
+    s32 initialized;
     u8 pad10[0x14 - 0x10];
-    s32 f14;
+    s32 flags;
     u8 pad18[0x20 - 0x18];
-    S20_004D9F90 *f20;
-} S_004D9F90;
+    BioBufferFreeView_004D9F90 *data;
+} BioBufferFreeView2_004D9F90;
 
-s32 func_L39_004D9F90(S_004D9F90 *s) {
-    S20_004D9F90 *t;
+/* bio_buffer_free: Release the input and output buffers of bio and clear its state. Return zero
+ * for null or 1 otherwise. */
+s32 func_L39_004D9F90(BioBufferFreeView2_004D9F90 *bio) {
+    BioBufferFreeView_004D9F90 *context;
 
-    if (s == 0) {
+    if (bio == 0) {
         return 0;
     }
-    t = s->f20;
-    if (t->f8 != 0) {
-        func_L39_004BEF28(t->f8);
+    context = bio->data;
+    if (context->input != 0) {
+        func_L39_004BEF28(context->input);
     }
-    if (t->f14 != 0) {
-        func_L39_004BEF28(t->f14);
+    if (context->output != 0) {
+        func_L39_004BEF28(context->output);
     }
-    func_L39_004BEF28(s->f20);
-    s->f20 = 0;
-    s->fC = 0;
-    s->f14 = 0;
+    func_L39_004BEF28(bio->data);
+    bio->data = 0;
+    bio->initialized = 0;
+    bio->flags = 0;
     return 1;
 }
 /* localdecomp:end func_L39_004D9F90 */
 
 /* localdecomp:start func_L39_004DA008 */
 /* OpenSSL's buffer_read (crypto/bio/bf_buff.c), BIO_f_buffer's read method */
-typedef struct B_004DA008 {
+typedef struct BufferReadView_004DA008 {
     /* 0x00 */ s32 ibuf_size;
     /* 0x04 */ s32 obuf_size;
     /* 0x08 */ u8 *ibuf;
     /* 0x0C */ s32 ibuf_len;
     /* 0x10 */ s32 ibuf_off;
-} B_004DA008;
+} BufferReadView_004DA008;
 
-typedef struct S_004DA008 {
+typedef struct BufferReadView2_004DA008 {
     /* 0x00 */ s32 pad0[8];
-    /* 0x20 */ B_004DA008 *ptr;
+    /* 0x20 */ BufferReadView_004DA008 *ptr;
     /* 0x24 */ s32 next_bio;
-} S_004DA008;
+} BufferReadView2_004DA008;
 
 extern void *func_0011D380(void *, void *, s32);
-extern void func_L39_004BB428(S_004DA008 *);
+extern void func_L39_004BB428(BufferReadView2_004DA008 *);
 extern s32 func_L39_004DAB90(s32, u8 *, s32);
-extern void func_L39_004DB090(S_004DA008 *);
+extern void func_L39_004DB090(BufferReadView2_004DA008 *);
 
-s32 func_L39_004DA008(S_004DA008 *b, u8 *out, s32 outl) {
-    s32 i, num = 0;
-    B_004DA008 *ctx;
+/* buffer_read: Read up to outl bytes into out, consuming buffered input before the next BIO.
+ * Return the byte count or read status. */
+s32 func_L39_004DA008(BufferReadView2_004DA008 *bio, u8 *out, s32 outl) {
+    s32 received, copied = 0;
+    BufferReadView_004DA008 *ctx;
 
     if (out == 0) {
         return 0;
     }
-    ctx = b->ptr;
+    ctx = bio->ptr;
 
-    if (ctx == 0 || b->next_bio == 0) {
+    if (ctx == 0 || bio->next_bio == 0) {
         return 0;
     }
-    num = 0;
-    func_L39_004BB428(b);
+    copied = 0;
+    func_L39_004BB428(bio);
 
 start:
-    i = ctx->ibuf_len;
-    if (i != 0) {
-        if (i > outl) {
-            i = outl;
+    received = ctx->ibuf_len;
+    if (received != 0) {
+        if (received > outl) {
+            received = outl;
         }
-        func_0011D380(out, &ctx->ibuf[ctx->ibuf_off], i);
-        ctx->ibuf_off += i;
-        ctx->ibuf_len -= i;
-        num += i;
-        if (outl == i) {
-            return num;
+        func_0011D380(out, &ctx->ibuf[ctx->ibuf_off], received);
+        ctx->ibuf_off += received;
+        ctx->ibuf_len -= received;
+        copied += received;
+        if (outl == received) {
+            return copied;
         }
-        outl -= i;
-        out += i;
+        outl -= received;
+        out += received;
     }
 
     if (outl > ctx->ibuf_size) {
         for (;;) {
-            i = func_L39_004DAB90(b->next_bio, out, outl);
-            if (i <= 0) {
-                func_L39_004DB090(b);
-                if (i < 0) {
-                    return (num > 0) ? num : i;
+            received = func_L39_004DAB90(bio->next_bio, out, outl);
+            if (received <= 0) {
+                func_L39_004DB090(bio);
+                if (received < 0) {
+                    return (copied > 0) ? copied : received;
                 }
-                if (i == 0) {
-                    return num;
+                if (received == 0) {
+                    return copied;
                 }
             }
-            num += i;
-            if (outl == i) {
-                return num;
+            copied += received;
+            if (outl == received) {
+                return copied;
             }
-            out += i;
-            outl -= i;
+            out += received;
+            outl -= received;
         }
     }
 
-    i = func_L39_004DAB90(b->next_bio, ctx->ibuf, ctx->ibuf_size);
-    if (i <= 0) {
-        func_L39_004DB090(b);
-        if (i < 0) {
-            return (num > 0) ? num : i;
+    received = func_L39_004DAB90(bio->next_bio, ctx->ibuf, ctx->ibuf_size);
+    if (received <= 0) {
+        func_L39_004DB090(bio);
+        if (received < 0) {
+            return (copied > 0) ? copied : received;
         }
-        if (i == 0) {
-            return num;
+        if (received == 0) {
+            return copied;
         }
     }
     ctx->ibuf_off = 0;
-    ctx->ibuf_len = i;
+    ctx->ibuf_len = received;
 
     goto start;
 }
 /* localdecomp:end func_L39_004DA008 */
 
 /* localdecomp:start func_L39_004DA180 */
-typedef struct S20_004DA180 {
+typedef struct BufferWriteView_004DA180 {
     /* 0x00 */ s32 ibuf_size;
     /* 0x04 */ s32 obuf_size;
     /* 0x08 */ char *ibuf;
@@ -299,13 +308,13 @@ typedef struct S20_004DA180 {
     /* 0x14 */ char *obuf;
     /* 0x18 */ s32 obuf_len;
     /* 0x1C */ s32 obuf_off;
-} S20_004DA180;
+} BufferWriteView_004DA180;
 
-typedef struct S_004DA180 {
+typedef struct BufferWriteView2_004DA180 {
     /* 0x00 */ u8 pad0[0x20];
-    /* 0x20 */ S20_004DA180 *ptr;
+    /* 0x20 */ BufferWriteView_004DA180 *ptr;
     /* 0x24 */ void *next_bio;
-} S_004DA180;
+} BufferWriteView2_004DA180;
 
 extern void func_L39_004BB428(); /* declared in func_L39_004DA008 with its struct type */
 extern s32 func_L39_004DACB0(void *, const char *, s32);
@@ -313,48 +322,50 @@ extern void func_L39_004DB090(); /* declared in func_L39_004DA008 with its struc
 extern void *func_0011D380(void *, void *, s32);
 
 /* OpenSSL 0.9.x crypto/bio/bf_buff.c, buffer_write */
-s32 func_L39_004DA180(S_004DA180 *b, const char *in, s32 inl) {
-    s32 i;
-    s32 num = 0;
-    S20_004DA180 *ctx;
+/* buffer_write: Buffer inl bytes from in and flush full buffers to the next BIO. Return the
+ * count accepted or write status. */
+s32 func_L39_004DA180(BufferWriteView2_004DA180 *bio, const char *in, s32 inl) {
+    s32 written;
+    s32 copied = 0;
+    BufferWriteView_004DA180 *ctx;
 
     if (in == 0 || inl <= 0) {
         return 0;
     }
-    ctx = b->ptr;
-    if (ctx == 0 || b->next_bio == 0) {
+    ctx = bio->ptr;
+    if (ctx == 0 || bio->next_bio == 0) {
         return 0;
     }
 
-    func_L39_004BB428(b);
+    func_L39_004BB428(bio);
 start:
-    i = ctx->obuf_size - (ctx->obuf_len + ctx->obuf_off);
-    if (i >= inl) {
+    written = ctx->obuf_size - (ctx->obuf_len + ctx->obuf_off);
+    if (written >= inl) {
         func_0011D380(&ctx->obuf[ctx->obuf_len], (void *)in, inl);
         ctx->obuf_len += inl;
-        return num + inl;
+        return copied + inl;
     }
     if (ctx->obuf_len != 0) {
-        if (i > 0) {
-            func_0011D380(&ctx->obuf[ctx->obuf_len], (void *)in, i);
-            in += i;
-            inl -= i;
-            num += i;
-            ctx->obuf_len += i;
+        if (written > 0) {
+            func_0011D380(&ctx->obuf[ctx->obuf_len], (void *)in, written);
+            in += written;
+            inl -= written;
+            copied += written;
+            ctx->obuf_len += written;
         }
         for (;;) {
-            i = func_L39_004DACB0(b->next_bio, &ctx->obuf[ctx->obuf_off], ctx->obuf_len);
-            if (i <= 0) {
-                func_L39_004DB090(b);
-                if (i < 0) {
-                    return (num > 0) ? num : i;
+            written = func_L39_004DACB0(bio->next_bio, &ctx->obuf[ctx->obuf_off], ctx->obuf_len);
+            if (written <= 0) {
+                func_L39_004DB090(bio);
+                if (written < 0) {
+                    return (copied > 0) ? copied : written;
                 }
-                if (i == 0) {
-                    return num;
+                if (written == 0) {
+                    return copied;
                 }
             }
-            ctx->obuf_off += i;
-            ctx->obuf_len -= i;
+            ctx->obuf_off += written;
+            ctx->obuf_len -= written;
             if (ctx->obuf_len == 0) {
                 break;
             }
@@ -363,21 +374,21 @@ start:
     ctx->obuf_off = 0;
 
     while (inl >= ctx->obuf_size) {
-        i = func_L39_004DACB0(b->next_bio, in, inl);
-        if (i <= 0) {
-            func_L39_004DB090(b);
-            if (i < 0) {
-                return (num > 0) ? num : i;
+        written = func_L39_004DACB0(bio->next_bio, in, inl);
+        if (written <= 0) {
+            func_L39_004DB090(bio);
+            if (written < 0) {
+                return (copied > 0) ? copied : written;
             }
-            if (i == 0) {
-                return num;
+            if (written == 0) {
+                return copied;
             }
         }
-        num += i;
-        in += i;
-        inl -= i;
+        copied += written;
+        in += written;
+        inl -= written;
         if (inl == 0) {
-            return num;
+            return copied;
         }
     }
     goto start;
@@ -385,7 +396,7 @@ start:
 /* localdecomp:end func_L39_004DA180 */
 
 /* localdecomp:start func_L39_004DA368 */
-typedef struct S20_004DA368 {
+typedef struct BufferCtrlView_004DA368 {
     /* 0x00 */ s32 ibuf_size;
     /* 0x04 */ s32 obuf_size;
     /* 0x08 */ char *ibuf;
@@ -394,13 +405,13 @@ typedef struct S20_004DA368 {
     /* 0x14 */ char *obuf;
     /* 0x18 */ s32 obuf_len;
     /* 0x1C */ s32 obuf_off;
-} S20_004DA368;
+} BufferCtrlView_004DA368;
 
-typedef struct S_004DA368 {
+typedef struct BufferCtrlView2_004DA368 {
     /* 0x00 */ u8 pad0[0x20];
-    /* 0x20 */ S20_004DA368 *ptr;
+    /* 0x20 */ BufferCtrlView_004DA368 *ptr;
     /* 0x24 */ void *next_bio;
-} S_004DA368;
+} BufferCtrlView2_004DA368;
 
 extern void func_L39_004BB428(); /* declared in func_L39_004DA008 with its struct type */
 extern s32 func_L39_004DACB0(void *, const char *, s32);
@@ -413,9 +424,11 @@ extern s32 func_L39_004DAE28(void *, s32, s32, s32);
 extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
 /* OpenSSL 0.9.x crypto/bio/bf_buff.c, buffer_ctrl */
-long func_L39_004DA368(S_004DA368 *b, s32 cmd, long num, void *ptr) {
+/* buffer_ctrl: Apply cmd with num and ptr to the filter buffers of bio or forward it. Return the
+ * control result. */
+long func_L39_004DA368(BufferCtrlView2_004DA368 *bio, s32 cmd, long num, void *ptr) {
     void *dbio;
-    S20_004DA368 *ctx;
+    BufferCtrlView_004DA368 *ctx;
     long ret = 1;
     char *p1;
     char *p2;
@@ -425,7 +438,7 @@ long func_L39_004DA368(S_004DA368 *b, s32 cmd, long num, void *ptr) {
     s32 ibs;
     s32 obs;
 
-    ctx = b->ptr;
+    ctx = bio->ptr;
 
     switch (cmd) {
     case 1:
@@ -433,7 +446,7 @@ long func_L39_004DA368(S_004DA368 *b, s32 cmd, long num, void *ptr) {
         ctx->ibuf_len = 0;
         ctx->obuf_off = 0;
         ctx->obuf_len = 0;
-        ret = func_L39_004DAE48(b->next_bio, cmd, num, ptr);
+        ret = func_L39_004DAE48(bio->next_bio, cmd, num, ptr);
         break;
     case 3:
         ret = ctx->obuf_len;
@@ -450,13 +463,13 @@ long func_L39_004DA368(S_004DA368 *b, s32 cmd, long num, void *ptr) {
     case 13:
         ret = ctx->obuf_len;
         if (ret == 0) {
-            ret = func_L39_004DAE48(b->next_bio, cmd, num, ptr);
+            ret = func_L39_004DAE48(bio->next_bio, cmd, num, ptr);
         }
         break;
     case 10:
         ret = ctx->ibuf_len;
         if (ret == 0) {
-            ret = func_L39_004DAE48(b->next_bio, cmd, num, ptr);
+            ret = func_L39_004DAE48(bio->next_bio, cmd, num, ptr);
         }
         break;
     case 0x7A:
@@ -522,17 +535,17 @@ long func_L39_004DA368(S_004DA368 *b, s32 cmd, long num, void *ptr) {
         }
         break;
     case 0x65:
-        func_L39_004BB428(b);
-        ret = func_L39_004DAE48(b->next_bio, cmd, num, ptr);
-        func_L39_004DB090(b);
+        func_L39_004BB428(bio);
+        ret = func_L39_004DAE48(bio->next_bio, cmd, num, ptr);
+        func_L39_004DB090(bio);
         break;
     case 11:
         if (ctx->obuf_len > 0) {
             for (;;) {
-                func_L39_004BB428(b);
+                func_L39_004BB428(bio);
                 if (ctx->obuf_len > ctx->obuf_off) {
-                    r = func_L39_004DACB0(b->next_bio, &ctx->obuf[ctx->obuf_off], ctx->obuf_len - ctx->obuf_off);
-                    func_L39_004DB090(b);
+                    r = func_L39_004DACB0(bio->next_bio, &ctx->obuf[ctx->obuf_off], ctx->obuf_len - ctx->obuf_off);
+                    func_L39_004DB090(bio);
                     if (r <= 0) {
                         return r;
                     }
@@ -545,7 +558,7 @@ long func_L39_004DA368(S_004DA368 *b, s32 cmd, long num, void *ptr) {
                 }
             }
         }
-        ret = func_L39_004DAE48(b->next_bio, cmd, num, ptr);
+        ret = func_L39_004DAE48(bio->next_bio, cmd, num, ptr);
         break;
     case 12:
         dbio = ptr;
@@ -555,7 +568,7 @@ long func_L39_004DA368(S_004DA368 *b, s32 cmd, long num, void *ptr) {
         }
         break;
     default:
-        ret = func_L39_004DAE48(b->next_bio, cmd, num, ptr);
+        ret = func_L39_004DAE48(bio->next_bio, cmd, num, ptr);
         break;
     }
     return ret;
@@ -566,27 +579,29 @@ malloc_error:
 /* localdecomp:end func_L39_004DA368 */
 
 /* localdecomp:start func_L39_004DA7B0 */
-typedef struct S20_004DA7B0 {
+typedef struct BufferGetsView_004DA7B0 {
     /* 0x00 */ s32 size;
     /* 0x04 */ s32 pad4;
     /* 0x08 */ char *buf;
     /* 0x0C */ s32 len;
     /* 0x10 */ s32 off;
-} S20_004DA7B0;
+} BufferGetsView_004DA7B0;
 
-typedef struct S_004DA7B0 {
+typedef struct BufferGetsView2_004DA7B0 {
     /* 0x00 */ u8 pad0[0x20];
-    /* 0x20 */ S20_004DA7B0 *b;
+    /* 0x20 */ BufferGetsView_004DA7B0 *b;
     /* 0x24 */ void *next;
-} S_004DA7B0;
+} BufferGetsView2_004DA7B0;
 
 extern void func_L39_004BB428(); /* declared in func_L39_004DA008 with its struct type */
 extern s32 func_L39_004DAB90(); /* declared in func_L39_004DA008 as (s32, u8 *, s32) */
 extern void func_L39_004DB090(); /* declared in func_L39_004DA008 with its struct type */
 
 /* OpenSSL 0.9.x crypto/bio/bf_buff.c, buffer_gets */
-s32 func_L39_004DA7B0(S_004DA7B0 *a0, char *out, s32 size) {
-    S20_004DA7B0 *b = a0->b;
+/* buffer_gets: Read a line from filter into out within size. Return the copied count or the next
+ * BIO's status. */
+s32 func_L39_004DA7B0(BufferGetsView2_004DA7B0 *filter, char *out, s32 size) {
+    BufferGetsView_004DA7B0 *bio = filter->b;
     s32 total = 0;
     s32 rem = size - 1;
     s32 found;
@@ -594,12 +609,12 @@ s32 func_L39_004DA7B0(S_004DA7B0 *a0, char *out, s32 size) {
 
     char *p;
 
-    func_L39_004BB428(a0);
+    func_L39_004BB428(filter);
     for (;;) {
-        if (b->len > 0) {
-            p = &b->buf[b->off];
+        if (bio->len > 0) {
+            p = &bio->buf[bio->off];
             found = 0;
-            for (i = 0; i < b->len && i < rem; i++) {
+            for (i = 0; i < bio->len && i < rem; i++) {
                 *(out++) = p[i];
                 if (p[i] == '\n') {
                     found = 1;
@@ -609,16 +624,16 @@ s32 func_L39_004DA7B0(S_004DA7B0 *a0, char *out, s32 size) {
             }
             total += i;
             rem -= i;
-            b->len -= i;
-            b->off += i;
+            bio->len -= i;
+            bio->off += i;
             if (found || i == rem) {
                 *out = 0;
                 return total;
             }
         } else {
-            i = func_L39_004DAB90(a0->next, b->buf, b->size);
+            i = func_L39_004DAB90(filter->next, bio->buf, bio->size);
             if (i <= 0) {
-                func_L39_004DB090(a0);
+                func_L39_004DB090(filter);
                 if (i < 0) {
                     return (total > 0) ? total : i;
                 }
@@ -626,8 +641,8 @@ s32 func_L39_004DA7B0(S_004DA7B0 *a0, char *out, s32 size) {
                     return total;
                 }
             }
-            b->len = i;
-            b->off = 0;
+            bio->len = i;
+            bio->off = 0;
         }
     }
 }
@@ -636,7 +651,9 @@ s32 func_L39_004DA7B0(S_004DA7B0 *a0, char *out, s32 size) {
 /* localdecomp:start func_L39_004DA920 */
 extern s32 func_L39_004DACB0(void *, const char *, s32);
 
-s32 func_L39_004DA920(void *arg0, const char *arg1) {
-    return func_L39_004DACB0(arg0, arg1, func_00120884(arg1));
+/* bio_buffer_puts: Pass text without its terminator to the buffering BIO and return the write
+ * result. */
+s32 func_L39_004DA920(void *bio, const char *text) {
+    return func_L39_004DACB0(bio, text, func_00120884(text));
 }
 /* localdecomp:end func_L39_004DA920 */

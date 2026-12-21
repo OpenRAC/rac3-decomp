@@ -12,11 +12,13 @@ extern void *func_L39_004BEED8(s32);
 typedef struct { char _p[0x10]; s32 f10; s32 f14; s32 f18; } S_004FF440;
 extern void func_L39_0050B6F0(s32);
 extern void func_L39_004BEF28(void *);
-s32 func_L39_004FF440(S_004FF440 *p) {
-    func_L39_0050B6F0(p->f10);
-    if (p->f14 != 0) func_L39_004BEF28((void *)p->f14);
-    if (p->f18 != 0) func_L39_004BEF28((void *)p->f18);
-    func_L39_004BEF28(p);
+/* modexp_engine_free: Frees a modular exponentiation engine: its Montgomery record, the modulus copy and the recipe, then the engine itself. Returns 0.
+ * Parameter p is the engine. */
+s32 func_L39_004FF440(S_004FF440 *engine) {
+    func_L39_0050B6F0(engine->f10);
+    if (engine->f14 != 0) func_L39_004BEF28((void *)engine->f14);
+    if (engine->f18 != 0) func_L39_004BEF28((void *)engine->f18);
+    func_L39_004BEF28(engine);
     return 0;
 }
 /* localdecomp:end func_L39_004FF440 */
@@ -35,35 +37,37 @@ extern s32 func_L39_0050BB88(s32 *, s32 *, s32, void *);
 extern void func_L39_004BEF28(void *);
 extern void func_0011D380(void *, s32, s32);
 
-s32 func_L39_004FF4A0(S_004FF4A0 *arg0, s32 *arg1, s32 cmd, s32 arg3, void *ctx) {
-    s32 loc;
-    s32 n;
-    u8 *p;
-    s32 r;
-    void *buf;
+/* modexp_engine_ctrl: Control call of the exponentiation engine. Command 1 sets the modulus (BN_MONT_CTX_set) and widens the modulus buffers to the engine word count. Command 3 loads the exponent recipe from a big number: it is converted to a byte string and kept in the engine (f14), replacing a previous one.
+ * Parameters: arg0 the engine, arg1 the modulus or recipe source, cmd the command, arg3 the recipe size limit, ctx temporaries. Returns 0 on success, 1 on failure or for an unknown command. */
+s32 func_L39_004FF4A0(S_004FF4A0 *engine, s32 *bn, s32 command, s32 limit, void *ctx) {
+    s32 src;
+    s32 size;
+    u8 *mont;
+    s32 status;
+    void *recipe;
 
-    if (cmd == 1) {
-        p = arg0->f10;
-        r = func_L39_004FFBB0_004FF4A0(p, arg1, ctx);
-        n = *arg0->f0;
-        if (arg1[1] < n) {
-            func_L39_004FC288_004FF4A0(p + 0xC, n);
-            func_L39_004FC288_004FF4A0(p + 0x20, n);
+    if (command == 1) {
+        mont = engine->f10;
+        status = func_L39_004FFBB0_004FF4A0(mont, bn, ctx);
+        size = *engine->f0;
+        if (bn[1] < size) {
+            func_L39_004FC288_004FF4A0(mont + 0xC, size);
+            func_L39_004FC288_004FF4A0(mont + 0x20, size);
         }
-        return r == 0;
+        return status == 0;
     }
-    if (cmd == 3) {
-        n = func_L39_0050BB88(arg1, &loc, arg3, ctx);
-        if (n >= 2) {
-            if (arg0->f14 != 0) {
-                func_L39_004BEF28(arg0->f14);
+    if (command == 3) {
+        size = func_L39_0050BB88(bn, &src, limit, ctx);
+        if (size >= 2) {
+            if (engine->f14 != 0) {
+                func_L39_004BEF28(engine->f14);
             }
-            buf = func_L39_004BEED8(n);
-            arg0->f14 = buf;
-            if (buf == 0) {
+            recipe = func_L39_004BEED8(size);
+            engine->f14 = recipe;
+            if (recipe == 0) {
                 return 1;
             }
-            func_0011D380(buf, loc, n);
+            func_0011D380(recipe, src, size);
             return 0;
         }
     }
@@ -97,14 +101,16 @@ extern void func_L39_0050BEE0(UL_004FF5A0 *, UL_004FF5A0 *, UL_004FF5A0 *, s32, 
 extern void func_L39_0050BA58(UL_004FF5A0 *, UL_004FF5A0 *, s32, UL_004FF5A0 *);
 extern void func_L39_004FC318(BN_004FF5A0 *);
 
-s32 func_L39_004FF5A0(P_004FF5A0 *p, BN_004FF5A0 *r, BN_004FF5A0 *a, BN_004FF5A0 *e, Ctx_004FF5A0 *ctx) {
-    UL_004FF5A0 *tbl[16];
-    unsigned char *rec;
+/* modexp_engine_exp: Computes r = a^e mod N for the engine using its recipe string: reduces the base into the Montgomery domain, walks the recipe (multiply by a table entry, then a run of squarings), calls the progress callback of the context now and then, and converts the result back. Works directly on word arrays sized by the modulus length.
+ * Parameters: p the engine, r result, a base, e exponent (or 0 to use the recipe alone), ctx temporaries with a progress callback. Returns 1 on success, 0 on failure. */
+s32 func_L39_004FF5A0(P_004FF5A0 *engine, BN_004FF5A0 *r, BN_004FF5A0 *base, BN_004FF5A0 *exp, Ctx_004FF5A0 *ctx) {
+    UL_004FF5A0 *powers[16];
+    unsigned char *recipe;
     s32 tos;
-    s32 wbits;
+    s32 window_bits;
     BN_004FF5A0 *aa;
     Mont_004FF5A0 *mont;
-    Cb_004FF5A0 *cb;
+    Cb_004FF5A0 *progress;
     s32 ticks;
     BN_004FF5A0 *N;
     s32 n;
@@ -115,84 +121,84 @@ s32 func_L39_004FF5A0(P_004FF5A0 *p, BN_004FF5A0 *r, BN_004FF5A0 *a, BN_004FF5A0
     UL_004FF5A0 n0;
 
     ret = 0;
-    mont = p->mont;
+    mont = engine->mont;
     N = &mont->N;
-    cb = ctx->cb;
+    progress = ctx->cb;
     n = mont->N.top;
     tos = ctx->tos;
     ticks = 0;
 
-    if (a->top == n && a->d[n - 1] < N->d[n - 1]) {
-        aa = a;
-    } else if (a->top >= n) {
+    if (base->top == n && base->d[n - 1] < N->d[n - 1]) {
+        aa = base;
+    } else if (base->top >= n) {
         aa = &ctx->bn[ctx->tos++];
-        if (!func_L39_004FBED8(aa, a, (s32)N, ctx)) {
+        if (!func_L39_004FBED8(aa, base, (s32)N, ctx)) {
             goto err;
         }
     } else {
         aa = &ctx->bn[ctx->tos++];
-        func_L39_004FC5C0_004FF5A0(aa, a);
+        func_L39_004FC5C0_004FF5A0(aa, base);
     }
     func_L39_004FC288_004FF5A0(aa, n);
 
-    if (e != 0) {
-        if (func_L39_0050BB88((s32 *)e, (s32 *)&rec, 0, ctx) < 2) {
+    if (exp != 0) {
+        if (func_L39_0050BB88((s32 *)exp, (s32 *)&recipe, 0, ctx) < 2) {
             goto err;
         }
         ctx->tos++;
     } else {
-        if (p->rec == 0) {
+        if (engine->rec == 0) {
             return 1;
         }
-        rec = p->rec;
+        recipe = engine->rec;
     }
 
-    wbits = rec[3];
-    rec += 4;
+    window_bits = recipe[3];
+    recipe += 4;
     t = &ctx->bn[ctx->tos++];
     if (r->dmax < n) {
         func_L39_004FC4B8(r, n);
     }
-    if (t->dmax < n * (wbits + 6)) {
-        func_L39_004FC4B8(t, n * (wbits + 6));
+    if (t->dmax < n * (window_bits + 6)) {
+        func_L39_004FC4B8(t, n * (window_bits + 6));
     }
     d = t->d;
     tmp = d + n * 2;
     acc = d + n * 4;
-    tbl[0] = d + n * 6;
+    powers[0] = d + n * 6;
     np = mont->N.d;
     n0 = mont->n0;
 
     func_L39_004FD0F8(d, aa->d, n, mont->RR.d, n);
-    func_L39_0050BEE0(tbl[0], d, np, n, n0);
-    if (wbits > 1) {
-        func_L39_0050BA58(d, tbl[0], n, tmp);
+    func_L39_0050BEE0(powers[0], d, np, n, n0);
+    if (window_bits > 1) {
+        func_L39_0050BA58(d, powers[0], n, tmp);
         func_L39_0050BEE0(tmp, d, np, n, n0);
-        for (i = 1; i < wbits; i++) {
-            tbl[i] = tbl[i - 1] + n;
-            func_L39_004FD0F8(d, tbl[i - 1], n, tmp, n);
-            func_L39_0050BEE0(tbl[i], d, np, n, n0);
+        for (i = 1; i < window_bits; i++) {
+            powers[i] = powers[i - 1] + n;
+            func_L39_004FD0F8(d, powers[i - 1], n, tmp, n);
+            func_L39_0050BEE0(powers[i], d, np, n, n0);
         }
     }
 
-    c = *rec++;
-    z = *rec++;
-    func_0011D380(acc, (s32)tbl[c >> 1], n * 8);
+    c = *recipe++;
+    z = *recipe++;
+    func_0011D380(acc, (s32)powers[c >> 1], n * 8);
     if (z != 0) do {
         for (i = 0; i < z; i++) {
             func_L39_0050BA58(d, acc, n, tmp);
             func_L39_0050BEE0(acc, d, np, n, n0);
         }
-        c = *rec++;
-        z = *rec++;
+        c = *recipe++;
+        z = *recipe++;
         if (c == 0 && z == 0) {
             break;
         }
         if (z != 0 || c != 1) {
-            func_L39_004FD0F8(d, acc, n, tbl[c >> 1], n);
+            func_L39_004FD0F8(d, acc, n, powers[c >> 1], n);
             func_L39_0050BEE0(acc, d, np, n, n0);
-            if (cb != 0) {
-                ret = cb->fn(cb, 0xff, ticks++);
+            if (progress != 0) {
+                ret = progress->fn(progress, 0xff, ticks++);
                 if (ret != 0) {
                     goto err;
                 }
@@ -212,8 +218,8 @@ done:
     r->top = n;
     func_L39_004FC318(r);
 err:
-    if (cb != 0) {
-        ret = cb->fn(cb, 0xff, -1);
+    if (progress != 0) {
+        ret = progress->fn(progress, 0xff, -1);
         if (ret != 0) {
             goto err;
         }
@@ -230,20 +236,22 @@ extern s32 func_L39_0050B8C8(void *, s32, void *);
 extern s32 func_L39_004FCFD0(void *, s32, s32, void *);
 extern s32 func_L39_004FBED8(void *, void *, s32, void *);
 
-s32 func_L39_004FFAF0(void *a, s32 b, s32 c, s32 d, S_004FFAF0 *e) {
+/* bn_mod_mul: Computes a = (b * c) mod d, squaring when b and c are the same number.
+ * Parameters: a result, b, c, d the modulus, e the temporaries (a slot is borrowed from them). Returns 1 on success, 0 on failure. */
+s32 func_L39_004FFAF0(void *result, s32 x, s32 y, s32 m, S_004FFAF0 *ctx) {
     s32 r = 0;
-    S_004FFAF0_ent *slot = &e->e[e->n++];
+    S_004FFAF0_ent *slot = &ctx->e[ctx->n++];
     s32 ok;
 
-    if (b == c) {
-        ok = func_L39_0050B8C8(slot, c, e);
+    if (x == y) {
+        ok = func_L39_0050B8C8(slot, y, ctx);
     } else {
-        ok = func_L39_004FCFD0(slot, b, c, e);
+        ok = func_L39_004FCFD0(slot, x, y, ctx);
     }
     if (ok) {
-        r = func_L39_004FBED8(a, slot, d, e) != 0;
+        r = func_L39_004FBED8(result, slot, m, ctx) != 0;
     }
-    e->n--;
+    ctx->n--;
     return r;
 }
 /* localdecomp:end func_L39_004FFAF0 */
@@ -272,22 +280,24 @@ extern void func_L39_004FC228(BN_004FFBB0 *);
 extern s32 func_L39_004FC288(BN_004FFBB0 *, s32);
 
 /* BN_MONT_CTX_set */
-s32 func_L39_004FFBB0(Mont_004FFBB0 *mont, BN_004FFBB0 *mod, void *ctx) {
+/* BN_MONT_CTX_set: Prepares a Montgomery context for a modulus: copies it, computes the word count ri, n0 = -1/N mod 2^64 and RR = R^2 mod N (R = 2^(64 * ri)).
+ * Parameters: mont the context, mod the modulus, ctx temporaries. Returns 1, or 0 for a zero modulus. */
+s32 func_L39_004FFBB0(Mont_004FFBB0 *mont, BN_004FFBB0 *modulus, void *ctx) {
     BN_004FFBB0 Ri;
     BN_004FFBB0 *R;
     unsigned long d0;
 
-    if (mod->top == 0) {
+    if (modulus->top == 0) {
         return 0;
     }
     func_L39_004FC370(&Ri);
-    func_L39_004FC5C0(&mont->N, mod);
+    func_L39_004FC5C0(&mont->N, modulus);
     R = &mont->RR;
     mont->use_word = 1;
-    mont->ri = (func_L39_004FC158(mod) + 63) / 64;
+    mont->ri = (func_L39_004FC158(modulus) + 63) / 64;
     func_L39_004FC6F8(R, 0);
     func_L39_0050B140(R, 64);
-    d0 = mod->d[0];
+    d0 = modulus->d[0];
     func_L39_004FC6F8(&Ri, func_L39_0050AF60(d0));
     func_L39_004FCB28(&Ri, &Ri, 64);
     if (!(Ri.top == 0 || (Ri.top == 1 && Ri.d[0] == 0))) {
@@ -313,20 +323,22 @@ extern void func_0011D534(void *, s32, s32);
 extern void func_L39_004BEF28(void *p);
 
 /* bnrand */
-s32 func_L39_004FFD58(void *rnd, void *rng, s32 bits, s32 top, s32 bottom) {
+/* bnrand: Fills a big number with random bits: draws bits/8 rounded up bytes from the random generator and fixes the top (top: set the top one or two bits) and bottom (bottom: set the lowest bit) as asked.
+ * Parameters: rnd result, rng the generator, bits the size, top and bottom the flags. Returns 1 on success, 0 on failure. */
+s32 func_L39_004FFD58(void *result, void *generator, s32 nbits, s32 top_mode, s32 odd) {
     unsigned char *buf;
     s32 ret = 0, bit, bytes, mask;
 
-    bytes = (bits + 7) / 8;
-    bit = (bits - 1) % 8;
+    bytes = (nbits + 7) / 8;
+    bit = (nbits - 1) % 8;
     mask = 0xff << bit;
 
     buf = func_L39_004BEED8(bytes + 1);
     if (buf == 0) {
         goto err;
     }
-    func_L39_004E4FC8(rng, buf, bytes + 1);
-    if (top) {
+    func_L39_004E4FC8(generator, buf, bytes + 1);
+    if (top_mode) {
         if (bit == 0) {
             buf[0] = 1;
             if (bytes > 1) {
@@ -340,10 +352,10 @@ s32 func_L39_004FFD58(void *rnd, void *rng, s32 bits, s32 top, s32 bottom) {
         buf[0] |= (1 << bit);
         buf[0] &= ~(mask << 1);
     }
-    if (bottom) {
+    if (odd) {
         buf[bytes - 1] |= 1;
     }
-    ret = func_L39_004FC780(buf, bytes, rnd) != 0;
+    ret = func_L39_004FC780(buf, bytes, result) != 0;
     func_0011D534(buf, 0, bytes);
     func_L39_004BEF28(buf);
 err:
@@ -355,6 +367,8 @@ err:
 extern s32 func_L39_0050B060(unsigned long);
 
 /* BN_div_words (OpenSSL bn_asm.c, BN_ULONG 64 bits) */
+/* bn_div_words: Divides the two-word value (h, l) by d and returns the quotient (a 128-by-64-bit division built from 32-bit halves).
+ * Parameters: h high word, l low word, d divisor. */
 unsigned long func_L39_004FFEE0(unsigned long h, unsigned long l, unsigned long d) {
     unsigned long dh, dl, q, ret = 0, th, tl, mask, t;
     s32 i, count = 2;

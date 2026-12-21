@@ -40,6 +40,14 @@ typedef struct O_00685FF0 {
 extern O_00685FF0 *D_001DC204_sda;
 
 /* localdecomp:start func_L39_00686048 */
+/*
+ * mp_menu_profile_load: Copies the signed-in player's data from the global record D_001A5CD0
+ * into the multiplayer state: the player's own entry (+0x50 of the state record: its flags,
+ * name from +0x182 and id from +0x2C4, refreshed through func_L39_006DCC80 when
+ * func_L39_0067CE40 says it is valid), the account block (+0x30, with its name from +0x5E) and
+ * the clan block (+0x38, name from +0x3C). Then it sets two flags on the first screen (+0x2B8
+ * and +0x2B9).
+ */
 __asm__(".extern D_001DC204_sda, 4");
 extern u8 *D_L39_0024D760_00686048;
 extern u8 D_001A5CD0[];
@@ -48,38 +56,38 @@ extern s32 func_L39_0067CE40(void *);
 extern void func_L39_006DCC80(void *);
 
 void func_L39_00686048(void) {
-    u8 *g = D_L39_0024D760_00686048;
-    u8 *d = D_001A5CD0;
-    u8 *a;
-    u8 *b;
-    u8 *c;
-    s32 t;
-    u8 x, y;
+    u8 *state = D_L39_0024D760_00686048;
+    u8 *record = D_001A5CD0;
+    u8 *player;
+    u8 *account;
+    u8 *clan;
+    s32 player_id;
+    u8 flag_a, flag_b;
 
-    *(s32 *)(g + 0x14) = 0;
-    *(s32 *)(g + 0x10) = 0;
-    a = *(u8 **)(g + 0x50);
-    x = d[0x180];
-    y = d[0x2E5];
-    t = *(s32 *)(d + 0x2C4);
-    c = *(u8 **)(g + 0x38);
-    b = *(u8 **)(g + 0x30);
-    a[0x9D] = y;
-    a[0x98] = x;
-    func_001206F4(a + 0x11, d + 0x182);
-    *(s32 *)(a + 0x94) = t;
-    if (func_L39_0067CE40(a)) {
-        func_L39_006DCC80(a);
+    *(s32 *)(state + 0x14) = 0;
+    *(s32 *)(state + 0x10) = 0;
+    player = *(u8 **)(state + 0x50);
+    flag_a = record[0x180];
+    flag_b = record[0x2E5];
+    player_id = *(s32 *)(record + 0x2C4);
+    clan = *(u8 **)(state + 0x38);
+    account = *(u8 **)(state + 0x30);
+    player[0x9D] = flag_b;
+    player[0x98] = flag_a;
+    func_001206F4(player + 0x11, record + 0x182);
+    *(s32 *)(player + 0x94) = player_id;
+    if (func_L39_0067CE40(player)) {
+        func_L39_006DCC80(player);
     }
 
-    *(s32 *)b = *(s32 *)(d + 0x34);
-    func_001206F4(b + 4, d + 0x5E);
-    *(s32 *)(b + 0x28) = *(s32 *)(d + 0x70);
-    b[0x2C] = d[0x74];
+    *(s32 *)account = *(s32 *)(record + 0x34);
+    func_001206F4(account + 4, record + 0x5E);
+    *(s32 *)(account + 0x28) = *(s32 *)(record + 0x70);
+    account[0x2C] = record[0x74];
 
-    *(s32 *)c = *(s32 *)(d + 0x38);
-    c[0x34] = d[0x5D];
-    func_001206F4(c + 4, d + 0x3C);
+    *(s32 *)clan = *(s32 *)(record + 0x38);
+    clan[0x34] = record[0x5D];
+    func_001206F4(clan + 4, record + 0x3C);
 
     {
         u8 *p = *(u8 **)((u8 *)D_001DC204_sda + 0x64);

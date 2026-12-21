@@ -1,5 +1,5 @@
-D_001A5CD0 = 0x1A5CD0;
-D_002405E8 = 0x2405E8;
+mp_network_state = 0x1A5CD0;
+net_app_handlers = 0x2405E8;
 D_002405EC = 0x2405EC;
 D_002405F0 = 0x2405F0;
 D_002405F4 = 0x2405F4;

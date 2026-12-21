@@ -8,12 +8,12 @@ typedef struct {
     u32 count;
     void *md;
     void *ctx;
-} ST_004EA080;
+} RandomState_004EA080;
 
 typedef struct {
     u8 _p0[0xC];
-    ST_004EA080 *st;
-} X_004EA080;
+    RandomState_004EA080 *st;
+} RandomGenerator_004EA080;
 
 extern void *func_L39_004DE940(void);
 extern s32 func_L01_00494120(void *);
@@ -22,35 +22,37 @@ extern void func_L39_004DD778(void *, void *, s32);
 extern void func_L39_004DD7A8(void *, u8 *, s32 *);
 extern void func_L39_004DE9B8(void *);
 
-s32 func_L39_004EA080(X_004EA080 *x, void *data, s32 num) {
-    ST_004EA080 *st = x->st;
-    void *ctx = st->ctx;
-    u8 md[0x20];
-    s32 len;
-    s32 n, i, a, b;
+/* crypto_random_add: Mix num bytes of data into the two state buffers of generator. Return num
+ * or zero if temporary allocation fails. */
+s32 func_L39_004EA080(RandomGenerator_004EA080 *generator, void *data, s32 num) {
+    RandomState_004EA080 *state = generator->st;
+    void *digest = state->ctx;
+    u8 hash[0x20];
+    s32 written;
+    s32 digest_len, i, first, second;
 
-    if (ctx == 0) {
-        ctx = func_L39_004DE940();
-        if (ctx == 0) {
+    if (digest == 0) {
+        digest = func_L39_004DE940();
+        if (digest == 0) {
             return 0;
         }
     }
-    n = func_L01_00494120(st->md);
-    func_L39_004DD690(ctx, st->md);
-    func_L39_004DD778(ctx, data, num);
-    func_L39_004DD778(ctx, st->state, 0x18);
-    func_L39_004DD778(ctx, st->buf, 0x18);
-    func_L39_004DD778(ctx, &st->count, 4);
-    st->count++;
-    func_L39_004DD7A8(ctx, md, &len);
-    a = (st->count * (n / 2)) % 0x18;
-    b = (a + n / 2) % 0x18;
-    for (i = 0; i < n / 2; i++) {
-        st->state[(a + i) % 0x18] ^= md[i];
-        st->buf[(b + i) % 0x18] ^= md[i + n / 2];
+    digest_len = func_L01_00494120(state->md);
+    func_L39_004DD690(digest, state->md);
+    func_L39_004DD778(digest, data, num);
+    func_L39_004DD778(digest, state->state, 0x18);
+    func_L39_004DD778(digest, state->buf, 0x18);
+    func_L39_004DD778(digest, &state->count, 4);
+    state->count++;
+    func_L39_004DD7A8(digest, hash, &written);
+    first = (state->count * (digest_len / 2)) % 0x18;
+    second = (first + digest_len / 2) % 0x18;
+    for (i = 0; i < digest_len / 2; i++) {
+        state->state[(first + i) % 0x18] ^= hash[i];
+        state->buf[(second + i) % 0x18] ^= hash[i + digest_len / 2];
     }
-    if (st->ctx == 0) {
-        func_L39_004DE9B8(ctx);
+    if (state->ctx == 0) {
+        func_L39_004DE9B8(digest);
     }
     return num;
 }
@@ -59,80 +61,83 @@ s32 func_L39_004EA080(X_004EA080 *x, void *data, s32 num) {
 /* localdecomp:start func_L39_004EA230 */
 typedef struct {
     u64 w[3];
-} K_004EA230;
+} RandomBuffer_004EA230;
 
 typedef struct {
-    K_004EA230 state;
+    RandomBuffer_004EA230 state;
     u8 *buf;
     u32 count;
     void *md;
     void *ctx;
     u64 counter;
     s32 flags;
-} ST_004EA230;
+} RandomState_004EA230;
 
 typedef struct {
     u8 _p0[0xC];
-    ST_004EA230 *st;
-} X_004EA230;
+    RandomState_004EA230 *st;
+} RandomGenerator_004EA230;
 
-extern X_004EA230 D_L39_0046D398;
+extern RandomGenerator_004EA230 D_L39_0046D398;
 extern void *func_L39_004BEED8(s32);
 extern void func_L39_004BEF28(void *);
 extern s32 func_L39_004ECA10(void);
 
-s32 func_L39_004EA230(X_004EA230 *x, s32 cmd, void *arg) {
-    ST_004EA230 *st;
-    ST_004EA230 *src;
+/* crypto_random_control: Handle generator state copying, cleanup, counter reads and clock
+ * updates. Command selects the use of arg. Return 1 on allocation failure or zero. */
+s32 func_L39_004EA230(RandomGenerator_004EA230 *generator, s32 command, void *arg) {
+    RandomState_004EA230 *state;
+    RandomState_004EA230 *source;
     u64 seed;
 
-    switch (cmd) {
+    switch (command) {
     case 1:
-        if (x == 0) {
-            x = &D_L39_0046D398;
+        if (generator == 0) {
+            generator = &D_L39_0046D398;
         }
-        st = func_L39_004BEED8(0x38);
-        if (st == 0) {
+        state = func_L39_004BEED8(0x38);
+        if (state == 0) {
             return 1;
         }
-        src = x->st;
-        st->buf = src->buf;
-        st->state = src->state;
-        st->counter = src->counter;
-        st->count = 0;
-        st->md = src->md;
-        st->ctx = func_L39_004DE940();
-        st->flags = cmd;
-        ((X_004EA230 *)arg)->st = st;
+        source = generator->st;
+        state->buf = source->buf;
+        state->state = source->state;
+        state->counter = source->counter;
+        state->count = 0;
+        state->md = source->md;
+        state->ctx = func_L39_004DE940();
+        state->flags = command;
+        ((RandomGenerator_004EA230 *)arg)->st = state;
         return 0;
     case 2:
-        if (x == 0) {
-            x = &D_L39_0046D398;
+        if (generator == 0) {
+            generator = &D_L39_0046D398;
         }
-        st = x->st;
-        if (st == 0) {
+        state = generator->st;
+        if (state == 0) {
             return 0;
         }
-        if (st->ctx != 0) {
-            func_L39_004DE9B8(st->ctx);
-            st->ctx = 0;
+        if (state->ctx != 0) {
+            func_L39_004DE9B8(state->ctx);
+            state->ctx = 0;
         }
-        if (st->flags & 1) {
-            func_L39_004BEF28(x->st);
+        if (state->flags & 1) {
+            func_L39_004BEF28(generator->st);
         }
         return 0;
     case 3:
-        st = x->st;
+        state = generator->st;
         if (arg == 0) {
             return 0;
         }
-        *(u64 *)arg = st->counter;
+        *(u64 *)arg = state->counter;
         return 0;
+    /* Refresh the state from the console clock. */
     case 0x10:
-        st = x->st;
+        state = generator->st;
         seed = func_L39_004ECA10();
-        func_L39_004EA080((X_004EA080 *)x, &seed, 8);
-        st->counter++;
+        func_L39_004EA080((RandomGenerator_004EA080 *)generator, &seed, 8);
+        state->counter++;
         return 0;
     }
     return 0;

@@ -11,19 +11,21 @@ extern s32 func_L39_004EC250(s32, s32, s32, s32, s32);
 /* localdecomp:start func_L39_004EC1B8 */
 extern s32 func_L39_004EC250(s32, s32, s32, s32, s32);
 
-s32 func_L39_004EC1B8(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
-    s32 n;
-    s32 m;
+/* ssl3_final_finish_mac: Write the two SSL 3 Finished hashes for sender of sender_len bytes
+ * consecutively at out. Return their total length or zero on failure. */
+s32 func_L39_004EC1B8(s32 ssl, s32 md5, s32 sha1, s32 sender, s32 sender_len, s32 out) {
+    s32 md5_len;
+    s32 sha1_len;
 
-    n = func_L39_004EC250(a0, a1, a3, a4, a5);
-    if (n == 0) {
+    md5_len = func_L39_004EC250(ssl, md5, sender, sender_len, out);
+    if (md5_len == 0) {
         return 0;
     }
-    m = func_L39_004EC250(a0, a2, a3, a4, a5 + n);
-    if (m == 0) {
+    sha1_len = func_L39_004EC250(ssl, sha1, sender, sender_len, out + md5_len);
+    if (sha1_len == 0) {
         return 0;
     }
-    return n + m;
+    return md5_len + sha1_len;
 }
 /* localdecomp:end func_L39_004EC1B8 */
 
@@ -38,33 +40,35 @@ extern u8 D_L39_0046D3C0[];
 extern u8 D_L39_0046D3F0[];
 
 /* OpenSSL's ssl3_handshake_mac */
-s32 func_L39_004EC250(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
-    u8 *s = (u8 *)a0;
-    u8 *sender = (u8 *)a2;
-    u8 *p = (u8 *)a4;
-    u8 md_buf[32];
-    u32 i;
-    u32 ret;
-    s32 n, npad;
+/* ssl3_handshake_mac: Finish a copy of digest using the optional label of label_len bytes and
+ * the session secret of ssl. Return bytes written to out or zero. */
+s32 func_L39_004EC250(s32 ssl, s32 digest, s32 label, s32 label_len, s32 out) {
+    u8 *connection = (u8 *)ssl;
+    u8 *sender = (u8 *)label;
+    u8 *cursor = (u8 *)out;
+    u8 inner[32];
+    u32 inner_len;
+    u32 length;
+    s32 size, pad_len;
 
-    if (func_L39_00505120(*(void **)(s + 0x128), (void *)a1) == 0) {
+    if (func_L39_00505120(*(void **)(connection + 0x128), (void *)digest) == 0) {
         return 0;
     }
-    n = func_L39_004DE8E8(*(void **)(s + 0x128));
-    npad = (48 / n) * n;
+    size = func_L39_004DE8E8(*(void **)(connection + 0x128));
+    pad_len = (48 / size) * size;
     if (sender != 0) {
-        func_L39_004DD778(*(void **)(s + 0x128), sender, a3);
+        func_L39_004DD778(*(void **)(connection + 0x128), sender, label_len);
     }
-    func_L39_004DD778(*(void **)(s + 0x128), *(u8 **)(s + 0xB0) + 0x14, *(s32 *)(*(u8 **)(s + 0xB0) + 0x10));
-    func_L39_004DD778(*(void **)(s + 0x128), D_L39_0046D3C0, npad);
-    func_L39_004DD7A8(*(void **)(s + 0x128), md_buf, &i);
+    func_L39_004DD778(*(void **)(connection + 0x128), *(u8 **)(connection + 0xB0) + 0x14, *(s32 *)(*(u8 **)(connection + 0xB0) + 0x10));
+    func_L39_004DD778(*(void **)(connection + 0x128), D_L39_0046D3C0, pad_len);
+    func_L39_004DD7A8(*(void **)(connection + 0x128), inner, &inner_len);
 
-    func_L39_004DD690(*(void **)(s + 0x128), func_L39_00505050(*(void **)(s + 0x128)));
-    func_L39_004DD778(*(void **)(s + 0x128), *(u8 **)(s + 0xB0) + 0x14, *(s32 *)(*(u8 **)(s + 0xB0) + 0x10));
-    func_L39_004DD778(*(void **)(s + 0x128), D_L39_0046D3F0, npad);
-    func_L39_004DD778(*(void **)(s + 0x128), md_buf, i);
-    func_L39_004DD7A8(*(void **)(s + 0x128), p, &ret);
-    return ret;
+    func_L39_004DD690(*(void **)(connection + 0x128), func_L39_00505050(*(void **)(connection + 0x128)));
+    func_L39_004DD778(*(void **)(connection + 0x128), *(u8 **)(connection + 0xB0) + 0x14, *(s32 *)(*(u8 **)(connection + 0xB0) + 0x10));
+    func_L39_004DD778(*(void **)(connection + 0x128), D_L39_0046D3F0, pad_len);
+    func_L39_004DD778(*(void **)(connection + 0x128), inner, inner_len);
+    func_L39_004DD7A8(*(void **)(connection + 0x128), cursor, &length);
+    return length;
 }
 /* localdecomp:end func_L39_004EC250 */
 
@@ -84,52 +88,55 @@ typedef struct Rec_004EC378 {
 } Rec_004EC378;
 
 /* OpenSSL's ssl3_mac */
+/* ssl3_mac: Write the SSL 3 MAC of the current record to md and advance its sequence number.
+ * Select the write side for send. Return the digest length. */
 s32 func_L39_004EC378(u8 *ssl, u8 *md, s32 send) {
-    Rec_004EC378 *rec;
-    u8 *mac_sec, *seq;
+    Rec_004EC378 *record;
+    u8 *secret, *sequence;
     void *ctx;
-    u8 *p, rec_char;
+    u8 *cursor, record_type;
     u32 md_size;
-    s32 npad, i;
+    s32 pad_len, i;
 
     if (send) {
-        rec = (Rec_004EC378 *)(*(u8 **)(ssl + 0x54) + 0xCC);
-        mac_sec = *(u8 **)(ssl + 0x54) + 0x30;
-        seq = *(u8 **)(ssl + 0x54) + 0x28;
+        record = (Rec_004EC378 *)(*(u8 **)(ssl + 0x54) + 0xCC);
+        secret = *(u8 **)(ssl + 0x54) + 0x30;
+        sequence = *(u8 **)(ssl + 0x54) + 0x28;
         ctx = *(void **)(ssl + 0x78);
         md_size = *(u32 *)(ssl + 0x74);
     } else {
-        rec = (Rec_004EC378 *)(*(u8 **)(ssl + 0x54) + 0xB4);
-        mac_sec = *(u8 **)(ssl + 0x54) + 0x14;
-        seq = *(u8 **)(ssl + 0x54) + 0xC;
+        record = (Rec_004EC378 *)(*(u8 **)(ssl + 0x54) + 0xB4);
+        secret = *(u8 **)(ssl + 0x54) + 0x14;
+        sequence = *(u8 **)(ssl + 0x54) + 0xC;
         ctx = *(void **)(ssl + 0x6C);
         md_size = *(u32 *)(ssl + 0x68);
     }
 
-    npad = (48 / md_size) * md_size;
+    pad_len = (48 / md_size) * md_size;
 
     func_L39_004DD690(ctx, 0);
-    func_L39_004DD778(ctx, mac_sec, md_size);
-    func_L39_004DD778(ctx, D_L39_0046D3C0, npad);
-    func_L39_004DD778(ctx, seq, 8);
-    rec_char = rec->type;
-    func_L39_004DD778(ctx, &rec_char, 1);
-    p = md;
-    *p++ = rec->length >> 8;
-    *p++ = rec->length;
+    func_L39_004DD778(ctx, secret, md_size);
+    func_L39_004DD778(ctx, D_L39_0046D3C0, pad_len);
+    func_L39_004DD778(ctx, sequence, 8);
+    record_type = record->type;
+    func_L39_004DD778(ctx, &record_type, 1);
+    cursor = md;
+    *cursor++ = record->length >> 8;
+    *cursor++ = record->length;
     func_L39_004DD778(ctx, md, 2);
-    func_L39_004DD778(ctx, rec->input, rec->length);
+    func_L39_004DD778(ctx, record->input, record->length);
     func_L39_004DD7A8(ctx, md, 0);
 
     func_L39_004DD690(ctx, 0);
-    func_L39_004DD778(ctx, mac_sec, md_size);
-    func_L39_004DD778(ctx, D_L39_0046D3F0, npad);
+    func_L39_004DD778(ctx, secret, md_size);
+    func_L39_004DD778(ctx, D_L39_0046D3F0, pad_len);
     func_L39_004DD778(ctx, md, md_size);
     func_L39_004DD7A8(ctx, md, &md_size);
 
+    /* Increment the big-endian sequence number with carry. */
     for (i = 7; i >= 0; i--) {
-        ++seq[i];
-        if (seq[i] != 0) {
+        ++sequence[i];
+        if (sequence[i] != 0) {
             break;
         }
     }
@@ -144,37 +151,41 @@ extern void func_L39_004DD778(void *, void *, s32);
 extern void func_L39_004DD7A8(void *, void *, u32 *);
 extern char *D_L39_0046D420[];
 
-s32 func_L39_004EC548(u8 *s, u8 *out, u8 *p, s32 len) {
-    u8 buf[32];
-    u32 n;
+/* ssl3_generate_master_secret: Combine len bytes of premaster with the randoms of ssl in three
+ * digest rounds. Return bytes written to out or zero on failure. */
+s32 func_L39_004EC548(u8 *ssl, u8 *out, u8 *premaster, s32 len) {
+    u8 hash[32];
+    u32 length;
     s32 i;
-    s32 ret;
+    s32 written;
 
-    ret = 0;
+    written = 0;
     for (i = 0; i < 3; i++) {
-        if (func_L39_004DD690(*(void **)(s + 0x128), *(void **)(*(u8 **)(s + 0xDC) + 0x108)) == 0) {
+        if (func_L39_004DD690(*(void **)(ssl + 0x128), *(void **)(*(u8 **)(ssl + 0xDC) + 0x108)) == 0) {
             return 0;
         }
-        func_L39_004DD778(*(void **)(s + 0x128), D_L39_0046D420[i], func_120884(D_L39_0046D420[i]));
-        func_L39_004DD778(*(void **)(s + 0x128), p, len);
-        func_L39_004DD778(*(void **)(s + 0x128), *(u8 **)(s + 0x54) + 0x64, 0x20);
-        func_L39_004DD778(*(void **)(s + 0x128), *(u8 **)(s + 0x54) + 0x44, 0x20);
-        func_L39_004DD7A8(*(void **)(s + 0x128), buf, &n);
-        if (func_L39_004DD690(*(void **)(s + 0x128), *(void **)(*(u8 **)(s + 0xDC) + 0x104)) == 0) {
+        func_L39_004DD778(*(void **)(ssl + 0x128), D_L39_0046D420[i], func_120884(D_L39_0046D420[i]));
+        func_L39_004DD778(*(void **)(ssl + 0x128), premaster, len);
+        func_L39_004DD778(*(void **)(ssl + 0x128), *(u8 **)(ssl + 0x54) + 0x64, 0x20);
+        func_L39_004DD778(*(void **)(ssl + 0x128), *(u8 **)(ssl + 0x54) + 0x44, 0x20);
+        func_L39_004DD7A8(*(void **)(ssl + 0x128), hash, &length);
+        if (func_L39_004DD690(*(void **)(ssl + 0x128), *(void **)(*(u8 **)(ssl + 0xDC) + 0x104)) == 0) {
             return 0;
         }
-        func_L39_004DD778(*(void **)(s + 0x128), p, len);
-        func_L39_004DD778(*(void **)(s + 0x128), buf, n);
-        func_L39_004DD7A8(*(void **)(s + 0x128), out, &n);
-        out += n;
-        ret += n;
+        func_L39_004DD778(*(void **)(ssl + 0x128), premaster, len);
+        func_L39_004DD778(*(void **)(ssl + 0x128), hash, length);
+        func_L39_004DD7A8(*(void **)(ssl + 0x128), out, &length);
+        out += length;
+        written += length;
     }
-    return ret;
+    return written;
 }
 /* localdecomp:end func_L39_004EC548 */
 
 /* localdecomp:start func_L39_004EC6A8 */
 /* OpenSSL's ssl3_alert_code (s3_lib.c): an SSL_AD_* alert to its SSL3_AD_* code */
+/* ssl3_alert_code: Return the SSL 3 wire alert corresponding to code, folding newer errors into
+ * supported alerts. Return -1 for an unsupported code. */
 s32 func_L39_004EC6A8(s32 code) {
     switch (code) {
     case 0: return 0;

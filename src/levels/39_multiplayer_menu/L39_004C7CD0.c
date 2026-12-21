@@ -25,7 +25,7 @@ typedef struct {
     s32 ctype_num;
     u8 ctype[8];
     void *ca_names;
-} S3_004C7CD0;
+} Ssl3GetCertificateRequestView_004C7CD0;
 
 typedef struct {
     s32 length;
@@ -37,7 +37,7 @@ typedef struct {
     u8 pad4[0x38];
     BUF_004C7CD0 *init_buf;
     u8 pad40[0x14];
-    S3_004C7CD0 *s3;
+    Ssl3GetCertificateRequestView_004C7CD0 *s3;
     u8 pad58[0x100 - 0x58];
     unsigned long options;
     u8 pad108[0x120 - 0x108];
@@ -49,7 +49,9 @@ extern void *func_L39_004BBEB8(void *, u8 **, long);
 extern void func_L39_004BBE28(void *);
 extern void func_L39_004DE0C8(void);
 
-s32 func_L39_004C7CD0(SSL_004C7CD0 *s) {
+/* ssl3_get_certificate_request: Read the optional certificate request on ssl and build its list
+ * of CA names. Return 1 on success or a handshake status. */
+s32 func_L39_004C7CD0(SSL_004C7CD0 *ssl) {
     s32 ok;
     s32 ret;
     unsigned long n, nc, l;
@@ -61,37 +63,37 @@ s32 func_L39_004C7CD0(SSL_004C7CD0 *s) {
     ret = 0;
     ca_sk = 0;
     l = 0x19000;
-    if (s->max_cert_list) {
-        l = s->max_cert_list;
+    if (ssl->max_cert_list) {
+        l = ssl->max_cert_list;
     }
-    n = func_L39_004EB540(s, 0x1150, 0x1151, -1, l, &ok);
+    n = func_L39_004EB540(ssl, 0x1150, 0x1151, -1, l, &ok);
     if (!ok) {
         return (s32)n;
     }
 
-    s->s3->cert_req = 0;
+    ssl->s3->cert_req = 0;
 
-    if (s->s3->message_type == 0xE) {
-        s->s3->reuse_message = 1;
+    if (ssl->s3->message_type == 0xE) {
+        ssl->s3->reuse_message = 1;
         return 1;
     }
 
-    if (s->s3->message_type != 0xD) {
-        func_L39_004C9F50(s, 2, 10);
+    if (ssl->s3->message_type != 0xD) {
+        func_L39_004C9F50(ssl, 2, 10);
         func_L39_004BC6C8(20, 135, 262, 0, 0);
         goto err;
     }
 
-    if (s->version > 0x300) {
-        l = s->s3->new_cipher->algorithms;
+    if (ssl->version > 0x300) {
+        l = ssl->s3->new_cipher->algorithms;
         if (l & 0x100) {
-            func_L39_004C9F50(s, 2, 10);
+            func_L39_004C9F50(ssl, 2, 10);
             func_L39_004BC6C8(20, 135, 232, 0, 0);
             goto err;
         }
     }
 
-    d = p = s->init_buf->data;
+    d = p = ssl->init_buf->data;
 
     if ((ca_sk = func_L39_004CC228((s32)func_L39_004C8068)) == 0) {
         func_L39_004BC6C8(20, 135, 33, 0, 0);
@@ -103,7 +105,7 @@ s32 func_L39_004C7CD0(SSL_004C7CD0 *s) {
         ctype_num = 7;
     }
     for (i = 0; i < ctype_num; i++) {
-        s->s3->ctype[i] = p[i];
+        ssl->s3->ctype[i] = p[i];
     }
     p += ctype_num;
 
@@ -111,7 +113,7 @@ s32 func_L39_004C7CD0(SSL_004C7CD0 *s) {
     p += 2;
 
     if ((llen + ctype_num + 2 + 1) != n) {
-        func_L39_004C9F50(s, 2, 50);
+        func_L39_004C9F50(ssl, 2, 50);
         func_L39_004BC6C8(20, 135, 159, 0, 0);
         goto err;
     }
@@ -120,10 +122,10 @@ s32 func_L39_004C7CD0(SSL_004C7CD0 *s) {
         l = (((u32)p[0]) << 8) | ((u32)p[1]);
         p += 2;
         if ((l + nc + 2) > llen) {
-            if (s->options & 0x20000000) {
+            if (ssl->options & 0x20000000) {
                 goto cont;
             }
-            func_L39_004C9F50(s, 2, 50);
+            func_L39_004C9F50(ssl, 2, 50);
             func_L39_004BC6C8(20, 135, 132, 0, 0);
             goto err;
         }
@@ -131,17 +133,17 @@ s32 func_L39_004C7CD0(SSL_004C7CD0 *s) {
         q = p;
 
         if ((xn = func_L39_004BBEB8(0, &q, l)) == 0) {
-            if (s->options & 0x20000000) {
+            if (ssl->options & 0x20000000) {
                 goto cont;
             } else {
-                func_L39_004C9F50(s, 2, 50);
+                func_L39_004C9F50(ssl, 2, 50);
                 func_L39_004BC6C8(20, 135, 0x80D, 0, 0);
                 goto err;
             }
         }
 
         if (q != (p + l)) {
-            func_L39_004C9F50(s, 2, 50);
+            func_L39_004C9F50(ssl, 2, 50);
             func_L39_004BC6C8(20, 135, 131, 0, 0);
             goto err;
         }
@@ -159,12 +161,12 @@ cont:
         func_L39_004DE0C8();
     }
 
-    s->s3->cert_req = 1;
-    s->s3->ctype_num = ctype_num;
-    if (s->s3->ca_names != 0) {
-        func_L39_004CC510(s->s3->ca_names, func_L39_004BBE28);
+    ssl->s3->cert_req = 1;
+    ssl->s3->ctype_num = ctype_num;
+    if (ssl->s3->ca_names != 0) {
+        func_L39_004CC510(ssl->s3->ca_names, func_L39_004BBE28);
     }
-    s->s3->ca_names = ca_sk;
+    ssl->s3->ca_names = ca_sk;
     ca_sk = 0;
 
     ret = 1;

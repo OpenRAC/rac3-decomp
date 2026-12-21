@@ -8,6 +8,8 @@ typedef struct S_00518020 {
     u8 flags;
 } S_00518020;
 
+/* ber_node_write_header: Writes the BER header of a node: the tag byte (class bits plus the tag, with the long form of 0x1F and one to three 7 bit groups for tags of 0x1F and more) and the length (the short form, the long form 0x81 to 0x84, or the single byte 0x80 for indefinite length). Returns the header size.
+ * Parameters: buf the output, s the node (value, tag at +0x10, flags at +0x14). */
 s32 func_L39_00518020(u8 *buf, S_00518020 *s) {
     u32 tag = s->tag;
     u8 cls = s->flags & 0xE0;

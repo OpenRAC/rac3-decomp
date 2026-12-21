@@ -18,8 +18,11 @@ extern void func_L39_004FA4E8(void *);
 extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 extern unsigned long D_L39_0046F218[];
 
-s32 func_L39_00509EA0(s32 arg0, s32 arg1, s32 arg2, s32 type) {
-    ASN1_STRING_00509EA0 **a = (ASN1_STRING_00509EA0 **)arg0;
+/* d2i_ASN1_type_bytes: Decodes a DER string of any type allowed by the mask type (the table D_L39_0046F218 maps each tag to the allowed types): reads the header, checks the tag and the length, and copies the content into an ASN1_STRING with a terminating zero. A BIT STRING (tag 3) is handed to the BIT STRING decoder.
+ * Parameters: arg0 an optional in/out string, arg1 the in/out read pointer, arg2 the bytes available, type the allowed type mask.
+ * Returns the string, or 0 on error (reasons 0x65 bad header, 0x87 bad tag, 0x96 wrong type, 0x21 out of memory). */
+s32 func_L39_00509EA0(s32 out_str, s32 arg1, s32 arg2, s32 type) {
+    ASN1_STRING_00509EA0 **a = (ASN1_STRING_00509EA0 **)out_str;
     u8 **pp = (u8 **)arg1;
     long length = arg2;
     ASN1_STRING_00509EA0 *ret = 0;
@@ -105,20 +108,22 @@ typedef struct {
     u8 *data;
 } S_0050A098;
 
-s32 func_L39_0050A098(S_0050A098 *a, u8 **pp, s32 tag, s32 xclass) {
-    s32 ret, r, constructed;
+/* i2d_ASN1_bytes: Encodes an ASN1_STRING as DER with the given tag and class: header, then the raw bytes (a BIT STRING goes through its own encoder).
+ * Parameters: a the string, pp the in/out write pointer (0 to only measure), tag, xclass. Returns the encoded length. */
+s32 func_L39_0050A098(S_0050A098 *str, u8 **pp, s32 tag, s32 xclass) {
+    s32 content_len, total_len, constructed;
     u8 *p;
 
-    if (a == 0) {
+    if (str == 0) {
         return 0;
     }
     if (tag == 3) {
-        return func_L39_004F8A78(a, pp);
+        return func_L39_004F8A78(str, pp);
     }
-    ret = a->length;
-    r = func_L39_004FA1A0(0, ret, tag);
+    content_len = str->length;
+    total_len = func_L39_004FA1A0(0, content_len, tag);
     if (pp == 0) {
-        return r;
+        return total_len;
     }
     p = *pp;
     if (tag == 16 || tag == 17) {
@@ -126,11 +131,11 @@ s32 func_L39_0050A098(S_0050A098 *a, u8 **pp, s32 tag, s32 xclass) {
     } else {
         constructed = 0;
     }
-    func_L39_004F9FF8(&p, constructed, ret, tag, xclass);
-    func_0011D380(p, a->data, a->length);
-    p += a->length;
+    func_L39_004F9FF8(&p, constructed, content_len, tag, xclass);
+    func_0011D380(p, str->data, str->length);
+    p += str->length;
     *pp = p;
-    return r;
+    return total_len;
 }
 /* localdecomp:end func_L39_0050A098 */
 
@@ -165,6 +170,9 @@ extern void func_L39_004FA4E8(void *);
 extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 extern s32 func_L39_0050A3C8(void *, void *);
 
+/* d2i_ASN1_bytes: Decodes a DER string with an explicit tag, either as one primitive piece or as a constructed (or indefinite length) string whose pieces are joined by asn1_collate_primitive.
+ * Parameters: a an optional in/out string, pp the in/out read pointer, length the bytes available, tag the expected tag, xclass the expected class.
+ * Returns the string, or 0 on error. */
 s32 func_L39_0050A178(s32 arg0, s32 arg1, s32 arg2, s32 Ptag, s32 Pclass) {
     ASN1_STRING_0050A178 **a = (ASN1_STRING_0050A178 **)arg0;
     u8 **pp = (u8 **)arg1;
@@ -288,6 +296,9 @@ extern void func_L39_004BEF28(void *);
 extern void func_L39_004FA4E8(void *);
 extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
+/* asn1_collate_primitive: Joins the pieces of a constructed string into one buffer: it reads each primitive piece, checks its tag, and appends its content, growing the buffer as needed; the nested and indefinite length forms are followed.
+ * Parameters: a the in/out string, pp the in/out read pointer, length the bytes available, tag the piece tag, xclass its class.
+ * Returns 1 on success, 0 on error. */
 s32 func_L39_0050A3C8(void *arg0, void *arg1) {
     ASN1_STRING_0050A3C8 *a = arg0;
     ASN1_CTX_0050A3C8 *c = arg1;

@@ -8,10 +8,12 @@ extern void func_L39_004BC6C8(int, int, int, int, int);
 extern void func_L39_004FB668(void *);
 extern void func_L39_004BEF28(void *);
 
-void func_L39_004FB620(void *a) {
-    if (a != 0) {
-        func_L39_004FB668(a);
-        func_L39_004BEF28(a);
+/* ASN1_TYPE_free: Frees an ASN1_TYPE: its content (func_L39_004FB668), then the object. A null pointer is ignored.
+ * Parameter a is the value. */
+void func_L39_004FB620(void *atype) {
+    if (atype != 0) {
+        func_L39_004FB668(atype);
+        func_L39_004BEF28(atype);
     }
 }
 /* localdecomp:end func_L39_004FB620 */

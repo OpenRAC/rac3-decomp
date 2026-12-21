@@ -1,64 +1,70 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_006A04F8 */
-void func_L39_006A04F8(u8 *o, s32 a1, s32 a2, s32 a3, u8 a4, s32 a5, s32 a6, s32 a7, u8 s0, u8 s1, u8 s2, u8 s3, u8 s4)
+/* mp_match_rules_load: (screen, mode, minutes, killLimit, nodes, captures, style, weapons,
+ * ruleFour, ruleTwo, ruleThree, ruleSix, teams) Store the rule values and borrow the weapon
+ * flags for display. */
+void func_L39_006A04F8(u8 *screen, s32 mode, s32 minutes, s32 killLimit, u8 nodes, s32 captures, s32 style, s32 weapons, u8 ruleFour, u8 ruleTwo, u8 ruleThree, u8 ruleSix, u8 teams)
 {
-    *(u8 *)(o + 0x2C4) = s4;
-    *(s32 *)(o + 0x2A8) = a2;
-    *(s32 *)(o + 0x2AC) = a7;
-    *(s32 *)(o + 0x2B0) = a1;
-    *(u8 *)(o + 0x2B4) = a4;
-    *(s32 *)(o + 0x2B8) = a3;
-    *(s32 *)(o + 0x2BC) = a5;
-    *(s32 *)(o + 0x2C0) = a6;
-    *(u8 *)(o + 0x2C7) = s0;
-    *(u8 *)(o + 0x2C5) = s1;
-    *(u8 *)(o + 0x2C6) = s2;
-    *(u8 *)(o + 0x2C8) = s3;
+    *(u8 *)(screen + 0x2C4) = teams;
+    *(s32 *)(screen + 0x2A8) = minutes;
+    *(s32 *)(screen + 0x2AC) = weapons;
+    *(s32 *)(screen + 0x2B0) = mode;
+    *(u8 *)(screen + 0x2B4) = nodes;
+    *(s32 *)(screen + 0x2B8) = killLimit;
+    *(s32 *)(screen + 0x2BC) = captures;
+    *(s32 *)(screen + 0x2C0) = style;
+    *(u8 *)(screen + 0x2C7) = ruleFour;
+    *(u8 *)(screen + 0x2C5) = ruleTwo;
+    *(u8 *)(screen + 0x2C6) = ruleThree;
+    *(u8 *)(screen + 0x2C8) = ruleSix;
 }
 /* localdecomp:end func_L39_006A04F8 */
 
 /* localdecomp:start func_L39_006A0540 */
-typedef struct S_006A0540 {
-    s32 f0;
-    u8 f4;
-    u8 f5;
-    u8 f6;
-    u8 f7[0x11];
-} S_006A0540;
+typedef struct MatchRulesHeaderData {
+    s32 header;
+    u8 localIndex;
+    u8 flags;
+    u8 state;
+    u8 payload[0x11];
+} MatchRulesHeaderData;
 
-typedef struct G_006A0540 {
-    s32 f0;
-    s32 f4;
+typedef struct MatchRulesNetworkData {
+    s32 network;
+    s32 connection;
     u8 pad8[0x160];
-    u8 f168;
+    u8 isHost;
     u8 pad169[0x4DB];
-    s32 f644[8];
-} G_006A0540;
+    s32 destinations[8];
+} MatchRulesNetworkData;
 
-extern G_006A0540 D_001A5CD0;
+extern MatchRulesNetworkData D_001A5CD0;
 extern s32 D_L39_00241640;
 __asm__(".extern D_L39_00241640, 16");
 extern s32 D_L39_00240640;
 __asm__(".extern D_L39_00240640, 16");
 extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
 
+/* mp_match_rules_send_slot_notices: As host, send the seven pending slot notifications on
+ * channel 17. Mark each sent destination free with -1. */
 void func_L39_006A0540(void) {
-    S_006A0540 s;
+    MatchRulesHeaderData update;
     s32 i;
 
     if (D_L39_00241640 != 0) {
-        if (D_001A5CD0.f168 != 0) {
+        if (D_001A5CD0.isHost != 0) {
             for (i = 0; i < 7; i++) {
-                s32 *p = &D_001A5CD0.f644[i];
+                s32 *destination = &D_001A5CD0.destinations[i];
 
-                if (*p != -1) {
-                    s.f6 = *(u8 *)(p + 8);
-                    s.f0 = 0;
-                    s.f5 = 0;
-                    s.f4 = 0;
-                    func_0014AD08(0x50, D_001A5CD0.f4, *p, D_L39_00240640, 0x20, &s);
-                    *p = -1;
+                if (*destination != -1) {
+                    update.state = *(u8 *)(destination + 8);
+                    update.header = 0;
+                    update.flags = 0;
+                    update.localIndex = 0;
+                    /* Send the 32-byte slot update reliably to one client. */
+                    func_0014AD08(0x50, D_001A5CD0.connection, *destination, D_L39_00240640, 0x20, &update);
+                    *destination = -1;
                 }
             }
         }

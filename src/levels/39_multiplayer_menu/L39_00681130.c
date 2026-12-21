@@ -13,16 +13,32 @@ s32 func_L01_005170B8(s32, s32);
 extern s32 func_L01_00516AA0(s32, s32, s32);
 
 /* localdecomp:start func_L39_00681130 */
+/*
+ * Class method of the image widget class (vtable D_L39_0047B990: two sprite elements at +0x64
+ * and +0x68 that take turns, a colour at +0x80, the image index at +0x7C): forgets both sprite
+ * elements (ids -1) and releases the image buffer (func_L39_00681330).
+ */
 void func_L39_00681330(void *);
 
-void func_L39_00681130(void *arg0) {
-    *(s32 *)((u8 *)arg0 + 0x64) = -1;
-    *(s32 *)((u8 *)arg0 + 0x68) = -1;
-    func_L39_00681330(arg0);
+void func_L39_00681130(void *self) {
+    *(s32 *)((u8 *)self + 0x64) = -1;
+    *(s32 *)((u8 *)self + 0x68) = -1;
+    func_L39_00681330(self);
 }
 /* localdecomp:end func_L39_00681130 */
 
 /* localdecomp:start func_L39_00681158 */
+/*
+ * mp_image_widget_load: Gives the image widget a texture buffer and loads its image. There are
+ * two buffers in the arena (D_001DBE00 and D_L39_00247514, set up by func_L39_006813F8), each
+ * used by one widget at a time (D_001DBE08 and the entry after D_L39_00247514 record the
+ * owners). A widget whose flag +0x6C is set tries to take both (it fades between the two
+ * sprites) and drops the flag when it cannot; otherwise it takes whichever is free. It unpacks
+ * the image from the image bank (func_003B4528, base D_001F0A00 +0x4954) into the buffer,
+ * attaches it to the sprite element and selects the image (the index +0x7C plus 1,
+ * gui_element_set_sprite). Does nothing if it already holds a buffer (+0x70 not negative) or
+ * the active sprite does not exist.
+ */
 __asm__(".extern D_L39_00247514, 16");
 struct S_006814B0;
 extern s32 *func_003B42F8(s32);
@@ -48,49 +64,55 @@ extern s32 D_001DBE00_sda;
 extern s32 D_L39_00247514;
 extern S_00681158 D_001F0A00;
 
-void func_L39_00681158(struct S_006814B0 *arg0) {
-    O_00681158 *p = (O_00681158 *)arg0;
-    s32 *bufs;
+void func_L39_00681158(struct S_006814B0 *widget) {
+    O_00681158 *self = (O_00681158 *)widget;
+    s32 *buffers;
 
-    if (p->f70 >= 0) {
+    if (self->f70 >= 0) {
         return;
     }
-    if (p->ids[p->f74] < 0) {
+    if (self->ids[self->f74] < 0) {
         return;
     }
-    if (p->f6C) {
+    if (self->f6C) {
         if (D_001DBE08_sda[0] == 0 && ((void **)&D_L39_00247514)[2] == 0) {
-            D_001DBE08_sda[0] = (s32)p;
-            ((void **)&D_L39_00247514)[2] = p;
+            D_001DBE08_sda[0] = (s32)self;
+            ((void **)&D_L39_00247514)[2] = self;
             func_003B4528((void *)func_003B42F8(0), D_001DBE00_sda, 0, D_001F0A00.f4954, (s32)D_001F0A00.f4958);
             func_003B4528((void *)func_003B42F8(1), D_L39_00247514, 0, D_001F0A00.f4954, (s32)D_001F0A00.f4958);
-            func_003E8710(p->ids[0], (s32)func_003B42F8(0));
-            func_003E8710(p->ids[1], (s32)func_003B42F8(1));
-            func_L01_00517190(p->ids[p->f74], p->f7C + 1);
-            p->f70 = 0;
+            func_003E8710(self->ids[0], (s32)func_003B42F8(0));
+            func_003E8710(self->ids[1], (s32)func_003B42F8(1));
+            func_L01_00517190(self->ids[self->f74], self->f7C + 1);
+            self->f70 = 0;
         } else {
-            p->f6C = 0;
+            self->f6C = 0;
         }
-        if (p->f6C) {
+        if (self->f6C) {
             return;
         }
     }
     if (D_001DBE08_sda[0] == 0) {
-        p->f70 = 0;
+        self->f70 = 0;
     } else if (((void **)&D_L39_00247514)[2] == 0) {
-        p->f70 = 1;
+        self->f70 = 1;
     }
-    if (p->f70 >= 0) {
-        bufs = &D_001DBE00_sda;
-        D_001DBE08_sda[p->f70] = (s32)p;
-        func_003B4528((void *)func_003B42F8(p->f70), bufs[p->f70], 0, D_001F0A00.f4954, (s32)D_001F0A00.f4958);
-        func_003E8710(p->ids[0], (s32)func_003B42F8(p->f70));
-        func_L01_00517190(p->ids[0], p->f7C + 1);
+    if (self->f70 >= 0) {
+        buffers = &D_001DBE00_sda;
+        D_001DBE08_sda[self->f70] = (s32)self;
+        func_003B4528((void *)func_003B42F8(self->f70), buffers[self->f70], 0, D_001F0A00.f4954, (s32)D_001F0A00.f4958);
+        func_003E8710(self->ids[0], (s32)func_003B42F8(self->f70));
+        func_L01_00517190(self->ids[0], self->f7C + 1);
     }
 }
 /* localdecomp:end func_L39_00681158 */
 
 /* localdecomp:start func_L39_00681330 */
+/*
+ * mp_image_widget_release: Gives the image widget's texture buffers back: calls the buffers'
+ * class method at +0x4 of their vtable on each one it holds (both for the fading widget, else
+ * the one at +0x70), clears the owner records and sets +0x70 to -1. Does nothing when it holds
+ * none. The long comment in the source records the match work.
+ */
 /* LOG func_L39_00681330 (best: 4 diff, branch 1 only: retail order is sw gp; sw 751c; b; li in delay slot,
    mine has sw gp in the delay slot and li before b; the else branch and both vtable calls match).
    - vt temp (vt = o->vtbl; vt->fn(o)) fixes lw v1,4(v0) before move a0,v0 in all three calls
@@ -112,37 +134,44 @@ typedef struct S_00681330 {
 extern s32 *func_003B42F8(s32);
 extern s32 D_001DBE08_sda[2];
 extern s32 D_L39_00247514;
-void func_L39_00681330(void *arg0) {
+void func_L39_00681330(void *self) {
     s32 (*fn)(void *);
-    S_00681330 *o;
-    V_00681330 *vt;
-    s32 *tbl;
-    if (*(s32 *)((u8 *)arg0 + 0x70) >= 0) {
-        if (*(u8 *)((u8 *)arg0 + 0x6C) != 0) {
-            o = (S_00681330 *)func_003B42F8(0);
-            vt = o->vtbl;
-            vt->fn(o);
-            o = (S_00681330 *)func_003B42F8(1);
-            vt = o->vtbl;
-            fn = vt->fn;
-            fn(o);
+    S_00681330 *buffer;
+    V_00681330 *buffer_class;
+    s32 *owners;
+    if (*(s32 *)((u8 *)self + 0x70) >= 0) {
+        if (*(u8 *)((u8 *)self + 0x6C) != 0) {
+            buffer = (S_00681330 *)func_003B42F8(0);
+            buffer_class = buffer->vtbl;
+            buffer_class->fn(buffer);
+            buffer = (S_00681330 *)func_003B42F8(1);
+            buffer_class = buffer->vtbl;
+            fn = buffer_class->fn;
+            fn(buffer);
             D_001DBE08_sda[0] = 0;
             ((s32 *)&D_L39_00247514)[2] = 0;
-            *(s32 *)((u8 *)arg0 + 0x70) = -1;
+            *(s32 *)((u8 *)self + 0x70) = -1;
         } else {
-            o = (S_00681330 *)func_003B42F8(*(s32 *)((u8 *)arg0 + 0x70));
-            tbl = D_001DBE08_sda;
-            vt = o->vtbl;
-            fn = vt->fn;
-            fn(o);
-            tbl[*(s32 *)((u8 *)arg0 + 0x70)] = 0;
-            *(s32 *)((u8 *)arg0 + 0x70) = -1;
+            buffer = (S_00681330 *)func_003B42F8(*(s32 *)((u8 *)self + 0x70));
+            owners = D_001DBE08_sda;
+            buffer_class = buffer->vtbl;
+            fn = buffer_class->fn;
+            fn(buffer);
+            owners[*(s32 *)((u8 *)self + 0x70)] = 0;
+            *(s32 *)((u8 *)self + 0x70) = -1;
         }
     }
 }
 /* localdecomp:end func_L39_00681330 */
 
 /* localdecomp:start func_L39_006813F8 */
+/*
+ * mp_image_buffers_init: Sets up the arena for the image widgets: runs func_003A92F0(1) and
+ * func_00139E08(0), counts a frame (D_L39_0024B9C8), places the two 0x40000-byte texture
+ * buffers D_001DBE00 and D_L39_00247514 in the arena at D_L39_0025F680[3] + 0x80000 and the
+ * third area D_001DBE10 at D_L39_0025F680[4] + 0x80000, sets D_L39_0024CAD8 to 0x80000 and
+ * calls func_003A9108.
+ */
 __asm__(".extern D_L39_0024B9C8, 16");
 __asm__(".extern D_L39_00247514, 16");
 __asm__(".extern D_L39_0024CAD8, 16");
@@ -169,6 +198,10 @@ void func_L39_006813F8(void) {
 /* localdecomp:end func_L39_006813F8 */
 
 /* localdecomp:start func_L39_00681470 */
+/*
+ * mp_image_buffers_free: Undoes mp_image_buffers_init (func_L39_006813F8): clears D_001DBE00,
+ * D_L39_00247514 and D_001DBE10 and runs func_003A92F0(1), func_L39_005FCC58 and func_003A9108.
+ */
 extern s32 D_001DBE00_sda;
 extern s32 D_001DBE10_sda;
 extern s32 D_L39_00247514 __attribute__((section(".data")));
@@ -187,6 +220,14 @@ void func_L39_00681470(void) {
 /* localdecomp:end func_L39_00681470 */
 
 /* localdecomp:start func_L39_006814B0 */
+/*
+ * mp_image_widget_set_image: Class method of the image widget class (vtable D_L39_0047B990: two
+ * sprite elements at +0x64 and +0x68 that take turns, a colour at +0x80, the image index at
+ * +0x7C): selects image arg1. Returns 1 if it is already shown, 0 if the sprite elements are
+ * missing. Otherwise a fading widget (+0x6C set) swaps its active sprite (+0x74), both sprites
+ * get flag 0x8000 cleared or set by +0x6C, the buffer is loaded (func_L39_00681158) and the
+ * active sprite shows image arg1 + 1.
+ */
 typedef struct S_006814B0 {
     u8 pad[0x64];
     s32 ids[2];
@@ -202,8 +243,8 @@ extern s32 func_L01_00516AA0(s32, s32, s32);
 extern void func_L39_00681158(S_006814B0 *);
 extern s32 func_L01_00517190(s32, s32);
 
-s32 func_L39_006814B0(S_006814B0 *self, s32 arg1) {
-    if (self->f7C == arg1) {
+s32 func_L39_006814B0(S_006814B0 *self, s32 image) {
+    if (self->f7C == image) {
         return 1;
     }
     if (self->ids[0] == -1) {
@@ -212,7 +253,7 @@ s32 func_L39_006814B0(S_006814B0 *self, s32 arg1) {
     if (self->ids[1] == -1) {
         return 0;
     }
-    self->f7C = arg1;
+    self->f7C = image;
     if (self->f6C != 0) {
         if (self->f78 == 0) {
             self->f78 = 1;
@@ -231,23 +272,36 @@ s32 func_L39_006814B0(S_006814B0 *self, s32 arg1) {
 /* localdecomp:end func_L39_006814B0 */
 
 /* localdecomp:start func_L39_00681598 */
+/*
+ * Class method of the image widget class (vtable D_L39_0047B990: two sprite elements at +0x64
+ * and +0x68 that take turns, a colour at +0x80, the image index at +0x7C): sets the colour arg1
+ * (stored at +0x80) on the active sprite. Returns 0 without an element.
+ */
 s32 func_L01_005170B8(s32, s32);
 
-s32 func_L39_00681598(void *arg0, s32 arg1) {
-    s32 *p;
-    s32 *base;
+s32 func_L39_00681598(void *self, s32 colour) {
+    s32 *active;
+    s32 *elements;
 
-    base = (s32 *)((u8 *)arg0 + 0x64);
-    p = base + *(s32 *)((u8 *)arg0 + 0x74);
-    if (*p == -1) {
+    elements = (s32 *)((u8 *)self + 0x64);
+    active = elements + *(s32 *)((u8 *)self + 0x74);
+    if (*active == -1) {
         return 0;
     }
-    *(s32 *)((u8 *)arg0 + 0x80) = arg1;
-    return func_L01_005170B8(*p, arg1);
+    *(s32 *)((u8 *)self + 0x80) = colour;
+    return func_L01_005170B8(*active, colour);
 }
 /* localdecomp:end func_L39_00681598 */
 
 /* localdecomp:start func_L39_006815F0 */
+/*
+ * mp_image_widget_update: Per-frame update of the image widget class (vtable D_L39_0047B990).
+ * When the widget's state (+4) is 0 it hides both sprite elements; otherwise it shows them,
+ * places both at the widget's absolute position (class method +0x30) and sets their size from
+ * its scale (+0x58, +0x5C). Before that, when a swap is pending (+0x78, set by the set-image
+ * method) and the active sprite's buffer is ready, it gives the active sprite the colour at
+ * +0x80 and the other sprite the colour 0, which completes the swap.
+ */
 typedef struct S_006815F0 S_006815F0;
 typedef struct V_006815F0 {
     u8 pad[0x30];

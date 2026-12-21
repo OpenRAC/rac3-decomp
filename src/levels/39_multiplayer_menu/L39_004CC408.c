@@ -2,12 +2,13 @@
 
 /* localdecomp:start func_L39_004CC408 */
 s32 func_L39_004EEFF0(s32, s32);
-s32 func_L39_004CC408(s32 *arg0) {
-    s32 temp_a1;
+/* sk_pop: Remove and return the last item of stack or null if empty. */
+s32 func_L39_004CC408(s32 *stack) {
+    s32 count;
 
-    if ((arg0 == 0) || (temp_a1 = *arg0, (temp_a1 <= 0))) {
+    if ((stack == 0) || (count = *stack, (count <= 0))) {
         return 0;
     }
-    return func_L39_004EEFF0((s32) arg0, temp_a1 - 1);
+    return func_L39_004EEFF0((s32) stack, count - 1);
 }
 /* localdecomp:end func_L39_004CC408 */

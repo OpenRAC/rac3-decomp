@@ -4,19 +4,21 @@
 extern s32 func_L39_004F6060(void *, void *, s32);
 extern s32 func_L39_004F5EA0(void *, void *, void *);
 
-s32 func_L39_004F4C98(void *a0, void *a1, u32 *a2) {
-    u32 *buf;
-    s32 ret;
+/* param_size_create: Creates a 4-byte parameter holding a size. The value must be at most 0x400, otherwise 0x201 is returned.
+ * Parameters: key, ctx (pool context), size (pointer to the value). Returns 0 or an error code. */
+s32 func_L39_004F4C98(void *key, void *ctx, u32 *size) {
+    u32 *value;
+    s32 err;
 
-    if (*a2 > 0x400) {
+    if (*size > 0x400) {
         return 0x201;
     }
-    ret = func_L39_004F6060(a1, &buf, 4);
-    if (ret != 0) {
-        return ret;
+    err = func_L39_004F6060(ctx, &value, 4);
+    if (err != 0) {
+        return err;
     }
-    *buf = *a2;
-    return func_L39_004F5EA0(a1, a0, buf);
+    *value = *size;
+    return func_L39_004F5EA0(ctx, key, value);
 }
 /* localdecomp:end func_L39_004F4C98 */
 
@@ -31,21 +33,23 @@ typedef struct {
 extern s32 func_L39_004F6060(void *, void *, s32);
 extern s32 func_L39_004F5EA0(void *, void *, void *);
 
-s32 func_L39_004F4D20(void *a0, void *a1, S_004F4D20 *a2) {
-    S_004F4D20 *buf;
-    s32 ret;
+/* param_triple_create: Creates a 0x10-byte parameter of three numbers: the first must be at most 0x10, the second at most 0xFF and the third exactly 0x20, otherwise 0x21D is returned.
+ * Parameters: key, ctx (pool context), values. Returns 0 or an error code. */
+s32 func_L39_004F4D20(void *key, void *ctx, S_004F4D20 *values) {
+    S_004F4D20 *copy;
+    s32 err;
 
-    if (a2->f0 > 0x10 || a2->f4 > 0xFF || a2->f8 != 0x20) {
+    if (values->f0 > 0x10 || values->f4 > 0xFF || values->f8 != 0x20) {
         return 0x21D;
     }
-    ret = func_L39_004F6060(a1, &buf, 0x10);
-    if (ret != 0) {
-        return ret;
+    err = func_L39_004F6060(ctx, &copy, 0x10);
+    if (err != 0) {
+        return err;
     }
-    buf->f0 = a2->f0;
-    buf->f4 = a2->f4;
-    buf->f8 = a2->f8;
-    return func_L39_004F5EA0(a1, a0, buf);
+    copy->f0 = values->f0;
+    copy->f4 = values->f4;
+    copy->f8 = values->f8;
+    return func_L39_004F5EA0(ctx, key, copy);
 }
 /* localdecomp:end func_L39_004F4D20 */
 
@@ -55,18 +59,20 @@ LINKER_REMNANT("asm/levels", func_L39_004F4DD8);
 extern s32 func_L39_004F6060(void *, void *, s32);
 extern s32 func_L39_004F5EA0(void *, void *, void *);
 
-s32 func_L39_004F4DE0(void *a0, void *a1, s32 *a2) {
+/* param_length20_create: Creates an 8-byte parameter from a number that must be exactly 0x14 (20), otherwise 0x21D is returned.
+ * Parameters: key, ctx (pool context), value (pointer). Returns 0 or an error code. */
+s32 func_L39_004F4DE0(void *key, void *ctx, s32 *value) {
     s32 *buf;
-    s32 v = *a2;
-    s32 r;
-    if (v != 0x14) {
+    s32 length = *value;
+    s32 err;
+    if (length != 0x14) {
         return 0x21D;
     }
-    r = func_L39_004F6060(a1, &buf, 8);
-    if (r != 0) {
-        return r;
+    err = func_L39_004F6060(ctx, &buf, 8);
+    if (err != 0) {
+        return err;
     }
-    *buf = v;
-    return func_L39_004F5EA0(a1, a0, buf);
+    *buf = length;
+    return func_L39_004F5EA0(ctx, key, buf);
 }
 /* localdecomp:end func_L39_004F4DE0 */

@@ -11,7 +11,9 @@ typedef struct {
 
 extern s32 func_L39_00517780(void *, s32);
 
-s32 func_L39_005175B0(S_005175B0 *p, long *out) {
+/* ber_node_get_integer: Reads the value of an INTEGER node (up to 8 bytes, big endian, sign extended from the top bit) into *out. A node that is not an INTEGER gives 7, one longer than 8 bytes gives 9, and an empty one gives 0.
+ * Parameters: p the node, out receives the value. Returns 0 or an error. */
+s32 func_L39_005175B0(S_005175B0 *node, long *out) {
     u32 n;
     u8 *src;
     u32 c;
@@ -19,12 +21,12 @@ s32 func_L39_005175B0(S_005175B0 *p, long *out) {
     long v;
     s32 r;
 
-    r = func_L39_00517780(p, 2);
+    r = func_L39_00517780(node, 2);
     if (r != 0) {
         return r;
     }
-    i = (p->f16 >> 2) & 1;
-    n = (s32)p->f0;
+    i = (node->f16 >> 2) & 1;
+    n = (s32)node->f0;
     if (n == 0) {
         *out = 0;
         return 0;
@@ -32,9 +34,9 @@ s32 func_L39_005175B0(S_005175B0 *p, long *out) {
     if (n > 8) {
         return 9;
     }
-    src = p->f8;
+    src = node->f8;
     if (i) {
-        c = p->f17;
+        c = node->f17;
     } else {
         c = *src++;
     }

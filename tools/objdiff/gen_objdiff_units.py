@@ -64,7 +64,7 @@ def main():
             for rel, start in files:
                 if not unit.contains(start):
                     continue
-                stem = os.path.splitext(os.path.basename(rel))[0]
+                stem = sf.object_stem(rel)
                 d = t.objdiff_dir(unit)
                 new.append({
                     "name": t.objdiff_prefix(unit) + stem,

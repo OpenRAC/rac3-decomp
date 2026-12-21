@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_00296320 (src/mp_core/296270.c): 12 -> 15; the record D_U_0024E9C0 laid out as NTSC-U has it (a 0x20-byte string at +0x240 where PAL has 0x21 bytes, the fields from PAL +0x6A4 four bytes lower) */
+/* NTSC-U version of func_00296320 (src/mp_core/loading/match_screen.c): 12 -> 15; the record D_U_0024E9C0 laid out as NTSC-U has it (a 0x20-byte string at +0x240 where PAL has 0x21 bytes, the fields from PAL +0x6A4 four bytes lower) */
 
 /* localdecomp:start func_U_00296310 */
 void func_U_00294A48(s32, s32);

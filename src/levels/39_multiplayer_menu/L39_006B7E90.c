@@ -8,11 +8,13 @@ extern s32 D_001DDBE0_sda;
 extern s32 D_001DDBE4_sda;
 extern s32 D_001DDBE8_sda;
 
-void func_L39_006B7E90(s32 a, s32 b, s32 c, s32 d, s32 e) {
-    D_L39_0024D25C = a;
-    D_001DDBDC_sda = b;
-    D_001DDBE0_sda = c;
-    D_001DDBE4_sda = d;
-    D_001DDBE8_sda = e;
+/* mp_profile_editor_set_preview_clip: (enabled, left, right, top, bottom) Save the clipping
+ * bounds to apply once before drawing the preview. */
+void func_L39_006B7E90(s32 enabled, s32 left, s32 right, s32 top, s32 bottom) {
+    D_L39_0024D25C = enabled;
+    D_001DDBDC_sda = left;
+    D_001DDBE0_sda = right;
+    D_001DDBE4_sda = top;
+    D_001DDBE8_sda = bottom;
 }
 /* localdecomp:end func_L39_006B7E90 */

@@ -17,4 +17,12 @@ typedef struct {
     s32 releasable;
 } HeapInfo;
 
+/* Free list links used by free_r and heap_extend_top. */
+typedef struct HeapChunk_001189B0 {
+    u32 previousSize;
+    u32 size;
+    struct HeapChunk_001189B0 *nextFree;
+    struct HeapChunk_001189B0 *previousFree;
+} HeapChunk_001189B0;
+
 #endif

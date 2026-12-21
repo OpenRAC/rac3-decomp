@@ -8,22 +8,24 @@ extern void func_0011D534(void *, s32, s32);
 
 typedef struct {
     char _p0[0x8];
-    s32 f8;
+    s32 digest_len;
     char _pC[0x14 - 0xC];
-    void (*f14)(s32, void *);
-} S2_004DD7A8;
+    void (*finish)(s32, void *);
+} DigestMethod_004DD7A8;
 typedef struct {
-    S2_004DD7A8 *f0;
+    DigestMethod_004DD7A8 *method;
     char _p4[0x8 - 0x4];
-    s32 f8;
-    void *fC;
-} S1_004DD7A8;
+    s32 state_size;
+    void *state;
+} DigestContext_004DD7A8;
 
-void func_L39_004DD7A8(S1_004DD7A8 *arg0, s32 arg1, s32 *arg2) {
-    arg0->f0->f14(arg1, arg0->fC);
-    if (arg2 != 0) {
-        *arg2 = arg0->f0->f8;
+/* evp_digest_final: Finish the digest in out, report its length if requested and wipe the state
+ * of ctx. */
+void func_L39_004DD7A8(DigestContext_004DD7A8 *ctx, s32 out, s32 *length) {
+    ctx->method->finish(out, ctx->state);
+    if (length != 0) {
+        *length = ctx->method->digest_len;
     }
-    func_0011D534(arg0->fC, 0, arg0->f8);
+    func_0011D534(ctx->state, 0, ctx->state_size);
 }
 /* localdecomp:end func_L39_004DD7A8 */

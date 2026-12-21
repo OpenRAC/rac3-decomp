@@ -1,15 +1,17 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_004E5058 */
-typedef struct S_004E5058 {
+typedef struct CryptoRandomReseedView_004E5058 {
     char _p0[8];
-    s32 (*f8)(struct S_004E5058 *, s32, s32 *);
-} S_004E5058;
+    s32 (*control)(struct CryptoRandomReseedView_004E5058 *, s32, s32 *);
+} CryptoRandomReseedView_004E5058;
 
-s32 func_L39_004E5058(S_004E5058 *arg0, s32 arg1) {
-    if (arg0 == 0 || arg0->f8 == 0) {
+/* crypto_random_reseed: Pass mode by address to generator command 0x10. Return the control
+ * result or zero if unavailable. */
+s32 func_L39_004E5058(CryptoRandomReseedView_004E5058 *generator, s32 mode) {
+    if (generator == 0 || generator->control == 0) {
         return 0;
     }
-    return arg0->f8(arg0, 0x10, &arg1);
+    return generator->control(generator, 0x10, &mode);
 }
 /* localdecomp:end func_L39_004E5058 */

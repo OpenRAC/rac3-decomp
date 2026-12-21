@@ -1,13 +1,15 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_004C3198 */
-s32 func_L39_004C3198(u8 *arg0) {
-    if (*(s32 *)(arg0 + 0x20) == 0) {
+/* ssl3_request_renegotiation: Set the pending handshake flag on an active ssl connection. Return
+ * zero if prohibited or 1 otherwise. */
+s32 func_L39_004C3198(u8 *ssl) {
+    if (*(s32 *)(ssl + 0x20) == 0) {
         return 1;
     }
-    arg0 = *(u8 **)(arg0 + 0x54);
-    if ((s32)(*(long *)arg0 & 1) == 0) {
-        *(s32 *)(arg0 + 0x114) = 1;
+    ssl = *(u8 **)(ssl + 0x54);
+    if ((s32)(*(long *)ssl & 1) == 0) {
+        *(s32 *)(ssl + 0x114) = 1;
         return 1;
     }
     return 0;

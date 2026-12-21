@@ -6,21 +6,21 @@ extern s32 *D_L39_0024D760;
 extern u8 *D_L39_00247914;
 
 /* localdecomp:start func_L39_006CA2C0 */
-typedef struct Item_006CA2C0 {
+typedef struct TitledListItem {
     s32 type;
     u8 name[0x34];
     f32 x;
     f32 y;
-    f32 w;
-    f32 h;
-    s32 flags;
+    f32 width;
+    f32 height;
+    s32 textMode;
     s32 count;
-} Item_006CA2C0;
+} TitledListItem;
 
-typedef struct Group_006CA2C0 {
-    Item_006CA2C0 hdr;
-    Item_006CA2C0 *children[0x60];
-} Group_006CA2C0;
+typedef struct TitledListPage {
+    TitledListItem base;
+    TitledListItem *items[0x60];
+} TitledListPage;
 
 __asm__(".extern D_001DE230_sda, 4");
 __asm__(".extern D_001DE234_sda, 4");
@@ -38,46 +38,51 @@ void *func_L39_00688388(void *);
 void func_L39_0068CD28(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 void func_L39_00689670(void *, void *);
 
-static __inline__ void base_init_006CA2C0(Item_006CA2C0 *it, s32 name, f32 x, f32 y, f32 w, f32 h)
+/* base_init_006CA2C0: (item, text, x, y, width, height) Prepare the base item description. */
+static __inline__ void base_init_006CA2C0(TitledListItem *item, s32 text, f32 x, f32 y, f32 width, f32 height)
 {
-    it->type = 0;
-    func_L39_0068CD28((u8 *)it, name, x, y, w, h);
+    item->type = 0;
+    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
 }
 
-static __inline__ void item_init_006CA2C0(Item_006CA2C0 *it, s32 name, f32 x, f32 y, f32 w, f32 h)
+/* item_init_006CA2C0: (item, text, x, y, width, height) Prepare the label description. */
+static __inline__ void item_init_006CA2C0(TitledListItem *item, s32 text, f32 x, f32 y, f32 width, f32 height)
 {
-    base_init_006CA2C0(it, name, x, y, w, h);
-    it->type = 1;
+    base_init_006CA2C0(item, text, x, y, width, height);
+    item->type = 1;
 }
 
-static __inline__ void group_init_006CA2C0(Group_006CA2C0 *g)
+/* group_init_006CA2C0: (page) Prepare the page description. */
+static __inline__ void group_init_006CA2C0(TitledListPage *page)
 {
-    base_init_006CA2C0(&g->hdr, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    g->hdr.flags = 0x2E;
-    g->hdr.count = 0;
-    g->hdr.x = 0.0f;
-    g->hdr.y = 0.0f;
-    g->hdr.w = 1.0f;
-    g->hdr.h = 1.0f;
+    base_init_006CA2C0(&page->base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    page->base.textMode = 0x2E;
+    page->base.count = 0;
+    page->base.x = 0.0f;
+    page->base.y = 0.0f;
+    page->base.width = 1.0f;
+    page->base.height = 1.0f;
 }
 
-u8 *func_L39_006CA2C0(u8 *self)
+/* mp_titled_list_init: (screen) Screen 37 (Titled List). Build a heading and six visible
+ * choices for the generic list dialog. Return the initialized screen. */
+u8 *func_L39_006CA2C0(u8 *screen)
 {
-    Item_006CA2C0 items[7];
-    Group_006CA2C0 group;
-    f32 x, y, w;
+    TitledListItem items[7];
+    TitledListPage page;
+    f32 x, y, width;
 
-    func_L39_00688388(self);
+    func_L39_00688388(screen);
     x = D_001DE230_sda;
     y = D_001DE234_sda + (D_001DE23C_sda - D_001DE240_sda) * -3.0f / 7.0f;
-    w = D_001DE238_sda - (D_001DE240_sda + D_001DE240_sda);
-    *(u8 **)(self + 0x60) = D_L39_0047EDC0;
-    *(u8 **)(self + 0x2A4) = self + 0x6B8;
-    *(s32 *)(self + 0x6A8) = 0;
-    *(s32 *)(self + 0x6AC) = 0;
-    *(s32 *)(self + 0x6B0) = 0;
+    width = D_001DE238_sda - (D_001DE240_sda + D_001DE240_sda);
+    *(u8 **)(screen + 0x60) = D_L39_0047EDC0;
+    *(u8 **)(screen + 0x2A4) = screen + 0x6B8;
+    *(s32 *)(screen + 0x6A8) = 0;
+    *(s32 *)(screen + 0x6AC) = 0;
+    *(s32 *)(screen + 0x6B0) = 0;
 
-    item_init_006CA2C0(&items[0], (s32)D_L39_00249968, x, y, w, 0.05f);
+    item_init_006CA2C0(&items[0], (s32)D_L39_00249968, x, y, width, 0.05f);
     item_init_006CA2C0(&items[1], (s32)D_L39_00249968, D_001DE230_sda - D_001DE238_sda * 0.5f + D_001DE240_sda,
                        D_001DE234_sda + (D_001DE23C_sda - D_001DE240_sda) * -2.0f / 7.0f,
                        D_001DE238_sda - (D_001DE240_sda + D_001DE240_sda), 0.05f);
@@ -96,17 +101,17 @@ u8 *func_L39_006CA2C0(u8 *self)
     item_init_006CA2C0(&items[6], (s32)D_L39_00249968, D_001DE230_sda - D_001DE238_sda * 0.5f + D_001DE240_sda,
                        D_001DE234_sda + (D_001DE23C_sda - D_001DE240_sda) * 3.0f / 7.0f,
                        D_001DE238_sda - (D_001DE240_sda + D_001DE240_sda), 0.05f);
-    group_init_006CA2C0(&group);
-    group.children[0] = &items[0];
-    group.children[1] = &items[1];
-    group.children[2] = &items[2];
-    group.children[3] = &items[3];
-    group.children[4] = &items[4];
-    group.children[5] = &items[5];
-    group.children[6] = &items[6];
-    group.hdr.count = 7;
-    func_L39_00689670(self, &group);
-    return self;
+    group_init_006CA2C0(&page);
+    page.items[0] = &items[0];
+    page.items[1] = &items[1];
+    page.items[2] = &items[2];
+    page.items[3] = &items[3];
+    page.items[4] = &items[4];
+    page.items[5] = &items[5];
+    page.items[6] = &items[6];
+    page.base.count = 7;
+    func_L39_00689670(screen, &page);
+    return screen;
 }
 /* localdecomp:end func_L39_006CA2C0 */
 

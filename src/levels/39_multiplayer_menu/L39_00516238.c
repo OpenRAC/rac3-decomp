@@ -20,9 +20,11 @@ typedef struct S_00516238 {
     /* 0xD0 */ s32 fD0;
 } S_00516238;
 
-s32 func_L39_00516238(void *arg0, void *arg1) {
-    S_00516238 *ctx = arg0;
-    long *text = arg1;
+/* script_vm_load_program: Scans a script program (an array of instruction words ending in 0) to build the VM tables: the label table (an instruction 0x20 gives the index of a label and its address) and the number of variables used (instructions 0x10 to 0x13). It resets the VM position and keeps the program pointer.
+ * Parameters: arg0 the VM, arg1 the program. Returns 0. */
+s32 func_L39_00516238(void *vm, void *program) {
+    S_00516238 *ctx = vm;
+    long *text = program;
     s32 maxLen = 0;
     s32 maxVal = 0;
     s32 i = 0;

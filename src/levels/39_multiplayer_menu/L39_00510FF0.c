@@ -8,6 +8,8 @@ extern s32 func_L39_00512A40(s32, S_00510EF0 *);
 typedef struct { s32 cap; s32 n; unsigned long *d; } S_00510FF0;
 extern s32 func_L39_00512948(s32, void *);
 
+/* bigint_add: Adds two big numbers: r = a + b, with carry propagation over 64 bit words and one more word when the carry runs out.
+ * Parameters: a, b the operands, r the result (grown when needed). Returns 0 or the grow error. */
 s32 func_L39_00510FF0(S_00510FF0 *a, S_00510FF0 *b, S_00510FF0 *r) {
     unsigned long *big;
     unsigned long *small;

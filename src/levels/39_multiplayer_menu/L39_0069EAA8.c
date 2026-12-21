@@ -2,19 +2,21 @@
 
 /* localdecomp:start func_L39_0069EAA8 */
 typedef struct V_0069EAA8 V_0069EAA8;
-typedef struct O_0069EAA8 {
+typedef struct TwoChoiceWidget {
     u8 pad[0x60];
-    struct { u8 pad[0x24]; void (*fn)(struct O_0069EAA8 *, s32); } *vt;
-} O_0069EAA8;
+    struct { u8 pad[0x24]; void (*setText)(struct TwoChoiceWidget *, s32); } *methods;
+} TwoChoiceWidget;
 
-void func_L39_0069EAA8(u8 *self, s32 a, s32 b, s32 c)
+/* mp_two_choice_configure: (screen, firstText, secondText, monitorCard) Install both labels and
+ * choose whether to close when the memory card stops being ready. */
+void func_L39_0069EAA8(u8 *screen, s32 firstText, s32 secondText, s32 monitorCard)
 {
-    O_0069EAA8 *o;
-    o = *(O_0069EAA8 **)(self + 0x110);
-    o->vt->fn(o, a);
-    o = *(O_0069EAA8 **)(self + 0x114);
-    o->vt->fn(o, b);
-    self[0x2AC] = c;
+    TwoChoiceWidget *widget;
+    widget = *(TwoChoiceWidget **)(screen + 0x110);
+    widget->methods->setText(widget, firstText);
+    widget = *(TwoChoiceWidget **)(screen + 0x114);
+    widget->methods->setText(widget, secondText);
+    screen[0x2AC] = monitorCard;
 }
 /* localdecomp:end func_L39_0069EAA8 */
 

@@ -22,25 +22,27 @@ typedef struct {
 extern S_006E0150 D_001FD7E8;
 
 /* localdecomp:start func_L39_006E0730 */
-typedef struct { s16 v; s16 pad; } E_006E0730;
-extern E_006E0730 D_001FD928[];
+typedef struct { s16 kills; s16 pad; } TeamKillRangeRecord;
+extern TeamKillRangeRecord D_001FD928[];
 
-void func_L39_006E0730(s32 *min, s32 *max) {
-    s32 i, j, sum;
+/* mp_skill_team_kill_range: (minimum, maximum) Write the smallest and largest total kills among
+ * nonempty teams. */
+void func_L39_006E0730(s32 *minimum, s32 *maximum) {
+    s32 i, j, teamKills;
 
-    *max = 0;
-    *min = 10000;
+    *maximum = 0;
+    *minimum = 10000;
     for (i = 0; i < 8; i++) {
         if (D_001FD7E8.ent[i].count > 0) {
-            sum = 0;
+            teamKills = 0;
             for (j = 0; j < D_001FD7E8.ent[i].count; j++) {
-                sum += (D_001FD928 + D_001FD7E8.ent[i].ids[j])->v;
+                teamKills += (D_001FD928 + D_001FD7E8.ent[i].ids[j])->kills;
             }
-            if (sum < *min) {
-                *min = sum;
+            if (teamKills < *minimum) {
+                *minimum = teamKills;
             }
-            if (sum > *max) {
-                *max = sum;
+            if (teamKills > *maximum) {
+                *maximum = teamKills;
             }
         }
     }
@@ -48,20 +50,22 @@ void func_L39_006E0730(s32 *min, s32 *max) {
 /* localdecomp:end func_L39_006E0730 */
 
 /* localdecomp:start func_L39_006E07E8 */
-void func_L39_006E07E8(s32 *min, s32 *max) {
-    s32 i, j, v;
+/* mp_skill_kill_range: (minimum, maximum) Find the lowest and highest individual kill counts
+ * across all participating teams. */
+void func_L39_006E07E8(s32 *minimum, s32 *maximum) {
+    s32 i, j, kills;
 
-    *max = 0;
-    *min = 10000;
+    *maximum = 0;
+    *minimum = 10000;
     for (i = 0; i < 8; i++) {
         if (D_001FD7E8.ent[i].count > 0) {
             for (j = 0; j < D_001FD7E8.ent[i].count; j++) {
-                v = (D_001FD928 + D_001FD7E8.ent[i].ids[j])->v;
-                if (v < *min) {
-                    *min = v;
+                kills = (D_001FD928 + D_001FD7E8.ent[i].ids[j])->kills;
+                if (kills < *minimum) {
+                    *minimum = kills;
                 }
-                if (v > *max) {
-                    *max = v;
+                if (kills > *maximum) {
+                    *maximum = kills;
                 }
             }
         }

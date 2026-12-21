@@ -7,6 +7,8 @@ typedef struct O_00516008 { char pad[0xD8]; D_00516008 *fD8; } O_00516008;
 extern s32 func_L39_004E4AE8(s32, s32, s32, s32, R_00516008 **, s32);
 extern void func_L39_005177C0(void *, s32, s32, u8 *, s32, s32, s32);
 extern s32 func_L39_004E48A8(s32, s32, s32, s32, s32, s32, s32);
+/* script_query_node: Script query handler: for a code below 0x20 it looks up an entry in the table and sends its value to the scene node; otherwise it asks for the entry, its size or a flag, and stores the answer in *out.
+ * Parameters: o the owner, x, a, b the lookup arguments, out receives the answer, code the request. */
 s32 func_L39_00516008(O_00516008 *o, s32 x, s64 *out, s64 code, s64 a, s64 b) {
     R_00516008 *r;
 
@@ -38,6 +40,8 @@ s32 func_L39_00516008(O_00516008 *o, s32 x, s64 *out, s64 code, s64 a, s64 b) {
 extern void *func_L39_00516620(void);
 extern void func_L39_00516498(s32 *, s32);
 
+/* script_vm_init_default: Initialises a script VM with the default program table (func_L39_00516620).
+ * Parameter arg0 is the VM. */
 void func_L39_005161F8(void *arg0)
 {
     func_L39_00516498(arg0, (s32)func_L39_00516620());

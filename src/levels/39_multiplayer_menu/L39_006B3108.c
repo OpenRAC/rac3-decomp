@@ -4,66 +4,68 @@
 extern s32 *D_L39_00247914;
 
 /* localdecomp:start func_L39_006B3108 */
-typedef struct O_006B3108 O_006B3108;
+typedef struct PasswordWidget PasswordWidget;
 typedef struct {
     u8 pad0[0x1C];
-    void (*f1C)(O_006B3108 *, s32, s32);
+    void (*setState)(PasswordWidget *, s32, s32);
     u8 pad20[0x28 - 0x20];
-    void (*f28)(O_006B3108 *, f32, f32);
+    void (*setPosition)(PasswordWidget *, f32, f32);
     u8 pad2C[0x48 - 0x2C];
-    void (*f48)(O_006B3108 *, s32, s32);
-    void (*f4C)(O_006B3108 *, s32, s32);
-} V_006B3108;
-struct O_006B3108 {
+    void (*setAlignment)(PasswordWidget *, s32, s32);
+    void (*setFlags)(PasswordWidget *, s32, s32);
+} PasswordWidgetMethods;
+struct PasswordWidget {
     u8 pad0[0x60];
-    V_006B3108 *vt;
+    PasswordWidgetMethods *methods;
 };
 typedef struct {
     u8 pad0[0x110];
-    O_006B3108 *f110;
-    O_006B3108 *f114;
+    PasswordWidget *firstItem;
+    PasswordWidget *item1;
     u8 pad118[0x290 - 0x118];
-    s32 f290;
+    s32 focus;
     u8 pad294[0x2A8 - 0x294];
-    s32 f2A8;
-    s32 f2AC;
-} S_006B3108;
+    s32 result;
+    s32 buttonCount;
+} PasswordScreen;
 __asm__(".extern D_L39_00247914, 16");
 extern s32 *D_L39_00247914;
 s32 func_L39_0068AEF8(void *, s32);
 void func_L39_0068A4A8(void *, s32, s32, f32, f32, f32, f32, s32);
 
-s32 func_L39_006B3108(S_006B3108 *this, s32 arg1) {
+/* mp_password_input: (screen, event) Store result 1 or 2 for the selected button and dismiss
+ * the overlay. Return 1 for a handled event, 0 otherwise. */
+s32 func_L39_006B3108(PasswordScreen *screen, s32 event) {
     f32 x;
 
-    if (func_L39_0068AEF8(this, arg1) == 1) {
+    if (func_L39_0068AEF8(screen, event) == 1) {
         return 1;
     }
-    if (arg1 == 7) {
-        s32 r = 0;
-        if (this->f290 == 2) {
-            this->f2A8 = 1;
-            r = 1;
-        } else if (this->f290 == 3) {
-            this->f2A8 = 2;
-            r = 1;
+    if (event == 7) {
+        s32 chosen = 0;
+        if (screen->focus == 2) {
+            screen->result = 1;
+            chosen = 1;
+        } else if (screen->focus == 3) {
+            screen->result = 2;
+            chosen = 1;
         }
-        if (r == 1) {
+        if (chosen == 1) {
             D_L39_00247914[0x284 / 4] = 0x2C;
             return 1;
         }
-    } else if (arg1 == 5) {
-        if (this->f2AC >= 2) {
+    } else if (event == 5) {
+        if (screen->buttonCount >= 2) {
             return 1;
         }
     }
     x = 0.3f;
-    this->f110->vt->f1C(this->f110, 1, 0);
-    this->f110->vt->f4C(this->f110, 0x40, 1);
-    this->f110->vt->f48(this->f110, 3, 3);
-    this->f110->vt->f28(this->f110, 0.5f, x);
-    this->f114->vt->f28(this->f114, 0.502f, 0.705f);
-    func_L39_0068A4A8(this, 0, 1, x, x, 0.0f, x, 0x332299DE);
+    screen->firstItem->methods->setState(screen->firstItem, 1, 0);
+    screen->firstItem->methods->setFlags(screen->firstItem, 0x40, 1);
+    screen->firstItem->methods->setAlignment(screen->firstItem, 3, 3);
+    screen->firstItem->methods->setPosition(screen->firstItem, 0.5f, x);
+    screen->item1->methods->setPosition(screen->item1, 0.502f, 0.705f);
+    func_L39_0068A4A8(screen, 0, 1, x, x, 0.0f, x, 0x332299DE);
     return 0;
 }
 /* localdecomp:end func_L39_006B3108 */

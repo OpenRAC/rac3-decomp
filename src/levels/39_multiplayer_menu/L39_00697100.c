@@ -1,6 +1,10 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_00697100 */
+/*
+ * mp_clan_lobby_screen_leave: Closes the clan lobby screen (screen 9, vtable D_L39_0047CDB0)
+ * (vtable +0xF0): pops the menu slot and closes the menu.
+ */
 extern void func_L39_0068ADC8(void *);
 extern void func_L39_00697100(void *);
 

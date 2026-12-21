@@ -10,13 +10,15 @@ extern s32 func_L39_004BC2B8(void);
 extern s32 D_L39_0046D42C __attribute__((section(".data")));
 extern u8 D_L39_00477848[];
 
+/* ssl_get_ex_data_x509_store_ctx_idx: Reserve the certificate verification slot used to recover
+ * the SSL connection. Return its cached index or the allocation result. */
 s32 func_L39_004EC768(void) {
-    s32 r = D_L39_0046D42C;
+    s32 index = D_L39_0046D42C;
 
-    if (r < 0) {
-        r = ((s32 (*)(s32, void *, s32, s32, s32))func_L39_004BC2B8)(0, D_L39_00477848, 0, 0, 0);
-        D_L39_0046D42C = r;
+    if (index < 0) {
+        index = ((s32 (*)(s32, void *, s32, s32, s32))func_L39_004BC2B8)(0, D_L39_00477848, 0, 0, 0);
+        D_L39_0046D42C = index;
     }
-    return r;
+    return index;
 }
 /* localdecomp:end func_L39_004EC768 */

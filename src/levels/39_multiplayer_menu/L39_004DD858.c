@@ -7,60 +7,68 @@ extern void *func_L39_004DBA08(void);
 /* localdecomp:start func_L39_004DD858 */
 void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 void *func_L39_004DBA08(void);
-s32 func_L39_004DD858(s32 arg0) {
+/* dsa_method_size: Return the registered signature size for dsa or -1 if unavailable. */
+s32 func_L39_004DD858(s32 dsa) {
     s32 (*fn)(s32) = *(s32 (**)(s32))((u8 *)func_L39_004DBA08() + 0x28);
     if (fn == 0) {
         func_L39_004BC6C8(0xA, 0x6B, 0xE, 0, 0);
         return -1;
     }
-    return fn(arg0);
+    return fn(dsa);
 }
 /* localdecomp:end func_L39_004DD858 */
 
 /* localdecomp:start func_L39_004DD8B0 */
-s32 func_L39_004DD8B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+/* dsa_method_sign_setup: Dispatch signing preparation for dsa using ctx and outputs inverse and
+ * r. Return method status or -1 if unavailable. */
+s32 func_L39_004DD8B0(s32 dsa, s32 ctx, s32 inverse, s32 r) {
     s32 (*f)(s32, s32, s32, s32) = *(s32 (**)(s32, s32, s32, s32))((char *)func_L39_004DBA08() + 0x2C);
 
     if (f == 0) {
         func_L39_004BC6C8(0xA, 0x6A, 0xE, 0, 0);
         return -1;
     }
-    return f(arg0, arg1, arg2, arg3);
+    return f(dsa, ctx, inverse, r);
 }
 /* localdecomp:end func_L39_004DD8B0 */
 
 /* localdecomp:start func_L39_004DD938 */
-s32 func_L39_004DD938(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+/* dsa_method_sign: Sign the digest of the given type and length with dsa into signature and
+ * sig_len. Return method status or -1 if unavailable. */
+s32 func_L39_004DD938(s32 type, s32 digest, s32 length, s32 signature, s32 sig_len, s32 dsa) {
     s32 (*f)(s32, s32, s32, s32, s32, s32) = *(s32 (**)(s32, s32, s32, s32, s32, s32))((char *)func_L39_004DBA08() + 0x30);
 
     if (f == 0) {
         func_L39_004BC6C8(0xA, 0x69, 0xE, 0, 0);
         return -1;
     }
-    return f(arg0, arg1, arg2, arg3, arg4, arg5);
+    return f(type, digest, length, signature, sig_len, dsa);
 }
 /* localdecomp:end func_L39_004DD938 */
 
 /* localdecomp:start func_L39_004DD9E0 */
-s32 func_L39_004DD9E0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+/* dsa_method_verify: Check signature of sig_len bytes against the digest of the given type and
+ * length using dsa. Return method status or -1 if unavailable. */
+s32 func_L39_004DD9E0(s32 type, s32 digest, s32 length, s32 signature, s32 sig_len, s32 dsa) {
     s32 (*f)(s32, s32, s32, s32, s32, s32) = *(s32 (**)(s32, s32, s32, s32, s32, s32))((char *)func_L39_004DBA08() + 0x34);
 
     if (f == 0) {
         func_L39_004BC6C8(0xA, 0x6C, 0xE, 0, 0);
         return -1;
     }
-    return f(arg0, arg1, arg2, arg3, arg4, arg5);
+    return f(type, digest, length, signature, sig_len, dsa);
 }
 /* localdecomp:end func_L39_004DD9E0 */
 
 /* localdecomp:start func_L39_004DDA88 */
-void func_L39_004DDA88(void *arg0) {
+/* dsa_free: Run the registered destructor on dsa if available. */
+void func_L39_004DDA88(void *dsa) {
     void (*fn)(void *) = *(void (**)(void *))((u8 *)func_L39_004DBA08() + 0x24);
     if (fn == 0) {
         func_L39_004BC6C8(0xA, 0x67, 0xE, 0, 0);
         return;
     }
-    fn(arg0);
+    fn(dsa);
 }
 /* localdecomp:end func_L39_004DDA88 */
 
@@ -79,6 +87,8 @@ extern void func_L39_004EE670();
 extern void func_L39_004EE958();
 extern void func_L39_004ED228();
 
+/* dsa_register_default_methods: Install the DSA allocation, size, signing, verification and
+ * release callbacks and return 1. */
 s32 func_L39_004DDAE8(void) {
     func_L39_00504410();
     func_L39_00504460((s32)func_L39_004DDB78);
@@ -95,8 +105,10 @@ extern s32 func_L39_004DF4A8();
 extern char *func_L39_005013E0();
 extern char *func_L39_004F9278(s32 (*i2d)(), char *(*d2i)(), char *x);
 
-char *func_L39_004DDB48(char *x) {
-    return func_L39_004F9278(func_L39_004DF4A8, func_L39_005013E0, x);
+/* dsaparams_dup: Return an independent copy of the DSA parameters through an ASN.1 round trip,
+ * or null. */
+char *func_L39_004DDB48(char *dsa) {
+    return func_L39_004F9278(func_L39_004DF4A8, func_L39_005013E0, dsa);
 }
 /* localdecomp:end func_L39_004DDB48 */
 
@@ -113,20 +125,22 @@ extern s32 func_L39_004FC158(void *);
 extern s32 func_L39_004F9340(void *, u8 **);
 extern s32 func_L39_004FA1A0(s32 constructed, s32 length, s32 tag);
 
-s32 func_L39_004DDB78(void *r) {
-    s32 ret, i;
-    ASN1I_004DDB78 bs;
-    u8 buf[4];
+/* DSA_size: Return the maximum DER signature size for dsa using two integers of the subgroup
+ * order width. */
+s32 func_L39_004DDB78(void *dsa) {
+    s32 size, bits;
+    ASN1I_004DDB78 integer;
+    u8 bytes[4];
 
-    i = func_L39_004FC158(((void **)r)[4]);
-    bs.length = (i + 7) / 8;
-    bs.data = buf;
-    bs.type = 2;
-    buf[0] = 0xFF;
-    i = func_L39_004F9340(&bs, 0);
-    i += i;
-    ret = func_L39_004FA1A0(1, i, 0x10);
-    return ret;
+    bits = func_L39_004FC158(((void **)dsa)[4]);
+    integer.length = (bits + 7) / 8;
+    integer.data = bytes;
+    integer.type = 2;
+    bytes[0] = 0xFF;
+    bits = func_L39_004F9340(&integer, 0);
+    bits += bits;
+    size = func_L39_004FA1A0(1, bits, 0x10);
+    return size;
 }
 /* localdecomp:end func_L39_004DDB78 */
 
@@ -135,6 +149,7 @@ LINKER_REMNANT("asm/levels", func_L39_004DDBE8);
 /* localdecomp:start func_L39_004DDBF0 */
 extern char D_L39_0046B670[];
 
+/* evp_des_ede3_cbc: Return the triple DES CBC cipher descriptor. */
 void *func_L39_004DDBF0(void) {
     return D_L39_0046B670;
 }
@@ -169,18 +184,20 @@ typedef u8 DESCB_004DDC00[8];
 
 extern void func_L39_004ECE38(void *, void *);
 
+/* des_ede3_init_key: Restore the CBC IV in ctx from iv or its saved value. With a key, prepare
+ * two DES schedules and reuse the first for the third pass. */
 void func_L39_004DDC00(CTX_004DDC00 *ctx, u8 *key, u8 *iv) {
-    DESCB_004DDC00 *deskey = (DESCB_004DDC00 *)key;
-    EDE_004DDC00 *dat = ctx->cipher_data;
+    DESCB_004DDC00 *keys = (DESCB_004DDC00 *)key;
+    EDE_004DDC00 *schedules = ctx->cipher_data;
 
     if (iv != 0) {
         __builtin_memcpy(&ctx->oiv[0], iv, 8);
     }
     __builtin_memcpy(&ctx->iv[0], &ctx->oiv[0], 8);
-    if (deskey != 0) {
-        func_L39_004ECE38(&deskey[0], &dat->ks1);
-        func_L39_004ECE38(&deskey[1], &dat->ks2);
-        dat->ks3 = dat->ks1;
+    if (keys != 0) {
+        func_L39_004ECE38(&keys[0], &schedules->ks1);
+        func_L39_004ECE38(&keys[1], &schedules->ks2);
+        schedules->ks3 = schedules->ks1;
     }
 }
 /* localdecomp:end func_L39_004DDC00 */
@@ -188,16 +205,18 @@ void func_L39_004DDC00(CTX_004DDC00 *ctx, u8 *key, u8 *iv) {
 /* localdecomp:start func_L39_004DDCB8 */
 extern void func_L39_004ECE38(void *, void *);
 
+/* des_ede3_cbc_init: Restore the CBC IV in ctx and prepare all three DES schedules if key is
+ * supplied. */
 void func_L39_004DDCB8(CTX_004DDC00 *ctx, u8 *key, u8 *iv) {
-    EDE_004DDC00 *dat = ctx->cipher_data;
+    EDE_004DDC00 *schedules = ctx->cipher_data;
     if (iv != 0) {
         __builtin_memcpy(&ctx->oiv[0], iv, 8);
     }
     __builtin_memcpy(&ctx->iv[0], &ctx->oiv[0], 8);
     if (key != 0) {
-        func_L39_004ECE38(key, &dat->ks1);
-        func_L39_004ECE38(key + 8, &dat->ks2);
-        func_L39_004ECE38(key + 0x10, &dat->ks3);
+        func_L39_004ECE38(key, &schedules->ks1);
+        func_L39_004ECE38(key + 8, &schedules->ks2);
+        func_L39_004ECE38(key + 0x10, &schedules->ks3);
     }
 }
 /* localdecomp:end func_L39_004DDCB8 */
@@ -205,15 +224,18 @@ void func_L39_004DDCB8(CTX_004DDC00 *ctx, u8 *key, u8 *iv) {
 /* localdecomp:start func_L39_004DDD40 */
 extern void func_L39_00503B20(u8 *in, u8 *out, long len, void *ks1, void *ks2, void *ks3, u8 *iv, s32 enc);
 
+/* des_ede3_cbc_cipher: Process inl bytes from in to out with the three schedules, IV and
+ * direction in ctx. */
 void func_L39_004DDD40(CTX_004DDC00 *ctx, u8 *out, u8 *in, u32 inl) {
-    EDE_004DDC00 *dat = ctx->cipher_data;
-    func_L39_00503B20(in, out, inl, &dat->ks1, &dat->ks2, &dat->ks3, ctx->iv, ctx->encrypt);
+    EDE_004DDC00 *schedules = ctx->cipher_data;
+    func_L39_00503B20(in, out, inl, &schedules->ks1, &schedules->ks2, &schedules->ks3, ctx->iv, ctx->encrypt);
 }
 /* localdecomp:end func_L39_004DDD40 */
 
 /* localdecomp:start func_L39_004DDD68 */
 extern u8 D_L39_0046B6A0[];
 
+/* evp_des_cbc: Return the single DES CBC cipher descriptor. */
 void *func_L39_004DDD68(void) {
     return D_L39_0046B6A0;
 }
@@ -222,14 +244,16 @@ void *func_L39_004DDD68(void) {
 /* localdecomp:start func_L39_004DDD78 */
 extern void func_L39_004ECE38(void *, void *);
 
+/* des_cbc_init: Restore the saved IV in ctx, updating it from iv if supplied, and prepare the
+ * optional DES key. */
 void func_L39_004DDD78(CTX_004DDC00 *ctx, u8 *key, u8 *iv) {
-    EDE_004DDC00 *dat = ctx->cipher_data;
+    EDE_004DDC00 *schedule = ctx->cipher_data;
     if (iv != 0) {
         __builtin_memcpy(&ctx->oiv[0], iv, 8);
     }
     __builtin_memcpy(&ctx->iv[0], &ctx->oiv[0], 8);
     if (key != 0) {
-        func_L39_004ECE38(key, dat);
+        func_L39_004ECE38(key, schedule);
     }
 }
 /* localdecomp:end func_L39_004DDD78 */
@@ -237,6 +261,8 @@ void func_L39_004DDD78(CTX_004DDC00 *ctx, u8 *key, u8 *iv) {
 /* localdecomp:start func_L39_004DDDB8 */
 extern void func_L39_00503360(u8 *input, u8 *output, long length, void *schedule, u8 *ivec, s32 enc);
 
+/* des_cbc_cipher: Process inl bytes from in to out with the DES schedule, IV and direction in
+ * ctx. */
 void func_L39_004DDDB8(CTX_004DDC00 *ctx, u8 *out, u8 *in, u32 inl) {
     func_L39_00503360(in, out, inl, ctx->cipher_data, ctx->iv, ctx->encrypt);
 }
@@ -245,6 +271,7 @@ void func_L39_004DDDB8(CTX_004DDC00 *ctx, u8 *out, u8 *in, u32 inl) {
 /* localdecomp:start func_L39_004DDDD8 */
 extern char D_L39_0046B6D0[];
 
+/* evp_rc2_cbc: Return the RC2 CBC cipher descriptor. */
 void *func_L39_004DDDD8(void) {
     return D_L39_0046B6D0;
 }
@@ -257,8 +284,10 @@ extern long func_L39_004DE938(u8 *object);
 extern s32 func_L39_004DE918(void *);
 extern void func_L39_004E9A68(void *key, s32 len, u8 *data, s32 bits);
 
+/* rc2_cbc_init: Restore the CBC IV in ctx from iv or its saved value. Expand key using the
+ * effective bit count or its full length. */
 void func_L39_004DDDF8(CTX_004DDC00 *ctx, u8 *key, u8 *iv) {
-    u8 *dat = (u8 *)ctx->cipher_data;
+    u8 *schedule = (u8 *)ctx->cipher_data;
     long bits;
     if (iv != 0) {
         __builtin_memcpy(&ctx->oiv[0], iv, 8);
@@ -269,7 +298,7 @@ void func_L39_004DDDF8(CTX_004DDC00 *ctx, u8 *key, u8 *iv) {
         if (bits == 0) {
             bits = func_L39_004DE918(ctx) * 8;
         }
-        func_L39_004E9A68(dat, func_L39_004DE918(ctx), key, bits);
+        func_L39_004E9A68(schedule, func_L39_004DE918(ctx), key, bits);
     }
 }
 /* localdecomp:end func_L39_004DDDF8 */
@@ -277,6 +306,8 @@ void func_L39_004DDDF8(CTX_004DDC00 *ctx, u8 *key, u8 *iv) {
 /* localdecomp:start func_L39_004DDEC0 */
 extern void func_L39_004E52B0(u8 *in, u8 *out, long length, void *schedule, u8 *iv, s32 enc);
 
+/* rc2_cbc_cipher: Process inl bytes from in to out with the RC2 schedule, IV and direction in
+ * ctx. */
 void func_L39_004DDEC0(CTX_004DDC00 *ctx, u8 *out, u8 *in, u32 inl) {
     func_L39_004E52B0(in, out, inl, ctx->cipher_data, ctx->iv, ctx->encrypt);
 }
@@ -285,21 +316,25 @@ void func_L39_004DDEC0(CTX_004DDC00 *ctx, u8 *out, u8 *in, u32 inl) {
 /* localdecomp:start func_L39_004DDEE0 */
 extern char D_L39_0046B760[];
 
+/* evp_enc_null: Return the pass-through cipher descriptor. */
 void *func_L39_004DDEE0(void) {
     return D_L39_0046B760;
 }
 /* localdecomp:end func_L39_004DDEE0 */
 
 /* localdecomp:start func_L39_004DDEF0 */
-void func_L39_004DDEF0(s32 *arg0) {
-    arg0[0x78 / 4] = 0;
-    arg0[0x74 / 4] = 0;
+/* null_cipher_init: Clear the cipher data pointer and size in ctx for the pass-through method. */
+void func_L39_004DDEF0(s32 *ctx) {
+    ctx[0x78 / 4] = 0;
+    ctx[0x74 / 4] = 0;
 }
 /* localdecomp:end func_L39_004DDEF0 */
 
 /* localdecomp:start func_L39_004DDF00 */
 extern void *func_0011D380(void *, const void *, unsigned int);
 
+/* null_cipher_copy: Copy inl bytes from in to out unless they already share storage. The method
+ * needs no state from ctx. */
 void func_L39_004DDF00(CTX_004DDC00 *ctx, u8 *out, u8 *in, u32 inl) {
     if (in != out) {
         func_0011D380(out, in, inl);
@@ -312,18 +347,20 @@ extern void *func_0011D380(void *, const void *, unsigned int);
 extern s32 func_L39_004DE918(void *);
 extern void func_L39_004E9CD0(void *key, s32 len, u8 *data);
 
+/* rc4_init_key: Copy the optional key into the storage of ctx and initialize its RC4 state. */
 void func_L39_004DDF20(CTX_004DDC00 *ctx, u8 *key) {
-    u8 *dat = (u8 *)ctx->cipher_data;
+    u8 *state = (u8 *)ctx->cipher_data;
     if (key != 0) {
-        func_0011D380(dat, key, func_L39_004DE918(ctx));
+        func_0011D380(state, key, func_L39_004DE918(ctx));
     }
-    func_L39_004E9CD0(dat + 0x10, func_L39_004DE918(ctx), dat);
+    func_L39_004E9CD0(state + 0x10, func_L39_004DE918(ctx), state);
 }
 /* localdecomp:end func_L39_004DDF20 */
 
 /* localdecomp:start func_L39_004DDF90 */
 extern void func_L39_004E9C10(void *key, u64 len, u8 *indata, u8 *outdata);
 
+/* rc4_cipher: Apply the RC4 state of ctx to inl bytes from in and write out. */
 void func_L39_004DDF90(CTX_004DDC00 *ctx, u8 *out, u8 *in, u32 inl) {
     func_L39_004E9C10((u8 *)ctx->cipher_data + 0x10, inl, in, out);
 }
@@ -332,6 +369,7 @@ void func_L39_004DDF90(CTX_004DDC00 *ctx, u8 *out, u8 *in, u32 inl) {
 /* localdecomp:start func_L39_004DDFB0 */
 extern char D_L39_0046B790[];
 
+/* evp_rc4: Return the RC4 cipher descriptor. */
 void *func_L39_004DDFB0(void) {
     return D_L39_0046B790;
 }
@@ -341,7 +379,7 @@ LINKER_REMNANT("asm/levels", func_L39_004DDFC0);
 
 /* localdecomp:start func_L39_004DDFC8 */
 /* OpenSSL's ERR_STATE_free (crypto/err/err.c) with err_clear_data inlined; no NULL check in this build */
-typedef struct S_004DDFC8 {
+typedef struct ErrStateFreeView_004DDFC8 {
     u64 pid;
     u64 err_buffer[16];
     char *err_data[16];
@@ -350,22 +388,23 @@ typedef struct S_004DDFC8 {
     s32 err_line[16];
     s32 top;
     s32 bottom;
-} S_004DDFC8;
+} ErrStateFreeView_004DDFC8;
 
 extern void func_L39_004BEF28(void *);
 
-void func_L39_004DDFC8(s32 arg0) {
-    S_004DDFC8 *s = (S_004DDFC8 *)arg0;
+/* ERR_STATE_free: Release owned strings in the thread error queue and free state. */
+void func_L39_004DDFC8(s32 state) {
+    ErrStateFreeView_004DDFC8 *queue = (ErrStateFreeView_004DDFC8 *)state;
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        if (s->err_data[i] != 0 && (s->err_data_flags[i] & 1)) {
-            func_L39_004BEF28(s->err_data[i]);
-            s->err_data[i] = 0;
+        if (queue->err_data[i] != 0 && (queue->err_data_flags[i] & 1)) {
+            func_L39_004BEF28(queue->err_data[i]);
+            queue->err_data[i] = 0;
         }
-        s->err_data_flags[i] = 0;
+        queue->err_data_flags[i] = 0;
     }
-    func_L39_004BEF28(s);
+    func_L39_004BEF28(queue);
 }
 /* localdecomp:end func_L39_004DDFC8 */
 
@@ -376,16 +415,18 @@ extern char D_L39_00476298[];
 
 typedef struct {
     char _p0[0x4];
-    void *f4;
-} S_004DE050;
+    void *strings;
+} ErrFreeStringsView_004DE050;
 
+/* err_free_strings: Free the shared error string table under the library lock and clear its
+ * pointer. */
 void func_L39_004DE050(void) {
-    S_004DE050 *p = (S_004DE050 *)func_L39_004DBA08();
+    ErrFreeStringsView_004DE050 *globals = (ErrFreeStringsView_004DE050 *)func_L39_004DBA08();
 
     func_L39_004BECC0(9, 1, D_L39_00476298, 0x13E);
-    if (p->f4 != 0) {
-        func_L39_004BCBB0(p->f4);
-        p->f4 = 0;
+    if (globals->strings != 0) {
+        func_L39_004BCBB0(globals->strings);
+        globals->strings = 0;
     }
     func_L39_004BECC0(10, 1, D_L39_00476298, 0x14D);
 }
@@ -394,19 +435,21 @@ void func_L39_004DE050(void) {
 /* localdecomp:start func_L39_004DE0C8 */
 /* The file declares func_L39_004BC8B0 later as returning S_004DE150 * (the error-stack
    struct of func_L39_004DE150); forward-declare that tag so the two declarations agree. */
-struct S_004DE150;
-extern struct S_004DE150 *func_L39_004BC8B0(void);
+struct ErrGetErrorValuesView_004DE150;
+extern struct ErrGetErrorValuesView_004DE150 *func_L39_004BC8B0(void);
 
+/* err_clear_error: Reset both ends of the current thread's error queue. */
 void func_L39_004DE0C8(void) {
-    s32 *es = (s32 *)func_L39_004BC8B0();
-    es[0x18C / 4] = 0;
-    es[0x188 / 4] = 0;
+    s32 *state = (s32 *)func_L39_004BC8B0();
+    state[0x18C / 4] = 0;
+    state[0x188 / 4] = 0;
 }
 /* localdecomp:end func_L39_004DE0C8 */
 
 /* localdecomp:start func_L39_004DE0F0 */
 extern u64 func_L39_004DE150(s32 inc, char **file, s32 *line, char **data, s32 *flags);
 
+/* err_get_error: Remove and return the oldest queued error or zero if the queue is empty. */
 u64 func_L39_004DE0F0(void) {
     return func_L39_004DE150(1, 0, 0, 0, 0);
 }
@@ -415,13 +458,14 @@ u64 func_L39_004DE0F0(void) {
 /* localdecomp:start func_L39_004DE120 */
 extern u64 func_L39_004DE150(s32 inc, char **file, s32 *line, char **data, s32 *flags);
 
+/* err_peek_error: Return the oldest queued error without consuming it, or zero if empty. */
 u64 func_L39_004DE120(void) {
     return func_L39_004DE150(0, 0, 0, 0, 0);
 }
 /* localdecomp:end func_L39_004DE120 */
 
 /* localdecomp:start func_L39_004DE150 */
-typedef struct S_004DE150 {
+typedef struct ErrGetErrorValuesView_004DE150 {
     u64 pid;
     u64 err_buffer[16];
     char *err_data[16];
@@ -430,54 +474,57 @@ typedef struct S_004DE150 {
     s32 err_line[16];
     s32 top;
     s32 bottom;
-} S_004DE150;
+} ErrGetErrorValuesView_004DE150;
 
-extern S_004DE150 *func_L39_004BC8B0(void);
+extern ErrGetErrorValuesView_004DE150 *func_L39_004BC8B0(void);
 extern char D_L39_004762B0[];
 extern char D_L39_004762B8[];
 
-u64 func_L39_004DE150(s32 inc, char **file, s32 *line, char **data, s32 *flags) {
-    S_004DE150 *es;
-    s32 i;
-    u64 ret;
+/* err_get_error_values: Return the oldest error or zero. Optionally consume it and supply file,
+ * line, data and flags to the caller. */
+u64 func_L39_004DE150(s32 consume, char **file, s32 *line, char **data, s32 *flags) {
+    ErrGetErrorValuesView_004DE150 *es;
+    s32 slot;
+    u64 code;
 
     es = func_L39_004BC8B0();
 
     if (es->bottom == es->top) {
         return 0;
     }
-    i = (es->bottom + 1) % 16;
+    /* The 16-slot ring advances before reading the oldest error. */
+    slot = (es->bottom + 1) % 16;
 
-    ret = es->err_buffer[i];
-    if (inc) {
-        es->bottom = i;
-        es->err_buffer[i] = 0;
+    code = es->err_buffer[slot];
+    if (consume) {
+        es->bottom = slot;
+        es->err_buffer[slot] = 0;
     }
 
     if ((file != 0) && (line != 0)) {
-        if (es->err_file[i] == 0) {
+        if (es->err_file[slot] == 0) {
             *file = D_L39_004762B0;
             *line = 0;
         } else {
-            *file = es->err_file[i];
-            *line = es->err_line[i];
+            *file = es->err_file[slot];
+            *line = es->err_line[slot];
         }
     }
 
     if (data != 0) {
-        if (es->err_data[i] == 0) {
+        if (es->err_data[slot] == 0) {
             *data = D_L39_004762B8;
             if (flags != 0) {
                 *flags = 0;
             }
         } else {
-            *data = es->err_data[i];
+            *data = es->err_data[slot];
             if (flags != 0) {
-                *flags = es->err_data_flags[i];
+                *flags = es->err_data_flags[slot];
             }
         }
     }
-    return ret;
+    return code;
 }
 /* localdecomp:end func_L39_004DE150 */
 
@@ -492,36 +539,38 @@ extern void func_L39_004DDFC8(s32);
 
 typedef struct {
     char _p0[0x8];
-    s32 f8;
-} S_004DE280;
+    s32 threads;
+} ErrorGlobals_004DE280;
 typedef struct {
     char _p0[0x30];
-    long f30;
-} S2_004DE280;
+    long count;
+} ThreadTable_004DE280;
 typedef struct {
-    long f0;
+    long thread_id;
     char _p8[0x188];
-} B_004DE280;
+} ErrorState_004DE280;
 
-void func_L39_004DE280(s32 arg0) {
-    B_004DE280 buf;
-    S_004DE280 *p = (S_004DE280 *)func_L39_004DBA08();
-    s32 r;
+/* err_remove_state: Remove and free the error state for thread_id or the current thread if zero.
+ * Free an empty thread table. */
+void func_L39_004DE280(s32 thread_id) {
+    ErrorState_004DE280 key;
+    ErrorGlobals_004DE280 *globals = (ErrorGlobals_004DE280 *)func_L39_004DBA08();
+    s32 state;
 
-    if (p->f8 != 0) {
-        if (arg0 == 0) {
-            arg0 = func_L39_004BEDB0();
+    if (globals->threads != 0) {
+        if (thread_id == 0) {
+            thread_id = func_L39_004BEDB0();
         }
-        buf.f0 = arg0;
+        key.thread_id = thread_id;
         ((void (*)(s32, s32, char *, s32))func_L39_004BECC0)(9, 1, D_L39_004762C0, 0x27C);
-        r = func_L39_004BCD28(p->f8, &buf);
-        if (((S2_004DE280 *)p->f8)->f30 == 0) {
-            func_L39_004BCBB0((S2_004DE280 *)p->f8);
-            p->f8 = 0;
+        state = func_L39_004BCD28(globals->threads, &key);
+        if (((ThreadTable_004DE280 *)globals->threads)->count == 0) {
+            func_L39_004BCBB0((ThreadTable_004DE280 *)globals->threads);
+            globals->threads = 0;
         }
         ((void (*)(s32, s32, char *, s32))func_L39_004BECC0)(10, 1, D_L39_004762C0, 0x28E);
-        if (r != 0) {
-            func_L39_004DDFC8(r);
+        if (state != 0) {
+            func_L39_004DDFC8(state);
         }
     }
 }
@@ -537,40 +586,42 @@ extern s32 func_00120884(char *);
 extern char *func_001202F4(char *, char *);
 extern void func_L39_005049D8(char *, s32);
 
+/* ERR_add_error_data: Join num string arguments and attach the resulting owned message to the
+ * latest error. */
 void func_L39_004DE348(s32 num, ...) {
     va_list_004DE348 args;
-    s32 i, n, s;
-    char *str, *p, *a;
+    s32 i, length, capacity;
+    char *message, *grown, *part;
 
-    s = 64;
-    str = func_L39_004BEED8(s + 1);
-    if (str == 0) {
+    capacity = 64;
+    message = func_L39_004BEED8(capacity + 1);
+    if (message == 0) {
         return;
     }
-    str[0] = '\0';
+    message[0] = '\0';
 
     args = (char *)__builtin_next_arg(num)
            - (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8);
 
-    n = 0;
+    length = 0;
     for (i = 0; i < num; i++) {
         args += 8;
-        a = *(char **)(args - 8);
-        if (a != 0) {
-            n += func_00120884(a);
-            if (n > s) {
-                p = func_L39_004BEF00(str, n + 20 + 1, s + 1);
-                s = n + 20;
-                if (p == 0) {
-                    func_L39_004BEF28(str);
+        part = *(char **)(args - 8);
+        if (part != 0) {
+            length += func_00120884(part);
+            if (length > capacity) {
+                grown = func_L39_004BEF00(message, length + 20 + 1, capacity + 1);
+                capacity = length + 20;
+                if (grown == 0) {
+                    func_L39_004BEF28(message);
                     return;
                 }
-                str = p;
+                message = grown;
             }
-            func_001202F4(str, a);
+            func_001202F4(message, part);
         }
     }
-    func_L39_005049D8(str, 3);
+    func_L39_005049D8(message, 3);
 }
 /* localdecomp:end func_L39_004DE348 */
 
@@ -585,10 +636,10 @@ typedef struct {
     void *do_cipher;
     void *cleanup;
     s32 ctx_size;
-} M_004DE458;
+} CipherMethod_004DE458;
 
 typedef struct {
-    M_004DE458 *cipher;
+    CipherMethod_004DE458 *cipher;
     s32 encrypt;
     s32 buf_len;
     u8 oiv[32];
@@ -596,20 +647,22 @@ typedef struct {
     u8 buf[32];
     s32 num;
     void *app_data;
-    s32 key_len;
+    s32 storage_size;
     void *cipher_data;
     s32 f7C;
-    s32 f80;
+    s32 key_override;
     s32 f84;
-    s64 f88;
-} C_004DE458;
+    s64 effective_bits;
+} CipherContext_004DE458;
 
 extern void func_0011D534(void *, s32, s32);
 extern void func_L39_004BEF28(void *);
 extern void *func_L39_004BEED8(s32);
 
-s32 func_L39_004DE458(void *arg0) {
-    C_004DE458 *ctx = arg0;
+/* evp_cipher_ctx_reset: Reset context to encryption mode, clear both IVs and prepare the method
+ * storage. Return 1 or zero on allocation failure. */
+s32 func_L39_004DE458(void *context) {
+    CipherContext_004DE458 *ctx = context;
 
     ctx->encrypt = 1;
     ctx->buf_len = 0;
@@ -617,9 +670,9 @@ s32 func_L39_004DE458(void *arg0) {
     func_0011D534(ctx->iv, 0, 32);
     func_0011D534(ctx->buf, 0, 32);
     ctx->num = 0;
-    if (ctx->cipher != 0 && ctx->key_len != ctx->cipher->ctx_size) {
+    if (ctx->cipher != 0 && ctx->storage_size != ctx->cipher->ctx_size) {
         if (ctx->cipher_data != 0) {
-            func_0011D534(ctx->cipher_data, 0, ctx->key_len);
+            func_0011D534(ctx->cipher_data, 0, ctx->storage_size);
             func_L39_004BEF28(ctx->cipher_data);
         }
         ctx->cipher_data = func_L39_004BEED8(ctx->cipher->ctx_size);
@@ -627,13 +680,13 @@ s32 func_L39_004DE458(void *arg0) {
             func_L39_004BC6C8(6, 0x6C, 0x21, 0, 0);
             return 0;
         }
-        ctx->key_len = ctx->cipher->ctx_size;
+        ctx->storage_size = ctx->cipher->ctx_size;
     }
     if (ctx->cipher_data != 0) {
-        func_0011D534(ctx->cipher_data, 0, ctx->key_len);
+        func_0011D534(ctx->cipher_data, 0, ctx->storage_size);
     }
-    ctx->f80 = 0;
-    ctx->f88 = 0;
+    ctx->key_override = 0;
+    ctx->effective_bits = 0;
     return 1;
 }
 /* localdecomp:end func_L39_004DE458 */
@@ -643,14 +696,15 @@ extern s32 func_L39_004DE458(void *);
 extern void func_L39_004BEF28(void *);
 extern void *func_L39_004BEED8(s32);
 
+/* evp_cipher_ctx_new: Return a fresh reset cipher context or null with an allocation error. */
 void *func_L39_004DE550(void) {
-    void *p = func_L39_004BEED8(0x90);
-    s32 *obj = p;
-    if (obj != 0) {
-        obj[0] = 0; obj[0x78 / 4] = 0; obj[0x74 / 4] = 0; obj[0x7C / 4] = 0; obj[0x80 / 4] = 0; *(s64 *)&obj[0x88 / 4] = 0;
-        if (func_L39_004DE458(obj) != 0) return obj;
+    void *storage = func_L39_004BEED8(0x90);
+    s32 *ctx = storage;
+    if (ctx != 0) {
+        ctx[0] = 0; ctx[0x78 / 4] = 0; ctx[0x74 / 4] = 0; ctx[0x7C / 4] = 0; ctx[0x80 / 4] = 0; *(s64 *)&ctx[0x88 / 4] = 0;
+        if (func_L39_004DE458(ctx) != 0) return ctx;
     }
-    if (p != 0) func_L39_004BEF28(p);
+    if (storage != 0) func_L39_004BEF28(storage);
     func_L39_004BC6C8(6, 0x6D, 0x21, 0, 0);
     return 0;
 }
@@ -658,141 +712,149 @@ void *func_L39_004DE550(void) {
 
 /* localdecomp:start func_L39_004DE5D0 */
 /* OpenSSL's EVP_EncryptInit (crypto/evp/evp_enc.c) */
-typedef struct C_004DE5D0 C_004DE5D0;
+typedef struct CipherContext_004DE5D0 CipherContext_004DE5D0;
 typedef struct {
     s32 nid;
     s32 block_size;
     s32 key_len;
     s32 iv_len;
-    void (*init)(C_004DE5D0 *, u8 *, u8 *, s32);
-} M_004DE5D0;
-struct C_004DE5D0 {
-    M_004DE5D0 *cipher;
+    void (*init)(CipherContext_004DE5D0 *, u8 *, u8 *, s32);
+} CipherMethod_004DE5D0;
+struct CipherContext_004DE5D0 {
+    CipherMethod_004DE5D0 *cipher;
     s32 encrypt;
     s32 buf_len;
 };
 
 extern s32 func_L39_00504A58(void *, void *);
 
-s32 func_L39_004DE5D0(C_004DE5D0 *ctx, M_004DE5D0 *cipher, u8 *key, u8 *iv) {
-    s32 ret;
-    s32 enc = 1;
+/* EVP_EncryptInit: Select cipher for encryption in ctx, apply key and iv and return
+ * initialization status. */
+s32 func_L39_004DE5D0(CipherContext_004DE5D0 *ctx, CipherMethod_004DE5D0 *cipher, u8 *key, u8 *iv) {
+    s32 status;
+    s32 direction = 1;
     if (cipher != 0 && func_L39_00504A58(ctx, cipher) == 0) {
-        ret = 0;
+        status = 0;
     } else {
-        ctx->cipher->init(ctx, key, iv, enc);
-        ret = 1;
-        ctx->encrypt = enc;
+        ctx->cipher->init(ctx, key, iv, direction);
+        status = 1;
+        ctx->encrypt = direction;
         ctx->buf_len = 0;
     }
-    return ret;
+    return status;
 }
 /* localdecomp:end func_L39_004DE5D0 */
 
 /* localdecomp:start func_L39_004DE650 */
 /* OpenSSL's EVP_DecryptInit (crypto/evp/evp_enc.c) */
-typedef struct C_004DE650 C_004DE650;
+typedef struct CipherContext_004DE650 CipherContext_004DE650;
 typedef struct {
     s32 nid;
     s32 block_size;
     s32 key_len;
     s32 iv_len;
-    s32 (*init)(C_004DE650 *, u8 *, u8 *, s32);
-} M_004DE650;
-struct C_004DE650 {
-    M_004DE650 *cipher;
+    s32 (*init)(CipherContext_004DE650 *, u8 *, u8 *, s32);
+} CipherMethod_004DE650;
+struct CipherContext_004DE650 {
+    CipherMethod_004DE650 *cipher;
     s32 encrypt;
     s32 buf_len;
 };
 
 extern s32 func_L39_00504A58(void *, void *);
 
-s32 func_L39_004DE650(C_004DE650 *ctx, M_004DE650 *cipher, u8 *key, u8 *iv) {
-    s32 ret;
+/* EVP_DecryptInit: Select cipher for decryption in ctx, apply key and iv and return
+ * initialization status. */
+s32 func_L39_004DE650(CipherContext_004DE650 *ctx, CipherMethod_004DE650 *cipher, u8 *key, u8 *iv) {
+    s32 status;
     if (cipher != 0 && func_L39_00504A58(ctx, cipher) == 0) {
-        ret = 0;
+        status = 0;
     } else {
         ctx->cipher->init(ctx, key, iv, 0);
-        ret = 1;
+        status = 1;
         ctx->encrypt = 0;
         ctx->buf_len = 0;
     }
-    return ret;
+    return status;
 }
 /* localdecomp:end func_L39_004DE650 */
 
 /* localdecomp:start func_L39_004DE6D0 */
 extern void *func_0011D380(void *, const void *, unsigned int);
 
-typedef struct S_004DE6D0 S_004DE6D0;
+typedef struct CipherContext_004DE6D0 CipherContext_004DE6D0;
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 nid;
+    s32 block_size;
     char _p8[0x14 - 0x8];
-    void (*f14)(S_004DE6D0 *, s32, u8 *, s32);
-} V_004DE6D0;
-struct S_004DE6D0 {
-    V_004DE6D0 *f0;
-    s32 f4;
-    s32 f8;
+    void (*process)(CipherContext_004DE6D0 *, s32, u8 *, s32);
+} CipherMethod_004DE6D0;
+struct CipherContext_004DE6D0 {
+    CipherMethod_004DE6D0 *method;
+    s32 encrypt;
+    s32 pending;
     char _pC[0x4C - 0xC];
-    u8 f4C[32];
+    u8 buffer[32];
 };
 
-void func_L39_004DE6D0(S_004DE6D0 *self, s32 out, s32 *outLen, u8 *in, s32 len) {
-    s32 i, j, bl;
+/* evp_cipher_update: Process complete blocks from len bytes at in into out. Set out_len and save
+ * the remaining bytes in ctx for the next call. */
+void func_L39_004DE6D0(CipherContext_004DE6D0 *ctx, s32 out, s32 *out_len, u8 *in, s32 len) {
+    s32 pending, needed, block_size;
 
-    i = self->f8;
-    bl = self->f0->f4;
-    *outLen = 0;
-    if ((len == 0) && (i != bl)) {
+    pending = ctx->pending;
+    block_size = ctx->method->block_size;
+    *out_len = 0;
+    if ((len == 0) && (pending != block_size)) {
         return;
     }
-    if (i != 0) {
-        if (i + len < bl) {
-            func_0011D380((u8 *)(i + (s32)self) + 0x4C, in, len);
-            self->f8 += len;
+    /* Complete the saved partial block before processing the new input directly. */
+    if (pending != 0) {
+        if (pending + len < block_size) {
+            func_0011D380((u8 *)(pending + (s32)ctx) + 0x4C, in, len);
+            ctx->pending += len;
             return;
         } else {
-            j = bl - i;
-            if (j != 0) {
-                func_0011D380((u8 *)(i + (s32)self) + 0x4C, in, j);
+            needed = block_size - pending;
+            if (needed != 0) {
+                func_0011D380((u8 *)(pending + (s32)ctx) + 0x4C, in, needed);
             }
-            self->f0->f14(self, out, self->f4C, bl);
-            len -= j;
-            in += j;
-            out += bl;
-            *outLen += bl;
+            ctx->method->process(ctx, out, ctx->buffer, block_size);
+            len -= needed;
+            in += needed;
+            out += block_size;
+            *out_len += block_size;
         }
     }
-    i = len % bl;
-    len -= i;
+    pending = len % block_size;
+    len -= pending;
     if (len > 0) {
-        self->f0->f14(self, out, in, len);
-        *outLen += len;
+        ctx->method->process(ctx, out, in, len);
+        *out_len += len;
     }
-    if (i != 0) {
-        func_0011D380(self->f4C, &(in[len]), i);
+    if (pending != 0) {
+        func_0011D380(ctx->buffer, &(in[len]), pending);
     }
-    self->f8 = i;
+    ctx->pending = pending;
 }
 /* localdecomp:end func_L39_004DE6D0 */
 
 /* localdecomp:start func_L39_004DE828 */
-typedef struct S_004DE828 {
+typedef struct EvpCipherCtxFreeView_004DE828 {
     char _p0[0x78];
-    void *f78;
-} S_004DE828;
+    void *storage;
+} EvpCipherCtxFreeView_004DE828;
 
 extern void func_L39_004DE868(void *);
 extern void func_L39_004BEF28(void *);
 
-void func_L39_004DE828(void *arg0) {
-    S_004DE828 *p = arg0;
+/* evp_cipher_ctx_free: Clean up the cipher context and free its allocation. */
+void func_L39_004DE828(void *context) {
+    EvpCipherCtxFreeView_004DE828 *p = context;
 
     func_L39_004DE868(p);
-    if (p->f78 != 0) {
-        func_L39_004BEF28(p->f78);
+    if (p->storage != 0) {
+        func_L39_004BEF28(p->storage);
     }
     func_L39_004BEF28(p);
 }
@@ -802,31 +864,33 @@ void func_L39_004DE828(void *arg0) {
 extern void func_0011D534(void *, s32, s32);
 extern void func_L39_004BEF28(void *);
 
-typedef struct S_004DE868 S_004DE868;
+typedef struct CipherContext_004DE868 CipherContext_004DE868;
 typedef struct {
     char _p0[0x18];
-    void (*f18)(S_004DE868 *);
-} V_004DE868;
-struct S_004DE868 {
-    V_004DE868 *f0;
+    void (*cleanup)(CipherContext_004DE868 *);
+} CipherMethod_004DE868;
+struct CipherContext_004DE868 {
+    CipherMethod_004DE868 *method;
     char _p4[0x74 - 0x4];
-    s32 f74;
-    void *f78;
+    s32 storage_size;
+    void *storage;
     char _p7C[0x90 - 0x7C];
 };
 
-void func_L39_004DE868(void *p) {
-    S_004DE868 *ctx = p;
+/* evp_cipher_ctx_cleanup: Call the selected cleanup hook, wipe and free private storage and
+ * clear context. */
+void func_L39_004DE868(void *context) {
+    CipherContext_004DE868 *ctx = context;
 
-    if (ctx->f0 != 0 && ctx->f0->f18 != 0) {
-        ctx->f0->f18(ctx);
+    if (ctx->method != 0 && ctx->method->cleanup != 0) {
+        ctx->method->cleanup(ctx);
     }
-    if (ctx->f78 != 0) {
-        func_0011D534(ctx->f78, 0, ctx->f74);
-        func_L39_004BEF28(ctx->f78);
-        ctx->f78 = 0;
-        ctx->f74 = 0;
+    if (ctx->storage != 0) {
+        func_0011D534(ctx->storage, 0, ctx->storage_size);
+        func_L39_004BEF28(ctx->storage);
+        ctx->storage = 0;
+        ctx->storage_size = 0;
     }
-    func_0011D534(ctx, 0, sizeof(S_004DE868));
+    func_0011D534(ctx, 0, sizeof(CipherContext_004DE868));
 }
 /* localdecomp:end func_L39_004DE868 */

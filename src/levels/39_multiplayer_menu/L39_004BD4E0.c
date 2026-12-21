@@ -14,16 +14,18 @@ extern s32 **func_L39_004BD178(S_004BCDE0 *, s32, s32 *);
 extern s32 func_L39_004E23D8(s32);
 extern s32 (*D_L39_004647D8[])(s32, s32, s32, s32, s32);
 
-s32 func_L39_004BD4E0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+/* dnas_block_exit: Apply the exit operations for the range from start to end, respecting the
+ * offsets relative to base. Return zero. */
+s32 func_L39_004BD4E0(s32 start, s32 end, s32 base, s32 selector, s32 count, s32 offsets)
 {
-    s32 v;
-    s32 n;
+    s32 steps;
+    s32 step_count;
     s32 i;
 
-    v = func_L39_004E23D8(a3);
-    n = (u32)v >> 28;
-    for (i = 0; i < n; i++) {
-        D_L39_004647D8[(v >> (i * 4)) & 0xF](a0, a1, a2, a4, a5);
+    steps = func_L39_004E23D8(selector);
+    step_count = (u32)steps >> 28;
+    for (i = 0; i < step_count; i++) {
+        D_L39_004647D8[(steps >> (i * 4)) & 0xF](start, end, base, count, offsets);
     }
     return 0;
 }

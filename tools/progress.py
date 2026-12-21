@@ -30,7 +30,7 @@ function is one the full build proves. Nothing partly matched is built or counte
 function's fuzzy match is 100 or 0 and the fuzzy totals equal the exact ones; they are computed
 apart all the same (from the functions' fuzzy_match_percent and from their final state).
 
-Units and categories are rac1-decomp's: one unit per source file of the core programs
+Unit names follow config/unit_aliases.tsv across moves and merges. By default there is one per core source
 ("frontbin/381080", "boot_elf/core/116F80"), one "Shared level code" unit and one unit per level
 ("Level 01: Veldin") with that level's own functions. Categories: "core" and each core program
 and code section; "level_code", "common" (shared), "levels" (level-specific) and level_NN.
@@ -48,7 +48,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import memo  # noqa: E402
 import srcfiles as sf  # noqa: E402
+import symbols  # noqa: E402
 import targets  # noqa: E402
+import unit_aliases  # noqa: E402
 
 REPORT = os.path.join(ROOT, "progress", "report.json")
 KIND = re.compile(r'^\s*(INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\(')
@@ -63,7 +65,7 @@ def entries(t):
         _, _, chunks = sf.split_file(sf.read_source(rel))
         kinds = {}
         for addr, _, body in chunks:
-            if "localdecomp:start func_%08X" % addr in body:
+            if "localdecomp:start " in body:
                 kinds[addr] = "C"
             else:
                 m = KIND.match(body)
@@ -180,6 +182,7 @@ def report():
     inv = inventory.read_inventory()
     pairs = lc.read_pairs()
     programs = {name: targets.EXECUTABLES[name] for name in inventory.inventory_programs()}
+    aliases = unit_aliases.read()
     per = {name: core_functions(t, inv) for name, t in programs.items()}
     # the front end's pairs: one function, in frontbin's unit unless only boot_elf's copy is final
     fb_done = {f["name"]: f["done"] for _, fns in per["frontbin"].values() for f in fns}
@@ -198,11 +201,14 @@ def report():
             fns = [f for f in fns if f["name"] not in drop.get(name, ())]
             if not fns:
                 continue
-            stem = os.path.splitext(os.path.relpath(rel, u.src_dir))[0].replace(os.sep, "/")
-            uname = "%s/%s/%s" % (name, u.name, stem) if len(t.units) > 1 else "%s/%s" % (name, stem)
-            x = make_unit(uname, fns, rel.replace(os.sep, "/"), ["core", name, "%s_%s" % (name, u.name)])
-            x["_unit"] = u
-            program.append(x)
+            groups = {}
+            for fn in fns:
+                key = unit_aliases.name(aliases, t, u, rel, fn["addr"])
+                groups.setdefault(key, []).append(fn)
+            for uname, group in groups.items():
+                x = make_unit(uname, group, rel.replace(os.sep, "/"), ["core", name, "%s_%s" % (name, u.name)])
+                x["_unit"] = u
+                program.append(x)
         cats.append({"id": name, "name": t.label, "measures": summed(program)})
         for u in t.units:
             cats.append({"id": "%s_%s" % (name, u.name), "name": "%s %s" % (name, u.section),
@@ -265,6 +271,7 @@ def report_us():
                                      if (row["state"], row["status"]) == ("C", "match")))
             supplemental_carries[pal] = c_objects.carried_level_targets(built.get(("levels", pal)), expected)
     best = {}                      # (program, NTSC-U name) -> (done, fuzzy, kind, PAL file stem)
+    aliases = unit_aliases.read()
     pal_files = {}
     for name, t in programs.items():
         for rel, u, a, k in entries(t):
@@ -305,10 +312,9 @@ def report_us():
                 done, fuzzy, k = True, 100.0, "LINKER_REMNANT"
             if pal:          # the unit of its twin's PAL source file
                 import bisect
-                i = bisect.bisect_right(starts, int(pal[5:], 16)) - 1
+                i = bisect.bisect_right(starts, symbols.function_address(pal)) - 1
                 rel, u = files[i][1], files[i][2]
-                stem = os.path.splitext(os.path.relpath(rel, u.src_dir))[0].replace(os.sep, "/")
-                uname = "%s/%s/%s" % (name, u.name, stem) if len(t.units) > 1 else "%s/%s" % (name, stem)
+                uname = unit_aliases.name(aliases, t, u, rel, starts[i])
                 src = rel
             else:
                 sec_name = {"core.text": "core", ".text": "text"}[sec]

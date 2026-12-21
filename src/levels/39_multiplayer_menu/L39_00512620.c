@@ -16,7 +16,9 @@ extern void *func_L39_004F7590(s32);
 extern void func_L39_004F74E8(void *, s32, s32);
 extern s32 func_L39_005127B8(void *, s32, s32, s32 *, s32 *);
 
-s32 func_L39_00512620(void *m, s32 *bits, s32 **tab, s32 *n, s32 *w) {
+/* bigint_exp_window_plan: Plans the windows of an exponent: it picks a window size from the bit length, allocates a table of (squarings, window) pairs and fills it by scanning the exponent from the top. Returns the largest window found in w.
+ * Parameters: m the exponent, bits receives the window size, tab the plan table, n its length, w the largest window. Returns 0, 0x104 when a plan exists already, or 0x100 when out of memory. */
+s32 func_L39_00512620(void *exponent, s32 *bits, s32 **tab, s32 *n, s32 *w) {
     s32 maxv = 0;
     s32 ret;
     s32 len;
@@ -30,7 +32,7 @@ s32 func_L39_00512620(void *m, s32 *bits, s32 **tab, s32 *n, s32 *w) {
             ret = 0x104;
             break;
         }
-        len = func_L39_00511540(m);
+        len = func_L39_00511540(exponent);
         k = func_L39_00512778(len);
         *bits = k;
         *n = ((len + k - 2) / k) * 2 + 2;
@@ -44,7 +46,7 @@ s32 func_L39_00512620(void *m, s32 *bits, s32 **tab, s32 *n, s32 *w) {
         len -= 2;
         i = 0;
         do {
-            ret = func_L39_005127B8(m, len, *bits, &val, &sz);
+            ret = func_L39_005127B8(exponent, len, *bits, &val, &sz);
             if (ret != 0) {
                 break;
             }

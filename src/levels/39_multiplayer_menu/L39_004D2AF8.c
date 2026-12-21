@@ -11,7 +11,9 @@ extern s32 func_L39_004D3678(u8 *, u8 *, u8 *, u32 *);
 extern s32 func_L39_004F88C8(u8 *, s32, u8 *, u32, u8 *, s32, u32 *);
 extern s32 func_L39_004D0C78(void);
 
-s32 func_L39_004D2AF8(u8 *a0, u8 *a1, u8 *a2, u8 *out, u8 *out2) {
+/* dnas_build_challenge_reply: Build the reply from input, report and challenge. Write the
+ * response and its tag. Return zero or -1. */
+s32 func_L39_004D2AF8(u8 *input, u8 *report, u8 *challenge, u8 *response, u8 *tag) {
     u8 iv[16];
     u8 msg[128];
     u8 data[1024];
@@ -27,13 +29,13 @@ s32 func_L39_004D2AF8(u8 *a0, u8 *a1, u8 *a2, u8 *out, u8 *out2) {
     u8 *kp;
 
     DNAS_BEGIN(func_L39_004D2AF8, 0, func_L39_004F7890);
-    enc = a2 + 0x20;
-    kp = a2 + 0xA0;
-    if (func_L39_004D2828(0x10000, a0, a2, iv) < 0) {
+    enc = challenge + 0x20;
+    kp = challenge + 0xA0;
+    if (func_L39_004D2828(0x10000, input, challenge, iv) < 0) {
         ret = -1;
         goto wipe;
     }
-    if (func_L39_004D3408(a1, key) < 0) {
+    if (func_L39_004D3408(report, key) < 0) {
         ret = -1;
         goto wipe;
     }
@@ -41,7 +43,7 @@ s32 func_L39_004D2AF8(u8 *a0, u8 *a1, u8 *a2, u8 *out, u8 *out2) {
         ret = -1;
         goto wipe;
     }
-    if (func_L39_004D3678(a0, key2, data, &len) < 0) {
+    if (func_L39_004D3678(input, key2, data, &len) < 0) {
         ret = -1;
         goto wipe;
     }
@@ -50,16 +52,16 @@ s32 func_L39_004D2AF8(u8 *a0, u8 *a1, u8 *a2, u8 *out, u8 *out2) {
         goto wipe;
     }
     for (k = 0; k < 0x90; k++) {
-        out[k] = 0;
+        response[k] = 0;
     }
     {
         u8 *s = iv;
         for (j = 0; j < 16; j++) {
-            out[j] = s[j];
+            response[j] = s[j];
         }
     }
     {
-        u8 *d = out + 16;
+        u8 *d = response + 16;
         u8 *s = msg;
         for (j = 0; j < len2; j++) {
             d[j] = s[j];
@@ -68,7 +70,7 @@ s32 func_L39_004D2AF8(u8 *a0, u8 *a1, u8 *a2, u8 *out, u8 *out2) {
     {
         u8 *s = iv;
         for (j = 0; j < 16; j++) {
-            out2[j] = s[j];
+            tag[j] = s[j];
         }
     }
     ret = 0;
@@ -116,16 +118,19 @@ extern s32 func_L39_004D1CA0(u8 *, u8 *, u8 *, s32);
 extern u8 D_L39_0046A0C0[];
 extern u8 D_L39_0046A0C8[];
 
+/* copy_004D3010: Copy n bytes from the source to the destination. */
 static __inline__ void copy_004D3010(void *dst, void *src, u32 n) { u32 i; u8 *d = dst; u8 *s = src; for (i = 0; i < n; i++) d[i] = s[i]; }
 
-s32 func_L39_004D3010(u8 *a0) {
+/* dnas_prepare_public_key: Prepare the public key record in output for the input verification
+ * routines. Return zero or -1. */
+s32 func_L39_004D3010(u8 *output) {
     s32 ret;
 
     DNAS_BEGIN(func_L39_004D3010, 0, func_L39_004F7890);
-    copy_004D3010(a0, D_L39_0046A0C8, 0xA2);
-    if (func_L39_004D1CA0(a0, D_L39_0046A0C0, a0, 6) < 0) {
+    copy_004D3010(output, D_L39_0046A0C8, 0xA2);
+    if (func_L39_004D1CA0(output, D_L39_0046A0C0, output, 6) < 0) {
         ret = -1;
-    } else if (func_L39_004D1CA0(a0 + 0x8A, D_L39_0046A0C0, a0 + 0x8A, 3) < 0) {
+    } else if (func_L39_004D1CA0(output + 0x8A, D_L39_0046A0C0, output + 0x8A, 3) < 0) {
         ret = -1;
     } else {
         ret = 0;
@@ -141,52 +146,54 @@ s32 func_L39_004D3010(u8 *a0) {
 extern void func_L39_004F7890(s32, s32, s32, u32);
 extern void func_L39_004D2468(u8 *, s32, u8 *);
 
-s32 func_L39_004D3160(s32 a0, u8 *a1, s32 a2, u32 len, u32 off, u8 *out) {
-    u8 b0[0x14];
-    u8 b1[0x14];
+/* dnas_digest_regions: Digest the indicated input regions and fold the partial results into out.
+ * Return zero. */
+s32 func_L39_004D3160(s32 size, u8 *input, s32 selector, u32 lengths, u32 offsets, u8 *out) {
+    u8 combined[0x14];
+    u8 digest[0x14];
     u32 i;
-    u32 o;
-    s32 n = 3;
-    s32 q;
+    u32 offset;
+    s32 divisor = 3;
+    s32 quotient;
 
     DNAS_BEGIN(func_L39_004D3160, 0, func_L39_004F7890);
     {
-        u8 *d = b0;
+        u8 *d = combined;
         u32 j;
         for (j = 0; j < 0x14; j++) {
             d[j] = 0;
         }
     }
     {
-        u8 *d = b1;
+        u8 *d = digest;
         u32 j;
         for (j = 0; j < 0x14; j++) {
             d[j] = 0;
         }
     }
-    q = a2 / n;
-    o = off & 0xFF;
-    func_L39_004D2468(a1 + o, len & 0xFF, b1);
-    o = (off >> 8) & 0xFF;
-    func_L39_004D2468(a1 + o, (len >> 8) & 0xFF, b1);
+    quotient = selector / divisor;
+    offset = offsets & 0xFF;
+    func_L39_004D2468(input + offset, lengths & 0xFF, digest);
+    offset = (offsets >> 8) & 0xFF;
+    func_L39_004D2468(input + offset, (lengths >> 8) & 0xFF, digest);
     for (i = 0; i < 0x14; i++) {
-        b0[i] ^= b1[i];
+        combined[i] ^= digest[i];
     }
-    o = (off >> 16) & 0xFF;
-    func_L39_004D2468(a1 + o, (len >> 16) & 0xFF, b1);
+    offset = (offsets >> 16) & 0xFF;
+    func_L39_004D2468(input + offset, (lengths >> 16) & 0xFF, digest);
     for (i = 0; i < 0x14; i++) {
-        b0[i] ^= b1[i];
+        combined[i] ^= digest[i];
     }
-    o = off >> 24;
-    func_L39_004D2468(a1 + o, len >> 24, b1);
+    offset = offsets >> 24;
+    func_L39_004D2468(input + offset, lengths >> 24, digest);
     for (i = 0; i < 0x14; i++) {
-        b0[i] ^= b1[i];
+        combined[i] ^= digest[i];
     }
     for (i = 0; i < 8; i++) {
-        out[i] = b0[i] ^ b0[i + 8];
+        out[i] = combined[i] ^ combined[i + 8];
     }
     for (i = 0; i < 4; i++) {
-        out[i] ^= b0[i + 0x10];
+        out[i] ^= combined[i + 0x10];
     }
     DNAS_END(func_L39_004D3160, 0, func_L39_004F7890);
     return 0;
@@ -200,38 +207,40 @@ extern void func_L39_004F7890(s32, s32, s32, u32);
 extern void func_L39_004D2468(u8 *, s32, u8 *);
 extern s32 func_L39_004D0C78(void);
 
-s32 func_L39_004D3408(u8 *a0, u8 *a1) {
-    u8 b0[0x14];
-    u8 b1[0x14];
-    u8 *q;
+/* dnas_digest_report: Combine the report and suffix digests in output for challenge processing.
+ * Return zero. */
+s32 func_L39_004D3408(u8 *report, u8 *output) {
+    u8 full_digest[0x14];
+    u8 suffix_digest[0x14];
+    u8 *cursor;
 
     DNAS_BEGIN(func_L39_004D3408, 0, func_L39_004F7890);
-    func_L39_004D2468(a0, 0x100, b0);
-    q = b1;
-    func_L39_004D2468(a0 + 0x14, 0xEC, q);
+    func_L39_004D2468(report, 0x100, full_digest);
+    cursor = suffix_digest;
+    func_L39_004D2468(report + 0x14, 0xEC, cursor);
     {
         s32 i;
         for (i = 0; i < 0x14; i++) {
-            a1[i] = q[i];
+            output[i] = cursor[i];
         }
     }
     {
-        u8 *d = a1 + 0x14;
-        u8 *p = b0;
+        u8 *d = output + 0x14;
+        u8 *p = full_digest;
         s32 i;
         for (i = 0; i < 0xC; i++) {
             d[i] = p[i];
         }
     }
     {
-        u8 *d = b0;
+        u8 *d = full_digest;
         s32 i;
         for (i = 0; i < 0x14; i++) {
             d[i] = (u32)((f32)func_L39_004D0C78() / 2147483647.0f * 256.0f);
         }
     }
     {
-        u8 *d = q;
+        u8 *d = cursor;
         s32 i;
         for (i = 0; i < 0x14; i++) {
             d[i] = (u32)((f32)func_L39_004D0C78() / 2147483647.0f * 256.0f);
@@ -255,7 +264,9 @@ extern u8 D_L39_00443B28[];
 extern u8 D_L39_00453728[];
 extern u8 D_L39_0046A098[];
 
-s32 func_L39_004D3678(u8 *a0, u8 *a1, u8 *a2, u32 *a3) {
+/* dnas_read_challenge_record: Read the protected record from input using the supplied material.
+ * Set output and output_size and return zero or -1. */
+s32 func_L39_004D3678(u8 *input, u8 *material, u8 *output, u32 *output_size) {
     u8 msg[0x80];
     u8 key[0xA2];
     u32 len;
@@ -266,7 +277,7 @@ s32 func_L39_004D3678(u8 *a0, u8 *a1, u8 *a2, u32 *a3) {
         u8 *d = D_L39_00443B28;
         s32 i;
         for (i = 0; i < 0x10000; i++) {
-            d[i] = a0[i];
+            d[i] = input[i];
         }
     }
     if (func_L39_004D3010(key) < 0) {
@@ -293,7 +304,7 @@ s32 func_L39_004D3678(u8 *a0, u8 *a1, u8 *a2, u32 *a3) {
         ret = -1;
         goto wipe;
     }
-    if (func_L39_004D4478(a2, 0x400, a3, (s32)(D_L39_00443B28 + 0xF800), 0x400, (s32)a1, (s32)D_L39_0046A098) < 0) {
+    if (func_L39_004D4478(output, 0x400, output_size, (s32)(D_L39_00443B28 + 0xF800), 0x400, (s32)material, (s32)D_L39_0046A098) < 0) {
         ret = -1;
         goto wipe;
     }
@@ -332,17 +343,19 @@ LINKER_REMNANT("asm/levels", func_L39_004D3A18);
 
 extern void func_L39_004F7890(s32, s32, s32, u32);
 
-s32 func_L39_004D3A20(u8 *a, u8 *b, u32 n) {
+/* dnas_compare_record: Compare length bytes of left and right for the record checks. Return -1,
+ * zero or 1. */
+s32 func_L39_004D3A20(u8 *left, u8 *right, u32 length) {
     s32 ret;
     u32 i;
 
     DNAS_BEGIN(func_L39_004D3A20, 0, func_L39_004F7890);
-    for (i = 0; i < n; i++) {
-        if (a[i] < b[i]) {
+    for (i = 0; i < length; i++) {
+        if (left[i] < right[i]) {
             ret = -1;
             goto end;
         }
-        if (a[i] > b[i]) {
+        if (left[i] > right[i]) {
             ret = 1;
             goto end;
         }
@@ -366,7 +379,9 @@ extern s32 func_L39_004D0C78(void);
 extern u8 D_L39_0046A190[];
 extern u8 D_L39_0046A198[];
 
-s32 func_L39_004D3B58(u8 *a0) {
+/* dnas_verify_input_signature: Check the signed digest of input. Return 1 for a match, zero for
+ * a mismatch or -1 for a processing error. */
+s32 func_L39_004D3B58(u8 *input) {
     u8 hash[0x14];
     u8 sig[0x80];
     u8 key[0xA2];
@@ -391,10 +406,10 @@ s32 func_L39_004D3B58(u8 *a0) {
         s = sig;
         goto wipe;
     }
-    func_L39_004D2468(a0, 0xFCC0, h);
+    func_L39_004D2468(input, 0xFCC0, h);
     ret = -1;
     s = sig;
-    if (func_L39_004F88C8(a0 + 0xFCC0, 0x80, k, 0xA2, s, 0x80, &len) < 0) {
+    if (func_L39_004F88C8(input + 0xFCC0, 0x80, k, 0xA2, s, 0x80, &len) < 0) {
         goto wipe;
     }
     if (len == 0x14) {
@@ -433,13 +448,15 @@ extern u8 D_L39_0046A170[];
 extern s32 func_L39_004D3A20(u8 *, u8 *, u32);
 extern s32 func_L39_004D3B58(u8 *);
 
-s32 func_L39_004D3E90(s32 a0) {
+/* dnas_validate_input: Check the input identification field and signature before device startup.
+ * Return 1 for valid data, zero or a negative status otherwise. */
+s32 func_L39_004D3E90(s32 input) {
     s32 ret;
 
     DNAS_BEGIN(func_L39_004D3E90, 0, func_L39_004F7890);
     ret = 0;
-    if (func_L39_004D3A20((u8 *)a0 + 0xFC80, D_L39_0046A170, 0x20) == 0) {
-        ret = func_L39_004D3B58((u8 *)a0);
+    if (func_L39_004D3A20((u8 *)input + 0xFC80, D_L39_0046A170, 0x20) == 0) {
+        ret = func_L39_004D3B58((u8 *)input);
     }
     DNAS_END(func_L39_004D3E90, 0, func_L39_004F7890);
     return ret;
@@ -451,14 +468,16 @@ s32 func_L39_004D3E90(s32 a0) {
 
 extern void func_L39_004F7890(s32, s32, s32, u32);
 
-s32 func_L39_004D3FA0(u8 *a0, u8 *out) {
+/* dnas_input_type: Extract the format bits of input into out. Return zero for a supported type
+ * or -1. */
+s32 func_L39_004D3FA0(u8 *input, u8 *out) {
     s32 ret = -1;
-    u8 v;
+    u8 type;
 
     DNAS_BEGIN(func_L39_004D3FA0, 0, func_L39_004F7890);
-    v = a0[0xFCA0] & 3;
-    *out = v;
-    if (v < 2) {
+    type = input[0xFCA0] & 3;
+    *out = type;
+    if (type < 2) {
         ret = 0;
     }
     DNAS_END(func_L39_004D3FA0, 0, func_L39_004F7890);
@@ -475,47 +494,49 @@ extern s32 func_L39_004F88C8(u8 *, s32, u8 *, u32, u8 *, s32, u32 *);
 extern s32 func_L39_004D1FB8(s32, s32, s32, s32, s32, s32, s32);
 extern s32 func_L39_004D0C78(void);
 
-s32 func_L39_004D40A8(u8 *a0, u8 *a1, u8 *a2) {
-    u8 b0[0x80];
-    u8 b1[0x400];
-    u8 b2[0xA2];
+/* dnas_extract_report_fields: Recover the 32-byte and 40-byte report fields from input into
+ * short_field and long_field. Return zero or -1. */
+s32 func_L39_004D40A8(u8 *input, u8 *short_field, u8 *long_field) {
+    u8 message[0x80];
+    u8 data[0x400];
+    u8 key[0xA2];
     u32 len;
     s32 ret;
 
     DNAS_BEGIN(func_L39_004D40A8, 0, func_L39_004F7890);
     {
-        u8 *d = b1;
-        u8 *p = a0;
+        u8 *d = data;
+        u8 *p = input;
         u32 i;
         for (i = 0; i < 0x400; i++) {
             d[i] = p[i];
         }
     }
     ret = -1;
-    if (func_L39_004D3010(b2) >= 0
-        && func_L39_004F88C8(a0 + 0xFC00, 0x80, b2, 0xA2, b0, 0x80, &len) >= 0
+    if (func_L39_004D3010(key) >= 0
+        && func_L39_004F88C8(input + 0xFC00, 0x80, key, 0xA2, message, 0x80, &len) >= 0
         && len == 0x70) {
         {
-            u8 *d = b1;
-            u8 *p = b0 + 0x20;
+            u8 *d = data;
+            u8 *p = message + 0x20;
             s32 i;
             for (i = 0; i < 0x50; i++) {
                 d[i] = p[i];
             }
         }
         ret = -1;
-        if (func_L39_004D1FB8((s32)b1, (s32)b0, (s32)(b0 + 8), (s32)(b0 + 0x10), (s32)b1, (s32)(b0 + 0x18), 0x80) >= 0) {
+        if (func_L39_004D1FB8((s32)data, (s32)message, (s32)(message + 8), (s32)(message + 0x10), (s32)data, (s32)(message + 0x18), 0x80) >= 0) {
             {
-                u8 *d = a2;
-                u8 *p = b1 + 0x80;
+                u8 *d = long_field;
+                u8 *p = data + 0x80;
                 u32 i;
                 for (i = 0; i < 0x28; i++) {
                     d[i] = p[i];
                 }
             }
             {
-                u8 *d = a1;
-                u8 *p = b1 + 0xA8;
+                u8 *d = short_field;
+                u8 *p = data + 0xA8;
                 u32 i;
                 for (i = 0; i < 0x20; i++) {
                     d[i] = p[i];
@@ -525,21 +546,21 @@ s32 func_L39_004D40A8(u8 *a0, u8 *a1, u8 *a2) {
         }
     }
     {
-        u8 *d = b0;
+        u8 *d = message;
         u32 i;
         for (i = 0; i < 0x80; i++) {
             d[i] = (u32)((f32)func_L39_004D0C78() / 2147483647.0f * 256.0f);
         }
     }
     {
-        u8 *d = b1;
+        u8 *d = data;
         u32 i;
         for (i = 0; i < 0x400; i++) {
             d[i] = (u32)((f32)func_L39_004D0C78() / 2147483647.0f * 256.0f);
         }
     }
     {
-        u8 *d = b2;
+        u8 *d = key;
         u32 i;
         for (i = 0; i < 0xA2; i++) {
             d[i] = (u32)((f32)func_L39_004D0C78() / 2147483647.0f * 256.0f);

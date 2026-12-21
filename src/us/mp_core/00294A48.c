@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_00294A58 (src/mp_core/294A58.c): 5 -> 6 */
+/* NTSC-U version of func_00294A58 (src/mp_core/transition/scene.c): 5 -> 6 */
 
 /* localdecomp:start func_U_00294A48 */
 #include "vu0.h"

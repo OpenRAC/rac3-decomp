@@ -329,7 +329,7 @@ mp_core's voice codec measures squared 2D distances with the R5900 FPU accumulat
   flushes its pending lists there), so the caller's stores stay before it. `"m"` inputs for the two
   points instead move `func_00186C68`'s loads (7 words); a `"memory"` clobber costs 37 words in
   `func_00186A78`.
-- The file `src/mp_core/186A78.c` builds with `-O2 -G32 -mno-check-zero-division`, the flags of
+- The file `src/mp_core/voice/quantize_pair.c` builds with `-O2 -G32 -mno-check-zero-division`, the flags of
   the codec's neighbouring ranges: under its former `-O2 -G8 -fopt-stack` line `func_00186A78`
   differs by 27 words.
 

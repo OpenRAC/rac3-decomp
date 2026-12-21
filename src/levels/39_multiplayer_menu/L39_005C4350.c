@@ -1,23 +1,28 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_005C4350 */
+/*
+ * mp_active_player_count: Counts how many of the 8 player records in D_L39_00225780 (0x5C0
+ * bytes each, flag byte at +0x558) have their flag set. Called by the menu code
+ * (func_L39_006A3AB0, func_L39_0069A630).
+ */
 extern u8 D_L39_00225780[];
 
 s32 func_L39_005C4350(void) {
-    s32 count;
+    s32 set_count;
     s32 i;
-    u8 *base;
-    u8 *p;
+    u8 *records;
+    u8 *flag;
 
-    count = 0;
-    base = D_L39_00225780;
-    p = base + 0x558;
+    set_count = 0;
+    records = D_L39_00225780;
+    flag = records + 0x558;
     for (i = 7; i >= 0; i--) {
-        if (*p != 0) {
-            count++;
+        if (*flag != 0) {
+            set_count++;
         }
-        p += 0x5C0;
+        flag += 0x5C0;
     }
-    return count;
+    return set_count;
 }
 /* localdecomp:end func_L39_005C4350 */

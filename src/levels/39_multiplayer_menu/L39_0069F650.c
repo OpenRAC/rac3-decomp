@@ -2,33 +2,33 @@
 
 /* localdecomp:start func_L39_0069F650 */
 typedef struct {
-    s32 unk0;
+    s32 type;
     u8 pad4[0x50 - 4];
-} Btn_0069F650;
+} MatchRulesBtn;
 
 typedef struct {
-    s32 unk0;
+    s32 type;
     u8 pad4[0x48 - 4];
-    s32 unk48;
-    f32 unk4C;
-    s32 unk50;
-    f32 unk54;
-    s32 unk58;
-    s32 unk5C;
-} Lbl_0069F650;
+    s32 u0;
+    f32 u1;
+    s32 v0;
+    f32 v1;
+    s32 imageId;
+    s32 color;
+} MatchRulesIcon;
 
 typedef struct {
-    s32 unk0;
+    s32 type;
     u8 pad4[0x38 - 4];
-    s32 unk38;
-    s32 unk3C;
-    f32 unk40;
-    f32 unk44;
-    s32 unk48;
-    s32 unk4C;
-    void *unk50[16];
+    s32 x;
+    s32 y;
+    f32 width;
+    f32 height;
+    s32 pageId;
+    s32 itemCount;
+    void *items[16];
     u8 pad90[0x1D0 - 0x90];
-} List_0069F650;
+} MatchRulesPage;
 
 extern u8 D_L39_0047D510[];
 extern u8 D_L39_00248508[];
@@ -36,88 +36,93 @@ extern void *func_L39_00688388(void *);
 extern void func_L39_0068CD28(u8 *arg0, u8 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 extern void func_L39_00689670(void *, void *);
 
-static __inline__ void btn_init_0069F650(Btn_0069F650 *b, u8 *tex, f32 x, f32 y, f32 w, f32 h)
+/* btn_init_0069F650: (item, text, x, y, width, height) Prepare the label description. */
+static __inline__ void btn_init_0069F650(MatchRulesBtn *item, u8 *text, f32 x, f32 y, f32 width, f32 height)
 {
-    b->unk0 = 0;
-    func_L39_0068CD28((u8 *)b, tex, x, y, w, h);
-    b->unk0 = 1;
+    item->type = 0;
+    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
+    item->type = 1;
 }
 
-static __inline__ void lbl_init_0069F650(Lbl_0069F650 *q, u8 *tex, f32 x, f32 y, s32 id)
+/* lbl_init_0069F650: (item, text, x, y, id) Prepare the item description. */
+static __inline__ void lbl_init_0069F650(MatchRulesIcon *item, u8 *text, f32 x, f32 y, s32 id)
 {
-    q->unk0 = 0;
-    func_L39_0068CD28((u8 *)q, tex, x, y, 0.05f, 0.05f);
-    q->unk0 = 0xC;
-    q->unk58 = id;
-    q->unk48 = 0;
-    q->unk50 = 0;
-    q->unk4C = 1.0f;
-    q->unk54 = 1.0f;
-    q->unk5C = 0x706EC8FF;
+    item->type = 0;
+    func_L39_0068CD28((u8 *)item, text, x, y, 0.05f, 0.05f);
+    item->type = 0xC;
+    item->imageId = id;
+    item->u0 = 0;
+    item->v0 = 0;
+    item->u1 = 1.0f;
+    item->v1 = 1.0f;
+    item->color = 0x706EC8FF;
 }
 
-static __inline__ void list_init_0069F650(List_0069F650 *l)
+/* list_init_0069F650: (page) Prepare the page description. */
+static __inline__ void list_init_0069F650(MatchRulesPage *page)
 {
-    l->unk0 = 0;
-    func_L39_0068CD28((u8 *)l, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    l->unk48 = 0x2E;
-    l->unk4C = 0;
-    l->unk38 = 0;
-    l->unk3C = 0;
-    l->unk40 = 1.0f;
-    l->unk44 = 1.0f;
+    page->type = 0;
+    func_L39_0068CD28((u8 *)page, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    page->pageId = 0x2E;
+    page->itemCount = 0;
+    page->x = 0;
+    page->y = 0;
+    page->width = 1.0f;
+    page->height = 1.0f;
 }
 
-void *func_L39_0069F650(u8 *const this)
+/* mp_match_rules_init: (screen) Screen 39 (match rules). Build eight rule lines and the
+ * corresponding strip of weapon icons. Return the initialized screen. */
+void *func_L39_0069F650(u8 *const screen)
 {
-    Btn_0069F650 btn[8];
-    Lbl_0069F650 lbl[8];
-    List_0069F650 list;
-    u8 *tex;
+    MatchRulesBtn lines[8];
+    MatchRulesIcon weaponIcons[8];
+    MatchRulesPage page;
+    u8 *caption;
 
-    func_L39_00688388(this);
-    *(void **)(this + 0x60) = D_L39_0047D510;
-    *(u8 **)(this + 0x2A4) = this + 0x2CC;
-    tex = D_L39_00248508;
+    func_L39_00688388(screen);
+    *(void **)(screen + 0x60) = D_L39_0047D510;
+    *(u8 **)(screen + 0x2A4) = screen + 0x2CC;
+    caption = D_L39_00248508;
 
-    btn_init_0069F650(&btn[0], tex, 0.502f, 0.24129999f, 0.435f, 0.05f);
-    btn_init_0069F650(&btn[1], tex, 0.502f, 0.2999f, 0.435f, 0.05f);
-    btn_init_0069F650(&btn[2], tex, 0.502f, 0.3585f, 0.435f, 0.05f);
-    btn_init_0069F650(&btn[3], tex, 0.502f, 0.41709998f, 0.435f, 0.05f);
-    btn_init_0069F650(&btn[4], tex, 0.502f, 0.4757f, 0.435f, 0.05f);
-    btn_init_0069F650(&btn[5], tex, 0.502f, 0.53429997f, 0.435f, 0.05f);
-    btn_init_0069F650(&btn[6], tex, 0.502f, 0.5929f, 0.435f, 0.05f);
-    btn_init_0069F650(&btn[7], tex, 0.502f, 0.6515f, 0.435f, 0.05f);
+    btn_init_0069F650(&lines[0], caption, 0.502f, 0.24129999f, 0.435f, 0.05f);
+    btn_init_0069F650(&lines[1], caption, 0.502f, 0.2999f, 0.435f, 0.05f);
+    btn_init_0069F650(&lines[2], caption, 0.502f, 0.3585f, 0.435f, 0.05f);
+    btn_init_0069F650(&lines[3], caption, 0.502f, 0.41709998f, 0.435f, 0.05f);
+    btn_init_0069F650(&lines[4], caption, 0.502f, 0.4757f, 0.435f, 0.05f);
+    btn_init_0069F650(&lines[5], caption, 0.502f, 0.53429997f, 0.435f, 0.05f);
+    btn_init_0069F650(&lines[6], caption, 0.502f, 0.5929f, 0.435f, 0.05f);
+    btn_init_0069F650(&lines[7], caption, 0.502f, 0.6515f, 0.435f, 0.05f);
 
-    lbl_init_0069F650(&lbl[0], tex, 0.338875f, 0.7101f, 0xED32);
-    lbl_init_0069F650(&lbl[1], tex, 0.44762498f, 0.7101f, 0xED2E);
-    lbl_init_0069F650(&lbl[2], tex, 0.55637497f, 0.7101f, 0xED31);
-    lbl_init_0069F650(&lbl[3], tex, 0.66512495f, 0.7101f, 0xED2F);
-    lbl_init_0069F650(&lbl[4], tex, 0.338875f, 0.7687f, 0xED4F);
-    lbl_init_0069F650(&lbl[5], tex, 0.44762498f, 0.7687f, 0xED2D);
-    lbl_init_0069F650(&lbl[6], tex, 0.55637497f, 0.7687f, 0xEA77);
-    lbl_init_0069F650(&lbl[7], tex, 0.66512495f, 0.7687f, 0xEA69);
+    lbl_init_0069F650(&weaponIcons[0], caption, 0.338875f, 0.7101f, 0xED32);
+    lbl_init_0069F650(&weaponIcons[1], caption, 0.44762498f, 0.7101f, 0xED2E);
+    lbl_init_0069F650(&weaponIcons[2], caption, 0.55637497f, 0.7101f, 0xED31);
+    lbl_init_0069F650(&weaponIcons[3], caption, 0.66512495f, 0.7101f, 0xED2F);
+    lbl_init_0069F650(&weaponIcons[4], caption, 0.338875f, 0.7687f, 0xED4F);
+    lbl_init_0069F650(&weaponIcons[5], caption, 0.44762498f, 0.7687f, 0xED2D);
+    lbl_init_0069F650(&weaponIcons[6], caption, 0.55637497f, 0.7687f, 0xEA77);
+    lbl_init_0069F650(&weaponIcons[7], caption, 0.66512495f, 0.7687f, 0xEA69);
 
-    list_init_0069F650(&list);
-    list.unk4C = 0x10;
-    list.unk50[0] = &btn[0];
-    list.unk50[1] = &btn[1];
-    list.unk50[2] = &btn[2];
-    list.unk50[5] = &btn[3];
-    list.unk50[4] = &btn[4];
-    list.unk50[3] = &btn[5];
-    list.unk50[6] = &btn[6];
-    list.unk50[7] = &btn[7];
-    list.unk50[8] = &lbl[0];
-    list.unk50[9] = &lbl[1];
-    list.unk50[10] = &lbl[2];
-    list.unk50[11] = &lbl[3];
-    list.unk50[12] = &lbl[4];
-    list.unk50[13] = &lbl[5];
-    list.unk50[14] = &lbl[6];
-    list.unk50[15] = &lbl[7];
-    func_L39_00689670(this, &list);
-    return this;
+    list_init_0069F650(&page);
+    page.itemCount = 0x10;
+    page.items[0] = &lines[0];
+    page.items[1] = &lines[1];
+    page.items[2] = &lines[2];
+    page.items[5] = &lines[3];
+    page.items[4] = &lines[4];
+    page.items[3] = &lines[5];
+    page.items[6] = &lines[6];
+    page.items[7] = &lines[7];
+    page.items[8] = &weaponIcons[0];
+    page.items[9] = &weaponIcons[1];
+    page.items[10] = &weaponIcons[2];
+    page.items[11] = &weaponIcons[3];
+    page.items[12] = &weaponIcons[4];
+    page.items[13] = &weaponIcons[5];
+    page.items[14] = &weaponIcons[6];
+    page.items[15] = &weaponIcons[7];
+    func_L39_00689670(screen, &page);
+    return screen;
 }
 /* localdecomp:end func_L39_0069F650 */
 

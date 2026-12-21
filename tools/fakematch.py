@@ -12,6 +12,7 @@ other form can close, register pins and empty asm barriers, then asm-body blocks
 instructions (AGENTS.md, "Matching rules"). Comments inside `#if 0` (a kept C version) are
 skipped. Outside a marked asm-body site, inline asm for ordinary instructions stays forbidden.
 """
+import symbols
 import re
 import subprocess
 import sys
@@ -35,7 +36,8 @@ def sources() -> list:
     out = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard",
                           "src/*.c", "src/**/*.c"], cwd=ROOT, capture_output=True, text=True,
                          check=True).stdout
-    return sorted(set(out.split()))
+    # A move can leave the old name in the index until the contributor stages it.
+    return sorted(rel for rel in set(out.split()) if (ROOT / rel).is_file())
 
 
 def function_lines(text: str) -> list:
@@ -101,7 +103,7 @@ def rows_of(rel: str, text: str) -> list:
             later = [first for first, _, n in functions if first > number and n == name]
             if not later or later[0] > end_line:
                 name = block
-        rows.append((rel, name, reason))
+        rows.append((rel, symbols.key(name) if rel.startswith("src/mp_core/") else name, reason))
     return rows
 
 

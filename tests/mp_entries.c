@@ -2,16 +2,16 @@
  * Record clear requests without ever writing through a null pointer. */
 #include <assert.h>
 #include <string.h>
-#include "src/mp_core/151F58.c"
-#include "src/mp_core/15DC28.c"
+#include "src/mp_core/dme/keys.c"
+#include "src/mp_core/rt/keys.c"
 
 static DmeEntry arena[3];
 static KeyStore store;
-KeyStore *D_001A1DDC = &store;
+KeyStore *dme_key_store = &store;
 static s32 allocated, released, nullClears;
 static u8 primary[0x10C], secondary[0x10C], control[64];
 
-s32 func_001520D8(void *slot, unsigned long size)
+s32 dme_heap_alloc(void *slot, unsigned long size)
 {
     assert(size == sizeof(DmeEntry));
     if (allocated == 3) {
@@ -22,7 +22,7 @@ s32 func_001520D8(void *slot, unsigned long size)
     return 0;
 }
 
-s32 func_001521C0(void *slot)
+s32 dme_heap_free(void *slot)
 {
     void *p;
 
@@ -50,31 +50,31 @@ int main(void)
     DmeNode first = {0}, second = {0};
     DmeEntry *a, *b, *c;
 
-    assert(!func_00151F58(7));
+    assert(!dme_find_key_node(7));
     first.id = 1;
     second.id = 7;
     store.head = &first;
     first.next = &second;
     second.next = &first;
-    assert(func_00151F58(7) == &second);
-    assert(!func_00151F58(8));
+    assert(dme_find_key_node(7) == &second);
+    assert(!dme_find_key_node(8));
 
-    a = func_0015DC68();
-    b = func_0015DC68();
-    c = func_0015DC68();
-    assert(a && b && c && !func_0015DC68());
+    a = rt_alloc_key_entry();
+    b = rt_alloc_key_entry();
+    c = rt_alloc_key_entry();
+    assert(a && b && c && !rt_alloc_key_entry());
     assert(!a->data && !a->primary && !a->secondary && !a->control);
     assert(!a->next && !a->prev && a->address == 0);
     a->address = 9;
     b->address = 11;
     c->address = 13;
-    func_0015DD50(&second, a);
-    func_0015DD50(&second, b);
-    func_0015DD50(&second, c);
+    rt_append_key_entry(&second, a);
+    rt_append_key_entry(&second, b);
+    rt_append_key_entry(&second, c);
     assert(second.head == a && second.tail == c);
     assert(a->next == b && b->prev == a && b->next == c && c->prev == b);
-    assert(func_0015DD88(&second, 0x6000000B) == b);
-    assert(!func_0015DD88(&first, 11));
+    assert(rt_find_key_entry(&second, 0x6000000B) == b);
+    assert(!rt_find_key_entry(&first, 11));
 
     b->primary = primary;
     b->secondary = secondary;
@@ -82,22 +82,22 @@ int main(void)
     memset(primary, 1, sizeof(primary));
     memset(secondary, 2, sizeof(secondary));
     memset(control, 3, sizeof(control));
-    func_0015E688(7, 11);
+    rt_reset_entry_cipher(7, 11);
     assert(!primary[sizeof(primary) - 1] && !control[sizeof(control) - 1]);
     assert(secondary[0] == 2 && nullClears == 0);
     /* The branch at 0015E6EC skips the call when secondary is non-null. */
     b->secondary = NULL;
-    func_0015E688(7, 11);
+    rt_reset_entry_cipher(7, 11);
     assert(nullClears == 1);
     b->secondary = secondary;
 
-    func_0015EA18(7, 11);
+    rt_remove_key_entry(7, 11);
     assert(released == 4 && a->next == c && c->prev == a);
-    func_0015EA18(7, 11);
+    rt_remove_key_entry(7, 11);
     assert(released == 4);
-    func_0015EA18(7, 9);
+    rt_remove_key_entry(7, 9);
     assert(second.head == c && second.tail == c && !c->prev);
-    func_0015EA18(7, 13);
+    rt_remove_key_entry(7, 13);
     assert(released == 6 && !second.head && !second.tail);
     return 0;
 }

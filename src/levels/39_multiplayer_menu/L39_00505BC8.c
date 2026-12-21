@@ -4,20 +4,24 @@
 s32 *func_0011A6E0(void);
 s32 func_L39_00505C08(s32);
 
-s32 func_L39_00505BC8(s32 arg0) {
-    s32 ret;
-    if (arg0 == 0 || arg0 == -1) {
-        ret = func_L39_00505C08(*func_0011A6E0());
+/* BIO_fd_should_retry: Tells whether an I/O result means "try again": true when the result is 0 or -1 and the current error number is a non-fatal one.
+ * Parameter arg0 is the result of a read or write. */
+s32 func_L39_00505BC8(s32 i) {
+    s32 retry;
+    if (i == 0 || i == -1) {
+        retry = func_L39_00505C08(*func_0011A6E0());
     } else {
-        ret = 0;
+        retry = 0;
     }
-    return ret;
+    return retry;
 }
 /* localdecomp:end func_L39_00505BC8 */
 
 /* localdecomp:start func_L39_00505C08 */
-s32 func_L39_00505C08(s32 arg0) {
-    switch (arg0) {
+/* BIO_sock_non_fatal_error: Returns 1 for the error numbers that only mean "not now" (4, 0xB, 0x47, 0x77, 0x78: interrupted, would block and similar), else 0.
+ * Parameter arg0 is the error number. */
+s32 func_L39_00505C08(s32 err) {
+    switch (err) {
     case 4:
     case 0xB:
     case 0x47:

@@ -7,51 +7,53 @@ typedef struct {
 
 /* localdecomp:start func_L39_004FE100 */
 /* 64-bit multi-precision subtract with borrow, 4x unrolled, returns final borrow */
-unsigned long func_L39_004FE100(unsigned long *d, unsigned long *a, unsigned long *b, s32 n) {
+/* bn_sub_words: r[i] = a[i] - b[i] - borrow over n digits (here d, a, b, n). Returns the final borrow.
+ * Parameters: d result, a, b, n. */
+unsigned long func_L39_004FE100(unsigned long *r, unsigned long *a, unsigned long *b, s32 n) {
     unsigned long borrow = 0;
-    unsigned long x;
-    unsigned long y;
+    unsigned long ai;
+    unsigned long bi;
 
     if (n <= 0) {
         return 0;
     }
     {
         for (;;) {
-            x = a[0];
-            y = b[0];
-            d[0] = x - y - borrow;
-            if (x != y) {
-                borrow = x < y;
+            ai = a[0];
+            bi = b[0];
+            r[0] = ai - bi - borrow;
+            if (ai != bi) {
+                borrow = ai < bi;
             }
             if (--n <= 0) break;
 
-            x = a[1];
-            y = b[1];
-            d[1] = x - y - borrow;
-            if (x != y) {
-                borrow = x < y;
+            ai = a[1];
+            bi = b[1];
+            r[1] = ai - bi - borrow;
+            if (ai != bi) {
+                borrow = ai < bi;
             }
             if (--n <= 0) break;
 
-            x = a[2];
-            y = b[2];
-            d[2] = x - y - borrow;
-            if (x != y) {
-                borrow = x < y;
+            ai = a[2];
+            bi = b[2];
+            r[2] = ai - bi - borrow;
+            if (ai != bi) {
+                borrow = ai < bi;
             }
             if (--n <= 0) break;
 
-            x = a[3];
-            y = b[3];
-            d[3] = x - y - borrow;
-            if (x != y) {
-                borrow = x < y;
+            ai = a[3];
+            bi = b[3];
+            r[3] = ai - bi - borrow;
+            if (ai != bi) {
+                borrow = ai < bi;
             }
             if (--n <= 0) break;
 
             a += 4;
             b += 4;
-            d += 4;
+            r += 4;
         }
     }
     return borrow;

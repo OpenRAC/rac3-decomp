@@ -34,6 +34,7 @@ import concurrent.futures as cf
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 os.chdir(ROOT)
+import symbols
 import targets  # noqa: E402
 import check as tf  # noqa: E402
 import permuter_scorer as ps  # noqa: E402
@@ -153,10 +154,10 @@ def main():
         sys.exit("fence_search.py injects inline asm and volatile, which are not allowed in matched C. "
                  "Its output is for study only and can't be committed; pass --diagnose to run it.")
     src = open(a.file).read()
-    func = a.func or next(iter(dict.fromkeys(tf.FUNC_DEF_RE.findall(src))), None)
+    func = a.func or next(iter(tf.definitions(src)), None)
     lines = src.split("\n")
     start, end = func_range(lines, func)
-    flags = tf.apply_overrides(tf.flags_for(int(func[5:13], 16)), a.mode, a.asm)
+    flags = tf.apply_overrides(tf.flags_for(symbols.function_address(func)), a.mode, a.asm)
     out = a.out or os.path.join(ROOT, "scratch", "fence_search", func)
     os.makedirs(out, exist_ok=True)
     cargs = CArgs(a)

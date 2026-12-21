@@ -19,6 +19,8 @@ extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 extern void *func_11D380(void *, void *, s32);
 
 /* OpenSSL's d2i_ASN1_OBJECT */
+/* d2i_ASN1_OBJECT: Decodes a DER OBJECT IDENTIFIER: checks the header and the tag 6, then copies the content into the object (a new one when a is empty or not heap allocated).
+ * Parameters: a an optional in/out object, pp the in/out read pointer, length the bytes available. Returns the object, or 0 on error (reasons 0x65, 0x72 wrong tag, 0x21 out of memory). */
 S_004F9870 *func_L39_004F9870(S_004F9870 **a, u8 **pp, long length) {
     S_004F9870 *ret = 0;
     u8 *p;

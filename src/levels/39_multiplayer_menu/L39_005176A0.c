@@ -17,6 +17,8 @@ typedef struct S_005176A0 {
 } S_005176A0;
 extern void func_L39_004BEF28(void *);
 
+/* ber_node_table_free: Frees the data of the nodes that own it, the node array when the table owns it and the table itself when it was heap allocated; the count is reset.
+ * Parameter a is the table. */
 void func_L39_005176A0(S_005176A0 *a) {
     u32 i;
 

@@ -18,6 +18,7 @@ when it is out of date.
 
 import argparse
 import json
+import symbols
 import re
 import sys
 from pathlib import Path
@@ -36,10 +37,10 @@ TABLES = {
 C_OWNER = re.compile(
     r"^[ \t]*(?:/\*[ \t]*localdecomp:start[ \t]+|"
     r'(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\([ \t]*"[^"\n]*",[ \t]*)'
-    r"(func_\w+)\b",
+    r"([A-Za-z_]\w*)\b",
     re.MULTILINE,
 )
-ASM_LABEL = re.compile(r"^[ \t]*(func_\w+):", re.MULTILINE)
+ASM_LABEL = re.compile(r"^[ \t]*([A-Za-z_]\w*):", re.MULTILINE)
 
 
 def rows(path: Path):
@@ -90,14 +91,19 @@ def header() -> str:
                 pairs.setdefault(c[0], c[1])
                 pairs.setdefault(c[1], c[0])
     have = source_names()
+    # The header is global across both discs. An existing definition for an
+    # address wins, followed by PAL's real spelling, then an NTSC-U twin.
+    real = {symbols.key(n): n for n in have if symbols.key(n) != n}
 
     def source_of(name: str) -> str | None:
         # The name itself; a PAL level copy's catalogue name; NTSC-U's PAL name, directly or by
         # its own catalogue name, and that name's catalogue name in turn.
         pal = us_to_pal.get(name) or us_to_pal.get(us_copy.get(name, "")) or us_to_pal.get(pairs.get(name, ""))
         for candidate in (name, pal_copy.get(name), pal, pal_copy.get(pal or ""), pairs.get(name), pairs.get(pal or "")):
-            if candidate and candidate in have:
+            if candidate in have:
                 return candidate
+            if candidate in real:
+                return real[candidate]
         return None
 
     # Only the names the committed reports use: each distinct function once, not every copy.

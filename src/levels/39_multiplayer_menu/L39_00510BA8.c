@@ -22,34 +22,36 @@ extern void *func_L39_004F75B0(void *, u32);
 extern void func_L39_0050D0C0(void *, u32 *, u32, s32 *, s32, s32);
 extern void func_L39_00515C70(s32, s32);
 
-s32 func_L39_00510BA8(S_00510BA8_Obj *arg0) {
+/* ber_flush_pending: Flushes the entries collected by the writer: it measures them (func_L39_0050CEE0), grows the output buffer when needed (0x803 on failure), encodes them backwards into it (func_L39_0050D0C0) and passes the bytes to the sink.
+ * Parameter arg0 is the writer. Returns 0 or an error. */
+s32 func_L39_00510BA8(S_00510BA8_Obj *writer) {
     u32 size;
     s32 info;
     s32 ret;
     void *p;
 
-    if (arg0->unk4 == 0) {
+    if (writer->unk4 == 0) {
         return 0;
     }
-    ret = func_L39_0050CEE0(&size, &info, arg0->unkC);
+    ret = func_L39_0050CEE0(&size, &info, writer->unkC);
     if (ret != 0) {
         return ret;
     }
-    if (arg0->unk10 < size) {
-        if (arg0->unk14 != 0) {
-            func_L39_004F74E8(arg0->unk14, 0, arg0->unk10);
+    if (writer->unk10 < size) {
+        if (writer->unk14 != 0) {
+            func_L39_004F74E8(writer->unk14, 0, writer->unk10);
         }
-        p = func_L39_004F75B0(arg0->unk14, size);
-        arg0->unk14 = p;
+        p = func_L39_004F75B0(writer->unk14, size);
+        writer->unk14 = p;
         if (p == 0) {
             return 0x803;
         }
-        arg0->unk10 = size;
+        writer->unk10 = size;
     }
-    func_L39_0050D0C0(arg0->unk14, &size, size, &info, arg0->unkC, arg0->unk4 - 1);
-    func_L39_00515C70(*(s32 *)arg0, 1);
-    arg0->unk4 = 0;
-    return arg0->unk1C->vt->fn0(arg0->unk1C, arg0->unk14, size);
+    func_L39_0050D0C0(writer->unk14, &size, size, &info, writer->unkC, writer->unk4 - 1);
+    func_L39_00515C70(*(s32 *)writer, 1);
+    writer->unk4 = 0;
+    return writer->unk1C->vt->fn0(writer->unk1C, writer->unk14, size);
 }
 /* localdecomp:end func_L39_00510BA8 */
 

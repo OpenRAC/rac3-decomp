@@ -6,6 +6,14 @@ typedef struct { int a, b, c; } T;
 extern void func_L39_00595628(u8 *, u8 *);
 
 /* localdecomp:start func_L39_0067D410 */
+/*
+ * mp_scene_highlight_set: Places the three bar elements 0x450023 (the main bar at x, y with
+ * size w by h) and 0x450024 / 0x450025 (its upper and lower caps at y minus and plus dy, half
+ * size, the lower one flipped) of the GUI scene built by func_L39_0067CF68, shows them, gives
+ * them blend, flags 3, 3 and the tint 0x332299DE (the caps a half mix with 0x2299DE). The blend
+ * is the width plus D_L39_00247A8C times D_L39_00247A88, limited to 0..1. The top and bottom
+ * arguments are not used.
+ */
 __asm__(".extern D_L39_00247A80, 16");
 __asm__(".extern D_L39_00247A84, 16");
 __asm__(".extern D_L39_00247A88, 16");
@@ -23,8 +31,8 @@ extern s32 func_L01_005170B8(s32, s32);
 extern s32 func_L01_00516C78(s32, s32, s32);
 
 void func_L39_0067D410(f32 x, f32 y, f32 w, f32 h, f32 dy, s32 top, s32 bottom) {
-    s32 color;
-    f32 t;
+    s32 cap_colour;
+    f32 blend;
 
     func_L01_00516AA0(0x450023, 1, 1);
     func_L01_00516AA0(0x450024, 1, 0);
@@ -35,18 +43,18 @@ void func_L39_0067D410(f32 x, f32 y, f32 w, f32 h, f32 dy, s32 top, s32 bottom) 
     func_L01_00516470(0x450025, x + D_L39_00247A80, (y + dy) + D_L39_00247A84);
     func_L01_00517538(0x450024, 0.5f, 0.5f);
     func_L01_00517538(0x450025, 0.5f, -0.5f);
-    t = (w + D_L39_00247A8C) * D_L39_00247A88;
-    if (t > 1.0f) {
-        t = 1.0f;
-    } else if (t < 0.0f) {
-        t = 0.0f;
+    blend = (w + D_L39_00247A8C) * D_L39_00247A88;
+    if (blend > 1.0f) {
+        blend = 1.0f;
+    } else if (blend < 0.0f) {
+        blend = 0.0f;
     }
-    func_L01_005169C8(0x450024, t);
-    func_L01_005169C8(0x450025, t);
-    color = func_0038DBD8(0x332299DE, 0x2299DE, 0.5f);
-    func_L01_005170B8(0x450024, color);
+    func_L01_005169C8(0x450024, blend);
+    func_L01_005169C8(0x450025, blend);
+    cap_colour = func_0038DBD8(0x332299DE, 0x2299DE, 0.5f);
+    func_L01_005170B8(0x450024, cap_colour);
     func_L01_005170B8(0x450023, 0x332299DE);
-    func_L01_005170B8(0x450025, color);
+    func_L01_005170B8(0x450025, cap_colour);
     func_L01_00516C78(0x450023, 3, 3);
     func_L01_00516C78(0x450024, 3, 3);
     func_L01_00516C78(0x450025, 3, 3);
@@ -54,6 +62,10 @@ void func_L39_0067D410(f32 x, f32 y, f32 w, f32 h, f32 dy, s32 top, s32 bottom) 
 /* localdecomp:end func_L39_0067D410 */
 
 /* localdecomp:start func_L39_0067D658 */
+/*
+ * Releases GUI slots 0 and 1 of the menu's GUI manager (func_L39_006121B0) and runs
+ * func_L39_00681470.
+ */
 void func_L39_006121B0(s32);
 void func_L39_00681470();
 
@@ -65,6 +77,12 @@ void func_L39_0067D658(void) {
 /* localdecomp:end func_L39_0067D658 */
 
 /* localdecomp:start func_L39_0067D688 */
+/*
+ * Updates the text element 0x450010 of the scene built by func_L39_0067CF68. It looks up the
+ * entry D_L39_0024D110 of the table D_L39_00370D00 (func_00137008); if the entry's first word
+ * is not negative its name (at +0x88) is shown in the element, otherwise the element is cleared
+ * and hidden.
+ */
 typedef struct { s32 f0; u8 pad[0x84]; s32 f88; } S_0067D688;
 extern S_0067D688 *func_00137008(void *, s32);
 extern s32 func_L01_00516FD8(s32, s32);
@@ -77,13 +95,13 @@ __asm__(".extern D_L39_002468DC, 16");
 extern f32 D_L39_002468DC;
 
 void func_L39_0067D688(void) {
-    S_0067D688 *p = func_00137008(D_L39_00370D00, D_L39_0024D110);
+    S_0067D688 *entry = func_00137008(D_L39_00370D00, D_L39_0024D110);
 
     func_L01_00516470(0x450010, D_001DB1C8_sda, D_L39_002468DC);
     func_L01_00516C78(0x450010, 3, 3);
     func_L01_005170B8(0x450010, 0x8066CCFF);
-    if (p->f0 >= 0) {
-        func_L01_00516FD8(0x450010, (s32)&p->f88);
+    if (entry->f0 >= 0) {
+        func_L01_00516FD8(0x450010, (s32)&entry->f88);
         func_L01_00516AA0(0x450010, 1, 1);
     } else {
         func_L01_00516FD8(0x450010, 0);
@@ -93,6 +111,19 @@ void func_L39_0067D688(void) {
 /* localdecomp:end func_L39_0067D688 */
 
 /* localdecomp:start func_L39_0067D758 */
+/*
+ * mp_net_setup_update: Per-frame update of the network start-up screen, the scene made by
+ * func_L39_0067CF68. First it fades the scene in or out (D_L39_00247A30, tint D_L39_00247A38)
+ * and, when fading out is done, leaves the screen through func_L39_005BF798 (10 when the state
+ * is 12, else 12 with the entry mode D_L39_00241440 reset to 0). Then it runs a state machine
+ * on D_001DB154: states 1 to 10 check the memory card (func_L39_0067EC30), look for the saved
+ * network configurations (func_00136ED0, func_001370B8, func_00137370 and the entry tables),
+ * let the player pick one with the pad and apply it (func_001375B0), and time the steps with
+ * the clock (func_L39_0067CEA0). State 11 shows the message that was copied into the text
+ * buffer D_L39_00372840 (an error from func_00381FF0's text table) and waits for a button,
+ * state 12 closes the screen, and 13 is the entry list. The message numbers come from the table
+ * D_L39_00246900.
+ */
 typedef struct { s32 f0; s32 f4; u8 f8[0x40]; u8 f48[0x40]; u8 f88[0x40]; } S_0067D758;
 __asm__(".extern D_001DB154_sda, 4");
 __asm__(".extern D_001DB1F8_sda, 4");
@@ -119,7 +150,7 @@ extern s32 D_L39_0024D110;
 extern s32 D_L39_0024D150;
 typedef struct { char s[8]; s32 id[11]; } Msg_0067D758;
 extern Msg_0067D758 D_L39_00246900_0067D758 __attribute__((section(".sdata")));
-typedef struct { u8 buf[0x28]; s32 a; s32 b; s32 c; } Net_0067D758;
+typedef struct { u8 message[0x28]; s32 a; s32 b; s32 c; } Net_0067D758;
 extern Net_0067D758 D_L39_0024D118_0067D758 __attribute__((section(".sdata")));
 extern f32 D_L39_00245C38;
 extern s32 D_L39_0024BB44;
@@ -180,10 +211,10 @@ extern void func_001375B0(void *, void *, s32);
 extern char *func_00381FF0(s32);
 
 void func_L39_0067D758(void) {
-    char buf[0x100];
-    S_0067D758 *e;
+    char message[0x100];
+    S_0067D758 *config;
     u8 *name;
-    s32 now2, mode2, r2, i3, t8, now7, prev7, dt7, a, c, col, pad, found, i, idx, len, t;
+    s32 now, mode2, r2, i3, t8, now7, prev7, dt7, a, c, col, pad, found, i, idx, len, elapsed;
     f32 y, ang;
     char *s, *pc;
     s32 id, tid;
@@ -226,7 +257,7 @@ void func_L39_0067D758(void) {
         }
         break;
     case 2:
-        now2 = func_L39_0067CEA0();
+        now = func_L39_0067CEA0();
         mode2 = D_001A43E8[0];
         if (mode2 != 2) {
             D_001DB164_sda = 0;
@@ -237,8 +268,8 @@ void func_L39_0067D758(void) {
             D_001DB15C_sda = 0;
             break;
         }
-        if (D_001DB164_sda == 0 || now2 - D_001DB164_sda > 1000) {
-            D_001DB164_sda = now2;
+        if (D_001DB164_sda == 0 || now - D_001DB164_sda > 1000) {
+            D_001DB164_sda = now;
             D_L39_0024D150 = r2 = func_00136ED0(name, 6, D_L39_00370D00);
             if (r2 > 0) {
                 D_001DB154_sda = 3;
@@ -354,12 +385,12 @@ void func_L39_0067D758(void) {
         }
         break;
     case 5:
-        e = (S_0067D758 *)func_00137008(D_L39_00370D00, D_L39_0024D110);
-        if (e != 0) {
-            func_00120D28(D_L39_00372940, e->f88, 0x31);
+        config = (S_0067D758 *)func_00137008(D_L39_00370D00, D_L39_0024D110);
+        if (config != 0) {
+            func_00120D28(D_L39_00372940, config->f88, 0x31);
             D_L39_00372940[0x32] = 0;
         }
-        if (func_001370B8(name, e->f8, D_L39_00371500) < 0) {
+        if (func_001370B8(name, config->f8, D_L39_00371500) < 0) {
             func_001206F4(D_L39_00372840, func_00381FF0(D_L39_00246900_0067D758.id[4]));
             D_001DB154_sda = 11;
             D_001DB15C_sda = 5;
@@ -431,7 +462,7 @@ void func_L39_0067D758(void) {
         D_001DB154_sda = 10;
         break;
     case 10:
-        func_001375B0(&D_L39_0024D118_0067D758, buf, 0x100);
+        func_001375B0(&D_L39_0024D118_0067D758, message, 0x100);
         if (D_001DB158_sda == 13) {
             D_001DB154_sda = 13;
         } else if (D_L39_0024D118_0067D758.c == 5 || func_L39_0067EBD0() > 30000) {
@@ -514,16 +545,16 @@ void func_L39_0067D758(void) {
         for (i = 1; i < 5; i++) {
             y = ((f32)(i - 1) - 1.5f) * (D_001DB1D8_sda - 0.02f) * 0.25f + 0.5f;
             tid = i + 0x450010;
-            e = (S_0067D758 *)func_00137008(D_L39_00370D00, i);
-            if (e->f0 >= 0) {
+            config = (S_0067D758 *)func_00137008(D_L39_00370D00, i);
+            if (config->f0 >= 0) {
                 if (i < 4) {
                     func_L01_00516470(i + 0x45001F, 0.5f,
                                       ((f32)(i - 1) + 0.5f - 1.5f) * (D_001DB1D8_sda - 0.02f) * 0.25f + 0.5f);
                 }
                 if (i == D_L39_0024D110) {
                     func_L39_0067D410(0.5f, y, 0.8f, D_001DB1D0_sda, D_001DB1D4_sda, i >= 2, i < 4);
-                    t = D_001DB1DC_sda % 40;
-                    c = func_0038DBD8(0x8066CCFF, 0x80FFFFFF, func_0038D0B0((f32)t * 3.1415927f / 20.0f) * 0.5f + 0.5f);
+                    elapsed = D_001DB1DC_sda % 40;
+                    c = func_0038DBD8(0x8066CCFF, 0x80FFFFFF, func_0038D0B0((f32)elapsed * 3.1415927f / 20.0f) * 0.5f + 0.5f);
                 } else {
                     c = 0x8066CCFF;
                 }
@@ -531,7 +562,7 @@ void func_L39_0067D758(void) {
                 func_003E7F20(tid, 1);
                 func_L01_00516470(tid, 0.12f, y);
                 s = &D_L39_0036FD40[0x200] + (i << 8);
-                func_00120048(s, D_L39_00246900, i, e->f48);
+                func_00120048(s, D_L39_00246900, i, config->f48);
                 len = func_00120884(s);
                 if ((f32)func_0038E548(s, len, 1.0f) * (1.0f / D_L39_00245C38) > 0.76f) {
                     do {
@@ -542,7 +573,7 @@ void func_L39_0067D758(void) {
                         len--;
                     } while ((f32)func_0038E548(s, func_00120884(s), 1.0f) * (1.0f / D_L39_00245C38) > 0.76f);
                 }
-                func_L39_00611628(tid, buf);
+                func_L39_00611628(tid, message);
                 func_L01_00516AA0(tid, 1, 1);
             } else {
                 if (i < 4) {
@@ -616,6 +647,11 @@ void func_L39_0067D758(void) {
 /* localdecomp:end func_L39_0067D758 */
 
 /* localdecomp:start func_L39_0067EB98 */
+/*
+ * mp_net_timer_start: Stores the current tick (func_L39_0067CEA0) in D_001DB168, runs
+ * func_00137520, sets D_001A5DF0[0] to 2 and returns 0. The elapsed time is read with
+ * mp_net_timer_elapsed (func_L39_0067EBD0).
+ */
 void func_00137520();
 s32 func_L39_0067CEA0();
 extern s32 D_001A5DF0[];
@@ -630,18 +666,27 @@ s32 func_L39_0067EB98(void) {
 /* localdecomp:end func_L39_0067EB98 */
 
 /* localdecomp:start func_L39_0067EBD0 */
+/*
+ * mp_net_timer_elapsed: Returns the ticks since mp_net_timer_start (func_L39_0067EB98), or 3000
+ * if the timer was never started (D_001DB168 negative).
+ */
 extern s32 func_L39_0067CEA0(void);
 extern s32 D_001DB168_sda;
 __asm__(".extern D_001DB168_sda, 4");
 
 s32 func_L39_0067EBD0(void) {
     s32 now = func_L39_0067CEA0();
-    s32 start = D_001DB168_sda;
-    return start < 0 ? 3000 : now - start;
+    s32 started = D_001DB168_sda;
+    return started < 0 ? 3000 : now - started;
 }
 /* localdecomp:end func_L39_0067EBD0 */
 
 /* localdecomp:start func_L39_0067EC00 */
+/*
+ * Sets the calling thread's priority to 0x3C (func_001260F0) and keeps the previous one in
+ * D_001E1A60, then runs func_001915F0. func_L39_0067ED40 undoes it. Same code as rac4-decomp's
+ * func_L00_00708228.
+ */
 extern int func_00126150(void);
 extern int func_001260F0(int arg0, int arg1);
 extern void func_001915F0(void);
@@ -655,6 +700,14 @@ void func_L39_0067EC00(void) {
 /* localdecomp:end func_L39_0067EC00 */
 
 /* localdecomp:start func_L39_0067EC30 */
+/*
+ * mp_card_poll: Polls the memory card state for the network configuration load. It clears the
+ * 0x18-byte result D_L39_0024D158. While no card handle is known (D_001A5CD0[4] is -1) it asks
+ * the card library for one (func_00191698, func_00190EF0). Otherwise it reads the card's
+ * information (func_00191010); if a file list exists it reads it (func_00191258) and its count,
+ * and releases the buffer (func_00191878). If the information call fails it closes the handle
+ * (func_001917B8) and returns the result record. Otherwise it returns D_001E1A48.
+ */
 typedef struct S_0067EC30 {
     u8 pad0[2];
     u16 count;
@@ -675,22 +728,22 @@ extern void func_00191878(int, void *);
 extern int func_001917B8(int);
 
 int func_L39_0067EC30(void) {
-    u8 buf[0x20];
-    u8 info[0x10];
-    S_0067EC30 st;
-    int n;
+    u8 scratch[0x20];
+    u8 card_info[0x10];
+    S_0067EC30 info;
+    int index;
 
     func_0011D534(&D_L39_0024D158, 0, 0x18);
     if (D_001A5CD0[4] == -1) {
-        if (func_00191698(0, info) == 0) {
+        if (func_00191698(0, card_info) == 0) {
             func_00190EF0(0, &D_001A5CD0[4]);
         }
-    } else if (func_00191010(D_001A5CD0[4], &st) == 0) {
-        if (st.count != 0) {
-            func_00191258(D_001A5CD0[4], &st, &D_L39_0024D158);
-            for (n = 0; n < st.count; n++) {
+    } else if (func_00191010(D_001A5CD0[4], &info) == 0) {
+        if (info.count != 0) {
+            func_00191258(D_001A5CD0[4], &info, &D_L39_0024D158);
+            for (index = 0; index < info.count; index++) {
             }
-            func_00191878(D_001A5CD0[4], buf);
+            func_00191878(D_001A5CD0[4], scratch);
         }
     } else {
         func_001917B8(D_001A5CD0[4]);
@@ -702,6 +755,10 @@ int func_L39_0067EC30(void) {
 /* localdecomp:end func_L39_0067EC30 */
 
 /* localdecomp:start func_L39_0067ED40 */
+/*
+ * The reverse of func_L39_0067EC00: closes the card handle in D_001A5CD0[4] (func_001917B8),
+ * sets it to -1, runs func_00191640 and restores the thread priority saved in D_L39_0024D170.
+ */
 extern int D_001A5CD0[];
 __asm__(".extern D_L39_0024D170, 16");
 extern int D_L39_0024D170;
@@ -711,19 +768,23 @@ extern int func_00126150(void);
 extern int func_001260F0(int, int);
 
 void func_L39_0067ED40(void) {
-    int *p = D_001A5CD0;
-    func_001917B8(p[4]);
-    p[4] = -1;
+    int *card_state = D_001A5CD0;
+    func_001917B8(card_state[4]);
+    card_state[4] = -1;
     func_00191640();
     func_001260F0(func_00126150(), D_L39_0024D170);
 }
 /* localdecomp:end func_L39_0067ED40 */
 
 /* localdecomp:start func_L39_0067ED90 */
+/*
+ * Calls func_001377D0 with the three ints of entry i of the table D_L39_004AE080 when i is
+ * below 6.
+ */
 extern T D_L39_004AE080[];
 extern void func_001377D0(int, int, int);
-void func_L39_0067ED90(unsigned int i) {
-    if (i < 6) func_001377D0(D_L39_004AE080[i].a, D_L39_004AE080[i].b, D_L39_004AE080[i].c);
+void func_L39_0067ED90(unsigned int index) {
+    if (index < 6) func_001377D0(D_L39_004AE080[index].a, D_L39_004AE080[index].b, D_L39_004AE080[index].c);
 }
 /* localdecomp:end func_L39_0067ED90 */
 

@@ -23,6 +23,7 @@ import argparse, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 os.chdir(ROOT)
+import symbols
 import targets  # noqa: E402
 import check as tf  # noqa: E402
 import permuter_scorer as ps  # noqa: E402
@@ -61,7 +62,7 @@ def measure(draft, func, flags, cargs):
 
 
 def probe(draft, func, cargs, quiet=False):
-    addr = int(func[5:13], 16)
+    addr = symbols.function_address(func)
     base = file_flags(addr)
     current = tf.flags_for(addr)
     rows = []

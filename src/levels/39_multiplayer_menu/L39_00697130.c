@@ -1,6 +1,16 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_00697130 */
+/*
+ * mp_clan_lobby_screen_input: Handles one menu event for %s (msg is the event code) and returns
+ * 1 when used. It is the largest of the clan pages: Cross (7) acts on the highlighted widget,
+ * opening the member's details (screen 27), the clan's chat and invitation operations
+ * (func_L39_006CF0A0, func_L39_006CF238, func_L39_006D0228), or, for the leader, the question
+ * boxes (mp_menu_message_box, the titled list func_L39_00687800 to pick a new leader and the
+ * two-choice popup func_L39_006878A0) before kick, leave and disband calls. The helpers
+ * func_L39_006979B0, func_L39_00697B28, func_L39_00697B80, func_L39_00697E10, func_L39_006980F8
+ * and func_L39_006983B8 handle the highlight moves, the clan checks and the list refreshes.
+ */
 typedef struct W_00697130 W_00697130;
 typedef struct V_00697130 {
     char pad0[0x1C];
@@ -111,7 +121,7 @@ extern s32 func_L39_006CF238(M_00697130 *, s32, s32);
 extern void func_L39_006D0228(M_00697130 *, s32);
 extern void func_L39_00689F00(O_00697130 *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 
-s32 func_L39_00697130(O_00697130 *self, s32 msg)
+s32 func_L39_00697130(O_00697130 *menu, s32 event)
 {
     u8 name[16];
     u8 label[16];
@@ -134,32 +144,32 @@ s32 func_L39_00697130(O_00697130 *self, s32 msg)
     s32 last;
     s32 type;
 
-    func_L39_00697E10(self);
-    func_L39_00697B80(self);
-    func_L39_006980F8(self);
-    if (func_L39_00697B28(self)) {
+    func_L39_00697E10(menu);
+    func_L39_00697B80(menu);
+    func_L39_006980F8(menu);
+    if (func_L39_00697B28(menu)) {
         return 1;
     }
-    cnt = self->f2B0;
+    cnt = menu->f2B0;
     if (cnt > 12) {
         cnt = 12;
     }
     if (cnt < 1) {
         cnt = 1;
     }
-    func_L39_0068A4A8(self, 0, cnt, 0.274f, 0.244999975f, 0.048f, 0.325000018f, 0x331465B7);
-    if (func_L39_006979B0(self, msg)) {
+    func_L39_0068A4A8(menu, 0, cnt, 0.274f, 0.244999975f, 0.048f, 0.325000018f, 0x331465B7);
+    if (func_L39_006979B0(menu, event)) {
         return 1;
     }
-    if (func_L39_0068AEF8(self, msg)) {
+    if (func_L39_0068AEF8(menu, event)) {
         return 1;
     }
-    if (msg == 7) {
+    if (event == 7) {
         func_L39_00688340(4, 0, 0);
-        switch (self->f290) {
+        switch (menu->f290) {
         case 1:
-            if (self->f4C0 >= 0) {
-                func_L39_006B5288(D_001DC204_sda->fD0, self->f4C0, 1);
+            if (menu->f4C0 >= 0) {
+                func_L39_006B5288(D_001DC204_sda->fD0, menu->f4C0, 1);
                 D_L39_00247914->f284 = 0x1B;
             }
             return 1;
@@ -189,7 +199,7 @@ s32 func_L39_00697130(O_00697130 *self, s32 msg)
                 func_00120D28(src, name, 5);
                 src[5] = 0;
                 func_00120048(label, D_L39_00248030, name);
-                self->f110[7]->f60->fB8(self->f110[7], label);
+                menu->f110[7]->f60->fB8(menu->f110[7], label);
             }
             return 1;
         }
@@ -200,7 +210,7 @@ s32 func_L39_00697130(O_00697130 *self, s32 msg)
             D_L39_00247914->f284 = 7;
             return 1;
         case 12:
-            func_L39_006983B8(self);
+            func_L39_006983B8(menu);
             return 1;
         case 13:
             b = -1;
@@ -210,11 +220,11 @@ s32 func_L39_00697130(O_00697130 *self, s32 msg)
                 func_L39_006D9E68(D_L39_0024D760->f48, b, text, 0);
             }
             func_L39_006D2EF0(m, -1, -1);
-            self->f110[12]->f60->f1C(self->f110[12], 3, 0);
-            self->f110[13]->f60->f1C(self->f110[13], 0, 0);
-            self->f110[14]->f60->f1C(self->f110[14], 2, 0);
-            self->f110[8]->f60->fB8(self->f110[8], func_00381FF0(0x1328));
-            func_L39_0068B2F8(self, 12, 0);
+            menu->f110[12]->f60->f1C(menu->f110[12], 3, 0);
+            menu->f110[13]->f60->f1C(menu->f110[13], 0, 0);
+            menu->f110[14]->f60->f1C(menu->f110[14], 2, 0);
+            menu->f110[8]->f60->fB8(menu->f110[8], func_00381FF0(0x1328));
+            func_L39_0068B2F8(menu, 12, 0);
             return 1;
         case 14:
             if (func_L39_006D2F18(m, &c, &d)) {
@@ -228,7 +238,7 @@ s32 func_L39_00697130(O_00697130 *self, s32 msg)
             s32 r = 0;
             s32 j;
 
-            if (self->f2B0 >= 2) {
+            if (menu->f2B0 >= 2) {
                 St_00697130 *g = D_L39_00247914;
                 char *t0 = func_00381FF0(0xFD2);
                 char *t1 = func_00381FF0(0x1706);
@@ -240,9 +250,9 @@ s32 func_L39_00697130(O_00697130 *self, s32 msg)
                 char *t1 = func_00381FF0(0x1031);
                 if (func_L39_006872E8(g, t0, t1, 3, 0, 0.6f) == 1) {
                     func_00120048(text2, D_L39_00248038, 0x4D, func_00381FF0(0x1732));
-                    for (j = 0; j < self->f2B0; j++) {
-                        if (self->f2B4[j] != D_001A5CD0.f34) {
-                            func_L39_006D9E68(D_001E2050_sda->f48, self->f2B4[j], text2, 1);
+                    for (j = 0; j < menu->f2B0; j++) {
+                        if (menu->f2B4[j] != D_001A5CD0.f34) {
+                            func_L39_006D9E68(D_001E2050_sda->f48, menu->f2B4[j], text2, 1);
                         }
                     }
                     func_L39_006D2EF0(m, -1, -1);
@@ -252,10 +262,10 @@ s32 func_L39_00697130(O_00697130 *self, s32 msg)
                 }
             } else if (r == 1) {
                 St_00697130 *g = D_L39_00247914;
-                s32 k = func_L39_00687800(g, func_00381FF0(0x1707), self->f3BC, self->f2B0, 0);
+                s32 k = func_L39_00687800(g, func_00381FF0(0x1707), menu->f3BC, menu->f2B0, 0);
                 if (k >= 0) {
                     func_L39_006D2EF0(m, -1, -1);
-                    func_L39_006CF238(m, self->f2B4[k], self->f3BC[k]);
+                    func_L39_006CF238(m, menu->f2B4[k], menu->f3BC[k]);
                     func_L39_006CEA18(m, 0);
                     D_L39_00247914->f288 = 6;
                 }
@@ -265,52 +275,52 @@ s32 func_L39_00697130(O_00697130 *self, s32 msg)
         }
         }
     }
-    sel = self->f290;
-    if (msg == 8 && sel == 1 && self->f4C0 >= 0 && self->f4C0 != *D_001E2050_sda->f30) {
+    sel = menu->f290;
+    if (event == 8 && sel == 1 && menu->f4C0 >= 0 && menu->f4C0 != *D_001E2050_sda->f30) {
         char *fmt = func_00381FF0(0x1038);
         St_00697130 *g;
         char *t1;
 
-        func_00120048(name, fmt, self->f110[1]->f60->f98(self->f110[1]));
+        func_00120048(name, fmt, menu->f110[1]->f60->f98(menu->f110[1]));
         g = D_L39_00247914;
         t1 = func_00381FF0(0x1031);
         if (func_L39_006872E8(g, name, t1, 3, 0, 0.6f) == 1) {
-            func_L39_006D0228(D_L39_0024D760->f38, self->f4C0);
-            self->f2A8 = 1;
+            func_L39_006D0228(D_L39_0024D760->f38, menu->f4C0);
+            menu->f2A8 = 1;
         }
         return 1;
     }
     if (sel == 1) {
-        W_00697130 **p = self->f110;
+        W_00697130 **p = menu->f110;
 
-        self->f110[1]->f60->f9C(self->f110[1], &x0, &y0);
-        p += self->f290;
+        menu->f110[1]->f60->f9C(menu->f110[1], &x0, &y0);
+        p += menu->f290;
         n = (*p)->f60->f8C(*p);
         flags = 0;
         if (n > 0) {
             flags = sel;
         }
-        if (n < self->f2B0 - 1) {
+        if (n < menu->f2B0 - 1) {
             flags |= 2;
         }
-        func_L39_00689F00(self, flags, 3, 3, 0.274f, y0 + -0.001f, 0.325000018f, 0.032f, 0.04f, 1.0f);
+        func_L39_00689F00(menu, flags, 3, 3, 0.274f, y0 + -0.001f, 0.325000018f, 0.032f, 0.04f, 1.0f);
     } else {
-        self->f110[self->f290]->f60->f30(self->f110[self->f290], &x1, &y1);
+        menu->f110[menu->f290]->f60->f30(menu->f110[menu->f290], &x1, &y1);
         first = -1;
         last = -1;
         for (i = 9; i < 17; i++) {
-            if ((type = self->f110[i]->f4) == 3 || type == 4 || type == 5) {
+            if ((type = menu->f110[i]->f4) == 3 || type == 4 || type == 5) {
                 if (first == -1) {
                     first = i;
                 }
                 last = i;
             }
         }
-        flags2 = self->f290 != first;
-        if (self->f290 != last) {
+        flags2 = menu->f290 != first;
+        if (menu->f290 != last) {
             flags2 |= 2;
         }
-        func_L39_00689F00(self, flags2, 3, 3, x1, y1 + 0.0005f, 0.405f, 0.032f, 0.041f, 1.0f);
+        func_L39_00689F00(menu, flags2, 3, 3, x1, y1 + 0.0005f, 0.405f, 0.032f, 0.041f, 1.0f);
     }
     return 0;
 }

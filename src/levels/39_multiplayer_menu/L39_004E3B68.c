@@ -4,149 +4,153 @@
 extern void *func_L39_004BEED8(s32);
 
 /* localdecomp:start func_L39_004E3B68 */
-typedef struct N_004E3B68 {
-    s32 f[8];
-} N_004E3B68;
+typedef struct BigNumber_004E3B68 {
+    s32 words[8];
+} BigNumber_004E3B68;
 
-typedef struct V_004E3B68 {
+typedef struct PaddingMethod_004E3B68 {
     s32 _p0[3];
-    s32 (*fC)(s32, s32 *, s32, s32, s32, s32);
-} V_004E3B68;
+    s32 (*decode)(s32, s32 *, s32, s32, s32, s32);
+} PaddingMethod_004E3B68;
 
-typedef struct K_004E3B68 {
+typedef struct RsaKey_004E3B68 {
     s32 f0;
-    s32 f4[21];
-    V_004E3B68 *f58;
-} K_004E3B68;
+    s32 modulus[21];
+    PaddingMethod_004E3B68 *padding;
+} RsaKey_004E3B68;
 
-typedef struct S_004E3B68 {
+typedef struct RsaContext_004E3B68 {
     s32 _p0[2];
-    K_004E3B68 *f8;
-} S_004E3B68;
+    RsaKey_004E3B68 *key;
+} RsaContext_004E3B68;
 
-extern void func_L39_004FC370(N_004E3B68 *);
-extern void func_L39_004FC228(N_004E3B68 *);
+extern void func_L39_004FC370(BigNumber_004E3B68 *);
+extern void func_L39_004FC228(BigNumber_004E3B68 *);
 extern s32 func_L39_004FC158(s32 *);
-extern void func_L39_004FC780(s32, u32, N_004E3B68 *);
-extern s32 func_L39_004E38F0(N_004E3B68 *, N_004E3B68 *, K_004E3B68 *);
-extern s32 func_L39_004FC8C0(N_004E3B68 *, s32);
+extern void func_L39_004FC780(s32, u32, BigNumber_004E3B68 *);
+extern s32 func_L39_004E38F0(BigNumber_004E3B68 *, BigNumber_004E3B68 *, RsaKey_004E3B68 *);
+extern s32 func_L39_004FC8C0(BigNumber_004E3B68 *, s32);
 
-s32 func_L39_004E3B68(S_004E3B68 *arg0, s32 arg1, s32 arg2, u32 *arg3, u32 arg4, s32 arg5, u32 arg6, s32 arg7) {
-    N_004E3B68 a;
-    N_004E3B68 b;
-    u32 len;
-    K_004E3B68 *key;
-    s32 ret;
-    s32 r;
+/* rsa_method_private_decrypt: Handle mode 2 on length input bytes. Decode into out within
+ * capacity with options, set out_len and return method status. */
+s32 func_L39_004E3B68(RsaContext_004E3B68 *ctx, s32 mode, s32 out, u32 *out_len, u32 capacity, s32 input, u32 length, s32 options) {
+    BigNumber_004E3B68 encoded;
+    BigNumber_004E3B68 decoded;
+    u32 width;
+    RsaKey_004E3B68 *key;
+    s32 status;
+    s32 written;
 
-    ret = 1;
-    if (arg1 != 2) {
+    status = 1;
+    if (mode != 2) {
         return 2;
     }
-    func_L39_004FC370(&a);
-    func_L39_004FC370(&b);
-    key = arg0->f8;
-    len = (func_L39_004FC158(key->f4) + 7) / 8;
-    if (arg4 >= len) {
-        if (len < arg6) {
-            ret = 3;
+    func_L39_004FC370(&encoded);
+    func_L39_004FC370(&decoded);
+    key = ctx->key;
+    width = (func_L39_004FC158(key->modulus) + 7) / 8;
+    if (capacity >= width) {
+        if (width < length) {
+            status = 3;
         } else {
-            func_L39_004FC780(arg5, arg6, &a);
-            if (func_L39_004E38F0(&b, &a, key) == 0) {
-                r = func_L39_004FC8C0(&b, arg2);
-                if (key->f58->fC(arg2, (s32 *)&len, arg2, r, len, arg7) == 0) {
-                    ret = 0;
-                    *arg3 = len;
+            func_L39_004FC780(input, length, &encoded);
+            if (func_L39_004E38F0(&decoded, &encoded, key) == 0) {
+                written = func_L39_004FC8C0(&decoded, out);
+                if (key->padding->decode(out, (s32 *)&width, out, written, width, options) == 0) {
+                    status = 0;
+                    *out_len = width;
                 }
             }
         }
     }
-    func_L39_004FC228(&b);
-    func_L39_004FC228(&a);
-    return ret;
+    func_L39_004FC228(&decoded);
+    func_L39_004FC228(&encoded);
+    return status;
 }
 /* localdecomp:end func_L39_004E3B68 */
 
 /* localdecomp:start func_L39_004E3CB8 */
-typedef struct B_004E3CB8 {
+typedef struct ArithmeticContext_004E3CB8 {
     u8 _p0[0x10C];
-    s32 f10C;
-} B_004E3CB8;
+    s32 options;
+} ArithmeticContext_004E3CB8;
 
-typedef struct V_004E3CB8 {
+typedef struct PaddingMethod_004E3CB8 {
     s32 _p0[2];
-    s32 (*f8)(s32, u8 *, s32, s32, u32, s32);
-} V_004E3CB8;
+    s32 (*encode)(s32, u8 *, s32, s32, u32, s32);
+} PaddingMethod_004E3CB8;
 
-typedef struct K_004E3CB8 {
+typedef struct RsaKey_004E3CB8 {
     s32 f0;
-    s32 f4[17];
-    s32 f48;
-    s32 f4C;
+    s32 modulus[17];
+    s32 rng;
+    s32 options;
     s32 _p50;
-    s32 f54;
-    V_004E3CB8 *f58;
-} K_004E3CB8;
+    s32 public_context;
+    PaddingMethod_004E3CB8 *padding;
+} RsaKey_004E3CB8;
 
-typedef struct S_004E3CB8 {
+typedef struct RsaContext_004E3CB8 {
     s32 _p0[2];
-    K_004E3CB8 *f8;
-} S_004E3CB8;
+    RsaKey_004E3CB8 *key;
+} RsaContext_004E3CB8;
 
-extern B_004E3CB8 *func_L39_004FC3C8(void);
-extern void func_L39_004FC448(B_004E3CB8 *);
-extern s32 func_L39_004FCE30(s32, N_004E3B68 *, N_004E3B68 *, s32, s32, B_004E3CB8 *);
+extern ArithmeticContext_004E3CB8 *func_L39_004FC3C8(void);
+extern void func_L39_004FC448(ArithmeticContext_004E3CB8 *);
+extern s32 func_L39_004FCE30(s32, BigNumber_004E3B68 *, BigNumber_004E3B68 *, s32, s32, ArithmeticContext_004E3CB8 *);
 
-s32 func_L39_004E3CB8(S_004E3CB8 *ctx, s32 mode, u8 *to, s32 *outlen, u32 tlen, s32 from, u32 flen, s32 a7) {
-    N_004E3B68 a;
-    N_004E3B68 b;
-    K_004E3CB8 *key;
-    B_004E3CB8 *blind;
-    s32 len;
-    s32 n;
-    s32 j;
+/* rsa_method_public_encrypt: Handle mode 3 by encoding length bytes of input with options and
+ * writing a full-width result to out within capacity. Set out_len and return method status. */
+s32 func_L39_004E3CB8(RsaContext_004E3CB8 *ctx, s32 mode, u8 *out, s32 *out_len, u32 capacity, s32 input, u32 length, s32 options) {
+    BigNumber_004E3B68 encoded;
+    BigNumber_004E3B68 result;
+    RsaKey_004E3CB8 *key;
+    ArithmeticContext_004E3CB8 *bnctx;
+    s32 width;
+    s32 result_len;
+    s32 offset;
     s32 i;
-    s32 ret;
+    s32 status;
 
-    ret = 1;
-    blind = 0;
+    status = 1;
+    bnctx = 0;
     if (mode != 3) {
         return 2;
     }
-    func_L39_004FC370(&a);
-    func_L39_004FC370(&b);
-    key = ctx->f8;
-    len = (func_L39_004FC158(key->f4) + 7) / 8;
-    if (tlen >= len && len >= flen) {
-        ret = key->f58->f8(key->f48, to, len, from, flen, a7);
-        if (ret == 0 && ((void *(*)(s32, u32, N_004E3B68 *))func_L39_004FC780)((s32)to, len, &a) != 0) {
-            blind = func_L39_004FC3C8();
-            if (blind == 0) {
-                ret = 1;
+    func_L39_004FC370(&encoded);
+    func_L39_004FC370(&result);
+    key = ctx->key;
+    width = (func_L39_004FC158(key->modulus) + 7) / 8;
+    if (capacity >= width && width >= length) {
+        status = key->padding->encode(key->rng, out, width, input, length, options);
+        if (status == 0 && ((void *(*)(s32, u32, BigNumber_004E3B68 *))func_L39_004FC780)((s32)out, width, &encoded) != 0) {
+            bnctx = func_L39_004FC3C8();
+            if (bnctx == 0) {
+                status = 1;
             } else {
-                blind->f10C = key->f4C;
-                ret = func_L39_004FCE30(key->f54, &b, &a, 0, 0, blind);
-                if (ret == 0) {
-                    n = (func_L39_004FC158(b.f) + 7) / 8;
-                    j = len - n;
-                    func_L39_004FC8C0(&b, (s32)(to + j));
-                    if (len >= n) {
-                        for (i = 0; i < len - n; i++) {
-                            to[i] = 0;
+                bnctx->options = key->options;
+                status = func_L39_004FCE30(key->public_context, &result, &encoded, 0, 0, bnctx);
+                if (status == 0) {
+                    result_len = (func_L39_004FC158(result.words) + 7) / 8;
+                    offset = width - result_len;
+                    func_L39_004FC8C0(&result, (s32)(out + offset));
+                    if (width >= result_len) {
+                        for (i = 0; i < width - result_len; i++) {
+                            out[i] = 0;
                         }
-                        *outlen = len;
-                        ret = 0;
+                        *out_len = width;
+                        status = 0;
                     }
                 }
             }
         }
     }
-    if (blind != 0) {
-        func_L39_004FC448(blind);
+    if (bnctx != 0) {
+        func_L39_004FC448(bnctx);
     }
-    func_L39_004FC228(&b);
-    func_L39_004FC228(&a);
-    return ret;
+    func_L39_004FC228(&result);
+    func_L39_004FC228(&encoded);
+    return status;
 }
 /* localdecomp:end func_L39_004E3CB8 */
 
@@ -155,161 +159,170 @@ extern void func_L39_004BEF28(void *);
 extern s32 func_L39_004E3FC0(void *, s32, u8 *, u32 *, s32, void *, s32, s32);
 extern s32 func_0011D2EC(void *, void *, s32);
 
-s32 func_L39_004E3EB8(void *ctx, s32 unused, void *a2, s32 *out, s32 len, void *sig, u32 n, s32 a7) {
+/* rsa_method_compare_signature: Apply the public method to len bytes of signature with options
+ * and compare the final expected_len bytes with expected. Store the comparison in matches and
+ * return method status. */
+s32 func_L39_004E3EB8(void *ctx, s32 unused, void *signature, s32 *matches, s32 len, void *expected, u32 expected_len, s32 options) {
     u32 outlen;
     s32 ok;
-    s32 ret;
-    u8 *buf;
+    s32 status;
+    u8 *decoded;
 
-    ret = 1;
+    status = 1;
     ok = 0;
-    buf = func_L39_004BEED8(len);
-    if (buf != 0) {
-        ret = func_L39_004E3FC0(ctx, 4, buf, &outlen, len, a2, len, a7);
-        if (ret == 0 && outlen >= n) {
-            ok = func_0011D2EC(sig, buf + (outlen - n), n) == 0;
+    decoded = func_L39_004BEED8(len);
+    if (decoded != 0) {
+        status = func_L39_004E3FC0(ctx, 4, decoded, &outlen, len, signature, len, options);
+        if (status == 0 && outlen >= expected_len) {
+            ok = func_0011D2EC(expected, decoded + (outlen - expected_len), expected_len) == 0;
         }
     }
-    if (out != 0) {
-        *out = ok;
+    if (matches != 0) {
+        *matches = ok;
     }
-    if (buf != 0) {
-        func_L39_004BEF28(buf);
+    if (decoded != 0) {
+        func_L39_004BEF28(decoded);
     }
-    return ret;
+    return status;
 }
 /* localdecomp:end func_L39_004E3EB8 */
 
 /* localdecomp:start func_L39_004E3FC0 */
-typedef struct V_004E3FC0 {
+typedef struct PaddingMethod_004E3FC0 {
     s32 _p0;
-    s32 (*f4)(u8 *, u32 *, u8 *, s32, s32, s32);
-} V_004E3FC0;
+    s32 (*decode)(u8 *, u32 *, u8 *, s32, s32, s32);
+} PaddingMethod_004E3FC0;
 
-typedef struct K_004E3FC0 {
+typedef struct RsaKey_004E3FC0 {
     s32 f0;
-    s32 f4[17];
-    s32 f48;
-    s32 f4C;
+    s32 modulus[17];
+    s32 rng;
+    s32 options;
     s32 _p50;
-    s32 f54;
-    V_004E3FC0 *f58;
-} K_004E3FC0;
+    s32 public_context;
+    PaddingMethod_004E3FC0 *padding;
+} RsaKey_004E3FC0;
 
-typedef struct S_004E3FC0 {
+typedef struct RsaContext_004E3FC0 {
     s32 _p0[2];
-    K_004E3FC0 *f8;
-} S_004E3FC0;
+    RsaKey_004E3FC0 *key;
+} RsaContext_004E3FC0;
 
-s32 func_L39_004E3FC0(void *ctx, s32 mode, u8 *to, u32 *outlen, s32 tlen, void *from, s32 flen, s32 a7) {
-    N_004E3B68 a;
-    N_004E3B68 b;
-    K_004E3FC0 *key;
-    B_004E3CB8 *blind;
-    s32 len;
-    s32 n;
-    s32 ret;
+/* rsa_method_public_decrypt: Handle modes 4 and 9 on length bytes of input. Decode into out
+ * within capacity with options, set out_len and return method status. */
+s32 func_L39_004E3FC0(void *ctx, s32 mode, u8 *out, u32 *out_len, s32 capacity, void *input, s32 length, s32 options) {
+    BigNumber_004E3B68 encoded;
+    BigNumber_004E3B68 result;
+    RsaKey_004E3FC0 *key;
+    ArithmeticContext_004E3CB8 *bnctx;
+    s32 width;
+    s32 written;
+    s32 status;
 
-    ret = 1;
-    blind = 0;
+    status = 1;
+    bnctx = 0;
     if (mode != 4 && mode != 9) {
         return 2;
     }
-    func_L39_004FC370(&a);
-    func_L39_004FC370(&b);
-    key = ((S_004E3FC0 *)ctx)->f8;
-    len = (func_L39_004FC158(key->f4) + 7) / 8;
-    if ((u32)tlen < (u32)len) {
-        ret = 1;
+    func_L39_004FC370(&encoded);
+    func_L39_004FC370(&result);
+    key = ((RsaContext_004E3FC0 *)ctx)->key;
+    width = (func_L39_004FC158(key->modulus) + 7) / 8;
+    if ((u32)capacity < (u32)width) {
+        status = 1;
         goto done;
     }
-    if ((u32)len < (u32)flen) {
-        ret = 1;
+    if ((u32)width < (u32)length) {
+        status = 1;
         goto done;
     }
-    blind = func_L39_004FC3C8();
-    if (blind == 0) goto done;
-    blind->f10C = key->f4C;
-    if (((void *(*)(s32, u32, N_004E3B68 *))func_L39_004FC780)((s32)from, flen, &a) == 0) {
+    bnctx = func_L39_004FC3C8();
+    if (bnctx == 0) goto done;
+    bnctx->options = key->options;
+    if (((void *(*)(s32, u32, BigNumber_004E3B68 *))func_L39_004FC780)((s32)input, length, &encoded) == 0) {
         goto done;
     }
-    ret = func_L39_004FCE30(key->f54, &b, &a, 0, 0, blind);
-    if (ret != 0) {
+    status = func_L39_004FCE30(key->public_context, &result, &encoded, 0, 0, bnctx);
+    if (status != 0) {
         goto done;
     }
-    n = func_L39_004FC8C0(&b, (s32)to);
-    if (len < n) {
+    written = func_L39_004FC8C0(&result, (s32)out);
+    if (width < written) {
         goto done;
     }
-    ret = key->f58->f4(to, outlen, to, n, len, a7);
-    if (ret != 0) {
+    status = key->padding->decode(out, out_len, out, written, width, options);
+    if (status != 0) {
         goto done;
     }
-    ret = 0;
+    status = 0;
 done:
-    if (blind != 0) {
-        func_L39_004FC448(blind);
+    if (bnctx != 0) {
+        func_L39_004FC448(bnctx);
     }
-    func_L39_004FC228(&b);
-    func_L39_004FC228(&a);
-    return ret;
+    func_L39_004FC228(&result);
+    func_L39_004FC228(&encoded);
+    return status;
 }
 /* localdecomp:end func_L39_004E3FC0 */
 
 /* localdecomp:start func_L39_004E4160 */
 extern void func_0011D534(void *, s32, s32);
 
-s32 func_L39_004E4160(void *ctx, u8 *to, s32 tlen, u8 *from, s32 flen) {
+/* rsa_pad_type_one: Place length bytes from src in a type 1 signature block of capacity bytes at
+ * dst. Return zero or 1 if space is insufficient. */
+s32 func_L39_004E4160(void *unused, u8 *dst, s32 capacity, u8 *src, s32 length) {
     s32 i;
-    s32 j;
-    u8 *p;
+    s32 padding;
+    u8 *cursor;
 
-    if (tlen < flen + 11) {
+    if (capacity < length + 11) {
         return 1;
     }
-    p = to + tlen - flen;
-    for (i = flen - 1; i >= 0; i--) {
-        p[i] = from[i];
+    cursor = dst + capacity - length;
+    for (i = length - 1; i >= 0; i--) {
+        cursor[i] = src[i];
     }
-    p = to;
-    j = tlen - 3 - flen;
-    *p++ = 0;
-    *p++ = 1;
-    func_0011D534(p, 0xFF, j);
-    p[j] = 0;
+    cursor = dst;
+    padding = capacity - 3 - length;
+    *cursor++ = 0;
+    *cursor++ = 1;
+    func_0011D534(cursor, 0xFF, padding);
+    cursor[padding] = 0;
     return 0;
 }
 /* localdecomp:end func_L39_004E4160 */
 
 /* localdecomp:start func_L39_004E4218 */
-s32 func_L39_004E4218(u8 *to, s32 *outlen, u8 *from, s32 flen, s32 num) {
+/* rsa_unpad_type_one: Check the type 1 signature block of length bytes at src against width.
+ * Return zero with payload in dst and out_len or 2 on format error. */
+s32 func_L39_004E4218(u8 *dst, s32 *out_len, u8 *src, s32 length, s32 width) {
     s32 i;
-    u8 *p;
+    u8 *cursor;
     u8 *end;
 
-    if (flen >= num || flen < 10) {
+    if (length >= width || length < 10) {
         goto err;
     }
-    p = from;
-    end = from + flen;
-    if (*p != 1) {
+    cursor = src;
+    end = src + length;
+    if (*cursor != 1) {
         goto err;
     }
-    p++;
+    cursor++;
     for (i = 0; i < 8; i++) {
-        if (*p++ != 0xFF) {
+        if (*cursor++ != 0xFF) {
             goto err;
         }
     }
-    while (p != end && *p == 0xFF) {
-        p++;
+    while (cursor != end && *cursor == 0xFF) {
+        cursor++;
     }
-    if (p == end || *p++ != 0) {
+    if (cursor == end || *cursor++ != 0) {
         goto err;
     }
-    *outlen = end - p;
-    while (p != end) {
-        *to++ = *p++;
+    *out_len = end - cursor;
+    while (cursor != end) {
+        *dst++ = *cursor++;
     }
     return 0;
 err:
@@ -320,63 +333,67 @@ err:
 /* localdecomp:start func_L39_004E42D8 */
 extern s32 func_L39_004E4FC8(void *, void *, s32);
 
-s32 func_L39_004E42D8(void *rng, u8 *to, s32 tlen, u8 *from, s32 flen) {
+/* rsa_pad_type_two: Use rng to prepare a type 2 block of capacity bytes in dst from length bytes
+ * at src. Return zero or an error for missing space or generator. */
+s32 func_L39_004E42D8(void *rng, u8 *dst, s32 capacity, u8 *src, s32 length) {
     s32 i;
-    s32 j;
-    u8 *p;
+    s32 padding;
+    u8 *cursor;
 
     if (rng == 0) {
         return 2;
     }
-    if (tlen < flen + 11) {
+    if (capacity < length + 11) {
         return 1;
     }
-    p = to + tlen - flen;
-    for (i = flen - 1; i >= 0; i--) {
-        p[i] = from[i];
+    cursor = dst + capacity - length;
+    for (i = length - 1; i >= 0; i--) {
+        cursor[i] = src[i];
     }
-    p = to;
-    j = tlen - 3 - flen;
-    *p++ = 0;
-    *p++ = 2;
-    func_L39_004E4FC8(rng, p, j);
-    for (i = 0; i < j; i++) {
-        if (p[i] == 0) {
-            func_L39_004E4FC8(rng, p + i, 1);
+    cursor = dst;
+    padding = capacity - 3 - length;
+    *cursor++ = 0;
+    *cursor++ = 2;
+    func_L39_004E4FC8(rng, cursor, padding);
+    for (i = 0; i < padding; i++) {
+        if (cursor[i] == 0) {
+            func_L39_004E4FC8(rng, cursor + i, 1);
             i--;
         }
     }
-    p[j] = 0;
+    cursor[padding] = 0;
     return 0;
 }
 /* localdecomp:end func_L39_004E42D8 */
 
 /* localdecomp:start func_L39_004E43F0 */
-s32 func_L39_004E43F0(u8 *to, s32 *outlen, u8 *from, s32 flen, s32 num) {
+/* rsa_unpad_type_two: Check the type 2 block of length bytes at src against width. Return zero
+ * with payload in dst and out_len or 2 on format error. */
+s32 func_L39_004E43F0(u8 *dst, s32 *out_len, u8 *src, s32 length, s32 width) {
     s32 i;
-    u8 *p;
+    u8 *cursor;
     u8 *end;
 
-    if (flen >= num || flen < 10) {
+    if (length >= width || length < 10) {
         goto err;
     }
-    p = from;
-    end = from + flen;
-    if (*p != 2) {
+    cursor = src;
+    end = src + length;
+    if (*cursor != 2) {
         goto err;
     }
-    for (i = 1; i < flen; i++) {
-        if (p[i] == 0) {
+    for (i = 1; i < length; i++) {
+        if (cursor[i] == 0) {
             break;
         }
     }
-    if (i < 9 || i == flen) {
+    if (i < 9 || i == length) {
         goto err;
     }
-    p = &from[i + 1];
-    *outlen = end - p;
-    while (p != end) {
-        *to++ = *p++;
+    cursor = &src[i + 1];
+    *out_len = end - cursor;
+    while (cursor != end) {
+        *dst++ = *cursor++;
     }
     return 0;
 err:
@@ -387,57 +404,59 @@ err:
 /* localdecomp:start func_L39_004E44A8 */
 extern char D_L39_004773B8[];
 
-typedef struct N_004E44A8 {
-    s32 f0;
-    char *f4;
-} N_004E44A8;
+typedef struct EngineMethod_004E44A8 {
+    s32 id;
+    char *name;
+} EngineMethod_004E44A8;
 
-typedef struct E_004E44A8 {
-    N_004E44A8 *f0;
-} E_004E44A8;
+typedef struct Engine_004E44A8 {
+    EngineMethod_004E44A8 *method;
+} Engine_004E44A8;
 
-typedef struct K_004E44A8 {
-    s32 f0;
-    s32 f4[15];
-    s32 f40;
+typedef struct RsaKey_004E44A8 {
+    s32 reserved;
+    s32 modulus[15];
+    s32 count;
     s32 _p44[3];
-    E_004E44A8 **f50;
-    E_004E44A8 *f54;
-} K_004E44A8;
+    Engine_004E44A8 **prime_contexts;
+    Engine_004E44A8 *public_context;
+} RsaKey_004E44A8;
 
-typedef struct S_004E44A8 {
+typedef struct RsaContext_004E44A8 {
     s32 _p0[2];
-    K_004E44A8 *f8;
-} S_004E44A8;
+    RsaKey_004E44A8 *key;
+} RsaContext_004E44A8;
 
-s32 func_L39_004E44A8(S_004E44A8 *ctx, s32 cmd, s32 arg, void *out) {
-    K_004E44A8 *key = ctx->f8;
-    E_004E44A8 *e;
+/* rsa_method_query: Write the indexed method name or RSA modulus width to out for commands 0x102
+ * and 0x103. Return zero or 2 for an unknown command. */
+s32 func_L39_004E44A8(RsaContext_004E44A8 *ctx, s32 cmd, s32 index, void *out) {
+    RsaKey_004E44A8 *key = ctx->key;
+    Engine_004E44A8 *engine;
     char *name;
 
     if (cmd == 0x102) {
-        if (arg == 0) {
-            e = key->f54;
+        if (index == 0) {
+            engine = key->public_context;
         } else {
-            if (key->f40 < arg) {
-                arg = key->f40;
+            if (key->count < index) {
+                index = key->count;
             }
-            if (key->f50 == 0) {
-                e = 0;
+            if (key->prime_contexts == 0) {
+                engine = 0;
             } else {
-                e = key->f50[arg - 1];
+                engine = key->prime_contexts[index - 1];
             }
         }
-        if (e == 0 || e->f0 == 0) {
+        if (engine == 0 || engine->method == 0) {
             name = D_L39_004773B8;
         } else {
-            name = e->f0->f4;
+            name = engine->method->name;
         }
         *(char **)out = name;
         return 0;
     }
     if (cmd == 0x103) {
-        *(s32 *)out = (func_L39_004FC158(key->f4) + 7) / 8;
+        *(s32 *)out = (func_L39_004FC158(key->modulus) + 7) / 8;
         return 0;
     }
     return 2;
@@ -445,13 +464,14 @@ s32 func_L39_004E44A8(S_004E44A8 *ctx, s32 cmd, s32 arg, void *out) {
 /* localdecomp:end func_L39_004E44A8 */
 
 /* localdecomp:start func_L39_004E4568 */
-typedef struct R_004E4568 {
-    s32 f[6];
-} R_004E4568;
+typedef struct CryptoAttrInitView_004E4568 {
+    s32 words[6];
+} CryptoAttrInitView_004E4568;
 extern void func_0011D534(void *, s32, s32);
 
-void func_L39_004E4568(R_004E4568 *p) {
-    func_0011D534(p, 0, sizeof(R_004E4568));
+/* crypto_attr_init: Clear all six words of the attribute record before use. */
+void func_L39_004E4568(CryptoAttrInitView_004E4568 *record) {
+    func_0011D534(record, 0, sizeof(CryptoAttrInitView_004E4568));
 }
 /* localdecomp:end func_L39_004E4568 */
 
@@ -460,95 +480,102 @@ extern void *func_L39_004BEED8(s32);
 extern void func_L39_004BEF28(void *);
 extern void func_11D380(void *, void *, s32);
 
-typedef struct S_004E4578 {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    void *fC;
-    s32 f10;
-    s32 f14;
-} S_004E4578;
+typedef struct CryptoAttrSetView_004E4578 {
+    s32 group;
+    s32 id;
+    s32 kind;
+    void *data;
+    s32 length;
+    s32 flags;
+} CryptoAttrSetView_004E4578;
 
-s32 func_L39_004E4578(S_004E4578 *arg0, s32 arg1, s32 arg2, void *arg3, s32 arg4, s32 arg5) {
-    void *p;
+/* crypto_attr_set: Set group, id and length in record. Flag 2 requests a copy of data. Return
+ * zero on success or 1 on allocation failure. */
+s32 func_L39_004E4578(CryptoAttrSetView_004E4578 *record, s32 group, s32 id, void *data, s32 length, s32 flags) {
+    void *copy;
 
-    if ((arg5 & 2) && arg3 != 0 && arg4 != 0) {
-        p = func_L39_004BEED8(arg4);
-        if (p == 0) {
+    /* Bit 1 controls ownership of the payload independently of the record. */
+    if ((flags & 2) && data != 0 && length != 0) {
+        copy = func_L39_004BEED8(length);
+        if (copy == 0) {
             return 1;
         }
-        func_11D380(p, arg3, arg4);
-        if (arg0->fC != 0 && (arg0->f14 & 2)) {
-            func_L39_004BEF28(arg0->fC);
+        func_11D380(copy, data, length);
+        if (record->data != 0 && (record->flags & 2)) {
+            func_L39_004BEF28(record->data);
         }
-        arg0->fC = p;
-        arg0->f14 |= 2;
+        record->data = copy;
+        record->flags |= 2;
     } else {
-        if (arg0->fC != 0 && (arg0->f14 & 2)) {
-            func_L39_004BEF28(arg0->fC);
+        if (record->data != 0 && (record->flags & 2)) {
+            func_L39_004BEF28(record->data);
         }
-        arg0->fC = arg3;
-        arg0->f14 &= ~2;
+        record->data = data;
+        record->flags &= ~2;
     }
-    arg0->f0 = arg1;
-    arg0->f4 = arg2;
-    arg0->f10 = arg4;
-    arg0->f8 = 0;
+    record->group = group;
+    record->id = id;
+    record->length = length;
+    record->kind = 0;
     return 0;
 }
 /* localdecomp:end func_L39_004E4578 */
 
 /* localdecomp:start func_L39_004E4688 */
-typedef struct S_004E4688 {
+typedef struct CryptoAttrsCopyView_004E4688 {
     u8 f0[4];
-    int f4;
-    u8 f8[4];
-    void **fC;
-} S_004E4688;
+    int count;
+    u8 capacity_bytes[4];
+    void **items;
+} CryptoAttrsCopyView_004E4688;
 extern void *func_L39_004E47A8(void);
 extern void func_L39_004E47F8(void *);
 extern int func_L39_004E4970(void *, void *, int);
 
-void *func_L39_004E4688(void *a1, S_004E4688 *a2, int a3)
+/* crypto_attrs_copy: Copy each attribute from src to dst with flags. Allocate dst if absent and
+ * return the collection or null on error. */
+void *func_L39_004E4688(void *dst, CryptoAttrsCopyView_004E4688 *src, int flags)
 {
-    void *v5;
-    int v6;
-    int v8;
-    void *v10;
-    if (!a1) {
-        v5 = func_L39_004E47A8();
-        if (!v5)
+    void *result;
+    int count;
+    int index;
+    void *entry;
+    if (!dst) {
+        result = func_L39_004E47A8();
+        if (!result)
             return 0;
     } else {
-        v5 = a1;
+        result = dst;
     }
-    v8 = 0;
-    v6 = a2->f4;
-    if (v6 > 0) {
+    index = 0;
+    count = src->count;
+    if (count > 0) {
         do {
-            v10 = a2->fC[v8];
-            if (v10) {
-                if (func_L39_004E4970(v5, v10, a3))
+            entry = src->items[index];
+            if (entry) {
+                if (func_L39_004E4970(result, entry, flags))
                     goto fail;
-                v6 = a2->f4;
+                count = src->count;
             }
-            v8++;
-        } while (v8 < v6);
+            index++;
+        } while (index < count);
     }
-    return v5;
+    return result;
 fail:
-    func_L39_004E47F8(v5);
+    func_L39_004E47F8(result);
     return 0;
 }
 /* localdecomp:end func_L39_004E4688 */
 
 /* localdecomp:start func_L39_004E4748 */
-void func_L39_004E4748(S_004E4578 *arg0) {
-    if ((arg0->f14 & 2) && arg0->fC != 0) {
-        func_L39_004BEF28(arg0->fC);
+/* crypto_attr_free: Free owned data in record and release the record itself if its ownership bit
+ * is set. */
+void func_L39_004E4748(CryptoAttrSetView_004E4578 *record) {
+    if ((record->flags & 2) && record->data != 0) {
+        func_L39_004BEF28(record->data);
     }
-    if (arg0->f14 & 1) {
-        func_L39_004BEF28(arg0);
+    if (record->flags & 1) {
+        func_L39_004BEF28(record);
     }
 }
 /* localdecomp:end func_L39_004E4748 */
@@ -558,44 +585,48 @@ extern void *func_L39_004BEED8(s32);
 extern void func_0011D534(void *, s32, s32);
 
 /* from rac4-decomp's func_L00_005205A8 (by way of the nonmatching/levels draft) */
+/* crypto_attrs_new: Return a zeroed, heap-owned attribute collection for DH or RSA parameters,
+ * or null on allocation failure. */
 void *func_L39_004E47A8(void) {
-    void *obj = func_L39_004BEED8(0x18);
-    if (obj == 0) {
+    void *attrs = func_L39_004BEED8(0x18);
+    if (attrs == 0) {
         return 0;
     }
-    func_0011D534(obj, 0, 0x18);
-    *(s32 *)((u8 *)obj + 0x14) = 1;
-    return obj;
+    func_0011D534(attrs, 0, 0x18);
+    *(s32 *)((u8 *)attrs + 0x14) = 1;
+    return attrs;
 }
 /* localdecomp:end func_L39_004E47A8 */
 
 /* localdecomp:start func_L39_004E47F8 */
-typedef struct S_004E47F8 {
+typedef struct CryptoAttrsFreeView_004E47F8 {
     s32 f0;
-    s32 f4;
-    s32 f8;
-    S_004E4578 **fC;
-    void *f10;
-    s32 f14;
-} S_004E47F8;
-extern void func_L39_004E4748(S_004E4578 *);
+    s32 count;
+    s32 capacity;
+    CryptoAttrSetView_004E4578 **items;
+    void *auxiliary;
+    s32 flags;
+} CryptoAttrsFreeView_004E47F8;
+extern void func_L39_004E4748(CryptoAttrSetView_004E4578 *);
 
-void func_L39_004E47F8(void *arg) {
-    S_004E47F8 *a = arg;
+/* crypto_attrs_free: Release each attribute in collection, its backing arrays and the collection
+ * itself if owned. */
+void func_L39_004E47F8(void *collection) {
+    CryptoAttrsFreeView_004E47F8 *attrs = collection;
     s32 i;
 
-    for (i = 0; i < a->f4; i++) {
-        func_L39_004E4748(a->fC[i]);
+    for (i = 0; i < attrs->count; i++) {
+        func_L39_004E4748(attrs->items[i]);
     }
-    if (a->fC != 0) {
-        func_L39_004BEF28(a->fC);
-        a->fC = 0;
+    if (attrs->items != 0) {
+        func_L39_004BEF28(attrs->items);
+        attrs->items = 0;
     }
-    if (a->f10 != 0) {
-        func_L39_004BEF28(a->f10);
+    if (attrs->auxiliary != 0) {
+        func_L39_004BEF28(attrs->auxiliary);
     }
-    if (a->f14 & 1) {
-        func_L39_004BEF28(a);
+    if (attrs->flags & 1) {
+        func_L39_004BEF28(attrs);
     }
 }
 /* localdecomp:end func_L39_004E47F8 */

@@ -69,6 +69,7 @@ import hashlib, json, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import symbols
 import targets  # noqa: E402
 import srcfiles  # noqa: E402
 
@@ -117,6 +118,29 @@ def clear_asm(t):
             shutil.rmtree(p)
         elif os.path.exists(p):
             os.remove(p)
+
+
+def name_assembly(t):
+    """Publish splat's address-based disassembly under the same names the C emits.
+
+    Keep the disassembler and instruction fixups in address space. Change both
+    labels and references, including data and the .s paths used by INCLUDE_ASM.
+    """
+    mapping = symbols.tables()[0].get(t.name)
+    if not mapping:
+        return
+    for root, _, files in os.walk(t.path("asm_root")):
+        for filename in files:
+            stem, ext = os.path.splitext(filename)
+            if ext != ".s":
+                continue
+            path = os.path.join(root, filename)
+            old = rd(path).decode("utf-8", "surrogateescape")
+            new = symbols.translate(old, mapping)
+            if new != old:
+                wr(path, new.encode("utf-8", "surrogateescape"))
+            if stem in mapping:
+                os.rename(path, os.path.join(root, mapping[stem] + ext))
 
 
 def normalize_data_words(t):
@@ -178,7 +202,7 @@ def split_data(t, seg, unit):
     cut_from = getattr(t, "rodata_cut", {}).get(seg)
     lead = []
     if cut_from is not None:
-        addr = lambda n: int(n.split("_")[1], 16) if re.match(r"D_[0-9A-Fa-f]{8}$", n) else None
+        addr = lambda n: symbols.address(n) if re.match(r"D_[0-9A-Fa-f]{8}$", n) else None
         lead = [k for k in range(first) if addr(blocks[k][0]) is not None and addr(blocks[k][0]) >= cut_from]
         if lead and lead != list(range(lead[0], first)):
             sys.exit("%s: unnamed data between 0x%X and the jump tables; aborting" % (seg, cut_from))
@@ -513,8 +537,11 @@ def main():
 
     files = srcfiles.read_file_list()
     temps, final_src, names, c_count = [], [], set(), 0
+    to_key = {v: k for k, v in symbols.tables()[0].get(t.name, {}).items()}
     for u in t.units:
-        text = srcfiles.read_all(ROOT, [(r, s) for r, s in files if u.contains(s)]).encode("utf-8", "surrogateescape")
+        source = srcfiles.read_all(ROOT, [(r, s) for r, s in files if u.contains(s)])
+        # Only splat's temporary stub list uses keys. The compiler reads the original source.
+        text = symbols.translate(source, to_key).encode("utf-8", "surrogateescape")
         final_src += re.findall(rb'(?:ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\("([^"]+)",\s*(func_[0-9A-Fa-f]{8})\)', text)
         # Functions already written as C have no INCLUDE_ASM, so splat would skip them.
         # localdecomp builds its function list (and the progress numbers) from the .s
@@ -522,14 +549,14 @@ def main():
         have = set(re.findall(rb'(?:INCLUDE_ASM|ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\("[^"]+",\s*(func_[0-9A-Fa-f]{8})\)', text))
         c_names = set(re.findall(rb"localdecomp:start (func_[0-9A-F]{8})", text))
         c_names |= set(re.findall(rb"(?m)^[A-Za-z_][\w \*]*?\b(func_[0-9A-F]{8})\s*\([^;{]*\)[^;{]*\{", text))
-        c_names = {n for n in c_names - have if u.contains(int(n[5:], 16))}
+        c_names = {n for n in c_names - have if u.contains(symbols.function_address(n.decode()))}
         c_count += len(c_names)
         stubs = b"".join(b'\nINCLUDE_ASM("%s", %s);' % (u.asm_dir.encode(), n) for n in sorted(c_names)) + b"\n"
         # Function boundaries: the names in the sources (func_<address>) are the project's
         # units, and every .s must end exactly where the next one starts. A name that is
         # only called, declared extern or mentioned in a comment isn't a boundary: it can
         # be another target's function or a label inside a function.
-        names |= {int(n[5:], 16) for n in have | c_names if u.contains(int(n[5:], 16))}
+        names.update(a for a in (symbols.function_address(n.decode()) for n in have | c_names) if u.contains(a))
         body = re.sub(rb'(?:ASM_FUNC|LINKER_REMNANT|DNAS_KEY_TABLE)\("[^"]+",', b'INCLUDE_ASM("%s",' % u.asm_dir.encode(), text)
         temps.append((os.path.join(ROOT, t.splat_src, u.name + ".c"), body + stubs))
     print("%d functions are already C; adding temporary stubs so each gets a .s" % c_count)
@@ -605,7 +632,7 @@ def main():
     n = 0
     for folder, func in final_src:
         folder, func = folder.decode(), func.decode()
-        unit = t.unit_for(int(func[5:], 16))
+        unit = t.unit_for(symbols.function_address(func))
         os.makedirs(os.path.join(ROOT, folder), exist_ok=True)
         s = os.path.join(ROOT, unit.asm_dir, func + ".s")
         if not os.path.exists(s):
@@ -623,8 +650,9 @@ def main():
     print("moved %d ASM_FUNC / LINKER_REMNANT sources" % n)
 
     fix_alignment(t)
-    run(py, "tools/trailing_padding.py", "--apply", "--target", t.name)
     normalize_data_words(t)
+    name_assembly(t)
+    run(py, "tools/trailing_padding.py", "--apply", "--target", t.name)
     for seg, unit in t.jtbl_segments.items():
         split_data(t, seg, t.unit(unit))
     if key is not None:

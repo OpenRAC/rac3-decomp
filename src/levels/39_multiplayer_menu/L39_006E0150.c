@@ -17,23 +17,25 @@ typedef struct {
 } S_006E0150;
 extern S_006E0150 D_001FD7E8;
 
-void func_L39_006E0150(s32 *total, s32 *num, s32 *key, s32 *out) {
+/* mp_skill_count_players: (playerCount, teamCount, localSlot, memberIndex) Add the sizes of
+ * nonempty teams and count them. Find the first active local slot and its position in a team. */
+void func_L39_006E0150(s32 *playerCount, s32 *teamCount, s32 *localSlot, s32 *memberIndex) {
     s32 i;
     s32 j;
 
     for (i = 0; i < 8; i++) {
-        if (D_001FD7E8.active[i] != 0 && *key == -1) {
-            *key = i;
+        if (D_001FD7E8.active[i] != 0 && *localSlot == -1) {
+            *localSlot = i;
         }
         if (D_001FD7E8.ent[i].count > 0) {
-            *total += D_001FD7E8.ent[i].count;
-            (*num)++;
+            *playerCount += D_001FD7E8.ent[i].count;
+            (*teamCount)++;
         }
     }
     for (i = 0; i < 8; i++) {
         for (j = 0; j < D_001FD7E8.ent[i].count; j++) {
-            if (D_001FD7E8.ent[i].ids[j] == *key) {
-                *out = j;
+            if (D_001FD7E8.ent[i].ids[j] == *localSlot) {
+                *memberIndex = j;
                 break;
             }
         }
@@ -45,26 +47,28 @@ void func_L39_006E0150(s32 *total, s32 *num, s32 *key, s32 *out) {
 extern u8 D_L39_001A5D8D[];
 extern u8 D_L39_001A6950[];
 
-s32 func_L39_006E0220(s32 arg0, s32 arg1, s32 arg2) {
-    s32 temp_a3 = 0;
-    f32 *p;
+/* mp_skill_eligible: (playerCount, teamCount, localPlayers) Return 1 if at least two players
+ * and teams qualify and rating updates are enabled for this console, otherwise 0. */
+s32 func_L39_006E0220(s32 playerCount, s32 teamCount, s32 localPlayers) {
+    s32 eligible = 0;
+    f32 *settings;
 
     if (D_L39_001A5D8D[0] != 0) {
-        if (arg0 >= 2) {
-            temp_a3 = arg1 >= 2;
+        if (playerCount >= 2) {
+            eligible = teamCount >= 2;
         }
     }
-    arg1 = temp_a3;
-    if (arg1 != 0) {
-        p = (f32 *)D_L39_001A6950;
-        if (p[0x110 / 4] <= 0.0f) {
-            arg1 = 0;
-        } else if (arg2 >= 2) {
-            if (p[0x10C / 4] <= 0.0f) {
-                arg1 = 0;
+    teamCount = eligible;
+    if (teamCount != 0) {
+        settings = (f32 *)D_L39_001A6950;
+        if (settings[0x110 / 4] <= 0.0f) {
+            teamCount = 0;
+        } else if (localPlayers >= 2) {
+            if (settings[0x10C / 4] <= 0.0f) {
+                teamCount = 0;
             }
         }
     }
-    return arg1;
+    return teamCount;
 }
 /* localdecomp:end func_L39_006E0220 */

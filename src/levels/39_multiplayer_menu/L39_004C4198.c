@@ -3,28 +3,30 @@
 /* localdecomp:start func_L39_004C4198 */
 typedef struct {
     char _p0[0x14];
-    s32 f14;
-} T_004C4198;
+    s32 sorted_ciphers;
+} SslGetSortedCiphersView_004C4198;
 typedef struct {
     char _p0[0x64];
-    s32 f64;
+    s32 sorted_ciphers;
     char _p68[0xDC - 0x68];
-    T_004C4198 *fDC;
-} S_004C4198;
+    SslGetSortedCiphersView_004C4198 *ctx;
+} SslGetSortedCiphersView2_004C4198;
 
-s32 func_L39_004C4198(S_004C4198 *arg0) {
-    T_004C4198 *p;
-    s32 w;
+/* ssl_get_sorted_ciphers: Return the cipher index of ssl or its context, or null if neither
+ * supplies one. */
+s32 func_L39_004C4198(SslGetSortedCiphersView2_004C4198 *ssl) {
+    SslGetSortedCiphersView_004C4198 *ctx;
+    s32 list;
 
-    if (arg0 != 0) {
-        if (arg0->f64 != 0) {
-            return arg0->f64;
+    if (ssl != 0) {
+        if (ssl->sorted_ciphers != 0) {
+            return ssl->sorted_ciphers;
         }
-        p = arg0->fDC;
-        if (p != 0) {
-            w = p->f14;
-            if (w != 0) {
-                return w;
+        ctx = ssl->ctx;
+        if (ctx != 0) {
+            list = ctx->sorted_ciphers;
+            if (list != 0) {
+                return list;
             }
         }
     }

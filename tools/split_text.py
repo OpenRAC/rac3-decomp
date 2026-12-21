@@ -47,10 +47,22 @@ def norm(s):
     return re.sub(r"\s+", " ", s).strip()
 
 
-def external_declarations(stmts_before, need):
+def header_types(prelude):
+    """Names the multiplayer source already imports from its layout headers.
+    Don't pull a second copy of a typedef out of an earlier translation unit."""
+    provided = set()
+    for header in re.findall(r'^#include "(structs/mp_\w+\.h)"', prelude or "", re.M):
+        with open(os.path.join(sf.ROOT, "include", header)) as f:
+            for stmt in sf.declaration_statements(f.read()):
+                if stmt.startswith(("typedef ", "struct ", "enum ", "union ")):
+                    provided.update(sf.declared_names(stmt))
+    return provided
+
+
+def external_declarations(stmts_before, need, provided=()):
     """Statements (from earlier files, in order) that a file needs, given the
     names it uses. stmts_before: [(stmt, declared names, used names)]."""
-    need = set(need)
+    need = set(need).difference(provided)
     chosen = set()
     changed = True
     while changed:
@@ -59,7 +71,7 @@ def external_declarations(stmts_before, need):
             if i in chosen or not (decl & need):
                 continue
             chosen.add(i)
-            new = used - need
+            new = (used - need).difference(provided)
             if new:
                 need |= new
                 changed = True
@@ -117,7 +129,7 @@ def write_files(per_file, root, default_nl="\n"):
     stmts_before = []
     results = []
     for rel, chunks, prelude in per_file:
-        ext = external_declarations(stmts_before, file_needs(chunks))
+        ext = external_declarations(stmts_before, file_needs(chunks), header_types(prelude))
         results.append((rel, render(ext, chunks, prelude)))
         stmts_before += statements_of(chunks)
     for rel, text in results:
@@ -197,7 +209,8 @@ def extra_declarations(rel, src, files=None, root=sf.ROOT):
     own = set()
     for st in sf.declaration_statements(src) + sf.declaration_statements(blocks):
         own |= sf.declared_names(st)
-    ext = external_declarations(earlier_statements(rel, files, root), sf.used_names(src) - own)
+    ext = external_declarations(earlier_statements(rel, files, root), sf.used_names(src) - own,
+                                header_types(sf.split_file(text)[0]))
     return [x for x in ext if x.startswith("#") or norm(x.rstrip(";")) not in have and norm(x) not in have]
 
 
@@ -206,7 +219,7 @@ def refresh_one(rel, files=None, root=sf.ROOT):
     files = files or sf.read_file_list()
     text = sf.read_source(rel, root)
     prelude, _, chunks = sf.split_file(with_section(text))
-    ext = external_declarations(earlier_statements(rel, files, root), file_needs(chunks))
+    ext = external_declarations(earlier_statements(rel, files, root), file_needs(chunks), header_types(prelude))
     new = render(ext, chunks, prelude)
     if new != text:
         write_keeping_newlines(os.path.join(root, rel), new)

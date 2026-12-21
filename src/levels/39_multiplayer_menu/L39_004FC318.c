@@ -6,14 +6,16 @@ typedef struct {
 } BitSet_004FCA98;
 
 /* localdecomp:start func_L39_004FC318 */
-void func_L39_004FC318(void *p) {
-    BitSet_004FCA98 *s = p;
-    s32 n = s->f4;
-    if (n > 0) {
-        unsigned long *e = &s->f0[n - 1];
-        if (*e-- == 0) {
-            while ((s->f4 = n - 1) > 0 && *e-- == 0) {
-                n = s->f4;
+/* bn_fix_top: Trims a big number: drops leading zero words so the top word is non-zero (or the length is 0).
+ * Parameter p is the big number. */
+void func_L39_004FC318(void *bn) {
+    BitSet_004FCA98 *a = bn;
+    s32 top = a->f4;
+    if (top > 0) {
+        unsigned long *ptr = &a->f0[top - 1];
+        if (*ptr-- == 0) {
+            while ((a->f4 = top - 1) > 0 && *ptr-- == 0) {
+                top = a->f4;
             }
         }
     }

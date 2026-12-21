@@ -19,6 +19,11 @@ typedef struct SrcS_0067EE40 {
 } SrcS_0067EE40;
 
 /* localdecomp:start func_L39_0067EE00 */
+/*
+ * mp_widget_default_init: Default constructor of the menu widget base class (vtable
+ * D_L39_0047B5D0 at +0x60): sets the vtable and clears the state fields (+0, +0xC, +0x10,
+ * +0x14, +0x48, +0x50, +0x54) and sets the scale at +0x58 and +0x5C to 1.0. Returns p.
+ */
 typedef struct S_0067EE00 {
     s32 f00;
     u8 pad04[0x08];
@@ -37,50 +42,59 @@ typedef struct S_0067EE00 {
 } S_0067EE00;
 extern u8 D_L39_0047B5D0[];
 
-S_0067EE00 *func_L39_0067EE00(S_0067EE00 *p)
+S_0067EE00 *func_L39_0067EE00(S_0067EE00 *widget)
 {
-    p->f00 = 0;
-    p->f60 = D_L39_0047B5D0;
-    p->f14 = 0;
-    p->f50 = 0;
-    p->f54 = 0;
-    p->f58 = 1.0f;
-    p->f5C = 1.0f;
-    p->f48 = 0;
-    p->f10 = 0;
-    p->f0C = 0;
-    return p;
+    widget->f00 = 0;
+    widget->f60 = D_L39_0047B5D0;
+    widget->f14 = 0;
+    widget->f50 = 0;
+    widget->f54 = 0;
+    widget->f58 = 1.0f;
+    widget->f5C = 1.0f;
+    widget->f48 = 0;
+    widget->f10 = 0;
+    widget->f0C = 0;
+    return widget;
 }
 /* localdecomp:end func_L39_0067EE00 */
 
 /* localdecomp:start func_L39_0067EE40 */
+/*
+ * mp_menu_widget_init: Constructor from an item description: copies the id (+0), 0x33 bytes of name text from q+4 to
+ * +0x14 (ended at +0x47), and the four floats at q+0x38 to q+0x44 to +0x50 to +0x5C (position
+ * and scale), and clears +0x48, +0x10 and +0xC. See mp_widget_default_init.
+ */
 extern u8 D_L39_0047B5D0[];
 extern void func_00120D28(s32, s32, s32);
 
 
-S_0067EE40 *func_L39_0067EE40(S_0067EE40 *p, SrcS_0067EE40 *q) {
-    p->f60 = D_L39_0047B5D0;
-    p->f00 = q->f00;
-    func_00120D28((s32)((u8 *)p + 0x14), (s32)((u8 *)q + 4), 0x33);
-    *(u8 *)((u8 *)p + 0x47) = 0;
-    *(f32 *)((u8 *)p + 0x50) = q->f38;
-    *(f32 *)((u8 *)p + 0x54) = q->f3C;
-    *(f32 *)((u8 *)p + 0x58) = q->f40;
-    *(f32 *)((u8 *)p + 0x5C) = q->f44;
-    *(s32 *)((u8 *)p + 0x48) = 0;
-    p->f10 = 0;
-    p->f0C = 0;
-    return p;
+S_0067EE40 *func_L39_0067EE40(S_0067EE40 *widget, SrcS_0067EE40 *item) {
+    widget->f60 = D_L39_0047B5D0;
+    widget->f00 = item->f00;
+    func_00120D28((s32)((u8 *)widget + 0x14), (s32)((u8 *)item + 4), 0x33);
+    *(u8 *)((u8 *)widget + 0x47) = 0;
+    *(f32 *)((u8 *)widget + 0x50) = item->f38;
+    *(f32 *)((u8 *)widget + 0x54) = item->f3C;
+    *(f32 *)((u8 *)widget + 0x58) = item->f40;
+    *(f32 *)((u8 *)widget + 0x5C) = item->f44;
+    *(s32 *)((u8 *)widget + 0x48) = 0;
+    widget->f10 = 0;
+    widget->f0C = 0;
+    return widget;
 }
 /* localdecomp:end func_L39_0067EE40 */
 
 /* localdecomp:start func_L39_0067EEC8 */
+/*
+ * mp_widget_destroy: Destructor of the base widget class: puts the base vtable back and, if bit 0 of f is set,
+ * frees the object (func_L01_004BF5B0).
+ */
 extern s32 func_L01_004BF5B0();
 extern u8 D_L39_0047B5D0[];
 
 /* from rac4-decomp's func_004EE6E8, renamed, constants adapted */
-void func_L39_0067EEC8(u8 *p, s32 f) {
-    *(void **)(p + 96) = D_L39_0047B5D0;
-    if (f & 1) func_L01_004BF5B0(p);
+void func_L39_0067EEC8(u8 *widget, s32 flags) {
+    *(void **)(widget + 96) = D_L39_0047B5D0;
+    if (flags & 1) func_L01_004BF5B0(widget);
 }
 /* localdecomp:end func_L39_0067EEC8 */

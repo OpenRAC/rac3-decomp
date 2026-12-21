@@ -10,22 +10,24 @@ typedef struct {
 extern s32 func_L39_0050CC00(void *, u32, u32, u8 *, u32);
 extern u8 D_L39_0046F448[];
 
-s32 func_L39_0050DFA0(void *a0, u32 a1, u32 a2, const Cursor *in)
+/* ber_encode_unsigned_integer: Encodes an unsigned INTEGER from its big endian bytes: leading zeros are dropped, and a zero byte is added in front when the top bit would make it negative (or the value is empty).
+ * Parameters: a0 the output, a1 and a2 the type and flag, in the bytes (data, count). */
+s32 func_L39_0050DFA0(void *out, u32 type, u32 flag, const Cursor *value)
 {
     Cursor c;
     s32 r;
 
-    c = *in;
+    c = *value;
     while (c.remaining && *c.data == 0) {
         c.remaining--;
         c.data++;
     }
     if (!c.remaining || (*c.data & 0x80)) {
-        r = func_L39_0050CC00(a0, a1 | 0x800, a2, D_L39_0046F448, 1);
+        r = func_L39_0050CC00(out, type | 0x800, flag, D_L39_0046F448, 1);
         if (r)
             return r;
     }
-    return func_L39_0050CC00(a0, a1, a2, c.data, c.remaining);
+    return func_L39_0050CC00(out, type, flag, c.data, c.remaining);
 }
 /* localdecomp:end func_L39_0050DFA0 */
 
@@ -34,7 +36,9 @@ LINKER_REMNANT("asm/levels", func_L39_0050E080);
 /* localdecomp:start func_L39_0050E0C8 */
 extern s32 D_L39_0046F418[];
 
-s32 func_L39_0050E0C8(u8 *out, s32 *outlen, u32 t) {
+/* utc_time_from_seconds: Formats a time in seconds since 1970 as a 13 byte UTCTime string (YYMMDDHHMMSSZ). The year is found by taking 365 or 366 days off in turn, then the month and day. Years of 2070 or later give 0x804.
+ * Parameters: out receives the text, outlen its length (13), t the seconds. Returns 0 or 0x804. */
+s32 func_L39_0050E0C8(u8 *out, s32 *outlen, u32 seconds) {
     s32 year;
     s8 leap;
     u32 cur;
@@ -48,9 +52,9 @@ s32 func_L39_0050E0C8(u8 *out, s32 *outlen, u32 t) {
     year = 70;
     for (;;) {
         cur = (year & 3) ? 31536000 : 31622400;
-        if (t < cur)
+        if (seconds < cur)
             break;
-        t -= cur;
+        seconds -= cur;
         year++;
     }
     if (year >= 170) {
@@ -61,22 +65,22 @@ s32 func_L39_0050E0C8(u8 *out, s32 *outlen, u32 t) {
     month = 1;
     for (;;) {
         mon = (leap == 0 && month == 2) ? 29 * 86400 : *tab * 86400;
-        if (t < mon) {
+        if (seconds < mon) {
             break;
         }
-        t -= mon;
+        seconds -= mon;
         tab++;
         month++;
     }
     if (year >= 100) {
         year -= 100;
     }
-    day = t / 86400 + 1;
-    t -= (day - 1) * 86400;
-    hour = t / 3600;
-    t -= hour * 3600;
-    min = t / 60;
-    t -= min * 60;
+    day = seconds / 86400 + 1;
+    seconds -= (day - 1) * 86400;
+    hour = seconds / 3600;
+    seconds -= hour * 3600;
+    min = seconds / 60;
+    seconds -= min * 60;
     out[0] = year / 10 + '0';
     out[1] = year % 10 + '0';
     out[2] = month / 10 + '0';
@@ -87,8 +91,8 @@ s32 func_L39_0050E0C8(u8 *out, s32 *outlen, u32 t) {
     out[7] = hour % 10 + '0';
     out[8] = min / 10 + '0';
     out[9] = min % 10 + '0';
-    out[10] = (s32)t / 10 + '0';
-    out[11] = (s32)t % 10 + '0';
+    out[10] = (s32)seconds / 10 + '0';
+    out[11] = (s32)seconds % 10 + '0';
     out[12] = 'Z';
     *outlen = 13;
     return 0;
@@ -98,6 +102,8 @@ s32 func_L39_0050E0C8(u8 *out, s32 *outlen, u32 t) {
 /* localdecomp:start func_L39_0050E330 */
 extern s32 D_L39_0046F414[];
 
+/* utc_time_to_seconds: Parses a UTCTime string (YYMMDDHHMM[SS] then Z or +/-HHMM) into seconds since 1970, checking every field and applying the zone offset. A bad string gives 0x801.
+ * Parameters: out receives the seconds, str the text, len its length. */
 s32 func_L39_0050E330(u32 *out, u8 *str, s32 len)
 {
     s32 tzMin = 0;
@@ -221,6 +227,8 @@ typedef struct {
     s16 zone;
 } S_0050E948;
 
+/* generalized_time_format: Formats a date record as a GeneralizedTime string (YYYYMMDDHHMMSS, an optional fraction of up to six digits with trailing zeros removed, then Z) after validating it with func_L39_0050F1C0.
+ * Parameters: out the 26 byte buffer, outLen receives the length, in the date record. Returns 0 or the validation error. */
 s32 func_L39_0050E948(u8 *out, s32 *outLen, S_0050E948 *in)
 {
     s32 status;

@@ -285,9 +285,9 @@ $(MP_BUILD)/asm/mp_core/%.s.o: asm/mp_core/%.s
 	@if not exist "$(subst /,\,$(dir $@))" mkdir "$(subst /,\,$(dir $@))"
 	"$(AS)" $(ASFLAGS) -o "$@" "$<"
 
-MP_DEPS := $(wildcard src/mp_core/*.c src/mp_core/libgcc/*.c src/libgcc/*.h include/structs/mp_*.h include/assert.h config/mp_core/*.txt asm/mp_core/nonmatchings/core/*.s asm/mp_core/nonmatchings/text/*.s asm/mp_core/handwritten/*.s asm/mp_core/remnants/*.s)
+MP_DEPS := $(wildcard src/mp_core/*.c src/mp_core/*/*.c src/libgcc/*.h include/structs/mp_*.h include/assert.h config/mp_core/*.txt asm/mp_core/nonmatchings/core/*.s asm/mp_core/nonmatchings/text/*.s asm/mp_core/handwritten/*.s asm/mp_core/remnants/*.s)
 MP_DEPS += include/common.h include/include_asm.h include/structs/mp_net.h include/cpu.h include/vu0.h include/assert.h
-MP_DEPS += tools/build_text.py tools/asm_filter.py tools/targets.py tools/ee29.py tools/ee296.py tools/eeas.py
+MP_DEPS += tools/srcfiles.py tools/build_text.py tools/asm_filter.py tools/targets.py tools/ee29.py tools/ee296.py tools/eeas.py
 $(MP_BUILD)/src/%.c.o: $(MP_DEPS)
 	@if not exist "$(subst /,\,$(dir $@))" mkdir "$(subst /,\,$(dir $@))"
 	$(PYTHON) tools/build_text.py --target mp_core --unit $* --cc "$(CC)" --ld "$(LD)" --cflags "$(CFLAGS)" --ee29 "$(EE29)" -o "$@"

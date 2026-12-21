@@ -15,7 +15,9 @@ extern s32 func_L39_00511BA8(void *, s32 *, s32, s32, s32, void *, void *, void 
 extern void func_L39_004F74E8(void *, s32, s32);
 extern void func_L39_004F7620(void *);
 
-s32 func_L39_00511A50(void *x, void *m, void *e, void *r, void *ctx) {
+/* bigint_mod_exp: Modular exponentiation r = x^e mod m. It plans the window with func_L39_00512620, builds the table of odd powers and runs the square and multiply loop. Moduli of one word use the small modulus path. An exponent not below the base size gives 0x108.
+ * Parameters: x the base, m the modulus, e the exponent, r the result, ctx the temporaries. */
+s32 func_L39_00511A50(void *base, void *modulus, void *exponent, void *result, void *ctx) {
     unsigned long inv;
     s32 w;
     s32 n;
@@ -29,17 +31,17 @@ s32 func_L39_00511A50(void *x, void *m, void *e, void *r, void *ctx) {
     tab = 0;
     do {
         if ((err = func_L39_00515F90(ctx)) != 0) break;
-        if (func_L39_00510F60(x, e) >= 0) {
+        if (func_L39_00510F60(base, exponent) >= 0) {
             err = 0x108;
             break;
         }
-        k = func_L39_00511540(m);
+        k = func_L39_00511540(modulus);
         if (k < 2) {
-            return func_L39_00512488((s32)x, m, (s32)e, (s32)r, k, (s32)ctx);
+            return func_L39_00512488((s32)base, modulus, (s32)exponent, (s32)result, k, (s32)ctx);
         }
-        if ((err = func_L39_00512EC0(e, &inv)) != 0) break;
-        if ((err = func_L39_00512620(m, &bits, &tab, &n, &w)) != 0) break;
-        err = ((s32 (*)(void *, s32 *, s32, s32, s32, void *, unsigned long, void *, void *))func_L39_00511BA8)(x, tab, n, bits, w, e, inv, r, ctx);
+        if ((err = func_L39_00512EC0(exponent, &inv)) != 0) break;
+        if ((err = func_L39_00512620(modulus, &bits, &tab, &n, &w)) != 0) break;
+        err = ((s32 (*)(void *, s32 *, s32, s32, s32, void *, unsigned long, void *, void *))func_L39_00511BA8)(base, tab, n, bits, w, exponent, inv, result, ctx);
     } while (0);
     if (tab != 0) {
         func_L39_004F74E8(tab, 0, n * 4);
@@ -61,6 +63,8 @@ extern s32 func_L39_00515F90(void *);
 extern s32 func_L39_00513178(void *, void *, void *, void *, void *);
 extern s32 func_L39_00511DB0(void *, s32, s32 *, s32, void *, void *, void *, void *, void *);
 
+/* bigint_mod_exp_table_run: Builds the table of odd powers of the base (1 << (window-1) entries, each next one multiplied by the base squared) and then runs the exponentiation loop over the planned windows with func_L39_00511DB0. The table is cleared and freed afterwards.
+ * Parameters: arg0 the base, arg1 the window plan, arg2 its length, arg3 the window size, arg4 the largest window, arg5 the modulus, arg6 its constant, arg7 the output, arg8 the context. */
 s32 func_L39_00511BA8(void *arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4, void *arg5, void *arg6, void *arg7, void *arg8) {
     S_00511BA8 tmp;
     S_00511BA8 *buf;
@@ -114,6 +118,8 @@ extern s32 func_L39_00512E18(void *, void *, void *, void *);
 
 typedef struct { s32 cap; s32 n; long *d; } S_00511DB0;
 
+/* bigint_mod_exp_loop: Runs the windowed exponentiation: for each pair (squarings, window) from the plan it squares the running value the given number of times and then multiplies by the table entry of that window.
+ * Parameters: arg0 the power table, count its size, tbl the plan (pairs), n its length, arg4 the modulus, tmp and out the two accumulators, arg6 its constant, arg8 the context. */
 s32 func_L39_00511DB0(void *arg0, s32 count, s32 *tbl, s32 n, void *arg4, void *tmp, void *arg6, void *out, void *arg8) {
     S_00511DB0 *buf = arg0;
     s32 ret;
@@ -187,6 +193,8 @@ out:
 typedef struct { s32 a, b, c; } S_00512018;
 typedef struct { S_00512018 p, q; } P_00512018;
 extern s32 func_L39_005120B0(s32, s32, P_00512018 *, P_00512018 *, s32, s32, s32);
+/* bigint_mod_exp_pair: Modular exponentiation for two (base, modulus) pairs at once, as used by the two prime form of RSA: it packs the pairs and calls func_L39_005120B0 with a count of 2.
+ * Parameters: a0 the context, p, q and r, s the two pairs, x, y, z the remaining arguments. */
 void func_L39_00512018(s32 a0, S_00512018 *p, S_00512018 *q, S_00512018 *r, S_00512018 *s, s32 x, s32 y, s32 z) {
     P_00512018 u;
     P_00512018 v;
@@ -216,6 +224,8 @@ extern s32 func_L39_005148F8(void *, void *);
 extern s32 func_L39_00514BE0(void *, s32, void *, s32, void *, s32 *);
 extern s32 func_L39_00515F90(void *);
 
+/* bigint_mod_exp_crt: Chinese remainder combination for an exponentiation with n moduli: it raises the base to its exponent modulo each modulus, then recombines the residues one modulus at a time into the final result.
+ * Parameters: arg0 the context, n the number of moduli, pa and pb the bases and moduli, arg4 the coefficient list, arg5 the result, arg6 the temporaries. */
 s32 func_L39_005120B0(s32 arg0, s32 n, P_00512018 *pa, P_00512018 *pb, s32 arg4, s32 arg5, s32 arg6) {
     void *ctx = (void *)arg0;
     BN_005120B0 *c = (BN_005120B0 *)arg4;
@@ -305,6 +315,8 @@ typedef struct {
     s64 *unk8;
 } S_00512488;
 
+/* bigint_mod_exp_small: Modular exponentiation for a one word modulus: a modulus of 0 gives 1, 3 uses the special squaring path and anything else a plain multiply.
+ * Parameters: arg0 the base, arg1 the modulus, arg2 the exponent, arg3 the result, arg4 the bit length, arg5 the temporaries. */
 s32 func_L39_00512488(s32 arg0, S_00512488 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
 {
     if (arg4 < 2) {
@@ -325,6 +337,8 @@ typedef struct { s32 cap; s32 n; long *d; } S_00512510;
 extern s32 func_L39_00513350(void *, void *, void *);
 extern s32 func_L39_00513470(void *, void *, void *, void *);
 
+/* bigint_mod_square_mul: Squares the first number and multiplies the result by the second, reducing modulo the third each time (two multiply and reduce steps).
+ * Parameters: arg0 the base, arg1 the multiplier, arg2 the modulus, arg3 the temporaries. Returns 0 or an error. */
 s32 func_L39_00512510(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     S_00512510 a;
     S_00512510 b;

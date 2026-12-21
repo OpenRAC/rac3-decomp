@@ -3,23 +3,24 @@
 /* localdecomp:start func_L39_004E5008 */
 extern void func_L39_004BEF28(void *);
 
-typedef struct S_004E5008 {
-    s32 f0;
-    s32 f4;
-    void (*f8)(void *, s32, void *);
-    s32 fC;
-    s32 f10;
-} S_004E5008;
+typedef struct CryptoRandomCleanupView_004E5008 {
+    s32 generate;
+    s32 mix;
+    void (*control)(void *, s32, void *);
+    s32 state;
+    s32 flags;
+} CryptoRandomCleanupView_004E5008;
 
-void func_L39_004E5008(S_004E5008 *arg0) {
-    if (arg0 == 0) {
+/* crypto_random_cleanup: Send cleanup command 2 to generator and free an owned wrapper. */
+void func_L39_004E5008(CryptoRandomCleanupView_004E5008 *generator) {
+    if (generator == 0) {
         return;
     }
-    if (arg0->f8 != 0) {
-        arg0->f8(arg0, 2, arg0);
+    if (generator->control != 0) {
+        generator->control(generator, 2, generator);
     }
-    if (arg0->f10 & 1) {
-        func_L39_004BEF28(arg0);
+    if (generator->flags & 1) {
+        func_L39_004BEF28(generator);
     }
 }
 /* localdecomp:end func_L39_004E5008 */

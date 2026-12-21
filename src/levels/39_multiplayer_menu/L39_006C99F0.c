@@ -4,52 +4,54 @@
 s32 func_L39_00688340(s32, s32, s32);
 void func_L39_0068B2F8(void *, s32, s32);
 
-typedef struct V_006C99F0 {
+typedef struct ClanInvitesWidgetMethods {
     u8 pad[0x20];
-    void (*f20)(void *, s32, s32);
+    void (*changeState)(void *, s32, s32);
     u8 pad24[0x78 - 0x24];
-    s32 (*f78)(void *);
+    s32 (*choiceCount)(void *);
     u8 pad7C[0x80 - 0x7C];
-    void (*f80)(void *, s32);
+    void (*setListFocus)(void *, s32);
     u8 pad84[0x88 - 0x84];
-    void (*f88)(void *, s32);
-    s32 (*f8C)(void *);
-} V_006C99F0;
+    void (*setSelection)(void *, s32);
+    s32 (*getSelection)(void *);
+} ClanInvitesWidgetMethods;
 
-typedef struct O_006C99F0 {
+typedef struct ClanInvitesWidget {
     u8 pad[0x60];
-    V_006C99F0 *vt;
-} O_006C99F0;
+    ClanInvitesWidgetMethods *methods;
+} ClanInvitesWidget;
 
-typedef struct S_006C99F0 {
+typedef struct ClanInvitesScreen {
     u8 pad[0x110];
-    O_006C99F0 *items[0x60];
-    u32 cur;
-} S_006C99F0;
+    ClanInvitesWidget *items[0x60];
+    u32 focus;
+} ClanInvitesScreen;
 
-s32 func_L39_006C99F0(S_006C99F0 *arg0, s32 arg1)
+/* mp_clan_invites_navigate: (screen, event) Wrap the selected list at its ends or leave it for
+ * its heading on Back. Return 1 for these actions, 0 otherwise. */
+s32 func_L39_006C99F0(ClanInvitesScreen *screen, s32 event)
 {
-    if (arg0->cur < 2) {
-        if (arg1 == 1 && arg0->items[arg0->cur]->vt->f8C(arg0->items[arg0->cur]) <= 0) {
+    if (screen->focus < 2) {
+        if (event == 1 && screen->items[screen->focus]->methods->getSelection(screen->items[screen->focus]) <= 0) {
             func_L39_00688340(3, 0, 0);
-            arg0->items[arg0->cur]->vt->f88(arg0->items[arg0->cur],
-                arg0->items[arg0->cur]->vt->f78(arg0->items[arg0->cur]) - 1);
+            screen->items[screen->focus]->methods->setSelection(screen->items[screen->focus],
+                screen->items[screen->focus]->methods->choiceCount(screen->items[screen->focus]) - 1);
             return 1;
         }
-        if (arg1 == 2 && arg0->items[arg0->cur]->vt->f8C(arg0->items[arg0->cur]) ==
-                arg0->items[arg0->cur]->vt->f78(arg0->items[arg0->cur]) - 1) {
+        if (event == 2 && screen->items[screen->focus]->methods->getSelection(screen->items[screen->focus]) ==
+                screen->items[screen->focus]->methods->choiceCount(screen->items[screen->focus]) - 1) {
             func_L39_00688340(3, 0, 0);
-            arg0->items[arg0->cur]->vt->f88(arg0->items[arg0->cur], 0);
+            screen->items[screen->focus]->methods->setSelection(screen->items[screen->focus], 0);
             return 1;
         }
-        if (arg1 == 5) {
+        if (event == 5) {
             func_L39_00688340(0x17, 0, 0);
-            arg0->items[arg0->cur]->vt->f80(arg0->items[arg0->cur], 0);
-            arg0->items[arg0->cur]->vt->f20(arg0->items[arg0->cur], 2, 0);
-            if (arg0->cur == 1) {
-                func_L39_0068B2F8(arg0, 3, 0);
-            } else if (arg0->cur == 0) {
-                func_L39_0068B2F8(arg0, 2, 0);
+            screen->items[screen->focus]->methods->setListFocus(screen->items[screen->focus], 0);
+            screen->items[screen->focus]->methods->changeState(screen->items[screen->focus], 2, 0);
+            if (screen->focus == 1) {
+                func_L39_0068B2F8(screen, 3, 0);
+            } else if (screen->focus == 0) {
+                func_L39_0068B2F8(screen, 2, 0);
             }
             return 1;
         }
@@ -63,35 +65,37 @@ __asm__(".extern D_L39_0024D760, 16");
 __asm__(".extern D_L39_00247914, 16");
 
 typedef struct {
-    s32 f0;
+    s32 clanId;
     char pad[0x30];
-    u8 f34;
-} S_006C9BF0_inner;
+    u8 isLeader;
+} ClanInvitesClanIdData;
 
 typedef struct {
     char pad[0x38];
-    S_006C9BF0_inner *f38;
-} S_006C9BF0_outer;
+    ClanInvitesClanIdData *clans;
+} ClanInvitesClansData;
 
 typedef struct {
     char pad[0x284];
-    s32 f284;
-} S_006C9BF0_slot;
+    s32 nextScreen;
+} ClanInvitesMenuStack;
 
 extern s32 *D_L39_0024D760;
 extern u8 *D_L39_00247914;
-extern S_006C9BF0_slot *D_001DC204_sda;
+extern ClanInvitesMenuStack *D_001DC204_sda;
 
+/* mp_clan_invites_check_access: Redirect to screen 8 after losing membership or screen 6 after
+ * losing leadership. Return 1 for a redirect, otherwise 0. */
 s32 func_L39_006C9BF0(void)
 {
-    S_006C9BF0_inner *inner = ((S_006C9BF0_outer *)D_L39_0024D760)->f38;
+    ClanInvitesClanIdData *clan = ((ClanInvitesClansData *)D_L39_0024D760)->clans;
 
-    if (inner->f0 == -1) {
-        ((S_006C9BF0_slot *)D_L39_00247914)->f284 = 8;
+    if (clan->clanId == -1) {
+        ((ClanInvitesMenuStack *)D_L39_00247914)->nextScreen = 8;
         return 1;
     }
-    if (inner->f34 == 0) {
-        D_001DC204_sda->f284 = 6;
+    if (clan->isLeader == 0) {
+        D_001DC204_sda->nextScreen = 6;
         return 1;
     }
     return 0;
@@ -107,123 +111,125 @@ void func_L39_005958F8(void *, void *, s32);
 void func_L39_006D1658(void *);
 void func_L39_0068B2F8(void *, s32, s32);
 
-typedef struct E_006C9C48 {
-    s32 x0;
-    s32 n;
+typedef struct ClanInvitesHeaderData {
+    s32 header;
+    s32 count;
     u8 **items;
-} E_006C9C48;
+} ClanInvitesHeaderData;
 
-typedef struct V_006C9C48 {
+typedef struct ClanInvitesWidgetMethods8 {
     u8 pad[0x1C];
-    void (*f1C)(void *, s32, s32);
+    void (*setState)(void *, s32, s32);
     u8 pad20[0x6C - 0x20];
-    void (*f6C)(void *, s32, u8 **);
+    void (*setChoices)(void *, s32, u8 **);
     u8 pad70[0x88 - 0x70];
-    void (*f88)(void *, s32);
-    s32 (*f8C)(void *);
-} V_006C9C48;
+    void (*setSelection)(void *, s32);
+    s32 (*getSelection)(void *);
+} ClanInvitesWidgetMethods8;
 
-typedef struct O_006C9C48 {
+typedef struct ClanInvitesWidget9 {
     u8 pad[0x60];
-    V_006C9C48 *vt;
-} O_006C9C48;
+    ClanInvitesWidgetMethods8 *methods;
+} ClanInvitesWidget9;
 
-typedef struct S_006C9C48 {
+typedef struct ClanInvitesScreen10 {
     u8 pad[0x110];
-    O_006C9C48 *items[0x60];
-    s32 cur;
+    ClanInvitesWidget9 *items[0x60];
+    s32 focus;
     u8 pad294[0x2A8 - 0x294];
     u8 dirty;
     s32 last;
     s32 count;
     s32 ids[0x40];
-} S_006C9C48;
+} ClanInvitesScreen10;
 
-void func_L39_006C9C48(S_006C9C48 *arg0)
+/* mp_clan_invites_refresh_outgoing: (screen) Refresh up to 64 invitations and restore selection
+ * by id. Leave the list if it empties. */
+void func_L39_006C9C48(ClanInvitesScreen10 *screen)
 {
     u8 *names[0x40];
-    u8 *t;
-    E_006C9C48 *e;
-    s32 sel;
-    s32 id;
+    u8 *clans;
+    ClanInvitesHeaderData *page;
+    s32 selection;
+    s32 selectedId;
     s32 i;
     s32 j;
-    s32 n;
-    u8 *p;
+    s32 visibleCount;
+    u8 *invitation;
 
-    t = (u8 *)D_L39_0024D760[0x38 / 4];
-    e = 0;
-    if (t[0x424] != 0 && *(s32 *)(t + 0x428) >= 0) {
-        e = (E_006C9C48 *)(t + 0x43C + *(s32 *)(t + 0x428) * 12);
+    clans = (u8 *)D_L39_0024D760[0x38 / 4];
+    page = 0;
+    if (clans[0x424] != 0 && *(s32 *)(clans + 0x428) >= 0) {
+        page = (ClanInvitesHeaderData *)(clans + 0x43C + *(s32 *)(clans + 0x428) * 12);
     }
-    if (arg0->dirty && t[0x42C] == 0) {
-        arg0->last = *(s32 *)(t + 0x434);
-        func_L39_006D1658(t);
-        arg0->dirty = 0;
+    if (screen->dirty && clans[0x42C] == 0) {
+        screen->last = *(s32 *)(clans + 0x434);
+        func_L39_006D1658(clans);
+        screen->dirty = 0;
     }
-    if (e != 0 && *(s32 *)(t + 0x434) != arg0->last) {
-        arg0->last = *(s32 *)(t + 0x434);
-        n = 0x40;
-        if (e->n <= 0x3F) {
-            n = e->n;
+    if (page != 0 && *(s32 *)(clans + 0x434) != screen->last) {
+        screen->last = *(s32 *)(clans + 0x434);
+        visibleCount = 0x40;
+        if (page->count <= 0x3F) {
+            visibleCount = page->count;
         }
-        arg0->count = n;
-        id = -1;
-        sel = arg0->items[0]->vt->f8C(arg0->items[0]);
-        if (sel != -1) {
-            id = arg0->ids[sel];
+        screen->count = visibleCount;
+        selectedId = -1;
+        selection = screen->items[0]->methods->getSelection(screen->items[0]);
+        if (selection != -1) {
+            selectedId = screen->ids[selection];
         }
-        for (j = 0; j < arg0->count; j++) {
-            p = e->items[j];
-            names[j] = p + 0x20;
-            arg0->ids[j] = *(s32 *)(p + 0x1C);
-            if (id == *(s32 *)(p + 0x1C)) {
-                sel = j;
+        for (j = 0; j < screen->count; j++) {
+            invitation = page->items[j];
+            names[j] = invitation + 0x20;
+            screen->ids[j] = *(s32 *)(invitation + 0x1C);
+            if (selectedId == *(s32 *)(invitation + 0x1C)) {
+                selection = j;
             }
         }
-        for (i = 0; i < arg0->count; i++) {
+        for (i = 0; i < screen->count; i++) {
             func_L39_005958F8(D_L39_00384A20[i], names[i], func_00120884(names[i]));
             names[i] = D_L39_00384A20[i];
         }
-        arg0->items[0]->vt->f6C(arg0->items[0], arg0->count, names);
-        arg0->items[0]->vt->f88(arg0->items[0], sel);
+        screen->items[0]->methods->setChoices(screen->items[0], screen->count, names);
+        screen->items[0]->methods->setSelection(screen->items[0], selection);
     }
-    if (arg0->cur == 0 && arg0->count <= 0) {
-        func_L39_0068B2F8(arg0, 2, 0);
-        arg0->items[0]->vt->f1C(arg0->items[0], 2, 0);
+    if (screen->focus == 0 && screen->count <= 0) {
+        func_L39_0068B2F8(screen, 2, 0);
+        screen->items[0]->methods->setState(screen->items[0], 2, 0);
     }
 }
 /* localdecomp:end func_L39_006C9C48 */
 
 /* localdecomp:start func_L39_006C9E50 */
-typedef struct VT_006C9E50 {
+typedef struct ClanInvitesWidgetMethods11 {
     u8 pad0[0x1C];
-    void (*f1C)(void *, s32, s32);
+    void (*setState)(void *, s32, s32);
     u8 pad20[0x6C - 0x20];
-    void (*f6C)(void *, s32, u8 **);
+    void (*setChoices)(void *, s32, u8 **);
     u8 pad70[0x88 - 0x70];
-    void (*f88)(void *, s32);
-    s32 (*f8C)(void *);
-} VT_006C9E50;
+    void (*setSelection)(void *, s32);
+    s32 (*getSelection)(void *);
+} ClanInvitesWidgetMethods11;
 
-typedef struct Obj_006C9E50 {
+typedef struct ClanInvitesWidget12 {
     u8 pad0[0x60];
-    VT_006C9E50 *vt;
-} Obj_006C9E50;
+    ClanInvitesWidgetMethods11 *methods;
+} ClanInvitesWidget12;
 
-typedef struct Item_006C9E50 {
+typedef struct ClanInvitesItem {
     u8 pad0[0x1C];
     s32 id;
     u8 name[1];
-} Item_006C9E50;
+} ClanInvitesItem;
 
-typedef struct Entry_006C9E50 {
+typedef struct ClanInvitesEntry {
     s32 pad0;
     s32 count;
-    Item_006C9E50 **items;
-} Entry_006C9E50;
+    ClanInvitesItem **items;
+} ClanInvitesEntry;
 
-typedef struct List_006C9E50 {
+typedef struct ClanInvitesList {
     u8 active;
     u8 pad1[3];
     s32 index;
@@ -231,80 +237,82 @@ typedef struct List_006C9E50 {
     u8 pad9[7];
     s32 stamp;
     u8 pad14[0x28 - 0x14];
-    Entry_006C9E50 entries[1];
-} List_006C9E50;
+    ClanInvitesEntry entries[1];
+} ClanInvitesList;
 
-typedef struct Self_006C9E50 {
+typedef struct ClanInvitesScreen16 {
     u8 pad0[0x114];
-    Obj_006C9E50 *menu;
+    ClanInvitesWidget12 *buddyList;
     u8 pad118[0x290 - 0x118];
-    s32 state;
+    s32 focus;
     u8 pad294[0x3B4 - 0x294];
     u8 dirty;
     u8 pad3B5[3];
     s32 stamp;
     s32 count;
     s32 ids[64];
-} Self_006C9E50;
+} ClanInvitesScreen16;
 
-extern void func_L39_006CD768(List_006C9E50 *);
+extern void func_L39_006CD768(ClanInvitesList *);
 extern void func_L39_0068B2F8(void *, s32, s32);
 __asm__(".extern D_L39_0024D760, 16");
 extern s32 *D_L39_0024D760;
 extern u8 D_L39_00385E20[][0x50];
 
-void func_L39_006C9E50(Self_006C9E50 *self)
+/* mp_clan_invites_refresh_buddies: (screen) Refresh the buddy choices on a new revision and
+ * decode names for display. Fall back to the heading for an empty list. */
+void func_L39_006C9E50(ClanInvitesScreen16 *screen)
 {
     u8 *names[64];
-    List_006C9E50 *list = ((List_006C9E50 **)D_L39_0024D760)[0x34 / 4];
-    Entry_006C9E50 *entry = 0;
-    s32 sel;
-    s32 cur;
+    ClanInvitesList *list = ((ClanInvitesList **)D_L39_0024D760)[0x34 / 4];
+    ClanInvitesEntry *entry = 0;
+    s32 selection;
+    s32 selectedId;
     s32 i;
-    s32 r;
+    s32 oldRow;
     s32 j;
-    s32 n;
-    s32 max;
-    Obj_006C9E50 *menu;
+    s32 available;
+    s32 lastIndex;
+    ClanInvitesWidget12 *menu;
 
     if (list->active && list->index >= 0) {
         entry = &list->entries[list->index];
     }
-    if (self->dirty && !list->busy) {
-        self->stamp = list->stamp;
+    if (screen->dirty && !list->busy) {
+        screen->stamp = list->stamp;
         func_L39_006CD768(list);
-        self->dirty = 0;
+        screen->dirty = 0;
     }
-    if (entry != 0 && list->stamp != self->stamp) {
-        self->stamp = list->stamp;
-        menu = self->menu;
-        n = entry->count;
-        max = 63;
-        self->count = max < n ? 64 : n;
-        sel = 0;
-        cur = -1;
-        r = menu->vt->f8C(menu);
-        if (r != -1) {
-            cur = self->ids[r];
+    if (entry != 0 && list->stamp != screen->stamp) {
+        screen->stamp = list->stamp;
+        menu = screen->buddyList;
+        available = entry->count;
+        lastIndex = 63;
+        screen->count = lastIndex < available ? 64 : available;
+        selection = 0;
+        selectedId = -1;
+        oldRow = menu->methods->getSelection(menu);
+        if (oldRow != -1) {
+            selectedId = screen->ids[oldRow];
         }
-        for (i = 0; i < self->count; i++) {
-            Item_006C9E50 *item = entry->items[i];
+        for (i = 0; i < screen->count; i++) {
+            ClanInvitesItem *item = entry->items[i];
             names[i] = item->name;
-            self->ids[i] = item->id;
-            if (cur == item->id) {
-                sel = i;
+            screen->ids[i] = item->id;
+            if (selectedId == item->id) {
+                selection = i;
             }
         }
-        for (j = 0; j < self->count; j++) {
+        for (j = 0; j < screen->count; j++) {
             func_L39_005958F8(D_L39_00385E20[j], names[j], func_00120884(names[j]));
             names[j] = D_L39_00385E20[j];
         }
-        self->menu->vt->f6C(self->menu, self->count, names);
-        self->menu->vt->f88(self->menu, sel);
+        screen->buddyList->methods->setChoices(screen->buddyList, screen->count, names);
+        screen->buddyList->methods->setSelection(screen->buddyList, selection);
     }
-    if (self->state == 1 && self->count <= 0) {
-        func_L39_0068B2F8(self, 3, 0);
-        self->menu->vt->f1C(self->menu, 2, 0);
+    if (screen->focus == 1 && screen->count <= 0) {
+        func_L39_0068B2F8(screen, 3, 0);
+        screen->buddyList->methods->setState(screen->buddyList, 2, 0);
     }
 }
 /* localdecomp:end func_L39_006C9E50 */

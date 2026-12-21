@@ -4,74 +4,80 @@
 extern s32 func_L39_004E4970(s32, s32 *, s32);
 
 /* localdecomp:start func_L39_004E4970 */
-typedef struct V_004E4970 { s32 f0; s32 count; s32 cap; s32 *items; } V_004E4970;
+typedef struct CryptoAttrsInsertView_004E4970 { s32 f0; s32 count; s32 cap; s32 *items; } CryptoAttrsInsertView_004E4970;
 extern s32 func_L39_004E4A50(s32, s32, s32, s32);
-extern s32 func_L39_004E48E8(V_004E4970 *, s32);
+extern s32 func_L39_004E48E8(CryptoAttrsInsertView_004E4970 *, s32);
 extern s32 *func_L39_00505780(void);
 extern s32 func_L39_005057D0(s32 *, s32 *, s32);
 
-s32 func_L39_004E4970(s32 arg0, s32 *arg1, s32 arg2) {
-    V_004E4970 *v = (V_004E4970 *)arg0;
-    s32 *item;
-    s32 r;
-    if (arg2 & 0x10) {
-        func_L39_004E4A50(arg0, arg1[0], arg1[1], 0);
+/* crypto_attrs_insert: Append record to attrs. Flags select replacement and whether to copy the
+ * record. Return zero on success or an allocation or copy error. */
+s32 func_L39_004E4970(s32 attrs, s32 *record, s32 flags) {
+    CryptoAttrsInsertView_004E4970 *list = (CryptoAttrsInsertView_004E4970 *)attrs;
+    s32 *copy;
+    s32 status;
+    /* Replacement removes the old entry before appending. */
+    if (flags & 0x10) {
+        func_L39_004E4A50(attrs, record[0], record[1], 0);
     }
-    if (v->cap <= v->count) {
-        r = func_L39_004E48E8(v, v->count + 4);
-        if (r != 0) {
-            return r;
+    if (list->cap <= list->count) {
+        status = func_L39_004E48E8(list, list->count + 4);
+        if (status != 0) {
+            return status;
         }
     }
-    if ((arg2 & 8) == 0) {
-        item = func_L39_00505780();
-        if (item == 0) {
+    /* Bit 3 transfers the existing record directly. */
+    if ((flags & 8) == 0) {
+        copy = func_L39_00505780();
+        if (copy == 0) {
             return 1;
         }
-        r = func_L39_005057D0(item, arg1, arg2);
-        if (r != 0) {
-            return r;
+        status = func_L39_005057D0(copy, record, flags);
+        if (status != 0) {
+            return status;
         }
-        arg1 = item;
+        record = copy;
     }
-    v->items[v->count++] = (s32)arg1;
+    list->items[list->count++] = (s32)record;
     return 0;
 }
 /* localdecomp:end func_L39_004E4970 */
 
 /* localdecomp:start func_L39_004E4A50 */
-typedef struct { s32 f0; s32 count; s32 cap; s32 *items; } S_004E4A50;
+typedef struct { s32 f0; s32 count; s32 cap; s32 *items; } CryptoAttrsRemoveView_004E4A50;
 struct Record;
 struct Container;
 extern s32 func_L39_004E4AE8(struct Container *container, u32 category, u32 key,
                              s32 *cursor, struct Record **output, u32 flags);
 extern void func_L39_004E4748(struct Record *);
 
-s32 func_L39_004E4A50(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    S_004E4A50 *v = (S_004E4A50 *)arg0;
-    s32 idx = 0;
+/* crypto_attrs_remove: Release the first matching group and id in attrs and close the gap.
+ * Return zero on success or lookup status. */
+s32 func_L39_004E4A50(s32 attrs, s32 group, s32 id, s32 unused) {
+    CryptoAttrsRemoveView_004E4A50 *list = (CryptoAttrsRemoveView_004E4A50 *)attrs;
+    s32 cursor = 0;
     struct Record *item;
     s32 i;
-    s32 n;
+    s32 last;
 
-    i = func_L39_004E4AE8((struct Container *)arg0, arg1, arg2, &idx, &item, 0);
+    i = func_L39_004E4AE8((struct Container *)attrs, group, id, &cursor, &item, 0);
     if (i != 0) {
         return i;
     }
     func_L39_004E4748(item);
-    n = v->count - 1;
-    for (i = idx - 1; i < n; i++) {
-        v->items[i] = v->items[i + 1];
+    last = list->count - 1;
+    for (i = cursor - 1; i < last; i++) {
+        list->items[i] = list->items[i + 1];
     }
-    v->count--;
+    list->count--;
     return 0;
 }
 /* localdecomp:end func_L39_004E4A50 */
 
 /* localdecomp:start func_L39_004E4AE8 */
 struct Record {
-    s32 k0;
-    s32 k1;
+    s32 group;
+    s32 id;
 };
 struct Container {
     u8 pad0[4];
@@ -80,51 +86,53 @@ struct Container {
     struct Record **items;
 };
 
-s32 func_L39_004E4AE8(struct Container *list, u32 k0, u32 k1, s32 *start, struct Record **out, u32 flags)
+/* crypto_attrs_find: Find group and id in list from the optional cursor. Flag 4 permits
+ * wraparound. Return zero with the entry in out and advance cursor, or 1 with a null result. */
+s32 func_L39_004E4AE8(struct Container *list, u32 group, u32 id, s32 *cursor, struct Record **out, u32 flags)
 {
-    s32 i;
-    s32 end;
-    s32 found0;
-    s32 found1;
-    struct Record *e;
+    s32 index;
+    s32 start;
+    s32 group_match;
+    s32 id_match;
+    struct Record *entry;
 
     if (list == 0 || list->count == 0) {
         *out = 0;
         return 1;
     }
-    end = 0;
-    if (start != 0) {
-        end = *start;
+    start = 0;
+    if (cursor != 0) {
+        start = *cursor;
     }
-    if (list->count < end) {
-        end = list->count - 1;
+    if (list->count < start) {
+        start = list->count - 1;
     }
-    found0 = k0 == 0;
-    found1 = k1 == 0;
-    i = end;
-    while (!found0 && !found1) {
-        if (i >= list->count) {
+    group_match = group == 0;
+    id_match = id == 0;
+    index = start;
+    while (!group_match && !id_match) {
+        if (index >= list->count) {
             if (!(flags & 4)) {
                 break;
             }
-            i = 0;
+            index = 0;
             flags = (s32)flags & ~4;
         }
-        e = list->items[i];
-        if (k0 == e->k0 && k1 == e->k1) {
-            found1 = 1;
-            found0 = 1;
+        entry = list->items[index];
+        if (group == entry->group && id == entry->id) {
+            id_match = 1;
+            group_match = 1;
             break;
         }
-        i++;
-        if (i == end) {
+        index++;
+        if (index == start) {
             break;
         }
     }
-    if (found0 && found1) {
-        *out = list->items[i];
-        if (start != 0) {
-            *start = i + 1;
+    if (group_match && id_match) {
+        *out = list->items[index];
+        if (cursor != 0) {
+            *cursor = index + 1;
         }
         return 0;
     }
@@ -140,6 +148,8 @@ typedef struct Container Container;
 extern s32 func_L39_004E4AE8(Container *container, u32 category, u32 key,
                              s32 *cursor, Record **output, u32 flags);
 
+/* crypto_attrs_require: Check that container holds every ID in the zero-terminated keys list for
+ * category. Return the first lookup error or zero. */
 s32 func_L39_004E4BE0(Container *container, u32 category, const u32 *keys)
 {
     s32 cursor = 0;
@@ -159,15 +169,17 @@ s32 func_L39_004E4BE0(Container *container, u32 category, const u32 *keys)
 /* localdecomp:start func_L39_004E4C68 */
 extern s32 (*D_L39_0046D32C)(void *) __attribute__((section(".data")));
 
-s32 func_L39_004E4C68(void *arg0) {
-    s32 ret;
+/* ssl_time_now: Invoke the registered clock callback on out and return its result or zero if
+ * unavailable. */
+s32 func_L39_004E4C68(void *out) {
+    s32 result;
 
     if (D_L39_0046D32C != 0) {
-        ret = D_L39_0046D32C(arg0);
+        result = D_L39_0046D32C(out);
     } else {
-        ret = 0;
+        result = 0;
     }
-    return ret;
+    return result;
 }
 /* localdecomp:end func_L39_004E4C68 */
 
@@ -175,34 +187,36 @@ LINKER_REMNANT("asm/levels", func_L39_004E4CA0);
 
 /* localdecomp:start func_L39_004E4CA8 */
 /* sets the callback that func_L39_004E4C68 calls (L39_004CC440.c passes it as an s32) */
-void func_L39_004E4CA8(s32 cb) {
-    D_L39_0046D32C = (s32 (*)(void *))cb;
+/* ssl_set_clock_callback: Install the callback used to read the current SSL time. */
+void func_L39_004E4CA8(s32 callback) {
+    D_L39_0046D32C = (s32 (*)(void *))callback;
 }
 /* localdecomp:end func_L39_004E4CA8 */
 
 /* localdecomp:start func_L39_004E4CB8 */
-typedef struct V_004E4CB8 {
+typedef struct TimeValue_004E4CB8 {
     s32 hi;
     u32 lo;
     u32 ns;
-} V_004E4CB8;
+} TimeValue_004E4CB8;
 
-typedef struct T_004E4CB8 {
+typedef struct Timestamp_004E4CB8 {
     s32 f0;
     s32 f4;
-    V_004E4CB8 v;
-} T_004E4CB8;
+    TimeValue_004E4CB8 value;
+} Timestamp_004E4CB8;
 
-extern s32 func_L39_004F1608(T_004E4CB8 *);
+extern s32 func_L39_004F1608(Timestamp_004E4CB8 *);
 
-V_004E4CB8 *func_L39_004E4CB8(V_004E4CB8 *out) {
-    T_004E4CB8 t;
+/* ssl_time_read: Read the current timestamp into out. Return out on success or null on failure. */
+TimeValue_004E4CB8 *func_L39_004E4CB8(TimeValue_004E4CB8 *out) {
+    Timestamp_004E4CB8 timestamp;
 
     if (out != 0) {
-        if (func_L39_004F1608(&t) != 0) {
+        if (func_L39_004F1608(&timestamp) != 0) {
             return 0;
         }
-        *out = t.v;
+        *out = timestamp.value;
         return out;
     }
     return 0;
@@ -212,33 +226,35 @@ V_004E4CB8 *func_L39_004E4CB8(V_004E4CB8 *out) {
 LINKER_REMNANT("asm/levels", func_L39_004E4D10);
 
 /* localdecomp:start func_L39_004E4D18 */
-typedef struct V_004E4D18 {
+typedef struct TimeValue_004E4D18 {
     s32 hi;
     u32 lo;
     u32 ns;
-} V_004E4D18;
+} TimeValue_004E4D18;
 
-typedef struct T_004E4D18 {
+typedef struct Timestamp_004E4D18 {
     s32 f0;
     s32 f4;
-    V_004E4D18 v;
-} T_004E4D18;
+    TimeValue_004E4D18 value;
+} Timestamp_004E4D18;
 
 extern void func_0011D534(void *, s32, s32);
-extern s32 func_L39_004F1358(T_004E4D18 *, T_004E4D18 *, s32, s32);
+extern s32 func_L39_004F1358(Timestamp_004E4D18 *, Timestamp_004E4D18 *, s32, s32);
 
-V_004E4D18 *func_L39_004E4D18(V_004E4D18 *out, V_004E4D18 *in, s32 arg2, s32 arg3) {
-    T_004E4D18 t;
+/* ssl_time_offset: Add seconds and nanoseconds to in, using zero for absent input. Return out
+ * with the new timestamp or null on failure. */
+TimeValue_004E4D18 *func_L39_004E4D18(TimeValue_004E4D18 *out, TimeValue_004E4D18 *in, s32 seconds, s32 nanoseconds) {
+    Timestamp_004E4D18 timestamp;
 
-    func_0011D534(&t, 0, 0x14);
+    func_0011D534(&timestamp, 0, 0x14);
     if (out != 0) {
         if (in != 0) {
-            t.v = *in;
+            timestamp.value = *in;
         }
-        if (func_L39_004F1358(&t, &t, arg3, arg2) != 0) {
+        if (func_L39_004F1358(&timestamp, &timestamp, nanoseconds, seconds) != 0) {
             return 0;
         }
-        *out = t.v;
+        *out = timestamp.value;
         return out;
     }
     return 0;
@@ -246,111 +262,119 @@ V_004E4D18 *func_L39_004E4D18(V_004E4D18 *out, V_004E4D18 *in, s32 arg2, s32 arg
 /* localdecomp:end func_L39_004E4D18 */
 
 /* localdecomp:start func_L39_004E4DC8 */
-typedef struct V_004E4DC8 {
+typedef struct TimeValue_004E4DC8 {
     s32 hi;
     u32 lo;
     u32 ns;
-} V_004E4DC8;
+} TimeValue_004E4DC8;
 
-typedef struct T_004E4DC8 {
+typedef struct Timestamp_004E4DC8 {
     s32 f0;
     s32 f4;
-    V_004E4DC8 v;
-} T_004E4DC8;
+    TimeValue_004E4DC8 value;
+} Timestamp_004E4DC8;
 
 extern void func_0011D534(void *, s32, s32);
-extern s32 func_L39_004F01D8(T_004E4DC8 *, T_004E4DC8 *, s32 *);
+extern s32 func_L39_004F01D8(Timestamp_004E4DC8 *, Timestamp_004E4DC8 *, s32 *);
 
-s32 func_L39_004E4DC8(V_004E4DC8 *a, V_004E4DC8 *b) {
-    T_004E4DC8 ta;
-    T_004E4DC8 tb;
-    s32 diff;
+/* ssl_time_compare: Compare left and right as timestamps with omitted values set to zero. Return
+ * the signed difference indicator. */
+s32 func_L39_004E4DC8(TimeValue_004E4DC8 *left, TimeValue_004E4DC8 *right) {
+    Timestamp_004E4DC8 first;
+    Timestamp_004E4DC8 second;
+    s32 order;
 
-    func_0011D534(&ta, 0, 0x14);
-    func_0011D534(&tb, 0, 0x14);
-    if (a != 0) {
-        ta.v = *a;
+    func_0011D534(&first, 0, 0x14);
+    func_0011D534(&second, 0, 0x14);
+    if (left != 0) {
+        first.value = *left;
     }
-    if (b != 0) {
-        tb.v = *b;
+    if (right != 0) {
+        second.value = *right;
     }
-    func_L39_004F01D8(&ta, &tb, &diff);
-    return diff;
+    func_L39_004F01D8(&first, &second, &order);
+    return order;
 }
 /* localdecomp:end func_L39_004E4DC8 */
 
 /* localdecomp:start func_L39_004E4E78 */
-typedef struct V_004E4E78 {
+typedef struct TimeValue_004E4E78 {
     s32 hi;
     u32 lo;
     u32 ns;
-} V_004E4E78;
+} TimeValue_004E4E78;
 
-typedef struct T_004E4E78 {
+typedef struct Timestamp_004E4E78 {
     s32 f0;
     s32 f4;
-    V_004E4E78 v;
-} T_004E4E78;
+    TimeValue_004E4E78 value;
+} Timestamp_004E4E78;
 
-extern s32 func_L39_004F0A78(T_004E4E78 *out, s32 type, u8 *data, u32 len);
+extern s32 func_L39_004F0A78(Timestamp_004E4E78 *out, s32 type, u8 *data, u32 len);
 
-s32 func_L39_004E4E78(u8 *data, u32 len, s32 type, V_004E4E78 *out) {
-    T_004E4E78 t;
-    s32 ret;
+/* ssl_time_decode: Decode len bytes at data in the specified time format into out. Return zero
+ * or a format or argument error. */
+s32 func_L39_004E4E78(u8 *data, u32 len, s32 type, TimeValue_004E4E78 *out) {
+    Timestamp_004E4E78 timestamp;
+    s32 status;
 
     if (out == 0) {
         return 0x2721;
     }
-    ret = func_L39_004F0A78(&t, type, data, len);
-    *out = t.v;
-    return ret;
+    status = func_L39_004F0A78(&timestamp, type, data, len);
+    *out = timestamp.value;
+    return status;
 }
 /* localdecomp:end func_L39_004E4E78 */
 
 /* localdecomp:start func_L39_004E4ED8 */
-typedef struct V_004E4ED8 {
+typedef struct TimeValue_004E4ED8 {
     s32 hi;
     u32 lo;
     u32 ns;
-} V_004E4ED8;
+} TimeValue_004E4ED8;
 
-typedef struct T_004E4ED8 {
+typedef struct Timestamp_004E4ED8 {
     s32 f0;
     s32 f4;
-    V_004E4ED8 v;
-} T_004E4ED8;
+    TimeValue_004E4ED8 value;
+} Timestamp_004E4ED8;
 
-extern s32 func_L39_004F02A0(T_004E4ED8 *out, s32 type, u8 *buf, s32 *plen, s32 buflen);
+extern s32 func_L39_004F02A0(Timestamp_004E4ED8 *out, s32 type, u8 *buf, s32 *plen, s32 buflen);
 
-s32 func_L39_004E4ED8(V_004E4ED8 *v, s32 type, u8 *buf, s32 buflen) {
-    T_004E4ED8 t;
-    s32 len;
+/* ssl_time_encode: Encode the supplied time value in format type into buf of size buflen. Return
+ * the conversion status or an argument error. */
+s32 func_L39_004E4ED8(TimeValue_004E4ED8 *value, s32 type, u8 *buf, s32 buflen) {
+    Timestamp_004E4ED8 timestamp;
+    s32 length;
 
-    if (v == 0) {
+    if (value == 0) {
         return 0x2721;
     }
-    t.v = *v;
-    return func_L39_004F02A0(&t, type, buf, &len, buflen);
+    timestamp.value = *value;
+    return func_L39_004F02A0(&timestamp, type, buf, &length, buflen);
 }
 /* localdecomp:end func_L39_004E4ED8 */
 
 /* localdecomp:start func_L39_004E4F28 */
-typedef struct S_004E4F28 {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-} S_004E4F28;
+typedef struct CryptoSetRandomMethodView_004E4F28 {
+    s32 generate;
+    s32 mix;
+    s32 control;
+    s32 state;
+    s32 flags;
+} CryptoSetRandomMethodView_004E4F28;
 
-extern S_004E4F28 *func_L39_004E5090(void);
-extern void func_L39_004E5008(S_004E4F28 *);
+extern CryptoSetRandomMethodView_004E4F28 *func_L39_004E5090(void);
+extern void func_L39_004E5008(CryptoSetRandomMethodView_004E4F28 *);
 
-s32 func_L39_004E4F28(S_004E4F28 *arg0) {
-    S_004E4F28 *obj = func_L39_004E5090();
+/* crypto_set_random_method: Release the previous generator and copy method into the shared slot.
+ * Return zero. */
+s32 func_L39_004E4F28(CryptoSetRandomMethodView_004E4F28 *method) {
+    CryptoSetRandomMethodView_004E4F28 *current = func_L39_004E5090();
 
-    func_L39_004E5008(obj);
-    *obj = *arg0;
+    func_L39_004E5008(current);
+    *current = *method;
     return 0;
 }
 /* localdecomp:end func_L39_004E4F28 */

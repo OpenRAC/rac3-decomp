@@ -14,25 +14,27 @@ extern s32 **func_L39_004BD178(S_004BCDE0 *, s32, s32 *);
 /* ee29 near miss (needs @ee29 without -fopt-stack): only diff is $s0/$s1 swap (retail h in $s0, s in $s1; move s1,a0 before move s0,zero); tried h=0 after check, local copy of s (gives h in s0 but s copied late), for/while forms, char types */
 extern long func_001306F8(long, long);
 
-unsigned long func_L39_004BD280(s8 *s)
+/* lh_string_hash: Mix each byte of text with its position. Return the folded hash or zero for
+ * null or empty text. */
+unsigned long func_L39_004BD280(s8 *text)
 {
-    unsigned long h = 0;
-    long k;
-    unsigned long v;
-    s32 r;
+    unsigned long hash = 0;
+    long position;
+    unsigned long value;
+    s32 rotation;
 
-    if (s == 0 || *s == 0) {
+    if (text == 0 || *text == 0) {
         return 0;
     }
-    k = 0x100;
+    position = 0x100;
     do {
-        v = k | *s++;
-        r = (s32)((v >> 2) ^ v) & 0xF;
-        k += 0x100;
-        h = (h << r) | (h >> (32 - r));
-        h = h & 0xFFFFFFFF;
-        h = h ^ func_001306F8(v, v);
-    } while (*s != 0);
-    return (h >> 16) ^ h;
+        value = position | *text++;
+        rotation = (s32)((value >> 2) ^ value) & 0xF;
+        position += 0x100;
+        hash = (hash << rotation) | (hash >> (32 - rotation));
+        hash = hash & 0xFFFFFFFF;
+        hash = hash ^ func_001306F8(value, value);
+    } while (*text != 0);
+    return (hash >> 16) ^ hash;
 }
 /* localdecomp:end func_L39_004BD280 */

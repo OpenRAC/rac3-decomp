@@ -1,7 +1,7 @@
 #include "common.h"
 #include "cpu.h"
 
-/* NTSC-U version of func_0019BC10 (src/mp_core/19BC10.c): the NTSC vblank advances the playback
+/* NTSC-U version of func_0019BC10 (src/mp_core/net/voice.c): the NTSC vblank advances the playback
  * clock by 16.7 ms (16700) where PAL's advances it by 20 ms (20000). */
 
 typedef struct {

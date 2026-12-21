@@ -23,28 +23,28 @@ extern S_006E0150 D_001FD7E8;
 
 /* localdecomp:start func_L39_006E08A0 */
 typedef struct {
-    s16 v;
+    s16 kills;
     s16 _pad;
-} H_006E08A0;
+} UpdateByKillsRecord;
 typedef struct {
     char _p0[0x8C];
     s32 count;
     char _p90[0xA4 - 0x90];
-} E_006E08A0;
+} UpdateByKillsRecord4;
 typedef struct {
     char _p0[0x120];
-    s32 f120[8];
-    H_006E08A0 f140[8];
+    s32 teams[8];
+    UpdateByKillsRecord combat[8];
     char _p160[0x1A8 - 0x160];
-    s32 f1A8;
+    s32 winner;
     char _p1AC[0x2E8 - 0x1AC];
-    E_006E08A0 ent[8];
-} S_006E08A0_D;
+    UpdateByKillsRecord4 teamResults[8];
+} UpdateByKillsRecord5;
 typedef struct {
     char _p0[0x88];
-    f32 f88[4];
-    f32 f98[4];
-} S_006E08A0;
+    f32 ratings[4];
+    f32 deviations[4];
+} UpdateByKillsRecord6;
 
 f32 func_L39_006E05C0(s32);
 f32 func_L39_006E0688(s32, s32);
@@ -52,48 +52,52 @@ void func_L39_006E0730(s32 *, s32 *);
 void func_L39_006E07E8(s32 *, s32 *);
 extern f32 (*D_L39_0024A0D4)(f32, f32, f32, f32, f32);
 extern f32 D_001A6950[];
-extern S_006E08A0_D D_001FD7E8_006E08A0;
+extern UpdateByKillsRecord5 D_001FD7E8_006E08A0;
 
-void func_L39_006E08A0(f32 *x, f32 *y, s32 total, s32 num, s32 key, s32 out, s32 idx) {
-    s32 l[4];
-    f32 a;
-    f32 b;
-    f32 c;
-    f32 e;
-    f32 r1;
-    f32 r2;
-    f32 diff;
-    f32 t;
+/* mp_skill_update_by_kills: (ratingOut, deviationOut, playerCount, teamCount, slot, teamIndex,
+ * mode) Estimate the result from the player's kills relative to the field. Apply the rating
+ * delta and reduce deviation within the configured limits. */
+void func_L39_006E08A0(f32 *ratingOut, f32 *deviationOut, s32 playerCount, s32 teamCount, s32 slot, s32 teamIndex, s32 mode) {
+    s32 ranges[4];
+    f32 rating;
+    f32 deviation;
+    f32 opponentRating;
+    f32 opponentDeviation;
+    f32 killShare;
+    f32 shareThreshold;
+    f32 killRange;
+    f32 outcome;
 
-    a = ((S_006E08A0 *)D_001A5CD0)->f88[idx];
-    b = ((S_006E08A0 *)D_001A5CD0)->f98[idx];
-    c = func_L39_006E05C0(key);
-    e = func_L39_006E0688(key, total);
-    func_L39_006E0730(&l[0], &l[1]);
-    func_L39_006E07E8(&l[2], &l[3]);
-    r1 = (f32)D_001FD7E8_006E08A0.f140[key].v / (f32)l[1];
-    r2 = 1.0f / (f32)(D_001FD7E8_006E08A0.ent[out].count + 1);
-    t = 0.5f;
-    diff = (f32)(l[3] - l[2]);
-    if (D_001FD7E8_006E08A0.f120[key] == D_001FD7E8_006E08A0.f1A8 && r2 < r1) {
-        t = 1.0f;
-    } else if (0.0f < diff) {
-        t = ((f32)D_001FD7E8_006E08A0.f140[key].v - (f32)l[2]) / diff;
-        if (0.9f < t) {
-            t = 0.9f;
+    rating = ((UpdateByKillsRecord6 *)D_001A5CD0)->ratings[mode];
+    deviation = ((UpdateByKillsRecord6 *)D_001A5CD0)->deviations[mode];
+    opponentRating = func_L39_006E05C0(slot);
+    opponentDeviation = func_L39_006E0688(slot, playerCount);
+    func_L39_006E0730(&ranges[0], &ranges[1]);
+    func_L39_006E07E8(&ranges[2], &ranges[3]);
+    killShare = (f32)D_001FD7E8_006E08A0.combat[slot].kills / (f32)ranges[1];
+    shareThreshold = 1.0f / (f32)(D_001FD7E8_006E08A0.teamResults[teamIndex].count + 1);
+    outcome = 0.5f;
+    killRange = (f32)(ranges[3] - ranges[2]);
+    if (D_001FD7E8_006E08A0.teams[slot] == D_001FD7E8_006E08A0.winner && shareThreshold < killShare) {
+        outcome = 1.0f;
+    } else if (0.0f < killRange) {
+        outcome = ((f32)D_001FD7E8_006E08A0.combat[slot].kills - (f32)ranges[2]) / killRange;
+        /* Reserve the full point for a winning player above the contribution threshold. */
+        if (0.9f < outcome) {
+            outcome = 0.9f;
         }
-        if (t < 0.0f) {
-            t = 0.0f;
+        if (outcome < 0.0f) {
+            outcome = 0.0f;
         }
     }
-    *x = a + D_L39_0024A0D4(a, c, b, e, t);
-    if (D_001A6950[0xE4 / 4] < b) {
-        *y = b - D_001A6950[0xE8 / 4];
-        if (D_001A6950[0xDC / 4] < *y) {
-            *y = D_001A6950[0xDC / 4];
+    *ratingOut = rating + D_L39_0024A0D4(rating, opponentRating, deviation, opponentDeviation, outcome);
+    if (D_001A6950[0xE4 / 4] < deviation) {
+        *deviationOut = deviation - D_001A6950[0xE8 / 4];
+        if (D_001A6950[0xDC / 4] < *deviationOut) {
+            *deviationOut = D_001A6950[0xDC / 4];
         }
-        if (*y < D_001A6950[0xE4 / 4]) {
-            *y = D_001A6950[0xE4 / 4];
+        if (*deviationOut < D_001A6950[0xE4 / 4]) {
+            *deviationOut = D_001A6950[0xE4 / 4];
         }
     }
 }

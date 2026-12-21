@@ -13,6 +13,14 @@ typedef struct {
 extern S_00697B28_outer *D_L39_0024D760;
 
 /* localdecomp:start func_L39_00697E10 */
+/*
+ * mp_clan_lobby_screen_refresh: Refreshes the header of the clan lobby screen (screen 9) (waits
+ * for a countdown, +0x3B8, between updates of 0x2EE frames): sets the screen title to the
+ * clan's name, and fills the clan's name line (the text from the lobby tables, or text 0x1328
+ * when unknown), the clan tag (4 characters) and the two statistics lines (wins and losses
+ * pairs formatted with D_L39_00248040). It also shows or hides the three buttons depending on
+ * whether the player is in this clan.
+ */
 typedef struct Widget_00697E10 Widget_00697E10;
 
 typedef struct {
@@ -81,62 +89,69 @@ extern void func_00120D28(char *, char *, s32);
 extern s32 func_00120048(char *, char *, ...);
 extern s32 func_L39_006D6E50(void *, s32, s32, Stats_00697E10 *);
 
-void func_L39_00697E10(S_00697E10 *this) {
+void func_L39_00697E10(S_00697E10 *menu) {
     char tag[8];
-    char tagText[0x10];
+    char tag_text[0x10];
     Stats_00697E10 stats;
     char text[0x10];
-    s32 a;
-    s32 b;
-    Net_00697E10 *net = ((Root_00697E10 *)D_L39_0024D760)->unk38;
+    s32 clan_id;
+    s32 clan_slot;
+    Net_00697E10 *clan = ((Root_00697E10 *)D_L39_0024D760)->unk38;
     char *name;
 
-    func_0038CAD0(&this->unk3B8);
-    if (this->unk3B8 > 0) {
+    func_0038CAD0(&menu->unk3B8);
+    if (menu->unk3B8 > 0) {
         return;
     }
-    func_L39_006CEA18(net, 0);
-    this->unk3B8 = 0x2EE;
-    func_L39_00689BD8(this, net->unk4);
-    if (func_L39_006D2F18(net, &a, &b) != 0) {
-        name = func_L39_006D31B8(net, b, a);
+    func_L39_006CEA18(clan, 0);
+    menu->unk3B8 = 0x2EE;
+    func_L39_00689BD8(menu, clan->unk4);
+    if (func_L39_006D2F18(clan, &clan_id, &clan_slot) != 0) {
+        name = func_L39_006D31B8(clan, clan_slot, clan_id);
         if (name != 0) {
-            this->unk130->vtbl->unkB8(this->unk130, name + 0x20);
-            this->unk130->vtbl->unkE4(this->unk130, 0.25f);
-            this->unk140->vtbl->unk1C(this->unk140, 0, 0);
-            this->unk144->vtbl->unk1C(this->unk144, 3, 0);
-            this->unk148->vtbl->unk1C(this->unk148, 3, 0);
+            menu->unk130->vtbl->unkB8(menu->unk130, name + 0x20);
+            menu->unk130->vtbl->unkE4(menu->unk130, 0.25f);
+            menu->unk140->vtbl->unk1C(menu->unk140, 0, 0);
+            menu->unk144->vtbl->unk1C(menu->unk144, 3, 0);
+            menu->unk148->vtbl->unk1C(menu->unk148, 3, 0);
         } else {
             ((Root_00697E10 *)D_L39_0024D760)->unk14 = 0;
-            func_L39_006D2EF0(net, -1, -1);
-            this->unk130->vtbl->unkB8(this->unk130, func_00381FF0(0x1328));
-            this->unk140->vtbl->unk1C(this->unk140, 3, 0);
-            this->unk144->vtbl->unk1C(this->unk144, 0, 0);
-            this->unk148->vtbl->unk1C(this->unk148, 2, 0);
+            func_L39_006D2EF0(clan, -1, -1);
+            menu->unk130->vtbl->unkB8(menu->unk130, func_00381FF0(0x1328));
+            menu->unk140->vtbl->unk1C(menu->unk140, 3, 0);
+            menu->unk144->vtbl->unk1C(menu->unk144, 0, 0);
+            menu->unk148->vtbl->unk1C(menu->unk148, 2, 0);
         }
     } else {
-        this->unk140->vtbl->unk1C(this->unk140, 3, 0);
-        this->unk144->vtbl->unk1C(this->unk144, 0, 0);
-        this->unk148->vtbl->unk1C(this->unk148, 2, 0);
-        this->unk130->vtbl->unkB8(this->unk130, func_00381FF0(0x1328));
+        menu->unk140->vtbl->unk1C(menu->unk140, 3, 0);
+        menu->unk144->vtbl->unk1C(menu->unk144, 0, 0);
+        menu->unk148->vtbl->unk1C(menu->unk148, 2, 0);
+        menu->unk130->vtbl->unkB8(menu->unk130, func_00381FF0(0x1328));
     }
-    func_00120D28(tag, net->unk30, 4);
+    func_00120D28(tag, clan->unk30, 4);
     tag[4] = 0;
-    func_00120048(tagText, D_L39_00248030, tag);
-    this->unk12C->vtbl->unkB8(this->unk12C, tagText);
-    if (func_L39_006D6E50(((Root_00697E10 *)D_L39_0024D760)->unk44, net->unk0, 1, &stats) != 0) {
+    func_00120048(tag_text, D_L39_00248030, tag);
+    menu->unk12C->vtbl->unkB8(menu->unk12C, tag_text);
+    if (func_L39_006D6E50(((Root_00697E10 *)D_L39_0024D760)->unk44, clan->unk0, 1, &stats) != 0) {
         func_00120048(text, D_L39_00248040, stats.unk8, stats.unkC);
-        this->unk124->vtbl->unkB8(this->unk124, text);
+        menu->unk124->vtbl->unkB8(menu->unk124, text);
         func_00120048(text, D_L39_00248040, stats.unk0, stats.unk4);
-        this->unk128->vtbl->unkB8(this->unk128, text);
+        menu->unk128->vtbl->unkB8(menu->unk128, text);
     } else {
-        this->unk124->vtbl->unkB4(this->unk124);
-        this->unk128->vtbl->unkB4(this->unk128);
+        menu->unk124->vtbl->unkB4(menu->unk124);
+        menu->unk128->vtbl->unkB4(menu->unk128);
     }
 }
 /* localdecomp:end func_L39_00697E10 */
 
 /* localdecomp:start func_L39_006980F8 */
+/*
+ * Updates the status line of the highlighted member on the clan lobby screen (screen 9):
+ * remembers the highlighted member's id, looks the player up in the lobby tables
+ * (func_L39_006D98C8, func_L39_006D9328, func_L39_006D6CF8) and shows the status text (0xFAE
+ * for the player's own entry, 0xFAD, 0xF76, 0xFAF, 0xFB0 or 0xFB1 by the state) and the
+ * member's level (func_L39_006CC120 to func_L39_006CC158).
+ */
 typedef struct O_006980F8 O_006980F8;
 typedef struct {
     char pad[0x8C];
@@ -193,71 +208,71 @@ void func_L39_006CC4F8(void *, void *);
 s32 func_L39_006CC350(s32 *, s32);
 void func_L39_006CC158(void *, s32);
 
-void func_L39_006980F8(P_006980F8 *p)
+void func_L39_006980F8(P_006980F8 *menu)
 {
-    M_006980F8 *m = (M_006980F8 *)D_L39_0024D760;
-    void *db = m->f48;
+    M_006980F8 *state = (M_006980F8 *)D_L39_0024D760;
+    void *players = state->f48;
     A_006980F8 *a;
     A_006980F8 *b;
     R_006980F8 *r;
     void *t;
-    s32 kind;
+    s32 status_kind;
     s32 slot;
     s32 ok;
     s32 limit = 7;
     u8 str[16];
     u8 buf[0x1E0];
 
-    if (p->f290 == 1 && p->f114->f60->f8C(p->f114) >= 0) {
-        p->f4C0 = p->f2B4[p->f114->f60->f8C(p->f114)];
+    if (menu->f290 == 1 && menu->f114->f60->f8C(menu->f114) >= 0) {
+        menu->f4C0 = menu->f2B4[menu->f114->f60->f8C(menu->f114)];
     }
-    if (m->f38[0x3BC] != 0) {
+    if (state->f38[0x3BC] != 0) {
         return;
     }
-    if (p->f4C0 < 0) {
-        p->f11C->f60->fB4(p->f11C);
-        p->f120->f60->fB4(p->f120);
+    if (menu->f4C0 < 0) {
+        menu->f11C->f60->fB4(menu->f11C);
+        menu->f120->f60->fB4(menu->f120);
         return;
     }
-    if (p->f4C0 == p->f4BC) {
+    if (menu->f4C0 == menu->f4BC) {
         return;
     }
-    kind = 0;
-    a = func_L39_006D98C8(db, p->f4C0);
+    status_kind = 0;
+    a = func_L39_006D98C8(players, menu->f4C0);
     slot = -1;
-    b = func_L39_006D9328(db, p->f4C0);
-    p->f4BC = p->f4C0;
+    b = func_L39_006D9328(players, menu->f4C0);
+    menu->f4BC = menu->f4C0;
     if (a != 0) {
         slot = a->f44;
         if (a->f40 == 0) {
-            kind = 3;
+            status_kind = 3;
         } else {
-            kind = (a->f40 == 1) ? 2 : 0;
+            status_kind = (a->f40 == 1) ? 2 : 0;
         }
     } else if (b != 0) {
-        kind = b->f40;
+        status_kind = b->f40;
     }
     if (b != 0) {
-        r = func_L39_006D6CF8(m->f44, p->f4C0, 1, 0);
+        r = func_L39_006D6CF8(state->f44, menu->f4C0, 1, 0);
         if (r != 0) {
             func_00120048(str, D_L39_00248048, r->f1C);
-            p->f120->f60->fB8(p->f120, (s32)str);
+            menu->f120->f60->fB8(menu->f120, (s32)str);
         } else {
-            p->f120->f60->fB4(p->f120);
+            menu->f120->f60->fB4(menu->f120);
         }
     }
-    if (((M_006980F8 *)D_L39_0024D760)->f30[0] == p->f4C0) {
-        p->f11C->f60->fB8(p->f11C, func_00381FF0(0xFAE));
-    } else if (kind == 0) {
-        p->f11C->f60->fB8(p->f11C, func_00381FF0(0xFAD));
-    } else if (kind == 1) {
-        p->f11C->f60->fB8(p->f11C, func_00381FF0(0xF76));
-    } else if (kind == 2) {
-        p->f11C->f60->fB8(p->f11C, func_00381FF0(0xFAF));
-    } else if (kind == 3) {
+    if (((M_006980F8 *)D_L39_0024D760)->f30[0] == menu->f4C0) {
+        menu->f11C->f60->fB8(menu->f11C, func_00381FF0(0xFAE));
+    } else if (status_kind == 0) {
+        menu->f11C->f60->fB8(menu->f11C, func_00381FF0(0xFAD));
+    } else if (status_kind == 1) {
+        menu->f11C->f60->fB8(menu->f11C, func_00381FF0(0xF76));
+    } else if (status_kind == 2) {
+        menu->f11C->f60->fB8(menu->f11C, func_00381FF0(0xFAF));
+    } else if (status_kind == 3) {
         ok = 1;
         if (slot >= 0) {
-            t = func_L39_006D4380(m->f3C, slot);
+            t = func_L39_006D4380(state->f3C, slot);
             if (t != 0) {
                 func_L39_006CC120(buf);
                 func_L39_006CC4F8(buf, t);
@@ -268,15 +283,22 @@ void func_L39_006980F8(P_006980F8 *p)
             }
         }
         if (ok) {
-            p->f11C->f60->fB8(p->f11C, func_00381FF0(0xFB0));
+            menu->f11C->f60->fB8(menu->f11C, func_00381FF0(0xFB0));
         } else {
-            p->f11C->f60->fB8(p->f11C, func_00381FF0(0xFB1));
+            menu->f11C->f60->fB8(menu->f11C, func_00381FF0(0xFB1));
         }
     }
 }
 /* localdecomp:end func_L39_006980F8 */
 
 /* localdecomp:start func_L39_006983B8 */
+/*
+ * Handles Cross on the buttons of the clan lobby screen (screen 9): asks the questions of the
+ * clan operations (texts 0x1693 to 0x1698, 0x1704 and 0x1705) in message boxes, picks a new
+ * leader from the titled list (func_L39_00687800) and then calls the clan operations
+ * (func_L39_006D2EF0, func_L39_006D2FA0, func_L39_006DC228) and opens the city lobby (request
+ * 0x1F) after leaving.
+ */
 typedef struct {
     s32 id;
     s32 pad4[9];
@@ -370,7 +392,7 @@ static __inline__ u8 valid_006983B8(void *db, s32 id) {
     return ok = p != 0 && p->f40 != 0;
 }
 
-void func_L39_006983B8(S_00697E10 *this) {
+void func_L39_006983B8(S_00697E10 *menu) {
     s32 ids[20];
     s32 vals[20];
     char names[20][0x20];
@@ -557,15 +579,23 @@ void func_L39_006983B8(S_00697E10 *this) {
     }
     func_L39_006BD408(D_L39_00247914->unkE0, sel);
     D_L39_00247914->unk284 = 0x1F;
-    this->unk140->vtbl->unk1C(this->unk140, 0, 0);
-    this->unk144->vtbl->unk1C(this->unk144, 3, 0);
-    this->unk148->vtbl->unk1C(this->unk148, 3, 0);
+    menu->unk140->vtbl->unk1C(menu->unk140, 0, 0);
+    menu->unk144->vtbl->unk1C(menu->unk144, 3, 0);
+    menu->unk148->vtbl->unk1C(menu->unk148, 3, 0);
 }
 /* localdecomp:end func_L39_006983B8 */
 
 LINKER_REMNANT("asm/levels", func_L39_00698C18);
 
 /* localdecomp:start func_L39_00698C28 */
+/*
+ * mp_message_box_screen_init: Constructor of the message box screen (screen 11, vtable
+ * D_L39_0047CEB0: the text widget at +0x110 and six buttons at +0x114 to +0x128: Yes, No, OK,
+ * Cancel, Retry and Disconnect, texts 0x102B to 0x102F and 0xF5F). Runs the menu base
+ * constructor, sets the vtable and arena and builds its items: the text widget and the six
+ * buttons with their texts. Sets the default size parameter (+0x2B0) to 0.6 and clears the tall
+ * flag (+0x2B4) and the extra flag (+0x2B5).
+ */
 typedef struct H_00698C28 {
     s32 type;
     char name[0x34];

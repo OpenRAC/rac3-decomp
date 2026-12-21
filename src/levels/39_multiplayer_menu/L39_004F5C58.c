@@ -5,13 +5,14 @@ typedef struct S_004F5C58 { void *buf; u32 n; } S_004F5C58;
 extern void func_L39_004F74E8(void *, s32, u32);
 extern void func_L39_004F7620(void *);
 
-s32 func_L39_004F5C58(S_004F5C58 *p) {
-    if (p == 0) {
+/* buffer_wipe_and_free: Wipes (func_L39_004F74E8) and frees the buffer of a pointer and length pair. A null record or null buffer is ignored. Returns 0. */
+s32 func_L39_004F5C58(S_004F5C58 *rec) {
+    if (rec == 0) {
         return 0;
     }
-    if (p->buf != 0) {
-        func_L39_004F74E8(p->buf, 0, p->n);
-        func_L39_004F7620(p->buf);
+    if (rec->buf != 0) {
+        func_L39_004F74E8(rec->buf, 0, rec->n);
+        func_L39_004F7620(rec->buf);
     }
     return 0;
 }

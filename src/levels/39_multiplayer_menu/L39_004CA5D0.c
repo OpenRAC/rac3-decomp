@@ -1,42 +1,42 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_004CA5D0 */
-typedef struct C_004CA5D0 {
+typedef struct Cipher_004CA5D0 {
     s32 valid;
     char *name;
     unsigned long id;
     unsigned long algorithms;
     unsigned long algorithm2;
     unsigned long mask;
-} C_004CA5D0;
+} Cipher_004CA5D0;
 
-typedef struct St_004CA5D0 {
+typedef struct CipherStack_004CA5D0 {
     s32 num;
     char **data;
-} St_004CA5D0;
+} CipherStack_004CA5D0;
 
-typedef struct M_004CA5D0 {
+typedef struct SslMethod_004CA5D0 {
     u8 pad[0x44];
     s32 (*num_ciphers)(void);
-    C_004CA5D0 *(*get_cipher)(u32);
-} M_004CA5D0;
+    Cipher_004CA5D0 *(*get_cipher)(u32);
+} SslMethod_004CA5D0;
 
-typedef struct O_004CA5D0 {
-    C_004CA5D0 *cipher;
+typedef struct CipherOrder_004CA5D0 {
+    Cipher_004CA5D0 *cipher;
     s32 active;
     s32 dead;
-    struct O_004CA5D0 *next;
-    struct O_004CA5D0 *prev;
-} O_004CA5D0;
+    struct CipherOrder_004CA5D0 *next;
+    struct CipherOrder_004CA5D0 *prev;
+} CipherOrder_004CA5D0;
 
-typedef struct Ch_004CA5D0 {
+typedef struct CipherRule_004CA5D0 {
     char *name;
     s32 type;
     unsigned long algorithms;
     unsigned long mask;
     s32 exact;
     unsigned long id;
-} Ch_004CA5D0;
+} CipherRule_004CA5D0;
 
 extern s32 func_00120B70(char *, char *, s32);
 extern s32 func_00120884(char *);
@@ -48,13 +48,13 @@ extern s32 func_001205B0(char *, char *);
 extern void func_0011D534(void *, s32, s32);
 extern void func_L39_004CA328(void);
 extern s32 func_L39_004C4F30(s32);
-extern St_004CA5D0 *func_L39_004CC228(void *);
-extern s32 func_L39_004CC3E0(St_004CA5D0 *, void *);
-extern s32 func_L39_004CC2C8(St_004CA5D0 *, void *);
-extern void func_L39_004CC538(St_004CA5D0 *);
-extern St_004CA5D0 *func_L39_004CC190(St_004CA5D0 *);
-extern void func_L39_004CC178(St_004CA5D0 *, void *);
-extern void func_L39_004CA568(O_004CA5D0 **, O_004CA5D0 *, O_004CA5D0 **);
+extern CipherStack_004CA5D0 *func_L39_004CC228(void *);
+extern s32 func_L39_004CC3E0(CipherStack_004CA5D0 *, void *);
+extern s32 func_L39_004CC2C8(CipherStack_004CA5D0 *, void *);
+extern void func_L39_004CC538(CipherStack_004CA5D0 *);
+extern CipherStack_004CA5D0 *func_L39_004CC190(CipherStack_004CA5D0 *);
+extern void func_L39_004CC178(CipherStack_004CA5D0 *, void *);
+extern void func_L39_004CA568(CipherOrder_004CA5D0 **, CipherOrder_004CA5D0 *, CipherOrder_004CA5D0 **);
 extern s32 func_L39_004CA2C0();
 extern s32 func_L39_004CA2E8();
 extern s32 D_L39_004C4130[];
@@ -64,30 +64,32 @@ extern char D_L39_00475DF8[];
 extern s32 D_L39_004656F8 __attribute__((section(".data")));
 extern s32 D_L39_00465108[];
 extern s32 D_L39_00465128[];
-extern C_004CA5D0 D_L39_00465130[];
+extern Cipher_004CA5D0 D_L39_00465130[];
 
 /* from OpenSSL 0.9.4's ssl_create_cipher_list (ssl/ssl_ciph.c), with this build's changes */
-St_004CA5D0 *func_L39_004CA5D0(M_004CA5D0 *ssl_method, St_004CA5D0 **cipher_list,
-                               St_004CA5D0 **cipher_list_by_id, char *str) {
-    C_004CA5D0 *c;
+/* ssl_create_cipher_list: Apply the rules in str to the ciphers of ssl_method. Populate
+ * preference and ID lists. Return the preference list or null. */
+CipherStack_004CA5D0 *func_L39_004CA5D0(SslMethod_004CA5D0 *ssl_method, CipherStack_004CA5D0 **cipher_list,
+                               CipherStack_004CA5D0 **cipher_list_by_id, char *str) {
+    Cipher_004CA5D0 *c;
     char *l;
-    St_004CA5D0 *ret = 0, *ok = 0;
+    CipherStack_004CA5D0 *ret = 0, *ok = 0;
     char buf[40];
     char *tmp_str = 0;
     unsigned long mask, algorithms, ma, id;
     s32 i, j, k, num = 0, ch, multi;
     unsigned long al;
-    St_004CA5D0 *ca_list = 0;
-    St_004CA5D0 *ca_id = 0;
+    CipherStack_004CA5D0 *ca_list = 0;
+    CipherStack_004CA5D0 *ca_id = 0;
     s32 current_x, num_x;
-    Ch_004CA5D0 *ops = 0;
-    O_004CA5D0 *list = 0, *head = 0, *tail = 0, *curr, *tail2, *curr2;
+    CipherRule_004CA5D0 *ops = 0;
+    CipherOrder_004CA5D0 *list = 0, *head = 0, *tail = 0, *curr, *tail2, *curr2;
     s32 list_num;
     s32 type;
     s32 exact;
     s32 op;
     char *name;
-    C_004CA5D0 c_tmp, *cp;
+    Cipher_004CA5D0 c_tmp, *cp;
 
     if (str == 0) return 0;
 
@@ -126,7 +128,7 @@ St_004CA5D0 *func_L39_004CA5D0(M_004CA5D0 *ssl_method, St_004CA5D0 **cipher_list
     if ((ca_list = func_L39_004CC228(func_L39_004CA2C0)) == 0) goto err;
     if ((ca_id = func_L39_004CC228(func_L39_004CA2E8)) == 0) goto err;
 
-    if ((list = func_L39_004BEED8(sizeof(O_004CA5D0) * num + 1)) == 0) goto err;
+    if ((list = func_L39_004BEED8(sizeof(CipherOrder_004CA5D0) * num + 1)) == 0) goto err;
 
     list_num = 0;
     for (i = 0; i < num; i++) {
@@ -171,9 +173,9 @@ St_004CA5D0 *func_L39_004CA5D0(M_004CA5D0 *ssl_method, St_004CA5D0 **cipher_list
     for (l = str; *l; l++)
         if (*l == ':' || *l == ' ' || *l == ';' || *l == ',')
             num++;
-    ops = func_L39_004BEED8(sizeof(Ch_004CA5D0) * num);
+    ops = func_L39_004BEED8(sizeof(CipherRule_004CA5D0) * num);
     if (ops == 0) goto err;
-    func_0011D534(ops, 0, sizeof(Ch_004CA5D0) * num);
+    func_0011D534(ops, 0, sizeof(CipherRule_004CA5D0) * num);
 
     l = str;
     current_x = 0;
@@ -247,10 +249,10 @@ St_004CA5D0 *func_L39_004CA5D0(M_004CA5D0 *ssl_method, St_004CA5D0 **cipher_list
                 c_tmp.id = v;
                 j = func_L39_004CC2C8(ca_id, &c_tmp);
                 if (j < 0) goto end_loop;
-                cp = (C_004CA5D0 *)ca_id->data[j];
+                cp = (Cipher_004CA5D0 *)ca_id->data[j];
                 ops[current_x].id = cp->id;
             } else {
-                cp = (C_004CA5D0 *)ca_list->data[j];
+                cp = (Cipher_004CA5D0 *)ca_list->data[j];
                 ops[current_x].id = 0;
             }
             ops[current_x].type = op;

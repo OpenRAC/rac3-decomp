@@ -1,6 +1,10 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_00695328 */
+/*
+ * Returns 1 and asks for screen 8 (CLAN) when the clan record is idle and the player has no
+ * clan; otherwise returns 0.
+ */
 extern void *D_0024D760[];
 extern void *D_001DC204_sda;
 

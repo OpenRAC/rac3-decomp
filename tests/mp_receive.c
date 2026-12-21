@@ -2,11 +2,11 @@
 #include <assert.h>
 #include <stddef.h>
 #include <string.h>
-#include "src/mp_core/198A38.c"
+#include "src/mp_core/net/channels.c"
 
 typedef s32 (*Handler)(void *, s32, s32, void *);
-MpNetworkState D_001A5CD0;
-Handler D_002405E8[16];
+MpNetworkState mp_network_state;
+Handler net_app_handlers[16];
 
 static int connection, payload, calls;
 
@@ -19,12 +19,12 @@ static s32 receive(void *conn, s32 index, s32 client, void *data) {
 
 int main(void) {
     Handler relay[16] = {
-        func_00198A38, func_00198A98, func_00198AF8, func_00198B58,
-        func_00198BB8, func_00198C18, func_00198C78, func_00198CD8,
-        func_00198D38, func_00198D98, func_00198E10, func_00198E70,
-        func_00198ED0, func_00198F30, func_00198F90, func_00198FF0
+        net_channel_recv_0, net_channel_recv_1, net_channel_recv_2, net_channel_recv_3,
+        net_channel_recv_4, net_channel_recv_5, net_channel_recv_6, net_channel_recv_7,
+        net_channel_recv_8, net_channel_recv_9, net_channel_recv_10, net_channel_recv_11,
+        net_channel_recv_12, net_channel_recv_13, net_channel_recv_14, net_channel_recv_15
     };
-    MpNetworkState *net = &D_001A5CD0;
+    MpNetworkState *net = &mp_network_state;
     int id;
 
     assert(offsetof(MpNetworkState, slotByClient) == 0x6AD);
@@ -38,7 +38,7 @@ int main(void) {
         assert(net->lastState[7] == (id == 9 ? 42 : 0));
         assert(net->lastHost == (id == 9 ? 42 : 0));
 
-        D_002405E8[id] = receive;
+        net_app_handlers[id] = receive;
         calls = 0;
         assert(relay[id](&connection, 27, 3, &payload) == 31);
         net->slotByClient[3] = 0xFF;
@@ -47,7 +47,7 @@ int main(void) {
         assert(net->lastMessage[7] == 42);
         assert(net->lastHost == (id == 9 ? 42 : 0));
         assert(calls == 2);
-        D_002405E8[id] = NULL;
+        net_app_handlers[id] = NULL;
     }
     return 0;
 }

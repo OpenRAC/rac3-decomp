@@ -15,26 +15,26 @@ typedef struct {
 typedef struct {
     s32 type;
     u8 text[0x34];
-    f32 color[4];
-} Label_006AF168;
+    f32 bounds[4];
+} LicenseItem;
 typedef struct {
-    Label_006AF168 base;
-    u8 f48;
+    LicenseItem base;
+    u8 textMode;
     u8 pad49[3];
-    s32 f4C;
-} S1_006AF168;
+    s32 imageIndex;
+} LicenseLabel;
 typedef struct {
-    Label_006AF168 base;
+    LicenseItem base;
     u8 text[0x400];
-} S2_006AF168;
+} LicenseLabel5;
 typedef struct {
-    Label_006AF168 base;
-    s32 f48;
-    s32 f4C;
-    void *f50;
-    void *f54;
+    LicenseItem base;
+    s32 pageId;
+    s32 itemCount;
+    void *heading;
+    void *body;
     u8 pad58[0x1D0 - 0x58];
-} S3_006AF168;
+} LicensePage;
 extern u8 D_L39_0047DEA0[];
 extern u8 D_L39_00248C28[];
 extern u8 D_L39_00248C30[];
@@ -45,50 +45,53 @@ extern u8 *func_00381FF0(s32);
 extern void func_00120D28(void *, void *, s32);
 
 /* construct a label with its text and colour */
-static __inline__ void label_init_006AF168(Label_006AF168 *l, u8 *text, f32 r, f32 g, f32 b, f32 a)
+/* label_init_006AF168: (item, text, x, y, width, height) Prepare the base item description. */
+static __inline__ void label_init_006AF168(LicenseItem *item, u8 *text, f32 x, f32 y, f32 width, f32 height)
 {
-    l->type = 0;
-    func_L39_0068CD28((u8 *)l, (s32)text, r, g, b, a);
+    item->type = 0;
+    func_L39_0068CD28((u8 *)item, (s32)text, x, y, width, height);
 }
 
-void *func_L39_006AF168(u8 *self) {
-    S1_006AF168 s1;
-    S2_006AF168 s2;
-    S3_006AF168 s3;
-    S3_006AF168 *p;
-    u8 *str;
+/* mp_license_init: (screen) Screen 20 (license agreement). Build a heading and a scrollable
+ * text panel for the license. Return the initialized screen. */
+void *func_L39_006AF168(u8 *screen) {
+    LicenseLabel heading;
+    LicenseLabel5 body;
+    LicensePage page;
+    LicensePage *description;
+    u8 *caption;
     s32 style = 0x21;
 
-    func_L39_00688388(self);
-    *(void **)(self + 0x60) = D_L39_0047DEA0;
-    *(void **)(self + 0x2A4) = self + 0x2AC;
-    label_init_006AF168(&s1.base, D_L39_00248C28, 0.5f, 0.235f, 0.8f, 0.165f);
-    s1.f4C = style;
-    s1.base.type = 4;
-    s1.f48 = 0;
-    str = func_00381FF0(0x117C);
-    s2.base.type = 0;
-    func_L39_0068CD28((u8 *)&s2, (s32)D_L39_00248C30, 0.5f, 0.6f, 0.78f, 0.44f);
-    s2.base.type = 9;
-    if (str == 0) {
-        s2.text[0] = 0;
+    func_L39_00688388(screen);
+    *(void **)(screen + 0x60) = D_L39_0047DEA0;
+    *(void **)(screen + 0x2A4) = screen + 0x2AC;
+    label_init_006AF168(&heading.base, D_L39_00248C28, 0.5f, 0.235f, 0.8f, 0.165f);
+    heading.imageIndex = style;
+    heading.base.type = 4;
+    heading.textMode = 0;
+    caption = func_00381FF0(0x117C);
+    body.base.type = 0;
+    func_L39_0068CD28((u8 *)&body, (s32)D_L39_00248C30, 0.5f, 0.6f, 0.78f, 0.44f);
+    body.base.type = 9;
+    if (caption == 0) {
+        body.text[0] = 0;
     } else {
-        func_00120D28(s2.text, str, 0x3FF);
-        s2.text[0x3FF] = 0;
+        func_00120D28(body.text, caption, 0x3FF);
+        body.text[0x3FF] = 0;
     }
-    p = &s3;
-    label_init_006AF168(&p->base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    p->f48 = 0x2E;
-    s3.f4C = 0;
-    s3.base.color[0] = 0.0f;
-    s3.base.color[1] = 0.0f;
-    p->base.color[2] = 1.0f;
-    p->base.color[3] = 1.0f;
-    s3.f54 = &s2;
-    s3.f4C = 2;
-    s3.f50 = &s1;
-    func_L39_00689670(self, p);
-    return self;
+    description = &page;
+    label_init_006AF168(&description->base, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    description->pageId = 0x2E;
+    page.itemCount = 0;
+    page.base.bounds[0] = 0.0f;
+    page.base.bounds[1] = 0.0f;
+    description->base.bounds[2] = 1.0f;
+    description->base.bounds[3] = 1.0f;
+    page.body = &body;
+    page.itemCount = 2;
+    page.heading = &heading;
+    func_L39_00689670(screen, description);
+    return screen;
 }
 /* localdecomp:end func_L39_006AF168 */
 

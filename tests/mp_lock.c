@@ -1,11 +1,11 @@
 /* Run the DME recursive lock code with simulated PS2 thread and semaphore calls. */
 #include <assert.h>
 #include <stddef.h>
-#include "src/mp_core/150550.c"
-#include "src/mp_core/152968.c"
+#include "src/mp_core/dme/session_slot.c"
+#include "src/mp_core/dme/dispatch.c"
 
 DmeRuntime runtime;
-DmeRuntime *D_001A1B38 = &runtime;
+DmeRuntime *dme_runtime = &runtime;
 
 static s32 current = 1;
 static int waits, releases;
@@ -41,21 +41,21 @@ int main(void) {
     u32 depth;
 
     assert(offsetof(DmeLock, semaphore) == 0xC);
-    assert(func_00150550() == 43);
-    assert(func_00152968(NULL) == 2);
-    assert(func_00152968(lock) == 0);
+    assert(dme_lock() == 43);
+    assert(dme_lock_init(NULL) == 2);
+    assert(dme_lock_init(lock) == 0);
     runtime.lockReady = 1;
-    assert(func_00150550() == 0);
-    assert(func_001529F8(lock, &depth) == 0);
+    assert(dme_lock() == 0);
+    assert(dme_lock_enter(lock, &depth) == 0);
     assert(depth == 2 && waits == 1);
     current = 2;
-    assert(func_00152AA8(lock, NULL) == 4 && lock->depth == 2);
+    assert(dme_lock_leave(lock, NULL) == 4 && lock->depth == 2);
     current = 1;
-    assert(func_00152AA8(lock, &depth) == 0);
+    assert(dme_lock_leave(lock, &depth) == 0);
     assert(depth == 1 && releases == 0);
-    assert(func_00150590() == 0);
+    assert(dme_unlock() == 0);
     assert(releases == 1 && lock->owner == 0 && lock->depth == 0);
-    assert(func_001529B0(lock) == 0 && lock->isInitialized == 0);
-    assert(func_00150550() == 2);
+    assert(dme_lock_destroy(lock) == 0 && lock->isInitialized == 0);
+    assert(dme_lock() == 2);
     return 0;
 }

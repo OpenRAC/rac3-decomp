@@ -5,18 +5,20 @@ extern void func_L39_004F74E8(void *, s32, s32);
 typedef struct { s32 cap; s32 n; long *d; } S_00510EF0;
 
 /* localdecomp:start func_L39_00512778 */
-s32 func_L39_00512778(s32 arg0)
+/* bigint_window_size: Chooses the window size for an exponent from its bit length: 2 up to 0x12 bits, then 3, 4, 5 and 6 from 0x13, 0x50, 0x17E and 0x3FC bits.
+ * Parameter arg0 is the bit length. Returns the size. */
+s32 func_L39_00512778(s32 bits)
 {
-    if (arg0 >= 0x3FC) {
+    if (bits >= 0x3FC) {
         return 6;
     }
-    if (arg0 >= 0x17E) {
+    if (bits >= 0x17E) {
         return 5;
     }
-    if (arg0 >= 0x50) {
+    if (bits >= 0x50) {
         return 4;
     }
-    if (arg0 >= 0x13) {
+    if (bits >= 0x13) {
         return 3;
     }
     return 2;
@@ -26,6 +28,8 @@ s32 func_L39_00512778(s32 arg0)
 /* localdecomp:start func_L39_005127B8 */
 typedef struct { s32 cap; s32 n; unsigned long *d; } S_005127B8;
 
+/* bigint_next_window: Reads the next window of an exponent from bit i downwards: it skips the zero bits, then takes up to w bits and trims trailing zeros. It gives the number of bits consumed and the odd window value.
+ * Parameters: a the exponent, i the current bit, w the window size, skip receives the bits consumed, val receives the window value. Returns 0. */
 s32 func_L39_005127B8(S_005127B8 *a, s32 i, s32 w, s32 *skip, s32 *val) {
     unsigned long *d = a->d;
     unsigned long v;

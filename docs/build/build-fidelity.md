@@ -73,6 +73,6 @@ reads past such a call, and stops at any other call, which `can_throw` reports a
 call to a function of another file, or to one still in `INCLUDE_ASM`, therefore keeps more
 registers live there, and a delay slot the original fills plainly is annulled or left empty in ours
 (`beql` for `beqz`). When a 2.96 function differs only that way and that path starts with a call to
-a C function before it, the two were one file: `159460.c`, `15DC28.c`, `162660.c`, `16F130.c`,
-`175360.c`, `175AD0.c` and `17DA48.c` in mp_core. The flags of a file that holds only `INCLUDE_ASM`
+a C function before it, the two were one file: `src/mp_core/xml/parse.c`, `src/mp_core/rt/keys.c`, `src/mp_core/dme/block_pool.c`, `src/mp_core/dme/object.c`,
+`src/mp_core/peer/stream_type.c`, `src/mp_core/peer/state.c` and `src/mp_core/medius/store_login_endpoint.c` in mp_core. The flags of a file that holds only `INCLUDE_ASM`
 blocks are a guess, so such a file between two 2.96 files can be one of them.

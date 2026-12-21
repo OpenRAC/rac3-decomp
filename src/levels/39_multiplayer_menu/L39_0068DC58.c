@@ -1,6 +1,14 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_0068DC58 */
+/*
+ * mp_announcements_screen_input: Handles one menu event for the ANNOUNCEMENTS screen (screen 2,
+ * vtable D_L39_0047C620) and returns 1 when used. Triangle (5) plays the back sound and closes
+ * the screen (func_L39_0068E110 and func_L39_0068E0E8) with the request 0. Cross (7) asks for
+ * screen 25 (the Online Play hub). Up (1) and R1 (14) scroll the text up, Down (2) and R2 (15)
+ * scroll it down, easing the scroll value (+0x770) toward 0 or -range (+0x774) and passing it
+ * to the list (vtable +0xD8).
+ */
 typedef struct V_0068DC58 V_0068DC58;
 typedef struct O_0068DC58 {
     char _p0[0x60];
@@ -31,35 +39,35 @@ void func_L39_0068E0E8(S_0068DC58 *);
 s32 func_L39_0068AEF8(S_0068DC58 *, s32);
 void func_003C4138(f32 *, f32, f32);
 
-s32 func_L39_0068DC58(S_0068DC58 *arg0, s32 arg1) {
-    O_0068DC58 *o;
+s32 func_L39_0068DC58(S_0068DC58 *menu, s32 event) {
+    O_0068DC58 *list;
 
-    func_L39_0068DDC8(arg0);
-    if (arg1 == 5) {
+    func_L39_0068DDC8(menu);
+    if (event == 5) {
         func_L39_00688340(0x17, 0, 0);
-        func_L39_0068E110(arg0);
-        func_L39_0068E0E8(arg0);
+        func_L39_0068E110(menu);
+        func_L39_0068E0E8(menu);
         D_L39_00247914->f284 = 0;
         return 1;
     }
-    if (func_L39_0068AEF8(arg0, arg1) != 0) {
+    if (func_L39_0068AEF8(menu, event) != 0) {
         return 1;
     }
-    if (arg1 == 7) {
+    if (event == 7) {
         func_L39_00688340(4, 0, 0);
         D_L39_00247914->f284 = 0x19;
         return 1;
     }
-    if (arg1 == 1 || arg1 == 0xE) {
-        func_003C4138(&arg0->f770, 0.0f, 0.03f);
-        o = arg0->f114;
-        o->f60->fD8(o, 0.0f, arg0->f770);
+    if (event == 1 || event == 0xE) {
+        func_003C4138(&menu->f770, 0.0f, 0.03f);
+        list = menu->f114;
+        list->f60->fD8(list, 0.0f, menu->f770);
         return 1;
     }
-    if (arg1 == 2 || arg1 == 0xF) {
-        func_003C4138(&arg0->f770, -arg0->f774, 0.03f);
-        o = arg0->f114;
-        o->f60->fD8(o, 0.0f, arg0->f770);
+    if (event == 2 || event == 0xF) {
+        func_003C4138(&menu->f770, -menu->f774, 0.03f);
+        list = menu->f114;
+        list->f60->fD8(list, 0.0f, menu->f770);
         return 1;
     }
     return 0;

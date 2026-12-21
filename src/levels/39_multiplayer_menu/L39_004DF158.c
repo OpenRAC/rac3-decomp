@@ -1,32 +1,34 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_004DF158 */
-typedef struct { u8 b[64]; } S_004DF158_blob;
+typedef struct { u8 b[64]; } HmacKey_004DF158;
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    s32 f14;
-    S_004DF158_blob f18;
-} S_004DF158_rec;
+    s32 method;
+    s32 digest;
+    s32 inner;
+    s32 outer;
+    s32 flags;
+    s32 key_len;
+    HmacKey_004DF158 key;
+} HmacContext_004DF158;
 s32 func_L39_00505120(s32, s32);
 
-s32 func_L39_004DF158(S_004DF158_rec *arg0, S_004DF158_rec *arg1) {
-    arg0->f0 = arg1->f0;
-    if (func_L39_00505120(arg0->f4, arg1->f4) == 0) {
+/* hmac_ctx_copy: Copy the three digest contexts, key and method from src to dst. Return 1 on
+ * success or zero if a digest copy fails. */
+s32 func_L39_004DF158(HmacContext_004DF158 *dst, HmacContext_004DF158 *src) {
+    dst->method = src->method;
+    if (func_L39_00505120(dst->digest, src->digest) == 0) {
         return 0;
     }
-    if (func_L39_00505120(arg0->f8, arg1->f8) == 0) {
+    if (func_L39_00505120(dst->inner, src->inner) == 0) {
         return 0;
     }
-    if (func_L39_00505120(arg0->fC, arg1->fC) == 0) {
+    if (func_L39_00505120(dst->outer, src->outer) == 0) {
         return 0;
     }
-    arg0->f10 = arg1->f10;
-    arg0->f14 = arg1->f14;
-    arg0->f18 = arg1->f18;
+    dst->flags = src->flags;
+    dst->key_len = src->key_len;
+    dst->key = src->key;
     return 1;
 }
 /* localdecomp:end func_L39_004DF158 */
@@ -40,7 +42,9 @@ extern void func_11D380(void *, void *, s32);
 extern void func_11D534(void *, s32, s32);
 
 /* OpenSSL's HMAC_Init, with the digest contexts as pointers */
-s32 func_L39_004DF260(S_004DF158_rec *ctx, u8 *key, s32 len, s32 md)
+/* HMAC_Init: Prepare the HMAC state in ctx with len bytes of key and digest md. Reuse omitted
+ * settings. Return 1 if the inner digest was restored. */
+s32 func_L39_004DF260(HmacContext_004DF158 *ctx, u8 *key, s32 len, s32 md)
 {
     s32 i;
     s32 reset = 0;
@@ -48,63 +52,67 @@ s32 func_L39_004DF260(S_004DF158_rec *ctx, u8 *key, s32 len, s32 md)
 
     if (md != 0) {
         reset = 1;
-        ctx->f0 = md;
+        ctx->method = md;
     } else {
-        md = ctx->f0;
+        md = ctx->method;
     }
     if (key != 0) {
         reset = 1;
         if (func_L39_00505048((void *)md) < len) {
-            if (!func_L39_004DD690(ctx->f4, md)) {
+            if (!func_L39_004DD690(ctx->digest, md)) {
                 return 0;
             }
-            func_L39_004DD778(ctx->f4, key, len);
-            func_L39_004DD7A8(ctx->f4, ctx->f18.b, &ctx->f14);
+            func_L39_004DD778(ctx->digest, key, len);
+            func_L39_004DD7A8(ctx->digest, ctx->key.b, &ctx->key_len);
         } else {
-            func_11D380(ctx->f18.b, key, len);
-            { s32 n = 64 - len; func_11D534(&ctx->f18.b[len], 0, n); }
-            ctx->f14 = len;
+            func_11D380(ctx->key.b, key, len);
+            { s32 remaining = 64 - len; func_11D534(&ctx->key.b[len], 0, remaining); }
+            ctx->key_len = len;
         }
     }
+    /* Prepare both padded prefixes once so the same key can be reused. */
     if (reset) {
         for (i = 0; i < 64; i++) {
-            pad[i] = 0x36 ^ ctx->f18.b[i];
+            pad[i] = 0x36 ^ ctx->key.b[i];
         }
-        if (!func_L39_004DD690(ctx->f8, md)) {
+        if (!func_L39_004DD690(ctx->inner, md)) {
             return 0;
         }
-        func_L39_004DD778(ctx->f8, pad, func_L39_00505048((void *)md));
+        func_L39_004DD778(ctx->inner, pad, func_L39_00505048((void *)md));
         for (i = 0; i < 64; i++) {
-            pad[i] = 0x5C ^ ctx->f18.b[i];
+            pad[i] = 0x5C ^ ctx->key.b[i];
         }
-        func_L39_004DD690(ctx->fC, md);
-        func_L39_004DD778(ctx->fC, pad, func_L39_00505048((void *)md));
+        func_L39_004DD690(ctx->outer, md);
+        func_L39_004DD778(ctx->outer, pad, func_L39_00505048((void *)md));
     }
-    return func_L39_00505120(ctx->f4, ctx->f8) != 0;
+    return func_L39_00505120(ctx->digest, ctx->inner) != 0;
 }
 /* localdecomp:end func_L39_004DF260 */
 
 /* localdecomp:start func_L39_004DF408 */
 /* OpenSSL's HMAC_Update, with the digest contexts as pointers */
-void func_L39_004DF408(S_004DF158_rec *ctx, void *data, u32 len) {
-    func_L39_004DD778(ctx->f4, data, len);
+/* HMAC_Update: Feed len bytes of data to the working digest of ctx. */
+void func_L39_004DF408(HmacContext_004DF158 *ctx, void *data, u32 len) {
+    func_L39_004DD778(ctx->digest, data, len);
 }
 /* localdecomp:end func_L39_004DF408 */
 
 /* localdecomp:start func_L39_004DF410 */
 /* OpenSSL's HMAC_Final, with the digest contexts as pointers */
-s32 func_L39_004DF410(S_004DF158_rec *ctx, u8 *md, u32 *len)
+/* HMAC_Final: Finish the inner digest and hash it with the outer state of ctx. Write md and len
+ * and return 1 on success or zero on failure. */
+s32 func_L39_004DF410(HmacContext_004DF158 *ctx, u8 *md, u32 *len)
 {
-    u32 i;
-    u8 buf[20];
+    u32 inner_len;
+    u8 inner_digest[20];
 
-    func_L39_00505048((void *)ctx->f0);
-    func_L39_004DD7A8(ctx->f4, buf, &i);
-    if (!func_L39_00505120(ctx->f4, ctx->fC)) {
+    func_L39_00505048((void *)ctx->method);
+    func_L39_004DD7A8(ctx->digest, inner_digest, &inner_len);
+    if (!func_L39_00505120(ctx->digest, ctx->outer)) {
         return 0;
     }
-    func_L39_004DD778(ctx->f4, buf, i);
-    func_L39_004DD7A8(ctx->f4, md, len);
+    func_L39_004DD778(ctx->digest, inner_digest, inner_len);
+    func_L39_004DD7A8(ctx->digest, md, len);
     return 1;
 }
 /* localdecomp:end func_L39_004DF410 */
@@ -142,66 +150,70 @@ extern s32 func_L39_004FC8C0(BN_004DF4A8 *, u8 *);
 extern s32 func_L39_004F9340(ASN1_STRING_004DF4A8 *, u8 **);
 
 /* OpenSSL's i2d_DSAparams */
-s32 func_L39_004DF4A8(DSA_004DF4A8 *a, u8 **pp)
+/* i2d_DSAparams: Encode the DSA parameters at cursor or measure them for a null cursor. Return
+ * the DER byte count, zero for absent params or -1 on allocation failure. */
+s32 func_L39_004DF4A8(DSA_004DF4A8 *params, u8 **cursor)
 {
-    BN_004DF4A8 *num[3];
-    ASN1_STRING_004DF4A8 bs;
-    u32 j, i, tot = 0, len, max = 0;
-    s32 t, ret = -1;
-    u8 *p;
+    BN_004DF4A8 *numbers[3];
+    ASN1_STRING_004DF4A8 integer;
+    u32 bits, i, content_len = 0, len, max = 0;
+    s32 encoded_len, result = -1;
+    u8 *next;
 
-    if (a == 0) {
+    if (params == 0) {
         return 0;
     }
-    num[0] = a->p;
-    num[1] = a->q;
-    num[2] = a->g;
+    numbers[0] = params->p;
+    numbers[1] = params->q;
+    numbers[2] = params->g;
 
     for (i = 0; i < 3; i++) {
-        if (num[i] == 0) {
+        if (numbers[i] == 0) {
             continue;
         }
-        j = func_L39_004FC158(num[i]);
-        len = (j == 0) ? 0 : ((j / 8) + 1);
+        bits = func_L39_004FC158(numbers[i]);
+        len = (bits == 0) ? 0 : ((bits / 8) + 1);
         if (len > max) {
             max = len;
         }
-        len = func_L39_004FA1A0(0, len, num[i]->neg ? 0x102 : 2);
-        tot += len;
+        len = func_L39_004FA1A0(0, len, numbers[i]->neg ? 0x102 : 2);
+        content_len += len;
     }
 
-    t = func_L39_004FA1A0(1, tot, 16);
-    if (pp == 0) {
-        return t;
+    encoded_len = func_L39_004FA1A0(1, content_len, 16);
+    if (cursor == 0) {
+        return encoded_len;
     }
 
-    p = *pp;
-    func_L39_004F9FF8(&p, 1, tot, 16, 0);
+    next = *cursor;
+    func_L39_004F9FF8(&next, 1, content_len, 16, 0);
 
-    bs.type = 2;
-    bs.data = func_L39_004BEED8(max + 4);
-    if (bs.data == 0) {
+    integer.type = 2;
+    integer.data = func_L39_004BEED8(max + 4);
+    if (integer.data == 0) {
         func_L39_004BC6C8(13, 0xB2, 0x21, 0, 0);
         goto err;
     }
 
     for (i = 0; i < 3; i++) {
-        if (num[i] == 0) {
+        if (numbers[i] == 0) {
             continue;
         }
-        bs.length = func_L39_004FC8C0(num[i], bs.data);
-        func_L39_004F9340(&bs, &p);
+        integer.length = func_L39_004FC8C0(numbers[i], integer.data);
+        func_L39_004F9340(&integer, &next);
     }
-    func_L39_004BEF28(bs.data);
-    ret = t;
+    func_L39_004BEF28(integer.data);
+    result = encoded_len;
 err:
-    *pp = p;
-    return ret;
+    *cursor = next;
+    return result;
 }
 /* localdecomp:end func_L39_004DF4A8 */
 
 /* localdecomp:start func_L39_004DF668 */
 extern u8 D_L39_0046B7F0[];
+/* evp_digest_registration_last: Return the final digest descriptor installed before the DSA
+ * callbacks. */
 void *func_L39_004DF668(void) {
     return D_L39_0046B7F0;
 }
@@ -209,6 +221,8 @@ void *func_L39_004DF668(void) {
 
 /* localdecomp:start func_L39_004DF678 */
 extern u8 D_L39_0046B838[];
+/* evp_digest_registration_first: Return the first digest descriptor registered during SSL
+ * startup. */
 void *func_L39_004DF678(void) {
     return D_L39_0046B838;
 }
@@ -216,6 +230,8 @@ void *func_L39_004DF678(void) {
 
 /* localdecomp:start func_L39_004DF688 */
 extern u8 D_L39_0046B880[];
+/* evp_digest_registration_second: Return the second digest descriptor registered before the
+ * first two aliases. */
 void *func_L39_004DF688(void) {
     return D_L39_0046B880;
 }
@@ -223,6 +239,7 @@ void *func_L39_004DF688(void) {
 
 /* localdecomp:start func_L39_004DF698 */
 extern u8 D_L39_0046B8C8[];
+/* evp_md5: Return the MD5 method used by PEM and the SSL key block calculation. */
 void *func_L39_004DF698(void) {
     return D_L39_0046B8C8;
 }
@@ -230,6 +247,7 @@ void *func_L39_004DF698(void) {
 
 /* localdecomp:start func_L39_004DF6A8 */
 extern u8 D_L39_0046B910[];
+/* evp_sha1: Return the SHA-1 method paired with MD5 for SSL key material. */
 void *func_L39_004DF6A8(void) {
     return D_L39_0046B910;
 }
@@ -238,6 +256,8 @@ void *func_L39_004DF6A8(void) {
 /* localdecomp:start func_L39_004DF6B8 */
 extern char D_L39_0046B958[];
 
+/* evp_digest_registration_third: Return the third digest descriptor registered at startup before
+ * the last alias. */
 void *func_L39_004DF6B8(void) {
     return D_L39_0046B958;
 }
@@ -248,18 +268,19 @@ LINKER_REMNANT("asm/levels", func_L39_004DF6C8);
 /* localdecomp:start func_L39_004DF6D0 */
 extern void *func_L39_0011D534(void *, s32, s32);
 
-typedef struct S_004DF6D0 {
+typedef struct Md2InitView_004DF6D0 {
     s32 num;
     u8 data[16];
     u32 cksm[16];
     u32 state[16];
-} S_004DF6D0;
+} Md2InitView_004DF6D0;
 
-void func_L39_004DF6D0(S_004DF6D0 *c) {
-    c->num = 0;
-    func_L39_0011D534(c->state, 0, 0x40);
-    func_L39_0011D534(c->cksm, 0, 0x40);
-    func_L39_0011D534(c->data, 0, 0x10);
+/* md2_init: Clear the MD2 state, checksum and partial block in ctx. */
+void func_L39_004DF6D0(Md2InitView_004DF6D0 *ctx) {
+    ctx->num = 0;
+    func_L39_0011D534(ctx->state, 0, 0x40);
+    func_L39_0011D534(ctx->cksm, 0, 0x40);
+    func_L39_0011D534(ctx->data, 0, 0x10);
 }
 /* localdecomp:end func_L39_004DF6D0 */
 
@@ -275,33 +296,34 @@ typedef struct {
 extern void *func_0011D380(void *, const void *, unsigned int);
 extern void func_L39_004DF820(void *, u8 *);
 
-void func_L39_004DF720(MD2_004DF720 *c, u8 *data, u64 len) {
-    u8 *p;
+/* MD2_Update: Feed len bytes of data to ctx in 16-byte blocks and buffer any tail. */
+void func_L39_004DF720(MD2_004DF720 *ctx, u8 *data, u64 len) {
+    u8 *block;
 
     if (len == 0)
         return;
 
-    p = c->data;
-    if (c->num != 0) {
-        if ((c->num + len) >= 16) {
-            func_0011D380(&p[c->num], data, 16 - c->num);
-            func_L39_004DF820(c, c->data);
-            data += 16 - c->num;
-            len -= 16 - c->num;
-            c->num = 0;
+    block = ctx->data;
+    if (ctx->num != 0) {
+        if ((ctx->num + len) >= 16) {
+            func_0011D380(&block[ctx->num], data, 16 - ctx->num);
+            func_L39_004DF820(ctx, ctx->data);
+            data += 16 - ctx->num;
+            len -= 16 - ctx->num;
+            ctx->num = 0;
         } else {
-            func_0011D380(&p[c->num], data, (s32)len);
-            c->num += (s32)len;
+            func_0011D380(&block[ctx->num], data, (s32)len);
+            ctx->num += (s32)len;
             return;
         }
     }
     while (len >= 16) {
-        func_L39_004DF820(c, data);
+        func_L39_004DF820(ctx, data);
         data += 16;
         len -= 16;
     }
-    func_0011D380(p, data, (s32)len);
-    c->num = (s32)len;
+    func_0011D380(block, data, (s32)len);
+    ctx->num = (s32)len;
 }
 /* localdecomp:end func_L39_004DF720 */
 
@@ -316,21 +338,22 @@ extern u32 D_L39_0046B9A8[];
 extern void *memcpy(void *, const void *, unsigned int);
 
 /* from OpenSSL's md2_block */
-void func_L39_004DF820(void *ctx, u8 *d)
+/* md2_block: Update the checksum and chaining words of ctx for one 16-byte MD2 block. */
+void func_L39_004DF820(void *ctx, u8 *block)
 {
-    MD2_CTX_004DF820 *c = ctx;
-    u32 t, *sp1, *sp2;
+    MD2_CTX_004DF820 *digest = ctx;
+    u32 t, *chaining, *checksum;
     s32 i, j;
     u32 state[48];
 
-    sp1 = c->state;
-    sp2 = c->cksm;
-    j = sp2[16 - 1];
+    chaining = digest->state;
+    checksum = digest->cksm;
+    j = checksum[16 - 1];
     for (i = 0; i < 16; i++) {
-        state[i] = sp1[i];
-        state[i + 16] = t = d[i];
-        state[i + 32] = (t ^ sp1[i]);
-        j = sp2[i] ^= D_L39_0046B9A8[t ^ j];
+        state[i] = chaining[i];
+        state[i + 16] = t = block[i];
+        state[i + 32] = (t ^ chaining[i]);
+        j = checksum[i] ^= D_L39_0046B9A8[t ^ j];
     }
     t = 0;
     for (i = 0; i < 18; i++) {
@@ -346,7 +369,7 @@ void func_L39_004DF820(void *ctx, u8 *d)
         }
         t = (t + i) & 0xff;
     }
-    memcpy(sp1, state, 16 * sizeof(u32));
+    memcpy(chaining, state, 16 * sizeof(u32));
     func_11D534(state, 0, 48 * sizeof(u32));
 }
 /* localdecomp:end func_L39_004DF820 */
@@ -362,31 +385,32 @@ typedef struct {
 
 extern void func_L39_004DF820(void *, u8 *);
 
-void func_L39_004DFA48(u8 *md, MD2_004DFA48 *c) {
-    s32 i, v;
-    u8 *cp;
-    u32 *p1, *p2;
+/* MD2_Final: Finish ctx with padding and the checksum block. Write the 16-byte digest to md. */
+void func_L39_004DFA48(u8 *md, MD2_004DFA48 *ctx) {
+    s32 i, padding;
+    u8 *block;
+    u32 *state, *checksum;
 
-    cp = c->data;
-    p1 = c->state;
-    p2 = c->cksm;
-    v = 16 - c->num;
-    for (i = c->num; i < 16; i++)
-        cp[i] = (u8)v;
+    block = ctx->data;
+    state = ctx->state;
+    checksum = ctx->cksm;
+    padding = 16 - ctx->num;
+    for (i = ctx->num; i < 16; i++)
+        block[i] = (u8)padding;
 
-    func_L39_004DF820(c, cp);
-
-    for (i = 0; i < 16; i++)
-        cp[i] = (u8)p2[i];
-    func_L39_004DF820(c, cp);
+    func_L39_004DF820(ctx, block);
 
     for (i = 0; i < 16; i++)
-        md[i] = (u8)(p1[i] & 0xff);
+        block[i] = (u8)checksum[i];
+    func_L39_004DF820(ctx, block);
+
+    for (i = 0; i < 16; i++)
+        md[i] = (u8)(state[i] & 0xff);
 }
 /* localdecomp:end func_L39_004DFA48 */
 
 /* localdecomp:start func_L39_004DFB38 */
-typedef struct S_004DFB38 {
+typedef struct Md5InitView_004DFB38 {
     u32 A;
     u32 B;
     u32 C;
@@ -395,18 +419,19 @@ typedef struct S_004DFB38 {
     u32 Nh;
     u32 data[16];
     s32 num;
-} S_004DFB38;
+} Md5InitView_004DFB38;
 
 /* MD5 context initialisation: the four chaining words, counts cleared, block buffer zeroed */
-void func_L39_004DFB38(S_004DFB38 *c) {
-    c->A = 0x67452301;
-    c->B = 0xEFCDAB89;
-    c->C = 0x98BADCFE;
-    c->D = 0x10325476;
-    c->Nl = 0;
-    c->Nh = 0;
-    c->num = 0;
-    func_11D534(c->data, 0, sizeof(c->data));
+/* MD5_Init: Initialize the four MD5 chaining words in ctx and clear the bit count and buffer. */
+void func_L39_004DFB38(Md5InitView_004DFB38 *ctx) {
+    ctx->A = 0x67452301;
+    ctx->B = 0xEFCDAB89;
+    ctx->C = 0x98BADCFE;
+    ctx->D = 0x10325476;
+    ctx->Nl = 0;
+    ctx->Nh = 0;
+    ctx->num = 0;
+    func_11D534(ctx->data, 0, sizeof(ctx->data));
 }
 /* localdecomp:end func_L39_004DFB38 */
 
@@ -416,46 +441,47 @@ typedef struct {
     u32 count[2];
     u8 buf[64];
     s32 len;
-} S_004DFB88;
+} Md5UpdateView_004DFB88;
 typedef struct { u8 b[64]; } __attribute__((packed)) S_004DFB88_blk;
 extern void func_L39_004DFD50();
 extern void *func_0011D380(void *, const void *, unsigned int);
-void func_L39_004DFB88(S_004DFB88 *c, u8 *data, u64 len) {
-    u8 *buf = c->buf;
-    u64 old;
-    u64 new;
-    s32 n;
+/* md5_update: Count len bytes of data and process full MD5 blocks, saving any remainder in ctx. */
+void func_L39_004DFB88(Md5UpdateView_004DFB88 *ctx, u8 *data, u64 len) {
+    u8 *buf = ctx->buf;
+    u64 old_low;
+    u64 new_low;
+    s32 chunk;
 
     if (len == 0)
         return;
-    old = c->count[0];
-    new = (old + (len << 3)) & 0xFFFFFFFF;
-    if (new < old)
-        c->count[1]++;
-    c->count[1] += len >> 29;
-    c->count[0] = new;
-    if (c->len != 0) {
-                if (c->len + len < 64) {
-            n = len;
-            func_0011D380(buf + c->len, data, n);
-            c->len += n;
+    old_low = ctx->count[0];
+    new_low = (old_low + (len << 3)) & 0xFFFFFFFF;
+    if (new_low < old_low)
+        ctx->count[1]++;
+    ctx->count[1] += len >> 29;
+    ctx->count[0] = new_low;
+    if (ctx->len != 0) {
+                if (ctx->len + len < 64) {
+            chunk = len;
+            func_0011D380(buf + ctx->len, data, chunk);
+            ctx->len += chunk;
             return;
         }
-        n = 64;
-        n -= c->len;
-        func_0011D380(buf + c->len, data, n);
-        func_L39_004DFD50(c, buf);
-        len -= n;
-        data += n;
-        c->len = 0;
+        chunk = 64;
+        chunk -= ctx->len;
+        func_0011D380(buf + ctx->len, data, chunk);
+        func_L39_004DFD50(ctx, buf);
+        len -= chunk;
+        data += chunk;
+        ctx->len = 0;
     }
     while (len >= 64) {
         len -= 64;
         *(S_004DFB88_blk *)buf = *(S_004DFB88_blk *)data;
-        func_L39_004DFD50(c, buf);
+        func_L39_004DFD50(ctx, buf);
         data += 64;
     }
-    c->len = len;
+    ctx->len = len;
     if (len != 0)
         func_0011D380(buf, data, len);
 }
@@ -468,90 +494,92 @@ extern int D_L39_00476478[];
 
 /* Hash one 64-byte block into the four-word state, byte-swapping it first on a big-endian host. */
 
+/* md5_transform: Mix a 64-byte block into the four chaining words in state, converting byte
+ * order if needed. */
 void func_L39_004DFD50(unsigned int *state, unsigned int *block)
 {
     unsigned int a, b, c, d;
-    long t;
-    int i, s, inc;
-    unsigned int *p;
-    unsigned long v;
+    long mixed;
+    int i, rotation, stride;
+    unsigned int *word;
+    unsigned long swapped;
 
-    s = 0;
-    inc = 0;
+    rotation = 0;
+    stride = 0;
     a = state[0];
     b = state[1];
     c = state[2];
     d = state[3];
     if (D_L39_00476478[0] != *(unsigned char *)D_L39_00476478) {
-        p = block;
+        word = block;
         for (i = 0; i < 16; i++) {
-            v = *p;
-            v = ((v & 0xFF00FF00) >> 8) | ((v & 0x00FF00FF) << 8);
-            *p++ = (v << 16) | ((v & 0xFFFFFFFF) >> 16);
+            swapped = *word;
+            swapped = ((swapped & 0xFF00FF00) >> 8) | ((swapped & 0x00FF00FF) << 8);
+            *word++ = (swapped << 16) | ((swapped & 0xFFFFFFFF) >> 16);
         }
     }
     for (i = 0; i < 16; i++) {
         if (!(i & 3))
-            s = 7;
+            rotation = 7;
         else
-            s += 5;
+            rotation += 5;
         a = a + D_L39_00476348[i] + (((c ^ d) & b) ^ d) + block[i];
-        a = (a << s) | (a >> (32 - s));
+        a = (a << rotation) | (a >> (32 - rotation));
         a += b;
-        t = a;
+        mixed = a;
         a = d;
         d = c;
         c = b;
-        b = t;
+        b = mixed;
     }
     for (i = 16; i < 32; i++) {
-        s += inc;
+        rotation += stride;
         if (!(i & 3)) {
-            s = 5;
-            inc = 4;
+            rotation = 5;
+            stride = 4;
         } else {
-            inc++;
+            stride++;
         }
         a = a + D_L39_00476348[i] + (((b ^ c) & d) ^ c) + block[D_L39_00476438[i]];
-        a = (a << s) | (a >> (32 - s));
+        a = (a << rotation) | (a >> (32 - rotation));
         a += b;
-        t = a;
+        mixed = a;
         a = d;
         d = c;
         c = b;
-        b = t;
+        b = mixed;
     }
     for (i = 32; i < 48; i++) {
-        s += 7;
+        rotation += 7;
         if (!(i & 3))
-            s = 4;
+            rotation = 4;
         else if (!(i & 1))
-            s -= 2;
+            rotation -= 2;
         a = a + D_L39_00476348[i] + (b ^ c ^ d) + block[D_L39_00476438[i]];
-        a = (a << s) | (a >> (32 - s));
+        a = (a << rotation) | (a >> (32 - rotation));
         a += b;
-        t = a;
+        mixed = a;
         a = d;
         d = c;
         c = b;
-        b = t;
+        b = mixed;
     }
     for (i = 48; i < 64; i++) {
-        s += inc;
+        rotation += stride;
         if (!(i & 3)) {
-            s = 6;
-            inc = 4;
+            rotation = 6;
+            stride = 4;
         } else {
-            inc++;
+            stride++;
         }
         a = a + D_L39_00476348[i] + ((~d | b) ^ c) + block[D_L39_00476438[i]];
-        a = (a << s) | (a >> (32 - s));
+        a = (a << rotation) | (a >> (32 - rotation));
         a += b;
-        t = a;
+        mixed = a;
         a = d;
         d = c;
         c = b;
-        b = t;
+        b = mixed;
     }
     a += state[0];
     b += state[1];
@@ -570,54 +598,57 @@ typedef struct {
     u32 count[2];
     u8 buf[64];
     s32 len;
-} S_004E00C8;
+} Md5FinalView_004E00C8;
 extern void func_0011D534(void *, s32, s32);
-void func_L39_004E00C8(u8 *out, S_004E00C8 *c) {
-    u8 *buf = c->buf;
-    s32 n = c->len;
-    u32 w;
+/* md5_final: Pad the last block of ctx, append the bit count and write the little-endian digest
+ * to out. */
+void func_L39_004E00C8(u8 *out, Md5FinalView_004E00C8 *ctx) {
+    u8 *buf = ctx->buf;
+    s32 used = ctx->len;
+    u32 word;
 
-    buf[n++] = 0x80;
-    if (c->len >= 0x38) {
-        while (n < 64)
-            buf[n++] = 0;
-        ((void (*)(S_004E00C8 *, u8 *))func_L39_004DFD50)(c, buf);
-        n = 0;
+    buf[used++] = 0x80;
+    /* The final eight bytes of the block hold the bit count. */
+    if (ctx->len >= 0x38) {
+        while (used < 64)
+            buf[used++] = 0;
+        ((void (*)(Md5FinalView_004E00C8 *, u8 *))func_L39_004DFD50)(ctx, buf);
+        used = 0;
     }
-    func_0011D534(buf + n, 0, 0x38 - n);
-    w = c->count[0];
-    buf[0x38] = w;
-    buf[0x39] = w >> 8;
-    buf[0x3A] = w >> 16;
-    buf[0x3B] = w >> 24;
-    w = c->count[1];
-    buf[0x3C] = w;
-    buf[0x3D] = w >> 8;
-    buf[0x3E] = w >> 16;
-    buf[0x3F] = w >> 24;
-    ((void (*)(S_004E00C8 *, u8 *))func_L39_004DFD50)(c, buf);
+    func_0011D534(buf + used, 0, 0x38 - used);
+    word = ctx->count[0];
+    buf[0x38] = word;
+    buf[0x39] = word >> 8;
+    buf[0x3A] = word >> 16;
+    buf[0x3B] = word >> 24;
+    word = ctx->count[1];
+    buf[0x3C] = word;
+    buf[0x3D] = word >> 8;
+    buf[0x3E] = word >> 16;
+    buf[0x3F] = word >> 24;
+    ((void (*)(Md5FinalView_004E00C8 *, u8 *))func_L39_004DFD50)(ctx, buf);
     buf = out;
-    w = c->state[0];
-    *buf++ = w;
-    *buf++ = w >> 8;
-    *buf++ = w >> 16;
-    *buf++ = w >> 24;
-    w = c->state[1];
-    *buf++ = w;
-    *buf++ = w >> 8;
-    *buf++ = w >> 16;
-    *buf++ = w >> 24;
-    w = c->state[2];
-    *buf++ = w;
-    *buf++ = w >> 8;
-    *buf++ = w >> 16;
-    *buf++ = w >> 24;
-    w = c->state[3];
-    *buf++ = w;
-    *buf++ = w >> 8;
-    *buf++ = w >> 16;
-    *buf++ = w >> 24;
-    c->len = 0;
+    word = ctx->state[0];
+    *buf++ = word;
+    *buf++ = word >> 8;
+    *buf++ = word >> 16;
+    *buf++ = word >> 24;
+    word = ctx->state[1];
+    *buf++ = word;
+    *buf++ = word >> 8;
+    *buf++ = word >> 16;
+    *buf++ = word >> 24;
+    word = ctx->state[2];
+    *buf++ = word;
+    *buf++ = word >> 8;
+    *buf++ = word >> 16;
+    *buf++ = word >> 24;
+    word = ctx->state[3];
+    *buf++ = word;
+    *buf++ = word >> 8;
+    *buf++ = word >> 16;
+    *buf++ = word >> 24;
+    ctx->len = 0;
 }
 /* localdecomp:end func_L39_004E00C8 */
 
@@ -628,6 +659,8 @@ extern void *func_L39_004BCA88(void *, void *);
 extern unsigned long func_L39_004E0340();
 extern s32 func_L39_004E02C8();
 
+/* OBJ_NAME_init: Create the object name hash table on demand. Return 1 if available or zero on
+ * failure. */
 s32 func_L39_004E0280(void) {
     if (D_L39_0046BDAC != 0)
         return 1;
@@ -651,18 +684,20 @@ typedef struct {
 extern void *D_L39_0046BDB4 __attribute__((section(".data")));
 extern s32 func_1205B0(const char *, const char *);
 
-s32 func_L39_004E02C8(ON_004E02C8 *a, ON_004E02C8 *b) {
-    s32 ret;
+/* obj_name_cmp: Compare left and right by type, then use the registered comparator or lexical
+ * order. Return the signed ordering. */
+s32 func_L39_004E02C8(ON_004E02C8 *left, ON_004E02C8 *right) {
+    s32 order;
 
-    ret = a->type - b->type;
-    if (ret == 0) {
-        if (D_L39_0046BDB4 != 0 && ((STK_004E02C8 *)D_L39_0046BDB4)->num > a->type) {
-            ret = ((STK_004E02C8 *)D_L39_0046BDB4)->data[a->type](a->name, b->name);
+    order = left->type - right->type;
+    if (order == 0) {
+        if (D_L39_0046BDB4 != 0 && ((STK_004E02C8 *)D_L39_0046BDB4)->num > left->type) {
+            order = ((STK_004E02C8 *)D_L39_0046BDB4)->data[left->type](left->name, right->name);
         } else {
-            ret = func_1205B0(a->name, b->name);
+            order = func_1205B0(left->name, right->name);
         }
     }
-    return ret;
+    return order;
 }
 /* localdecomp:end func_L39_004E02C8 */
 
@@ -681,16 +716,17 @@ typedef struct {
 extern void *D_L39_0046BDB8 __attribute__((section(".data")));
 extern unsigned long func_L39_004BD280(const char *);
 
-unsigned long func_L39_004E0340(ON_004E0340 *a) {
-    unsigned long ret;
+/* obj_name_hash: Return the registered or default name hash combined with the type of entry. */
+unsigned long func_L39_004E0340(ON_004E0340 *entry) {
+    unsigned long hash;
 
-    if (D_L39_0046BDB8 != 0 && ((STK_004E0340 *)D_L39_0046BDB8)->num > a->type) {
-        ret = ((STK_004E0340 *)D_L39_0046BDB8)->data[a->type](a->name);
+    if (D_L39_0046BDB8 != 0 && ((STK_004E0340 *)D_L39_0046BDB8)->num > entry->type) {
+        hash = ((STK_004E0340 *)D_L39_0046BDB8)->data[entry->type](entry->name);
     } else {
-        ret = func_L39_004BD280(a->name);
+        hash = func_L39_004BD280(entry->name);
     }
-    ret ^= a->type;
-    return ret;
+    hash ^= entry->type;
+    return hash;
 }
 /* localdecomp:end func_L39_004E0340 */
 
@@ -706,10 +742,12 @@ extern void *D_L39_0046BDAC __attribute__((section(".data")));
 extern s32 func_L39_004E0280(void);
 extern OBJ_NAME_004E03B8 *func_L39_004BCDE0(void *, OBJ_NAME_004E03B8 *);
 
+/* OBJ_NAME_get: Return data for name and type or null on failure. Resolve up to ten aliases
+ * unless type includes 0x8000. */
 const char *func_L39_004E03B8(const char *name, s32 type) {
-    OBJ_NAME_004E03B8 on, *ret;
-    s32 num = 0;
-    s32 alias;
+    OBJ_NAME_004E03B8 query, *entry;
+    s32 hops = 0;
+    s32 keep_alias;
 
     if (name == 0) {
         return 0;
@@ -717,22 +755,22 @@ const char *func_L39_004E03B8(const char *name, s32 type) {
     if (D_L39_0046BDAC == 0 && !func_L39_004E0280()) {
         return 0;
     }
-    alias = type & 0x8000;
+    keep_alias = type & 0x8000;
     type &= ~0x8000;
-    on.name = name;
-    on.type = type;
+    query.name = name;
+    query.type = type;
     for (;;) {
-        ret = func_L39_004BCDE0(D_L39_0046BDAC, &on);
-        if (ret == 0) {
+        entry = func_L39_004BCDE0(D_L39_0046BDAC, &query);
+        if (entry == 0) {
             return 0;
         }
-        if (ret->alias && !alias) {
-            if (++num > 10) {
+        if (entry->alias && !keep_alias) {
+            if (++hops > 10) {
                 return 0;
             }
-            on.name = ret->data;
+            query.name = entry->data;
         } else {
-            return ret->data;
+            return entry->data;
         }
     }
 }
@@ -753,8 +791,10 @@ extern void *func_L39_004BEED8(s32);
 extern void func_L39_004BEF28(void *);
 extern void *func_L39_004BCC38(void *, void *);
 
+/* OBJ_NAME_add: Add or replace name and data under type. Bit 0x8000 marks an alias. Return 1 on
+ * success or zero on failure. */
 s32 func_L39_004E0490(void *name, s32 type, void *data) {
-    OBJ_NAME_004E03B8 *onp, *ret;
+    OBJ_NAME_004E03B8 *entry, *previous;
     s32 alias;
 
     if (D_L39_0046BDAC == 0 && !func_L39_004E0280()) {
@@ -762,20 +802,20 @@ s32 func_L39_004E0490(void *name, s32 type, void *data) {
     }
     alias = type & 0x8000;
     type &= ~0x8000;
-    onp = func_L39_004BEED8(sizeof(OBJ_NAME_004E03B8));
-    if (onp == 0) {
+    entry = func_L39_004BEED8(sizeof(OBJ_NAME_004E03B8));
+    if (entry == 0) {
         return 0;
     }
-    onp->type = type;
-    onp->name = name;
-    onp->alias = alias;
-    onp->data = data;
-    ret = func_L39_004BCC38(D_L39_0046BDAC, onp);
-    if (ret != 0) {
-        if (D_L39_0046BDBC != 0 && ((STK_004E0490 *)D_L39_0046BDBC)->num > ret->type) {
-            ((STK_004E0490 *)D_L39_0046BDBC)->data[ret->type](ret->name, ret->type, ret->data);
+    entry->type = type;
+    entry->name = name;
+    entry->alias = alias;
+    entry->data = data;
+    previous = func_L39_004BCC38(D_L39_0046BDAC, entry);
+    if (previous != 0) {
+        if (D_L39_0046BDBC != 0 && ((STK_004E0490 *)D_L39_0046BDBC)->num > previous->type) {
+            ((STK_004E0490 *)D_L39_0046BDBC)->data[previous->type](previous->name, previous->type, previous->data);
         }
-        func_L39_004BEF28(ret);
+        func_L39_004BEF28(previous);
     } else {
         if (((LH_004E0490 *)D_L39_0046BDAC)->error) {
             return 0;
@@ -802,21 +842,23 @@ extern void *D_L39_0046BDBC __attribute__((section(".data")));
 extern ON_004E05B0 *func_L39_004BCD28(void *, void *);
 extern void func_L39_004BEF28(void *);
 
+/* OBJ_NAME_remove: Remove name of the given type, run its cleanup hook and return 1 if found or
+ * zero otherwise. */
 s32 func_L39_004E05B0(const char *name, s32 type) {
-    ON_004E05B0 on, *ret;
+    ON_004E05B0 query, *entry;
 
     if (D_L39_0046BDAC == 0) {
         return 0;
     }
     type &= ~0x8000;
-    on.name = name;
-    on.type = type;
-    ret = func_L39_004BCD28(D_L39_0046BDAC, &on);
-    if (ret != 0) {
+    query.name = name;
+    query.type = type;
+    entry = func_L39_004BCD28(D_L39_0046BDAC, &query);
+    if (entry != 0) {
         if (D_L39_0046BDBC != 0 && ((STK_004E05B0 *)D_L39_0046BDBC)->num > type) {
-            ((STK_004E05B0 *)D_L39_0046BDBC)->data[type](ret->name, ret->type, ret->data);
+            ((STK_004E05B0 *)D_L39_0046BDBC)->data[type](entry->name, entry->type, entry->data);
         }
-        func_L39_004BEF28(ret);
+        func_L39_004BEF28(entry);
         return 1;
     }
     return 0;
@@ -824,18 +866,20 @@ s32 func_L39_004E05B0(const char *name, s32 type) {
 /* localdecomp:end func_L39_004E05B0 */
 
 /* localdecomp:start func_L39_004E0668 */
-typedef struct S_004E0668 {
+typedef struct ObjNameCleanupEntryView_004E0668 {
     s32 type;
-    s32 f4;
+    s32 alias;
     const char *name;
-} S_004E0668;
+} ObjNameCleanupEntryView_004E0668;
 extern s32 D_L39_00453B3C __attribute__((section(".data")));
 extern s32 func_L39_004E05B0(const char *, s32);
 
-void func_L39_004E0668(void *arg) {
-    S_004E0668 *a = arg;
-    if (D_L39_00453B3C < 0 || D_L39_00453B3C == a->type) {
-        func_L39_004E05B0(a->name, a->type);
+/* obj_name_cleanup_entry: Remove the supplied name record if its type matches the cleanup
+ * filter. */
+void func_L39_004E0668(void *record) {
+    ObjNameCleanupEntryView_004E0668 *entry = record;
+    if (D_L39_00453B3C < 0 || D_L39_00453B3C == entry->type) {
+        func_L39_004E05B0(entry->name, entry->type);
     }
 }
 /* localdecomp:end func_L39_004E0668 */
@@ -855,14 +899,16 @@ extern void func_L39_004BCE38(void *, void (*)(void *, void *));
 extern void func_L39_004BCBB0(void *);
 extern void func_L39_004CC538(void *);
 
+/* OBJ_NAME_cleanup: Remove names of type while hash shrinking is disabled. A negative type
+ * releases the entire registry. */
 void func_L39_004E0698(s32 type) {
-    u64 down_load;
+    u64 saved_threshold;
 
     if (D_L39_0046BDAC == 0) {
         return;
     }
     D_L39_00453B3C = type;
-    down_load = ((LH_004E0698 *)D_L39_0046BDAC)->down_load;
+    saved_threshold = ((LH_004E0698 *)D_L39_0046BDAC)->down_load;
     ((LH_004E0698 *)D_L39_0046BDAC)->down_load = 0;
     func_L39_004BCE38(D_L39_0046BDAC, (void (*)(void *, void *))func_L39_004E0668);
     if (type < 0) {
@@ -875,7 +921,7 @@ void func_L39_004E0698(s32 type) {
         D_L39_0046BDB4 = 0;
         D_L39_0046BDBC = 0;
     } else {
-        ((LH_004E0698 *)D_L39_0046BDAC)->down_load = down_load;
+        ((LH_004E0698 *)D_L39_0046BDAC)->down_load = saved_threshold;
     }
 }
 /* localdecomp:end func_L39_004E0698 */
@@ -889,43 +935,45 @@ typedef struct {
     s32 length;
     u8 *data;
     s32 flags;
-} O_004E0748;
+} Asn1Object_004E0748;
 
 typedef struct {
     s32 type;
-    O_004E0748 *obj;
-} A_004E0748;
+    Asn1Object_004E0748 *obj;
+} ObjectIndex_004E0748;
 
 extern unsigned long func_L39_004BD280(const char *);
 
-unsigned long func_L39_004E0748(void *pa) {
-    A_004E0748 *ca = pa;
-    O_004E0748 *a;
+/* add_hash: Hash the object in record by its selected key and return the hash with the key type
+ * in the top two bits. */
+unsigned long func_L39_004E0748(void *record) {
+    ObjectIndex_004E0748 *entry = record;
+    Asn1Object_004E0748 *object;
     s32 i;
-    unsigned long ret = 0;
-    u8 *p;
+    unsigned long hash = 0;
+    u8 *bytes;
 
-    a = ca->obj;
-    switch (ca->type) {
+    object = entry->obj;
+    switch (entry->type) {
     case 0:
-        ret = a->length << 20;
-        p = a->data;
-        for (i = 0; i < a->length; i++)
-            ret ^= p[i] << ((i * 3) % 24);
+        hash = object->length << 20;
+        bytes = object->data;
+        for (i = 0; i < object->length; i++)
+            hash ^= bytes[i] << ((i * 3) % 24);
         break;
     case 1:
-        ret = func_L39_004BD280(a->sn);
+        hash = func_L39_004BD280(object->sn);
         break;
     case 2:
-        ret = func_L39_004BD280(a->ln);
+        hash = func_L39_004BD280(object->ln);
         break;
     case 3:
-        ret = a->nid;
+        hash = object->nid;
         break;
     }
-    ret &= 0x3fffffff;
-    ret |= ca->type << 30;
-    return ret;
+    hash &= 0x3fffffff;
+    hash |= entry->type << 30;
+    return hash;
 }
 /* localdecomp:end func_L39_004E0748 */
 
@@ -938,49 +986,51 @@ typedef struct {
     s32 length;
     u8 *data;
     s32 flags;
-} O_004E0840;
+} Asn1Object_004E0840;
 
 typedef struct {
     s32 type;
-    O_004E0840 *obj;
-} A_004E0840;
+    Asn1Object_004E0840 *obj;
+} ObjectIndex_004E0840;
 
 extern s32 func_11D2EC(void *, void *, s32);
 extern s32 func_1205B0(const char *, const char *);
 
-s32 func_L39_004E0840(void *pa, void *pb) {
-    A_004E0840 *ca = pa;
-    A_004E0840 *cb = pb;
-    O_004E0840 *a, *b;
-    s32 i;
+/* add_cmp: Return the ordering of left and right by key type and then by encoding, short name,
+ * long name or numeric ID. */
+s32 func_L39_004E0840(void *left, void *right) {
+    ObjectIndex_004E0840 *first = left;
+    ObjectIndex_004E0840 *second = right;
+    Asn1Object_004E0840 *lhs, *rhs;
+    s32 order;
 
-    i = ca->type - cb->type;
-    if (i)
-        return i;
-    a = ca->obj;
-    b = cb->obj;
-    switch (ca->type) {
+    order = first->type - second->type;
+    if (order)
+        return order;
+    lhs = first->obj;
+    rhs = second->obj;
+    switch (first->type) {
     case 0:
-        i = a->length - b->length;
-        if (i)
-            return i;
-        return func_11D2EC(a->data, b->data, a->length);
+        order = lhs->length - rhs->length;
+        if (order)
+            return order;
+        return func_11D2EC(lhs->data, rhs->data, lhs->length);
     case 1:
-        if (a->sn == 0)
+        if (lhs->sn == 0)
             return -1;
-        else if (b->sn == 0)
+        else if (rhs->sn == 0)
             return 1;
         else
-            return func_1205B0(a->sn, b->sn);
+            return func_1205B0(lhs->sn, rhs->sn);
     case 2:
-        if (a->ln == 0)
+        if (lhs->ln == 0)
             return -1;
-        else if (b->ln == 0)
+        else if (rhs->ln == 0)
             return 1;
         else
-            return func_1205B0(a->ln, b->ln);
+            return func_1205B0(lhs->ln, rhs->ln);
     case 3:
-        return a->nid - b->nid;
+        return lhs->nid - rhs->nid;
     }
     return 1;
 }
@@ -993,6 +1043,7 @@ extern void *func_L39_004BCA88(void *, void *);
 extern unsigned long func_L39_004E0748(void *);
 extern s32 func_L39_004E0840(void *, void *);
 
+/* init_added: Allocate the extra object table if absent and return 1 if it is available. */
 s32 func_L39_004E0920(void) {
     if (D_L39_0046D288 != 0) {
         return 1;
@@ -1005,42 +1056,47 @@ s32 func_L39_004E0920(void) {
 /* localdecomp:start func_L39_004E0968 */
 typedef struct {
     u8 pad0[0x8];
-    s32 f8;
+    s32 count;
     u8 padC[0x8];
-    s32 f14;
-} S_004E0968_inner;
+    s32 flags;
+} AddedObject_004E0968;
 
 typedef struct {
-    s32 f0;
-    S_004E0968_inner *f4;
-} S_004E0968;
+    s32 type;
+    AddedObject_004E0968 *object;
+} ObjectIndex_004E0968;
 
-void func_L39_004E0968(S_004E0968 *arg0) {
-    arg0->f4->f8 = 0;
-    arg0->f4->f14 |= 0xD;
+/* obj_reset_added_references: Reset the added object's count and mark its allocations for
+ * cleanup before counting aliases. */
+void func_L39_004E0968(ObjectIndex_004E0968 *entry) {
+    entry->object->count = 0;
+    entry->object->flags |= 0xD;
 }
 /* localdecomp:end func_L39_004E0968 */
 
 /* localdecomp:start func_L39_004E0988 */
-typedef struct S2_004E0988 { u8 pad[8]; s32 count; } S2_004E0988;
-typedef struct S_004E0988 { s32 f0; S2_004E0988 *p; } S_004E0988;
-void func_L39_004E0988(S_004E0988 *a) {
-    a->p->count++;
+typedef struct AddedObject_004E0988 { u8 pad[8]; s32 count; } AddedObject_004E0988;
+typedef struct ObjectIndex_004E0988 { s32 type; AddedObject_004E0988 *object; } ObjectIndex_004E0988;
+/* obj_count_added_reference: Count one index entry referring to this added object. */
+void func_L39_004E0988(ObjectIndex_004E0988 *entry) {
+    entry->object->count++;
 }
 /* localdecomp:end func_L39_004E0988 */
 
 /* localdecomp:start func_L39_004E09A0 */
-typedef struct S2_004E09A0 { u8 pad[8]; s32 count; } S2_004E09A0;
-typedef struct S_004E09A0 { s32 f0; S2_004E09A0 *p; } S_004E09A0;
+typedef struct AddedObject_004E09A0 { u8 pad[8]; s32 count; } AddedObject_004E09A0;
+typedef struct ObjectIndex_004E09A0 { s32 type; AddedObject_004E09A0 *object; } ObjectIndex_004E09A0;
 extern void func_L39_004F9A88(void *);
 extern void func_L39_004BEF28(void *);
 
-void func_L39_004E09A0(void *arg) {
-    S_004E09A0 *a = arg;
-    if (--a->p->count == 0) {
-        func_L39_004F9A88(a->p);
+/* obj_release_added_entry: Release the object at its last index reference, then free the index
+ * record. */
+void func_L39_004E09A0(void *record) {
+    ObjectIndex_004E09A0 *entry = record;
+    if (--entry->object->count == 0) {
+        func_L39_004F9A88(entry->object);
     }
-    func_L39_004BEF28(a);
+    func_L39_004BEF28(entry);
 }
 /* localdecomp:end func_L39_004E09A0 */
 
@@ -1052,10 +1108,12 @@ typedef struct {
 extern void *D_L39_0046D288 __attribute__((section(".data")));
 extern void func_L39_004BCE38(void *, void (*)(void *, void *));
 extern void func_L39_004BCBB0(void *);
-extern void func_L39_004E0968(S_004E0968 *);
-extern void func_L39_004E0988(S_004E0988 *);
+extern void func_L39_004E0968(ObjectIndex_004E0968 *);
+extern void func_L39_004E0988(ObjectIndex_004E0988 *);
 extern void func_L39_004E09A0(void *);
 
+/* obj_cleanup: Count references across indices, release every dynamic object once and discard
+ * the table. */
 void func_L39_004E09E0(void) {
     if (D_L39_0046D288 == 0) {
         return;
@@ -1072,51 +1130,53 @@ void func_L39_004E09E0(void) {
 LINKER_REMNANT("asm/levels", func_L39_004E0A48);
 
 /* localdecomp:start func_L39_004E0A58 */
-typedef struct S_004E0A58_E {
+typedef struct BuiltinObject_004E0A58 {
     u8 pad0[8];
-    s32 f8;
+    s32 nid;
     u8 pad1[0xC];
-} S_004E0A58_E;
+} BuiltinObject_004E0A58;
 
-typedef struct S_004E0A58_Q {
-    s32 f0;
-    void *f4;
+typedef struct ObjectQuery_004E0A58 {
+    s32 type;
+    void *object;
     u8 pad8[8];
-    u8 f10[8];
-    u32 f18;
+    u8 storage[8];
+    u32 object_nid;
     u8 pad1C[0x14];
-} S_004E0A58_Q;
+} ObjectQuery_004E0A58;
 
-typedef struct S_004E0A58_R {
-    s32 f0;
-    void *f4;
-} S_004E0A58_R;
+typedef struct ObjectIndex_004E0A58 {
+    s32 type;
+    void *object;
+} ObjectIndex_004E0A58;
 
-extern S_004E0A58_E D_L39_0046C040_004E0A58[];
+extern BuiltinObject_004E0A58 D_L39_0046C040_004E0A58[];
 extern s32 D_L39_0046D288_004E0A58[];
-extern S_004E0A58_R *func_L39_004BCDE0_004E0A58(s32, void *);
+extern ObjectIndex_004E0A58 *func_L39_004BCDE0_004E0A58(s32, void *);
 extern void func_L39_004BC6C8_004E0A58(s32, s32, s32, s32, s32);
 
-void *func_L39_004E0A58(u32 arg0) {
-    S_004E0A58_Q q;
-    S_004E0A58_R *r;
+/* obj_nid2obj: Return the built-in or added ASN.1 object with numeric ID nid, or null if
+ * unknown. */
+void *func_L39_004E0A58(u32 nid) {
+    ObjectQuery_004E0A58 query;
+    ObjectIndex_004E0A58 *entry;
 
-    if (arg0 < 0x8C) {
-        if (arg0 != 0 && D_L39_0046C040_004E0A58[arg0].f8 == 0) {
+    if (nid < 0x8C) {
+        if (nid != 0 && D_L39_0046C040_004E0A58[nid].nid == 0) {
             func_L39_004BC6C8_004E0A58(8, 0x67, 0x65, 0, 0);
             return 0;
         }
-        return &D_L39_0046C040_004E0A58[arg0];
+        return &D_L39_0046C040_004E0A58[nid];
     }
     if (D_L39_0046D288_004E0A58[0] == 0) {
         return 0;
     }
-    q.f0 = 3;
-    q.f4 = q.f10;
-    q.f18 = arg0;
-    r = func_L39_004BCDE0_004E0A58(D_L39_0046D288_004E0A58[0], &q);
-    if (r != 0) {
-        return r->f4;
+    query.type = 3;
+    query.object = query.storage;
+    query.object_nid = nid;
+    entry = func_L39_004BCDE0_004E0A58(D_L39_0046D288_004E0A58[0], &query);
+    if (entry != 0) {
+        return entry->object;
     }
     func_L39_004BC6C8_004E0A58(8, 0x67, 0x65, 0, 0);
     return 0;
@@ -1131,37 +1191,38 @@ typedef struct {
     s32 length;
     u8 *data;
     s32 flags;
-} O_004E0B10;
+} Asn1Object_004E0B10;
 
 typedef struct {
     s32 type;
-    O_004E0B10 *obj;
-} A_004E0B10;
+    Asn1Object_004E0B10 *obj;
+} ObjectIndex_004E0B10;
 
-extern O_004E0B10 D_L39_0046C040[];
+extern Asn1Object_004E0B10 D_L39_0046C040[];
 extern void *D_L39_0046D288 __attribute__((section(".data")));
 extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
-const char *func_L39_004E0B10(int n) {
-    A_004E0B10 ad;
-    O_004E0B10 ob;
-    A_004E0B10 *adp;
+/* obj_nid2sn: Return the short name for built-in or added object number nid, or null. */
+const char *func_L39_004E0B10(int nid) {
+    ObjectIndex_004E0B10 query;
+    Asn1Object_004E0B10 object;
+    ObjectIndex_004E0B10 *entry;
 
-    if (n >= 0 && n < 140) {
-        if (n != 0 && D_L39_0046C040[n].nid == 0) {
+    if (nid >= 0 && nid < 140) {
+        if (nid != 0 && D_L39_0046C040[nid].nid == 0) {
             func_L39_004BC6C8(8, 0x68, 0x65, 0, 0);
             return 0;
         }
-        return D_L39_0046C040[n].sn;
+        return D_L39_0046C040[nid].sn;
     }
     if (D_L39_0046D288 == 0)
         return 0;
-    ad.type = 3;
-    ad.obj = &ob;
-    ob.nid = n;
-    adp = ((A_004E0B10 *(*)(void *, A_004E0B10 *))func_L39_004BCDE0)(D_L39_0046D288, &ad);
-    if (adp != 0)
-        return adp->obj->sn;
+    query.type = 3;
+    query.obj = &object;
+    object.nid = nid;
+    entry = ((ObjectIndex_004E0B10 *(*)(void *, ObjectIndex_004E0B10 *))func_L39_004BCDE0)(D_L39_0046D288, &query);
+    if (entry != 0)
+        return entry->obj->sn;
     func_L39_004BC6C8(8, 0x68, 0x65, 0, 0);
     return 0;
 }
@@ -1175,37 +1236,38 @@ typedef struct {
     s32 length;
     u8 *data;
     s32 flags;
-} O_004E0BC8;
+} Asn1Object_004E0BC8;
 
 typedef struct {
     s32 type;
-    O_004E0BC8 *obj;
-} A_004E0BC8;
+    Asn1Object_004E0BC8 *obj;
+} ObjectIndex_004E0BC8;
 
-extern O_004E0BC8 D_L39_0046C040_004E0BC8[];
+extern Asn1Object_004E0BC8 D_L39_0046C040_004E0BC8[];
 extern void *D_L39_0046D288 __attribute__((section(".data")));
 extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
-const char *func_L39_004E0BC8(int n) {
-    A_004E0BC8 ad;
-    O_004E0BC8 ob;
-    A_004E0BC8 *adp;
+/* obj_nid2ln: Return the long name for built-in or added object number nid, or null. */
+const char *func_L39_004E0BC8(int nid) {
+    ObjectIndex_004E0BC8 query;
+    Asn1Object_004E0BC8 object;
+    ObjectIndex_004E0BC8 *entry;
 
-    if (n >= 0 && n < 140) {
-        if (n != 0 && D_L39_0046C040_004E0BC8[n].nid == 0) {
+    if (nid >= 0 && nid < 140) {
+        if (nid != 0 && D_L39_0046C040_004E0BC8[nid].nid == 0) {
             func_L39_004BC6C8(8, 0x66, 0x65, 0, 0);
             return 0;
         }
-        return D_L39_0046C040_004E0BC8[n].ln;
+        return D_L39_0046C040_004E0BC8[nid].ln;
     }
     if (D_L39_0046D288 == 0)
         return 0;
-    ad.type = 3;
-    ad.obj = &ob;
-    ob.nid = n;
-    adp = ((A_004E0BC8 *(*)(void *, A_004E0BC8 *))func_L39_004BCDE0)(D_L39_0046D288, &ad);
-    if (adp != 0)
-        return adp->obj->ln;
+    query.type = 3;
+    query.obj = &object;
+    object.nid = nid;
+    entry = ((ObjectIndex_004E0BC8 *(*)(void *, ObjectIndex_004E0BC8 *))func_L39_004BCDE0)(D_L39_0046D288, &query);
+    if (entry != 0)
+        return entry->obj->ln;
     func_L39_004BC6C8(8, 0x66, 0x65, 0, 0);
     return 0;
 }
@@ -1220,36 +1282,38 @@ typedef struct {
     s32 length;
     u8 *data;
     s32 flags;
-} O_004E0C88;
+} Asn1Object_004E0C88;
 
 typedef struct {
     s32 type;
-    O_004E0C88 *obj;
-} A_004E0C88;
+    Asn1Object_004E0C88 *obj;
+} ObjectIndex_004E0C88;
 
-extern O_004E0C88 *D_L39_0046D0F0[];
+extern Asn1Object_004E0C88 *D_L39_0046D0F0[];
 extern s32 func_L39_004E0D20(void *, void *);
 extern void *func_L39_004E0D60(void *, void *, s32, s32, s32 (*)(void *, void *));
 
-s32 func_L39_004E0C88(O_004E0C88 *a) {
-    O_004E0C88 **op;
-    A_004E0C88 ad, *adp;
+/* OBJ_obj2nid: Return the numeric ID of object, searching dynamic and built-in encodings if
+ * necessary. Return zero if unknown. */
+s32 func_L39_004E0C88(Asn1Object_004E0C88 *object) {
+    Asn1Object_004E0C88 **match;
+    ObjectIndex_004E0C88 query, *entry;
 
-    if (a == 0)
+    if (object == 0)
         return 0;
-    if (a->nid != 0)
-        return a->nid;
+    if (object->nid != 0)
+        return object->nid;
     if (D_L39_0046D288 != 0) {
-        ad.type = 0;
-        ad.obj = a;
-        adp = ((A_004E0C88 *(*)(void *, A_004E0C88 *))func_L39_004BCDE0)(D_L39_0046D288, &ad);
-        if (adp != 0)
-            return adp->obj->nid;
+        query.type = 0;
+        query.obj = object;
+        entry = ((ObjectIndex_004E0C88 *(*)(void *, ObjectIndex_004E0C88 *))func_L39_004BCDE0)(D_L39_0046D288, &query);
+        if (entry != 0)
+            return entry->obj->nid;
     }
-    op = func_L39_004E0D60(&a, D_L39_0046D0F0, 0x65, 4, func_L39_004E0D20);
-    if (op == 0)
+    match = func_L39_004E0D60(&object, D_L39_0046D0F0, 0x65, 4, func_L39_004E0D20);
+    if (match == 0)
         return 0;
-    return (*op)->nid;
+    return (*match)->nid;
 }
 /* localdecomp:end func_L39_004E0C88 */
 
@@ -1264,43 +1328,47 @@ typedef struct {
     s32 length;
     u8 *data;
     s32 flags;
-} O_004E0D20;
+} Asn1Object_004E0D20;
 extern s32 func_11D2EC(void *, void *, s32);
 
-s32 func_L39_004E0D20(void *ap, void *bp) {
-    O_004E0D20 *a = *(O_004E0D20 **)ap;
-    O_004E0D20 *b = *(O_004E0D20 **)bp;
-    s32 j;
+/* obj_cmp: Compare two object pointer slots by encoded length and then bytes. Return the signed
+ * ordering. */
+s32 func_L39_004E0D20(void *left, void *right) {
+    Asn1Object_004E0D20 *lhs = *(Asn1Object_004E0D20 **)left;
+    Asn1Object_004E0D20 *rhs = *(Asn1Object_004E0D20 **)right;
+    s32 order;
 
-    j = a->length - b->length;
-    if (j) {
-        return j;
+    order = lhs->length - rhs->length;
+    if (order) {
+        return order;
     }
-    return func_11D2EC(a->data, b->data, a->length);
+    return func_11D2EC(lhs->data, rhs->data, lhs->length);
 }
 /* localdecomp:end func_L39_004E0D20 */
 
 /* localdecomp:start func_L39_004E0D60 */
+/* obj_bsearch: Search num sorted entries of size bytes at base with cmp. Return the matching
+ * address for key or null. */
 void *func_L39_004E0D60(void *key, void *base, s32 num, s32 size, s32 (*cmp)(void *, void *))
 {
-    s32 l, h, i, c;
-    char *p;
+    s32 low, high, mid, order;
+    char *entry;
 
     if (num == 0) {
         return 0;
     }
-    l = 0;
-    h = num;
-    while (l < h) {
-        i = (l + h) / 2;
-        p = &((char *)base)[i * size];
-        c = (*cmp)(key, p);
-        if (c < 0) {
-            h = i;
-        } else if (c > 0) {
-            l = i + 1;
+    low = 0;
+    high = num;
+    while (low < high) {
+        mid = (low + high) / 2;
+        entry = &((char *)base)[mid * size];
+        order = (*cmp)(key, entry);
+        if (order < 0) {
+            high = mid;
+        } else if (order > 0) {
+            low = mid + 1;
         } else {
-            return p;
+            return entry;
         }
     }
     return 0;
@@ -1313,9 +1381,10 @@ LINKER_REMNANT("asm/levels", func_L39_004E0E38);
 /* OpenSSL obj_dat.c's sn_cmp: qsort comparator of two ASN1_OBJECT pointers by short name */
 extern s32 func_1205B0(const char *, const char *);
 
-s32 func_L39_004E0E48(const void *a, const void *b) {
-    O_004E0BC8 *const *ap = (O_004E0BC8 *const *)a;
-    O_004E0BC8 *const *bp = (O_004E0BC8 *const *)b;
+/* sn_cmp: Return the lexical order of the short names in two object pointer slots. */
+s32 func_L39_004E0E48(const void *left, const void *right) {
+    Asn1Object_004E0BC8 *const *ap = (Asn1Object_004E0BC8 *const *)left;
+    Asn1Object_004E0BC8 *const *bp = (Asn1Object_004E0BC8 *const *)right;
 
     return func_1205B0((*ap)->sn, (*bp)->sn);
 }
@@ -1325,27 +1394,30 @@ s32 func_L39_004E0E48(const void *a, const void *b) {
 /* OpenSSL obj_dat.c's ln_cmp: qsort comparator of two ASN1_OBJECT pointers by long name */
 extern s32 func_1205B0(const char *, const char *);
 
-s32 func_L39_004E0E70(const void *a, const void *b) {
-    O_004E0BC8 *const *ap = (O_004E0BC8 *const *)a;
-    O_004E0BC8 *const *bp = (O_004E0BC8 *const *)b;
+/* ln_cmp: Return the lexical order of the long names in two object pointer slots. */
+s32 func_L39_004E0E70(const void *left, const void *right) {
+    Asn1Object_004E0BC8 *const *ap = (Asn1Object_004E0BC8 *const *)left;
+    Asn1Object_004E0BC8 *const *bp = (Asn1Object_004E0BC8 *const *)right;
 
     return func_1205B0((*ap)->ln, (*bp)->ln);
 }
 /* localdecomp:end func_L39_004E0E70 */
 
 /* localdecomp:start func_L39_004E0E98 */
-typedef struct S_004E0E98 {
+typedef struct ObjCmpEncodingView_004E0E98 {
     char _p0[0xC];
     s32 len;
     void *data;
-} S_004E0E98;
+} ObjCmpEncodingView_004E0E98;
 extern s32 func_0011D2EC(void *, void *, s32);
 
-s32 func_L39_004E0E98(S_004E0E98 *a, S_004E0E98 *b) {
-    s32 d = a->len - b->len;
-    if (d != 0) {
-        return d;
+/* obj_cmp_encoding: Return the signed ordering of two encoded object identifiers by length and
+ * then content. */
+s32 func_L39_004E0E98(ObjCmpEncodingView_004E0E98 *left, ObjCmpEncodingView_004E0E98 *right) {
+    s32 order = left->len - right->len;
+    if (order != 0) {
+        return order;
     }
-    return func_0011D2EC(a->data, b->data, a->len);
+    return func_0011D2EC(left->data, right->data, left->len);
 }
 /* localdecomp:end func_L39_004E0E98 */

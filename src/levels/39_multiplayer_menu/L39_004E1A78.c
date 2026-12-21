@@ -12,11 +12,13 @@ extern s32 func_L01_004CC758(void *);
 extern s32 func_L39_004E1CB8(char **, char *, s32);
 extern s32 func_L39_004DE650(void *, void *, s32, char *);
 
+/* pem_get_cipher_info: Parse the PEM encryption header into cipher, including the hex IV. Return
+ * 1 for a valid or absent header or zero on error. */
 s32 func_L39_004E1A78(char *header, void *cipher) {
     char iv[32];
-    void *enc;
-    char *p;
-    char c;
+    void *method;
+    char *name;
+    char delimiter;
 
     func_L39_004DE868(cipher);
     if (header == 0 || *header == 0 || *header == '\n') {
@@ -46,21 +48,21 @@ s32 func_L39_004E1A78(char *header, void *cipher) {
         return 0;
     }
     header += 10;
-    p = header;
+    name = header;
     for (;;) {
-        c = *header;
-        if (!((c >= 'A' && c <= 'Z') || c == '-' || (c >= '0' && c <= '9'))) break;
+        delimiter = *header;
+        if (!((delimiter >= 'A' && delimiter <= 'Z') || delimiter == '-' || (delimiter >= '0' && delimiter <= '9'))) break;
         header++;
     }
     *header = 0;
-    enc = func_L39_004DEB50(p);
-    *header = c;
+    method = func_L39_004DEB50(name);
+    *header = delimiter;
     header++;
-    if (enc == 0) {
+    if (method == 0) {
         func_L39_004BC6C8(9, 0x76, 0x72, 0, 0);
         return 0;
     }
-    if (!func_L39_004E1CB8(&header, iv, func_L01_004CC758(enc))) return 0;
-    return func_L39_004DE650(cipher, enc, 0, iv);
+    if (!func_L39_004E1CB8(&header, iv, func_L01_004CC758(method))) return 0;
+    return func_L39_004DE650(cipher, method, 0, iv);
 }
 /* localdecomp:end func_L39_004E1A78 */

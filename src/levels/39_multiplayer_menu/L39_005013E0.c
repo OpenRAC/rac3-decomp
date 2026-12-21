@@ -51,6 +51,9 @@ extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 extern void func_L39_004DDA88(DSA_005013E0 *);
 
 /* OpenSSL's d2i_DSAparams */
+/* d2i_DSAparams: Decodes DER DSA parameters: a SEQUENCE of the three INTEGERs p, q and g, into a DSA object.
+ * Parameters: a is an optional in/out object, pp the in/out read pointer, length the bytes available.
+ * Returns the DSA object, or 0 on error. */
 DSA_005013E0 *func_L39_005013E0(DSA_005013E0 **a, u8 **pp, s64 length) {
     s32 i = 4;
     ASN1_STRING_005013E0 *bs = 0;
@@ -128,45 +131,48 @@ extern s32 func_L39_00505AE8(s32, s32, s32);
 extern s32 func_L39_005017A0(s32, s32, s32);
 extern void func_L39_004E1200(S_00501658 *);
 
-S_00501658 *func_L39_00501658(s32 arg0, S_00501658 **arg1, s32 arg2, s32 arg3) {
-    S_00501658 *p;
-    s32 r;
+/* d2i_PublicKey: Decodes a DER public key of the given type into an EVP_PKEY: RSA (type 6) through d2i_RSAPublicKey, DSA (type 0x74) through d2i_DSAPublicKey; other types fail.
+ * Parameters: arg0 the key type, arg1 an optional in/out key, arg2 the in/out read pointer, arg3 the bytes available.
+ * Returns the key, or 0 on error (reasons 0x8F unknown type, 0x80D decode failed). */
+S_00501658 *func_L39_00501658(s32 type, S_00501658 **out_key, s32 pp, s32 length) {
+    S_00501658 *pkey;
+    s32 key_data;
 
-    if (arg1 != 0 && *arg1 != 0) {
-        p = *arg1;
+    if (out_key != 0 && *out_key != 0) {
+        pkey = *out_key;
     } else {
-        p = func_L39_004E10B0();
-        if (p == 0) {
+        pkey = func_L39_004E10B0();
+        if (pkey == 0) {
             func_L39_004BC6C8(0xD, 0x9C, 0x806, 0, 0);
             return 0;
         }
     }
-    p->f4 = arg0;
-    p->f0 = func_L39_004E1160(arg0);
-    switch (p->f0) {
+    pkey->f4 = type;
+    pkey->f0 = func_L39_004E1160(type);
+    switch (pkey->f0) {
     case 6:
-        r = func_L39_00505AE8(0, arg2, arg3);
-        p->fC = r;
+        key_data = func_L39_00505AE8(0, pp, length);
+        pkey->fC = key_data;
         break;
     case 0x74:
-        r = func_L39_005017A0(0, arg2, arg3);
-        p->fC = r;
+        key_data = func_L39_005017A0(0, pp, length);
+        pkey->fC = key_data;
         break;
     default:
         func_L39_004BC6C8(0xD, 0x9C, 0x8F, 0, 0);
         goto fail;
     }
-    if (r == 0) {
+    if (key_data == 0) {
         func_L39_004BC6C8(0xD, 0x9C, 0x80D, 0, 0);
         goto fail;
     }
-    if (arg1 != 0) {
-        *arg1 = p;
+    if (out_key != 0) {
+        *out_key = pkey;
     }
-    return p;
+    return pkey;
 fail:
-    if (arg1 == 0 || *arg1 != p) {
-        func_L39_004E1200(p);
+    if (out_key == 0 || *out_key != pkey) {
+        func_L39_004E1200(pkey);
     }
     return 0;
 }
@@ -185,6 +191,9 @@ typedef struct DSA_005017A0 {
 } DSA_005017A0;
 
 /* OpenSSL's d2i_DSAPublicKey (its p/pub_key mix-up included) */
+/* d2i_DSAPublicKey: Decodes a DER DSA public key: a SEQUENCE of the INTEGERs public value, p, q and g (with OpenSSL's own p and public value mix-up kept).
+ * Parameters: arg0 an optional in/out DSA object, arg1 the in/out read pointer, arg2 the bytes available.
+ * Returns the DSA object, or 0 on error. */
 s32 func_L39_005017A0(s32 arg0, s32 arg1, s32 arg2) {
     DSA_005017A0 **a = (DSA_005017A0 **)arg0;
     s64 length = arg2;
@@ -280,6 +289,8 @@ typedef struct S_00501B08 {
 extern S_00501B08 *func_L39_004DBA08(void);
 
 /* OpenSSL's DES_encrypt1 (DES_LONG is 64-bit here) */
+/* des_encrypt: One DES block pass over a 64-bit block with the key schedule, in place. enc selects encryption or decryption (the subkey order). Uses the eight SP tables.
+ * Parameters: data the block, ks the key schedule, enc 1 to encrypt, 0 to decrypt. */
 void func_L39_00501B08(u64 *data, u64 *ks, s32 enc) {
     u64 l, r, tt, u, t;
     u64 *s;
@@ -384,6 +395,8 @@ void func_L39_00501B08(u64 *data, u64 *ks, s32 enc) {
 /* localdecomp:start func_L39_00502618 */
 /* OpenSSL's DES_encrypt1 (DES_LONG is 64-bit here, SP tables via a global accessor) */
 /* uses the file's S_00501B08 (same layout) and its func_L39_004DBA08 declaration */
+/* des_encrypt2: The variant of des_encrypt used inside triple DES: the same rounds without the initial and final permutations.
+ * Parameters: data the block, ks the key schedule, enc 1 to encrypt, 0 to decrypt. */
 void func_L39_00502618(u64 *data, void *ks, s32 enc) {
     u64 l, r, u, t;
     s32 i;
@@ -473,6 +486,8 @@ void func_L39_00502618(u64 *data, void *ks, s32 enc) {
 extern void func_L39_00502618(u64 *, void *, s32);
 
 /* OpenSSL's DES_encrypt3 (DES_LONG is 64-bit here) */
+/* des_encrypt3: Triple DES encryption of one block in place: encrypt with ks1, decrypt with ks2, encrypt with ks3 (EDE).
+ * Parameters: data the block, ks1, ks2, ks3 the key schedules. */
 void func_L39_00502FF8(u64 *data, void *ks1, void *ks2, void *ks3) {
     u64 l, r, tt;
 
@@ -504,6 +519,8 @@ void func_L39_00502FF8(u64 *data, void *ks1, void *ks2, void *ks3) {
 extern void func_L39_00502618(u64 *, void *, s32);
 
 /* OpenSSL's DES_decrypt3 (DES_LONG is 64-bit here) */
+/* des_decrypt3: Triple DES decryption of one block in place: decrypt with ks3, encrypt with ks2, decrypt with ks1.
+ * Parameters: data the block, ks1, ks2, ks3 the key schedules. */
 void func_L39_005031A8(u64 *data, void *ks1, void *ks2, void *ks3) {
     u64 l, r, tt;
 
@@ -539,6 +556,8 @@ void func_L39_005031A8(u64 *data, void *ks1, void *ks2, void *ks3) {
 extern void func_L39_00501B08(u64 *, u64 *, s32);
 
 /* OpenSSL's DES_ncbc_encrypt (DES_LONG is 64-bit here) */
+/* des_ncbc_encrypt: DES in CBC mode over a buffer, updating the initialisation vector. enc selects encryption or decryption; the last partial block is padded with the data already there.
+ * Parameters: input and output the buffers, length the byte count, schedule the key schedule, ivec the 8-byte IV (updated), enc 1 to encrypt, 0 to decrypt. */
 void func_L39_00503360(u8 *input, u8 *output, long length, void *schedule, u8 *ivec, s32 enc) {
     u8 *in, *out;
     u64 tin0, tin1;
@@ -705,6 +724,8 @@ extern void func_L39_00502FF8(u64 *data, void *ks1, void *ks2, void *ks3);
 extern void func_L39_005031A8(u64 *data, void *ks1, void *ks2, void *ks3);
 
 /* OpenSSL's DES_ede3_cbc_encrypt (DES_LONG is 64-bit here) */
+/* des_ede3_cbc_encrypt: Triple DES (EDE) in CBC mode over a buffer, updating the initialisation vector.
+ * Parameters: input and output the buffers, length the byte count, ks1, ks2, ks3 the key schedules, ivec the 8-byte IV (updated), enc 1 to encrypt, 0 to decrypt. */
 void func_L39_00503B20(u8 *input, u8 *output, long length, void *ks1, void *ks2, void *ks3, u8 *ivec, s32 enc) {
     u64 tin0, tin1, tout0, tout1, xor0, xor1;
     u8 *in;
@@ -895,38 +916,40 @@ extern void func_L39_004E2D68(void *);
 extern void func_L39_004E47F8(s32);
 extern void func_L39_004BEF28(void *);
 
-S_005042F8 *func_L39_005042F8(s32 arg0) {
-    S_005042F8 *ret = 0;
-    S_005042F8 *p;
+/* object_with_state_new: Allocates a 0x18-byte record for a non-null owner arg0 and fills it with two sub-objects, one from func_L39_004E2D20 and one from func_L39_004E47A8 (the latter configured with func_L39_004E48A8). On any failure the parts made so far are freed.
+ * Parameter arg0 the owner. Returns the record, or 0 on failure (reasons 0xE null argument, 0x21 out of memory). */
+S_005042F8 *func_L39_005042F8(s32 owner) {
+    S_005042F8 *result = 0;
+    S_005042F8 *rec;
 
-    if (arg0 == 0) {
+    if (owner == 0) {
         func_L39_004BC6C8(5, 0x69, 0xE, 0, 0);
         return 0;
     }
-    p = func_L39_004BEED8(0x18);
-    if (p == 0) {
+    rec = func_L39_004BEED8(0x18);
+    if (rec == 0) {
         func_L39_004BC6C8(5, 0x69, 0x21, 0, 0);
         return 0;
     }
-    func_0011D534(p, 0, 0x18);
-    p->f8 = arg0;
-    if ((p->fC = func_L39_004E2D20()) != 0) {
-        if ((p->f4 = func_L39_004E47A8()) != 0) {
-            p->f10 = 1;
-            func_L39_004E48A8(p->f4, 1, 2, 0, func_L39_004E5090(), 0, 0);
-            ret = p;
-            p = 0;
+    func_0011D534(rec, 0, 0x18);
+    rec->f8 = owner;
+    if ((rec->fC = func_L39_004E2D20()) != 0) {
+        if ((rec->f4 = func_L39_004E47A8()) != 0) {
+            rec->f10 = 1;
+            func_L39_004E48A8(rec->f4, 1, 2, 0, func_L39_004E5090(), 0, 0);
+            result = rec;
+            rec = 0;
         }
     }
-    if (p != 0) {
-        if (p->fC != 0) {
-            func_L39_004E2D68(p->fC);
+    if (rec != 0) {
+        if (rec->fC != 0) {
+            func_L39_004E2D68(rec->fC);
         }
-        if (p->f4 != 0) {
-            func_L39_004E47F8(p->f4);
+        if (rec->f4 != 0) {
+            func_L39_004E47F8(rec->f4);
         }
-        func_L39_004BEF28(p);
+        func_L39_004BEF28(rec);
     }
-    return ret;
+    return result;
 }
 /* localdecomp:end func_L39_005042F8 */

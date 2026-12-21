@@ -30,6 +30,8 @@ extern void func_L39_00515088(s32, void *);
 extern s32 func_L39_00511480(s32, void *);
 extern s32 func_L39_005151E8(void *, s32 *);
 
+/* bigint_divmod: Big number division: q = a / b and r = a mod b. The divisor is first shifted so its top word has its top bit set, then the quotient is built one word at a time by estimating a digit from the top words and correcting it. A zero divisor gives 0x106.
+ * Parameters: a the dividend, b the divisor, q the quotient, r the remainder. Returns 0 or an error. */
 s32 func_L39_00513470(BN_00513470 *a, BN_00513470 *b, BN_00513470 *q, BN_00513470 *r) {
     BN_00513470 t;
     BN_00513470 u;
@@ -105,10 +107,12 @@ s32 func_L39_00513470(BN_00513470 *a, BN_00513470 *b, BN_00513470 *q, BN_0051347
 /* localdecomp:end func_L39_00513470 */
 
 /* localdecomp:start func_L39_00513808 */
-s32 func_L39_00513808(void *pa, void *pb, void *pr) {
-    BN_00513470 *a = pa;
-    BN_00513470 *b = pb;
-    BN_00513470 *r = pr;
+/* bigint_mod: Big number remainder: r = a mod b, the same algorithm as bigint_divmod without keeping the quotient. A zero divisor gives 0x107.
+ * Parameters: pa the dividend, pb the divisor, pr the remainder. Returns 0 or an error. */
+s32 func_L39_00513808(void *dividend, void *divisor, void *rem) {
+    BN_00513470 *a = dividend;
+    BN_00513470 *b = divisor;
+    BN_00513470 *r = rem;
     BN_00513470 t;
     BN_00513470 u;
     s32 shift;
@@ -174,8 +178,10 @@ s32 func_L39_00513808(void *pa, void *pb, void *pr) {
 typedef struct { s32 cap; s32 count; unsigned long *data; } S_00513AD8;
 extern s32 func_L39_004F7538(void *, void *, s32);
 extern s32 func_L39_00512948(s32, S_00513AD8 *);
-s32 func_L39_00513AD8(long val, void *arg) {
-    S_00513AD8 *s = arg;
+/* bigint_shift_in_word: Multiplies a big number by 2^64 and puts val in the lowest word (a one word shift up), growing the number when needed. A number that is zero just becomes val.
+ * Parameters: val the new low word, arg the number. Returns 0 or the grow error. */
+s32 func_L39_00513AD8(long low_word, void *num) {
+    S_00513AD8 *s = num;
     s32 n = s->count;
     unsigned long *p = s->data;
     s32 bytes = n * 8;
@@ -191,11 +197,11 @@ s32 func_L39_00513AD8(long val, void *arg) {
             d = s->data;
         }
         func_L39_004F7538(d + 1, d, bytes);
-        s->data[0] = val;
+        s->data[0] = low_word;
         s->count++;
         return 0;
     }
-    p[0] = val;
+    p[0] = low_word;
     s->count = 1;
     return 0;
 }
@@ -211,6 +217,8 @@ typedef struct {
 extern void func_L39_00513D50(unsigned long, unsigned long, unsigned long, unsigned long *, unsigned long *);
 extern s32 func_L39_00513350(void *, void *, void *, s32);
 
+/* bigint_estimate_quotient_digit: Estimates one quotient digit of a division from the top words of the dividend and the divisor (using the 128 by 64 division) and multiplies it back, giving the digit in q and the product in r.
+ * Parameters: a0 the dividend, a1 the divisor, a2 receives the digit, a3 receives the product. */
 s32 func_L39_00513B90(void *a0, void *a1, void *a2, void *a3) {
     S_00513B90 *a = a0;
     S_00513B90 *b = a1;

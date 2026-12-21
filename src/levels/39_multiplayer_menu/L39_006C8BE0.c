@@ -4,33 +4,33 @@
 extern s32 func_00381FF0(s32);
 
 /* localdecomp:start func_L39_006C8BE0 */
-typedef struct Base_006C8BE0 {
+typedef struct ClanInvitesItem {
     s32 type;
     char name[0x34];
     f32 x;
     f32 y;
-    f32 w;
-    f32 h;
-} Base_006C8BE0;
-typedef struct Item50_006C8BE0 {
-    Base_006C8BE0 b;
-    s32 f48;
-    s32 f4C;
-} Item50_006C8BE0;
-typedef struct Item70_006C8BE0 {
-    Item50_006C8BE0 i;
-    s32 f50;
-    s32 f54;
-    s32 f58;
-    s32 f5C;
-    s32 f60;
-    s32 f64;
+    f32 width;
+    f32 height;
+} ClanInvitesItem;
+typedef struct ClanInvitesLabel {
+    ClanInvitesItem base;
+    s32 textMode;
+    s32 imageIndex;
+} ClanInvitesLabel;
+typedef struct ClanInvitesList {
+    ClanInvitesLabel base;
+    s32 rowText;
+    s32 visibleRows;
+    s32 rowCount;
+    s32 scroll;
+    s32 selection;
+    s32 rowOffset;
     u8 pad68[8];
-} Item70_006C8BE0;
-typedef struct List_006C8BE0 {
-    Item50_006C8BE0 i;
-    Item50_006C8BE0 *items[96];
-} List_006C8BE0;
+} ClanInvitesList;
+typedef struct ClanInvitesPage {
+    ClanInvitesLabel base;
+    ClanInvitesLabel *items[96];
+} ClanInvitesPage;
 extern u8 D_L39_0047ECB8[];
 extern u8 D_L39_002498D0[];
 extern void *func_L39_00688388(void *);
@@ -38,102 +38,106 @@ extern void func_L39_0068CD28(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, 
 extern void func_L39_00689670(void *, void *);
 
 /* the item constructor: clears the type word, then the base constructor */
-static __inline__ void ctor_006C8BE0(Base_006C8BE0 *it, s32 name, f32 x, f32 y, f32 w, f32 h)
+/* ctor_006C8BE0: (item, text, x, y, width, height) Prepare the base item description. */
+static __inline__ void ctor_006C8BE0(ClanInvitesItem *item, s32 text, f32 x, f32 y, f32 width, f32 height)
 {
-    it->type = 0;
-    func_L39_0068CD28((u8 *)it, name, x, y, w, h);
+    item->type = 0;
+    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
 }
 
-void *func_L39_006C8BE0(u8 *self)
+/* mp_clan_invites_init: (screen) Screen 10 (Clan Invitations). Set up five visible rows apiece
+ * for outgoing invites and buddies, plus headings, a name prompt and a picture. Return the
+ * initialized screen. */
+void *func_L39_006C8BE0(u8 *screen)
 {
-    Item70_006C8BE0 b0;
-    Item70_006C8BE0 b1;
-    Item50_006C8BE0 l2;
-    Item50_006C8BE0 l3;
-    Item50_006C8BE0 l4;
-    Item50_006C8BE0 l5;
-    List_006C8BE0 list;
+    ClanInvitesList invites;
+    ClanInvitesList buddies;
+    ClanInvitesLabel inviteHeading;
+    ClanInvitesLabel buddyHeading;
+    ClanInvitesLabel enterName;
+    ClanInvitesLabel panel;
+    ClanInvitesPage list;
     s32 kind = 0x23;
-    s32 t2;
-    s32 t3;
-    s32 t4;
+    s32 inviteTitle;
+    s32 buddyTitle;
+    s32 enterNameText;
     s32 name0;
     s32 label0;
     s32 name1;
     s32 label1;
-    Item70_006C8BE0 *p1;
-    Item50_006C8BE0 *p2;
-    Item50_006C8BE0 *p3;
-    Item50_006C8BE0 *p4;
-    Item50_006C8BE0 *p5;
-    List_006C8BE0 *pl;
+    ClanInvitesList *buddyList;
+    ClanInvitesLabel *firstHeading;
+    ClanInvitesLabel *secondHeading;
+    ClanInvitesLabel *nameCommand;
+    ClanInvitesLabel *image;
+    ClanInvitesPage *page;
 
-    func_L39_00688388(self);
-    *(void **)(self + 0x60) = D_L39_0047ECB8;
-    *(u8 **)(self + 0x2A4) = self + 0x4C0;
+    func_L39_00688388(screen);
+    *(void **)(screen + 0x60) = D_L39_0047ECB8;
+    *(u8 **)(screen + 0x2A4) = screen + 0x4C0;
 
     name0 = func_00381FF0(0xFC9);
     label0 = func_00381FF0(0x101D);
-    ctor_006C8BE0((Base_006C8BE0 *)&b0, name0, 0.291f, 0.323f, 0.36200002f, 0.245f);
-    b0.i.b.type = 5;
-    b0.f50 = label0;
-    b0.f54 = 5;
-    b0.f60 = -1;
-    b0.i.f48 = 0;
-    b0.i.f4C = 0;
-    b0.f58 = 0;
-    b0.f5C = 0;
-    b0.f64 = 0;
+    ctor_006C8BE0((ClanInvitesItem *)&invites, name0, 0.291f, 0.323f, 0.36200002f, 0.245f);
+    invites.base.base.type = 5;
+    invites.rowText = label0;
+    invites.visibleRows = 5;
+    invites.selection = -1;
+    invites.base.textMode = 0;
+    invites.base.imageIndex = 0;
+    invites.rowCount = 0;
+    invites.scroll = 0;
+    invites.rowOffset = 0;
 
     name1 = func_00381FF0(0x132C);
     label1 = func_00381FF0(0x101A);
-    p1 = &b1;
-    ctor_006C8BE0((Base_006C8BE0 *)p1, name1, 0.291f, 0.649f, 0.36200002f, 0.245f);
-    b1.f50 = label1;
-    b1.i.b.type = 5;
-    b1.i.f48 = 0;
-    b1.i.f4C = 0;
-    p1->f54 = 5;
-    b1.f58 = 0;
-    b1.f5C = 0;
-    p1->f60 = -1;
-    b1.f64 = 0;
+    buddyList = &buddies;
+    ctor_006C8BE0((ClanInvitesItem *)buddyList, name1, 0.291f, 0.649f, 0.36200002f, 0.245f);
+    buddies.rowText = label1;
+    buddies.base.base.type = 5;
+    buddies.base.textMode = 0;
+    buddies.base.imageIndex = 0;
+    buddyList->visibleRows = 5;
+    buddies.rowCount = 0;
+    buddies.scroll = 0;
+    buddyList->selection = -1;
+    buddies.rowOffset = 0;
 
-    t2 = func_00381FF0(0x132D);
-    p2 = &l2;
-    ctor_006C8BE0((Base_006C8BE0 *)p2, t2, 0.291f, 0.1645f, 0.382f, 0.05f);
-    l2.b.type = 1;
-    t3 = func_00381FF0(0x132C);
-    p3 = &l3;
-    ctor_006C8BE0((Base_006C8BE0 *)p3, t3, 0.291f, 0.49050003f, 0.382f, 0.05f);
-    l3.b.type = 1;
-    t4 = func_00381FF0(0xFD1);
-    p4 = &l4;
-    ctor_006C8BE0((Base_006C8BE0 *)p4, t4, 0.291f, 0.825f, 0.382f, 0.05f);
-    l4.b.type = 1;
-    p5 = &l5;
-    ctor_006C8BE0((Base_006C8BE0 *)p5, (s32)D_L39_002498D0, 0.706f, 0.5f, 0.39f, 0.70000005f);
-    l5.b.type = 4;
-    p5->f4C = kind;
-    *(u8 *)&l5.f48 = 0;
+    inviteTitle = func_00381FF0(0x132D);
+    firstHeading = &inviteHeading;
+    ctor_006C8BE0((ClanInvitesItem *)firstHeading, inviteTitle, 0.291f, 0.1645f, 0.382f, 0.05f);
+    inviteHeading.base.type = 1;
+    buddyTitle = func_00381FF0(0x132C);
+    secondHeading = &buddyHeading;
+    ctor_006C8BE0((ClanInvitesItem *)secondHeading, buddyTitle, 0.291f, 0.49050003f, 0.382f, 0.05f);
+    buddyHeading.base.type = 1;
+    enterNameText = func_00381FF0(0xFD1);
+    nameCommand = &enterName;
+    ctor_006C8BE0((ClanInvitesItem *)nameCommand, enterNameText, 0.291f, 0.825f, 0.382f, 0.05f);
+    enterName.base.type = 1;
+    image = &panel;
+    ctor_006C8BE0((ClanInvitesItem *)image, (s32)D_L39_002498D0, 0.706f, 0.5f, 0.39f, 0.70000005f);
+    panel.base.type = 4;
+    image->imageIndex = kind;
+    *(u8 *)&panel.textMode = 0;
 
-    pl = &list;
-    ctor_006C8BE0((Base_006C8BE0 *)pl, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    pl->i.f48 = 0x2E;
-    list.i.f4C = 0;
-    list.i.b.x = 0.0f;
-    list.i.b.y = 0.0f;
-    pl->i.b.w = 1.0f;
-    pl->i.b.h = 1.0f;
-    list.i.f4C = 6;
-    list.items[0] = (Item50_006C8BE0 *)&b0;
-    list.items[1] = (Item50_006C8BE0 *)p1;
-    list.items[2] = p2;
-    list.items[3] = p3;
-    list.items[4] = p4;
-    list.items[5] = p5;
-    func_L39_00689670(self, &list);
-    return self;
+    page = &list;
+    ctor_006C8BE0((ClanInvitesItem *)page, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    page->base.textMode = 0x2E;
+    list.base.imageIndex = 0;
+    list.base.base.x = 0.0f;
+    list.base.base.y = 0.0f;
+    page->base.base.width = 1.0f;
+    page->base.base.height = 1.0f;
+    list.base.imageIndex = 6;
+    list.items[0] = (ClanInvitesLabel *)&invites;
+    list.items[1] = (ClanInvitesLabel *)buddyList;
+    list.items[2] = firstHeading;
+    list.items[3] = secondHeading;
+    list.items[4] = nameCommand;
+    list.items[5] = image;
+    func_L39_00689670(screen, &list);
+    return screen;
 }
 /* localdecomp:end func_L39_006C8BE0 */
 

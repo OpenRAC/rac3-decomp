@@ -15,52 +15,60 @@ extern s32 **func_L39_004BD178(S_004BCDE0 *, s32, s32 *);
 /* log: 1) loop over words, xor where the callee says so */
 extern s32 func_L39_004E2398(s32, s32, s32);
 
-s32 func_L39_004BD5B8(s32 p, s32 end, s32 base, s32 a3, s32 a4)
+/* dnas_exit_mask_a: Apply the first mask to words before end except the listed offsets relative
+ * to base. Return zero. */
+s32 func_L39_004BD5B8(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
-    while (p < end) {
-        if (func_L39_004E2398(p - base, a3, a4) > 0) {
-            *(s32 *)p ^= 0x9F8ED17;
+    while (word < end) {
+        if (func_L39_004E2398(word - base, count, skip) > 0) {
+            *(s32 *)word ^= 0x9F8ED17;
         }
-        p += 4;
+        word += 4;
     }
     return 0;
 }
 /* localdecomp:end func_L39_004BD5B8 */
 
 /* localdecomp:start func_L39_004BD658 */
-s32 func_L39_004BD658(s32 p, s32 end, s32 base, s32 n, s32 skip)
+/* dnas_exit_mask_b: Apply the second mask to words before end outside the skip list. Return
+ * zero. */
+s32 func_L39_004BD658(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
-    while (p < end) {
-        if (func_L39_004E2398(p - base, n, skip) > 0) {
-            *(u32 *)p ^= 0xA95128C3;
+    while (word < end) {
+        if (func_L39_004E2398(word - base, count, skip) > 0) {
+            *(u32 *)word ^= 0xA95128C3;
         }
-        p += 4;
+        word += 4;
     }
     return 0;
 }
 /* localdecomp:end func_L39_004BD658 */
 
 /* localdecomp:start func_L39_004BD6F8 */
-s32 func_L39_004BD6F8(s32 p, s32 end, s32 base, s32 n, s32 skip)
+/* dnas_exit_rotate_bits: Rotate eligible words left by 13 before end. Skip listed offsets from
+ * base and return zero. */
+s32 func_L39_004BD6F8(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
-    while (p < end) {
-        if (func_L39_004E2398(p - base, n, skip) > 0) {
-            *(u32 *)p = ((*(u32 *)p << 13) & 0xFFFFE000) | ((*(u32 *)p >> 19) & 0x1FFF);
+    while (word < end) {
+        if (func_L39_004E2398(word - base, count, skip) > 0) {
+            *(u32 *)word = ((*(u32 *)word << 13) & 0xFFFFE000) | ((*(u32 *)word >> 19) & 0x1FFF);
         }
-        p += 4;
+        word += 4;
     }
     return 0;
 }
 /* localdecomp:end func_L39_004BD6F8 */
 
 /* localdecomp:start func_L39_004BD7A8 */
-s32 func_L39_004BD7A8(s32 p, s32 end, s32 base, s32 n, s32 skip)
+/* dnas_exit_rotate_byte: Cycle eligible words left by one byte up to end using the base-relative
+ * skip list. Return zero. */
+s32 func_L39_004BD7A8(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
-    while (p < end) {
-        if (func_L39_004E2398(p - base, n, skip) > 0) {
-            *(u32 *)p = ((*(u32 *)p << 8) & 0xFFFFFF00) | ((*(u32 *)p >> 24) & 0xFF);
+    while (word < end) {
+        if (func_L39_004E2398(word - base, count, skip) > 0) {
+            *(u32 *)word = ((*(u32 *)word << 8) & 0xFFFFFF00) | ((*(u32 *)word >> 24) & 0xFF);
         }
-        p += 4;
+        word += 4;
     }
     return 0;
 }
@@ -69,13 +77,15 @@ s32 func_L39_004BD7A8(s32 p, s32 end, s32 base, s32 n, s32 skip)
 /* localdecomp:start func_L39_004BD858 */
 extern s32 func_L39_004E2398(s32, s32, s32);
 
-s32 func_L39_004BD858(s32 p, s32 end, s32 base, s32 a3, s32 a4) {
-    s32 v;
+/* dnas_exit_shuffle: Reorder bytes in each eligible word before end. Skip listed offsets from
+ * base and return zero. */
+s32 func_L39_004BD858(s32 word, s32 end, s32 base, s32 count, s32 skip) {
+    s32 value;
 
-    for (; p < end; p += 4) {
-        if (func_L39_004E2398(p - base, a3, a4) > 0) {
-            v = *(s32 *)p;
-            *(s32 *)p = ((v << 16) & 0xFF0000) | ((v >> 8) & 0xFF) | ((v << 8) & 0xFF000000) | ((v >> 16) & 0xFF00);
+    for (; word < end; word += 4) {
+        if (func_L39_004E2398(word - base, count, skip) > 0) {
+            value = *(s32 *)word;
+            *(s32 *)word = ((value << 16) & 0xFF0000) | ((value >> 8) & 0xFF) | ((value << 8) & 0xFF000000) | ((value >> 16) & 0xFF00);
         }
     }
     return 0;
@@ -85,11 +95,13 @@ s32 func_L39_004BD858(s32 p, s32 end, s32 base, s32 a3, s32 a4) {
 /* localdecomp:start func_L39_004BD930 */
 extern s32 func_L39_004E2398(s32, s32, s32);
 
-s32 func_L39_004BD930(s32 p, s32 end, s32 base, s32 a, s32 b)
+/* dnas_exit_rotate_mask: Rotate and mask eligible words before end, honoring the base-relative
+ * skip list. Return zero. */
+s32 func_L39_004BD930(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
-    for (; p < end; p += 4) {
-        if (func_L39_004E2398(p - base, a, b) > 0) {
-            *(u32 *)p = (((*(u32 *)p << 13) & 0xFFFFE000) | (*(u32 *)p >> 19)) ^ 0x9F8ED17;
+    for (; word < end; word += 4) {
+        if (func_L39_004E2398(word - base, count, skip) > 0) {
+            *(u32 *)word = (((*(u32 *)word << 13) & 0xFFFFE000) | (*(u32 *)word >> 19)) ^ 0x9F8ED17;
         }
     }
     return 0;
@@ -99,17 +111,19 @@ s32 func_L39_004BD930(s32 p, s32 end, s32 base, s32 a, s32 b)
 /* localdecomp:start func_L39_004BD9F0 */
 extern s32 func_L39_004E2398(s32, s32, s32);
 
-s32 func_L39_004BD9F0(s32 p, s32 end, s32 base, s32 a3, s32 a4)
+/* dnas_exit_byte_mix: Cycle, mask and shuffle eligible words up to end using the base-relative
+ * skip list. Return zero. */
+s32 func_L39_004BD9F0(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
-    u32 x;
-    s32 y;
+    u32 value;
+    s32 mixed;
 
-    for (; p < end; p += 4) {
-        if (func_L39_004E2398(p - base, a3, a4) > 0) {
-            x = *(u32 *)p;
-            y = ((x << 8) & 0xFFFFFF00) | (x >> 24);
-            y ^= 0xA95128C3;
-            *(s32 *)p = ((y << 16) & 0xFF0000) | ((y >> 8) & 0xFF) | ((y << 8) & 0xFF000000) | ((y >> 16) & 0xFF00);
+    for (; word < end; word += 4) {
+        if (func_L39_004E2398(word - base, count, skip) > 0) {
+            value = *(u32 *)word;
+            mixed = ((value << 8) & 0xFFFFFF00) | (value >> 24);
+            mixed ^= 0xA95128C3;
+            *(s32 *)word = ((mixed << 16) & 0xFF0000) | ((mixed >> 8) & 0xFF) | ((mixed << 8) & 0xFF000000) | ((mixed >> 16) & 0xFF00);
         }
     }
     return 0;
@@ -120,18 +134,20 @@ s32 func_L39_004BD9F0(s32 p, s32 end, s32 base, s32 a3, s32 a4)
 /* log: candidate C, with the file's prototype of func_L39_004E2398 (s32, s32, s32): last parameter now s32 */
 extern s32 func_L39_004E2398(s32, s32, s32);
 
-s32 func_L39_004BDAF0(s32 p, s32 end, s32 base, s32 n, s32 list)
+/* dnas_exit_word_mix: Shuffle, rotate and mask words before end outside the base-relative skip
+ * list. Return zero. */
+s32 func_L39_004BDAF0(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
-    s32 w;
-    u32 x, y, z;
+    s32 value;
+    u32 shuffled, rotated, cycled;
 
-    for (; p < end; p += 4) {
-        if (func_L39_004E2398(p - base, n, list) > 0) {
-            w = *(s32 *)p;
-            x = ((w << 16) & 0xFF0000) | ((w >> 8) & 0xFF) | ((w << 8) & 0xFF000000) | ((w >> 16) & 0xFF00);
-            y = ((x << 13) & 0xFFFFE000) | (x >> 19);
-            z = ((y << 8) & 0xFFFFFF00) | (y >> 24);
-            *(s32 *)p = z ^ 0x09F8ED17;
+    for (; word < end; word += 4) {
+        if (func_L39_004E2398(word - base, count, skip) > 0) {
+            value = *(s32 *)word;
+            shuffled = ((value << 16) & 0xFF0000) | ((value >> 8) & 0xFF) | ((value << 8) & 0xFF000000) | ((value >> 16) & 0xFF00);
+            rotated = ((shuffled << 13) & 0xFFFFE000) | (shuffled >> 19);
+            cycled = ((rotated << 8) & 0xFFFFFF00) | (rotated >> 24);
+            *(s32 *)word = cycled ^ 0x09F8ED17;
         }
     }
     return 0;
@@ -143,42 +159,48 @@ s32 func_L39_004BDAF0(s32 p, s32 end, s32 base, s32 n, s32 list)
 extern s32 func_L39_004E23D8(s32);
 extern s32 (*D_L39_004647F8[])(s32, s32, s32, s32, s32);
 
-s32 func_L39_004BDC08(s32 p, s32 end, s32 base, s32 key, s32 n, s32 list)
+/* dnas_block_entry: Run the selected entry operations over start through end using the counted
+ * offset list relative to base. Return zero. */
+s32 func_L39_004BDC08(s32 start, s32 end, s32 base, s32 selector, s32 count, s32 offsets)
 {
-    u32 v;
-    s32 count;
+    u32 steps;
+    s32 step_count;
     s32 i;
 
-    v = func_L39_004E23D8(key);
-    count = v >> 28;
-    for (i = 0; i < count; i++) {
-        D_L39_004647F8[((s32)v >> (i * 4)) & 0xF](p, end, base, n, list);
+    steps = func_L39_004E23D8(selector);
+    step_count = steps >> 28;
+    for (i = 0; i < step_count; i++) {
+        D_L39_004647F8[((s32)steps >> (i * 4)) & 0xF](start, end, base, count, offsets);
     }
     return 0;
 }
 /* localdecomp:end func_L39_004BDC08 */
 
 /* localdecomp:start func_L39_004BDCE0 */
-s32 func_L39_004BDCE0(s32 p, s32 end, s32 base, s32 n, s32 skip)
+/* dnas_entry_mask_a: Apply the first mask before end except at listed offsets from base. Return
+ * zero. */
+s32 func_L39_004BDCE0(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
-    while (p < end) {
-        if (func_L39_004E2398(p - base, n, skip) > 0) {
-            *(u32 *)p ^= 0x09F8ED17;
+    while (word < end) {
+        if (func_L39_004E2398(word - base, count, skip) > 0) {
+            *(u32 *)word ^= 0x09F8ED17;
         }
-        p += 4;
+        word += 4;
     }
     return 0;
 }
 /* localdecomp:end func_L39_004BDCE0 */
 
 /* localdecomp:start func_L39_004BDD80 */
-s32 func_L39_004BDD80(s32 p, s32 end, s32 base, s32 n, s32 skip)
+/* dnas_entry_mask_b: Apply the second mask before end except at listed offsets from base. Return
+ * zero. */
+s32 func_L39_004BDD80(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
-    while (p < end) {
-        if (func_L39_004E2398(p - base, n, skip) > 0) {
-            *(u32 *)p ^= 0xA95128C3;
+    while (word < end) {
+        if (func_L39_004E2398(word - base, count, skip) > 0) {
+            *(u32 *)word ^= 0xA95128C3;
         }
-        p += 4;
+        word += 4;
     }
     return 0;
 }
@@ -187,11 +209,13 @@ s32 func_L39_004BDD80(s32 p, s32 end, s32 base, s32 n, s32 skip)
 /* localdecomp:start func_L39_004BDE20 */
 extern s32 func_L39_004E2398(s32, s32, s32);
 
-s32 func_L39_004BDE20(s32 p, s32 end, s32 base, s32 a, s32 b)
+/* dnas_entry_rotate_bits: Rotate eligible words right by 13 up to end using the base-relative
+ * skip list. Return zero. */
+s32 func_L39_004BDE20(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
-    for (; p < end; p += 4) {
-        if (func_L39_004E2398(p - base, a, b) > 0) {
-            *(s32 *)p = ((*(s32 *)p >> 13) & 0x7FFFF) | ((*(s32 *)p << 19) & 0xFFF80000);
+    for (; word < end; word += 4) {
+        if (func_L39_004E2398(word - base, count, skip) > 0) {
+            *(s32 *)word = ((*(s32 *)word >> 13) & 0x7FFFF) | ((*(s32 *)word << 19) & 0xFFF80000);
         }
     }
     return 0;
@@ -201,11 +225,13 @@ s32 func_L39_004BDE20(s32 p, s32 end, s32 base, s32 a, s32 b)
 /* localdecomp:start func_L39_004BDEE0 */
 extern s32 func_L39_004E2398(s32, s32, s32);
 
-s32 func_L39_004BDEE0(s32 p, s32 end, s32 base, s32 a, s32 b)
+/* dnas_entry_rotate_byte: Cycle words right by one byte before end except at listed offsets from
+ * base. Return zero. */
+s32 func_L39_004BDEE0(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
-    for (; p < end; p += 4) {
-        if (func_L39_004E2398(p - base, a, b) > 0) {
-            *(s32 *)p = ((*(s32 *)p >> 8) & 0xFFFFFF) | ((*(s32 *)p << 24) & 0xFF000000);
+    for (; word < end; word += 4) {
+        if (func_L39_004E2398(word - base, count, skip) > 0) {
+            *(s32 *)word = ((*(s32 *)word >> 8) & 0xFFFFFF) | ((*(s32 *)word << 24) & 0xFF000000);
         }
     }
     return 0;
@@ -215,13 +241,15 @@ s32 func_L39_004BDEE0(s32 p, s32 end, s32 base, s32 a, s32 b)
 /* localdecomp:start func_L39_004BDFA0 */
 extern s32 func_L39_004E2398(s32, s32, s32);
 
-s32 func_L39_004BDFA0(s32 p, s32 end, s32 base, s32 a3, s32 a4) {
-    s32 v;
+/* dnas_entry_shuffle: Undo the byte permutation before end except at listed offsets from base.
+ * Return zero. */
+s32 func_L39_004BDFA0(s32 word, s32 end, s32 base, s32 count, s32 skip) {
+    s32 value;
 
-    for (; p < end; p += 4) {
-        if (func_L39_004E2398(p - base, a3, a4) > 0) {
-            v = *(s32 *)p;
-            *(s32 *)p = (((v << 8) & 0xFF00) | ((v >> 8) & 0xFF0000)) | (((v >> 16) & 0xFF) | ((v << 16) & 0xFF000000));
+    for (; word < end; word += 4) {
+        if (func_L39_004E2398(word - base, count, skip) > 0) {
+            value = *(s32 *)word;
+            *(s32 *)word = (((value << 8) & 0xFF00) | ((value >> 8) & 0xFF0000)) | (((value >> 16) & 0xFF) | ((value << 16) & 0xFF000000));
         }
     }
     return 0;
@@ -231,13 +259,15 @@ s32 func_L39_004BDFA0(s32 p, s32 end, s32 base, s32 a3, s32 a4) {
 /* localdecomp:start func_L39_004BE078 */
 extern s32 func_L39_004E2398(s32, s32, s32);
 
-s32 func_L39_004BE078(s32 p, s32 end, s32 base, s32 a3, s32 a4) {
-    s32 v;
+/* dnas_entry_unmask_rotate: Unmask and rotate eligible words before end using the base-relative
+ * skip list. Return zero. */
+s32 func_L39_004BE078(s32 word, s32 end, s32 base, s32 count, s32 skip) {
+    s32 value;
 
-    for (; p < end; p += 4) {
-        if (func_L39_004E2398(p - base, a3, a4) > 0) {
-            v = *(s32 *)p ^ 0x9F8ED17;
-            *(s32 *)p = ((v >> 13) & 0x7FFFF) | ((v << 19) & 0xFFF80000);
+    for (; word < end; word += 4) {
+        if (func_L39_004E2398(word - base, count, skip) > 0) {
+            value = *(s32 *)word ^ 0x9F8ED17;
+            *(s32 *)word = ((value >> 13) & 0x7FFFF) | ((value << 19) & 0xFFF80000);
         }
     }
     return 0;
@@ -245,17 +275,19 @@ s32 func_L39_004BE078(s32 p, s32 end, s32 base, s32 a3, s32 a4) {
 /* localdecomp:end func_L39_004BE078 */
 
 /* localdecomp:start func_L39_004BE150 */
-s32 func_L39_004BE150(s32 p, s32 end, s32 base, s32 n, s32 list)
+/* dnas_entry_byte_mix: Restore byte order, unmask and cycle words before end outside the
+ * base-relative skip list. Return zero. */
+s32 func_L39_004BE150(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
-    s32 w;
-    s32 x;
+    s32 value;
+    s32 shuffled;
 
-    for (; p < end; p += 4) {
-        if (func_L39_004E2398(p - base, n, list) > 0) {
-            w = *(s32 *)p;
-            x = (((w << 8) & 0xFF00) | ((w >> 8) & 0xFF0000)) | (((w >> 16) & 0xFF) | ((w << 16) & 0xFF000000));
-            x ^= 0xA95128C3;
-            *(s32 *)p = ((x >> 8) & 0xFFFFFF) | ((x << 24) & 0xFF000000);
+    for (; word < end; word += 4) {
+        if (func_L39_004E2398(word - base, count, skip) > 0) {
+            value = *(s32 *)word;
+            shuffled = (((value << 8) & 0xFF00) | ((value >> 8) & 0xFF0000)) | (((value >> 16) & 0xFF) | ((value << 16) & 0xFF000000));
+            shuffled ^= 0xA95128C3;
+            *(s32 *)word = ((shuffled >> 8) & 0xFFFFFF) | ((shuffled << 24) & 0xFF000000);
         }
     }
     return 0;
@@ -266,17 +298,19 @@ s32 func_L39_004BE150(s32 p, s32 end, s32 base, s32 n, s32 list)
 /* log: candidate C, with the file's prototype of func_L39_004E2398 (s32, s32, s32): last parameter now s32 */
 extern s32 func_L39_004E2398(s32, s32, s32);
 
-s32 func_L39_004BE260(s32 p, s32 end, s32 base, s32 n, s32 list)
+/* dnas_entry_word_mix: Unmask, rotate and restore byte order before end except at listed offsets
+ * from base. Return zero. */
+s32 func_L39_004BE260(s32 word, s32 end, s32 base, s32 count, s32 skip)
 {
-    s32 w;
-    s32 x, y;
+    s32 value;
+    s32 cycled, rotated;
 
-    for (; p < end; p += 4) {
-        if (func_L39_004E2398(p - base, n, list) > 0) {
-            w = *(s32 *)p ^ 0x09F8ED17;
-            x = ((w >> 8) & 0xFFFFFF) | ((w << 24) & 0xFF000000);
-            y = ((x >> 13) & 0x7FFFF) | ((x << 19) & 0xFFF80000);
-            *(s32 *)p = (((y << 8) & 0xFF00) | ((y >> 8) & 0xFF0000)) | (((y >> 16) & 0xFF) | ((y << 16) & 0xFF000000));
+    for (; word < end; word += 4) {
+        if (func_L39_004E2398(word - base, count, skip) > 0) {
+            value = *(s32 *)word ^ 0x09F8ED17;
+            cycled = ((value >> 8) & 0xFFFFFF) | ((value << 24) & 0xFF000000);
+            rotated = ((cycled >> 13) & 0x7FFFF) | ((cycled << 19) & 0xFFF80000);
+            *(s32 *)word = (((rotated << 8) & 0xFF00) | ((rotated >> 8) & 0xFF0000)) | (((rotated >> 16) & 0xFF) | ((rotated << 16) & 0xFF000000));
         }
     }
     return 0;

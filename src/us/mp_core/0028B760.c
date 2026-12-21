@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U counterpart of func_0028B798 (src/mp_core/28B798.c), the same code at NTSC-U addresses; config/us/map.tsv does not pair them (PAL's entry holds the linker fill after the function, NTSC-U's next entry does) */
+/* NTSC-U counterpart of func_0028B798 (src/mp_core/card/invalidate_card_caches.c), the same code at NTSC-U addresses; config/us/map.tsv does not pair them (PAL's entry holds the linker fill after the function, NTSC-U's next entry does) */
 
 extern void func_U_0028B760(void);
 

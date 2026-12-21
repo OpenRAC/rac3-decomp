@@ -114,10 +114,13 @@ when the loader is present. The full build includes it once set up.
 | Rebuilt ELF in `build/mp_core/mp_core.bin` | `9ba8c749b45e1c512c3318d8620f389b1d10c595` |
 | Loader records reconstructed from that ELF | `ab3b93c1291ec9b844bf22bd52c8907ce2d84eee` |
 
-Both EE sections now build from source files. The linker places `core.text`
+The [multiplayer sources](../../src/mp_core) are grouped by subsystem. For example,
+the [DME client API](../../src/mp_core/dme/api.c) and
+[packet handling](../../src/mp_core/dme/packet.c) occupy separate runs of the same
+subsystem. The linker places `core.text`
 at `0x118E80` and `.text` at `0x27B100`. Their end addresses are `0x19D550` and
-`0x2A0A38` (exclusive). Code still under `INCLUDE_ASM` comes from the player's
-disc. `TEXT_FILL` preserves the original linker fill between objects. The
+`0x2A0A38` (exclusive). The multiplayer source uses C, `ASM_FUNC` and
+`LINKER_REMNANT`. `TEXT_FILL` preserves the original linker fill between objects. The
 provisional entry list includes linker remnants. The signed and unsigned
 conversion helpers, software floating-point code and exception support in
 [`src/mp_core/libgcc`](../../src/mp_core/libgcc) share the GCC sources
@@ -146,11 +149,11 @@ represents the preceding store as a word directive. Keep the prefix as a
 `LINKER_REMNANT` and use `TEXT_FILL` for linker fill, in words. Regenerate
 assembly, refresh declarations and compare both hashes after a split.
 
-The [DME transport](../../src/mp_core/14AB38.c) registers handlers with the
-four-argument receive signature. The [session update](../../src/mp_core/1959F8.c)
+The [DME transport](../../src/mp_core/dme/api.c) registers handlers with the
+four-argument receive signature. The [session update](../../src/mp_core/net/update.c)
 handles client updates and the periodic player and world reports.
-The [sixteen map relays](../../src/mp_core/198A38.c) handle channels 0-15.
-The [four room callbacks](../../src/mp_core/19A460.c) handle channels 16-19.
+The [sixteen map relays](../../src/mp_core/net/channels.c) handle channels 0-15.
+The [four room callbacks](../../src/mp_core/net/room_callbacks.c) handle channels 16-19.
 They share the [network and settings layouts](../../include/structs/mp_net.h).
 
 The dispatcher at `0x152FB8` puts the body pointer in `a3` before calling the relay.
@@ -173,6 +176,65 @@ Their registration order is explicit in `func_00182610`. A size-only handler sti
 has the same four arguments as a handler that consumes a reply. The decompilation
 keeps the fourth argument even when the original code simply passes the register
 through to the map callback.
+
+### Moving multiplayer sources
+
+The layout has 530 files in 42 subsystem directories. Use
+[`src_files.txt`](../../config/mp_core/src_files.txt) for link order and
+[`text_parts.txt`](../../config/mp_core/text_parts.txt) for the compiler and flags at
+each start. Both tables have one row per file. Files in a directory can be far apart
+in the executable. Keep each file inside a single section and a single continuous
+run of addresses. The full path below `src/mp_core/` also distinguishes objects
+with the same basename, including the separate assembler slices.
+
+Preview a move with the repository root as your working directory.
+
+```sh
+python3 tools/move_src.py --dry-run src/mp_core/dme/api.c "$new_path"
+python3 tools/move_src.py --check
+```
+
+Remove `--dry-run` to perform the move. For several moves or a merge use
+`python3 tools/move_src.py --plan moves.tsv`. Give the TSV a header with
+`new_path`, `first_file`, `last_file` and `flags_line`. Paths are relative to the root.
+The last two columns can be omitted for renames. A range includes both endpoints.
+If its members have different flag lines, supply a complete line from one member
+and check each affected function under that line before keeping the merge.
+
+The tool updates both tables, source references and
+[`unit_aliases.tsv`](../../config/unit_aliases.tsv). The last table associates each
+historical unit with a PAL start address in its current source. Progress on both
+discs uses those unit names and records the current file in `metadata.source_path`.
+Native NTSC-U functions stay in `src/us/mp_core/`. Local compiler overrides,
+`divs_nops.txt` and `sq_ra_funcs.txt` are keyed by function. Keep them with the
+function when moving files. Use [the identifier procedure](../contributing/names.md)
+for a symbol rename.
+
+Review repeated declarations after a merge. Share compatible layouts in
+`include/structs/mp_*.h` and preserve distinct data views through the scoped
+spellings in `config/names.tsv`. Regenerate the declarations and verify the linked
+result. Compiling the functions separately misses jump table placement and changes
+to 2.96-ee branch delay slots when the callee moves into the same file.
+
+```sh
+python3 tools/split_text.py --target mp_core --refresh
+python3 tools/resolve_symbols.py --target mp_core
+python3 tools/fakematch.py --write
+python3 tools/move_src.py --check
+python3 tools/build.py --target all
+python3 tools/port_verify.py --target mp_core
+python3 tools/pr_check.py --target mp_core
+sh tools/carry_us.sh
+python3 tests/check_repository.py
+python3 -m unittest discover -s tests
+```
+
+Use the [toolchain environment](versions.md#machines) and both disc dumps for these
+checks. Build the PAL programs in the carry checkout first. The carry reads their
+whole-file objects, and a missing object can leave a function in assembly even when
+the program matches. Inspect `config/us/map.tsv`, `config/us/built.tsv` and both reports.
+For a pure move, match statuses, linked functions and progress measures should stay
+the same. The carry computes source hashes from the checked inputs.
 
 ## Adding a program
 

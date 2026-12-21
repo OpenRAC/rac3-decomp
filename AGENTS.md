@@ -9,7 +9,7 @@ that way.
 
 ## What this repository is
 
-A matching decompilation of Ratchet & Clank 3 (PS2, PAL, `SCES-52456`): three core programs and
+A matching decompilation of Ratchet & Clank 3 (PS2, PAL, `SCES-52456`): four core programs and
 the 49 level programs from the disc, rebuilt from C and assembly until every byte equals retail.
 
 | Program | What it is | SHA-1 of the retail file |
@@ -17,16 +17,21 @@ the 49 level programs from the disc, rebuilt from C and assembly until every byt
 | `frontbin` | the front end (menus) | `5a7ff1fe9c73a63c6ce6fe7b5f80cd7cab3aa553` |
 | `boot_elf` | the engine core plus a second copy of the front end | `e0a4e82e9a363a64db5a555db8c8f927ef58c3d8` |
 | `i5bootn` | a loader that decompresses and starts another program | `c1166658edad1b6b04b7671af77fff53f2560e71` |
+| `mp_core` | the multiplayer program carried by `i5bootn` | `9ba8c749b45e1c512c3318d8620f389b1d10c595` |
 
 `tools/targets.py` names every program's files; every tool reads its paths there and takes
-`--target frontbin|boot_elf|i5bootn` (or `all` where it makes sense), or `--target level_NN` for a
+`--target frontbin|boot_elf|i5bootn|mp_core` (or `all` where it makes sense), or `--target level_NN` for a
 level. The levels ([docs/build/levels.md](docs/build/levels.md)): their code is `src/levels/shared/` (in two
 or more levels) and `src/levels/<NN_name>/` (one level), each distinct function once under its
 catalogue name `func_LNN_XXXXXXXX`; `config/levels/functions.tsv` lists every place it has. A
 level's build tree is made from them under `build/levels/` (`tools/levels.py tree`). Level C uses
 catalogue names and is built into every level that has it (docs/build/levels.md, "C in level code").
-Readable names are a lookup table (docs/contributing/names.md), not macros: C always uses the address
-names, because `#define` aliases are not allowed in matched C. One exception (the maintainer,
+In `mp_core` use the recovered or descriptive identifier in C, declarations, assembly markers
+and both `localdecomp` comments. Candidates retain address names. Leave level catalogue names
+and other core programs in their current spelling. Resolve addresses with `tools/symbols.py`.
+For a rename, edit the program's row in `config/names.tsv` and run `tools/rename.py --write`
+([names.md](docs/contributing/names.md)). Never include a name index or use `#define` aliases
+in matched C. One exception (the maintainer,
 2026-11-19): a callee that is C++ `operator new` may be declared under g++'s own name with the address
 name as its assembler label, `extern void *__nw(s32, void *) __asm__("func_XXXXXXXX");`, because the
 compiler treats a call to `__nw` (or `malloc`) as returning fresh memory, as the original's `new` did. Shared layouts (the
@@ -34,14 +39,29 @@ hero, mobys, cameras, the pad, weapon rows, particles) are in `include/structs/`
 state numbers in `include/enums/`; `common.h` doesn't include them, so a file includes the ones
 it uses, as long as it has no per-function type of the same name (docs/wiki/Matching-Patterns.md).
 
+### Multiplayer source layout
+
+Look for multiplayer code in `src/mp_core/<subsystem>/<file>.c`. Each file covers one
+contiguous range in `config/mp_core/src_files.txt` and has one line at the same start
+address in `text_parts.txt`. Use the full relative path. Basenames repeat across subsystems.
+For a historical PAL address, use the last start at or below it within the same section.
+Use `tools/move_src.py` for file moves and `tools/rename.py` for identifiers.
+Keep shared multiplayer layouts in `include/structs/mp_*.h` and include them where used.
+
+After a move, follow [the multiplayer build checks](docs/build/targets.md#moving-multiplayer-sources).
+Preserve the original ByteMatch units on both discs. A single source can own many units.
+Test the full binary after changing file boundaries, including the read-only data and loader.
+
 | Path | What it is | Who writes it |
 | --- | --- | --- |
 | `src/<program>/` | one C file per source file: C, or `INCLUDE_ASM` markers | you (C replacing markers) |
 | `config/<program>/src_files.txt` | each program's source files and their start addresses | by hand, rarely |
+| `config/unit_aliases.tsv` | current source, PAL start and historical progress unit | `tools/move_src.py` |
 | `config/<program>/text_parts.txt` | one flag line per source file (see "Compiler flags") | by hand |
 | `config/<program>/symbol_addrs.txt`, `divs_nops.txt`, `sq_ra_funcs.txt` | symbols, and the tables the build reads by function (the levels': `config/levels/divs_nops.txt`, `sq_ra_funcs.txt`, by catalogue name) | by hand / their tools |
 | `config/<program>/symbol_addrs_resolved.txt` | addresses of the names no object defines | `tools/resolve_symbols.py` |
-| `config/names.tsv`, `include/names.h` | readable names for address names, a lookup only (docs/contributing/names.md) | by hand / `tools/names.py header` |
+| `config/names.tsv` | PAL keys, program, spellings, tier and evidence for each name | by hand, then `tools/rename.py --write` |
+| `include/names.h`, `include/bytematch_names.h` | unscoped reference names and ByteMatch report lookups, both outside the build | `tools/names.py header`, `tools/gen_bytematch_names.py` |
 | `include/structs/`, `include/enums/` | shared layouts and named numbers, each header citing its source | by hand |
 | `config/splat/<program>.yaml` | splat's configuration (`tools/setup_asm.py` runs it) | by hand |
 | `include/`, `linker_scripts/` | headers, assembler macros, the hand-kept linker scripts | by hand |
@@ -67,7 +87,7 @@ each (peaks of up to 215 MB measured; a separate `tools/check.py` process was ab
 needs about 7 GB of memory for them, the default 16 about 3.4 GB. On a machine with less, lower `JOBS`.
 
 `tools/version_map.py --check` (part of `progress.py --check` and `tests/check_repository.py`)
-fails when the versions are out of step. `python3 tools/check.py --version us FILE.c func_X`
+fails when the versions are out of step. `python3 tools/check.py --version us FILE.c IDENTIFIER`
 checks a PAL function on NTSC-U; `--version us --native` checks src/us/ C. The NTSC-U programs
 are built from src/'s C and assembly: `python3 tools/asm_build.py --version us --c` (after
 `tools/c_objects.py`; carry_us.sh runs both).
@@ -76,10 +96,10 @@ are built from src/'s C and assembly: `python3 tools/asm_build.py --version us -
 
 1. Pick a function with an `INCLUDE_ASM` marker (`python3 tools/todo.py` sorts what is left). If
    `nonmatching/<program>/` has a draft for it (often the US C), start from that.
-2. Write C for it with `python3 tools/check.py FILE.c [func_XXXXXXXX]` (or localdecomp) until it
+2. Write C for it with `python3 tools/check.py FILE.c [IDENTIFIER]` (or localdecomp) until it
    compiles to retail's bytes with **its file's** flags.
 3. Replace the marker with the C, in place, in the file that owns its address, inside
-   `/* localdecomp:start func_XXXXXXXX */ ... /* localdecomp:end func_XXXXXXXX */`.
+   `/* localdecomp:start IDENTIFIER */ ... /* localdecomp:end IDENTIFIER */`.
 4. `python3 tools/resolve_symbols.py --target <program>`, `python3 tools/progress.py --write`,
    `python3 tests/check_repository.py` and `python3 -m unittest discover -s tests`.
 5. The real check: the full build (`python3 tools/build.py --target all`) prints one `MATCH`
@@ -95,8 +115,9 @@ in `nonmatching/README.md` saying what still differs, and keep the `INCLUDE_ASM`
 | --- | --- |
 | `python3 tools/setup_asm.py --target all` | generates `asm/` from your programs in `baserom/` |
 | `python3 tools/build.py --target all -j 8 --toolchain DIR --runner WIBO --ee29 DIR` | the full build, one `MATCH` per program; reuses every object whose inputs did not change (`build/objcache/`, docs/build/incremental.md), `--no-cache` to build all again |
-| `python3 tools/check.py FILE.c [func_XXXXXXXX]` | compiles a snippet with its file's flags and diffs it against retail |
+| `python3 tools/check.py FILE.c [IDENTIFIER]` | compiles a snippet with its file's flags and diffs it against retail |
 | `python3 tools/check.py FILE.c func_LNN_XXXXXXXX [--target level_MM]` | the same for a level function, at its place in level NN (or MM) |
+| `python3 tools/names.py check` | check scoped identifiers, evidence, variants and the reference header |
 | `python3 tools/todo.py [--target NAME]` | the functions still to match, sorted by what they need |
 | `python3 tools/idioms.py query func_X` | for each block of the function, the C that gave its shapes in the matched functions (docs/matching/IDIOMS.md; `build` first) |
 | `python3 tools/port_verify.py --target NAME` | after a build: every function's bytes against retail |
@@ -262,7 +283,7 @@ on.
 - **Never delete what you did not create**, and leave other people's uncommitted work alone.
 - Before a commit: `python3 -m unittest discover -s tests` and `python3 tests/check_repository.py`
   (both need no game data; CI runs them), and for anything that affects the build, the full build
-  with its three `MATCH` lines.
+  with all four programs matching.
 
 ## Commits
 

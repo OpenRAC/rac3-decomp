@@ -1,6 +1,7 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_004F4C70 */
+/* crypto_param_unsupported: Returns the error code 0x21D (parameter not supported) without doing anything. It stands in for a parameter create function that this algorithm does not accept. */
 s32 func_L39_004F4C70(void) {
     return 0x21D;
 }

@@ -12,6 +12,15 @@ typedef struct {
 extern G_006921E0 *D_L39_0024D760;
 
 /* localdecomp:start func_L39_00692420 */
+/*
+ * mp_challenges_screen_input: Handles one menu event for the CHALLENGES screen (screen 5,
+ * vtable D_L39_0047C968) (msg is the event code) and returns 1 when used. The screen has three
+ * tabs (state 0 to 2) over lists of challenges. Cross (7) acts on the selected entry according
+ * to the tab: state 4 and 1 accept or decline through the challenge calls (func_L39_006CF920,
+ * func_L39_006CFAF0, func_L39_006CFCD0), after a confirmation box, while state 2 cancels one of
+ * the player's own (func_L39_006D2FA0). Event 8 (Square) switches between the tabs. The helpers
+ * func_L39_00692918, func_L39_00692C38 and func_L39_00692F20 refresh the three lists.
+ */
 extern char D_L39_00247DD8[];
 extern char D_L39_00247DE0[];
 extern char D_L39_00247DF8[];
@@ -106,7 +115,7 @@ extern s32 func_L39_006872E8(s32 *, char *, u8 *, s32, s32, f32);
 extern void func_L39_0069B960(s32, s32, s32, s32, s32);
 extern void func_L39_006CFCD0(void *, s32);
 
-s32 func_L39_00692420(S_00692420_self *self, s32 msg)
+s32 func_L39_00692420(S_00692420_self *menu, s32 event)
 {
     char buf[64];
     M_006921E0 *h;
@@ -114,45 +123,45 @@ s32 func_L39_00692420(S_00692420_self *self, s32 msg)
     if (func_L39_006928D0() != 0) {
         return 1;
     }
-    func_L39_00692918(self);
-    func_L39_00692C38(self);
-    func_L39_00692F20(self);
+    func_L39_00692918(menu);
+    func_L39_00692C38(menu);
+    func_L39_00692F20(menu);
     h = D_L39_0024D760->mgr;
 
-    if (h->on != 0 && self->f2B0 < 16) {
-        if (self->f11C->f4 < 3) {
-            self->f11C->f60->f1C(self->f11C, 3, 0);
+    if (h->on != 0 && menu->f2B0 < 16) {
+        if (menu->f11C->f4 < 3) {
+            menu->f11C->f60->f1C(menu->f11C, 3, 0);
         }
-        if (func_001205B0(self->f11C->f60->fC4(self->f11C), D_L39_00247DD8) != 0) {
-            if (self->f120->f4 < 3) {
-                self->f120->f60->f1C(self->f120, 3, 0);
+        if (func_001205B0(menu->f11C->f60->fC4(menu->f11C), D_L39_00247DD8) != 0) {
+            if (menu->f120->f4 < 3) {
+                menu->f120->f60->f1C(menu->f120, 3, 0);
             }
         } else {
-            if (self->f120->f4 >= 3) {
-                self->f120->f60->f1C(self->f120, 2, 0);
+            if (menu->f120->f4 >= 3) {
+                menu->f120->f60->f1C(menu->f120, 2, 0);
             }
         }
     } else {
-        self->f11C->f60->fB8(self->f11C, D_L39_00247DD8);
-        if (self->f11C->f4 >= 3) {
-            self->f11C->f60->f1C(self->f11C, 2, 0);
+        menu->f11C->f60->fB8(menu->f11C, D_L39_00247DD8);
+        if (menu->f11C->f4 >= 3) {
+            menu->f11C->f60->f1C(menu->f11C, 2, 0);
         }
-        if (self->f120->f4 >= 3) {
-            self->f120->f60->f1C(self->f120, 2, 0);
+        if (menu->f120->f4 >= 3) {
+            menu->f120->f60->f1C(menu->f120, 2, 0);
         }
     }
 
-    if (func_L39_0068AEF8(self, msg) == 1) {
+    if (func_L39_0068AEF8(menu, event) == 1) {
         return 1;
     }
-    if (msg == 7) {
-        s32 st = self->f290;
+    if (event == 7) {
+        s32 st = menu->f290;
         if (st == 4) {
-            s32 s = self->f11C->f60->fC4(self->f11C);
+            s32 s = menu->f11C->f60->fC4(menu->f11C);
             if (func_001205B0(s, D_L39_00247DD8) != 0) {
                 S_00692420_rec *p = func_L39_006D2FA0(h, s);
                 if (p != 0 && p->f18 == 0 && func_L39_006CF920(h, p->f1C, D_L39_00247DE0) != 0) {
-                    self->f2AC = 1;
+                    menu->f2AC = 1;
                 }
             }
             return 1;
@@ -160,73 +169,73 @@ s32 func_L39_00692420(S_00692420_self *self, s32 msg)
         if (st == 1) {
             s32 i;
             s32 v;
-            i = self->f114->f60->f8C(self->f114);
+            i = menu->f114->f60->f8C(menu->f114);
             v = -1;
             if (i >= 0) {
-                v = self->f500[i];
+                v = menu->f500[i];
             }
             if (v >= 0) {
                 func_L39_006CFAF0(h, v, 1, D_L39_00247DF8);
             }
-            self->f4F8 = 1;
+            menu->f4F8 = 1;
             return 1;
         }
         if (st == 2) {
             s32 i;
             s32 v;
-            i = self->f118->f60->f8C(self->f118);
+            i = menu->f118->f60->f8C(menu->f118);
             v = -1;
             if (i >= 0) {
-                v = self->f74C[i];
+                v = menu->f74C[i];
             }
-            if (self->f140C[i] == 1) {
+            if (menu->f140C[i] == 1) {
                 if (v >= 0) {
-                    s32 w = self->f145C[i];
+                    s32 w = menu->f145C[i];
                     if (func_L39_006D98C8(((S_00692420_glob *)D_L39_0024D760)->f48, w) == 0) {
-                        func_00120048(buf, D_L39_00247E08, self->f149C[i]);
+                        func_00120048(buf, D_L39_00247E08, menu->f149C[i]);
                         func_L39_006872E8(D_L39_00247914, buf, D_L39_0047C920, 4, 0, 0.6f);
                     } else {
-                        func_L39_0069B960(D_001DC204_sda->f94, 3, v, self->f141C[i], w);
+                        func_L39_0069B960(D_001DC204_sda->f94, 3, v, menu->f141C[i], w);
                         D_L39_00247914[0x284 / 4] = 12;
                     }
                 }
             } else {
-                func_00120048(buf, D_L39_00247E20, self->f149C[i]);
+                func_00120048(buf, D_L39_00247E20, menu->f149C[i]);
                 func_L39_006872E8(D_L39_00247914, buf, D_L39_00247E38, 4, 0, 0.6f);
             }
             return 1;
         }
         return 0;
     }
-    if (msg == 8) {
-        s32 st = self->f290;
+    if (event == 8) {
+        s32 st = menu->f290;
         if (st == 0) {
             s32 i;
             s32 v;
-            i = self->f110->f60->f8C(self->f110);
+            i = menu->f110->f60->f8C(menu->f110);
             v = -1;
             if (i >= 0) {
-                v = self->f2B4[i];
+                v = menu->f2B4[i];
             }
             if (v >= 0) {
                 func_L39_006CFCD0(h, v);
-                self->f11C->f60->fB8(self->f11C, self->f110->f60->f98(self->f110));
+                menu->f11C->f60->fB8(menu->f11C, menu->f110->f60->f98(menu->f110));
             }
-            self->f2AC = 1;
+            menu->f2AC = 1;
             return 1;
         }
         if (st == 1) {
             s32 i;
             s32 v;
-            i = self->f114->f60->f8C(self->f114);
+            i = menu->f114->f60->f8C(menu->f114);
             v = -1;
             if (i >= 0) {
-                v = self->f500[i];
+                v = menu->f500[i];
             }
             if (v >= 0) {
                 func_L39_006CFAF0(h, v, 3, D_L39_00247E78);
             }
-            self->f4F8 = st;
+            menu->f4F8 = st;
             return 1;
         }
     }

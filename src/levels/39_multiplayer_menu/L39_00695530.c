@@ -4,6 +4,12 @@
 extern s32 func_00381FF0(s32);
 
 /* localdecomp:start func_L39_00695530 */
+/*
+ * mp_clan_join_screen_init: Constructor of the CLAN screen (screen 8, vtable D_L39_0047CC68),
+ * the page where a player without a clan starts. Runs the menu base constructor, sets the
+ * vtable and arena and builds its items (texts 0xFC9 and 0x101D and the buttons) into widgets
+ * through mp_menu_build_items.
+ */
 typedef struct A_00695530 {
     s32 type;
     u8 name[0x34];
@@ -66,7 +72,7 @@ static __inline__ void label_init_00695530(void *l, s32 text, f32 r, f32 g, f32 
     func_L39_0068CD28((u8 *)l, text, r, g, b, a);
 }
 
-void *func_L39_00695530(u8 *self) {
+void *func_L39_00695530(u8 *menu) {
     A_00695530 e0;
     A_00695530 e1;
     B_00695530 e2;
@@ -82,10 +88,10 @@ void *func_L39_00695530(u8 *self) {
     C_00695530 *p3;
     D_00695530 *p4;
 
-    func_L39_00688388(self);
+    func_L39_00688388(menu);
     tex = D_L39_00247FC0;
-    *(u8 **)(self + 0x2A4) = self + 0x408;
-    *(u8 **)(self + 0x60) = D_L39_0047CC68;
+    *(u8 **)(menu + 0x2A4) = menu + 0x408;
+    *(u8 **)(menu + 0x60) = D_L39_0047CC68;
     label_init_00695530(&e0, (s32)tex, 0.688f, 0.418f, 0.42499998f, 0.53400004f);
     e0.type = 4;
     e0.f48 = 0;
@@ -123,7 +129,7 @@ void *func_L39_00695530(u8 *self) {
     e4.items[2] = p2;
     e4.items[3] = p3;
     e4.items[0] = &e0;
-    func_L39_00689670(self, p4);
-    return self;
+    func_L39_00689670(menu, p4);
+    return menu;
 }
 /* localdecomp:end func_L39_00695530 */

@@ -26,38 +26,40 @@ extern void func_L39_004DD7A8(void *, void *, u32 *);
 extern void func_L39_004DE9B8(void *);
 extern void func_0011D534(void *, s32, s32);
 
-s32 func_L39_00504E00(S_00504E00 *type, void *md, void *salt, u8 *data, s32 datal, s32 count, u8 *key, u8 *iv) {
-    void *c;
+/* EVP_BytesToKey: Derives a key and an IV from a password: hashes password, salt and the previous digest count times, and concatenates the digests until the key and IV lengths of the cipher are filled.
+ * Parameters: type the cipher (key length at +8, IV length at +0xC), md the digest, salt an optional 8-byte salt, data the password, datal its length, count the iterations, key and iv the outputs. Returns the key length, or 0 on failure. */
+s32 func_L39_00504E00(S_00504E00 *cipher, void *md, void *salt, u8 *data, s32 data_len, s32 iterations, u8 *key, u8 *iv) {
+    void *md_ctx;
     u8 md_buf[20];
     s32 niv, nkey, addmd = 0;
     u32 mds = 0, i;
 
-    nkey = type->key_len;
-    niv = type->iv_len;
+    nkey = cipher->key_len;
+    niv = cipher->iv_len;
     if (data == 0) {
         return nkey;
     }
-    c = func_L39_004DE940();
-    if (c == 0) {
+    md_ctx = func_L39_004DE940();
+    if (md_ctx == 0) {
         return 0;
     }
     for (;;) {
-        if (!func_L39_004DD690(c, md)) {
-            func_L39_004DE9B8(c);
+        if (!func_L39_004DD690(md_ctx, md)) {
+            func_L39_004DE9B8(md_ctx);
             return 0;
         }
         if (++addmd != 1) {
-            func_L39_004DD778(c, md_buf, mds);
+            func_L39_004DD778(md_ctx, md_buf, mds);
         }
-        func_L39_004DD778(c, data, datal);
+        func_L39_004DD778(md_ctx, data, data_len);
         if (salt != 0) {
-            func_L39_004DD778(c, salt, 8);
+            func_L39_004DD778(md_ctx, salt, 8);
         }
-        func_L39_004DD7A8(c, md_buf, &mds);
-        for (i = 1; i < (u32)count; i++) {
-            func_L39_004DD690(c, md);
-            func_L39_004DD778(c, md_buf, mds);
-            func_L39_004DD7A8(c, md_buf, &mds);
+        func_L39_004DD7A8(md_ctx, md_buf, &mds);
+        for (i = 1; i < (u32)iterations; i++) {
+            func_L39_004DD690(md_ctx, md);
+            func_L39_004DD778(md_ctx, md_buf, mds);
+            func_L39_004DD7A8(md_ctx, md_buf, &mds);
         }
         i = 0;
         if (nkey) {
@@ -84,8 +86,8 @@ s32 func_L39_00504E00(S_00504E00 *type, void *md, void *salt, u8 *data, s32 data
         }
         if ((nkey == 0) && (niv == 0)) break;
     }
-    func_L39_004DE9B8(c);
+    func_L39_004DE9B8(md_ctx);
     func_0011D534(md_buf, 0, 20);
-    return type->key_len;
+    return cipher->key_len;
 }
 /* localdecomp:end func_L39_00504E00 */

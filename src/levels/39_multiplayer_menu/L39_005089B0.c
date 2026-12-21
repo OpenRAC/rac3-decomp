@@ -18,50 +18,54 @@ extern u8 D_L39_0046F010[];
 extern u8 D_L39_0046F02C[];
 extern s32 func_L39_004F5EA0(void *, void *, void *);
 
-s32 func_L39_005089B0(void *ctx, void *k1, void *k2, s32 k3, Ent_005089B0 **list) {
-    s32 found = -1;
+/* alg_register_matching_item: Finds the first item of a null-terminated list with the given type, key and number, then looks at the table of the closing item (type D_L39_0046F010); when the table has a value at that position it adds the item's entry to the context under D_L39_0046F02C. Returns 0 when there is no match or no value, else the result of the add.
+ * Parameters: ctx the context, k1 the type, k2 the key, k3 the number, list the items. */
+s32 func_L39_005089B0(void *ctx, void *want_type, void *want_key, s32 want_number, Ent_005089B0 **items) {
+    s32 match_index = -1;
     s32 i;
 
     for (i = 0;; i++) {
-        if (list[i] == 0) {
+        if (items[i] == 0) {
             return 0;
         }
-        if (found == -1 && list[i]->type == k1 && list[i]->k1 == k2 && list[i]->k3 == k3) {
-            found = i;
+        if (match_index == -1 && items[i]->type == want_type && items[i]->k1 == want_key && items[i]->k3 == want_number) {
+            match_index = i;
         }
-        if (list[i]->type == D_L39_0046F010) {
+        if (items[i]->type == D_L39_0046F010) {
             break;
         }
     }
-    if (found == -1) {
+    if (match_index == -1) {
         return 0;
     }
-    if (list[i]->sub->data[found] == 0) {
+    if (items[i]->sub->data[match_index] == 0) {
         return 0;
     }
-    return func_L39_004F5EA0(ctx, D_L39_0046F02C, (u8 *)list[found]->sub->data + 0x14);
+    return func_L39_004F5EA0(ctx, D_L39_0046F02C, (u8 *)items[match_index]->sub->data + 0x14);
 }
 /* localdecomp:end func_L39_005089B0 */
 
 /* localdecomp:start func_L39_00508A98 */
-u32 func_L39_00508A98(u8 *buf, u32 len) {
-    u32 bits;
+/* bit_length_of_bytes: Number of significant bits of a big-endian byte string: skips leading zero bytes, then counts the bits of the first non-zero byte plus 8 for each byte after it.
+ * Parameters: buf the bytes, len their count. Returns the bit count (0 for all zeros). */
+u32 func_L39_00508A98(u8 *bytes, u32 len) {
+    u32 top_bits;
     u32 mask;
-    u32 c;
-    u32 i;
-    u32 r;
+    u32 byte;
+    u32 idx;
+    u32 result;
 
-    for (i = 0; i < len && buf[i] == 0; i++) {
+    for (idx = 0; idx < len && bytes[idx] == 0; idx++) {
     }
-    r = 0;
-    if (i != len) {
-        c = buf[i++];
+    result = 0;
+    if (idx != len) {
+        byte = bytes[idx++];
         mask = 0x80;
-        for (bits = 8; (c & mask) == 0; bits--) {
+        for (top_bits = 8; (byte & mask) == 0; top_bits--) {
             mask >>= 1;
         }
-        r = (len - i) * 8 + bits;
+        result = (len - idx) * 8 + top_bits;
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_00508A98 */

@@ -1,6 +1,11 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_00694418 */
+/*
+ * Checks the clan record before a clan screen is used: if it is busy (+0x34) it asks for screen
+ * 9 (clan lobby) and returns 1; if the player has no clan (+0 below 0) it shows the message
+ * 0x1732 and asks for screen 25 (the Online Play hub) and returns 1; otherwise returns 0.
+ */
 typedef struct { s32 f0; u8 pad[0x30]; u8 f34; } S_00694418b;
 typedef struct { u8 pad[0x38]; S_00694418b *f38; } S_00694418a;
 typedef struct { u8 pad[0x288]; s32 state; } S_00694418c;
@@ -28,6 +33,12 @@ s32 func_L39_00694418(void)
 /* localdecomp:end func_L39_00694418 */
 
 /* localdecomp:start func_L39_006944B0 */
+/*
+ * Updates the details panel of the highlighted clan member on the CLAN MEMBERS and CLAN STATS
+ * screen (screen 6): looks the member up in the lobby tables (func_L39_006D98C8,
+ * func_L39_006D9328, func_L39_006D6CF8, func_L39_006D4380) and writes the member's name, rank
+ * and level (func_L39_006CC120 to func_L39_006CC158 read the level).
+ */
 typedef struct W_006944B0 W_006944B0;
 typedef struct {
     u8 pad0[0x8C];
@@ -92,7 +103,7 @@ extern void func_L39_006CC158(B_006944B0 *, s32);
 extern void *func_00381FF0(s32);
 extern int func_00120048(char *, char *, ...);
 
-void func_L39_006944B0(S_006944B0 *p)
+void func_L39_006944B0(S_006944B0 *menu)
 {
     G_006944B0 *g = D_L39_0024D760;
     void *h = g->f48;
@@ -104,25 +115,25 @@ void func_L39_006944B0(S_006944B0 *p)
     char buf[16];
     B_006944B0 tmp;
 
-    if (p->f290 == 1 && p->f114->vt->get(p->f114) >= 0) {
-        p->f3d4 = p->f2c8[p->f114->vt->get(p->f114)];
+    if (menu->f290 == 1 && menu->f114->vt->get(menu->f114) >= 0) {
+        menu->f3d4 = menu->f2c8[menu->f114->vt->get(menu->f114)];
     }
     if (g->f38->f3bc) {
         return;
     }
-    if (p->f3d4 < 0) {
-        p->f11c->vt->clear(p->f11c);
-        p->f120->vt->clear(p->f120);
+    if (menu->f3d4 < 0) {
+        menu->f11c->vt->clear(menu->f11c);
+        menu->f120->vt->clear(menu->f120);
         return;
     }
-    if (p->f3d4 == p->f3d0) {
+    if (menu->f3d4 == menu->f3d0) {
         return;
     }
     state = 0;
-    a = func_L39_006D98C8(h, p->f3d4);
+    a = func_L39_006D98C8(h, menu->f3d4);
     id = -1;
-    b = func_L39_006D9328(h, p->f3d4);
-    p->f3d0 = p->f3d4;
+    b = func_L39_006D9328(h, menu->f3d4);
+    menu->f3d0 = menu->f3d4;
     if (a) {
         id = a->f44;
         if (a->f40 == 0) {
@@ -134,22 +145,22 @@ void func_L39_006944B0(S_006944B0 *p)
         state = b->f40;
     }
     if (b) {
-        R_006944B0 *r = func_L39_006D6CF8(g->f44, p->f3d4, 1, 0);
+        R_006944B0 *r = func_L39_006D6CF8(g->f44, menu->f3d4, 1, 0);
         if (r) {
             func_00120048(buf, D_L39_00247EF0, r->f1c);
-            p->f120->vt->text(p->f120, buf);
+            menu->f120->vt->text(menu->f120, buf);
         } else {
-            p->f120->vt->clear(p->f120);
+            menu->f120->vt->clear(menu->f120);
         }
     }
-    if (*D_L39_0024D760->f30 == p->f3d4) {
-        p->f11c->vt->text(p->f11c, func_00381FF0(0xFAE));
+    if (*D_L39_0024D760->f30 == menu->f3d4) {
+        menu->f11c->vt->text(menu->f11c, func_00381FF0(0xFAE));
     } else if (state == 0) {
-        p->f11c->vt->text(p->f11c, func_00381FF0(0xFAD));
+        menu->f11c->vt->text(menu->f11c, func_00381FF0(0xFAD));
     } else if (state == 1) {
-        p->f11c->vt->text(p->f11c, func_00381FF0(0xF76));
+        menu->f11c->vt->text(menu->f11c, func_00381FF0(0xF76));
     } else if (state == 2) {
-        p->f11c->vt->text(p->f11c, func_00381FF0(0xFAF));
+        menu->f11c->vt->text(menu->f11c, func_00381FF0(0xFAF));
     } else if (state == 3) {
         s32 ok = 1;
         if (id >= 0) {
@@ -163,9 +174,9 @@ void func_L39_006944B0(S_006944B0 *p)
             }
         }
         if (ok) {
-            p->f11c->vt->text(p->f11c, func_00381FF0(0xFB0));
+            menu->f11c->vt->text(menu->f11c, func_00381FF0(0xFB0));
         } else {
-            p->f11c->vt->text(p->f11c, func_00381FF0(0xFB1));
+            menu->f11c->vt->text(menu->f11c, func_00381FF0(0xFB1));
         }
     }
 }

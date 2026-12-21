@@ -1,6 +1,12 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_006979B0 */
+/*
+ * Handles Left and Right (3, 4) and Down for the clan lobby screen (screen 9, vtable
+ * D_L39_0047CDB0): Left and Right switch the highlight between the member list (widget 1) and
+ * the buttons (remembering where it came from at +0x3B4), with the move sound; Down at the
+ * list's last row wraps its cursor to the first. Returns 1 when used.
+ */
 typedef struct S_006979B0_list S_006979B0_list;
 typedef struct {
     char pad[0x88];
@@ -25,40 +31,40 @@ typedef struct {
 extern void func_L39_00688340(s32, s32, s32);
 void func_L39_0068B2F8(s32, s32, s32);
 
-s32 func_L39_006979B0(S_006979B0 *p, s32 event)
+s32 func_L39_006979B0(S_006979B0 *menu, s32 event)
 {
-    s32 t;
+    s32 widget;
     if (event == 3 || event == 4) {
-        t = p->f290;
-        if (t == 1) {
+        widget = menu->f290;
+        if (widget == 1) {
             func_L39_00688340(3, 0, 0);
-            func_L39_0068B2F8((s32)p, p->f3B4, 0);
+            func_L39_0068B2F8((s32)menu, menu->f3B4, 0);
             return 1;
         }
         func_L39_00688340(3, 0, 0);
-        t = p->f290;
-        p->f3B4 = t;
-        func_L39_0068B2F8((s32)p, 1, 0);
+        widget = menu->f290;
+        menu->f3B4 = widget;
+        func_L39_0068B2F8((s32)menu, 1, 0);
         return 1;
     }
     if (event == 2) {
-        if (p->f290 == 1 && p->f114->f60->f8C(p->f114) == p->f2B0 - 1) {
-            p->f114->f60->f88(p->f114, 0);
+        if (menu->f290 == 1 && menu->f114->f60->f8C(menu->f114) == menu->f2B0 - 1) {
+            menu->f114->f60->f88(menu->f114, 0);
             return 1;
         }
-        if (p->f290 == 16) {
+        if (menu->f290 == 16) {
             func_L39_00688340(3, 0, 0);
-            func_L39_0068B2F8((s32)p, 9, 0);
+            func_L39_0068B2F8((s32)menu, 9, 0);
             return 1;
         }
     } else if (event == 1) {
-        if (p->f290 == 1 && p->f114->f60->f8C(p->f114) == 0) {
-            p->f114->f60->f88(p->f114, p->f2B0 - 1);
+        if (menu->f290 == 1 && menu->f114->f60->f8C(menu->f114) == 0) {
+            menu->f114->f60->f88(menu->f114, menu->f2B0 - 1);
             return 1;
         }
-        if (p->f290 == 9) {
+        if (menu->f290 == 9) {
             func_L39_00688340(3, 0, 0);
-            func_L39_0068B2F8((s32)p, 16, 0);
+            func_L39_0068B2F8((s32)menu, 16, 0);
             return 1;
         }
     }
@@ -67,6 +73,10 @@ s32 func_L39_006979B0(S_006979B0 *p, s32 event)
 /* localdecomp:end func_L39_006979B0 */
 
 /* localdecomp:start func_L39_00697B28 */
+/*
+ * Returns 1 and asks for screen 9 (clan lobby) when the clan record is busy, or for screen 6
+ * when the player has a clan; otherwise returns 0.
+ */
 __asm__(".extern D_L39_0024D760, 16");
 __asm__(".extern D_L39_00247914, 16");
 
@@ -107,6 +117,11 @@ s32 func_L39_00697B28(void)
 /* localdecomp:end func_L39_00697B28 */
 
 /* localdecomp:start func_L39_00697B80 */
+/*
+ * Refreshes the member list of the clan lobby screen (screen 9, vtable D_L39_0047CDB0): when
+ * the clan data's change counter moved, copies up to 64 member names (text 0x101B for an empty
+ * entry) into the list widget with their ids and keeps the highlight on the same member.
+ */
 typedef struct L_00697B80 L_00697B80;
 typedef struct {
     char pad[0x20];
@@ -165,7 +180,7 @@ extern s32 func_00120884(void *);
 s32 func_00381FF0(s32);
 void func_L39_005958F8(N_00697B80 *, char *, s32);
 
-void func_L39_00697B80(P_00697B80 *p)
+void func_L39_00697B80(P_00697B80 *menu)
 {
     Q_00697B80 *q = (Q_00697B80 *)D_L39_0024D760->f38;
     E_00697B80 *e = 0;
@@ -181,55 +196,55 @@ void func_L39_00697B80(P_00697B80 *p)
     if (q->f3B4 != 0 && q->f3B8 >= 0) {
         e = &q->f3CC[q->f3B8];
     }
-    if (p->f2A8 != 0 && q->f3BC == 0) {
-        p->f2AC = q->f3C4;
+    if (menu->f2A8 != 0 && q->f3BC == 0) {
+        menu->f2AC = q->f3C4;
         func_L39_006D08E8(q);
-        p->f2A8 = 0;
+        menu->f2A8 = 0;
     }
-    if (e == 0 || q->f3C4 == p->f2AC) {
+    if (e == 0 || q->f3C4 == menu->f2AC) {
         return;
     }
-    p->f2AC = q->f3C4;
+    menu->f2AC = q->f3C4;
     n = 64;
     if (e->f4 < 64) {
         n = e->f4;
     }
-    p->f2B0 = n;
+    menu->f2B0 = n;
     sel = -1;
-    idx = p->f114->f60->f8C(p->f114);
+    idx = menu->f114->f60->f8C(menu->f114);
     if (idx != -1) {
-        sel = p->f2B4[idx];
+        sel = menu->f2B4[idx];
     }
-    p->f2B4[0] = q->f38;
+    menu->f2B4[0] = q->f38;
     k = 1;
     cur = 0;
-    for (i = 0; i < p->f2B0; i++) {
+    for (i = 0; i < menu->f2B0; i++) {
         it = e->f8[i];
-        if (it->f1C == p->f2B4[0]) {
-            p->f3BC[0] = it->f20;
+        if (it->f1C == menu->f2B4[0]) {
+            menu->f3BC[0] = it->f20;
         } else {
-            p->f3BC[k] = it->f20;
-            p->f2B4[k] = it->f1C;
+            menu->f3BC[k] = it->f20;
+            menu->f2B4[k] = it->f1C;
             k++;
         }
         if (sel == it->f1C) {
             cur = k;
         }
     }
-    if (p->f2B0 > 0) {
-        for (j = 0; j < p->f2B0; j++) {
-            func_L39_005958F8(&D_L39_00372EC0[j], p->f3BC[j], func_00120884(p->f3BC[j]));
-            p->f3BC[j] = D_L39_00372EC0[j].s;
+    if (menu->f2B0 > 0) {
+        for (j = 0; j < menu->f2B0; j++) {
+            func_L39_005958F8(&D_L39_00372EC0[j], menu->f3BC[j], func_00120884(menu->f3BC[j]));
+            menu->f3BC[j] = D_L39_00372EC0[j].s;
         }
-        p->f114->f60->f20(p->f114, 3, 0);
-        p->f114->f60->f6C(p->f114, p->f2B0, p->f3BC);
-        p->f114->f60->f88(p->f114, cur);
+        menu->f114->f60->f20(menu->f114, 3, 0);
+        menu->f114->f60->f6C(menu->f114, menu->f2B0, menu->f3BC);
+        menu->f114->f60->f88(menu->f114, cur);
     } else {
         char *opts[2] = { D_L39_00248020, (char *)func_00381FF0(0x101B) };
 
-        p->f114->f60->f20(p->f114, 2, 0);
-        p->f114->f60->f6C(p->f114, 2, opts);
-        p->f114->f60->f88(p->f114, cur);
+        menu->f114->f60->f20(menu->f114, 2, 0);
+        menu->f114->f60->f6C(menu->f114, 2, opts);
+        menu->f114->f60->f88(menu->f114, cur);
     }
 }
 /* localdecomp:end func_L39_00697B80 */

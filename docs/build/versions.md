@@ -59,6 +59,13 @@ NTSC-U has 51 levels: PAL's 49 and two more split-screen multiplayer maps, 54 (M
 
 ### The multiplayer program
 
+Shared `src/mp_core/` uses [real identifiers](../contributing/names.md). For example,
+`voice_quantize_pair` maps through `tools/symbols.py` to `func_00186A78` in the `mp_core`
+rows of `config/us/map.tsv` and from there to NTSC-U `func_00186B68`. The checker, object
+slicer and linker use the actual emitted symbol. The map, `built.tsv` and progress reports
+keep their address keys. After a rename, run the carry to recheck the new file hashes. A
+spelling change alone should leave placements, match statuses and counts unchanged.
+
 `mp_core` ([targets.md](targets.md)) is on both discs, inside each `I5BOOTN.ELF`. Its engine core
 is its own: unlike boot_elf's (below `0x1D5680`, the same on both discs), it sits at other addresses
 on each disc, so nothing in it is resident (`inventory.resident_end("mp_core")` is 0): its twins are
@@ -173,8 +180,9 @@ The NTSC-U programs are built from src/'s C and assembly, as PAL's are:
    (ee-gcc 2.96 at `-Os`, mp_core's `func_00183BDC`) as it is, an 8-aligned one as an aligned
    copy. A function that a whole file's object (step 3) carries counts as C there even when its
    own object could not be placed. A C object may start
-   inside an inventory function: mp_core's `src/mp_core/1532F8.c` starts with the linker remnant
-   the inventory keeps with the function before it.
+   inside an inventory function. For example, the former object at PAL `0x001532F8` began
+   with a linker remnant that the inventory groups with the preceding function. Both now
+   belong to [the DME clock source](../../src/mp_core/dme/clock.c).
 3. A core function whose block does not reproduce alone (a block of several functions such as
    libgcc's, an `@ps2as` file's slices, data of its own) is built the way PAL's build builds it:
    `c_objects.py` takes the PAL build's own object of its whole file (build/.../src/<unit>/
@@ -187,7 +195,7 @@ The NTSC-U programs are built from src/'s C and assembly, as PAL's are:
    A shared core function that checks MATCH only in its whole source file (its block names a
    function defined before it in the file, which the block alone does not declare, or the compiler
    shapes it after an earlier function: mp_core's `func_0019BEB8` and `func_0019BFF0` in
-   `src/mp_core/19BC10.c`, whose `func_0019BC10` differs on NTSC-U so the file cannot go whole)
+   `src/mp_core/net/voice.c`, whose `func_0019BC10` differs on NTSC-U so the file cannot go whole)
    uses that compile's `.text` slice (`c_function_slice`, `calls_out` and `function_addends`):
    the assembler's `.text`-relative references to the file's earlier functions (`jal .text+0x1D0`,
    `%hi(.text)`) become references to their names, which `asm_build.py` resolves and checks at the

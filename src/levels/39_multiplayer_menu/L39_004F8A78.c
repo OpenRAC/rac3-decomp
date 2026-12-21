@@ -6,39 +6,41 @@ extern s32 func_L39_004FA1A0(s32, s32, s32);
 extern void func_L39_004F9FF8(u8 **, s32, s32, s32, s32);
 extern void *func_0011D380(void *, const void *, unsigned int);
 
-s32 func_L39_004F8A78(S_004F8A78 *a, u8 **pp) {
-    s32 ret, r, bits, len;
-    u8 *p, *d;
+/* i2d_ASN1_BIT_STRING: Encodes an ASN1_BIT_STRING as DER: tag 3, one byte with the number of unused bits (from the flags when bit 3 is set), the data, and the last byte masked to the used bits.
+ * Parameters: a is the string, pp the in/out write pointer (0 asks only for the size). Returns the encoded length. */
+s32 func_L39_004F8A78(S_004F8A78 *bs, u8 **pp) {
+    s32 content_len, size, bits, len;
+    u8 *out, *src;
 
-    if (a == 0) {
+    if (bs == 0) {
         return 0;
     }
-    len = a->length;
+    len = bs->length;
     if (len > 0) {
-        if (a->flags & 8) {
-            bits = (s32)a->flags & 7;
+        if (bs->flags & 8) {
+            bits = (s32)bs->flags & 7;
         } else {
             bits = 0;
         }
     } else {
         bits = 0;
     }
-    ret = 1 + len;
-    r = func_L39_004FA1A0(0, ret, 3);
+    content_len = 1 + len;
+    size = func_L39_004FA1A0(0, content_len, 3);
     if (pp == 0) {
-        return r;
+        return size;
     }
-    p = *pp;
-    func_L39_004F9FF8(&p, 0, ret, 3, 0);
-    *(p++) = (u8)bits;
-    d = a->data;
-    func_0011D380(p, d, len);
-    p += len;
+    out = *pp;
+    func_L39_004F9FF8(&out, 0, content_len, 3, 0);
+    *(out++) = (u8)bits;
+    src = bs->data;
+    func_0011D380(out, src, len);
+    out += len;
     if (len > 0) {
-        p[-1] &= (0xFF << bits);
+        out[-1] &= (0xFF << bits);
     }
-    *pp = p;
-    return r;
+    *pp = out;
+    return size;
 }
 /* localdecomp:end func_L39_004F8A78 */
 
@@ -52,15 +54,18 @@ extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 extern void func_L39_004FA4E8(S_004F8B88 *);
 
 /* follows OpenSSL's d2i_ASN1_BIT_STRING */
+/* d2i_ASN1_BIT_STRING: Decodes a DER BIT STRING: checks the tag (3) and a non-empty body, reads the unused-bits byte into the low flag bits and copies the data (masking the last byte).
+ * Parameters: a is an optional in/out string to reuse, pp the in/out read pointer, length the bytes available.
+ * Returns the string, or 0 after ERR_put_error with the reason code (0x65 bad header, 0x74 wrong tag, 0x86 too short, 0x21 out of memory). */
 S_004F8B88 *func_L39_004F8B88(S_004F8B88 **a, u8 **pp, s64 length) {
     S_004F8B88 *ret;
     u8 *p;
-    u8 *s;
-    s64 len;
+    u8 *data_copy;
+    s64 content_len;
     s32 inf;
     s32 tag;
     s32 xclass;
-    s32 i;
+    s32 code;
 
     if (a == 0 || *a == 0) {
         if ((ret = func_L39_004FA480(3)) == 0) {
@@ -71,46 +76,46 @@ S_004F8B88 *func_L39_004F8B88(S_004F8B88 **a, u8 **pp, s64 length) {
     }
 
     p = *pp;
-    inf = func_L39_004F9E08(&p, (long *)&len, &tag, &xclass, length);
+    inf = func_L39_004F9E08(&p, (long *)&content_len, &tag, &xclass, length);
     if (inf & 0x80) {
-        i = 0x65;
+        code = 0x65;
         goto err;
     }
-    if (len > length - (p - *pp)) {
-        i = 0x65;
+    if (content_len > length - (p - *pp)) {
+        code = 0x65;
         goto err;
     }
     if (tag != 3) {
-        i = 0x74;
+        code = 0x74;
         goto err;
     }
-    if (len < 1) {
-        i = 0x86;
+    if (content_len < 1) {
+        code = 0x86;
         goto err;
     }
 
-    i = *p++;
+    code = *p++;
     ret->flags &= ~0xF;
-    ret->flags |= 8 | (i & 7);
+    ret->flags |= 8 | (code & 7);
 
-    if (len-- > 1) {
-        s = func_L39_004BEED8(len);
-        if (s == 0) {
-            i = 0x21;
+    if (content_len-- > 1) {
+        data_copy = func_L39_004BEED8(content_len);
+        if (data_copy == 0) {
+            code = 0x21;
             goto err;
         }
-        func_0011D380(s, p, len);
-        s[len - 1] &= 0xFF << i;
-        p += len;
+        func_0011D380(data_copy, p, content_len);
+        data_copy[content_len - 1] &= 0xFF << code;
+        p += content_len;
     } else {
-        s = 0;
+        data_copy = 0;
     }
 
-    ret->length = len;
+    ret->length = content_len;
     if (ret->data != 0) {
         func_L39_004BEF28(ret->data);
     }
-    ret->data = s;
+    ret->data = data_copy;
     ret->type = 3;
     if (a != 0) {
         *a = ret;
@@ -118,7 +123,7 @@ S_004F8B88 *func_L39_004F8B88(S_004F8B88 **a, u8 **pp, s64 length) {
     *pp = p;
     return ret;
 err:
-    func_L39_004BC6C8(0xD, 0x7B, i, 0, 0);
+    func_L39_004BC6C8(0xD, 0x7B, code, 0, 0);
     if (ret != 0 && (a == 0 || *a != ret)) {
         func_L39_004FA4E8(ret);
     }
@@ -130,19 +135,21 @@ err:
 extern s32 func_L39_004FA1A0(s32, s32, s32);
 extern void func_L39_004F9FF8(u8 **, s32, s32, s32, s32);
 
-s32 func_L39_004F8D78(s32 a, u8 **pp) {
-    s32 r;
-    u8 *p;
+/* i2d_ASN1_BOOLEAN: Encodes a BOOLEAN as DER (tag 1, one content byte).
+ * Parameters: a is the value, pp the in/out write pointer (0 asks only for the size). Returns the encoded length (3). */
+s32 func_L39_004F8D78(s32 value, u8 **pp) {
+    s32 size;
+    u8 *out;
 
-    r = func_L39_004FA1A0(0, 1, 1);
+    size = func_L39_004FA1A0(0, 1, 1);
     if (pp == 0) {
-        return r;
+        return size;
     }
-    p = *pp;
-    func_L39_004F9FF8(&p, 0, 1, 1, 0);
-    *(p++) = (u8)a;
-    *pp = p;
-    return r;
+    out = *pp;
+    func_L39_004F9FF8(&out, 0, 1, 1, 0);
+    *(out++) = (u8)value;
+    *pp = out;
+    return size;
 }
 /* localdecomp:end func_L39_004F8D78 */
 
@@ -150,35 +157,37 @@ s32 func_L39_004F8D78(s32 a, u8 **pp) {
 extern s32 func_L39_004F9E08(u8 **, long *, s32 *, s32 *, long);
 extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
-s32 func_L39_004F8E00(s32 *a, u8 **pp, long length) {
+/* d2i_ASN1_BOOLEAN: Decodes a DER BOOLEAN. Parameters: a receives the value (optional), pp the in/out read pointer, length the bytes available.
+ * Returns the value, or -1 on error (ERR code 0x65 for bad header, 0x75 wrong tag, 0x6C wrong length). */
+s32 func_L39_004F8E00(s32 *out, u8 **pp, long length) {
     s32 ret = -1;
     u8 *p;
     long len;
     s32 inf, tag, xclass;
-    s32 i = 0;
+    s32 code = 0;
 
     p = *pp;
     inf = func_L39_004F9E08(&p, &len, &tag, &xclass, length);
     if (inf & 0x80) {
-        i = 0x65;
+        code = 0x65;
         goto err;
     }
     if (tag != 1) {
-        i = 0x75;
+        code = 0x75;
         goto err;
     }
     if (len != 1) {
-        i = 0x6C;
+        code = 0x6C;
         goto err;
     }
     ret = (s32)*(p++);
-    if (a != 0) {
-        *a = ret;
+    if (out != 0) {
+        *out = ret;
     }
     *pp = p;
     return ret;
 err:
-    func_L39_004BC6C8(13, 0x7D, i, 0, 0);
+    func_L39_004BC6C8(13, 0x7D, code, 0, 0);
     return ret;
 }
 /* localdecomp:end func_L39_004F8E00 */
@@ -208,44 +217,46 @@ extern long func_L39_004DE0F0(void);
 extern void func_L39_004DB168(S_004F8EB8_buf *);
 
 /* follows SSLeay's ASN1_d2i_bio */
-char *func_L39_004F8EB8(char *(*xnew)(), char *(*d2i)(), void *in, u8 **x) {
-    S_004F8EB8_buf *b;
+/* ASN1_d2i_bio: Reads one DER object from a BIO-like source and decodes it: the buffer grows as the header, then the content, are read, tracking indefinite-length nesting with eos, and the result is passed to d2i.
+ * Parameters: xnew (unused here), d2i the decoder, in the source, x the in/out object. Returns the decoded object, or 0 on a read error (ERR codes 0x21 out of memory, 0x80 read failure). */
+char *func_L39_004F8EB8(char *(*new_fn)(), char *(*decode)(), void *source, u8 **out_obj) {
+    S_004F8EB8_buf *buf;
     u8 *p;
-    s32 i;
+    s32 nread;
     char *ret = 0;
     S_004F8EB8_ctx c;
-    s32 want = 8;
-    s32 eos = 0;
-    s32 off = 0;
-    s32 len = 0;
+    s32 need = 8;
+    s32 eos_depth = 0;
+    s32 offset = 0;
+    s32 filled = 0;
 
-    b = func_L39_004DB110();
-    if (b == 0) {
+    buf = func_L39_004DB110();
+    if (buf == 0) {
         func_L39_004BC6C8(13, 0x68, 0x21, 0, 0);
         return 0;
     }
 
     func_L39_004DE0C8();
     for (;;) {
-        if (want >= (len - off)) {
-            want -= (len - off);
-            if (!func_L39_004DB1C0(b, len + want)) {
+        if (need >= (filled - offset)) {
+            need -= (filled - offset);
+            if (!func_L39_004DB1C0(buf, filled + need)) {
                 func_L39_004BC6C8(13, 0x68, 0x21, 0, 0);
                 goto err;
             }
-            i = func_L39_004DAB90(in, &b->data[len], want);
-            if ((i < 0) && ((len - off) == 0)) {
+            nread = func_L39_004DAB90(source, &buf->data[filled], need);
+            if ((nread < 0) && ((filled - offset) == 0)) {
                 func_L39_004BC6C8(13, 0x68, 0x80, 0, 0);
                 goto err;
             }
-            if (i > 0) {
-                len += i;
+            if (nread > 0) {
+                filled += nread;
             }
         }
 
-        p = (u8 *)&b->data[off];
+        p = (u8 *)&buf->data[offset];
         c.p = p;
-        c.inf = func_L39_004F9E08(&c.p, &c.slen, &c.tag, &c.xclass, len - off);
+        c.inf = func_L39_004F9E08(&c.p, &c.slen, &c.tag, &c.xclass, filled - offset);
         if (c.inf & 0x80) {
             unsigned long e;
 
@@ -256,51 +267,51 @@ char *func_L39_004F8EB8(char *(*xnew)(), char *(*d2i)(), void *in, u8 **x) {
                 func_L39_004DE0F0();
             }
         }
-        i = c.p - p;
-        off += i;
+        nread = c.p - p;
+        offset += nread;
 
         if (c.inf & 1) {
-            eos++;
-            want = 8;
-        } else if (eos && (c.slen == 0) && (c.tag == 0)) {
-            eos--;
-            if (eos <= 0) {
+            eos_depth++;
+            need = 8;
+        } else if (eos_depth && (c.slen == 0) && (c.tag == 0)) {
+            eos_depth--;
+            if (eos_depth <= 0) {
                 break;
             } else {
-                want = 8;
+                need = 8;
             }
         } else {
-            want = (s32)c.slen;
-            if (want > (len - off)) {
-                want -= (len - off);
-                if (!func_L39_004DB1C0(b, len + want)) {
+            need = (s32)c.slen;
+            if (need > (filled - offset)) {
+                need -= (filled - offset);
+                if (!func_L39_004DB1C0(buf, filled + need)) {
                     func_L39_004BC6C8(13, 0x68, 0x21, 0, 0);
                     goto err;
                 }
-                while (want > 0) {
-                    i = func_L39_004DAB90(in, &b->data[len], want);
-                    if (i <= 0) {
+                while (need > 0) {
+                    nread = func_L39_004DAB90(source, &buf->data[filled], need);
+                    if (nread <= 0) {
                         func_L39_004BC6C8(13, 0x68, 0x80, 0, 0);
                         goto err;
                     }
-                    len += i;
-                    want -= i;
+                    filled += nread;
+                    need -= nread;
                 }
             }
-            off += (s32)c.slen;
-            if (eos <= 0) {
+            offset += (s32)c.slen;
+            if (eos_depth <= 0) {
                 break;
             } else {
-                want = 8;
+                need = 8;
             }
         }
     }
 
-    p = (u8 *)b->data;
-    ret = d2i(x, &p, off);
+    p = (u8 *)buf->data;
+    ret = decode(out_obj, &p, offset);
 err:
-    if (b != 0) {
-        func_L39_004DB168(b);
+    if (buf != 0) {
+        func_L39_004DB168(buf);
     }
     return ret;
 }
@@ -315,40 +326,42 @@ extern void func_L39_004DD7A8(void *, s32, s32);
 extern void func_L39_004BEF28(void *);
 extern void func_L39_004DE9B8(void *);
 
-s32 func_L39_004F9158(s32 (*fn)(s32, void **), s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    void *h;
-    void *buf;
-    s32 size;
-    s32 ret;
-    void *local;
+/* asn1_i2d_to_stream: Encodes an object to DER in a temporary buffer (fn is its i2d function, arg2 the object) and writes it to a stream opened by func_L39_004DD690(h, arg1), then finishes the write with func_L39_004DD7A8(h, arg3, arg4). The temporary buffer is freed.
+ * Returns 1 when the write was started, otherwise 0. */
+s32 func_L39_004F9158(s32 (*i2d)(s32, void **), s32 target, s32 obj, s32 extra_a, s32 extra_b) {
+    void *stream;
+    void *der;
+    s32 der_len;
+    s32 ok;
+    void *cursor;
 
-    ret = 0;
-    buf = 0;
-    h = func_L39_004DE940();
-    if (h != 0) {
-        size = fn(arg2, 0);
-        if (size > 0) {
-            buf = func_L39_004BEED8(size);
-            if (buf == 0) {
+    ok = 0;
+    der = 0;
+    stream = func_L39_004DE940();
+    if (stream != 0) {
+        der_len = i2d(obj, 0);
+        if (der_len > 0) {
+            der = func_L39_004BEED8(der_len);
+            if (der == 0) {
                 goto close;
             }
         }
-        local = buf;
-        fn(arg2, &local);
-        if (func_L39_004DD690(h, arg1) != 0) {
-            ret = 1;
-            func_L39_004DD778(h, buf, size);
-            func_L39_004DD7A8(h, arg3, arg4);
+        cursor = der;
+        i2d(obj, &cursor);
+        if (func_L39_004DD690(stream, target) != 0) {
+            ok = 1;
+            func_L39_004DD778(stream, der, der_len);
+            func_L39_004DD7A8(stream, extra_a, extra_b);
         }
     }
-    if (buf != 0) {
-        func_L39_004BEF28(buf);
+    if (der != 0) {
+        func_L39_004BEF28(der);
     }
 close:
-    if (h != 0) {
-        func_L39_004DE9B8(h);
+    if (stream != 0) {
+        func_L39_004DE9B8(stream);
     }
-    return ret;
+    return ok;
 }
 /* localdecomp:end func_L39_004F9158 */
 
@@ -357,26 +370,28 @@ extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 extern void *func_L39_004BEED8(s32);
 extern void func_L39_004BEF28(void *);
 
+/* ASN1_dup: Duplicates an ASN.1 object by encoding it with i2d and decoding the bytes again with d2i.
+ * Parameters: i2d, d2i the two converters, x the object. Returns the copy, or 0 when x is null or the buffer allocation fails. */
 char *func_L39_004F9278(s32 (*i2d)(), char *(*d2i)(), char *x) {
-    u8 *b, *p;
-    long i;
-    char *ret;
+    u8 *der, *cursor;
+    long der_len;
+    char *copy;
 
     if (x == 0) {
         return 0;
     }
-    i = (long)i2d(x, 0);
-    b = (u8 *)func_L39_004BEED8((u32)i + 10);
-    if (b == 0) {
+    der_len = (long)i2d(x, 0);
+    der = (u8 *)func_L39_004BEED8((u32)der_len + 10);
+    if (der == 0) {
         func_L39_004BC6C8(13, 106, 33, 0, 0);
         return 0;
     }
-    p = b;
-    i = i2d(x, &p);
-    p = b;
-    ret = d2i(0, &p, i);
-    func_L39_004BEF28(b);
-    return ret;
+    cursor = der;
+    der_len = i2d(x, &cursor);
+    cursor = der;
+    copy = d2i(0, &cursor, der_len);
+    func_L39_004BEF28(der);
+    return copy;
 }
 /* localdecomp:end func_L39_004F9278 */
 
@@ -384,8 +399,10 @@ char *func_L39_004F9278(s32 (*i2d)(), char *(*d2i)(), char *x) {
 typedef struct S_004F9340 { s32 len; s32 type; u8 *data; } S_004F9340;
 
 
-s32 func_L39_004F9340(S_004F9340 *p, u8 **pp) {
-    s32 c;
+/* i2d_ASN1_INTEGER: Encodes an ASN1_INTEGER as DER. A positive integer whose first byte is 0x80 or more gets a zero pad byte; a negative one (type 0x102) with first byte above 0x80 gets an 0xFF pad. A null string or null data returns 0.
+ * Parameters: p is the integer (length, type, data), pp the in/out write pointer (0 asks only for the size). Returns the encoded length. */
+s32 func_L39_004F9340(S_004F9340 *a, u8 **pp) {
+    s32 first;
     s32 pad;
     s32 padbyte;
     s32 total;
@@ -397,20 +414,20 @@ s32 func_L39_004F9340(S_004F9340 *p, u8 **pp) {
 
     pad = 0;
     padbyte = 0;
-    if (p == 0 || p->data == 0) {
+    if (a == 0 || a->data == 0) {
         return 0;
     }
-    type = p->type;
+    type = a->type;
     total = 1;
-    if (p->len != 0) {
-        c = p->data[0];
-        if (type == 2 && c >= 0x80) {
+    if (a->len != 0) {
+        first = a->data[0];
+        if (type == 2 && first >= 0x80) {
             pad = 1;
-        } else if (type == 0x102 && c > 0x80) {
+        } else if (type == 0x102 && first > 0x80) {
             pad = 1;
             padbyte = 0xFF;
         }
-        total = p->len + pad;
+        total = a->len + pad;
     }
     ret = func_L39_004FA1A0(0, total, 2);
     if (pp == 0) {
@@ -421,15 +438,15 @@ s32 func_L39_004F9340(S_004F9340 *p, u8 **pp) {
     if (pad) {
         *q++ = padbyte;
     }
-    if (p->len == 0) {
+    if (a->len == 0) {
         *q++ = 0;
     } else if (type == 2) {
-        func_0011D380(q, p->data, p->len);
-        q += p->len;
+        func_0011D380(q, a->data, a->len);
+        q += a->len;
     } else {
         start = q;
-        s = p->data;
-        for (c = p->len; c > 0; c--) {
+        s = a->data;
+        for (first = a->len; first > 0; first--) {
             *q++ = ~*s++ + 1;
         }
         if (!pad) {
@@ -447,7 +464,10 @@ extern void func_L39_004BEF28(void *);
 extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
 /* follows OpenSSL's d2i_ASN1_INTEGER */
-S_004F8B88 *func_L39_004F94F0(S_004F8B88 **a, u8 **pp, long length) {
+/* d2i_ASN1_INTEGER: Decodes a DER INTEGER into an ASN1_INTEGER: reads the header, checks the tag is 2, copies the content, and stores a negative number (top bit set) as its magnitude with the type 0x102 (the bytes are negated), dropping a leading 0xFF or 00 byte.
+ * Parameters: a an optional in/out value, pp the in/out read pointer, length the bytes available.
+ * Returns the value, or 0 on error (reasons 0x65 bad header, 0x71 wrong tag, 0x21 out of memory). */
+S_004F8B88 *func_L39_004F94F0(S_004F8B88 **out_int, u8 **pp, long length) {
     S_004F8B88 *ret;
     u8 *p;
     u8 *to;
@@ -458,13 +478,13 @@ S_004F8B88 *func_L39_004F94F0(S_004F8B88 **a, u8 **pp, long length) {
     s32 xclass;
     s32 i;
 
-    if (a == 0 || *a == 0) {
+    if (out_int == 0 || *out_int == 0) {
         if ((ret = func_L39_004FA480(2)) == 0) {
             return 0;
         }
         ret->type = 2;
     } else {
-        ret = *a;
+        ret = *out_int;
     }
 
     p = *pp;
@@ -511,14 +531,14 @@ S_004F8B88 *func_L39_004F94F0(S_004F8B88 **a, u8 **pp, long length) {
     }
     ret->data = s;
     ret->length = len;
-    if (a != 0) {
-        *a = ret;
+    if (out_int != 0) {
+        *out_int = ret;
     }
     *pp = p;
     return ret;
 err:
     func_L39_004BC6C8(0xD, 0x80, i, 0, 0);
-    if (ret != 0 && (a == 0 || *a != ret)) {
+    if (ret != 0 && (out_int == 0 || *out_int != ret)) {
         func_L39_004FA4E8(ret);
     }
     return 0;
@@ -528,6 +548,8 @@ err:
 /* localdecomp:start func_L39_004F9728 */
 typedef struct S_004F9728 { u32 len; s32 type; u8 *data; } S_004F9728;
 
+/* ASN1_INTEGER_get: Returns the value of an ASN1_INTEGER as a long (negated for the negative type 0x102). A null pointer or a non INTEGER gives 0, and more than 8 bytes gives 0xFFFFFFFF.
+ * Parameter p is the integer. */
 unsigned long func_L39_004F9728(S_004F9728 *p) {
     s32 neg = 0;
     unsigned long v = 0;
@@ -562,6 +584,8 @@ extern s32 func_L39_004FA1A0(s32, s32, s32);
 extern void func_L39_004F9FF8(u8 **, s32, s32, s32, s32);
 extern void *func_0011D380(void *, const void *, unsigned int);
 
+/* i2d_ASN1_OBJECT: Encodes an object identifier as DER: the header (tag 6) and the content bytes.
+ * Parameters: a the object, pp the in/out write pointer (0 to only measure). Returns the encoded length, or 0 for an empty object. */
 s32 func_L39_004F97C0(S_004F97C0 *a, s32 *pp) {
     u8 *p;
 

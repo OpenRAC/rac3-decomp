@@ -1,6 +1,10 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_00695198 */
+/*
+ * mp_clan_message_screen_leave: Closes the CLAN MESSAGE screen (screen 7, vtable
+ * D_L39_0047CB68) (vtable +0xF0): pops the menu slot and closes the menu.
+ */
 extern void func_L39_0068ADC8(void *);
 extern void func_L39_00695198(void *);
 
@@ -12,6 +16,13 @@ void func_L39_00695198(void *p) {
 /* localdecomp:end func_L39_00695198 */
 
 /* localdecomp:start func_L39_006951C8 */
+/*
+ * mp_clan_message_screen_input: Handles one menu event for the CLAN MESSAGE screen (screen 7,
+ * vtable D_L39_0047CB68) and returns 1 when used. Cross (7) opens the keyboard
+ * (mp_menu_text_input) to edit the clan message and sends it with the clan calls
+ * (func_L39_006CF3E8, func_L39_006CF5A8, func_L39_006CF770); the other events go to the menu's
+ * default handling (mp_menu_input) and the clan checks func_L39_00695328 and func_L39_00695368.
+ */
 typedef struct V_006951C8 V_006951C8;
 typedef struct { u8 pad[0x60]; V_006951C8 *vt; } O_006951C8;
 struct V_006951C8 {
@@ -43,32 +54,32 @@ extern void func_L39_006CF770(Q_006951C8 *);
 extern void func_L39_006CF5A8(Q_006951C8 *, s32, u8 *);
 extern void func_L39_006CF3E8(Q_006951C8 *, u8 *);
 
-s32 func_L39_006951C8(S_006951C8 *p, s32 arg1)
+s32 func_L39_006951C8(S_006951C8 *menu, s32 event)
 {
     u8 buf[200];
     s32 n;
     s32 x;
     Q_006951C8 *q = D_L39_0024D760->f38;
 
-    if (func_L39_00695328(p) != 0) {
+    if (func_L39_00695328(menu) != 0) {
         return 1;
     }
-    func_L39_00695368((u8 *)p);
-    if (func_L39_0068AEF8(p, arg1) != 0) {
+    func_L39_00695368((u8 *)menu);
+    if (func_L39_0068AEF8(menu, event) != 0) {
         return 1;
     }
-    if (q->f34 == 0 || p->f2ac != 0 || arg1 != 6) {
+    if (q->f34 == 0 || menu->f2ac != 0 || event != 6) {
         return 0;
     }
     func_L39_00688340(4, 0, 0);
-    func_00120D28((s32)buf, p->f114->vt->text(p->f114), 200);
+    func_00120D28((s32)buf, menu->f114->vt->text(menu->f114), 200);
     buf[199] = 0;
-    x = p->f2b4;
+    x = menu->f2b4;
     if (x == 0) {
         buf[0] = 0;
     }
     func_L39_00687450(D_L39_00247914, D_L39_00247F60, buf, 0, 200, 0, 0);
-    n = p->f2b4;
+    n = menu->f2b4;
     x = buf[0];
     if (x == 0) {
         func_L39_006CF770(q);
@@ -78,7 +89,7 @@ s32 func_L39_006951C8(S_006951C8 *p, s32 arg1)
         func_L39_006CF3E8(q, buf);
     }
     x = 1;
-    p->f2ac = x;
+    menu->f2ac = x;
     return 1;
 }
 /* localdecomp:end func_L39_006951C8 */

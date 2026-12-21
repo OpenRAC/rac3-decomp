@@ -4,6 +4,7 @@
 extern void func_L39_004BC6C8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* from rac4-decomp's func_L00_00505FF8, renamed */
+/* bio_socket_control_unsupported: Report a missing socket control method and return zero. */
 s32 func_L39_004CA1F8(void) {
     func_L39_004BC6C8(0x10, 0x6D, 0xE, 0, 0);
     return 0;
@@ -15,21 +16,24 @@ extern s32 func_L39_004CA268(s32);
 extern s32 *func_L01_003E4008(s32);
 
 /* from rac4-decomp's func_L00_00506028 */
-s32 func_L39_004CA228(s32 arg0) {
-    s32 c = (u32)(arg0 + 1) < 2U;
-    s32 r;
-    if (c) {
-        r = func_L39_004CA268(*func_L01_003E4008(c));
+/* bio_socket_should_retry: Return 1 if the last socket result and error code indicate a retry,
+ * otherwise zero. */
+s32 func_L39_004CA228(s32 result) {
+    s32 check = (u32)(result + 1) < 2U;
+    s32 retry;
+    if (check) {
+        retry = func_L39_004CA268(*func_L01_003E4008(check));
     } else {
-        r = 0;
+        retry = 0;
     }
-    return r;
+    return retry;
 }
 /* localdecomp:end func_L39_004CA228 */
 
 /* localdecomp:start func_L39_004CA268 */
-s32 func_L39_004CA268(s32 arg0) {
-    switch (arg0) {
+/* bio_socket_non_fatal_error: Return 1 for a transient socket error or zero for a terminal one. */
+s32 func_L39_004CA268(s32 error) {
+    switch (error) {
     case 4:
     case 11:
     case 0x47:

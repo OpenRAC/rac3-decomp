@@ -1,6 +1,10 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_00695FC0 */
+/*
+ * Returns 1 and asks for screen 9 (clan lobby) when the clan record is busy, or for screen 6
+ * (clan members) when the player has a clan (request word +0x288); otherwise returns 0.
+ */
 __asm__(".extern D_L39_0024D760, 16");
 __asm__(".extern D_L39_00247914, 16");
 typedef struct S_00695FC0_T { s32 f0; u8 pad[0x30]; u8 f34; } S_00695FC0_T;

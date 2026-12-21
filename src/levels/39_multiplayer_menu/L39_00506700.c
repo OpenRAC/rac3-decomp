@@ -18,21 +18,23 @@ typedef struct S_00506700 {
     u8 pad6C[0xC];
 } S_00506700;
 
-S_00506700 *func_L39_00506700(S_00506700 *p, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
-    if (p == 0) {
-        p = func_L39_004F7590(sizeof(S_00506700));
-        if (p == 0) {
-            return p;
+/* cipher_session_new: Creates (or initialises, when p is given) a cipher session: clears it, sets the method table (D_L39_0046EDD0), the mode words (+0x64, +0x68), and sets up a cipher slot (+0x10) and a key slot (+0x3C) from the algorithm descriptions.
+ * Parameters: p an optional record, arg1 the owner context, arg2 and arg3 describe the key slot, arg4 and arg5 the cipher slot, arg6 the padding mode, arg7 the cipher mode. Returns the session, or 0 when out of memory. */
+S_00506700 *func_L39_00506700(S_00506700 *session, s32 owner, s32 key_a, s32 key_b, s32 cipher_a, s32 cipher_b, s32 pad_mode, s32 cipher_mode) {
+    if (session == 0) {
+        session = func_L39_004F7590(sizeof(S_00506700));
+        if (session == 0) {
+            return session;
         }
     }
-    func_L39_004F74E8(p, 0, sizeof(S_00506700));
-    func_L39_005076E0(p, arg1);
-    p->fC = D_L39_0046EDD0;
-    p->f64 = arg6;
-    p->f68 = arg7;
-    func_L39_00507378(p->f10, arg1, arg4, arg5);
-    func_L39_00507128(p->f3C, arg1, arg2, arg3);
-    return p;
+    func_L39_004F74E8(session, 0, sizeof(S_00506700));
+    func_L39_005076E0(session, owner);
+    session->fC = D_L39_0046EDD0;
+    session->f64 = pad_mode;
+    session->f68 = cipher_mode;
+    func_L39_00507378(session->f10, owner, cipher_a, cipher_b);
+    func_L39_00507128(session->f3C, owner, key_a, key_b);
+    return session;
 }
 /* localdecomp:end func_L39_00506700 */
 
@@ -42,12 +44,14 @@ extern void func_L39_00507408(void *);
 extern void func_L39_005071B0(void *);
 extern void func_L39_004F74E8(void *, s32, s32);
 extern void func_L39_004F7620(void *);
-void func_L39_005067F0(S_005067F0 *a0) {
-    func_L39_00507408(a0->f10);
-    func_L39_005071B0(a0->f3C);
-    if (a0->f70 != 0) {
-        func_L39_004F74E8(a0->f70, 0, a0->f74 * 2);
-        func_L39_004F7620(a0->f70);
+/* cipher_session_free: Releases a cipher session: tears down the cipher slot and the key slot, and wipes and frees its block buffer.
+ * Parameter a0 is the session. */
+void func_L39_005067F0(S_005067F0 *session) {
+    func_L39_00507408(session->f10);
+    func_L39_005071B0(session->f3C);
+    if (session->f70 != 0) {
+        func_L39_004F74E8(session->f70, 0, session->f74 * 2);
+        func_L39_004F7620(session->f70);
     }
 }
 /* localdecomp:end func_L39_005067F0 */

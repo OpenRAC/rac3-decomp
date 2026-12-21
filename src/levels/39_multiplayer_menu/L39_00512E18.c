@@ -9,6 +9,8 @@ extern void func_L39_005128E8(s32 *);
 extern s32 func_L39_00512A40(s32, S_00512E18 *);
 extern s32 func_L39_00513178(s32, S_00512E18 *, s32, s32, s32);
 extern void func_L39_005128F8(S_00512E18 *);
+/* bigint_from_montgomery: Converts a number out of Montgomery form by a Montgomery multiplication with 1.
+ * Parameters: a0 the value, a1 the modulus, a2 its constant, a3 the result. */
 s32 func_L39_00512E18(s32 a0, s32 a1, s32 a2, s32 a3) {
     S_00512E18 s;
     s32 r;

@@ -18,6 +18,8 @@ extern s32 (*D_L39_0044342C[])(void);
 extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
 /* from rac4-decomp's func_L00_004F7E90 */
+/* ssl_dispatch_store_new: Return a new certificate store through the method table or null if
+ * unavailable. */
 s32 func_L39_004BC090(void) {
     if (D_L39_0044342C[0] != 0) {
         return D_L39_0044342C[0]();

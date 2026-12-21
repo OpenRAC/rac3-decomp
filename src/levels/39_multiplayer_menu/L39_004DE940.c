@@ -1,34 +1,35 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_004DE940 */
-typedef struct S_004DE940 {
-    s32 f0;
+typedef struct EvpMdCtxNewView_004DE940 {
+    s32 method;
     s32 f4;
-    s32 f8;
-    s32 fC;
-} S_004DE940;
+    s32 state_size;
+    s32 state;
+} EvpMdCtxNewView_004DE940;
 
 extern void *func_L39_004BEED8(s32);
 extern void func_L39_004BEF28(void *);
 extern s32 func_L39_00505068(void *);
 extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
+/* evp_md_ctx_new: Allocate a digest context with no method or state and return it or zero. */
 s32 func_L39_004DE940(void) {
-    void *mem;
-    S_004DE940 *p;
+    void *storage;
+    EvpMdCtxNewView_004DE940 *ctx;
 
-    mem = func_L39_004BEED8(0x10);
-    p = mem;
-    if (p != 0) {
-        p->f0 = 0;
-        p->fC = 0;
-        p->f8 = 0;
-        if (func_L39_00505068(p) != 0) {
-            return (s32)p;
+    storage = func_L39_004BEED8(0x10);
+    ctx = storage;
+    if (ctx != 0) {
+        ctx->method = 0;
+        ctx->state = 0;
+        ctx->state_size = 0;
+        if (func_L39_00505068(ctx) != 0) {
+            return (s32)ctx;
         }
     }
-    if (mem != 0) {
-        func_L39_004BEF28(mem);
+    if (storage != 0) {
+        func_L39_004BEF28(storage);
     }
     func_L39_004BC6C8(6, 0x75, 0x21, 0, 0);
     return 0;
@@ -39,18 +40,19 @@ s32 func_L39_004DE940(void) {
 extern void func_11D534(void *, s32, s32);
 extern void func_L39_004BEF28(void *);
 
-typedef struct S_004DE9B8 {
-    s32 f0;
+typedef struct EvpMdCtxFreeView_004DE9B8 {
+    s32 method;
     s32 f4;
     s32 len;
     void *buf;
-} S_004DE9B8;
+} EvpMdCtxFreeView_004DE9B8;
 
-void func_L39_004DE9B8(S_004DE9B8 *p) {
-    if (p->buf != 0) {
-        func_11D534(p->buf, 0, p->len);
-        func_L39_004BEF28(p->buf);
+/* evp_md_ctx_free: Wipe the private digest buffer if allocated and free it and ctx. */
+void func_L39_004DE9B8(EvpMdCtxFreeView_004DE9B8 *ctx) {
+    if (ctx->buf != 0) {
+        func_11D534(ctx->buf, 0, ctx->len);
+        func_L39_004BEF28(ctx->buf);
     }
-    func_L39_004BEF28(p);
+    func_L39_004BEF28(ctx);
 }
 /* localdecomp:end func_L39_004DE9B8 */

@@ -1,6 +1,13 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_0068F810 */
+/*
+ * mp_ignore_list_refresh: Refreshes the list widget of the IGNORE LIST screen (screen 3, vtable
+ * D_L39_0047C720) from the ignore list (the multiplayer state's list at +0x40): when the list
+ * is marked dirty and idle it asks it to update (func_L39_006D5D68), and when its change stamp
+ * moved it copies up to 64 names into the widget, keeps the highlight on the same player id,
+ * and enables the widget only when there is at least one name.
+ */
 typedef struct VT_0068F810 {
     u8 pad0[0x20];
     void (*f20)(void *, s32, s32);
@@ -60,34 +67,34 @@ extern u8 D_L39_004AE3A0[][0x40];
 void func_L39_0068F810(Self_0068F810 *self)
 {
     u8 *names[64];
-    List_0068F810 *list = ((List_0068F810 **)D_L39_0024D760)[0x40 / 4];
+    List_0068F810 *ignored = ((List_0068F810 **)D_L39_0024D760)[0x40 / 4];
     Entry_0068F810 *entry = 0;
-    s32 sel;
-    s32 cur;
+    s32 selected;
+    s32 cur_id;
     s32 i;
-    s32 r;
+    s32 row;
     Item_0068F810 *item;
     u8 *name;
 
-    if (list->active && list->index >= 0) {
-        entry = &list->entries[list->index];
+    if (ignored->active && ignored->index >= 0) {
+        entry = &ignored->entries[ignored->index];
     }
-    if (self->dirty == 1 && !list->busy) {
-        func_L39_006D5D68(list);
-        self->stamp = list->stamp;
+    if (self->dirty == 1 && !ignored->busy) {
+        func_L39_006D5D68(ignored);
+        self->stamp = ignored->stamp;
         self->dirty = 0;
     }
-    if (entry != 0 && list->stamp != self->stamp) {
-        self->stamp = list->stamp;
+    if (entry != 0 && ignored->stamp != self->stamp) {
+        self->stamp = ignored->stamp;
         self->count = entry->count;
         if (self->count > 64) {
             self->count = 64;
         }
-        cur = -1;
-        sel = 0;
-        r = self->menu->vt->f8C(self->menu);
-        if (r != -1) {
-            cur = self->ids[r];
+        cur_id = -1;
+        selected = 0;
+        row = self->menu->vt->f8C(self->menu);
+        if (row != -1) {
+            cur_id = self->ids[row];
         }
         for (i = 0; i < self->count; i++) {
             item = entry->items[i];
@@ -95,12 +102,12 @@ void func_L39_0068F810(Self_0068F810 *self)
             func_L39_005958F8(D_L39_004AE3A0[i], name, func_00120884(name));
             names[i] = D_L39_004AE3A0[i];
             self->ids[i] = item->id;
-            if (cur == item->id) {
-                sel = i;
+            if (cur_id == item->id) {
+                selected = i;
             }
         }
         self->menu->vt->f6C(self->menu, self->count, names);
-        self->menu->vt->f88(self->menu, sel);
+        self->menu->vt->f88(self->menu, selected);
         if (self->count > 0) {
             self->menu->vt->f20(self->menu, 3, 0);
         } else {
@@ -111,18 +118,23 @@ void func_L39_0068F810(Self_0068F810 *self)
 /* localdecomp:end func_L39_0068F810 */
 
 /* localdecomp:start func_L39_0068FA28 */
-void func_L39_0068FA28(char *arg0) {
-    char **p = (char **)(arg0 + 0x124);
+/*
+ * mp_player_panel_clear: Clears the player details panel of the IGNORE LIST screen (the BUDDIES screen has its own copy, func_L39_006918A8):
+ * sets the shown player index (+0x3B8) to -1 and clears the first six detail widgets
+ * (vtable +0xB4, which empties their text).
+ */
+void func_L39_0068FA28(char *menu) {
+    char **widgets = (char **)(menu + 0x124);
     s32 i;
 
-    *(s32 *)(arg0 + 0x3B8) = -1;
+    *(s32 *)(menu + 0x3B8) = -1;
     i = 5;
     do {
-        char *v;
+        char *widget;
         i--;
-        v = *p;
-        (*(void (**)(char *))((*(char **)(v + 0x60)) + 0xB4))(v);
-        p++;
+        widget = *widgets;
+        (*(void (**)(char *))((*(char **)(widget + 0x60)) + 0xB4))(widget);
+        widgets++;
     } while (i >= 0);
 }
 /* localdecomp:end func_L39_0068FA28 */

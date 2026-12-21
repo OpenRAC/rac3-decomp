@@ -11,6 +11,8 @@ extern s32 func_L39_00510EF0(Big_00512CB0 *, Big_00512CB0 *);
 extern s32 func_L39_00514CF8(s32, Big_00512CB0 *);
 extern void func_L39_005128F8(Big_00512CB0 *);
 
+/* bigint_to_montgomery: Converts a number into Montgomery form: it shifts a left by the word count of the modulus and reduces it, so that out = a * R mod b. A value not below the modulus gives 0x108.
+ * Parameters: a the value, b the modulus, out the result. */
 s32 func_L39_00512CB0(Big_00512CB0 *a, Big_00512CB0 *b, Big_00512CB0 *out) {
     Big_00512CB0 tmp;
     Big_00512CB0 *t;

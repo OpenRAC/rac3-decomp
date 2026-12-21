@@ -70,15 +70,26 @@ except ImportError:
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import symbols
 import targets  # noqa: E402
 import version  # noqa: E402  (--version us: check against the NTSC-U disc, docs/build/versions.md)
 DEFAULT_TOOLCHAIN = os.environ.get("UYA_TOOLCHAIN", "C:/tools/eegcc_2.95.3_sn_v1.36")
 FUNC_DEF_RE = re.compile(
-    r'^(?!extern|typedef|static inline)[^\n;]*\b(func_(?:(?:U_)?L\d\d_)?[0-9A-Fa-f]{8})\s*\([^;{]*\)\s*\{', re.M)
+    # Start at a return type. Calls in conditions and names of callback parameters
+    # cannot own a block. Some definitions have K&R parameter declarations.
+    r'^[ \t]*(?!(?:extern|typedef|static inline)\b)[A-Za-z_][\w \t*]*?\b([A-Za-z_]\w*)'
+    r'\s*\([^;{}]*\)\s*(?:[\w \t*]+;\s*)*\{', re.M)
 LEVEL_FUNC = re.compile(r"^func_L(\d\d)_([0-9A-F]{8})$")
 # a level function being checked: {name: (address, size)} in the level, the level's names, and
 # its src/levels/ file's context (main() sets them)
 LEVEL = {"places": {}, "names": None, "context": None, "fe": set()}
+
+
+def definitions(src):
+    """Skip local helpers, macros and control flow when discovering a snippet's functions."""
+    import srcfiles
+    return list(dict.fromkeys(n for n in FUNC_DEF_RE.findall(srcfiles.strip_comments(src))
+                              if symbols.is_function(n) or re.fullmatch(r"func_(?:U_)?(?:L\d\d_)?[0-9A-Fa-f]{8}", n)))
 
 
 def read_table(path, keyed_by_name=False):
@@ -101,7 +112,7 @@ def flags_for(addr):
     """Same lookup localdecomp uses: localdecomp_flags.txt, then text_parts.txt."""
     t = targets.get()
     for name, fl in read_table(t.path("localdecomp_flags"), True):
-        if name == "func_%08x" % addr:
+        if name == symbols.source(t.name, "func_%08X" % addr).lower():
             return fl
     best = None
     for start, fl in read_table(t.path("parts")):
@@ -159,7 +170,8 @@ class Retail:
 
 def retail_size(name, fallback):
     t = targets.get()
-    unit = t.unit_for(int(name[5:], 16))
+    unit = t.unit_for(symbols.function_address(name))
+    name = symbols.source(t.name, name)
     for d in ([unit.asm_dir] if unit else []) + [t.handwritten, t.remnants]:
         p = os.path.join(ROOT, d, name + ".s")
         if os.path.exists(p):
@@ -478,8 +490,7 @@ def program_gp():
 
 def symbol_address(name):
     """Real address of a symbol: symbol_addrs_resolved.txt first, then the
-    address encoded in splat-style names (D_/func_/jtbl_ + hex, optional
-    _suffix alias). None if unknown."""
+    source table and address keys (including aliases). None if unknown."""
     global _ADDRS
     if _ADDRS is None:
         _ADDRS = {}
@@ -497,8 +508,7 @@ def symbol_address(name):
     sda = gp.sda_value(name, program_gp())
     if sda is not None:
         return sda
-    m = re.match(r"^(?:D|func|jtbl)_([0-9A-Fa-f]{5,8})(?:_\w+)?$", name)
-    return int(m.group(1), 16) if m else None
+    return symbols.address(name)
 
 
 def sext16(v):
@@ -559,7 +569,7 @@ def diff_object(o_path, names, retail, quiet):
         syms = {s.name: s for s in elf.get_section_by_name(".symtab").iter_symbols()}
     results = {}
     for name in names:
-        s = syms.get(name)
+        s = syms.get(name) or syms.get(symbols.source(targets.get().name, name))
         if s is None:
             print(f"{name}: not in object"); results[name] = None; continue
         off, size = s["st_value"], s["st_size"]
@@ -573,7 +583,7 @@ def diff_object(o_path, names, retail, quiet):
         elif name in LEVEL["places"]:
             theirs = retail.read(*LEVEL["places"][name])
         else:
-            theirs = retail.read(int(name[5:], 16), retail_size(name, size))
+            theirs = retail.read(symbols.function_address(name), retail_size(name, size))
         n = max(len(ours), len(theirs)) // 4
         word = lambda b, i: struct.unpack("<I", b[i * 4:i * 4 + 4])[0] if i * 4 + 4 <= len(b) else None
         diffs, lines = 0, []
@@ -776,9 +786,9 @@ def main(argv=None):
 
     with open(args.file) as _sf:
         src = _sf.read()
-    names = args.names or list(dict.fromkeys(FUNC_DEF_RE.findall(src)))
+    names = args.names or definitions(src)
     if not names:
-        sys.exit("no func_XXXXXXXX definitions found; pass the function name")
+        sys.exit("no game function definitions found; pass the function name")
     m = LEVEL_FUNC.match(names[0])
     if args.native:
         # NTSC-U's own C (src/us/): NTSC-U names, the file's flags (config/us/text_parts.txt), no PAL context
@@ -806,7 +816,7 @@ def main(argv=None):
         if default:
             args.retail = t.path("elf")
     else:
-        base = flags_for(int(names[0][5:], 16))
+        base = flags_for(symbols.function_address(names[0]))
     if version.is_us() and not args.native:
         args.retail = us_function(names, t, us_level)
     if args.whole_level:

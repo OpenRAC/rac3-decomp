@@ -1,46 +1,46 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_006AC468 */
-typedef struct VT_006AC468 {
+typedef struct LocalCreateWidgetMethods {
     char _p0[0x30];
-    void (*f30)(void *, f32 *, f32 *);
+    void (*getPosition)(void *, f32 *, f32 *);
     char _p34[0x8C - 0x34];
-    s32 (*f8C)(void *);
+    s32 (*getSelection)(void *);
     char _p90[0xA8 - 0x90];
-    void (*fA8)(void *, s32);
-    s32 (*fAC)(void *);
-} VT_006AC468;
-typedef struct O_006AC468 {
+    void (*setNumber)(void *, s32);
+    s32 (*getNumber)(void *);
+} LocalCreateWidgetMethods;
+typedef struct LocalCreateWidget {
     char _p0[4];
-    s32 f4;
+    s32 state;
     char _p8[0x60 - 8];
-    VT_006AC468 *f60;
-} O_006AC468;
-typedef struct S_006AC468 {
+    LocalCreateWidgetMethods *methods;
+} LocalCreateWidget;
+typedef struct LocalCreateScreen {
     char _p0[0x110];
-    O_006AC468 *f110[5];
+    LocalCreateWidget *items[5];
     char _p124[0x284 - 0x124];
-    s32 f284;
+    s32 nextScreen;
     char _p288[0x290 - 0x288];
-    s32 f290;
+    s32 focus;
     char _p294[0x2A8 - 0x294];
-    s32 f2A8;
-    s32 f2AC;
-    s32 f2B0;
-    s32 f2B4;
-    s32 f2B8;
-    s32 f2BC;
-    s32 f2C0;
-    s32 f2C4;
-    s32 f2C8;
-    s32 f2CC;
-    s32 f2D0;
+    s32 mode;
+    s32 savedMode;
+    s32 noVehicles;
+    s32 teams;
+    s32 toggle;
+    s32 style;
+    s32 nodeRule;
+    s32 option27;
+    s32 option28;
+    s32 names;
+    s32 weapons;
     char _p2D4[4];
-    s32 f2D8;
-    s32 f2DC;
-    s32 f2E0;
-    s32 f2E4;
-} S_006AC468;
+    s32 timeLimit;
+    s32 killLimit;
+    s32 captureLimit;
+    s32 nodes;
+} LocalCreateScreen;
 
 __asm__(".extern D_L39_00247A34, 16");
 __asm__(".extern D_L39_00247A30, 16");
@@ -49,7 +49,7 @@ extern f32 D_L39_00247A30;
 __asm__(".extern D_L39_00247914, 16");
 extern void *D_L39_00247914;
 extern u8 D_L39_00248AA8[];
-extern S_006AC468 *D_001DC204_sda;
+extern LocalCreateScreen *D_001DC204_sda;
 extern u8 D_001DC324_sda;
 extern s32 func_L39_0068AEF8(void *, s32);
 extern void func_L39_006ACC60(void *);
@@ -60,98 +60,102 @@ extern s32 func_L39_00687508(void *, void *, s32, s32, s32, s32 *, s32 *, s32 *,
 extern s32 func_L39_006AC860(void *);
 extern void func_L39_0068A2D0(void *, s32, s32, s32, f32, f32);
 
-s32 func_L39_006AC468(S_006AC468 *self, s32 cmd) {
-    s32 r;
+/* mp_local_create_input: (screen, event) Edit local match rules and prevent an unlimited game
+ * without a score target. Start opens the player setup page. Return 1 for a handled event, 0
+ * otherwise. */
+s32 func_L39_006AC468(LocalCreateScreen *screen, s32 event) {
+    s32 result;
     s32 first;
     s32 last;
     s32 i;
-    s32 m;
-    O_006AC468 **p;
+    s32 arrows;
+    LocalCreateWidget **items;
     f32 x;
     f32 y;
 
     if (D_L39_00247A34) {
         if (D_L39_00247A30 <= 0.0f) {
-            D_001DC204_sda->f284 = 0x18;
+            D_001DC204_sda->nextScreen = 0x18;
         }
         return 1;
     }
-    r = func_L39_0068AEF8(self, cmd);
-    if ((u32)(cmd - 3) < 2 || cmd == 7) {
-        switch (self->f290) {
+    result = func_L39_0068AEF8(screen, event);
+    if ((u32)(event - 3) < 2 || event == 7) {
+        switch (screen->focus) {
         case 0:
-            func_L39_006ACC60(self);
+            func_L39_006ACC60(screen);
             break;
         case 1: {
-            s32 old = self->f2A8;
-            func_L39_006ACE10(self);
-            if (old != self->f2A8) {
-                self->f2AC = self->f2A8;
+            s32 oldMode = screen->mode;
+            func_L39_006ACE10(screen);
+            if (oldMode != screen->mode) {
+                screen->savedMode = screen->mode;
             }
             break;
         }
         case 2:
-            self->f2D8 = self->f110[2]->f60->fAC(self->f110[2]);
-            if (((self->f2A8 == 1 && self->f2E0 == 0) || (self->f2A8 == 2 && self->f2DC == 0)) && self->f2D8 == 0) {
-                if (cmd == 3) {
-                    self->f2D8 = 0x23;
+            screen->timeLimit = screen->items[2]->methods->getNumber(screen->items[2]);
+            if (((screen->mode == 1 && screen->captureLimit == 0) || (screen->mode == 2 && screen->killLimit == 0)) && screen->timeLimit == 0) {
+                /* Skip zero when both the time and score limits would be off. */
+                if (event == 3) {
+                    screen->timeLimit = 0x23;
                 } else {
-                    self->f2D8 = 5;
+                    screen->timeLimit = 5;
                 }
-                self->f110[2]->f60->fA8(self->f110[2], self->f2D8);
+                screen->items[2]->methods->setNumber(screen->items[2], screen->timeLimit);
             }
             break;
         }
     }
-    if (((self->f2A8 == 1 && self->f2E0 == 0) || (self->f2A8 == 2 && self->f2DC == 0)) && self->f2D8 == 0) {
-        self->f2D8 = 5;
-        self->f110[2]->f60->fA8(self->f110[2], 5);
+    if (((screen->mode == 1 && screen->captureLimit == 0) || (screen->mode == 2 && screen->killLimit == 0)) && screen->timeLimit == 0) {
+        screen->timeLimit = 5;
+        screen->items[2]->methods->setNumber(screen->items[2], 5);
     }
-    if (r) {
+    if (result) {
         return 1;
     }
-    if (cmd == 5) {
+    if (event == 5) {
         func_L39_00688340(0x17, 0, 0);
         D_001DC324_sda = 1;
         return 1;
     }
-    if (cmd == 7) {
+    if (event == 7) {
         func_L39_00688340(4, 0, 0);
-        if (self->f290 == 3) {
-            func_L39_00687750(D_L39_00247914, (s32)&self->f2D0);
+        if (screen->focus == 3) {
+            func_L39_00687750(D_L39_00247914, (s32)&screen->weapons);
             return 1;
         }
-        if (self->f290 == 4) {
-            S_006AC468 *g = D_001DC204_sda;
-            r = self->f110[0]->f60->f8C(self->f110[0]);
-            func_L39_00687508(g, D_L39_00248AA8, 0, r, self->f2A8, &self->f2B0, &self->f2E4, &self->f2DC, &self->f2B4, &self->f2B8, &self->f2BC, &self->f2E0, &self->f2C0, &self->f2C4, &self->f2C8, &self->f2CC);
+        if (screen->focus == 4) {
+            LocalCreateScreen *manager = D_001DC204_sda;
+            result = screen->items[0]->methods->getSelection(screen->items[0]);
+            func_L39_00687508(manager, D_L39_00248AA8, 0, result, screen->mode, &screen->noVehicles, &screen->nodes, &screen->killLimit, &screen->teams, &screen->toggle, &screen->style, &screen->captureLimit, &screen->nodeRule, &screen->option27, &screen->option28, &screen->names);
             return 1;
         }
-    } else if (cmd == 6) {
+    } else if (event == 6) {
         func_L39_00688340(4, 0, 0);
-        if (func_L39_006AC860(self)) {
-            D_001DC204_sda->f284 = 0x17;
+        if (func_L39_006AC860(screen)) {
+            D_001DC204_sda->nextScreen = 0x17;
             return 1;
         }
     }
-    p = self->f110;
-    self->f110[self->f290]->f60->f30(self->f110[self->f290], &x, &y);
+    items = screen->items;
+    screen->items[screen->focus]->methods->getPosition(screen->items[screen->focus], &x, &y);
     first = -1;
     last = -1;
     for (i = 0; i < 5; i++) {
-        s32 t = p[i]->f4;
-        if (t == 3 ? 1 : (t == 4 ? 1 : t == 5)) {
+        s32 state = items[i]->state;
+        if (state == 3 ? 1 : (state == 4 ? 1 : state == 5)) {
             if (first == -1) {
                 first = i;
             }
             last = i;
         }
     }
-    m = self->f290 != first;
-    if (self->f290 != last) {
-        m |= 2;
+    arrows = screen->focus != first;
+    if (screen->focus != last) {
+        arrows |= 2;
     }
-    func_L39_0068A2D0(self, m, 3, 3, 0.293f, y + -0.0015f);
+    func_L39_0068A2D0(screen, arrows, 3, 3, 0.293f, y + -0.0015f);
     return 0;
 }
 /* localdecomp:end func_L39_006AC468 */

@@ -85,43 +85,47 @@ extern s32 func_00126270(s32);
 extern void func_L39_004B7A80(s32);
 extern void func_L39_004B76F8(void);
 
-s32 func_L39_004B3230(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6) {
-    S_004B3230_arg *arg = (S_004B3230_arg *)a0;
-    S_004B3230_opt *opt = (S_004B3230_opt *)a6;
-    u8 *b;
+/* dnas_init_workers: Validate the version and test settings, prepare the arena and start the
+ * authentication worker. Options supply an optional timeout thread. Return zero when ready or a
+ * negative error. */
+s32 func_L39_004B3230(s32 config, s32 priority, s32 test_server, s32 test_error, s32 mode, s32 unused, s32 options) {
+    S_004B3230_arg *params = (S_004B3230_arg *)config;
+    S_004B3230_opt *timeout = (S_004B3230_opt *)options;
+    u8 *bytes;
     u32 i;
     s32 ret;
     char *gate;
     char *ts;
 
-    if (a3 > 0 || a3 < -0x41F) {
+    if (test_error > 0 || test_error < -0x41F) {
         return -9;
     }
     if (D_L39_00453FAC > 0) {
         return -7;
     }
-    if (arg->version != 0x10000) {
+    if (params->version != 0x10000) {
         return -5;
     }
     if (func_L39_004B7418() < 0) {
         ret = -1;
         goto fail;
     }
-    b = (u8 *)&D_L39_00453FB0_004B3230;
+    bytes = (u8 *)&D_L39_00453FB0_004B3230;
     for (i = 0; i <= 0x1073F; i++) {
-        b[i] = 0;
+        bytes[i] = 0;
     }
-    func_L39_004B4208(arg->unk4);
-    func_L39_004B4310(arg->unkC);
-    if (opt != 0) {
-        if (opt->unk0 > 0xE10) {
+    /* The two input pointers supply the eight-byte ID and the 64 KiB input block. */
+    func_L39_004B4208(params->unk4);
+    func_L39_004B4310(params->unkC);
+    if (timeout != 0) {
+        if (timeout->unk0 > 0xE10) {
             ret = -10;
             goto fail;
         }
-        D_L39_00453FB0_004B3230.unk410 = func_0012E188(opt->unk0, 0);
+        D_L39_00453FB0_004B3230.unk410 = func_0012E188(timeout->unk0, 0);
     }
-    D_L39_00453FB0_004B3230.unk428 = a4;
-    if (a4 > 0) {
+    D_L39_00453FB0_004B3230.unk428 = mode;
+    if (mode > 0) {
         ret = func_L39_004CCD18(D_L39_00453FB0_004B3230.unk434);
         if (ret < 0) {
             goto fail;
@@ -132,8 +136,9 @@ s32 func_L39_004B3230(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6) {
             goto fail;
         }
     }
-    D_L39_00453FB0_004B3230.flags = (D_L39_00453FB0_004B3230.flags & ~1) | (arg->flags & 1);
+    D_L39_00453FB0_004B3230.flags = (D_L39_00453FB0_004B3230.flags & ~1) | (params->flags & 1);
     func_L39_004B8190(D_L39_00453FB0_004B3230.unk10710);
+    /* Semaphore 0 reports worker startup. Slot 3 starts unlocked for status updates. */
     D_L39_00453FB0_004B3230.sema[0] = func_L39_004B3100(0, 0xFF, (s32)D_L39_004749F0);
     if (D_L39_00453FB0_004B3230.sema[0] < 0) {
         ret = D_L39_00453FB0_004B3230.sema[0];
@@ -169,18 +174,18 @@ s32 func_L39_004B3230(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6) {
         ret = D_L39_00453FB0_004B3230.sema[6];
         goto fail;
     }
-    if (opt != 0) {
+    if (timeout != 0) {
         D_L39_00453FB0_004B3230.sema[7] = func_L39_004B3100(0, 0xFF, (s32)D_L39_00474A98);
     if (D_L39_00453FB0_004B3230.sema[7] < 0) {
         ret = D_L39_00453FB0_004B3230.sema[7];
         goto fail;
     }
     }
-    if (a2 > 0) {
-        D_L39_00453FB0_004B3230.unk10734 = a2;
+    if (test_server > 0) {
+        D_L39_00453FB0_004B3230.unk10734 = test_server;
     }
-    if (a3 != 0) {
-        D_L39_00453FB0_004B3230.unk10738 = a3;
+    if (test_error != 0) {
+        D_L39_00453FB0_004B3230.unk10738 = test_error;
     }
     D_L39_00453FB0_004B3230.unk404 = 0;
     DNAS_BEGIN(func_L39_004B3230, 0, func_L39_004BD350);
@@ -193,15 +198,16 @@ s32 func_L39_004B3230(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6) {
     }
     DNAS_END(func_L39_004B3230, 0, func_L39_004BD350);
     ret = -107;
+    /* Set the HTTP header, message body and combined send buffers. */
     D_L39_00453FB0_004B3230.unk1069C = D_L39_003D2B00;
     D_L39_00453FB0_004B3230.unk106A4 = D_L39_003D2F00;
     D_L39_00453FB0_004B3230.unk106AC = D_L39_003DAF38;
     if (func_L39_004D5488(0, -1, 0) < 0) {
         goto fail;
     }
-    if (opt != 0) {
+    if (timeout != 0) {
         D_L39_00453FB0_004B3230.unk424 = (s32)D_L39_003E3370;
-        D_L39_00453FB0_004B3230.unk41C = func_L39_004B3160((s32)func_L39_004D5B50, (s32)D_L39_003E3370, 0x1000, opt->unk4, 0, (s32)D_L39_00474AB0);
+        D_L39_00453FB0_004B3230.unk41C = func_L39_004B3160((s32)func_L39_004D5B50, (s32)D_L39_003E3370, 0x1000, timeout->unk4, 0, (s32)D_L39_00474AB0);
     if (D_L39_00453FB0_004B3230.unk41C < 0) {
         ret = D_L39_00453FB0_004B3230.unk41C;
         goto fail;
@@ -211,7 +217,7 @@ s32 func_L39_004B3230(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6) {
         ret = -2;
         goto fail;
     }
-    D_L39_00453FB0_004B3230.unk418 = func_L39_004B3160((s32)func_L39_004D5BE8, D_L39_00453FB0_004B3230.unk420, 0x10000, a1, 0, (s32)D_L39_00474AC8);
+    D_L39_00453FB0_004B3230.unk418 = func_L39_004B3160((s32)func_L39_004D5BE8, D_L39_00453FB0_004B3230.unk420, 0x10000, priority, 0, (s32)D_L39_00474AC8);
     if (D_L39_00453FB0_004B3230.unk418 < 0) {
         ret = D_L39_00453FB0_004B3230.unk418;
         goto fail;
@@ -239,7 +245,7 @@ fail:
     if (D_L39_00453FB0_004B3230.sema[4] > 0) func_00126270(D_L39_00453FB0_004B3230.sema[4]);
     if (D_L39_00453FB0_004B3230.sema[5] > 0) func_00126270(D_L39_00453FB0_004B3230.sema[5]);
     if (D_L39_00453FB0_004B3230.sema[6] > 0) func_00126270(D_L39_00453FB0_004B3230.sema[6]);
-    if (opt != 0) {
+    if (timeout != 0) {
         if (D_L39_00453FB0_004B3230.unk41C > 0) {
             func_001260B0(D_L39_00453FB0_004B3230.unk41C);
             func_00126070(D_L39_00453FB0_004B3230.unk41C);
@@ -254,12 +260,14 @@ fail:
 /* localdecomp:start func_L39_004B3910 */
 extern s32 func_L39_004B3230(s32, s32, s32, s32, s32, s32, s32);
 
-s32 func_L39_004B3910(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4)
+/* dnas_init: Initialize DNAS for the lobby with the given configuration, priority, test settings
+ * and timeout options. Return -11 for missing configuration or the worker setup result. */
+s32 func_L39_004B3910(s32 config, s32 priority, s32 test_server, s32 test_error, s32 options)
 {
-    if (a0 == 0) {
+    if (config == 0) {
         return -11;
     }
-    return func_L39_004B3230(a0, a1, a2, a3, 1, 0, a4);
+    return func_L39_004B3230(config, priority, test_server, test_error, 1, 0, options);
 }
 /* localdecomp:end func_L39_004B3910 */
 
@@ -270,19 +278,19 @@ typedef struct {
     u8 pad0[0x10688];
     unsigned long flags;
     u8 pad1[0x4];
-    s32 unk10694;
+    s32 request;
     u8 pad2[0x20];
-    s32 unk106B8;
+    s32 retry_flags;
     u8 pad3[0xC];
-    s32 unk106C8;
+    s32 status_lock;
     u8 pad4[0x14];
-    s32 unk106E0;
+    s32 command;
     u8 pad5[0x1C];
-    s32 unk10700[3];
-} S_004B3950;
+    s32 status[3];
+} DnasAuthView_004B3950;
 
 extern s32 D_L39_00453FAC;
-extern S_004B3950 D_L39_00453FB0_004B3950;
+extern DnasAuthView_004B3950 D_L39_00453FB0_004B3950;
 extern s32 func_L39_004CDC00(void);
 extern s32 func_L39_004CDDD8(void);
 extern s32 func_L39_004D58E0(void);
@@ -291,51 +299,54 @@ extern void func_L39_004D5928(void);
 extern s32 func_001262A0(s32);
 extern void func_00126280(s32);
 
-s32 func_L39_004B3950(s32 arg) {
-    S_004B3950 *p = &D_L39_00453FB0_004B3950;
-    s32 *q = p->unk10700;
-    s32 r;
+/* dnas_auth: Queue the authentication request and wake the worker. Return zero once queued or a
+ * negative error. The lobby polls for completion separately. */
+s32 func_L39_004B3950(s32 request) {
+    DnasAuthView_004B3950 *session = &D_L39_00453FB0_004B3950;
+    s32 *status = session->status;
+    s32 result;
 
-    if (arg == 0) {
+    if (request == 0) {
         return -11;
     }
     if (D_L39_00453FAC == 0) {
         return -8;
     }
-    r = func_L39_004CDC00();
-    if (r > 0) {
-        r = func_L39_004CDDD8();
-        if (r < 0) {
-            return r;
+    result = func_L39_004CDC00();
+    if (result > 0) {
+        result = func_L39_004CDDD8();
+        if (result < 0) {
+            return result;
         }
-        if (r == 0) {
+        if (result == 0) {
             return -0x194;
         }
-    } else if (r < 0) {
-        return r;
+    } else if (result < 0) {
+        return result;
     }
     if (func_L39_004D58E0() == 0) {
         return -3;
     }
-    p->unk10694 = arg;
-    p->flags = (((p->flags & ~0x3800) | 0x800) & ~0x700);
-    r = func_L39_004CDC00();
-    if (r > 0) {
-        if (!(D_L39_00453FB0_004B3950.unk106B8 & 1)) {
-            p->flags = (p->flags & ~0xC000) | 0x8000;
+    session->request = request;
+    session->flags = (((session->flags & ~0x3800) | 0x800) & ~0x700);
+    result = func_L39_004CDC00();
+    if (result > 0) {
+        if (!(D_L39_00453FB0_004B3950.retry_flags & 1)) {
+            session->flags = (session->flags & ~0xC000) | 0x8000;
         } else {
-            p->flags = p->flags & ~0xC000;
+            session->flags = session->flags & ~0xC000;
         }
-    } else if (r != 0) {
-        return r;
+    } else if (result != 0) {
+        return result;
     } else {
-        p->flags = p->flags & ~0xC000;
+        session->flags = session->flags & ~0xC000;
     }
-    p->unk106E0 = 1;
-    func_001262A0(D_L39_00453FB0_004B3950.unk106C8);
-    q[0] = 9;
-    q[2] = 1;
-    func_00126280(D_L39_00453FB0_004B3950.unk106C8);
+    session->command = 1;
+    func_001262A0(D_L39_00453FB0_004B3950.status_lock);
+    /* Publish the pending state under the status lock. */
+    status[0] = 9;
+    status[2] = 1;
+    func_00126280(D_L39_00453FB0_004B3950.status_lock);
     func_L39_004D5900();
     func_L39_004D5928();
     return 0;
@@ -345,18 +356,18 @@ s32 func_L39_004B3950(s32 arg) {
 /* localdecomp:start func_L39_004B3B18 */
 typedef struct {
     u8 pad0[0x410];
-    long unk410;           /* 0x410 */
-    s32 unk418;            /* 0x418 */
-    s32 unk41C;            /* 0x41C */
-    s32 unk420;            /* 0x420 */
+    long timeout_ticks;           /* 0x410 */
+    s32 worker_thread;            /* 0x418 */
+    s32 timer_thread;            /* 0x41C */
+    s32 worker_stack;            /* 0x420 */
     u8 pad424[0x106BC - 0x424];
     s32 sema[8];           /* 0x106BC */
     u8 pad106DC[0x106F0 - 0x106DC];
-    s32 unk106F0;          /* 0x106F0 */
-} S_004B3B18;
+    s32 shutting_down;          /* 0x106F0 */
+} DnasShutdownView_004B3B18;
 
 extern s32 D_L39_00453FAC;
-extern S_004B3B18 D_L39_00453FB0_004B3B18;
+extern DnasShutdownView_004B3B18 D_L39_00453FB0_004B3B18;
 extern s32 func_L39_004CCE58(void);
 extern s32 func_L39_004D58E0(void);
 extern s32 func_L39_004D58F0(void);
@@ -372,48 +383,50 @@ extern void func_001260B0(s32);
 extern void func_00126070(s32);
 extern s32 func_00126270(s32);
 
+/* dnas_shutdown: Stop the DNAS threads, release their semaphores and overwrite the session.
+ * Return zero when inactive or finished, or a shutdown error. */
 s32 func_L39_004B3B18(void) {
-    u8 *b;
+    u8 *bytes;
     u32 i;
-    s32 r;
+    s32 result;
 
     func_L39_004CCE58();
-    if (D_L39_00453FAC != 0 && D_L39_00453FB0_004B3B18.unk106F0 <= 0) {
+    if (D_L39_00453FAC != 0 && D_L39_00453FB0_004B3B18.shutting_down <= 0) {
         func_001262A0(D_L39_00453FB0_004B3B18.sema[6]);
         func_00126280(D_L39_00453FB0_004B3B18.sema[6]);
         if (func_L39_004D58E0() == 0) {
             return -3;
         }
-        D_L39_00453FB0_004B3B18.unk106F0 = 1;
+        D_L39_00453FB0_004B3B18.shutting_down = 1;
         if (func_L39_004D58E0() > 0) {
             func_L39_004D5900();
         } else if (func_L39_004D58F0() > 0) {
             func_L39_004D5928();
         }
         func_001262A0(D_L39_00453FB0_004B3B18.sema[4]);
-        if (D_L39_00453FB0_004B3B18.unk410 != 0) {
-            func_001260B0(D_L39_00453FB0_004B3B18.unk41C);
-            func_L01_00447450(D_L39_00453FB0_004B3B18.unk41C);
-            func_00126070(D_L39_00453FB0_004B3B18.unk41C);
+        if (D_L39_00453FB0_004B3B18.timeout_ticks != 0) {
+            func_001260B0(D_L39_00453FB0_004B3B18.timer_thread);
+            func_L01_00447450(D_L39_00453FB0_004B3B18.timer_thread);
+            func_00126070(D_L39_00453FB0_004B3B18.timer_thread);
             if (D_L39_00453FB0_004B3B18.sema[7] > 0) {
                 func_00126270(D_L39_00453FB0_004B3B18.sema[7]);
             }
         }
-        func_001260B0(D_L39_00453FB0_004B3B18.unk418);
-        func_00126070(D_L39_00453FB0_004B3B18.unk418);
-        if ((r = func_00126270(D_L39_00453FB0_004B3B18.sema[0])) != D_L39_00453FB0_004B3B18.sema[0]) return r;
-        if ((r = func_00126270(D_L39_00453FB0_004B3B18.sema[1])) != D_L39_00453FB0_004B3B18.sema[1]) return r;
-        if ((r = func_00126270(D_L39_00453FB0_004B3B18.sema[2])) != D_L39_00453FB0_004B3B18.sema[2]) return r;
-        if ((r = func_00126270(D_L39_00453FB0_004B3B18.sema[3])) != D_L39_00453FB0_004B3B18.sema[3]) return r;
-        if ((r = func_00126270(D_L39_00453FB0_004B3B18.sema[4])) != D_L39_00453FB0_004B3B18.sema[4]) return r;
-        if ((r = func_00126270(D_L39_00453FB0_004B3B18.sema[5])) != D_L39_00453FB0_004B3B18.sema[5]) return r;
-        if ((r = func_00126270(D_L39_00453FB0_004B3B18.sema[6])) != D_L39_00453FB0_004B3B18.sema[6]) return r;
-        if (D_L39_00453FB0_004B3B18.unk420 != 0) {
-            func_L39_004B7A80(D_L39_00453FB0_004B3B18.unk420);
+        func_001260B0(D_L39_00453FB0_004B3B18.worker_thread);
+        func_00126070(D_L39_00453FB0_004B3B18.worker_thread);
+        if ((result = func_00126270(D_L39_00453FB0_004B3B18.sema[0])) != D_L39_00453FB0_004B3B18.sema[0]) return result;
+        if ((result = func_00126270(D_L39_00453FB0_004B3B18.sema[1])) != D_L39_00453FB0_004B3B18.sema[1]) return result;
+        if ((result = func_00126270(D_L39_00453FB0_004B3B18.sema[2])) != D_L39_00453FB0_004B3B18.sema[2]) return result;
+        if ((result = func_00126270(D_L39_00453FB0_004B3B18.sema[3])) != D_L39_00453FB0_004B3B18.sema[3]) return result;
+        if ((result = func_00126270(D_L39_00453FB0_004B3B18.sema[4])) != D_L39_00453FB0_004B3B18.sema[4]) return result;
+        if ((result = func_00126270(D_L39_00453FB0_004B3B18.sema[5])) != D_L39_00453FB0_004B3B18.sema[5]) return result;
+        if ((result = func_00126270(D_L39_00453FB0_004B3B18.sema[6])) != D_L39_00453FB0_004B3B18.sema[6]) return result;
+        if (D_L39_00453FB0_004B3B18.worker_stack != 0) {
+            func_L39_004B7A80(D_L39_00453FB0_004B3B18.worker_stack);
         }
-        b = (u8 *)&D_L39_00453FB0_004B3B18;
+        bytes = (u8 *)&D_L39_00453FB0_004B3B18;
         for (i = 0; i <= 0x1073F; i++) {
-            b[i] = (u32)((f32)func_L39_004D0C78() / 2147483647.0f * 256.0f);
+            bytes[i] = (u32)((f32)func_L39_004D0C78() / 2147483647.0f * 256.0f);
         }
         func_L39_004B76F8();
         D_L39_00453FAC = 0;
@@ -425,18 +438,18 @@ s32 func_L39_004B3B18(void) {
 /* localdecomp:start func_L39_004B3E10 */
 typedef struct {
     u8 pad0[0x418];
-    s32 sock;             /* 0x418 */
+    s32 worker_thread;             /* 0x418 */
     u8 pad41c[0x106C8 - 0x41C];
-    s32 h106C8;           /* 0x106C8 */
+    s32 status_lock;           /* 0x106C8 */
     s32 pad106CC;
-    s32 h106D0;           /* 0x106D0 */
+    s32 io_gate;           /* 0x106D0 */
     u8 pad106D4[0x106F4 - 0x106D4];
-    s32 f106F4;           /* 0x106F4 */
+    s32 abort_requested;           /* 0x106F4 */
     u8 pad106F8[0x10728 - 0x106F8];
-    s32 (*cb)(void);      /* 0x10728 */
-} S_004B3E10;
+    s32 (*cancel_io)(void);      /* 0x10728 */
+} DnasAbortView_004B3E10;
 extern s32 D_L39_00453FAC;
-extern S_004B3E10 D_L39_00453FB0_004B3E10;
+extern DnasAbortView_004B3E10 D_L39_00453FB0_004B3E10;
 extern s32 func_L39_004D58E0(void);
 extern s32 func_L39_004D58F0(void);
 extern s32 func_00126160(s32, s32 *);
@@ -444,30 +457,32 @@ extern s32 func_001262A0(s32 a0);
 extern void func_00126280(s32 a0);
 extern s32 func_001262B0(s32);
 
+/* dnas_abort: Mark the current authentication for cancellation and interrupt pending I/O where
+ * possible. Return zero or a negative status. */
 s32 func_L39_004B3E10(void) {
-    s32 buf[12];
-    s32 r;
+    s32 thread_status[12];
+    s32 result;
 
     if (D_L39_00453FAC == 0) {
         return -8;
     }
     if (func_L39_004D58E0() > 0 || func_L39_004D58F0() > 0) {
-        r = func_00126160(D_L39_00453FB0_004B3E10.sock, buf);
-        if (r < 0) {
-            return r;
+        result = func_00126160(D_L39_00453FB0_004B3E10.worker_thread, thread_status);
+        if (result < 0) {
+            return result;
         }
-        if (buf[0] != 2) {
+        if (thread_status[0] != 2) {
             return -6;
         }
-        func_001262A0(D_L39_00453FB0_004B3E10.h106C8);
-        D_L39_00453FB0_004B3E10.f106F4 = 1;
-        func_00126280(D_L39_00453FB0_004B3E10.h106C8);
+        func_001262A0(D_L39_00453FB0_004B3E10.status_lock);
+        D_L39_00453FB0_004B3E10.abort_requested = 1;
+        func_00126280(D_L39_00453FB0_004B3E10.status_lock);
         return 0;
     }
-    func_001262A0(D_L39_00453FB0_004B3E10.h106C8);
-    D_L39_00453FB0_004B3E10.f106F4 = 1;
-    func_00126280(D_L39_00453FB0_004B3E10.h106C8);
-    if (func_001262B0(D_L39_00453FB0_004B3E10.h106D0) >= 0 && D_L39_00453FB0_004B3E10.cb() < 0) {
+    func_001262A0(D_L39_00453FB0_004B3E10.status_lock);
+    D_L39_00453FB0_004B3E10.abort_requested = 1;
+    func_00126280(D_L39_00453FB0_004B3E10.status_lock);
+    if (func_001262B0(D_L39_00453FB0_004B3E10.io_gate) >= 0 && D_L39_00453FB0_004B3E10.cancel_io() < 0) {
         return -6;
     }
     return 0;
@@ -478,13 +493,15 @@ s32 func_L39_004B3E10(void) {
 extern s32 D_L39_00453FAC;
 extern u8 D_L39_004646B0[];
 
-s32 func_L39_004B3F28(u8 *p)
+/* dnas_status: Copy the current 16-byte status to the caller, preserving its last word. The
+ * lobby waits for type 5. Return zero or a negative error. */
+s32 func_L39_004B3F28(u8 *status)
 {
-    s32 saved = *(s32 *)(p + 0xC);
+    s32 saved = *(s32 *)(status + 0xC);
     u8 *src;
     u32 i;
 
-    if (p == 0) {
+    if (status == 0) {
         return -11;
     }
     if (D_L39_00453FAC == 0) {
@@ -492,9 +509,9 @@ s32 func_L39_004B3F28(u8 *p)
     }
     src = D_L39_004646B0;
     for (i = 0; i < 16; i++) {
-        p[i] = src[i];
+        status[i] = src[i];
     }
-    *(s32 *)(p + 0xC) = saved;
+    *(s32 *)(status + 0xC) = saved;
     return 0;
 }
 /* localdecomp:end func_L39_004B3F28 */
@@ -502,27 +519,29 @@ s32 func_L39_004B3F28(u8 *p)
 /* localdecomp:start func_L39_004B3F88 */
 typedef struct {
     u8 pad0[0x204];
-    s8 buf[0x200];
+    s8 proxy_host[0x200];
     s32 mode;
-    u16 len;
-} S_004B3F88;
+    u16 proxy_port;
+} DnasProxyView_004B3F88;
 
 extern s32 D_L39_00453FAC;
-extern S_004B3F88 D_L39_00453FB0;
+extern DnasProxyView_004B3F88 D_L39_00453FB0;
 extern void func_00120D28(void *, void *, s32);
 
-s32 func_L39_004B3F88(s32 mode, void *src, u16 len)
+/* dnas_proxy: Set the proxy host and port in mode 1 or disable the proxy in other modes. Return
+ * zero or a negative error. */
+s32 func_L39_004B3F88(s32 mode, void *host, u16 port)
 {
-    if (src == 0 || len == 0) {
+    if (host == 0 || port == 0) {
         return -11;
     }
     if (D_L39_00453FAC == 0) {
         return -8;
     }
     if (mode == 1) {
-        func_00120D28(D_L39_00453FB0.buf, src, 0x200);
-        D_L39_00453FB0.len = len;
-        if (D_L39_00453FB0.buf[0x1FF] != 0) {
+        func_00120D28(D_L39_00453FB0.proxy_host, host, 0x200);
+        D_L39_00453FB0.proxy_port = port;
+        if (D_L39_00453FB0.proxy_host[0x1FF] != 0) {
             return -5;
         }
         D_L39_00453FB0.mode = mode;
@@ -534,9 +553,11 @@ s32 func_L39_004B3F88(s32 mode, void *src, u16 len)
 /* localdecomp:end func_L39_004B3F88 */
 
 /* localdecomp:start func_L39_004B4020 */
-s32 func_L39_004B4020(s32 *mode, void *dst, s32 size, u16 *len)
+/* dnas_get_proxy: Return the proxy mode and copy the active host and port into the supplied
+ * outputs. Return zero or a negative error. */
+s32 func_L39_004B4020(s32 *mode, void *host, s32 capacity, u16 *port)
 {
-    if (dst == 0 || len == 0 || size <= 0) {
+    if (host == 0 || port == 0 || capacity <= 0) {
         return -11;
     }
     if (D_L39_00453FAC == 0) {
@@ -545,8 +566,8 @@ s32 func_L39_004B4020(s32 *mode, void *dst, s32 size, u16 *len)
     if (D_L39_00453FB0.mode != 0) {
         *mode = D_L39_00453FB0.mode;
         /* func_00120D28 copies like memcpy and returns a pointer: the void declaration of the file gives $v0 for the lhu below */
-        ((void *(*)(void *, void *, s32))func_00120D28)(dst, D_L39_00453FB0.buf, size);
-        *len = D_L39_00453FB0.len;
+        ((void *(*)(void *, void *, s32))func_00120D28)(host, D_L39_00453FB0.proxy_host, capacity);
+        *port = D_L39_00453FB0.proxy_port;
     } else {
         *mode = 0;
     }
@@ -557,10 +578,12 @@ s32 func_L39_004B4020(s32 *mode, void *dst, s32 size, u16 *len)
 /* localdecomp:start func_L39_004B40C8 */
 extern u32 func_L39_004B5938(u32);
 
-s32 func_L39_004B40C8(u16 *s)
+/* dnas_write_version: Write protocol version 2.5 as two network order words at dst. Return four
+ * bytes. */
+s32 func_L39_004B40C8(u16 *dst)
 {
-    s[0] = func_L39_004B5938(2);
-    s[1] = func_L39_004B5938(5);
+    dst[0] = func_L39_004B5938(2);
+    dst[1] = func_L39_004B5938(5);
     return 4;
 }
 /* localdecomp:end func_L39_004B40C8 */
@@ -568,14 +591,15 @@ s32 func_L39_004B40C8(u16 *s)
 /* localdecomp:start func_L39_004B4108 */
 extern u8 D_L39_004543DC[];
 
-s32 func_L39_004B4108(u8 *a0) {
+/* dnas_write_id: Copy the eight-byte identifier into the request at dst and return 8. */
+s32 func_L39_004B4108(u8 *dst) {
     u8 *src;
     u32 i;
 
     DNAS_BEGIN(func_L39_004B4108, 0, func_L39_004BD350);
     src = D_L39_004543DC;
     for (i = 0; i < 8; i++) {
-        a0[i] = src[i];
+        dst[i] = src[i];
     }
     DNAS_END(func_L39_004B4108, 0, func_L39_004BD350);
     return 8;
@@ -585,13 +609,14 @@ s32 func_L39_004B4108(u8 *a0) {
 /* localdecomp:start func_L39_004B4208 */
 extern u8 D_L39_004543DC[];
 
-s32 func_L39_004B4208(u8 *a0) {
+/* dnas_set_id: Save the eight-byte identifier from src for the initial request. Return 8. */
+s32 func_L39_004B4208(u8 *src) {
     u8 *dst = D_L39_004543DC;
     u32 i;
 
     DNAS_BEGIN(func_L39_004B4208, 0, func_L39_004BD350);
     for (i = 0; i < 8; i++) {
-        dst[i] = a0[i];
+        dst[i] = src[i];
     }
     DNAS_END(func_L39_004B4208, 0, func_L39_004BD350);
     return 8;
@@ -601,13 +626,15 @@ s32 func_L39_004B4208(u8 *a0) {
 /* localdecomp:start func_L39_004B4310 */
 extern u8 D_L39_004543E4[];
 
-s32 func_L39_004B4310(u8 *a0) {
+/* dnas_set_input_block: Copy the 64 KiB input from src into session storage. Return its size in
+ * bytes. */
+s32 func_L39_004B4310(u8 *src) {
     u8 *dst = D_L39_004543E4;
     u32 i;
 
     DNAS_BEGIN(func_L39_004B4310, 0, func_L39_004BD350);
     for (i = 0; i < 0x10000; i++) {
-        dst[i] = a0[i];
+        dst[i] = src[i];
     }
     DNAS_END(func_L39_004B4310, 0, func_L39_004BD350);
     return 0x10000;
@@ -617,14 +644,15 @@ s32 func_L39_004B4310(u8 *a0) {
 /* localdecomp:start func_L39_004B4420 */
 extern u8 D_L39_004644F4[];
 
-s32 func_L39_004B4420(u8 *a0) {
+/* dnas_write_token: Put the server token into the outgoing header at dst. Return 32. */
+s32 func_L39_004B4420(u8 *dst) {
     u8 *src;
     u32 i;
 
     DNAS_BEGIN(func_L39_004B4420, 0, func_L39_004BD350);
     src = D_L39_004644F4;
     for (i = 0; i < 0x20; i++) {
-        a0[i] = src[i];
+        dst[i] = src[i];
     }
     DNAS_END(func_L39_004B4420, 0, func_L39_004BD350);
     return 0x20;
@@ -634,14 +662,15 @@ s32 func_L39_004B4420(u8 *a0) {
 /* localdecomp:start func_L39_004B4520 */
 extern u8 D_L39_004644F4[];
 
-s32 func_L39_004B4520(u8 *a0) {
+/* dnas_save_token: Save 32 bytes from the incoming header for later requests. Return 32. */
+s32 func_L39_004B4520(u8 *src) {
     u8 *dst;
     u32 i;
 
     DNAS_BEGIN(func_L39_004B4520, 0, func_L39_004BD350);
     dst = D_L39_004644F4;
     for (i = 0; i < 0x20; i++) {
-        dst[i] = a0[i];
+        dst[i] = src[i];
     }
     DNAS_END(func_L39_004B4520, 0, func_L39_004BD350);
     return 0x20;
@@ -651,9 +680,10 @@ s32 func_L39_004B4520(u8 *a0) {
 /* localdecomp:start func_L39_004B4620 */
 extern u8 D_L39_00464634;
 
-s32 func_L39_004B4620(u8 *a0) {
+/* dnas_save_challenge_flag: Save the optional leading challenge byte from src and return 1. */
+s32 func_L39_004B4620(u8 *src) {
     DNAS_BEGIN(func_L39_004B4620, 0, func_L39_004BD350);
-    D_L39_00464634 = *a0;
+    D_L39_00464634 = *src;
     DNAS_END(func_L39_004B4620, 0, func_L39_004BD350);
     return 1;
 }
@@ -662,14 +692,15 @@ s32 func_L39_004B4620(u8 *a0) {
 /* localdecomp:start func_L39_004B4700 */
 extern u8 D_L39_00464514[];
 
-s32 func_L39_004B4700(u8 *a0) {
+/* dnas_save_challenge: Copy the 288-byte challenge from src into the session and return 288. */
+s32 func_L39_004B4700(u8 *src) {
     u8 *dst;
     u32 i;
 
     DNAS_BEGIN(func_L39_004B4700, 0, func_L39_004BD350);
     dst = D_L39_00464514;
     for (i = 0; i < 0x120; i++) {
-        dst[i] = a0[i];
+        dst[i] = src[i];
     }
     DNAS_END(func_L39_004B4700, 0, func_L39_004BD350);
     return 0x120;
@@ -679,9 +710,10 @@ s32 func_L39_004B4700(u8 *a0) {
 /* localdecomp:start func_L39_004B4800 */
 extern u8 D_L39_00464635;
 
-s32 func_L39_004B4800(u8 *a0) {
+/* dnas_save_result_code: Save the first byte of the final reply from src and return 1. */
+s32 func_L39_004B4800(u8 *src) {
     DNAS_BEGIN(func_L39_004B4800, 0, func_L39_004BD350);
-    D_L39_00464635 = *a0;
+    D_L39_00464635 = *src;
     DNAS_END(func_L39_004B4800, 0, func_L39_004BD350);
     return 1;
 }
@@ -691,9 +723,10 @@ s32 func_L39_004B4800(u8 *a0) {
 /* log: same form as func_L39_004B4620 in this file; first try */
 extern u8 D_L39_00464636;
 
-s32 func_L39_004B48E0(u8 *a0) {
+/* dnas_save_result_detail: Save the second byte of the final reply from src and return 1. */
+s32 func_L39_004B48E0(u8 *src) {
     DNAS_BEGIN(func_L39_004B48E0, 0, func_L39_004BD350);
-    D_L39_00464636 = *a0;
+    D_L39_00464636 = *src;
     DNAS_END(func_L39_004B48E0, 0, func_L39_004BD350);
     return 1;
 }
@@ -702,9 +735,10 @@ s32 func_L39_004B48E0(u8 *a0) {
 /* localdecomp:start func_L39_004B49C0 */
 extern u8 D_L39_00464649;
 
-s32 func_L39_004B49C0(u8 *a0) {
+/* dnas_save_tagged_status: Read the status byte before a tagged payload and return 1. */
+s32 func_L39_004B49C0(u8 *src) {
     DNAS_BEGIN(func_L39_004B49C0, 0, func_L39_004BD350);
-    D_L39_00464649 = *a0;
+    D_L39_00464649 = *src;
     DNAS_END(func_L39_004B49C0, 0, func_L39_004BD350);
     return 1;
 }
@@ -713,14 +747,16 @@ s32 func_L39_004B49C0(u8 *a0) {
 /* localdecomp:start func_L39_004B4AA0 */
 extern u8 D_L39_00464638[];
 
-s32 func_L39_004B4AA0(u8 *a0) {
+/* dnas_write_header_pair: Copy the two session bytes into the request header at dst and return
+ * 2. */
+s32 func_L39_004B4AA0(u8 *dst) {
     u8 *src;
     s32 i;
 
     DNAS_BEGIN(func_L39_004B4AA0, 0, func_L39_004BD350);
     src = D_L39_00464638;
     for (i = 0; i < 2; i++) {
-        a0[i] = src[i];
+        dst[i] = src[i];
     }
     DNAS_END(func_L39_004B4AA0, 0, func_L39_004BD350);
     return 2;
@@ -730,9 +766,10 @@ s32 func_L39_004B4AA0(u8 *a0) {
 /* localdecomp:start func_L39_004B4BA0 */
 extern u16 *D_L39_00464640;
 
-s32 func_L39_004B4BA0(u8 *a0) {
+/* dnas_write_request_word: Store the request word at dst in network order and return 2. */
+s32 func_L39_004B4BA0(u8 *dst) {
     DNAS_BEGIN(func_L39_004B4BA0, 0, func_L39_004BD350);
-    *(u16 *)a0 = func_L39_004B5938(*D_L39_00464640);
+    *(u16 *)dst = func_L39_004B5938(*D_L39_00464640);
     DNAS_END(func_L39_004B4BA0, 0, func_L39_004BD350);
     return 2;
 }
@@ -741,16 +778,17 @@ s32 func_L39_004B4BA0(u8 *a0) {
 /* localdecomp:start func_L39_004B4C88 */
 typedef struct {
     u8 pad0[4];
-    u8 b[6];
-} S_004B4C88;
+    u8 tag[6];
+} DnasWriteTagView_004B4C88;
 
-s32 func_L39_004B4C88(u8 *a0, u8 *a1) {
-    S_004B4C88 *s = (S_004B4C88 *)a1;
+/* dnas_write_tag: Write the six-byte tag from record to dst and return 6. */
+s32 func_L39_004B4C88(u8 *dst, u8 *record) {
+    DnasWriteTagView_004B4C88 *view = (DnasWriteTagView_004B4C88 *)record;
     s32 i;
 
     DNAS_BEGIN(func_L39_004B4C88, 0, func_L39_004BD350);
     for (i = 0; i < 6; i++) {
-        a0[i] = s->b[i];
+        dst[i] = view->tag[i];
     }
     DNAS_END(func_L39_004B4C88, 0, func_L39_004BD350);
     return 6;
@@ -761,16 +799,17 @@ s32 func_L39_004B4C88(u8 *a0, u8 *a1) {
 /* log: struct view of a1 (6-byte field at 4), the copy of func_L39_004B4C88 turned round */
 typedef struct {
     u8 pad0[4];
-    u8 b[6];
-} S_004B4D90;
+    u8 tag[6];
+} DnasReadTagView_004B4D90;
 
-s32 func_L39_004B4D90(u8 *a0, u8 *a1) {
-    S_004B4D90 *s = (S_004B4D90 *)a1;
+/* dnas_read_tag: Copy the six-byte tag at src into record and return 6. */
+s32 func_L39_004B4D90(u8 *src, u8 *record) {
+    DnasReadTagView_004B4D90 *view = (DnasReadTagView_004B4D90 *)record;
     s32 i;
 
     DNAS_BEGIN(func_L39_004B4D90, 0, func_L39_004BD350);
     for (i = 0; i < 6; i++) {
-        s->b[i] = a0[i];
+        view->tag[i] = src[i];
     }
     DNAS_END(func_L39_004B4D90, 0, func_L39_004BD350);
     return 6;
@@ -781,10 +820,11 @@ s32 func_L39_004B4D90(u8 *a0, u8 *a1) {
 typedef struct {
     u8 pad0[0x10];
     u8 *buf;
-} S_004B4E98;
+} DnasReadTaggedLengthView_004B4E98;
 
 extern u32 func_L39_004B5910(u32);
 
+/* copy_004B4E98: Copy n bytes from the source to the destination. */
 static __inline__ void copy_004B4E98(u8 *dst, u8 *src, u32 n) {
     u32 i;
     for (i = 0; i < n; i++) {
@@ -793,20 +833,22 @@ static __inline__ void copy_004B4E98(u8 *dst, u8 *src, u32 n) {
 }
 
 /* from func_L39_004B54C8 in this file (the same code with the buffer field at 8) */
-s32 func_L39_004B4E98(u8 *src, S_004B4E98 *dst) {
-    u32 v;
+/* dnas_read_tagged_length: Decode the four bytes at src into the tagged reply length at dst.
+ * Return 4 or -106 outside 1 through 32768. */
+s32 func_L39_004B4E98(u8 *src, DnasReadTaggedLengthView_004B4E98 *dst) {
+    u32 length;
     s32 ret;
-    u32 r;
+    u32 decoded;
 
     DNAS_BEGIN(func_L39_004B4E98, 0, func_L39_004BD350);
     ret = 4;
-    copy_004B4E98((u8 *)&v, src, 4);
-    r = func_L39_004B5910(v);
-    v = r;
-    if (r == 0 || v > 0x8000) {
+    copy_004B4E98((u8 *)&length, src, 4);
+    decoded = func_L39_004B5910(length);
+    length = decoded;
+    if (decoded == 0 || length > 0x8000) {
         ret = -106;
     } else {
-        copy_004B4E98(dst->buf, (u8 *)&v, 4);
+        copy_004B4E98(dst->buf, (u8 *)&length, 4);
     }
     DNAS_END(func_L39_004B4E98, 0, func_L39_004BD350);
     return ret;
@@ -818,18 +860,20 @@ typedef struct {
     u8 pad0[0xC];
     u8 *buf;
     s32 *len;
-} S_004B5000;
+} DnasReadTaggedPayloadView_004B5000;
 
-s32 func_L39_004B5000(u8 *a0, S_004B5000 *a1) {
+/* dnas_read_tagged_payload: Fill the tagged reply buffer from src and return the previously
+ * decoded length. */
+s32 func_L39_004B5000(u8 *src, DnasReadTaggedPayloadView_004B5000 *reply) {
     u8 *buf;
     s32 n;
     s32 i;
 
     DNAS_BEGIN(func_L39_004B5000, 0, func_L39_004BD350);
-    buf = a1->buf;
-    n = *a1->len;
+    buf = reply->buf;
+    n = *reply->len;
     for (i = 0; i < n; i++) {
-        buf[i] = a0[i];
+        buf[i] = src[i];
     }
     DNAS_END(func_L39_004B5000, 0, func_L39_004BD350);
     return n;
@@ -840,21 +884,23 @@ s32 func_L39_004B5000(u8 *a0, S_004B5000 *a1) {
 extern u32 func_L39_004B5910(u32);
 extern u32 *D_L39_00464644;
 
-s32 func_L39_004B5118(u32 *a0) {
+/* dnas_write_request_size: Write the session size word at dst in network order and return 4. */
+s32 func_L39_004B5118(u32 *dst) {
     DNAS_BEGIN(func_L39_004B5118, 0, func_L39_004BD350);
-    *a0 = func_L39_004B5910(*D_L39_00464644);
+    *dst = func_L39_004B5910(*D_L39_00464644);
     DNAS_END(func_L39_004B5118, 0, func_L39_004BD350);
     return 4;
 }
 /* localdecomp:end func_L39_004B5118 */
 
 /* localdecomp:start func_L39_004B5200 */
-s32 func_L39_004B5200(u8 *a0, u8 *a1) {
+/* dnas_copy_fixed_block: Copy the fixed 128-byte field from src to dst and return 128. */
+s32 func_L39_004B5200(u8 *dst, u8 *src) {
     u32 i;
 
     DNAS_BEGIN(func_L39_004B5200, 0, func_L39_004BD350);
     for (i = 0; i < 0x80; i++) {
-        a0[i] = a1[i];
+        dst[i] = src[i];
     }
     DNAS_END(func_L39_004B5200, 0, func_L39_004BD350);
     return 0x80;
@@ -865,9 +911,11 @@ s32 func_L39_004B5200(u8 *a0, u8 *a1) {
 /* log: same form as func_L39_004B4620 in this file; first try */
 extern u8 D_L39_0046464A;
 
-s32 func_L39_004B5308(u8 *a0) {
+/* dnas_save_payload_status: Save the status byte preceding a variable reply from src and return
+ * 1. */
+s32 func_L39_004B5308(u8 *src) {
     DNAS_BEGIN(func_L39_004B5308, 0, func_L39_004BD350);
-    D_L39_0046464A = *a0;
+    D_L39_0046464A = *src;
     DNAS_END(func_L39_004B5308, 0, func_L39_004BD350);
     return 1;
 }
@@ -876,9 +924,10 @@ s32 func_L39_004B5308(u8 *a0) {
 /* localdecomp:start func_L39_004B53E8 */
 extern u8 D_L39_00464648;
 
-s32 func_L39_004B53E8(u8 *a0) {
+/* dnas_save_ack: Save the single acknowledgement byte from src and return 1. */
+s32 func_L39_004B53E8(u8 *src) {
     DNAS_BEGIN(func_L39_004B53E8, 0, func_L39_004BD350);
-    D_L39_00464648 = *a0;
+    D_L39_00464648 = *src;
     DNAS_END(func_L39_004B53E8, 0, func_L39_004BD350);
     return 1;
 }
@@ -888,10 +937,11 @@ s32 func_L39_004B53E8(u8 *a0) {
 typedef struct {
     u8 pad0[8];
     u8 *buf;
-} S_004B54C8;
+} DnasReadPayloadLengthView_004B54C8;
 
 extern u32 func_L39_004B5910(u32);
 
+/* copy_004B54C8: Copy n bytes from the source to the destination. */
 static __inline__ void copy_004B54C8(u8 *dst, u8 *src, u32 n) {
     u32 i;
     for (i = 0; i < n; i++) {
@@ -899,20 +949,22 @@ static __inline__ void copy_004B54C8(u8 *dst, u8 *src, u32 n) {
     }
 }
 
-s32 func_L39_004B54C8(u8 *src, S_004B54C8 *dst) {
-    u32 v;
+/* dnas_read_payload_length: Read the four bytes at src into the untagged reply length at dst.
+ * Return 4 or -106 outside 1 through 32768. */
+s32 func_L39_004B54C8(u8 *src, DnasReadPayloadLengthView_004B54C8 *dst) {
+    u32 length;
     s32 ret;
-    u32 r;
+    u32 decoded;
 
     DNAS_BEGIN(func_L39_004B54C8, 0, func_L39_004BD350);
     ret = 4;
-    copy_004B54C8((u8 *)&v, src, 4);
-    r = func_L39_004B5910(v);
-    v = r;
-    if (r == 0 || v > 0x8000) {
+    copy_004B54C8((u8 *)&length, src, 4);
+    decoded = func_L39_004B5910(length);
+    length = decoded;
+    if (decoded == 0 || length > 0x8000) {
         ret = -106;
     } else {
-        copy_004B54C8(dst->buf, (u8 *)&v, 4);
+        copy_004B54C8(dst->buf, (u8 *)&length, 4);
     }
     DNAS_END(func_L39_004B54C8, 0, func_L39_004BD350);
     return ret;
@@ -924,18 +976,20 @@ typedef struct {
     u8 pad0[0x4];
     u8 *buf;
     s32 *len;
-} S_004B5630;
+} DnasReadPayloadView_004B5630;
 
-s32 func_L39_004B5630(u8 *a0, S_004B5630 *a1) {
+/* dnas_read_payload: Copy the untagged payload from src to the reply buffer and return its
+ * decoded length. */
+s32 func_L39_004B5630(u8 *src, DnasReadPayloadView_004B5630 *reply) {
     u8 *buf;
     s32 n;
     s32 i;
 
     DNAS_BEGIN(func_L39_004B5630, 0, func_L39_004BD350);
-    buf = a1->buf;
-    n = *a1->len;
+    buf = reply->buf;
+    n = *reply->len;
     for (i = 0; i < n; i++) {
-        buf[i] = a0[i];
+        buf[i] = src[i];
     }
     DNAS_END(func_L39_004B5630, 0, func_L39_004BD350);
     return n;
@@ -943,6 +997,7 @@ s32 func_L39_004B5630(u8 *a0, S_004B5630 *a1) {
 /* localdecomp:end func_L39_004B5630 */
 
 /* localdecomp:start func_L39_004B5748 */
+/* bcopy_004B5748: Copy n bytes from the source to the destination. */
 static __inline__ void bcopy_004B5748(void *src, void *dst, u32 n) {
     u8 *s = src;
     u8 *d = dst;
@@ -955,6 +1010,8 @@ static __inline__ void bcopy_004B5748(void *src, void *dst, u32 n) {
     } while (1);
 }
 
+/* dnas_decode_error: Translate the response byte at src into a negative DNAS error at out.
+ * Return one byte consumed. */
 s32 func_L39_004B5748(u8 *src, s32 *out) {
     u8 code;
 
@@ -982,10 +1039,11 @@ s32 func_L39_004B5748(u8 *src, s32 *out) {
     case 9:
         *out = -110;
         break;
+    /* Only the first such reply requests a retry. */
     case 0x60:
-        if (!(D_L39_00453FB0_004B3950.unk106B8 & 1)) {
+        if (!(D_L39_00453FB0_004B3950.retry_flags & 1)) {
             *out = -109;
-            D_L39_00453FB0_004B3950.unk106B8 |= 1;
+            D_L39_00453FB0_004B3950.retry_flags |= 1;
             break;
         }
         /* fall through */

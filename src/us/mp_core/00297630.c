@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_00297640 (src/mp_core/296270.c): it does not set D_00241D1C around the call; the record D_U_0024E9C0 laid out as NTSC-U has it */
+/* NTSC-U version of func_00297640 (src/mp_core/loading/match_screen.c): it does not set D_00241D1C around the call; the record D_U_0024E9C0 laid out as NTSC-U has it */
 
 extern s32 D_U_00240480;
 extern s32 D_U_00240484;

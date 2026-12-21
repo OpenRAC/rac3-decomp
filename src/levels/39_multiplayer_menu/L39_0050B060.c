@@ -4,6 +4,8 @@
 /* log: BN_num_bits_word (64-bit BN_ULONG) with a 16-entry nibble table */
 extern s8 D_L39_00479800[];
 
+/* BN_num_bits_word: Number of significant bits of a word: narrows to a byte by range tests, then looks up the bit count of the byte in the table D_L39_00479800.
+ * Parameter l is the word. */
 s32 func_L39_0050B060(u64 l) {
     s32 n;
 
@@ -40,6 +42,8 @@ typedef struct {
 
 extern S_0050B140 *func_L39_004FC4B8(S_0050B140 *, s32);
 
+/* BN_set_bit: Sets bit n of a big number, growing it (and zeroing the new words) when n is beyond its length.
+ * Parameters: a the big number, n the bit. Returns 1, or 0 when it cannot grow. */
 s32 func_L39_0050B140(S_0050B140 *a, s32 n) {
     s32 i, j, k;
 
@@ -65,7 +69,9 @@ typedef struct S_0050B258 {
     s32 count;
 } S_0050B258;
 
-s32 func_L39_0050B258(S_0050B258 *s, s32 n) {
+/* BN_is_bit_set: Tests bit n of a big number (0 for a negative or too large n).
+ * Parameters: s the big number, n the bit. Returns 1 or 0. */
+s32 func_L39_0050B258(S_0050B258 *a, s32 n) {
     s32 w;
     s32 b;
 
@@ -74,9 +80,9 @@ s32 func_L39_0050B258(S_0050B258 *s, s32 n) {
     }
     w = n / 64;
     b = n % 64;
-    if (w >= s->count) {
+    if (w >= a->count) {
         return 0;
     }
-    return (s->bits[w] & ((u64)1 << b)) ? 1 : 0;
+    return (a->bits[w] & ((u64)1 << b)) ? 1 : 0;
 }
 /* localdecomp:end func_L39_0050B258 */

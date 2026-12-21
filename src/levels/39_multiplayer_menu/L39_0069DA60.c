@@ -1,52 +1,52 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_0069DA60 */
-typedef struct V_0069DA60 V_0069DA60;
-typedef struct W_0069DA60 {
+typedef struct ControlsWidgetMethods ControlsWidgetMethods;
+typedef struct ControlsWidget {
     u8 pad[0x60];
-    V_0069DA60 *vt;
-} W_0069DA60;
-struct V_0069DA60 {
+    ControlsWidgetMethods *methods;
+} ControlsWidget;
+struct ControlsWidgetMethods {
     u8 pad0[0x1C];
-    void (*f1C)(W_0069DA60 *, s32, s32);
+    void (*setState)(ControlsWidget *, s32, s32);
     u8 pad20[0x40 - 0x20];
-    void (*f40)(W_0069DA60 *, s32);
+    void (*setFont)(ControlsWidget *, s32);
     u8 pad44[0x48 - 0x44];
-    void (*f48)(W_0069DA60 *, s32, s32);
-    void (*f4C)(W_0069DA60 *, s32, s32);
-    void (*f50)(W_0069DA60 *, s32);
+    void (*setAlignment)(ControlsWidget *, s32, s32);
+    void (*setFlags)(ControlsWidget *, s32, s32);
+    void (*setColor)(ControlsWidget *, s32);
     u8 pad54[0x60 - 0x54];
-    void (*f60)(W_0069DA60 *, s32);
+    void (*setChecked)(ControlsWidget *, s32);
     u8 pad64[0x88 - 0x64];
-    void (*f88)(W_0069DA60 *, s32);
+    void (*setSelection)(ControlsWidget *, s32);
     u8 pad8C[0xA8 - 0x8C];
-    void (*fA8)(W_0069DA60 *, s32);
+    void (*setNumber)(ControlsWidget *, s32);
 };
-typedef struct E_0069DA60 {
-    u8 b;
-    u8 c;
+typedef struct ControlsPreset {
+    u8 axisTwo;
+    u8 axisOne;
     u8 pad[2];
-    s32 a;
-} E_0069DA60;
-typedef struct D_0069DA60 {
-    s32 f0;
-    E_0069DA60 e[4];
+    s32 sensitivity;
+} ControlsPreset;
+typedef struct ControlsProfile {
+    s32 layout;
+    ControlsPreset presets[4];
     u8 pad24[0x171 - 0x24];
-    u8 f171;
-} D_0069DA60;
-typedef struct C_0069DA60 {
-    s32 f0;
-    u8 f4;
+    u8 toggle;
+} ControlsProfile;
+typedef struct ControlsChanges {
+    s32 layout;
+    u8 toggle;
     u8 pad5[3];
-    E_0069DA60 e[3];
-} C_0069DA60;
-typedef struct T_0069DA60 {
+    ControlsPreset presets[3];
+} ControlsChanges;
+typedef struct ControlsScreen {
     u8 pad0[0x110];
-    W_0069DA60 *w[7];
+    ControlsWidget *items[7];
     u8 pad12C[0x2A8 - 0x12C];
-    C_0069DA60 c;
-    D_0069DA60 *d;
-} T_0069DA60;
+    ControlsChanges controls;
+    ControlsProfile *profile;
+} ControlsScreen;
 extern s32 D_001DCC24_sda;
 extern s32 func_L39_0067F100(s32);
 extern void func_L39_0068A9B8(s32);
@@ -60,55 +60,57 @@ extern void func_L39_00689F00(void *, s32, s32, s32, f32, f32, f32, f32, f32, f3
 extern void func_L39_0068AAB8(void *);
 extern void func_L39_0069E1B0(void *);
 
-void func_L39_0069DA60(T_0069DA60 *self)
+/* mp_controls_open: (screen) Screen 42 (Controls and Camera). Load the three controller presets
+ * and show the selected scheme on the pad diagram. */
+void func_L39_0069DA60(ControlsScreen *screen)
 {
     s32 i;
-    D_0069DA60 *d;
-    s32 j;
+    ControlsProfile *profile;
+    s32 scheme;
 
 
     func_L39_0067F100(0x1D0000);
     func_L39_0068A9B8(0);
-    func_L39_00689BD8(self, func_00381FF0(0x18C8));
-    func_L39_00689D28(self, func_00381FF0(0x124));
-    func_L39_00689DB8(self, func_00381FF0(0xCD5));
-    func_L39_0068A6D0(self, 0, 0.5f, 0.346f, 0.82f, 0.41f, 0x332299DE);
-    func_L39_0068A6D0(self, 1, 0.5f, 0.71f, 0.82f, 0.3f, 0x332299DE);
-    func_L39_0068A4A8(self, 0, 4, 0x331465B7, 0.5f, 0.626f, 0.055999994f, 0.78f);
-    func_L39_00689F00(self, 0, 3, 3, 2.0f, 2.0f, 0.8f, 0.04f, 0.045f, 0.0f);
-    func_L39_0068AAB8(self);
+    func_L39_00689BD8(screen, func_00381FF0(0x18C8));
+    func_L39_00689D28(screen, func_00381FF0(0x124));
+    func_L39_00689DB8(screen, func_00381FF0(0xCD5));
+    func_L39_0068A6D0(screen, 0, 0.5f, 0.346f, 0.82f, 0.41f, 0x332299DE);
+    func_L39_0068A6D0(screen, 1, 0.5f, 0.71f, 0.82f, 0.3f, 0x332299DE);
+    func_L39_0068A4A8(screen, 0, 4, 0x331465B7, 0.5f, 0.626f, 0.055999994f, 0.78f);
+    func_L39_00689F00(screen, 0, 3, 3, 2.0f, 2.0f, 0.8f, 0.04f, 0.045f, 0.0f);
+    func_L39_0068AAB8(screen);
 
     for (i = 0; i < 6; i++) {
         if (i != 3) {
-            self->w[i]->vt->f40(self->w[i], 1);
-            self->w[i]->vt->f4C(self->w[i], 0x40, 1);
-            self->w[i]->vt->f1C(self->w[i], 3, 0);
+            screen->items[i]->methods->setFont(screen->items[i], 1);
+            screen->items[i]->methods->setFlags(screen->items[i], 0x40, 1);
+            screen->items[i]->methods->setState(screen->items[i], 3, 0);
         }
     }
-    self->w[6]->vt->f50(self->w[6], D_001DCC24_sda);
-    self->w[4]->vt->f1C(self->w[4], 1, 0);
-    self->w[3]->vt->f1C(self->w[3], 3, 0);
-    self->w[4]->vt->f48(self->w[4], 1, 3);
+    screen->items[6]->methods->setColor(screen->items[6], D_001DCC24_sda);
+    screen->items[4]->methods->setState(screen->items[4], 1, 0);
+    screen->items[3]->methods->setState(screen->items[3], 3, 0);
+    screen->items[4]->methods->setAlignment(screen->items[4], 1, 3);
 
-    d = self->d;
-    if (d != 0) {
-        self->c.f0 = d->e[3].b;
-        self->c.f4 = d->f171 != 0;
-        for (j = 0; j < 3; j++) {
-            self->c.e[j].a = self->d->e[j].a;
-            self->c.e[j].b = self->d->e[j].b;
-            self->c.e[j].c = self->d->e[j].c;
+    profile = screen->profile;
+    if (profile != 0) {
+        screen->controls.layout = profile->presets[3].axisTwo;
+        screen->controls.toggle = profile->toggle != 0;
+        for (scheme = 0; scheme < 3; scheme++) {
+            screen->controls.presets[scheme].sensitivity = screen->profile->presets[scheme].sensitivity;
+            screen->controls.presets[scheme].axisTwo = screen->profile->presets[scheme].axisTwo;
+            screen->controls.presets[scheme].axisOne = screen->profile->presets[scheme].axisOne;
         }
-        self->w[0]->vt->f88(self->w[0], self->d->e[3].b);
-        self->w[1]->vt->f88(self->w[1], self->d->e[self->d->e[3].b].c);
-        if (self->d->e[3].b == 0) {
-            self->w[2]->vt->f88(self->w[2], self->d->e[self->d->e[3].b].b ^ 1);
+        screen->items[0]->methods->setSelection(screen->items[0], screen->profile->presets[3].axisTwo);
+        screen->items[1]->methods->setSelection(screen->items[1], screen->profile->presets[screen->profile->presets[3].axisTwo].axisOne);
+        if (screen->profile->presets[3].axisTwo == 0) {
+            screen->items[2]->methods->setSelection(screen->items[2], screen->profile->presets[screen->profile->presets[3].axisTwo].axisTwo ^ 1);
         } else {
-            self->w[2]->vt->f88(self->w[2], self->d->e[self->d->e[3].b].b);
+            screen->items[2]->methods->setSelection(screen->items[2], screen->profile->presets[screen->profile->presets[3].axisTwo].axisTwo);
         }
-        self->w[3]->vt->fA8(self->w[3], self->d->e[self->d->e[3].b].a);
-        self->w[5]->vt->f60(self->w[5], self->c.f4);
+        screen->items[3]->methods->setNumber(screen->items[3], screen->profile->presets[screen->profile->presets[3].axisTwo].sensitivity);
+        screen->items[5]->methods->setChecked(screen->items[5], screen->controls.toggle);
     }
-    func_L39_0069E1B0(self);
+    func_L39_0069E1B0(screen);
 }
 /* localdecomp:end func_L39_0069DA60 */

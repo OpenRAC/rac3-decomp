@@ -42,6 +42,7 @@ import argparse, os, re, shutil, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 os.chdir(ROOT)
+import symbols
 import targets  # noqa: E402
 import check as tf  # noqa: E402
 
@@ -208,11 +209,11 @@ def main():
     t = targets.from_argv()
     a = ap.parse_args()
     src = open(a.file).read()
-    func = a.func or next(iter(dict.fromkeys(tf.FUNC_DEF_RE.findall(src))), None)
+    func = a.func or next(iter(tf.definitions(src)), None)
     if tf.LEVEL_FUNC.match(func):
         _t, flags = tf.level_function([func], t)
     else:
-        flags = tf.flags_for(int(func[5:13], 16))
+        flags = tf.flags_for(symbols.function_address(func))
     if a.line:
         flags = a.line.split()
     flags = tf.apply_overrides(flags, a.mode, a.asm)

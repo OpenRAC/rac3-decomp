@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_0029BD28 (src/mp_core/29BD28.c): 0.02 -> 0.0166667; 0.0004 -> 0.000277778 */
+/* NTSC-U version of func_0029BD28 (src/mp_core/moby/pick_reaction_sequence.c): 0.02 -> 0.0166667; 0.0004 -> 0.000277778 */
 
 extern s32 func_U_0029BCB8();
 

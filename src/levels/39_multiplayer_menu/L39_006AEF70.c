@@ -25,25 +25,27 @@ extern s32 func_L39_006872E8(s32 *, u8 *, u8 *, s32, s32, f32);
 extern void func_00196038(void);
 extern void func_00199050(void);
 extern s32 func_L39_005C1A60(s32, s32, s32);
-s32 func_L39_006AEF70(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    if (arg2 != 0) {
-        s32 *m = D_L39_00247914;
-        u8 *b = D_L39_00248B90;
-        u8 *t = func_00381FF0(0x1643);
+/* mp_local_players_leave: (screen, unused, confirm, messageId) Return 0 if the player declines
+ * to leave. Otherwise release the local game, restore one player and return 1. */
+s32 func_L39_006AEF70(s32 screen, s32 unused, s32 confirm, s32 messageId) {
+    if (confirm != 0) {
+        s32 *manager = D_L39_00247914;
+        u8 *title = D_L39_00248B90;
+        u8 *prompt = func_00381FF0(0x1643);
 
-        if (func_L39_006872E8(m, b, t, 3, 0, 0.6f) != 1) {
+        if (func_L39_006872E8(manager, title, prompt, 3, 0, 0.6f) != 1) {
             return 0;
         }
     }
     func_00196038();
     func_00199050();
     *D_L39_00241120 = 1;
-    if (arg3 >= 0) {
-        s32 *m = D_001DC204_sda;
-        u8 *b = D_L39_00248B90;
-        u8 *t = func_00381FF0(arg3);
+    if (messageId >= 0) {
+        s32 *manager = D_001DC204_sda;
+        u8 *title = D_L39_00248B90;
+        u8 *prompt = func_00381FF0(messageId);
 
-        func_L39_006872E8(m, b, t, 4, 0, 0.6f);
+        func_L39_006872E8(manager, title, prompt, 4, 0, 0.6f);
     }
     D_L39_00247914[0x284 / 4] = 0x15;
     func_L39_005C1A60(0, 0, 0x400);

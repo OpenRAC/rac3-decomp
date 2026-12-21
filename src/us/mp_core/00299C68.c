@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_00299C88 (src/mp_core/299C88.c): text ids 0x196, 0x199 (the second), 0x19C, 0x19E and 0x1A0 one lower; two messages print the strings D_U_00243D88 and D_U_00243DA0 where PAL prints texts 0x199 and 0x1A2 */
+/* NTSC-U version of func_00299C88 (src/mp_core/card/prompt.c): text ids 0x196, 0x199 (the second), 0x19C, 0x19E and 0x1A0 one lower; two messages print the strings D_U_00243D88 and D_U_00243DA0 where PAL prints texts 0x199 and 0x1A2 */
 
 extern void func_U_00299C68(void);
 

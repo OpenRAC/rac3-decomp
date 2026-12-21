@@ -1,149 +1,163 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_006CC8F0 */
-typedef struct { s8 a; s32 b; s32 c; } E_006CC8F0;
-typedef struct { u8 pad[0x74]; E_006CC8F0 e[1]; } S_006CC8F0;
-void func_L39_006CC8F0(S_006CC8F0 *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    arg0->e[arg1].a = 1;
-    arg0->e[arg1].b = arg2;
-    arg0->e[arg1].c = arg3;
+typedef struct { s8 enabled; s32 comparison; s32 value; } SetFilterCondition;
+typedef struct { u8 pad[0x74]; SetFilterCondition filters[1]; } SetFilterSettings;
+/* mp_game_settings_set_filter: (settings, option, comparison, value) Enable an option filter
+ * and record its comparison and operand. */
+void func_L39_006CC8F0(SetFilterSettings *settings, s32 option, s32 comparison, s32 value) {
+    settings->filters[option].enabled = 1;
+    settings->filters[option].comparison = comparison;
+    settings->filters[option].value = value;
 }
 /* localdecomp:end func_L39_006CC8F0 */
 
 /* localdecomp:start func_L39_006CC918 */
-void func_L39_006CC918(s32 arg0, s32 arg1) {
-    *(s8 *)((u8 *)(((arg1 * 0xC) + arg0)) + 0x74) = 0;
+/* mp_game_settings_clear_filter: (settings, option) Disable a filter without overwriting its
+ * saved comparison or operand. */
+void func_L39_006CC918(s32 settings, s32 option) {
+    *(s8 *)((u8 *)(((option * 0xC) + settings)) + 0x74) = 0;
 }
 /* localdecomp:end func_L39_006CC918 */
 
 /* localdecomp:start func_L39_006CC930 */
-typedef struct { s32 id; s32 b; s32 c; u8 flag; } E_006CC930;
-typedef struct { u8 a; s32 b; s32 c; } F_006CC930;
-typedef struct { u8 pad[0x74]; F_006CC930 e[1]; } S_006CC930;
-extern E_006CC930 D_L39_0047F0C0[];
+typedef struct { s32 id; s32 field; s32 mask; u8 serverFilter; } ApplyFiltersDescriptor;
+typedef struct { u8 enabled; s32 comparison; s32 value; } ApplyFiltersCondition;
+typedef struct { u8 pad[0x74]; ApplyFiltersCondition filters[1]; } ApplyFiltersSettings;
+extern ApplyFiltersDescriptor D_L39_0047F0C0[];
 extern s32 func_L39_006D5460(s32, s32);
 extern s32 func_L39_006D52D0(s32, s32, s32, s32);
 extern void func_L39_006CC2A8(s32, s32, s32);
 __asm__(".extern D_L39_0024D760, 16");
 extern u8 *D_L39_0024D760;
 
-s32 func_L39_006CC930(void *arg) {
-    S_006CC930 *arg0 = arg;
-    s32 obj = *(s32 *)(D_L39_0024D760 + 0x70);
-    s32 res = 1;
+/* mp_game_settings_apply_filters: (settings) Remove unused server filters before installing
+ * active comparisons. Return 0 on the first failure, otherwise 1. */
+s32 func_L39_006CC930(void *settings) {
+    ApplyFiltersSettings *options = settings;
+    s32 filters = *(s32 *)(D_L39_0024D760 + 0x70);
+    s32 success = 1;
     s32 i;
-    s32 tmp;
+    s32 packedValue;
 
-    for (i = 0; i < 29 && res; i++) {
+    for (i = 0; i < 29 && success; i++) {
         s32 id = D_L39_0047F0C0[i].id;
-        if (D_L39_0047F0C0[i].flag && !arg0->e[id].a) {
-            res = func_L39_006D5460(obj, D_L39_0047F0C0[id].b);
+        if (D_L39_0047F0C0[i].serverFilter && !options->filters[id].enabled) {
+            success = func_L39_006D5460(filters, D_L39_0047F0C0[id].field);
         }
     }
     {
+        /* Only options marked by the descriptor can be sent to the server. */
         s32 j;
-        for (j = 0; j < 29 && res; j++) {
-            s32 k = D_L39_0047F0C0[j].id;
-            if (D_L39_0047F0C0[j].flag && arg0->e[k].a) {
-                tmp = 0;
-                func_L39_006CC2A8(k, (s32)&tmp, arg0->e[k].c);
-                res = func_L39_006D52D0(obj, D_L39_0047F0C0[j].b, arg0->e[k].b, tmp);
+        for (j = 0; j < 29 && success; j++) {
+            s32 option = D_L39_0047F0C0[j].id;
+            if (D_L39_0047F0C0[j].serverFilter && options->filters[option].enabled) {
+                packedValue = 0;
+                func_L39_006CC2A8(option, (s32)&packedValue, options->filters[option].value);
+                success = func_L39_006D52D0(filters, D_L39_0047F0C0[j].field, options->filters[option].comparison, packedValue);
             }
         }
     }
-    return res;
+    return success;
 }
 /* localdecomp:end func_L39_006CC930 */
 
 /* localdecomp:start func_L39_006CCA88 */
 typedef struct {
     u8 pad[0x20];
-    u16 f20; u16 f22; u16 f24; u16 pad26;
-    s32 f28; s32 f2C; s32 f30; s32 f34; s32 f38; s32 f3C;
-} T_006CCA88;
+    u16 playerCount; u16 minPlayers; u16 maxPlayers; u16 pad26;
+    s32 gameLevel; s32 skill; s32 rulesSet; s32 generic1; s32 generic2; s32 generic3;
+} MatchesListing;
 
-s32 func_L39_006CCA88(S_006CC930 *arg0, T_006CCA88 *arg1, s32 arg2) {
-    s32 res = 1;
+/* mp_game_settings_matches: (settings, listing, requiredField) Return 1 if the listing passes
+ * every active comparison, otherwise 0. Field 5 can also require a particular nonzero value. */
+s32 func_L39_006CCA88(ApplyFiltersSettings *settings, MatchesListing *listing, s32 requiredField) {
+    s32 matches = 1;
     s32 i;
 
-    for (i = 0; i < 29 && res; i++) {
-        E_006CC930 *t = &D_L39_0047F0C0[i];
-        F_006CC930 *e = &arg0->e[t->id];
-        s32 chk = 0;
-        if (e->a) {
-            s32 v = 0;
+    for (i = 0; i < 29 && matches; i++) {
+        ApplyFiltersDescriptor *descriptor = &D_L39_0047F0C0[i];
+        ApplyFiltersCondition *filter = &settings->filters[descriptor->id];
+        s32 checkRequired = 0;
+        if (filter->enabled) {
+            s32 value = 0;
             s32 shift;
-            s32 k;
+            s32 bit;
             s32 mask;
-            switch (t->b) {
-            case 2: v = arg1->f22; break;
-            case 3: v = arg1->f24; break;
-            case 4: v = arg1->f28; break;
-            case 5: chk = arg2 != 0; v = arg1->f2C; break;
-            case 6: v = arg1->f30; break;
-            case 7: v = arg1->f34; break;
-            case 8: v = arg1->f38; break;
-            case 9: v = arg1->f3C; break;
-            case 1: v = arg1->f20; break;
+            switch (descriptor->field) {
+            case 2: value = listing->minPlayers; break;
+            case 3: value = listing->maxPlayers; break;
+            case 4: value = listing->gameLevel; break;
+            case 5: checkRequired = requiredField != 0; value = listing->skill; break;
+            case 6: value = listing->rulesSet; break;
+            case 7: value = listing->generic1; break;
+            case 8: value = listing->generic2; break;
+            case 9: value = listing->generic3; break;
+            case 1: value = listing->playerCount; break;
             }
-            mask = t->c;
+            mask = descriptor->mask;
             shift = -1;
-            for (k = 0; k < 32; k++) {
-                if ((((long)(u32)mask >> k) & 1) == 1) {
-                    shift = k;
+            for (bit = 0; bit < 32; bit++) {
+                if ((((long)(u32)mask >> bit) & 1) == 1) {
+                    shift = bit;
                     break;
                 }
             }
             if (shift >= 0) {
-                v = (u32)(v & mask) >> shift;
-                switch (e->b) {
-                case 0: res = v < e->c; break;
-                case 1: res = v <= e->c; break;
-                case 2: res = v == e->c; break;
-                case 3: res = v >= e->c; break;
-                case 4: res = v > e->c; break;
-                case 5: res = v != e->c; break;
+                value = (u32)(value & mask) >> shift;
+                /* Comparison codes 0 through 5 mean <, <=, ==, >=, > and !=. */
+                switch (filter->comparison) {
+                case 0: matches = value < filter->value; break;
+                case 1: matches = value <= filter->value; break;
+                case 2: matches = value == filter->value; break;
+                case 3: matches = value >= filter->value; break;
+                case 4: matches = value > filter->value; break;
+                case 5: matches = value != filter->value; break;
                 }
-                if (chk && arg2 != v) {
-                    res = 0;
+                if (checkRequired && requiredField != value) {
+                    matches = 0;
                 }
             }
         }
     }
-    return res;
+    return matches;
 }
 /* localdecomp:end func_L39_006CCA88 */
 
 LINKER_REMNANT("asm/levels", func_L39_006CCC48);
 
 /* localdecomp:start func_L39_006CCC58 */
-void *func_L39_006CCC58(void *arg0) {
-    *(s32 *)((u8 *)arg0 + 0x28) = 0;
-    (*(s32 *)arg0) = -1;
-    *(s8 *)((u8 *)arg0 + 0x2C) = 0;
-    *(s8 *)((u8 *)arg0 + 0x2D) = 0;
-    *(s8 *)((u8 *)arg0 + 0x2E) = 0;
-    *(s8 *)((u8 *)arg0 + 0x2F) = 0;
-    *(s8 *)((u8 *)arg0 + 0x30) = 0;
-    *(s8 *)((u8 *)arg0 + 0x31) = 0;
-    return arg0;
+/* mp_account_initialize: (account) Mark the account id invalid and clear the location and
+ * pending flags. Return the account. */
+void *func_L39_006CCC58(void *account) {
+    *(s32 *)((u8 *)account + 0x28) = 0;
+    (*(s32 *)account) = -1;
+    *(s8 *)((u8 *)account + 0x2C) = 0;
+    *(s8 *)((u8 *)account + 0x2D) = 0;
+    *(s8 *)((u8 *)account + 0x2E) = 0;
+    *(s8 *)((u8 *)account + 0x2F) = 0;
+    *(s8 *)((u8 *)account + 0x30) = 0;
+    *(s8 *)((u8 *)account + 0x31) = 0;
+    return account;
 }
 /* localdecomp:end func_L39_006CCC58 */
 
 /* localdecomp:start func_L39_006CCC88 */
 void func_0011D534(void *, s32, s32);
 
-void func_L39_006CCC88(void *arg0) {
-    *(s32 *)((u8 *)arg0 + 0x28) = 0;
-    *(s8 *)((u8 *)arg0 + 0x2C) = 0;
-    *(s8 *)((u8 *)arg0 + 0x2D) = 0;
-    *(s8 *)((u8 *)arg0 + 0x2E) = 0;
-    *(s8 *)((u8 *)arg0 + 0x2F) = 0;
-    *(s8 *)((u8 *)arg0 + 0x30) = 0;
-    *(s8 *)((u8 *)arg0 + 0x31) = 0;
-    (*(s32 *)arg0) = -1;
-    func_0011D534(arg0 + 0x34, 0, 0x20);
-    func_0011D534(arg0 + 0x54, 0, 0xC4);
-    func_0011D534(arg0 + 0x118, 0, 0x1C);
+/* mp_account_reset: (account) Invalidate the account and clear its flags, name and cached
+ * profile buffers for the next login. */
+void func_L39_006CCC88(void *account) {
+    *(s32 *)((u8 *)account + 0x28) = 0;
+    *(s8 *)((u8 *)account + 0x2C) = 0;
+    *(s8 *)((u8 *)account + 0x2D) = 0;
+    *(s8 *)((u8 *)account + 0x2E) = 0;
+    *(s8 *)((u8 *)account + 0x2F) = 0;
+    *(s8 *)((u8 *)account + 0x30) = 0;
+    *(s8 *)((u8 *)account + 0x31) = 0;
+    (*(s32 *)account) = -1;
+    func_0011D534(account + 0x34, 0, 0x20);
+    func_0011D534(account + 0x54, 0, 0xC4);
+    func_0011D534(account + 0x118, 0, 0x1C);
 }
 /* localdecomp:end func_L39_006CCC88 */

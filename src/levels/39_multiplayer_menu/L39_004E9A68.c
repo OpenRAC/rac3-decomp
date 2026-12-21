@@ -9,11 +9,13 @@ typedef struct { u16 data[64]; } RC2_KEY_004E9A68;
 
 /* RC2 key schedule (RFC 2268). Matches with Sony's ee-gcc 2.9-ee-991111 (ee29check.sh), not 2.96:
  * 16-byte save slots with $ra highest. */
+/* RC2_set_key: Expand len bytes from data into the RC2 schedule in key. Limit the effective size
+ * to bits, using 1024 for zero. */
 void func_L39_004E9A68(RC2_KEY_004E9A68 *key, s32 len, u8 *data, s32 bits) {
-    u8 L[128];
+    u8 expanded[128];
     s32 i;
-    s32 T8;
-    u32 TM;
+    s32 effective_bytes;
+    u32 mask;
 
     if (len < 0) {
         data = D_L39_00453B40;
@@ -24,18 +26,18 @@ void func_L39_004E9A68(RC2_KEY_004E9A68 *key, s32 len, u8 *data, s32 bits) {
     if (bits == 0) {
         bits = 1024;
     }
-    T8 = (bits + 7) / 8;
-    TM = ~(0xff << (8 + bits - 8 * T8));
-    func_0011D380(L, data, len);
+    effective_bytes = (bits + 7) / 8;
+    mask = ~(0xff << (8 + bits - 8 * effective_bytes));
+    func_0011D380(expanded, data, len);
     for (i = len; i < 128; i++) {
-        L[i] = D_L39_00477400[(L[i - 1] + L[i - len]) & 0xff];
+        expanded[i] = D_L39_00477400[(expanded[i - 1] + expanded[i - len]) & 0xff];
     }
-    L[128 - T8] = D_L39_00477400[L[128 - T8] & TM];
-    for (i = 127 - T8; i >= 0; i--) {
-        L[i] = D_L39_00477400[L[i + 1] ^ L[i + T8]];
+    expanded[128 - effective_bytes] = D_L39_00477400[expanded[128 - effective_bytes] & mask];
+    for (i = 127 - effective_bytes; i >= 0; i--) {
+        expanded[i] = D_L39_00477400[expanded[i + 1] ^ expanded[i + effective_bytes]];
     }
     for (i = 0; i < 128; i += 2) {
-        key->data[i / 2] = L[i] | (L[i + 1] << 8);
+        key->data[i / 2] = expanded[i] | (expanded[i + 1] << 8);
     }
 }
 /* localdecomp:end func_L39_004E9A68 */
@@ -47,28 +49,30 @@ typedef struct {
     u32 data[256];
 } RC4_KEY_004E9C10;
 
+/* rc4_transform: Transform len bytes from indata to outdata and save the updated permutation and
+ * indices in key. */
 void func_L39_004E9C10(RC4_KEY_004E9C10 *key, u64 len, u8 *indata, u8 *outdata) {
-    u32 *d;
-    u32 x, y, tx, ty, k;
-    u8 *o;
+    u32 *permutation;
+    u32 x, y, value_x, value_y, index;
+    u8 *dst;
 
     if (len == 0) {
         return;
     }
-    d = key->data;
+    permutation = key->data;
     x = (key->x + 1) & 0xff;
     y = key->y;
-    tx = d[x];
+    value_x = permutation[x];
     do {
-        y = (y + tx) & 0xff;
-        ty = d[y];
-        d[x] = ty;
-        d[y] = tx;
+        y = (y + value_x) & 0xff;
+        value_y = permutation[y];
+        permutation[x] = value_y;
+        permutation[y] = value_x;
         x = (x + 1) & 0xff;
-        k = (tx + ty) & 0xff;
-        tx = d[x];
-        o = outdata++;
-        *o = *indata++ ^ d[k];
+        index = (value_x + value_y) & 0xff;
+        value_x = permutation[x];
+        dst = outdata++;
+        *dst = *indata++ ^ permutation[index];
     } while (--len);
     key->x = (x - 1) & 0xff;
     key->y = y;
@@ -82,25 +86,27 @@ typedef struct {
     u32 data[256];
 } RC4_KEY_004E9CD0;
 
+/* rc4_set_key: Initialize the RC4 permutation in key from len bytes of data and reset both
+ * stream indices. */
 void func_L39_004E9CD0(RC4_KEY_004E9CD0 *key, s32 len, u8 *data) {
-    u32 tmp;
-    s32 id1, id2;
-    u32 *d;
+    u32 saved;
+    s32 key_index, swap_index;
+    u32 *permutation;
     s32 i;
 
-    d = key->data;
+    permutation = key->data;
     key->x = 0;
     key->y = 0;
     for (i = 0; i < 256; i++) {
-        d[i] = i;
+        permutation[i] = i;
     }
-    id1 = id2 = 0;
+    key_index = swap_index = 0;
     for (i = 0; i < 256; i++) {
-        tmp = d[i];
-        id2 = (data[id1] + tmp + id2) & 0xff;
-        if (++id1 == len) id1 = 0;
-        d[i] = d[id2];
-        d[id2] = tmp;
+        saved = permutation[i];
+        swap_index = (data[key_index] + saved + swap_index) & 0xff;
+        if (++key_index == len) key_index = 0;
+        permutation[i] = permutation[swap_index];
+        permutation[swap_index] = saved;
     }
 }
 /* localdecomp:end func_L39_004E9CD0 */
@@ -108,32 +114,34 @@ void func_L39_004E9CD0(RC4_KEY_004E9CD0 *key, s32 len, u8 *data) {
 LINKER_REMNANT("asm/levels", func_L39_004E9D68);
 
 /* localdecomp:start func_L39_004E9D70 */
-typedef struct S_004E9D70 {
+typedef struct CryptoRandomDefaultView_004E9D70 {
     u8 pad0[0x18];
-    struct S_004E9D70 *self;
+    struct CryptoRandomDefaultView_004E9D70 *self;
     u8 pad1C[4];
-    void *f20;
-    s32 f24;
+    void *digest;
+    s32 ctx;
     u8 pad28[8];
     u32 flags;
     u8 pad34[4];
-} S_004E9D70;
+} CryptoRandomDefaultView_004E9D70;
 
-extern S_004E9D70 D_L39_0046D360;
+extern CryptoRandomDefaultView_004E9D70 D_L39_0046D360;
 extern u8 D_L39_0046D398[];
 extern void *func_L39_004DF6A8(void);
 extern void func_L39_004EA230(void *, s32, void *);
 
-void *func_L39_004E9D70(s32 arg0) {
-    s32 arg;
+/* crypto_random_default: Set up the default digest generator and mix in the clock on first use.
+ * Return the shared method. */
+void *func_L39_004E9D70(s32 unused) {
+    s32 mode;
 
     if (!(D_L39_0046D360.flags & 2)) {
-        arg = 2;
+        mode = 2;
         D_L39_0046D360.flags |= 2;
         D_L39_0046D360.self = &D_L39_0046D360;
-        D_L39_0046D360.f20 = func_L39_004DF6A8();
-        D_L39_0046D360.f24 = 0;
-        func_L39_004EA230(D_L39_0046D398, 16, &arg);
+        D_L39_0046D360.digest = func_L39_004DF6A8();
+        D_L39_0046D360.ctx = 0;
+        func_L39_004EA230(D_L39_0046D398, 16, &mode);
     }
     return D_L39_0046D398;
 }
@@ -146,65 +154,67 @@ typedef struct {
     u32 count;
     void *md;
     void *ctx;
-} S_004E9DE8_st;
+} RandomState_004E9DE8;
 
 typedef struct {
     u8 pad[0xC];
-    S_004E9DE8_st *st;
-} S_004E9DE8;
+    RandomState_004E9DE8 *st;
+} RandomGenerator_004E9DE8;
 
 extern void *func_L39_004DE940(void);
-extern void func_L39_004EA080(S_004E9DE8 *, u8 *, s32);
+extern void func_L39_004EA080(RandomGenerator_004E9DE8 *, u8 *, s32);
 extern s32 func_L01_00494120(void *);
 extern s32 func_L39_004DD690(void *, void *);
 extern void func_L39_004DD778(void *, void *, s32);
 extern void func_L39_004DD7A8(void *, void *, s32 *);
 extern void func_L39_004DE9B8(void *);
 
-s32 func_L39_004E9DE8(S_004E9DE8 *obj, u8 *buf, s32 num) {
-    S_004E9DE8_st *st;
-    void *ctx;
-    s32 i, j, k1, k2, mdlen;
-    s32 outlen;
-    u8 local_md[32];
+/* crypto_random_generate: Mix the input buffer into generator state and fill buf with num
+ * generated bytes. Return num or zero if the digest allocation fails. */
+s32 func_L39_004E9DE8(RandomGenerator_004E9DE8 *generator, u8 *buf, s32 num) {
+    RandomState_004E9DE8 *state;
+    void *digest;
+    s32 written, j, first, second, digest_len;
+    s32 written_len;
+    u8 hash[32];
 
-    st = obj->st;
-    ctx = st->ctx;
-    if (ctx == 0) {
-        ctx = func_L39_004DE940();
-        if (ctx == 0) {
+    state = generator->st;
+    digest = state->ctx;
+    if (digest == 0) {
+        digest = func_L39_004DE940();
+        if (digest == 0) {
             return 0;
         }
     }
-    func_L39_004EA080(obj, buf, num);
-    i = 0;
-    mdlen = func_L01_00494120(st->md);
-    while (i < num) {
-        func_L39_004DD690(ctx, st->md);
-        func_L39_004DD778(ctx, st->state, 24);
-        func_L39_004DD778(ctx, st->state2, 24);
-        func_L39_004DD778(ctx, &st->count, 4);
-        st->count++;
-        func_L39_004DD7A8(ctx, local_md, &outlen);
-        j = mdlen;
-        while (i < num && j != 0) {
-            buf[i++] = local_md[--j];
+    func_L39_004EA080(generator, buf, num);
+    written = 0;
+    digest_len = func_L01_00494120(state->md);
+    while (written < num) {
+        func_L39_004DD690(digest, state->md);
+        func_L39_004DD778(digest, state->state, 24);
+        func_L39_004DD778(digest, state->state2, 24);
+        func_L39_004DD778(digest, &state->count, 4);
+        state->count++;
+        func_L39_004DD7A8(digest, hash, &written_len);
+        j = digest_len;
+        while (written < num && j != 0) {
+            buf[written++] = hash[--j];
         }
-        func_L39_004DD690(ctx, st->md);
-        func_L39_004DD778(ctx, st->state, 24);
-        func_L39_004DD778(ctx, st->state2, 24);
-        func_L39_004DD778(ctx, &st->count, 4);
-        func_L39_004DD778(ctx, local_md, mdlen);
-        func_L39_004DD7A8(ctx, local_md, &outlen);
-        k1 = (st->count * (mdlen / 2)) % 24;
-        k2 = (k1 + mdlen / 2) % 24;
-        for (j = 0; j < mdlen / 2; j++) {
-            st->state[(k1 + j) % 24] ^= local_md[j];
-            st->state2[(k2 + j) % 24] ^= local_md[j + mdlen / 2];
+        func_L39_004DD690(digest, state->md);
+        func_L39_004DD778(digest, state->state, 24);
+        func_L39_004DD778(digest, state->state2, 24);
+        func_L39_004DD778(digest, &state->count, 4);
+        func_L39_004DD778(digest, hash, digest_len);
+        func_L39_004DD7A8(digest, hash, &written_len);
+        first = (state->count * (digest_len / 2)) % 24;
+        second = (first + digest_len / 2) % 24;
+        for (j = 0; j < digest_len / 2; j++) {
+            state->state[(first + j) % 24] ^= hash[j];
+            state->state2[(second + j) % 24] ^= hash[j + digest_len / 2];
         }
     }
-    if (st->ctx == 0) {
-        func_L39_004DE9B8(ctx);
+    if (state->ctx == 0) {
+        func_L39_004DE9B8(digest);
     }
     return num;
 }

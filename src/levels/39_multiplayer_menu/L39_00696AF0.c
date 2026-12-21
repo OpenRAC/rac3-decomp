@@ -6,6 +6,12 @@ typedef struct S_00695FC0_G { u8 pad[0x38]; S_00695FC0_T *f38; } S_00695FC0_G;
 extern S_00695FC0_G *D_L39_0024D760;
 
 /* localdecomp:start func_L39_00696AF0 */
+/*
+ * mp_clan_lobby_screen_enter: Opens the clan lobby screen (screen 9, vtable D_L39_0047CDB0)
+ * (vtable +0xEC): sets the footers (0x124 and 0xCD5), the title from the clan name (text 0x100E
+ * and the stat texts 0x1334 to 0x1337), the panels and separators, opens the menu and
+ * highlights the first widget.
+ */
 __asm__(".extern D_L39_00248020, 16");
 typedef struct S_00696AF0_W S_00696AF0_W;
 typedef struct S_00696AF0_V {
@@ -64,69 +70,69 @@ extern void func_L39_0068A7B8(void *, s32, f32, f32, f32, f32, u32);
 extern void func_L39_0068AAB8(void *);
 extern void func_L39_0068B2F8(void *, s32, s32);
 
-void func_L39_00696AF0(S_00696AF0_O *o)
+void func_L39_00696AF0(S_00696AF0_O *menu)
 {
     s32 i;
     s32 j;
 
     func_L39_0067F100(0x2A0000);
     func_L39_0068A9B8(0);
-    func_L39_00689BD8(o, (u8 *)D_L39_0024D760->f38 + 4);
-    func_L39_00689D28(o, func_00381FF0(0x124));
-    func_L39_00689DB8(o, func_00381FF0(0xCD5));
-    func_L39_0068A6D0(o, 0, 0.274f, 0.5f, 0.365f, 0.72f, 0x332299DE);
-    func_L39_0068A6D0(o, 1, 0.688f, 0.314f, 0.445f, 0.348f, 0x332299DE);
-    func_L39_0068A6D0(o, 2, 0.688f, 0.679f, 0.445f, 0.362f, 0x332299DE);
-    func_L39_0068A4A8(o, 0, 1, 0.274f, 0.24499997f, 0.048f, 0.32500002f, 0x331465B7);
-    func_L39_0068A4A8(o, 1, 6, 0.688f, 0.19685715f, 0.04685715f, 0.405f, 0x331465B7);
-    func_L39_0068A4A8(o, 2, 6, 0.688f, 0.55685717f, 0.048857093f, 0.405f, 0x331465B7);
-    func_L39_0068A7B8(o, 0, 0.274f, 0.19999999f, 0.6400001f, 0.34500003f, 0x332299DE);
-    func_L39_0068AAB8(o);
+    func_L39_00689BD8(menu, (u8 *)D_L39_0024D760->f38 + 4);
+    func_L39_00689D28(menu, func_00381FF0(0x124));
+    func_L39_00689DB8(menu, func_00381FF0(0xCD5));
+    func_L39_0068A6D0(menu, 0, 0.274f, 0.5f, 0.365f, 0.72f, 0x332299DE);
+    func_L39_0068A6D0(menu, 1, 0.688f, 0.314f, 0.445f, 0.348f, 0x332299DE);
+    func_L39_0068A6D0(menu, 2, 0.688f, 0.679f, 0.445f, 0.362f, 0x332299DE);
+    func_L39_0068A4A8(menu, 0, 1, 0.274f, 0.24499997f, 0.048f, 0.32500002f, 0x331465B7);
+    func_L39_0068A4A8(menu, 1, 6, 0.688f, 0.19685715f, 0.04685715f, 0.405f, 0x331465B7);
+    func_L39_0068A4A8(menu, 2, 6, 0.688f, 0.55685717f, 0.048857093f, 0.405f, 0x331465B7);
+    func_L39_0068A7B8(menu, 0, 0.274f, 0.19999999f, 0.6400001f, 0.34500003f, 0x332299DE);
+    func_L39_0068AAB8(menu);
     {
         u8 *e[2] = { D_L39_00248020, func_00381FF0(0x100E) };
-        o->items[1]->f60->f6C(o->items[1], 2, e);
+        menu->items[1]->f60->f6C(menu->items[1], 2, e);
     }
-    o->items[1]->f60->f1C(o->items[1], 2, 0);
-    o->items[1]->f60->f84(o->items[1], 1);
-    o->items[1]->f60->f40(o->items[1], 1);
-    o->items[1]->f60->f90(o->items[1], 0.049999982f);
-    o->items[1]->f60->fE4(o->items[1], 0.32500002f);
+    menu->items[1]->f60->f1C(menu->items[1], 2, 0);
+    menu->items[1]->f60->f84(menu->items[1], 1);
+    menu->items[1]->f60->f40(menu->items[1], 1);
+    menu->items[1]->f60->f90(menu->items[1], 0.049999982f);
+    menu->items[1]->f60->fE4(menu->items[1], 0.32500002f);
     {
     char buf[0x50];
     char *s = buf;
     for (i = 9; i < 17; i++) {
-        o->items[i]->f60->f1C(o->items[i], 3, 0);
-        o->items[i]->f60->f4C(o->items[i], 0x40, 1);
-        o->items[i]->f60->f44(o->items[i], 1, 0.405f, 0.0f);
+        menu->items[i]->f60->f1C(menu->items[i], 3, 0);
+        menu->items[i]->f60->f4C(menu->items[i], 0x40, 1);
+        menu->items[i]->f60->f44(menu->items[i], 1, 0.405f, 0.0f);
     }
-    o->items[12]->f60->f1C(o->items[12], 2, 0);
-    o->items[13]->f60->f1C(o->items[13], 0, 0);
-    o->items[14]->f60->f1C(o->items[14], 2, 0);
-    o->items[8]->f60->fB4(o->items[8]);
+    menu->items[12]->f60->f1C(menu->items[12], 2, 0);
+    menu->items[13]->f60->f1C(menu->items[13], 0, 0);
+    menu->items[14]->f60->f1C(menu->items[14], 2, 0);
+    menu->items[8]->f60->fB4(menu->items[8]);
     for (j = 3; j < 9; j++) {
-        o->items[j]->f60->f1C(o->items[j], 1, 0);
-        o->items[j]->f60->f40(o->items[j], 1);
-        o->items[j]->f60->f54(o->items[j], 1);
-        o->items[j]->f60->f5C(o->items[j], 0.405f);
-        o->items[j]->f60->f4C(o->items[j], 0x40, 1);
+        menu->items[j]->f60->f1C(menu->items[j], 1, 0);
+        menu->items[j]->f60->f40(menu->items[j], 1);
+        menu->items[j]->f60->f54(menu->items[j], 1);
+        menu->items[j]->f60->f5C(menu->items[j], 0.405f);
+        menu->items[j]->f60->f4C(menu->items[j], 0x40, 1);
     }
     func_00120048(s, D_L39_00248028, func_00381FF0(0x1334), func_00381FF0(0x1335));
-    o->items[5]->f60->f24(o->items[5], s);
+    menu->items[5]->f60->f24(menu->items[5], s);
     func_00120048(s, D_L39_00248028, func_00381FF0(0x1336), func_00381FF0(0x1337));
-    o->items[6]->f60->f24(o->items[6], s);
-    o->items[2]->f60->f4C(o->items[2], 0x40, 1);
-    o->items[0]->f60->f4C(o->items[0], 0x40, 1);
-    o->items[2]->f60->f1C(o->items[2], 1, 0);
-    o->items[0]->f60->f1C(o->items[0], 1, 0);
-    o->items[2]->f60->f44(o->items[2], 1, 0.405f, 0.0f);
-    o->items[0]->f60->f44(o->items[0], 1, 0.32500002f, 0.0f);
-    func_L39_0068B2F8(o, 9, 0);
-    o->f3B4 = 9;
-    o->f4BC = -1;
-    o->f4C0 = -1;
-    o->f3B8 = 0;
-    o->items[8]->f60->fE4(o->items[8], 0.25f);
-    o->f2A8 = 1;
+    menu->items[6]->f60->f24(menu->items[6], s);
+    menu->items[2]->f60->f4C(menu->items[2], 0x40, 1);
+    menu->items[0]->f60->f4C(menu->items[0], 0x40, 1);
+    menu->items[2]->f60->f1C(menu->items[2], 1, 0);
+    menu->items[0]->f60->f1C(menu->items[0], 1, 0);
+    menu->items[2]->f60->f44(menu->items[2], 1, 0.405f, 0.0f);
+    menu->items[0]->f60->f44(menu->items[0], 1, 0.32500002f, 0.0f);
+    func_L39_0068B2F8(menu, 9, 0);
+    menu->f3B4 = 9;
+    menu->f4BC = -1;
+    menu->f4C0 = -1;
+    menu->f3B8 = 0;
+    menu->items[8]->f60->fE4(menu->items[8], 0.25f);
+    menu->f2A8 = 1;
     }
 }
 /* localdecomp:end func_L39_00696AF0 */

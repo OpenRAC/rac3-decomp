@@ -10,6 +10,22 @@ extern s32 D_001DC3F4_sda;
 extern s32 func_00381FF0(s32);
 
 /* localdecomp:start func_L39_0068BAD8 */
+/*
+ * mp_profiles_screen_input: Handles one menu event for %s, which lists the player's profiles
+ * (the highlighted row minus one is the profile, rows from D_001FC6B0 at 0x1F0 bytes each).
+ * Returns 1 when it used the event or a long step is running. Event 7 (Cross) on a profile that
+ * is not the current one, while signed in, asks (texts 0x1923 and 0x1255) and may delete it
+ * (func_L39_0068CBE8), else it makes the profile current (func_L01_0048D930) and asks for
+ * screen 29. Event 6 (Circle) signs in with the profile: connects (mp_profiles_connect), logs
+ * in (mp_profiles_login), copies the profile name into the player record, loads the lobby data
+ * and clears the lobby tables; a profile without a stored account refuses with the text 0x1EBF.
+ * Event 5 (Triangle) asks whether to disconnect (text 0xF5F) and starts the disconnect, which
+ * later returns to screen 24 (main page). While a sign-in is under way (+0x2BB) it waits for
+ * the lobby data and, once there is a city (func_L39_006877B0 asks for one if none is stored),
+ * goes on to screen 20 (the licence page) or, if the licence is signed, screen 2
+ * (announcements). A running disconnect (+0x2BA) shows its message and ends after 30 s with the
+ * request for screen 24.
+ */
 typedef struct { char pad[0x18]; s32 f18; } I_0068BAD8;
 typedef struct { s32 f0; s32 n; I_0068BAD8 **arr; } L_0068BAD8;
 typedef struct { u8 f0; char pad[0xC]; u8 fD; char pad2[6]; L_0068BAD8 list; } Q_0068BAD8;
@@ -68,60 +84,60 @@ extern void func_L39_006D6E30(s32, s32, s32 *);
 extern s32 func_L39_006877B0(W_0068BAD8 *, s32);
 
 
-static __inline__ u8 swap_0068BAD8(W_0068BAD8 *w, u8 v) { u8 o = w->f280; w->f280 = v; return o; }
+static __inline__ u8 swap_0068BAD8(W_0068BAD8 *w, u8 city) { u8 o = w->f280; w->f280 = city; return o; }
 
-s32 func_L39_0068BAD8(Obj *a, s32 *state) {
-    S_0068BAD8 *p = (S_0068BAD8 *)a;
-    s32 buf[100];
-    s32 buf2[100];
+s32 func_L39_0068BAD8(Obj *menu, s32 *event) {
+    S_0068BAD8 *screen = (S_0068BAD8 *)menu;
+    s32 city_buf[100];
+    s32 city_buf2[100];
 
     if (D_001A43E0[0x57] >= 3) goto done;
     if (D_001A43E0[0x59] >= 0) goto done;
     if (func_L39_0068B8B0() != 0) goto done;
-    func_L39_0068C918(p);
-    if (p->f338 == 0 && p->f2BB == 0) {
-        s32 s;
-        do { s = *state; } while (0);
-        if (s == 7) {
-            s32 idx = p->f290 - 1;
-            s = idx == p->f334;
-            if (!s && D_001A43E0[2] == 2) {
-                W_0068BAD8 *m = D_00247914;
-                s32 r = func_L39_006878A0(m, func_00381FF0(0x1923), func_00381FF0(0x1255), 1);
-                if (r != 0) {
-                    if (r != 1) goto done;
+    func_L39_0068C918(screen);
+    if (screen->f338 == 0 && screen->f2BB == 0) {
+        s32 event_value;
+        do { event_value = *event; } while (0);
+        if (event_value == 7) {
+            s32 profile = screen->f290 - 1;
+            event_value = profile == screen->f334;
+            if (!event_value && D_001A43E0[2] == 2) {
+                W_0068BAD8 *manager = D_00247914;
+                s32 answer = func_L39_006878A0(manager, func_00381FF0(0x1923), func_00381FF0(0x1255), 1);
+                if (answer != 0) {
+                    if (answer != 1) goto done;
                     func_L39_00688340(4, 0, 0);
-                    m = D_00247914;
-                    r = func_L39_006872E8(m, func_00381FF0(0x1255), func_00381FF0(0x1031), 0x43, 0, 0.6f);
-                    if (r == 0x40) goto done;
-                    if (r == 1) func_L39_0068CBE8(p, idx);
+                    manager = D_00247914;
+                    answer = func_L39_006872E8(manager, func_00381FF0(0x1255), func_00381FF0(0x1031), 0x43, 0, 0.6f);
+                    if (answer == 0x40) goto done;
+                    if (answer == 1) func_L39_0068CBE8(screen, profile);
                     goto done;
                 }
             }
             func_L39_00688340(4, 0, 0);
-            func_L01_0048D930(idx, s);
+            func_L01_0048D930(profile, event_value);
             D_00247914->f284 = 0x1D;
             goto done;
         }
-        if (s == 6 && D_001A5CD0.f174 == 0) {
-            s32 idx = p->f290 - 1;
-            s32 off = idx * 0x1F0;
-            if (((E_0068BAD8 *)((char *)D_001FC6B0 + off))->fEC != 0) {
+        if (event_value == 6 && D_001A5CD0.f174 == 0) {
+            s32 profile = screen->f290 - 1;
+            s32 offset = profile * 0x1F0;
+            if (((E_0068BAD8 *)((char *)D_001FC6B0 + offset))->fEC != 0) {
                 s32 i;
                 func_L39_00688340(4, 0, 0);
-                if (func_L39_0068C210(p) == 0) goto done;
-                if (func_L39_0068C4E0(p, idx) == 0) goto done;
-                p->f338++;
+                if (func_L39_0068C210(screen) == 0) goto done;
+                if (func_L39_0068C4E0(screen, profile) == 0) goto done;
+                screen->f338++;
                 func_L39_006DF018();
                 func_L39_006DF118();
-                func_001206F4(D_001A5CD0.name, D_001FC6B0[idx].name);
-                if (func_L39_006D7018(D_0024D760->f78)) p->f2BB = 1;
+                func_001206F4(D_001A5CD0.name, D_001FC6B0[profile].name);
+                if (func_L39_006D7018(D_0024D760->f78)) screen->f2BB = 1;
                 for (i = 0; i < 11; i++) {
                     D_001FD630[i].f0 = -1;
                     D_001FD630[i].f4 = 0;
                     D_001FD630[i].f8 = 0;
                 }
-                p->f338--;
+                screen->f338--;
                 D_0024D770 = 0;
                 D_0024D7A8 = 0;
                 D_001E205C_sda = 0;
@@ -129,23 +145,23 @@ s32 func_L39_0068BAD8(Obj *a, s32 *state) {
             }
             func_L39_00688340(5, 0, 0);
             {
-                W_0068BAD8 *m = D_00247914;
-                func_L39_006872E8(m, func_00381FF0(0x1EBF), 0, 4, 0, 0.6f);
+                W_0068BAD8 *manager = D_00247914;
+                func_L39_006872E8(manager, func_00381FF0(0x1EBF), 0, 4, 0, 0.6f);
             }
-        } else if (s == 5) {
+        } else if (event_value == 5) {
             func_L39_00688340(0x17, 0, 0);
             if (D_001A5CD0.f174 == 0) {
-                W_0068BAD8 *m = D_00247914;
-                s32 r = func_L39_006872E8(m, func_00381FF0(0xF5F), func_00381FF0(0x1031), 3, 0, 0.6f);
-                if (r == 1) {
-                    s32 old = swap_0068BAD8(D_00247914, r);
-                    p->f338++;
-                    if (D_001A5CD0.f2E4 == r) func_L39_006D8E30(D_001E2050_sda);
+                W_0068BAD8 *manager = D_00247914;
+                s32 answer = func_L39_006872E8(manager, func_00381FF0(0xF5F), func_00381FF0(0x1031), 3, 0, 0.6f);
+                if (answer == 1) {
+                    s32 old_flag = swap_0068BAD8(D_00247914, answer);
+                    screen->f338++;
+                    if (D_001A5CD0.f2E4 == answer) func_L39_006D8E30(D_001E2050_sda);
                     func_00198578();
-                    D_00247914->f280 = old;
-                    func_001375B0(p->f2BC, p->f2F4, 0x40);
-                    if (p->f2EC != 5) {
-                        p->f2BA = r;
+                    D_00247914->f280 = old_flag;
+                    func_001375B0(screen->f2BC, screen->f2F4, 0x40);
+                    if (screen->f2EC != 5) {
+                        screen->f2BA = answer;
                         func_L39_0067EB98();
                     } else {
                         D_001DC204_sda->f284 = 0x18;
@@ -158,60 +174,60 @@ s32 func_L39_0068BAD8(Obj *a, s32 *state) {
             goto done;
         }
     }
-    if (p->f2BA) {
-        func_001375B0(p->f2BC, p->f2F4, 0x40);
-        func_L39_0068B478(p->f2F4);
-        func_L39_00689AC8(p, p->f2F4);
-        if (p->f2EC != 5) {
+    if (screen->f2BA) {
+        func_001375B0(screen->f2BC, screen->f2F4, 0x40);
+        func_L39_0068B478(screen->f2F4);
+        func_L39_00689AC8(screen, screen->f2F4);
+        if (screen->f2EC != 5) {
             if (func_L39_0067EBD0() < 30001) goto done;
         }
-        p->f2BA = 0;
+        screen->f2BA = 0;
         D_00247914->f284 = 0x18;
         goto done;
     }
-    if (p->f2BB) {
+    if (screen->f2BB) {
         Q_0068BAD8 *q = D_001E2050_sda->f78;
         if (q->f0 == 0) {
-            s32 v = 0;
-            s32 found;
-            p->f2BB = 0;
-            found = func_L39_006D6E50(D_0024D760->f44, *D_0024D760->f30, 0, buf);
-            if (found == 1) {
+            s32 city = 0;
+            s32 city_ok;
+            screen->f2BB = 0;
+            city_ok = func_L39_006D6E50(D_0024D760->f44, *D_0024D760->f30, 0, city_buf);
+            if (city_ok == 1) {
                 L_0068BAD8 *l;
                 s32 i;
-                v = buf[0];
+                city = city_buf[0];
                 l = q->fD ? &q->list : 0;
-                found = 0;
+                city_ok = 0;
                 for (i = 0; i < l->n; i++) {
                     s32 x = l->arr[i]->f18;
-                    if ((u32)(x - 0x28) < 0x3C && v == x) {
-                        found = 1;
+                    if ((u32)(x - 0x28) < 0x3C && city == x) {
+                        city_ok = 1;
                         break;
                     }
                 }
             }
-            if (v == 0 || !found) {
+            if (city == 0 || !city_ok) {
                 s32 h;
                 goto test;
                 do {
-                    v = func_L39_006877B0(D_001DC204_sda, 0);
+                    city = func_L39_006877B0(D_001DC204_sda, 0);
                 test:;
-                } while ((u32)(v - 0x28) >= 0x3C);
+                } while ((u32)(city - 0x28) >= 0x3C);
                 h = D_0024D760->f44;
-                if (func_L39_006D6E50(h, *D_0024D760->f30, 0, buf2)) {
-                    buf2[0] = v;
-                    func_L39_006D6E30(h, 0, buf2);
+                if (func_L39_006D6E50(h, *D_0024D760->f30, 0, city_buf2)) {
+                    city_buf2[0] = city;
+                    func_L39_006D6E30(h, 0, city_buf2);
                 }
             }
-            if (v) {
-                D_001E2050_sda->f30->f28 = v;
-                D_001A5CD0.f70 = v;
+            if (city) {
+                D_001E2050_sda->f30->f28 = city;
+                D_001A5CD0.f70 = city;
                 if (D_001E2050_sda->f30->f2C == 0) D_001DC204_sda->f284 = 0x14;
                 else D_001DC204_sda->f284 = 2;
             }
         }
     }
-    if (p->f338 != 0 || p->f2BB != 0) {
+    if (screen->f338 != 0 || screen->f2BB != 0) {
 done:
         return 1;
     }

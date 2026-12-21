@@ -5,8 +5,10 @@ typedef struct { s32 cap; s32 n; unsigned long *d; } S_00511540;
 extern s32 func_L39_00511848(void *, u32, u32 *, u8 *);
 
 /* localdecomp:start func_L39_00511848 */
-s32 func_L39_00511848(void *arg0, u32 size, u32 *outLen, u8 *buf) {
-    S_00511540 *a = arg0;
+/* bigint_to_bytes: Writes a big number as big endian bytes without leading zeros (one 0 byte for the value 0). A buffer that is too small gives 0x105.
+ * Parameters: arg0 the number, size the buffer size, outLen receives the length, buf the output. */
+s32 func_L39_00511848(void *num, u32 size, u32 *outLen, u8 *buf) {
+    S_00511540 *a = num;
     s32 n = a->n;
     unsigned long *p;
     unsigned long v;
@@ -61,13 +63,15 @@ s32 func_L39_00511848(void *arg0, u32 size, u32 *outLen, u8 *buf) {
 /* localdecomp:start func_L39_005119F0 */
 typedef struct { s32 cap; s32 n; long *d; } S_005119F0;
 extern s32 func_L39_00512A40(s32);
-s32 func_L39_005119F0(long a, S_005119F0 *s) {
+/* bigint_set_word: Sets a big number to a single word value, growing it when it has no room.
+ * Parameters: a the value, s the number. Returns 0 or the grow error. */
+s32 func_L39_005119F0(long value, S_005119F0 *s) {
     s32 r;
     if (s->cap <= 0) {
         r = func_L39_00512A40(2);
         if (r != 0) return r;
     }
-    s->d[0] = a;
+    s->d[0] = value;
     s->n = 1;
     return 0;
 }

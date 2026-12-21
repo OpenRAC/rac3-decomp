@@ -5,40 +5,42 @@ extern s32 D_L39_00241640;
 extern s32 D_L39_00240640;
 extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
 
-struct S_006CC018 {
-    s32 w;
-    u8 b4;
-    u8 b5;
-    u8 b6;
+struct TeamSkinPlayerData {
+    s32 player;
+    u8 localIndex;
+    u8 flags;
+    u8 state;
     u8 pad[0x19];
 };
 
-typedef struct S_006CC018G {
+typedef struct TeamSkinConnectionData {
     u8 pad0[4];
-    s32 f4;
+    s32 connection;
     u8 pad8[0x168 - 8];
-    u8 f168;
+    u8 isHost;
     u8 pad169[0x644 - 0x169];
-    s32 slot[8];
+    s32 destinations[8];
     u8 pad664[8];
-} S_006CC018G;
-extern S_006CC018G D_001A5CD0;
+} TeamSkinConnectionData;
+extern TeamSkinConnectionData D_001A5CD0;
 
-void func_L39_006CC018(void *object)
+/* mp_team_skin_flush_updates: (screen) While the picker is open, let the host send queued slot
+ * notices to up to seven peers. Clear each destination after sending. */
+void func_L39_006CC018(void *screen)
 {
     s32 i;
-    struct S_006CC018 st;
+    struct TeamSkinPlayerData update;
 
     if (D_L39_00241640 != 0) {
-        if (D_001A5CD0.f168 != 0) {
+        if (D_001A5CD0.isHost != 0) {
             for (i = 0; i < 7; i++) {
-                if (D_001A5CD0.slot[i] != -1) {
-                    st.b6 = *(u8 *)(&D_001A5CD0.slot[i] + 8);
-                    st.w = 0;
-                    st.b5 = 0;
-                    st.b4 = 0;
-                    func_0014AD08(0x50, D_001A5CD0.f4, D_001A5CD0.slot[i], D_L39_00240640, 0x20, &st);
-                    D_001A5CD0.slot[i] = -1;
+                if (D_001A5CD0.destinations[i] != -1) {
+                    update.state = *(u8 *)(&D_001A5CD0.destinations[i] + 8);
+                    update.player = 0;
+                    update.flags = 0;
+                    update.localIndex = 0;
+                    func_0014AD08(0x50, D_001A5CD0.connection, D_001A5CD0.destinations[i], D_L39_00240640, 0x20, &update);
+                    D_001A5CD0.destinations[i] = -1;
                 }
             }
         }

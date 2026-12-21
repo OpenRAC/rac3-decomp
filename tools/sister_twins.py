@@ -47,6 +47,7 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import symbols  # noqa: E402
 from twin_mask import check_mask, key_of, masked, strip_padding, words_of  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -552,7 +553,7 @@ def rac3_functions(baserom, include_matched=False, log=print):
     out = []
     for version, report, base in (("pal", "progress/report.json", baserom),
                                   ("us", "progress/us/report.json", os.path.join(baserom, "us"))):
-        progs = {p: os.path.join(base, p + ".elf") for p in ("frontbin", "boot_elf", "i5bootn")}
+        progs = {p: os.path.join(base, p + ".elf") for p in ("frontbin", "boot_elf", "i5bootn", "mp_core")}
         if not all(os.path.isfile(p) for p in progs.values()):
             log("rac3 %s: skipped, no %s" % (version, " / ".join(p for p in progs.values() if not os.path.isfile(p))))
             continue
@@ -576,10 +577,9 @@ def rac3_functions(baserom, include_matched=False, log=print):
                     map_prog = u["name"].split("/")[0]
                     program, img = map_prog, progs.get(map_prog)
                 pal = twins.get((map_prog, name), "") if version == "us" else ""
-                if version == "pal":
-                    owner = marker.get(name) or define.get(name)
-                elif pal:
-                    owner = marker.get(pal) or define.get(pal)
+                if version == "pal" or pal:
+                    identifier = symbols.source(map_prog, pal or name)
+                    owner = marker.get(identifier) or define.get(identifier)
                 else:           # no twin: NTSC-U's own C, src/us/ (func_U_XXXXXXXX in the core)
                     owner = us_define.get(re.sub(r"^func_(?=[0-9A-F]{8}$)", "func_U_", name)) or us_define.get(name)
                 b = image(img).get(va, size) if img and os.path.exists(img) else None

@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Lobby request type 9, which NTSC-U has and PAL does not (no PAL function pairs with it in
- * config/us/map.tsv), written as its neighbours in src/mp_core/17E480.c are: it terminates the
+ * config/us/map.tsv), written as its neighbours in src/mp_core/medius/send.c are: it terminates the
  * fields at +0x14, +0x25, +0x4B and +0x6B, keeps the reply callback in slot 6 and sends it. */
 extern s16 D_U_001A3258;
 extern void *D_U_001A325C;

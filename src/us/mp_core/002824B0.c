@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* NTSC-U version of func_00282470 (src/mp_core/282470.c): `fitted` starts at 0 where PAL reads D_00241D1C (NTSC-U's func_U_00297630 no longer sets that flag) */
+/* NTSC-U version of func_00282470 (src/mp_core/ui/text_box.c): `fitted` starts at 0 where PAL reads D_00241D1C (NTSC-U's func_U_00297630 no longer sets that flag) */
 
 extern void func_U_002824B0(void *arg, f32 sx, f32 sy, long color, char *text, s32 len, unsigned long arg6);
 

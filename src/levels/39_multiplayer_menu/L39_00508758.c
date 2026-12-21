@@ -30,46 +30,48 @@ extern void func_L39_004F5F80(void *);
 extern void func_L39_004F7620(void *);
 extern u8 D_L39_0046F010[];
 
-s32 func_L39_00508758(void **arg0, s32 count, s32 arg2, s32 arg3, S8_00508758 *arg4) {
-    s32 size;
-    Obj_00508758 *obj;
-    Buf_00508758 *buf;
+/* alg_obj_new: Creates a table object: allocates a 0x24-byte control record and a buffer of count words plus 0x20 bytes (8-byte aligned inside), links them, optionally copies an 8-byte value into the record, allocates the table from the pool and fills it with 0xFF. Returns 0, or 0x206 on out-of-memory.
+ * Parameters: arg0 receives the table, count the word count, arg2 and arg3 stored in the record, arg4 an optional 8-byte value. */
+s32 func_L39_00508758(void **out_table, s32 count, s32 arg_a, s32 arg_b, S8_00508758 *value) {
+    s32 table_bytes;
+    Obj_00508758 *rec;
+    Buf_00508758 *header;
     u8 *p;
 
-    obj = func_L39_004F7590(0x24);
-    if (obj == 0) {
+    rec = func_L39_004F7590(0x24);
+    if (rec == 0) {
         return 0x206;
     }
-    func_L39_004F74E8(obj, 0, 0x24);
-    func_L39_004F5F80(obj);
-    size = count * 4;
-    p = func_L39_004F7590(size + 0x20);
+    func_L39_004F74E8(rec, 0, 0x24);
+    func_L39_004F5F80(rec);
+    table_bytes = count * 4;
+    p = func_L39_004F7590(table_bytes + 0x20);
     if (p == 0) {
-        func_L39_004F7620(obj);
+        func_L39_004F7620(rec);
         return 0x206;
     }
-    func_L39_004F74E8(p, 0, size + 0x20);
-    buf = (Buf_00508758 *)p;
+    func_L39_004F74E8(p, 0, table_bytes + 0x20);
+    header = (Buf_00508758 *)p;
     p += 0x18;
-    buf->vtbl = D_L39_0046F010;
-    buf->obj = obj;
-    buf->unk14 = 0;
-    obj->unk20 = arg3;
-    obj->unk1C = arg2;
+    header->vtbl = D_L39_0046F010;
+    header->obj = rec;
+    header->unk14 = 0;
+    rec->unk20 = arg_b;
+    rec->unk1C = arg_a;
     p = p - ((u32)p & 7) + 8;
-    obj->unk10 = p;
-    if (arg4 != 0) {
-        obj->unk14 = *arg4;
+    rec->unk10 = p;
+    if (value != 0) {
+        rec->unk14 = *value;
     }
-    if (func_L39_004F6060(obj, (s32 **)arg0, size) != 0) {
-        func_L39_004F7620(buf->obj);
-        func_L39_004F7620(buf);
+    if (func_L39_004F6060(rec, (s32 **)out_table, table_bytes) != 0) {
+        func_L39_004F7620(header->obj);
+        func_L39_004F7620(header);
         return 0x206;
     }
-    func_L39_004F74E8(*arg0, 0xFF, size);
-    obj->unkC = *arg0;
-    ((void **)((u8 *)*arg0 + size))[-2] = buf;
-    ((void **)((u8 *)*arg0 + size))[-1] = 0;
+    func_L39_004F74E8(*out_table, 0xFF, table_bytes);
+    rec->unkC = *out_table;
+    ((void **)((u8 *)*out_table + table_bytes))[-2] = header;
+    ((void **)((u8 *)*out_table + table_bytes))[-1] = 0;
     return 0;
 }
 /* localdecomp:end func_L39_00508758 */

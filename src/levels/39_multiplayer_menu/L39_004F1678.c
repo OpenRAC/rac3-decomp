@@ -3,19 +3,23 @@
 /* localdecomp:start func_L39_004F1678 */
 void func_L39_004F16C0(s32, s32);
 
-void func_L39_004F1678(void *arg0, void *arg1) {
-    func_L39_004F16C0((*(s32 *)((u8 *)((*(void **)((u8 *)arg0 + 4))) + 0x14)), (*(s32 *)((u8 *)((*(void **)((u8 *)arg1 + 4))) + 0x14)));
+/* x509_subject_name_cmp: Compare the subject names of the two certificates for the store
+ * comparator. */
+void func_L39_004F1678(void *left, void *right) {
+    func_L39_004F16C0((*(s32 *)((u8 *)((*(void **)((u8 *)left + 4))) + 0x14)), (*(s32 *)((u8 *)((*(void **)((u8 *)right + 4))) + 0x14)));
 }
 /* localdecomp:end func_L39_004F1678 */
 
 /* localdecomp:start func_L39_004F16A0 */
-u8 *func_L39_004F16A0(void *arg0) {
-    return *(u8 **)((u8 *)(*(void **)((u8 *)arg0 + 4)) + 0xC);
+/* x509_get_issuer_name: Return the issuer name from the signed certificate information. */
+u8 *func_L39_004F16A0(void *certificate) {
+    return *(u8 **)((u8 *)(*(void **)((u8 *)certificate + 4)) + 0xC);
 }
 /* localdecomp:end func_L39_004F16A0 */
 
 /* localdecomp:start func_L39_004F16B0 */
-s32 func_L39_004F16B0(void *arg0) {
-    return *(s32 *)((u8 *)(*(void **)((u8 *)arg0 + 4)) + 4);
+/* x509_get_serial_number: Return the serial number field of the certificate. */
+s32 func_L39_004F16B0(void *certificate) {
+    return *(s32 *)((u8 *)(*(void **)((u8 *)certificate + 4)) + 4);
 }
 /* localdecomp:end func_L39_004F16B0 */
