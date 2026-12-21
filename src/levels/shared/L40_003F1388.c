@@ -91,47 +91,49 @@ typedef struct {
     u128_3F1460 f360;
 } V_003F1388;
 
-s32 func_L40_003F1388(u8 *o) {
-    V_003F1388 *v = *(V_003F1388 **)(o + 0x68);
+/* ranger_bot_init_state: sets a new computer-controlled unit up: stores its position and colour, walker limits (speed, turning), health 5, hit flash colour 0x80 and puts it in state 1.
+ * @return 0 */
+s32 func_L40_003F1388(u8 *moby) {
+    V_003F1388 *vars = *(V_003F1388 **)(moby + 0x68);
 
-    v->f360 = *(u128_3F1460 *)(o + 0x10);
-    v->f294 = 0;
-    v->f298 = func_L01_0044E7D8(o);
-    v->f170 = 0x1C;
-    v->f1A8 = 3;
-    v->f190 = 0.5f;
-    v->f194 = 0.5f;
-    v->f19C = 0.15f;
-    v->f1D7 = 1;
-    v->f1DC = -1;
-    if (v->f34 == 0) {
-        v->f34 = 5;
-        v->f30 = 5.0f;
+    vars->f360 = *(u128_3F1460 *)(moby + 0x10);
+    vars->f294 = 0;
+    vars->f298 = func_L01_0044E7D8(moby);
+    vars->f170 = 0x1C;
+    vars->f1A8 = 3;
+    vars->f190 = 0.5f;
+    vars->f194 = 0.5f;
+    vars->f19C = 0.15f;
+    vars->f1D7 = 1;
+    vars->f1DC = -1;
+    if (vars->f34 == 0) {
+        vars->f34 = 5;
+        vars->f30 = 5.0f;
     }
-    v->f3E = 1;
-    v->f40 = 0.2f;
-    v->f278 = *(f32 *)(o + 0xF8);
-    v->f167 = 0x80;
-    v->f168 = 0;
-    v->f169 = 0;
-    v->f70 = 0.6f;
-    v->f74 = 0.3f;
-    v->f78 = 1.0f;
-    v->f7C = 1.0f;
-    v->f80 = 1.3962634f;
-    v->fA0 = 0.34906584f;
-    v->f9C = 0.00392f;
-    v->fA4 = 0.040000003f;
-    v->fAC = -1;
-    v->f16C = 4;
-    v->f16E = 0xF;
-    func_L01_0045BD78(o, D_L40_00246DF0 * 0.00040000002f, D_L40_00246DF4 * 0.020000001f, 0.010053097f, 0.25132743f);
-    o[0x30] = 0xFF;
-    *(s16 *)(o + 0x32) = 0xFF;
-    v->f288 = 0;
-    v->f284 = 0x10001;
-    func_L01_004450F0(o, 1, 0);
-    ((void (*)(u8 *, s32, s32, s32))func_L40_003F1660)(o, 0, 0, 0);
+    vars->f3E = 1;
+    vars->f40 = 0.2f;
+    vars->f278 = *(f32 *)(moby + 0xF8);
+    vars->f167 = 0x80;
+    vars->f168 = 0;
+    vars->f169 = 0;
+    vars->f70 = 0.6f;
+    vars->f74 = 0.3f;
+    vars->f78 = 1.0f;
+    vars->f7C = 1.0f;
+    vars->f80 = 1.3962634f;
+    vars->fA0 = 0.34906584f;
+    vars->f9C = 0.00392f;
+    vars->fA4 = 0.040000003f;
+    vars->fAC = -1;
+    vars->f16C = 4;
+    vars->f16E = 0xF;
+    func_L01_0045BD78(moby, D_L40_00246DF0 * 0.00040000002f, D_L40_00246DF4 * 0.020000001f, 0.010053097f, 0.25132743f);
+    moby[0x30] = 0xFF;
+    *(s16 *)(moby + 0x32) = 0xFF;
+    vars->f288 = 0;
+    vars->f284 = 0x10001;
+    func_L01_004450F0(moby, 1, 0);
+    ((void (*)(u8 *, s32, s32, s32))func_L40_003F1660)(moby, 0, 0, 0);
     return 0;
 }
 /* localdecomp:end func_L40_003F1388 */

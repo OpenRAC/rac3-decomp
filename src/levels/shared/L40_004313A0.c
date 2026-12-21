@@ -9,30 +9,35 @@ extern s32 func_L39_0066DCC8(s32 a0, s32 a1, s32 a2, s32 a3);
 extern void func_L39_00662AA0(u8 *a0, s32 a1, s32 a2);
 extern void func_L39_00662B68(u8 *a0, s32 a1, s32 a2);
 
-void func_L40_004313A0(u8 *m, s32 a1, f32 f) {
-    u8 *v = *(u8 **)(m + 0x68);
-    u8 *o;
+/* damage_event_add: adds damage to a moby's damage event: rewrites the pending kind-1 event's float and 8 per-player bytes, or makes a new one (delay 250); the event goes out at once when the damage is at least a tenth of the moby's health maximum (s16 at pVar +0x34), else after 250 ticks.
+ * (The caller passes the accumulated values.)
+ * @param moby the moby
+ * @param by_player 8 bytes
+ * @param damage the damage so far */
+void func_L40_004313A0(u8 *moby, s32 by_player, f32 damage) {
+    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *event;
 
-    o = func_L39_0066DD30((s32)m, 1, 1);
-    if (o != 0) {
+    event = func_L39_0066DD30((s32)moby, 1, 1);
+    if (event != 0) {
         f32 t0;
 
-        o[0x54] = 0;
-        t0 = f;
-        func_L39_00662AA0(o, (s32)&t0, 4);
-        func_L39_00662AA0(o, a1, 8);
+        event[0x54] = 0;
+        t0 = damage;
+        func_L39_00662AA0(event, (s32)&t0, 4);
+        func_L39_00662AA0(event, by_player, 8);
     } else {
         f32 t1;
 
-        o = func_L39_0066DCC8((s32)m, 1, 0, 250);
-        t1 = f;
-        func_L39_00662AA0(o, (s32)&t1, 4);
-        func_L39_00662AA0(o, a1, 8);
+        event = func_L39_0066DCC8((s32)moby, 1, 0, 250);
+        t1 = damage;
+        func_L39_00662AA0(event, (s32)&t1, 4);
+        func_L39_00662AA0(event, by_player, 8);
     }
-    if (*(s16 *)(v + 0x34) * 0.1f <= f) {
-        func_L39_00662B68(o, 0, 250);
+    if (*(s16 *)(vars + 0x34) * 0.1f <= damage) {
+        func_L39_00662B68(event, 0, 250);
     } else {
-        func_L39_00662B68(o, 250, 250);
+        func_L39_00662B68(event, 250, 250);
     }
 }
 /* localdecomp:end func_L40_004313A0 */

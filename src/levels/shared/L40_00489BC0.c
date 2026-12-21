@@ -23,65 +23,70 @@ extern u8 *D_L40_00248F48[];
 extern s32 D_L40_00248F68[];
 extern s32 D_L40_00248F04;
 
-void func_L40_00489BC0(A_00489BC0 *a, B_00489BC0 *b, s32 c) {
+/* moby_light_sync: keeps a light attached to a moby (the story levels' copy, with the multiplayer split screens' loops): on the first call it finds a light slot (func_L03_0043C438), then each frame, when the moby moved or its colour
+ * (+0x78..+0x7A) changed, it moves the light row (D_L40_00248EFC), updates the light of every split-screen view and sets its colour in the colour tables (func_L01_004B7FE8). The light is stored as a 32-byte row with its last position and colour.
+ * @param moby the moby
+ * @param light_state the light's state block
+ * @param point the model point to attach to */
+void func_L40_00489BC0(A_00489BC0 *moby, B_00489BC0 *light_state, s32 point) {
     s32 moved, diff, k, m, i, j;
     s32 *n;
     u8 r, g, bl;
     E_00489BC0 *e;
 
-    if (b->s20 == 0) {
-        k = func_L03_0043C438(a, c);
+    if (light_state->s20 == 0) {
+        k = func_L03_0043C438(moby, point);
         if (k != -1) {
-            b->s24 = k;
-            b->s20 = 1;
+            light_state->s24 = k;
+            light_state->s20 = 1;
         }
-        if (b->s20 != 0) {
-            a->fl34 |= 0x41;
-            b->h2c = 8;
-            b->h2e = func_L39_005B43C8(0, 7);
-            *(u128_t_00489BC0 *)b = *(u128_t_00489BC0 *)((u8 *)a + 0x10);
-            *(u128_t_00489BC0 *)((u8 *)b + 0x10) = *(u128_t_00489BC0 *)((u8 *)a + 0xF0);
-            b->s28 = a->w78;
+        if (light_state->s20 != 0) {
+            moby->fl34 |= 0x41;
+            light_state->h2c = 8;
+            light_state->h2e = func_L39_005B43C8(0, 7);
+            *(u128_t_00489BC0 *)light_state = *(u128_t_00489BC0 *)((u8 *)moby + 0x10);
+            *(u128_t_00489BC0 *)((u8 *)light_state + 0x10) = *(u128_t_00489BC0 *)((u8 *)moby + 0xF0);
+            light_state->s28 = moby->w78;
         } else {
-            b->s20 = -1;
+            light_state->s20 = -1;
         }
-    } else if (b->s20 != -1) {
-        moved = func_0038CF00((u8 *)a + 0x10, b) > 0.0001f;
-        moved |= (a->f8 != b->f18 || a->f4 != b->f14);
-        diff = a->w78 != b->s28;
+    } else if (light_state->s20 != -1) {
+        moved = func_0038CF00((u8 *)moby + 0x10, light_state) > 0.0001f;
+        moved |= (moby->f8 != light_state->f18 || moby->f4 != light_state->f14);
+        diff = moby->w78 != light_state->s28;
         if (moved || diff) {
             if (moved) {
-                e = D_L40_00248EFC + b->s24;
-                e->x = a->x;
-                e->y = a->y;
-                e->z = a->z;
-                func_0038D308(e, (u8 *)a + 0xF0);
-                if (b->h2c == 0) m = 1; else m = (D_L40_0024112C % b->h2c) == b->h2e;
-                func_L39_005F62A0(b->s24, m);
+                e = D_L40_00248EFC + light_state->s24;
+                e->x = moby->x;
+                e->y = moby->y;
+                e->z = moby->z;
+                func_0038D308(e, (u8 *)moby + 0xF0);
+                if (light_state->h2c == 0) m = 1; else m = (D_L40_0024112C % light_state->h2c) == light_state->h2e;
+                func_L39_005F62A0(light_state->s24, m);
             }
             if (diff) {
-                bl = ((u8 *)a)[0x7A];
-                g = ((u8 *)a)[0x79];
-                r = ((u8 *)a)[0x78];
-                func_L01_004B7FE8(D_L40_00248EF4 + b->s24 * 32, r, g, bl);
+                bl = ((u8 *)moby)[0x7A];
+                g = ((u8 *)moby)[0x79];
+                r = ((u8 *)moby)[0x78];
+                func_L01_004B7FE8(D_L40_00248EF4 + light_state->s24 * 32, r, g, bl);
                 if (*D_00241120 >= 2) {
                     for (i = 1; i < *D_00241120; i++) {
                         D_L40_00248F04 = D_L40_00248F68[i];
-                        func_L01_004B7FE8(D_L40_00248F48[i] + b->s24 * 32, r, g, bl);
+                        func_L01_004B7FE8(D_L40_00248F48[i] + light_state->s24 * 32, r, g, bl);
                     }
                     D_L40_00248F04 = D_L40_00248F68[0];
                 }
             }
-            *(u128_t_00489BC0 *)b = *(u128_t_00489BC0 *)((u8 *)a + 0x10);
-            *(u128_t_00489BC0 *)((u8 *)b + 0x10) = *(u128_t_00489BC0 *)((u8 *)a + 0xF0);
-            b->s28 = a->w78;
+            *(u128_t_00489BC0 *)light_state = *(u128_t_00489BC0 *)((u8 *)moby + 0x10);
+            *(u128_t_00489BC0 *)((u8 *)light_state + 0x10) = *(u128_t_00489BC0 *)((u8 *)moby + 0xF0);
+            light_state->s28 = moby->w78;
         }
     }
     n = D_00241120;
-    *(s16 *)(D_L40_00248EF4_00489BC0 + b->s24 * 32 + 0x10) = 0x7F80;
+    *(s16 *)(D_L40_00248EF4_00489BC0 + light_state->s24 * 32 + 0x10) = 0x7F80;
     if (*n >= 2) {
         for (j = 1; j < *n; j++) {
-            *(s16 *)(D_L40_00248F48[j] + b->s24 * 32 + 0x10) = 0x7F80;
+            *(s16 *)(D_L40_00248F48[j] + light_state->s24 * 32 + 0x10) = 0x7F80;
         }
     }
 }

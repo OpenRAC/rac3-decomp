@@ -64,46 +64,51 @@ extern f32 func_003C4138(f32 *, f32, f32);
 extern void func_0038D750(void *, s32, f32);
 extern f32 func_0038DB00(f32, f32);
 
-void func_L40_004142A8(Moby_004142A8 *m) {
-    Vars_004142A8 *v = m->vars;
+/* ammo_pad_update: Moby update of a pad that refills the weapons of a player standing on it (a guess from the loop over 15 weapons that writes their scrambled count at hero +0x1A52 + weapon).
+ * State 0 boots it (removed when the game setting at D_L40_00241640 +0x190 is 0), state 1 waits for a local hero that holds it (+0x2CC), is alive (+0x2DE) while the linked light is on, then gives every weapon
+ * its full amount (upgraded weapons use the upgrade's row) and goes to state 2; state 2 grows the ring (pVar +0x0 to 0.85) and draws it, then back to state 1.
+ * @param m the pad moby.
+ */
+void func_L40_004142A8(Moby_004142A8 *moby) {
+    Vars_004142A8 *pvar = moby->vars;
     vu0_v4 sph;
-    s32 r;
+    s32 enabled;
     s32 i;
     s32 j;
-    u8 *e;
+    u8 *hero;
 
-    if (m->h96 < 0x7FFD) {
-        m->h96++;
+    if (moby->h96 < 0x7FFD) {
+        moby->h96++;
     }
-    sph = m->pos;
+    sph = moby->pos;
     sph.w = 2.0f;
-    if (func_L39_005BE900(&sph, 0, (f32)m->b30) == -1) {
-        v->i8 = 0;
+    if (func_L39_005BE900(&sph, 0, (f32)moby->b30) == -1) {
+        pvar->i8 = 0;
         return;
     }
-    r = func_L40_00414268((u8 *)m);
-    switch (m->b20) {
+    enabled = func_L40_00414268((u8 *)moby);
+    switch (moby->b20) {
     case 0:
         if (*(s8 *)(D_L40_00241640 + 0x190) == 0) {
-            func_003C2880(m);
+            func_003C2880(moby);
             return;
         }
-        v->pC = 0;
-        if (v->b11 == 0) {
-            func_L01_0043A430(m, 0, &v->b10);
+        pvar->pC = 0;
+        if (pvar->b11 == 0) {
+            func_L01_0043A430(moby, 0, &pvar->b10);
         }
-        func_L01_004450F0(m, 1, -1);
+        func_L01_004450F0(moby, 1, -1);
     case 1:
-        if (v->pC != 0) {
-            if (*(Moby_004142A8 **)(v->pC + 0x2CC) != m) {
-                v->pC = 0;
+        if (pvar->pC != 0) {
+            if (*(Moby_004142A8 **)(pvar->pC + 0x2CC) != moby) {
+                pvar->pC = 0;
             }
         } else {
             for (i = 0; i < *D_L40_00241120; i++) {
-                e = func_L39_0061BF38(i);
-                if (e != 0 && *(Moby_004142A8 **)(e + 0x2CC) == m && *(s16 *)(e + 0x2DE) == 0 && r != 0) {
-                    if (v->i8 == 0) {
-                        v->i8 = 1;
+                hero = func_L39_0061BF38(i);
+                if (hero != 0 && *(Moby_004142A8 **)(hero + 0x2CC) == moby && *(s16 *)(hero + 0x2DE) == 0 && enabled != 0) {
+                    if (pvar->i8 == 0) {
+                        pvar->i8 = 1;
                         for (j = 1; j < 16; j++) {
                             Ent_004142A8 *t;
                             u8 *q;
@@ -117,12 +122,12 @@ void func_L40_004142A8(Moby_004142A8 *m) {
                             s32 ii;
                             u8 *d;
 
-                            if (func_L39_00648AE0(e, j)) {
+                            if (func_L39_00648AE0(hero, j)) {
                                 t = &D_L40_003C2ED0[D_L40_003C2ED0[j].b21];
                             } else {
                                 t = &D_L40_003C2ED0[j];
                     }
-                    q = (u8 *)(j + (u32)e);
+                    q = (u8 *)(j + (u32)hero);
                     q += 0x1A52;
                     hk = q;
                     h = t->h1E;
@@ -145,32 +150,32 @@ void func_L40_004142A8(Moby_004142A8 *m) {
                         D_L40_003AA040[o] = *d++;
                     }
                 }
-                func_L39_005F33E0(0, 0, m);
-                func_L01_004450F0(m, 2, -1);
-                v->pC = e;
+                func_L39_005F33E0(0, 0, moby);
+                func_L01_004450F0(moby, 2, -1);
+                pvar->pC = hero;
                 break;
                     }
                 } else {
-                    v->i8 = 0;
+                    pvar->i8 = 0;
                 }
             }
         }
         break;
     case 2:
-        if (func_L01_004561B8((u8 *)m)) {
-            v->f0 = 0.0f;
+        if (func_L01_004561B8((u8 *)moby)) {
+            pvar->f0 = 0.0f;
         }
-        if (v->f0 < 0.85f) {
-            func_L01_00404808(func_L40_004146C8, m);
-            func_003C4138(&v->f0, 0.85f, 0.040000003f);
+        if (pvar->f0 < 0.85f) {
+            func_L01_00404808(func_L40_004146C8, moby);
+            func_003C4138(&pvar->f0, 0.85f, 0.040000003f);
         } else {
-            func_L01_004450F0(m, 1, -1);
+            func_L01_004450F0(moby, 1, -1);
         }
         break;
     }
-    v->f30 = r ? 1.0f : 0.0f;
-    func_0038D750(v->a20, 2, v->f4);
-    v->f4 = func_0038DB00(v->f4, 0.06981318f);
+    pvar->f30 = enabled ? 1.0f : 0.0f;
+    func_0038D750(pvar->a20, 2, pvar->f4);
+    pvar->f4 = func_0038DB00(pvar->f4, 0.06981318f);
 }
 /* localdecomp:end func_L40_004142A8 */
 
@@ -228,17 +233,20 @@ static __inline__ f32 max_004146C8(f32 x, f32 lo) {
 }
 
 /* from func_L40_00435388 (L40_00434DA8.c): the same code with this function's data */
-void func_L40_004146C8(u8 *a0) {
+/* ammo_pad_draw: Draw callback of the pad: builds four textured quads around the pad's position (a ring that grows and fades with pVar +0x0) and sends them with func_L04_0041AE18.
+ * @param a0 the pad moby.
+ */
+void func_L40_004146C8(u8 *moby) {
     Q_004146C8 q[4];
     V4_004146C8 m[4];
     V4_004146C8 r[3];
     V4_004146C8 rot;
-    f32 *t = *(f32 **)(a0 + 0x68);
+    f32 *ring = *(f32 **)(moby + 0x68);
     f32 a, b, c, d;
     s32 k;
 
-    func_0038D570(m, a0 + 0xC0);
-    m[3] = *(V4_004146C8 *)(a0 + 0x10);
+    func_0038D570(m, moby + 0xC0);
+    m[3] = *(V4_004146C8 *)(moby + 0x10);
     for (k = 0; k < 4; k++) {
         q[k].a78 = func_L39_00589890(D_L40_002474D0);
         q[k].a80 = 0xFF9000000260UL;
@@ -247,16 +255,16 @@ void func_L40_004146C8(u8 *a0) {
                     ((long)D_L40_002474CC << 6) | 0x8000000000UL;
     }
 
-    a = (0.85f - *t) * 2.0f;
+    a = (0.85f - *ring) * 2.0f;
     b = 0.15f;
     if (a > 1.0f) {
         a = 1.0f;
     } else if (a < 0.0f) {
         a = 0.0f;
     }
-    if (*t < 1.15f) {
-        c = max_004146C8(1.15f - *t, 0.0f);
-        d = max_004146C8((0.2f - *t) / 0.2f, 0.0f);
+    if (*ring < 1.15f) {
+        c = max_004146C8(1.15f - *ring, 0.0f);
+        d = max_004146C8((0.2f - *ring) / 0.2f, 0.0f);
         D_L40_00247ED8 = d;
         b = c + 0.15f;
     }
@@ -272,7 +280,7 @@ void func_L40_004146C8(u8 *a0) {
                 q[i].col[j] = D_L40_002474D8[i != 0];
                 q[i].col[j] = func_0038DBD8(q[i].col[j] & 0xFFFFFF, q[i].col[j], a);
                 __asm__("sqc2 $vf0, %0" : "=m"(*(U128_004146C8 *)&q[i].pos[j]));
-                q[i].pos[j].x = x = *t + (i != 0 ? 0.01f : 0.0f);
+                q[i].pos[j].x = x = *ring + (i != 0 ? 0.01f : 0.0f);
                 if (j & 1) {
                     switch (i) {
                     case 0:

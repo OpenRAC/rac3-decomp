@@ -27,29 +27,35 @@ extern u8 *D_L40_0024845C;
 extern f32 func_L01_0040E548(void *, void *);
 extern s32 func_L40_0053E000(f32 radius, s32 a0, u8 *a1, u8 a2);
 
-s32 func_L40_0053DE38(f32 radius, s32 a0, u8 *a1) {
+/* target_find_base_unit: Fallback target search of target_find for the Siege bases: walks the 15-entry table D_L40_00347AB0 of base slots and, for a slot of the other team whose base is within the radius, looks for the nearest live decoration of that base (func_L40_0053E000).
+ * @param radius the squared radius.
+ * @param a0 the searching unit's team code.
+ * @param a1 the searching unit.
+ * @return the UID found, or -1.
+ */
+s32 func_L40_0053DE38(f32 radius, s32 team, u8 *unit) {
     s32 i;
-    s32 r;
+    s32 uid;
 
     for (i = 0; i < 15; i++) {
         if (D_L40_00347AB0[i].a == -1 && D_L40_00347AB0[i].b == -1) {
             return -1;
         }
         if (D_L40_00347AB0[i].a != -1) {
-            T_0053DE38 *t = D_L40_00357260.p20C;
-            if (t->a88[D_L40_00347AB0[i].a] != a0) {
-                if (func_L01_0040E548(a1 + 0x10, D_L40_0024845C + (t->a40[D_L40_00347AB0[i].a] << 8) + 0x10) < radius) {
-                    r = func_L40_0053E000(radius, a0, a1, D_L40_00347AB0[i].c);
-                    if (r != -1 && r != 0) {
-                        return r;
+            T_0053DE38 *bases = D_L40_00357260.p20C;
+            if (bases->a88[D_L40_00347AB0[i].a] != team) {
+                if (func_L01_0040E548(unit + 0x10, D_L40_0024845C + (bases->a40[D_L40_00347AB0[i].a] << 8) + 0x10) < radius) {
+                    uid = func_L40_0053E000(radius, team, unit, D_L40_00347AB0[i].c);
+                    if (uid != -1 && uid != 0) {
+                        return uid;
                     }
                 }
             }
         } else if (D_L40_00347AB0[i].b != -1) {
-            T_0053DE38 *t = D_L40_00357260.p20C;
-            if (t->aA8[D_L40_00347AB0[i].b] != a0) {
-                if (func_L01_0040E548(a1 + 0x10, D_L40_0024845C + (t->a60[D_L40_00347AB0[i].b] << 8) + 0x10) < radius) {
-                    return func_L40_0053E000(radius, a0, a1, D_L40_00347AB0[i].c);
+            T_0053DE38 *bases = D_L40_00357260.p20C;
+            if (bases->aA8[D_L40_00347AB0[i].b] != team) {
+                if (func_L01_0040E548(unit + 0x10, D_L40_0024845C + (bases->a60[D_L40_00347AB0[i].b] << 8) + 0x10) < radius) {
+                    return func_L40_0053E000(radius, team, unit, D_L40_00347AB0[i].c);
                 }
             }
         }
@@ -65,36 +71,43 @@ extern u8 *D_L40_0024845C;
 extern f32 func_L01_0040E548(void *, void *);
 extern s32 func_L39_0061D780(void *);
 
-s32 func_L40_0053E000(f32 radius, s32 a0, u8 *a1, u8 a2) {
+/* base_nearest_part_uid: Finds the closest part of a base: goes through the group list of its decoration mobys (D_L40_0028EA20[a2]) in state 2 to 4 (to 5 for class 0x1A63) and returns the guber UID of the nearest when it is within 0.75 of the radius.
+ * @param radius the squared radius.
+ * @param a0 not used.
+ * @param a1 the searching unit.
+ * @param a2 the group index.
+ * @return the UID, or -1.
+ */
+s32 func_L40_0053E000(f32 radius, s32 a0, u8 *unit, u8 group) {
     u16 *p;
-    u8 *o;
+    u8 *part;
     u8 *best;
     f32 bestd;
     f32 d;
-    u32 k;
+    u32 usable;
 
     best = 0;
     bestd = 99999.0f;
-    p = D_L40_0028EA20[a2];
-    if (a2 != 0xFF && a2 <= D_L40_00248498 && p != 0) {
+    p = D_L40_0028EA20[group];
+    if (group != 0xFF && group <= D_L40_00248498 && p != 0) {
         do {
-            o = D_L40_0024845C + ((*p & 0x7FFF) << 8);
-            if (o == 0) break;
-            if (*(s16 *)(o + 0xAA) == 0x1A63) {
-                k = (u8)(o[0x20] - 2) < 4;
+            part = D_L40_0024845C + ((*p & 0x7FFF) << 8);
+            if (part == 0) break;
+            if (*(s16 *)(part + 0xAA) == 0x1A63) {
+                usable = (u8)(part[0x20] - 2) < 4;
             } else {
-                k = (u8)(o[0x20] - 2) < 3;
+                usable = (u8)(part[0x20] - 2) < 3;
             }
-            if (k) {
-                d = func_L01_0040E548(a1 + 0x10, o + 0x10);
+            if (usable) {
+                d = func_L01_0040E548(unit + 0x10, part + 0x10);
                 if (d < bestd) {
                     bestd = d;
-                    best = o;
+                    best = part;
                 }
             }
             p++;
-            if (a2 == 0xFF || a2 > D_L40_00248498 || p == 0) break;
-        } while ((s16)p[-1] >= 0 || p == D_L40_0028EA20[a2]);
+            if (group == 0xFF || group > D_L40_00248498 || p == 0) break;
+        } while ((s16)p[-1] >= 0 || p == D_L40_0028EA20[group]);
     }
     if (best != 0) {
         if (!(radius * 0.75f < bestd)) {
@@ -172,7 +185,18 @@ static __inline__ s32 GtF_0053E1A8(u8 *q, f32 v) {
     return DecF_0053E1A8(q) > v;
 }
 
-s32 func_L40_0053E1A8(u8 *obj, s32 a1, s32 a2, s32 a3, f32 radius, f32 radius2, f32 zlimit) {
+/* target_find: The shared AI target finder (used by the Ranger, Ball Bot, Shock Droid and turrets). It looks through the target registry and the 8 players (on foot or in a vehicle) for the closest enemy within the radius (twice the radius for the unit's current target), with an optional height limit, skips the other squad's leader and, in Siege, the enemy base computer; when it finds nothing and a2 is set it asks target_find_base_unit.
+ * The static decoders read values the game keeps scrambled in the player struct (+0x19E4, +0x19E6, +0x2476, +0x2554).
+ * @param obj the searching unit.
+ * @param a1 its team code.
+ * @param a2 1 to fall back to the base search.
+ * @param a3 its current target moby (gets double range).
+ * @param radius the range.
+ * @param radius2 the base-search range (-1 for the same).
+ * @param zlimit the height limit (-1 for none).
+ * @return a UID or -1.
+ */
+s32 func_L40_0053E1A8(u8 *unit, s32 team, s32 use_fallback, s32 current_target, f32 radius, f32 radius2, f32 zlimit) {
     extern f32 func_L01_0040E570(void *, void *);
     extern s32 func_L39_006481F8(void *);
     extern s32 *func_L39_0061D7B0(void *);
@@ -180,7 +204,7 @@ s32 func_L40_0053E1A8(u8 *obj, s32 a1, s32 a2, s32 a3, f32 radius, f32 radius2, 
     f32 r2;
     f32 bestA;
     f32 bestB;
-    u8 *g;
+    u8 *player;
     u8 *h;
     u8 *o;
     s32 *res;
@@ -206,16 +230,16 @@ s32 func_L40_0053E1A8(u8 *obj, s32 a1, s32 a2, s32 a3, f32 radius, f32 radius2, 
         if (*(s32 *)D_L40_003478D0[i].w2 != D_L40_003478D0[i].w0) {
             continue;
         }
-        if (D_L40_003478D0[i].w1 == a1) {
+        if (D_L40_003478D0[i].w1 == team) {
             continue;
         }
         if (*(s16 *)(*(u8 **)(D_L40_003478D0[i].w2 + 0x1C) + 0xAA) == 0x109D
             && *(s32 *)(*(u8 **)(*(u8 **)(D_L40_003478D0[i].w2 + 0x1C) + 0x68) + 0x264) == 0x539) {
             continue;
         }
-        d = func_L01_0040E570(obj + 0x10, *(u8 **)(D_L40_003478D0[i].w2 + 0x1C) + 0x10);
+        d = func_L01_0040E570(unit + 0x10, *(u8 **)(D_L40_003478D0[i].w2 + 0x1C) + 0x10);
         in = 0;
-        if (*(s32 *)(D_L40_003478D0[i].w2 + 0x1C) == a3) {
+        if (*(s32 *)(D_L40_003478D0[i].w2 + 0x1C) == current_target) {
             if (d < r2 * 4.0f) {
                 in = 1;
             }
@@ -225,7 +249,7 @@ s32 func_L40_0053E1A8(u8 *obj, s32 a1, s32 a2, s32 a3, f32 radius, f32 radius2, 
             }
         }
         if (zlimit != -1.0f) {
-            if (zlimit < __builtin_fabsf(*(f32 *)(obj + 0x18) - *(f32 *)(*(u8 **)(D_L40_003478D0[i].w2 + 0x1C) + 0x18))) {
+            if (zlimit < __builtin_fabsf(*(f32 *)(unit + 0x18) - *(f32 *)(*(u8 **)(D_L40_003478D0[i].w2 + 0x1C) + 0x18))) {
                 in = 0;
             }
         }
@@ -242,20 +266,20 @@ s32 func_L40_0053E1A8(u8 *obj, s32 a1, s32 a2, s32 a3, f32 radius, f32 radius2, 
     bestB = 9999.0f;
     for (i = 0; i < 8; i++) {
 
-        g = D_L40_00249330[i];
-        if (g == 0) {
+        player = D_L40_00249330[i];
+        if (player == 0) {
             continue;
         }
-        if (func_L39_006481F8(g) == 0) {
+        if (func_L39_006481F8(player) == 0) {
             continue;
         }
-        if (*(s32 *)(g + 0x2548) == a1) {
+        if (*(s32 *)(player + 0x2548) == team) {
             continue;
         }
-        if ((DecU_0053E1A8(g + 0x19E6) ^ 0x14) == 0) {
+        if ((DecU_0053E1A8(player + 0x19E6) ^ 0x14) == 0) {
             continue;
         }
-        if (!(u8)GtF_0053E1A8(g + 0x2476, 0.0f)) {
+        if (!(u8)GtF_0053E1A8(player + 0x2476, 0.0f)) {
             continue;
         }
         {
@@ -263,18 +287,18 @@ s32 func_L40_0053E1A8(u8 *obj, s32 a1, s32 a2, s32 a3, f32 radius, f32 radius2, 
             f32 d;
             s32 in;
 
-            h = *(u8 **)(g + 0x2528);
+            h = *(u8 **)(player + 0x2528);
             if (h != 0 && *(R_0053E1A8 **)(h + 0x2D0) != 0) {
-                *(Q_0053E1A8 *)&vec = (*(R_0053E1A8 **)(*(u8 **)(g + 0x2528) + 0x2D0))->q10;
-            } else if (*(s32 *)(g + 0x2558) != 0 && *(R_0053E1A8 **)(g + 0x2524) != 0) {
-                *(Q_0053E1A8 *)&vec = (*(R_0053E1A8 **)(g + 0x2524))->q10;
+                *(Q_0053E1A8 *)&vec = (*(R_0053E1A8 **)(*(u8 **)(player + 0x2528) + 0x2D0))->q10;
+            } else if (*(s32 *)(player + 0x2558) != 0 && *(R_0053E1A8 **)(player + 0x2524) != 0) {
+                *(Q_0053E1A8 *)&vec = (*(R_0053E1A8 **)(player + 0x2524))->q10;
             } else {
                 qzero(&vec);
             }
-            d = func_L01_0040E570(obj + 0x10, &vec);
+            d = func_L01_0040E570(unit + 0x10, &vec);
             in = 0;
-            if ((*(u8 **)(g + 0x2528) != 0 && a3 == *(s32 *)(*(u8 **)(g + 0x2528) + 0x2D0))
-                || *(s32 *)(g + 0x2524) == a3) {
+            if ((*(u8 **)(player + 0x2528) != 0 && current_target == *(s32 *)(*(u8 **)(player + 0x2528) + 0x2D0))
+                || *(s32 *)(player + 0x2524) == current_target) {
                 if (d < r2 * 4.0f) {
                     in = 1;
                 }
@@ -284,7 +308,7 @@ s32 func_L40_0053E1A8(u8 *obj, s32 a1, s32 a2, s32 a3, f32 radius, f32 radius2, 
                 }
             }
             if (zlimit != -1.0f) {
-                if (zlimit < __builtin_fabsf(*(f32 *)(obj + 0x18) - ((f32 *)&vec)[2])) {
+                if (zlimit < __builtin_fabsf(*(f32 *)(unit + 0x18) - ((f32 *)&vec)[2])) {
                     in = 0;
                 }
             }
@@ -292,14 +316,14 @@ s32 func_L40_0053E1A8(u8 *obj, s32 a1, s32 a2, s32 a3, f32 radius, f32 radius2, 
                 continue;
             }
             if (d < bestB) {
-                bestId = *(s32 *)g;
+                bestId = *(s32 *)player;
                 bestB = d;
             }
         }
     }
 
     if (*(s32 *)(D_L40_00241640[0] + 0x180) == 0) {
-        if (a1 == 0) {
+        if (team == 0) {
             x = *(s32 *)(D_L40_0035746C[0] + 0x44);
         } else {
             x = *(s32 *)(D_L40_0035746C[0] + 0x40);
@@ -310,9 +334,9 @@ s32 func_L40_0053E1A8(u8 *obj, s32 a1, s32 a2, s32 a3, f32 radius, f32 radius2, 
                 f32 d;
 
                 o = D_L40_0024845C + (y << 8);
-                d = func_L01_0040E570(o + 0x10, obj + 0x10);
+                d = func_L01_0040E570(o + 0x10, unit + 0x10);
                 if (d < r2 && d < bestB) {
-                    if (__builtin_fabsf(*(f32 *)(o + 0x18) - *(f32 *)(obj + 0x18)) < 15.0f) {
+                    if (__builtin_fabsf(*(f32 *)(o + 0x18) - *(f32 *)(unit + 0x18)) < 15.0f) {
                         res = func_L39_0061D7B0(o);
                         if (res != 0) {
                             bestId = *res;
@@ -325,13 +349,13 @@ s32 func_L40_0053E1A8(u8 *obj, s32 a1, s32 a2, s32 a3, f32 radius, f32 radius2, 
     }
 
     if (bestIdx == -1 && bestId == -1) {
-        if (a2 == 0) {
+        if (use_fallback == 0) {
             return -1;
         }
         if (radius2 == -1.0f) {
-            return func_L40_0053DE38(r2, a1, obj);
+            return func_L40_0053DE38(r2, team, unit);
         }
-        return func_L40_0053DE38(radius2 * radius2, a1, obj);
+        return func_L40_0053DE38(radius2 * radius2, team, unit);
     }
     return bestB < bestA ? bestId : D_L40_003478D0[bestIdx].w0;
 }
@@ -414,38 +438,46 @@ static __inline__ R_0053E760 *Get_0053E760(s32 a0) {
     return 0;
 }
 
-void *func_L40_0053E760(s32 a0, Q_0053E760 *out, s32 a2, s32 a3) {
-    u8 *p;
-    u8 *g;
+/* target_resolve: Turns a target UID into its position and returns its moby: for a registered unit its moby (squad bots are raised by 0.35), for a player the vehicle moby (or the hero) when alive and not on the excluded team, otherwise the moby of a guber of other types (state 2 to 5) when a3 is set. Writes the position to out.
+ * The static decoders read values the game keeps scrambled in the player struct (+0x19E4, +0x19E6, +0x2476, +0x2554).
+ * @param a0 the UID.
+ * @param out receives the position.
+ * @param a2 a team code to skip (-1 for none).
+ * @param a3 1 to allow other guber types.
+ * @return the moby, or 0.
+ */
+void *func_L40_0053E760(s32 uid, Q_0053E760 *out, s32 skip_team, s32 allow_other) {
+    u8 *unit;
+    u8 *player;
     u8 *h;
     R_0053E760 *w;
 
-    p = func_L40_0053F248(a0);
-    if (p == 0) {
-        g = func_L40_004EDEA8(a0);
-        if (g != 0 && (DecU_0053E760(g + 0x19E4) ^ 0x39) != 0 && (DecU_0053E760(g + 0x19E6) ^ 0x14) != 0
-            && (u8)GtF_0053E760(g + 0x2476, 0.0f) && *(u8 **)(g + 0x2558) != 0
-            && (w = *(R_0053E760 **)(*(u8 **)(g + 0x2558) + 4)) != 0 && w->w40 != a2) {
-            h = *(u8 **)(g + 0x2528);
+    unit = func_L40_0053F248(uid);
+    if (unit == 0) {
+        player = func_L40_004EDEA8(uid);
+        if (player != 0 && (DecU_0053E760(player + 0x19E4) ^ 0x39) != 0 && (DecU_0053E760(player + 0x19E6) ^ 0x14) != 0
+            && (u8)GtF_0053E760(player + 0x2476, 0.0f) && *(u8 **)(player + 0x2558) != 0
+            && (w = *(R_0053E760 **)(*(u8 **)(player + 0x2558) + 4)) != 0 && w->w40 != skip_team) {
+            h = *(u8 **)(player + 0x2528);
             if (h != 0 && *(R_0053E760 **)(h + 0x2D0) != 0) {
                 if (*(f32 *)(h + 0x308) <= 0.0f) {
                     return 0;
                 }
                 *out = (*(R_0053E760 **)(h + 0x2D0))->q10;
-                return *(void **)(*(u8 **)(g + 0x2528) + 0x2D0);
+                return *(void **)(*(u8 **)(player + 0x2528) + 0x2D0);
             }
-            *out = (*(R_0053E760 **)(g + 0x2524))->q10;
-            return *(void **)(g + 0x2524);
+            *out = (*(R_0053E760 **)(player + 0x2524))->q10;
+            return *(void **)(player + 0x2524);
         }
         {
-            R_0053E760 *r = Get_0053E760(a0);
+            R_0053E760 *r = Get_0053E760(uid);
             if (r != 0) {
                 *out = r->q10;
                 return r;
             }
         }
-        if (a3 != 0 && g == 0) {
-            R_0053E760 *r = Get_0053E760(a0);
+        if (allow_other != 0 && player == 0) {
+            R_0053E760 *r = Get_0053E760(uid);
             if (r != 0 && (u32)(r->b20 - 2) < 4) {
                 *out = r->q10;
                 return r;
@@ -453,15 +485,15 @@ void *func_L40_0053E760(s32 a0, Q_0053E760 *out, s32 a2, s32 a3) {
         }
         return 0;
     }
-    if (p[0x31] != 0 && *(s32 *)(p + 0x18) != a2 && *(s32 *)(*(u8 **)(p + 0x1C) + 0x98) != 0) {
-        *out = (*(R_0053E760 **)(p + 0x1C))->q10;
-        if (*(s16 *)(*(u8 **)(p + 0x1C) + 0xAA) == 0x109D) {
+    if (unit[0x31] != 0 && *(s32 *)(unit + 0x18) != skip_team && *(s32 *)(*(u8 **)(unit + 0x1C) + 0x98) != 0) {
+        *out = (*(R_0053E760 **)(unit + 0x1C))->q10;
+        if (*(s16 *)(*(u8 **)(unit + 0x1C) + 0xAA) == 0x109D) {
             ((f32 *)out)[2] += 0.35f;
         }
-        return *(void **)(p + 0x1C);
+        return *(void **)(unit + 0x1C);
     }
-    if (a3 != 0 && p == 0) {
-        R_0053E760 *r = Get_0053E760(a0);
+    if (allow_other != 0 && unit == 0) {
+        R_0053E760 *r = Get_0053E760(uid);
         if (r != 0) {
             *out = r->q10;
             return r;

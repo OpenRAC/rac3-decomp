@@ -8,25 +8,29 @@ typedef struct {
 
 extern S_Moby421A88 *func_L40_00422208(S_Moby421A88 *, s32);
 
-void func_L40_00422358(S_Moby421A88 *m, s32 x) {
-    u8 *mv = m->vars;
-    s32 n1 = *(s32 *)(mv + 0x30);
-    s32 n3 = *(s32 *)(mv + 0x38);
-    s32 n2 = *(s32 *)(mv + 0x34);
+/* node_assign_defenders: hands a captured node's defenders to the new team: for the counts in pVar +0x30 (Siege Rangers, class 4255), +0x38 (Ball Bot spawners, 6646) and +0x34 (Shock Droids, 6683) it finds waiting linked units
+ * (node_find_linked_unit), sets them to state 39 (0x27, go) and gives them the team (and the respawn delay or health they carry).
+ * @param moby the node
+ * @param team 0 Blue or 1 Red */
+void func_L40_00422358(S_Moby421A88 *moby, s32 team) {
+    u8 *node_vars = moby->vars;
+    s32 n1 = *(s32 *)(node_vars + 0x30);
+    s32 n3 = *(s32 *)(node_vars + 0x38);
+    s32 n2 = *(s32 *)(node_vars + 0x34);
     s32 i;
-    S_Moby421A88 *o;
+    S_Moby421A88 *unit;
 
     if (n1 > 0) {
         i = 0;
         while (i < n1) {
-            o = func_L40_00422208(m, 4255);
-            if (o == 0) break;
+            unit = func_L40_00422208(moby, 4255);
+            if (unit == 0) break;
             {
-                S_Moby421A88 *p = o;
+                S_Moby421A88 *p = unit;
                 u8 *v;
                 p->state = 39;
                 v = p->vars;
-                *(s32 *)(v + 0x2B8) = x;
+                *(s32 *)(v + 0x2B8) = team;
                 *(s32 *)(v + 0x34C) = *(s32 *)(v + 0x3D8);
             }
             i++;
@@ -35,15 +39,15 @@ void func_L40_00422358(S_Moby421A88 *m, s32 x) {
     if (n3 > 0) {
         i = 0;
         while (i < n3) {
-            o = func_L40_00422208(m, 6646);
-            if (o == 0) break;
+            unit = func_L40_00422208(moby, 6646);
+            if (unit == 0) break;
             {
-                S_Moby421A88 *p = o;
+                S_Moby421A88 *p = unit;
                 u8 *v;
                 p->state = 39;
                 v = p->vars;
                 *(s32 *)(v + 0x1C0) = 500;
-                *(s32 *)(v + 0x1A0) = x;
+                *(s32 *)(v + 0x1A0) = team;
             }
             i++;
         }
@@ -51,14 +55,14 @@ void func_L40_00422358(S_Moby421A88 *m, s32 x) {
     if (n2 > 0) {
         i = 0;
         while (i < n2) {
-            o = func_L40_00422208(m, 6683);
-            if (o == 0) break;
+            unit = func_L40_00422208(moby, 6683);
+            if (unit == 0) break;
             {
-                S_Moby421A88 *p = o;
+                S_Moby421A88 *p = unit;
                 u8 *v;
                 p->state = 39;
                 v = p->vars;
-                *(s32 *)(v + 0x2AC) = x;
+                *(s32 *)(v + 0x2AC) = team;
                 *(s32 *)(v + 0x2E8) = *(s32 *)(v + 0x308);
             }
             i++;
@@ -71,25 +75,28 @@ void func_L40_00422358(S_Moby421A88 *m, s32 x) {
 extern u8 D_L40_0026E7D0[];
 extern s32 D_L40_0026DD80[];
 
-void func_L40_004224A0(u8 *a0, s32 a1) {
+/* moby_set_class: gives a moby another class: stores the id (+0xAA), its type byte from D_L40_0026E7D0 (+0x22) and the class pointer from D_L40_0026DD80 (+0x24). */
+void func_L40_004224A0(u8 *moby, s32 class_id) {
     u8 b;
-    *(s16 *)(a0 + 170) = a1;
-    b = D_L40_0026E7D0[(s16)a1];
-    a0[34] = b;
-    *(s32 *)(a0 + 36) = D_L40_0026DD80[a0[34]];
+    *(s16 *)(moby + 170) = class_id;
+    b = D_L40_0026E7D0[(s16)class_id];
+    moby[34] = b;
+    *(s32 *)(moby + 36) = D_L40_0026DD80[moby[34]];
 }
 /* localdecomp:end func_L40_004224A0 */
 
 /* localdecomp:start func_L40_004224E0 */
-int func_L40_004224E0(u8 *a) {
-    u8 *p = *(u8 **)(a + 104);
+/* moby_has_attachment: 1 when the moby's pVar +0x7C (the attached child, as an index) is not -1. */
+int func_L40_004224E0(u8 *moby) {
+    u8 *p = *(u8 **)(moby + 104);
     return *(s32 *)(p + 124) != -1;
 }
 /* localdecomp:end func_L40_004224E0 */
 
 /* localdecomp:start func_L40_004224F8 */
-s32 func_L40_004224F8(u8 *a0) {
-    switch (*(s16 *)(a0 + 170)) {
+/* moby_class_in_group_1aba: 1 when the moby's class is one of 0x1ABA..0x1ABE, 0x1AC0 and 0x1AC1 (a family of seven structure classes). */
+s32 func_L40_004224F8(u8 *moby) {
+    switch (*(s16 *)(moby + 170)) {
     case 6842:
     case 6843:
     case 6844:
@@ -104,26 +111,30 @@ s32 func_L40_004224F8(u8 *a0) {
 /* localdecomp:end func_L40_004224F8 */
 
 /* localdecomp:start func_L40_00422530 */
-s32 func_L40_00422530(u8 *a) {
-    return (u32)(*(u16 *)(a + 0xAA) - 6842) < 8;
+/* moby_class_in_range_1aba: 1 when the moby's class is in 0x1ABA..0x1AC1 (eight classes). */
+s32 func_L40_00422530(u8 *moby) {
+    return (u32)(*(u16 *)(moby + 0xAA) - 6842) < 8;
 }
 /* localdecomp:end func_L40_00422530 */
 
 /* localdecomp:start func_L40_00422540 */
-s32 func_L40_00422540(u8 *a) {
-    return *(s16 *)(a + 0xAA) == 0x1f1e;
+/* moby_is_class_1f1e: 1 when the moby's class is 0x1F1E. */
+s32 func_L40_00422540(u8 *moby) {
+    return *(s16 *)(moby + 0xAA) == 0x1f1e;
 }
 /* localdecomp:end func_L40_00422540 */
 
 /* localdecomp:start func_L40_00422550 */
-s32 func_L40_00422550(u8 *a) {
-    return *(s16 *)(a + 0xAA) == 0x1af2;
+/* moby_is_class_1af2: 1 when the moby's class is 0x1AF2. */
+s32 func_L40_00422550(u8 *moby) {
+    return *(s16 *)(moby + 0xAA) == 0x1af2;
 }
 /* localdecomp:end func_L40_00422550 */
 
 /* localdecomp:start func_L40_00422560 */
-s32 func_L40_00422560(u8 *a) {
-    return *(s16 *)(a + 0xAA) == 0x1b0b;
+/* moby_is_class_1b0b: 1 when the moby's class is 0x1B0B. */
+s32 func_L40_00422560(u8 *moby) {
+    return *(s16 *)(moby + 0xAA) == 0x1b0b;
 }
 /* localdecomp:end func_L40_00422560 */
 
@@ -133,19 +144,21 @@ extern s32 func_L40_00422560(u8 *a0);
 extern s32 func_L40_00422540(u8 *a0);
 extern void func_003C2880(u8 *a0);
 extern void func_L40_003DB068(u8 *a0);
-void func_L40_00422570(u8 *a0) {
-    u8 *s1 = *(u8 **)(a0 + 104);
-    u8 *p;
-    if (*(u8 **)(s1 + 120) != 0) {
-        if (func_L40_004224E0(a0) || func_L40_00422560(a0) || func_L40_00422540(a0)) {
-            func_003C2880(*(u8 **)(s1 + 120));
-            *(u8 **)(s1 + 120) = 0;
+/* moby_remove_attached: removes the child moby kept at pVar +0x78: classes 0x1F1E, 0x1B0B or a moby with +0x7C set just remove it; a glow (class 0x1AF3) is released with glow_destroy. Clears the pointer.
+ * @param moby the parent */
+void func_L40_00422570(u8 *moby) {
+    u8 *vars = *(u8 **)(moby + 104);
+    u8 *child;
+    if (*(u8 **)(vars + 120) != 0) {
+        if (func_L40_004224E0(moby) || func_L40_00422560(moby) || func_L40_00422540(moby)) {
+            func_003C2880(*(u8 **)(vars + 120));
+            *(u8 **)(vars + 120) = 0;
         } else {
-            p = *(u8 **)(s1 + 120);
-            if (*(s16 *)(p + 170) == 6899) {
-                func_L40_003DB068(p);
+            child = *(u8 **)(vars + 120);
+            if (*(s16 *)(child + 170) == 6899) {
+                func_L40_003DB068(child);
             }
-            *(u8 **)(s1 + 120) = 0;
+            *(u8 **)(vars + 120) = 0;
         }
     }
 }

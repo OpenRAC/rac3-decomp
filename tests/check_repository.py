@@ -24,7 +24,8 @@ keeps working on its own (`--obj`, `--no-git`, ...).
    tools/names.py header makes from it (tools/names.py check).
 6. No game data or build output is tracked: no ELF, flat binary, object, disc image or
    archive of game files, nothing under asm/, build/, baserom/ or a toolchain folder, no
-   file that starts with an ELF header, and no file over 2.5 MB except the progress report.
+   file that starts with an ELF header, and no file over 2.5 MB except the progress reports
+   and the catalogues listed in BIG_OK.
 7. LF line endings (AGENTS.md, .gitattributes): no file git has with LF line endings is CRLF in the
    working copy, and no new file under the source folders is (the tables hash a file's bytes as
    they are here). Files committed with CRLF before the rule are left as they are.
@@ -44,7 +45,7 @@ import targets  # noqa: E402
 # Tracked files that look like game data by name but are not (checked by hand).
 KNOWN: set = set()
 BIG_OK = {"progress/report.json", "config/levels/functions.tsv", "progress/us/report.json",
-          "config/us/levels/functions.tsv", "config/us/levels/names.tsv"}
+          "config/names.tsv", "config/us/levels/functions.tsv", "config/us/levels/names.tsv"}
 MAX_BYTES = 2_500_000
 DATA_SUFFIXES = (".elf", ".bin", ".o", ".a", ".iso", ".wad", ".irx", ".7z", ".zip", ".gz")
 DATA_DIRS = ("asm/", "build/", "baserom/", "toolchain/", "toolchains/", ".localdecomp_work/")

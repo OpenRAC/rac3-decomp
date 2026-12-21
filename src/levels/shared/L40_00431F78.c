@@ -63,33 +63,36 @@ extern s16 D_L40_00247A4C;
 extern s16 D_L40_00247A50;
 extern s16 D_L40_00247A54;
 
-void func_L40_00431F78(u8 *m) {
-    u8 *v = *(u8 **)(m + 0x68);
+/* shockwave_update: Update of a shockwave effect moby: state 1 grows the wave (pVar +0x4C up to 1) and draws it (func_L40_00432178); at 1 it spawns an explosion at pVar +0x20 and goes to state 2, which fades it (+0x58) and then removes the moby.
+ * @param m the effect moby.
+ */
+void func_L40_00431F78(u8 *moby) {
+    u8 *pvar = *(u8 **)(moby + 0x68);
 
-    u8 k = m[0x20];
+    u8 state = moby[0x20];
 
-    switch (k) {
+    switch (state) {
     case 0:
-        func_L01_004450F0(m, 1, -1);
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        func_L01_00404808(func_L40_00432178, m);
-        func_003C4138((f32 *)(v + 0x4C), 1.0f, *(f32 *)(v + 0x5C));
-        if (*(f32 *)(v + 0x4C) >= 1.0f) {
-            func_L01_004450F0(m, 2, -1);
-            func_L01_003303B8(v + 0x20, D_L40_00247A30, 0, D_L40_00247A34, D_L40_00247A38, D_L40_00247A3C, D_L40_00247A40,
+        func_L01_00404808(func_L40_00432178, moby);
+        func_003C4138((f32 *)(pvar + 0x4C), 1.0f, *(f32 *)(pvar + 0x5C));
+        if (*(f32 *)(pvar + 0x4C) >= 1.0f) {
+            func_L01_004450F0(moby, 2, -1);
+            func_L01_003303B8(pvar + 0x20, D_L40_00247A30, 0, D_L40_00247A34, D_L40_00247A38, D_L40_00247A3C, D_L40_00247A40,
                               D_L40_00247A44, 2, 0.0f, 0.0f, 2.0f,
-                              0, D_L40_00247A4C, D_L40_00247A50, D_L40_00247A54, k, 0, 0,
-                              *(s32 *)(v + 0x44), 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
+                              0, D_L40_00247A4C, D_L40_00247A50, D_L40_00247A54, state, 0, 0,
+                              *(s32 *)(pvar + 0x44), 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                               0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
         }
         break;
     case 2:
-        if (*(f32 *)(v + 0x58) < 1.0f) {
-            func_L40_00432170(m);
-            func_003C4138((f32 *)(v + 0x58), 1.0f, D_L40_00247A2C * 0.0200000014f);
+        if (*(f32 *)(pvar + 0x58) < 1.0f) {
+            func_L40_00432170(moby);
+            func_003C4138((f32 *)(pvar + 0x58), 1.0f, D_L40_00247A2C * 0.0200000014f);
         } else {
-            func_003C2880(m);
+            func_003C2880(moby);
         }
         break;
     }

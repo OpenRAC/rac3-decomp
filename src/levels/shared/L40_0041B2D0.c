@@ -75,97 +75,101 @@ extern void func_L01_003EB350(s32, void *);
 extern void func_L04_003FDBF0(s32, f32, f32);
 extern void func_L01_004450F0(void *, s32, s32);
 
-void func_L40_0041B2D0(SM_0041B2D0 *m, SMsg_0041B2D0 *msg) {
-    SV_0041B2D0 *vars;
-    s32 kind;
-    SP_0041B2D0 *p;
-    s32 doit;
-    u8 reset;
+/* crank_net_event: handles the crank's guber events. Kind 1 is a grab: with players claiming at once, the one with the larger progress wins (ties go to the lower id), the loser is released (crank_release_player);
+ * the winner goes to state 3 (or 4 when it turns the other way), the camera locks on it and it enters its crank state 0x37. Kind 0 carries the progress (a float), a force flag, a value and a release byte.
+ * @param moby the crank
+ * @param event the event */
+void func_L40_0041B2D0(SM_0041B2D0 *moby, SMsg_0041B2D0 *event) {
+    SV_0041B2D0 *crank_vars;
+    s32 event_kind;
+    SP_0041B2D0 *player;
+    s32 take_it;
+    u8 release;
     s32 a;
     s32 b;
     f32 f;
     s32 g;
     s32 h;
 
-    kind = msg->w0 & 0xF;
-    vars = m->vars;
-    switch (kind) {
+    event_kind = event->w0 & 0xF;
+    crank_vars = moby->vars;
+    switch (event_kind) {
     case 1:
-        func_L39_00662B18(msg, &a, 4);
-        func_L39_00662B18(msg, &b, 4);
+        func_L39_00662B18(event, &a, 4);
+        func_L39_00662B18(event, &b, 4);
         if (a == -1) {
-            if (b > vars->wC) {
-                vars->wC = b;
-                func_L40_0041B820(m, 0);
+            if (b > crank_vars->wC) {
+                crank_vars->wC = b;
+                func_L40_0041B820(moby, 0);
             }
             break;
         }
-        doit = 0;
-        if (vars->w50 == -1) {
-            doit = 1;
-        } else if (vars->w50 != a) {
-            if (b > vars->wC) {
-                doit = 1;
-            } else if (b == vars->wC && a < vars->w50) {
-                doit = 1;
+        take_it = 0;
+        if (crank_vars->w50 == -1) {
+            take_it = 1;
+        } else if (crank_vars->w50 != a) {
+            if (b > crank_vars->wC) {
+                take_it = 1;
+            } else if (b == crank_vars->wC && a < crank_vars->w50) {
+                take_it = 1;
             }
-            if (doit) {
-                func_L40_0041B820(m, 0);
+            if (take_it) {
+                func_L40_0041B820(moby, 0);
             }
         }
-        p = D_L40_00249330[a];
-        if (doit && p != 0) {
-            vars->wC = b;
-            vars->w14 = 0;
-            vars->w50 = p->w2544;
-            p->vt->fn34(p, 0x37, 1, 1, 1);
-            m->b30 = 0xFF;
-            if (p->b1A14) {
-                func_L39_00570200(p->b24C9, D_L40_00249FC0 + p->b24C9 * 0x460, D_L40_00249FC0 + p->b24C9 * 0x460 + 0x10, 3, 0x96, 0);
-                func_L01_003EB3C0(p->b24C9, D_L40_00248500 + vars->w20 * 128 + 0x70);
-                func_L01_003EB350(p->b24C9, D_L40_00248500 + vars->w20 * 128 + 0x30);
-                func_L04_003FDBF0(p->b24C9, vars->f28, vars->f2C);
+        player = D_L40_00249330[a];
+        if (take_it && player != 0) {
+            crank_vars->wC = b;
+            crank_vars->w14 = 0;
+            crank_vars->w50 = player->w2544;
+            player->vt->fn34(player, 0x37, 1, 1, 1);
+            moby->b30 = 0xFF;
+            if (player->b1A14) {
+                func_L39_00570200(player->b24C9, D_L40_00249FC0 + player->b24C9 * 0x460, D_L40_00249FC0 + player->b24C9 * 0x460 + 0x10, 3, 0x96, 0);
+                func_L01_003EB3C0(player->b24C9, D_L40_00248500 + crank_vars->w20 * 128 + 0x70);
+                func_L01_003EB350(player->b24C9, D_L40_00248500 + crank_vars->w20 * 128 + 0x30);
+                func_L04_003FDBF0(player->b24C9, crank_vars->f28, crank_vars->f2C);
             }
-            if (vars->w34 == 0) {
-                func_L01_004450F0(m, 3, -1);
-                if (p->p2558->c->w40 == 0) {
-                    func_L01_004450F0(m, 4, -1);
+            if (crank_vars->w34 == 0) {
+                func_L01_004450F0(moby, 3, -1);
+                if (player->p2558->c->w40 == 0) {
+                    func_L01_004450F0(moby, 4, -1);
                 }
             } else {
-                func_L01_004450F0(m, 3, -1);
+                func_L01_004450F0(moby, 3, -1);
             }
-            vars->w24 = 0;
-            vars->f18 = vars->f0 * (vars->f30 * 6.28318548f);
+            crank_vars->w24 = 0;
+            crank_vars->f18 = crank_vars->f0 * (crank_vars->f30 * 6.28318548f);
         } else {
-            m->b30 = 0x20;
+            moby->b30 = 0x20;
         }
         break;
     case 0:
-        func_L39_00662B18(msg, &f, 4);
-        func_L39_00662B18(msg, &g, 4);
-        func_L39_00662B18(msg, &h, 4);
-        func_L39_00662B18(msg, &reset, 1);
-        if (reset) {
-            func_L40_0041B820(m, 0);
+        func_L39_00662B18(event, &f, 4);
+        func_L39_00662B18(event, &g, 4);
+        func_L39_00662B18(event, &h, 4);
+        func_L39_00662B18(event, &release, 1);
+        if (release) {
+            func_L40_0041B820(moby, 0);
         }
-        if (vars->w8 < (s32)(msg->w4 + (msg->w0 >> 13))) {
+        if (crank_vars->w8 < (s32)(event->w4 + (event->w0 >> 13))) {
             SP_0041B2D0 *q = 0;
-            if (vars->w50 >= 0) {
-                q = D_L40_00249330[vars->w50];
+            if (crank_vars->w50 >= 0) {
+                q = D_L40_00249330[crank_vars->w50];
             }
             if (g != 0 || q == 0 || q->b1A14 == 0) {
-                vars->f0 = f;
+                crank_vars->f0 = f;
             }
-            vars->w8 = msg->w4 + (msg->w0 >> 13);
-            vars->f4 = f;
-            if (vars->f0 == 0.0f || vars->f0 == 1.0f) {
-                vars->w5C = h;
+            crank_vars->w8 = event->w4 + (event->w0 >> 13);
+            crank_vars->f4 = f;
+            if (crank_vars->f0 == 0.0f || crank_vars->f0 == 1.0f) {
+                crank_vars->w5C = h;
             }
-            if (vars->w34 != 0 && g != 0) {
-                if (vars->f0 == 1.0f) {
-                    func_L01_004450F0(m, 5, -1);
-                } else if (m->b20 == 5) {
-                    func_L01_004450F0(m, 1, -1);
+            if (crank_vars->w34 != 0 && g != 0) {
+                if (crank_vars->f0 == 1.0f) {
+                    func_L01_004450F0(moby, 5, -1);
+                } else if (moby->b20 == 5) {
+                    func_L01_004450F0(moby, 1, -1);
                 }
             }
         }

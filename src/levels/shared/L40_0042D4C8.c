@@ -10,6 +10,7 @@ extern s32 D_L40_00247944;
 extern s32 D_L40_00247948;
 extern void func_L01_0039AEB8(void *, s32, s32, s32, f32, f32, f32, s32, s32);
 
+/* shock_bolt_draw_callback: draw callback for the Shock Droid bolt: draws four glow strips (one of 50 by 50 and three of 15 by 15 samples) from the points table D_L40_0039FE00 with func_L01_0039AEB8. */
 void func_L40_0042D4C8(void) {
     func_L01_0039AEB8(D_L40_0039FE00, 0x32, 0x32, 10, 0.07f, 0.15f, 0.2f, D_L40_00247940, D_L40_00247944);
     func_L01_0039AEB8(D_L40_0039FE00 + 0xA0, 15, 15, 10, 0.03f, 0.09f, 0.2f, D_L40_00247940, D_L40_00247948);
@@ -32,7 +33,9 @@ extern f32 func_0038DAB8(f32, f32);
 extern void func_00382760(void *, f32, f32, f32);
 extern u8 *func_L01_0046A610(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
-void func_L40_0042D5D8(vu0_v4 *pos) {
+/* shock_bolt_impact_effects: bursts 20 puffs of dark smoke and 20 sparks (orange embers) at position, the sparks thrown towards the camera within 80 degrees (the two extra arguments of the callers are not declared).
+ * @param position the impact point */
+void func_L40_0042D5D8(vu0_v4 *position) {
     vu0_v4 dir;
     vu0_v4 vel;
     vu0_v4 at;
@@ -46,23 +49,23 @@ void func_L40_0042D5D8(vu0_v4 *pos) {
     s32 i;
     u8 *q;
     u8 *data;
-    s32 alpha = 0x7F;
+    s32 alpha_value = 0x7F;
     s32 col;
 
-    vec_sub_ab(&dir, &D_L40_00249F40, pos);
+    vec_sub_ab(&dir, &D_L40_00249F40, position);
     heading = func_0038D160(dir.x, dir.y);
     for (i = 0; i < 20; i++) {
-        u8 *tbl = D_L40_0029AF58;
-        col = (alpha << 24) | 0xFF8040;
+        u8 *particle_table = D_L40_0029AF58;
+        col = (alpha_value << 24) | 0xFF8040;
         speed = func_L39_005B4410(0.2f, 3.0f);
         qzero(&at);
         at.z = -1.0f;
         func_0038CE20(&vel, &at, -(speed * 0.020000001f));  /* 0x3CA3D70B: PAL's 50 Hz frame step (NTSC-U's twin has 1/60) */
         n = func_L39_005B4468(1.0f, 2.0f);
         size = func_L39_005B4410(0.3f, 0.75f) * 210000.0f;
-        pt.x = pos->x + func_L39_005B4468(0.0f, 0.2f);
-        pt.y = pos->y + func_L39_005B4468(0.0f, 0.2f);
-        pt.z = pos->z + func_L39_005B4468(0.0f, 0.2f);
+        pt.x = position->x + func_L39_005B4468(0.0f, 0.2f);
+        pt.y = position->y + func_L39_005B4468(0.0f, 0.2f);
+        pt.z = position->z + func_L39_005B4468(0.0f, 0.2f);
         q = func_L01_004669B0(&pt, 0.0f, 1.0f, 1.01f, size, n, &vel, 0x7F202020, 0);
         if (q != 0) {
             q[3] = 0x44;
@@ -78,12 +81,12 @@ void func_L40_0042D5D8(vu0_v4 *pos) {
         tilt = func_L39_005B4410(0.0f, 1.3962634f);
         yaw = func_0038DAB8(heading, func_L39_005B4468(0.0f, 1.3962634f));
         func_00382760(&vel, speed * 0.020000001f, yaw, tilt);  /* 0x3CA3D70B: PAL's 50 Hz frame step (NTSC-U's twin has 1/60) */
-        pt.x = pos->x + func_L39_005B4468(0.0f, 0.1f);
-        pt.y = pos->y + func_L39_005B4468(0.0f, 0.1f);
-        pt.z = pos->z + func_L39_005B4468(0.0f, 0.1f);
-        q = func_L01_0046A610(&pt, &vel, 0x19, alpha, col, n, func_L39_005B4410(0.25f, 0.7f) * 210000.0f, 500.0f, 1.0f, 0.0f, 0.0f);
+        pt.x = position->x + func_L39_005B4468(0.0f, 0.1f);
+        pt.y = position->y + func_L39_005B4468(0.0f, 0.1f);
+        pt.z = position->z + func_L39_005B4468(0.0f, 0.1f);
+        q = func_L01_0046A610(&pt, &vel, 0x19, alpha_value, col, n, func_L39_005B4410(0.25f, 0.7f) * 210000.0f, 500.0f, 1.0f, 0.0f, 0.0f);
         if (q != 0) {
-            q[2] = (*(u8 **)(tbl + 0x184))[6];
+            q[2] = (*(u8 **)(particle_table + 0x184))[6];
         }
     }
 }

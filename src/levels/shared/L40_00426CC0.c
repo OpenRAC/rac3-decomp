@@ -52,31 +52,36 @@ extern u32 func_L39_0061D780(void *);
 extern u8 *func_L39_0061D7B0(void *);
 extern u8 *func_L39_00668620(void *);
 
-u32 func_L40_00426CC0(A426250 *a, s32 a1) {
-    B426250 *pv = *(B426250 **)((u8 *)a + 0x68);
-    u32 s20 = *(u32 *)((u8 *)pv + 0x220);
-    s32 team = pv->team;
+/* gatling_choose_target: chooses the gatling turret's target: with force 0 returns -1 when it already has one; scans the players (gatling_scan_players) and maps the found one to its guber: a player of another team who is not dead (+0x19E6 is not 0x14) nor in the vehicle state (+0x19E4 is not 0x31) gives his UID;
+ * a vehicle gives its UID when a rider of the other team sits in it (and it is not in state 7 or 10). Else -1.
+ * @param turret the turret moby
+ * @param force non-zero to ignore the current target
+ * @return a UID, or -1 */
+u32 func_L40_00426CC0(A426250 *turret, s32 force) {
+    B426250 *vars = *(B426250 **)((u8 *)turret + 0x68);
+    u32 old_target = *(u32 *)((u8 *)vars + 0x220);
+    s32 team = vars->team;
     Vec4_00426CC0 v0;
     Vec4_00426CC0 v1;
-    f32 *t;
+    f32 *target_pos;
     Vec4_00426CC0 *pos;
-    u32 id;
+    u32 target_uid;
     u8 *r;
 
-    func_L39_005FF198(0, (u8 *)a + 0x10, &v0.x);
-    func_003C2F58(a, 3, &v1);
+    func_L39_005FF198(0, (u8 *)turret + 0x10, &v0.x);
+    func_003C2F58(turret, 3, &v1);
     pos = &v1;
-    if (a1 == 0 && s20 != 0xFFFFFFFF) {
+    if (force == 0 && old_target != 0xFFFFFFFF) {
         return 0xFFFFFFFF;
     }
-    a->f98 = 0;
-    t = func_L40_00426B60(a, pv, pos);
-    a->f98 = a->v->f10;
-    if (t == 0) {
+    turret->f98 = 0;
+    target_pos = func_L40_00426B60(turret, vars, pos);
+    turret->f98 = turret->v->f10;
+    if (target_pos == 0) {
         return 0xFFFFFFFF;
     }
-    id = func_L39_0061D780(t);
-    r = func_L39_0061D7B0(t);
+    target_uid = func_L39_0061D780(target_pos);
+    r = func_L39_0061D7B0(target_pos);
     if (r == 0) {
         return 0xFFFFFFFF;
     }
@@ -84,7 +89,7 @@ u32 func_L40_00426CC0(A426250 *a, s32 a1) {
     case 0: {
         u32 v;
 
-        if (id == 0xFFFFFFFF) {
+        if (target_uid == 0xFFFFFFFF) {
             return 0xFFFFFFFF;
         }
         if (*(s32 *)(r + 0x2548) == team) {
@@ -141,7 +146,7 @@ u32 func_L40_00426CC0(A426250 *a, s32 a1) {
         return *(s32 *)r;
     }
     case 3: {
-        u8 *o = func_L39_00668620(t);
+        u8 *o = func_L39_00668620(target_pos);
 
         if ((*(u8 **)(o + 0x2D0))[0xBC] == 7 || (*(u8 **)(o + 0x2D0))[0xBC] == 10) {
             return 0xFFFFFFFF;
@@ -229,28 +234,31 @@ typedef union {
     u32 w[2];
 } T_00426F68;
 
-s32 func_L40_00426F68(A_00426F68 *a0) {
-    C_00426F68 *ctx = a0->f68;
+/* gatling_recheck_target: checks the turret's current target (UID in pVar +0x220): a vehicle target needs a living rider and a state other than 7 or 10; a player must be alive, of another team and visible; the target must be within the turret's range (+0x258) and in line of sight.
+ * Otherwise it asks gatling_choose_target (force 1) for a new one.
+ * @return the target UID to keep, a new one, or -1 */
+s32 func_L40_00426F68(A_00426F68 *turret) {
+    C_00426F68 *vars = turret->f68;
     Vec4_426250 pos;
     T_00426F68 tmp;
     O_00426F68 *obj = 0;
-    u32 w = ctx->f220;
+    u32 target_uid = vars->f220;
     s32 type;
 
-    func_003C2F58(a0, 3, &pos);
-    type = (w >> 24) & 0xF;
+    func_003C2F58(turret, 3, &pos);
+    type = (target_uid >> 24) & 0xF;
     if (type == 3) {
-        E_00426F68 *e = func_L39_006685D8(w);
+        E_00426F68 *e = func_L39_006685D8(target_uid);
         s32 a = func_L39_006481F8(e->f2D8);
         s32 b = func_L39_006481F8(e->f2DC);
         if (e->f2D0->bBC == 7 || e->f2D0->bBC == 10 || (e->f2D8 == 0 && e->f2DC == 0) || (a == 0 && b == 0)) {
-            w = -1;
+            target_uid = -1;
             obj = 0;
         } else {
             obj = e->f2D0;
         }
     } else {
-        O2_00426F68 *q = func_L39_0061D1D8(ctx->f220);
+        O2_00426F68 *q = func_L39_0061D1D8(vars->f220);
         U_00426F68 *u;
         s32 cur;
         u8 *p;
@@ -262,7 +270,7 @@ s32 func_L40_00426F68(A_00426F68 *a0) {
             goto fail;
         }
         u = obj->f90;
-        cur = ctx->f27C;
+        cur = vars->f27C;
         if (u == 0) {
             goto fail;
         }
@@ -288,30 +296,30 @@ s32 func_L40_00426F68(A_00426F68 *a0) {
             goto done;
         }
 fail:
-        w = -1;
+        target_uid = -1;
         obj = 0;
 done:;
     }
     if (obj != 0) {
         f32 d = func_L01_0040E548(&obj->pos, &pos);
-        if (ctx->f258 < d) {
-            w = -1;
+        if (vars->f258 < d) {
+            target_uid = -1;
         } else {
             tmp.v.x = obj->f0[0] * 0.0009765625f;
             tmp.v.y = obj->f0[1] * 0.0009765625f;
             tmp.v.z = obj->f0[2] * 0.0009765625f;
             tmp.v.w = 0.0f;
-            a0->f98 = 0;
+            turret->f98 = 0;
             if (func_L40_00424BA0(&pos, &tmp.v, (f32 *)obj) != 0) {
-                w = -1;
+                target_uid = -1;
                 obj = 0;
             }
-            a0->f98 = a0->v->f10;
+            turret->f98 = turret->v->f10;
         }
     }
-    if (w == -1) {
-        w = func_L40_00426CC0((A426250 *)a0, 1);
+    if (target_uid == -1) {
+        target_uid = func_L40_00426CC0((A426250 *)turret, 1);
     }
-    return w;
+    return target_uid;
 }
 /* localdecomp:end func_L40_00426F68 */

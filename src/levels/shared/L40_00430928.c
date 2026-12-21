@@ -123,81 +123,87 @@ static __inline__ u32 dec_00430928(u8 *p) {
     return b;
 }
 
-void func_L40_00430928(O_00430928 *o) {
+/* ctf_flag_update: Moby update of a Capture the Flag flag (class 0x1C2F is team 1's, else team 0's; only when the game mode word D_L40_00241640 +0x180 is 1, otherwise it removes itself). State 0 makes it a guber, stores its home position and facing and sets its team (+0x14);
+ * state 1 is dropped on the ground (clears the carrier pointers); state 2 is carried: it follows the carrier (w10 = player slot), returns the flag when the carrier died, left or lost it, and when the carrier reaches its own base (D_L40_002479D0 radius) with its own flag home it scores
+ * (func_L40_00430100), otherwise shows the hint text 0x1709.
+ * The static decoders read values the game keeps scrambled in the player struct (+0x19E4, +0x19E6, +0x2476, +0x2554).
+ * @param o the flag moby.
+ */
+void func_L40_00430928(O_00430928 *flag) {
     s32 one = D_L40_00241640->w180;
-    Q_00430928 *q = o->p68;
-    G_00430928 *g;
+    Q_00430928 *rec = flag->p68;
+    G_00430928 *carrier;
     u8 host;
     f32 r2;
 
     if (one != 1) {
-        func_003C2880(o);
+        func_003C2880(flag);
         return;
     }
-    switch (o->b20) {
+    switch (flag->b20) {
     case 0: {
-        R_00430928 *r = (R_00430928 *)func_L39_0066C828(o, -1, 1);
-        s32 e = 0;
+        R_00430928 *guber = (R_00430928 *)func_L39_0066C828(flag, -1, 1);
+        s32 team = 0;
         V_00430928 v;
-        if (o->hAA == 0x1C2F) {
-            e = 1;
+        if (flag->hAA == 0x1C2F) {
+            team = 1;
         }
-        q->h16 = 0;
-        q->h14 = e;
-        r->w28 = e;
-        o->b30 = 0xFF;
-        q->q0 = o->q10;
-        q->q20 = o->qF0;
-        q->w10 = -1;
-        o->h34 |= 0x100;
+        rec->h16 = 0;
+        rec->h14 = team;
+        guber->w28 = team;
+        flag->b30 = 0xFF;
+        rec->q0 = flag->q10;
+        rec->q20 = flag->qF0;
+        rec->w10 = -1;
+        flag->h34 |= 0x100;
         {
-            *(u128_00430928 *)&v = q->q20;
+            *(u128_00430928 *)&v = rec->q20;
             v.y = v.y + -1.5707964f;
-            func_0038D308(o->bC0, &v);
-            func_L01_004450F0(o, 1, -1);
+            func_0038D308(flag->bC0, &v);
+            func_L01_004450F0(flag, 1, -1);
         }
         break;
     }
     case 1: {
         s32 j;
         for (j = 0; j < 8; j++) {
-            if (D_L40_00249330[j] != 0 && D_L40_00249330[j]->p251C == o) {
+            if (D_L40_00249330[j] != 0 && D_L40_00249330[j]->p251C == flag) {
                 D_L40_00249330[j]->p251C = 0;
             }
         }
         break;
     }
     case 2:
-        g = D_L40_00249330[q->w10];
-        if (g == 0) {
-            if (func_L40_00430170((s32)o) == 0) {
-                func_L40_00430198((u8 *)o);
+        carrier = D_L40_00249330[rec->w10];
+        if (carrier == 0) {
+            if (func_L40_00430170((s32)flag) == 0) {
+                func_L40_00430198((u8 *)flag);
             }
             break;
         }
-        if (g->b1A14 == 0) {
+        if (carrier->b1A14 == 0) {
             break;
         }
-        if (func_L40_00430170((s32)o) == 0) {
-            if ((dec_00430928(&g->b19E6) ^ 0x14) == 0 || (dec_00430928(&g->b19E4) ^ 0x7A) == 0
-                || (host = g->p2530 != 0 ? (g->p2530[0x27B] != 0 && (dec_00430928(&g->b19E4) ^ 0x31) == 0) : 0)
-                || g->p251C == 0 || (g->p2528 != 0 && g->p2528->p2D8 == g)) {
-                func_L40_00430198((u8 *)o);
+        if (func_L40_00430170((s32)flag) == 0) {
+            if ((dec_00430928(&carrier->b19E6) ^ 0x14) == 0 || (dec_00430928(&carrier->b19E4) ^ 0x7A) == 0
+                || (host = carrier->p2530 != 0 ? (carrier->p2530[0x27B] != 0 && (dec_00430928(&carrier->b19E4) ^ 0x31) == 0) : 0)
+                || carrier->p251C == 0 || (carrier->p2528 != 0 && carrier->p2528->p2D8 == carrier)) {
+                func_L40_00430198((u8 *)flag);
             }
         }
-        if (func_L40_004300D8((s32)o) != 0) {
+        if (func_L40_004300D8((s32)flag) != 0) {
             break;
         }
         r2 = D_L40_002479D0;
         r2 = r2 * r2;
-        if (func_L01_0040E548(&o->q10, D_L40_00248500 + (q->w18 << 7) + 0x30) < r2) {
-            u8 *t = D_L40_0024845C + ((q->h14 == 0 ? D_L40_00357470[1] : D_L40_00357470[0]) << 8);
-            if (D_L40_00241640->b196 == 1 || func_L40_004305B0(t) != 0) {
-                func_L40_00430100((s32)o, 1, q->w10);
+        if (func_L01_0040E548(&flag->q10, D_L40_00248500 + (rec->w18 << 7) + 0x30) < r2) {
+            u8 *own_flag = D_L40_0024845C + ((rec->h14 == 0 ? D_L40_00357470[1] : D_L40_00357470[0]) << 8);
+            if (D_L40_00241640->b196 == 1 || func_L40_004305B0(own_flag) != 0) {
+                func_L40_00430100((s32)flag, 1, rec->w10);
             } else {
-                g = D_L40_00249330[q->w10];
-                if (g != 0 && g->b1A14 != 0) {
-                    func_L01_00436660(func_00381FF0(0x1709), -1, g->b24C9);
+                carrier = D_L40_00249330[rec->w10];
+                if (carrier != 0 && carrier->b1A14 != 0) {
+                    func_L01_00436660(func_00381FF0(0x1709), -1, carrier->b24C9);
                 }
             }
         }
@@ -245,15 +251,22 @@ __asm__(".extern D_L40_002479F8, 4");
 __asm__(".extern D_L40_002479FC, 4");
 __asm__(".extern D_L40_00247A00, 4");
 
-void func_L40_00430DD0(f32 x, u8 *p, s32 n, s32 a, s32 cnt) {
-    u8 loc[0x10];
-    u8 *r;
+/* explosion_burst_effect: Spawns an explosion effect at a position: a big flash from func_L01_003D8E60, now and then an explosion (one in cnt), and n spinning sprites (two kinds, orange and red) with random direction and size. Constants come from tuning globals D_L40_002479D4 to D_L40_00247A00.
+ * @param x the scale.
+ * @param p the position.
+ * @param n the number of sprite pairs.
+ * @param a a parameter passed to the flash.
+ * @param cnt chance 1 in cnt for a full explosion; 0 for none.
+ */
+void func_L40_00430DD0(f32 scale, u8 *pos, s32 n, s32 flash_arg, s32 cnt) {
+    u8 dir[0x10];
+    u8 *sprite;
 
-    func_00382580(loc, D_L40_002479D4 * 0.5f * 0.020000001f, D_L40_002479D4 * 0.020000001f);
-    func_L01_003D8E60(p, loc, -1e+05f, D_L40_002479DC, x * D_L40_002479E0, 7, -5.0f, 5, D_L40_002479D8, a, 0);
+    func_00382580(dir, D_L40_002479D4 * 0.5f * 0.020000001f, D_L40_002479D4 * 0.020000001f);
+    func_L01_003D8E60(pos, dir, -1e+05f, D_L40_002479DC, scale * D_L40_002479E0, 7, -5.0f, 5, D_L40_002479D8, flash_arg, 0);
     if (cnt > 0) {
         if (func_L39_005B4398(cnt) == 0) {
-            func_L01_003303B8(p, x * 0.6f, 0, 2, 2, 2, 1, 2, 1, 0.0f, 0.0f, 0.0f,
+            func_L01_003303B8(pos, scale * 0.6f, 0, 2, 2, 2, 1, 2, 1, 0.0f, 0.0f, 0.0f,
                 0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF,
                 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
         }
@@ -261,36 +274,36 @@ void func_L40_00430DD0(f32 x, u8 *p, s32 n, s32 a, s32 cnt) {
     if (n > 0) {
         u8 *tb = D_L40_0029AF58;
         do {
-            func_00382580(loc, D_L40_002479E4 * 0.5f * 0.020000001f, D_L40_002479E4 * 0.020000001f);
+            func_00382580(dir, D_L40_002479E4 * 0.5f * 0.020000001f, D_L40_002479E4 * 0.020000001f);
             {
                 s32 k = (D_L40_002479F0 * 5 + 2) / 6;
                 s32 m = func_L39_005B43C8(-2, 2);
-                f32 f20 = D_L40_002479EC * x * 2.1e+05f;
+                f32 f20 = D_L40_002479EC * scale * 2.1e+05f;
                 f32 t = func_L39_005B4410(D_L40_002479F8 * 0.6f, D_L40_002479F8);
-                r = func_L01_00475C60(p, loc, k, m, 0x7F407FFF, 0x407FFF, f20, f20, t, 0);
-                if (r != 0) {
-                    r[9] = 0xF2;
-                    r[3] = func_L39_005B4398(D_L40_00247A00) ? 0x44 : 0x48;
-                    r[2] = ((u8 *)*(u8 **)(tb + 0x184))[3];
+                sprite = func_L01_00475C60(pos, dir, k, m, 0x7F407FFF, 0x407FFF, f20, f20, t, 0);
+                if (sprite != 0) {
+                    sprite[9] = 0xF2;
+                    sprite[3] = func_L39_005B4398(D_L40_00247A00) ? 0x44 : 0x48;
+                    sprite[2] = ((u8 *)*(u8 **)(tb + 0x184))[3];
                 }
             }
             if (func_L39_005B4398(4)) {
                 s32 k;
                 s32 m;
                 f32 s, f20, f21, t;
-                func_0038CE20(loc, loc, D_L40_002479E8);
-                *(f32 *)(loc + 8) = fabs_asm(*(f32 *)(loc + 8));
+                func_0038CE20(dir, dir, D_L40_002479E8);
+                *(f32 *)(dir + 8) = fabs_asm(*(f32 *)(dir + 8));
                 k = (D_L40_002479F4 * 5 + 2) / 6;
                 m = func_L39_005B43C8(-2, 2);
-                s = D_L40_002479EC * x;
+                s = D_L40_002479EC * scale;
                 f20 = s * 0.3f * 2.1e+05f;
                 f21 = s * 0.04f * 2.1e+05f;
                 t = func_L39_005B4410(D_L40_002479FC * 0.6f, D_L40_002479FC);
-                r = func_L01_00475C60(p, loc, k, m, 0x7F0048FF, 0x48FF, f20, f21, t, 0);
-                if (r != 0) {
-                    r[9] = 0xF2;
-                    r[3] = func_L39_005B4398(D_L40_00247A00) ? 0x44 : 0x48;
-                    r[2] = ((u8 *)*(u8 **)(tb + 0x184))[3];
+                sprite = func_L01_00475C60(pos, dir, k, m, 0x7F0048FF, 0x48FF, f20, f21, t, 0);
+                if (sprite != 0) {
+                    sprite[9] = 0xF2;
+                    sprite[3] = func_L39_005B4398(D_L40_00247A00) ? 0x44 : 0x48;
+                    sprite[2] = ((u8 *)*(u8 **)(tb + 0x184))[3];
                 }
             }
             n--;

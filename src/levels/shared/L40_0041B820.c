@@ -11,29 +11,33 @@ extern void func_L40_0041B6B8(void *moby, s32 type, s32 val, f32 f);
 
 typedef struct { f32 f0; u8 pad4[0x10]; s32 f14; u8 pad18[0x1C]; s32 f34; s32 f38; u8 pad3C[0x14]; s32 f50; } V_0041B820;
 
-void func_L40_0041B820(u8 *moby, s32 a1) {
-    V_0041B820 *pvars;
-    u8 *g;
+/* crank_release_player: lets the player gripping the crank go: clears its flag, puts it back in its normal state unless it is already in the vehicle state (decoded value 0x31), returns the crank to state 1,
+ * restores the local camera, and, with announce set on a local player, sends crank_event_send_progress (and a second one when the crank is the held kind).
+ * @param crank the crank moby
+ * @param announce non-zero to send the progress events */
+void func_L40_0041B820(u8 *crank, s32 announce) {
+    V_0041B820 *crank_vars;
+    u8 *player;
     u8 *w;
     s16 flag;
     long t;
     s32 x;
     s32 i;
 
-    pvars = *(V_0041B820 **)(moby + 0x68);
-    g = 0;
-    if (pvars->f50 >= 0) {
-        g = D_L40_00249330[pvars->f50];
+    crank_vars = *(V_0041B820 **)(crank + 0x68);
+    player = 0;
+    if (crank_vars->f50 >= 0) {
+        player = D_L40_00249330[crank_vars->f50];
     }
-    if (g != 0) {
-        w = *(u8 **)(g + 0x2524);
+    if (player != 0) {
+        w = *(u8 **)(player + 0x2524);
         *(u16 *)(w + 0x34) &= 0x7FFF;
-        if (*(u8 **)(g + 0x2530) != 0 && (*(u8 **)(g + 0x2530))[0x27B] != 0) {
+        if (*(u8 **)(player + 0x2530) != 0 && (*(u8 **)(player + 0x2530))[0x27B] != 0) {
             u32 buf[2];
             u8 *b;
             u8 *p;
             flag = 0;
-            p = g + 0x19E4;
+            p = player + 0x19E4;
             t = *p;
             x = 0;
             if (t != 0) {
@@ -57,21 +61,21 @@ void func_L40_0041B820(u8 *moby, s32 a1) {
             flag = 0;
         }
         if (!(u8)flag) {
-            (*(void (**)(void *, s32, s32, s32, s32))(*(u8 **)(g + 0x14) + 0x34))(g, 0, 1, 0, 1);
+            (*(void (**)(void *, s32, s32, s32, s32))(*(u8 **)(player + 0x14) + 0x34))(player, 0, 1, 0, 1);
         }
-        func_L01_004450F0(moby, 1, -1);
-        if (g[0x1A14] != 0) {
-            func_L01_003EB5E0(g[0x24C9], 2);
+        func_L01_004450F0(crank, 1, -1);
+        if (player[0x1A14] != 0) {
+            func_L01_003EB5E0(player[0x24C9], 2);
         }
-        if (a1 != 0 && g[0x1A14] != 0) {
-            ((void (*)(void *, s32, s32, s32, f32))func_L40_0041B6B8)(moby, 1, 1, 250, pvars->f0);
-            if (pvars->f34 != 0) {
-                ((void (*)(void *, s32, s32, s32, f32))func_L40_0041B6B8)(moby, 1, 1, pvars->f38 * 1000, 0.0f);
+        if (announce != 0 && player[0x1A14] != 0) {
+            ((void (*)(void *, s32, s32, s32, f32))func_L40_0041B6B8)(crank, 1, 1, 250, crank_vars->f0);
+            if (crank_vars->f34 != 0) {
+                ((void (*)(void *, s32, s32, s32, f32))func_L40_0041B6B8)(crank, 1, 1, crank_vars->f38 * 1000, 0.0f);
             }
         }
     }
-    pvars->f14 = 0;
-    pvars->f50 = -1;
+    crank_vars->f14 = 0;
+    crank_vars->f50 = -1;
 }
 /* localdecomp:end func_L40_0041B820 */
 
@@ -253,73 +257,77 @@ static inline u32 Dec_0041B9F0(u8 *q) {
     } \
     r_; })
 
-void func_L40_0041B9F0(M_0041B9F0 *m) {
-    V_0041B9F0 *pv = m->pv;
+/* crank_update: update of a Siege node's capture crank (a wheel the player grips and turns; node_crank_poll reads its progress): state 0 snaps it to the ground; 1 waits and, when a local player within 3, facing it, on the button and with no enemy within 4.5 uses it, sends crank_event_send_grab;
+ * 3 and 4 (turning one way or the other) walk the player around the wheel from the stick, set its walk animation, add the angle turned to the progress (pVar +0x0 = angle / (f30 * 2 pi), clamped 0..1)
+ * and let go when the player moves away, hits the cancel button or the progress is held full too long; 5 holds it at full. The player's own vtable +0x30 is called each frame.
+ * @param moby the crank */
+void func_L40_0041B9F0(M_0041B9F0 *moby) {
+    V_0041B9F0 *crank_vars = moby->pv;
     P_0041B9F0 *g;
 
-    if (pv == 0) {
-        m->fF8 = func_0038DAB8(m->fF8, 0.12566371f);
+    if (crank_vars == 0) {
+        moby->fF8 = func_0038DAB8(moby->fF8, 0.12566371f);
         return;
     }
     g = 0;
-    if (pv->w50 >= 0) {
-        g = (P_0041B9F0 *)D_L40_00249330[pv->w50];
+    if (crank_vars->w50 >= 0) {
+        g = (P_0041B9F0 *)D_L40_00249330[crank_vars->w50];
     }
     if (g != 0) {
         if ((Dec_0041B9F0(&g->b19E4) ^ 0x37) != 0) {
-            func_L40_0041B820((u8 *)m, 1);
+            func_L40_0041B820((u8 *)moby, 1);
             return;
         }
         if ((u8)Out_0041B9F0(g)) {
-            func_L40_0041B820((u8 *)m, 1);
+            func_L40_0041B820((u8 *)moby, 1);
             return;
         }
     }
     if (g != 0 && g->b1A14 != 0) {
-        s32 a = pv->f58 * 10.0f;
-        s32 b = pv->f0 * 10.0f;
-        if ((u32)(m->state - 3) < 2 && a != b) {
-            ((void (*)(void *, s32, s32, s32, f32))func_L40_0041B6B8)(m, 0, 0, 250, pv->f0);
+        s32 a = crank_vars->f58 * 10.0f;
+        s32 b = crank_vars->f0 * 10.0f;
+        if ((u32)(moby->state - 3) < 2 && a != b) {
+            ((void (*)(void *, s32, s32, s32, f32))func_L40_0041B6B8)(moby, 0, 0, 250, crank_vars->f0);
         }
     }
-    pv->f58 = pv->f0;
-    if (g == 0 && pv->w50 >= 0) {
-        pv->w50 = -1;
-        if ((u32)(m->state - 3) < 2) {
-            func_L01_004450F0(m, 1, -1);
+    crank_vars->f58 = crank_vars->f0;
+    if (g == 0 && crank_vars->w50 >= 0) {
+        crank_vars->w50 = -1;
+        if ((u32)(moby->state - 3) < 2) {
+            func_L01_004450F0(moby, 1, -1);
         }
     }
-    switch (m->state) {
+    switch (moby->state) {
     case 0:
-        func_L39_0066C828(m, -1, 1);
+        func_L39_0066C828(moby, -1, 1);
         {
             vu0_v4 a;
             vu0_v4 b;
-            a = m->pos;
-            b = m->pos;
+            a = moby->pos;
+            b = moby->pos;
             a.z += 0.5f;
             b.z -= 0.5f;
-            if (func_003D3CB0(&a, &b, 0x12, m, 0)) {
-                m->pos = D_L40_0025B9A0;
-                m->pos.z -= 0.3f;
+            if (func_003D3CB0(&a, &b, 0x12, moby, 0)) {
+                moby->pos = D_L40_0025B9A0;
+                moby->pos.z -= 0.3f;
             }
         }
-        pv->f3C = m->pos.z;
-        m->pos.z = pv->f3C;
-        pv->wC = 0;
-        pv->f4 = pv->f0;
-        func_L01_004450F0(m, 1, -1);
-        qzero(&pv->v40);
-        pv->w5C = -1;
-        pv->w50 = -1;
+        crank_vars->f3C = moby->pos.z;
+        moby->pos.z = crank_vars->f3C;
+        crank_vars->wC = 0;
+        crank_vars->f4 = crank_vars->f0;
+        func_L01_004450F0(moby, 1, -1);
+        qzero(&crank_vars->v40);
+        crank_vars->w5C = -1;
+        crank_vars->w50 = -1;
         break;
     case 1: {
         s32 i;
-        if (m->pos.z < pv->f3C) {
-            m->pos.z = m->pos.z + 0.060000002f;
+        if (moby->pos.z < crank_vars->f3C) {
+            moby->pos.z = moby->pos.z + 0.060000002f;
         }
-        if (m->pos.z > pv->f3C) {
-            m->pos.z = pv->f3C;
+        if (moby->pos.z > crank_vars->f3C) {
+            moby->pos.z = crank_vars->f3C;
         }
         for (i = 0; i < 8; i++) {
             f32 ang;
@@ -336,16 +344,16 @@ void func_L40_0041B9F0(M_0041B9F0 *m) {
             if ((Dec_0041B9F0(&g->b19E6) ^ 0x14) == 0 || g->w251C != 0) {
                 continue;
             }
-            ang = func_0038DBA0(g->fB8, func_0038D160(m->pos.x - g->pos.x, m->pos.y - g->pos.y));
-            dz = fabs_asm(g->pos.z - 0.3f - m->pos.z);
+            ang = func_0038DBA0(g->fB8, func_0038D160(moby->pos.x - g->pos.x, moby->pos.y - g->pos.y));
+            dz = fabs_asm(g->pos.z - 0.3f - moby->pos.z);
             pressed = func_L01_004606E8(0x80, 10, 0, g->w2534);
-            dist = func_0038CF38(&m->pos, &g->pos);
+            dist = func_0038CF38(&moby->pos, &g->pos);
             if (dist < 3.0f && g->b46A == 0) {
-                if (ang < 1.9198622f && dz < 0.2f && pv->w14 >= 0x4C && g->w478 == 10 && g->w450 != 0 &&
-                    pressed != 0 && m->pos.z == pv->f3C) {
+                if (ang < 1.9198622f && dz < 0.2f && crank_vars->w14 >= 0x4C && g->w478 == 10 && g->w450 != 0 &&
+                    pressed != 0 && moby->pos.z == crank_vars->f3C) {
                     s32 ok = 1;
                     s32 j;
-                    pv->f54 = 0.0f;
+                    crank_vars->f54 = 0.0f;
                     for (j = 0; j < 8; j++) {
                         P_0041B9F0 *o = (P_0041B9F0 *)D_L40_00249330[j];
                         if (o == 0 || o == g || o->team == g->team) {
@@ -354,14 +362,14 @@ void func_L40_0041B9F0(M_0041B9F0 *m) {
                         if ((Dec_0041B9F0(&o->b19E6) ^ 0x14) == 0) {
                             continue;
                         }
-                        if (func_0038CF00(&m->pos, &o->pos) < 4.5f) {
+                        if (func_0038CF00(&moby->pos, &o->pos) < 4.5f) {
                             ok = 0;
                             break;
                         }
                     }
                     if (ok) {
-                        if (func_L39_005601F8(m) == 0) {
-                            func_L40_0041B770(m, i);
+                        if (func_L39_005601F8(moby) == 0) {
+                            func_L40_0041B770(moby, i);
                         }
                         break;
                     }
@@ -373,8 +381,8 @@ void func_L40_0041B9F0(M_0041B9F0 *m) {
                 }
             }
         }
-        if (pv->w50 == -1) {
-            pv->w14++;
+        if (crank_vars->w50 == -1) {
+            crank_vars->w14++;
         }
         break;
     }
@@ -405,20 +413,20 @@ void func_L40_0041B9F0(M_0041B9F0 *m) {
             if (g->b1A14 != 0) {
                 rot.z = g->h->f18;
             }
-            yaw = func_0038D160(m->pos.x - g->pos.x, m->pos.y - g->pos.y);
+            yaw = func_0038D160(moby->pos.x - g->pos.x, moby->pos.y - g->pos.y);
             if ((func_L01_004606E8(0x80, 6, 0, g->w2534) && g->w2F0 >= 0x33) ||
-                func_0038CF38(&m->pos, &g->pos) >= 4.0f || (u8)Out_0041B9F0(g)) {
+                func_0038CF38(&moby->pos, &g->pos) >= 4.0f || (u8)Out_0041B9F0(g)) {
                 if (g->b1A14 != 0) {
-                    func_L40_0041B820((u8 *)m, 1);
-                    if (pv->w34 != 0 && pv->f0 == 1.0f) {
-                        func_L01_004450F0(m, 5, -1);
+                    func_L40_0041B820((u8 *)moby, 1);
+                    if (crank_vars->w34 != 0 && crank_vars->f0 == 1.0f) {
+                        func_L01_004450F0(moby, 5, -1);
                     } else {
-                        func_L01_004450F0(m, 1, -1);
+                        func_L01_004450F0(moby, 1, -1);
                     }
                     return;
                 }
             }
-            if (pv->f0 != 1.0f) {
+            if (crank_vars->f0 != 1.0f) {
                 dir.x = -g->f110;
                 dir.y = -g->f114;
             }
@@ -431,113 +439,113 @@ void func_L40_0041B9F0(M_0041B9F0 *m) {
             fwd.x = func_0038D098(g->w->fF8);
             fwd.y = func_0038D0B0(g->w->fF8);
             fwd.z = 0.0f;
-            d = func_0038CE68(&pv->v40, &dir) - pv->f1C;
+            d = func_0038CE68(&crank_vars->v40, &dir) - crank_vars->f1C;
             if (0.0022f < d) {
                 d = 0.0022f;
             }
             if (d < -0.0022f) {
                 d = -0.0022f;
             }
-            pv->v40 = dir;
-            pv->f1C = pv->f1C + d;
-            if (0.07400001f < pv->f1C) {
-                pv->f1C = 0.07400001f;
+            crank_vars->v40 = dir;
+            crank_vars->f1C = crank_vars->f1C + d;
+            if (0.07400001f < crank_vars->f1C) {
+                crank_vars->f1C = 0.07400001f;
             }
-            if (pv->f1C < 0.0f) {
-                pv->f1C = 0.0f;
+            if (crank_vars->f1C < 0.0f) {
+                crank_vars->f1C = 0.0f;
             }
-            if (fabs_asm(pv->f1C) < 0.00055f) {
-                pv->f1C = 0.0f;
+            if (fabs_asm(crank_vars->f1C) < 0.00055f) {
+                crank_vars->f1C = 0.0f;
             }
-            func_0038CF68(&step, &fwd, pv->f1C);
+            func_0038CF68(&step, &fwd, crank_vars->f1C);
             if (g->w618 & 2) {
                 if (g->w->b43 == 0x33) {
                     func_L39_0062B4A8(g, 0x2F, 0, 0, 6.0f);
                 }
             }
             if (g->w->b43 != 0x33 && g->w61C == 0) {
-                if (g->w->b42 == 0x30 && fabs_asm(pv->f1C) == 0.0f) {
+                if (g->w->b42 == 0x30 && fabs_asm(crank_vars->f1C) == 0.0f) {
                     func_L39_0062B4A8(g, 0x2F, 0, 0, 12.0f);
                 } else if (g->w->b42 == 0x2F) {
-                    if (0.0f < pv->f1C && pv->f0 != 1.0f) {
+                    if (0.0f < crank_vars->f1C && crank_vars->f0 != 1.0f) {
                         func_L39_0062B4A8(g, 0x30, 0, 0, 12.0f);
                     }
-                } else if (g->w->b42 == 0x30 && 0.044400007f < pv->f1C) {
+                } else if (g->w->b42 == 0x30 && 0.044400007f < crank_vars->f1C) {
                     func_L39_0062B4A8(g, 0x31, 0, 0, 12.0f);
-                } else if (g->w->b42 == 0x31 && pv->f1C < 0.029600004f) {
+                } else if (g->w->b42 == 0x31 && crank_vars->f1C < 0.029600004f) {
                     func_L39_0062B4A8(g, 0x30, 0, 0, 13.0f);
-                } else if (pv->f0 == 1.0f) {
+                } else if (crank_vars->f0 == 1.0f) {
                     func_L39_0062B4A8(g, 0x2F, 0, 0, 12.0f);
                 }
             }
             z = g->pos.z;
             vec_add_ba(&g->pos, &g->pos, &step);
-            ang = func_0038D160(m->pos.x - g->pos.x, m->pos.y - g->pos.y);
+            ang = func_0038D160(moby->pos.x - g->pos.x, moby->pos.y - g->pos.y);
             step.x = func_0038D098(ang) * -1.05f;
             step.y = func_0038D0B0(ang) * -1.05f;
             step.z = 0.0f;
             {
                 vu0_v4 tgt;
                 vu0_v4 off;
-                vec_add_ab(&tgt, &m->pos, &step);
+                vec_add_ab(&tgt, &moby->pos, &step);
                 vec_sub_ab(&off, &tgt, &g->pos);
                 off.z = 0.0f;
                 sp = -func_0038CED8(&off);
-                func_L01_004482A0(&sp, 0.0f, 0.0216f, 0.43200004f, 0.14000002f, &pv->f54);
-                func_0038CF68(&off, &off, pv->f54);
+                func_L01_004482A0(&sp, 0.0f, 0.0216f, 0.43200004f, 0.14000002f, &crank_vars->f54);
+                func_0038CF68(&off, &off, crank_vars->f54);
                 vec_add_ba(&g->pos, &g->pos, &off);
             }
             g->pos.z = z;
             g->fFD0 = func_0038DAB8(1.5707964f, ang);
             func_L01_00448690(&g->fB8, g->fFD0, 0.12566371f, 0);
-            pv->f24 = pv->f24 + 0.00392f;
-            g->pos.z = g->pos.z - (pv->f24 - 2.0f);
+            crank_vars->f24 = crank_vars->f24 + 0.00392f;
+            g->pos.z = g->pos.z - (crank_vars->f24 - 2.0f);
             {
                 f32 fl = func_003C3D30(&g->pos, 0, 0, 0.5f);
                 g->pos.z = g->pos.z - 2.0f;
                 if (g->pos.z < fl) {
                     g->pos.z = fl;
-                    pv->f24 = 0.0f;
+                    crank_vars->f24 = 0.0f;
                 }
             }
             if (g->w->b43 != 0x33) {
                 t = func_0038DAB8(-0.2617994f, ang);
-                func_L01_00448690(&m->fF8, t, 0.06283186f, 0);
-                if (1.0471976f < func_0038DB00(m->fF8, t)) {
-                    m->fF8 = func_0038DB00(m->fF8, 1.0471976f);
-                } else if (func_0038DB00(m->fF8, t) < -1.0471976f) {
-                    m->fF8 = func_0038DAB8(m->fF8, 1.0471976f);
+                func_L01_00448690(&moby->fF8, t, 0.06283186f, 0);
+                if (1.0471976f < func_0038DB00(moby->fF8, t)) {
+                    moby->fF8 = func_0038DB00(moby->fF8, 1.0471976f);
+                } else if (func_0038DB00(moby->fF8, t) < -1.0471976f) {
+                    moby->fF8 = func_0038DAB8(moby->fF8, 1.0471976f);
                 }
             }
-            pv->f18 = pv->f18 + func_0038DBA0(ang, yaw);
-            pv->f0 = pv->f18 / (pv->f30 * 6.2831855f);
-            if (1.0f < pv->f0) {
-                pv->f0 = 1.0f;
+            crank_vars->f18 = crank_vars->f18 + func_0038DBA0(ang, yaw);
+            crank_vars->f0 = crank_vars->f18 / (crank_vars->f30 * 6.2831855f);
+            if (1.0f < crank_vars->f0) {
+                crank_vars->f0 = 1.0f;
             }
-            if (pv->f0 < 0.0f) {
-                pv->f0 = 0.0f;
+            if (crank_vars->f0 < 0.0f) {
+                crank_vars->f0 = 0.0f;
             }
             if (g->b1A14 == 0) {
-                if (pv->f0 == 1.0f) {
-                    pv->f0 = 0.999f;
-                } else if (pv->f0 == 0.0f) {
-                    pv->f0 = 0.001f;
+                if (crank_vars->f0 == 1.0f) {
+                    crank_vars->f0 = 0.999f;
+                } else if (crank_vars->f0 == 0.0f) {
+                    crank_vars->f0 = 0.001f;
                 }
             }
             g->vt->fn30(g);
-            if (pv->f0 == 1.0f) {
-                pv->w5C = pv->w50;
-                m->h96++;
+            if (crank_vars->f0 == 1.0f) {
+                crank_vars->w5C = crank_vars->w50;
+                moby->h96++;
                 k = 0x78;
-                if (pv->w34 == 0) {
+                if (crank_vars->w34 == 0) {
                     k = 0;
                 }
-                if (((k + 0x3C) * 5 + 2) / 6 < m->h96 && g->b1A14 != 0) {
-                    func_L40_0041B820((u8 *)m, 1);
-                    if (pv->w34 != 0) {
-                        func_L01_004450F0(m, 5, -1);
+                if (((k + 0x3C) * 5 + 2) / 6 < moby->h96 && g->b1A14 != 0) {
+                    func_L40_0041B820((u8 *)moby, 1);
+                    if (crank_vars->w34 != 0) {
+                        func_L01_004450F0(moby, 5, -1);
                     } else {
-                        func_L01_004450F0(m, 1, -1);
+                        func_L01_004450F0(moby, 1, -1);
                     }
                 }
             }
@@ -570,16 +578,16 @@ void func_L40_0041B9F0(M_0041B9F0 *m) {
             if (g->b1A14 != 0) {
                 rot.z = g->h->f18;
             }
-            yaw = func_0038DAB8(func_0038D160(m->pos.x - g->pos.x, m->pos.y - g->pos.y), 3.1415927f);
+            yaw = func_0038DAB8(func_0038D160(moby->pos.x - g->pos.x, moby->pos.y - g->pos.y), 3.1415927f);
             if ((func_L01_004606E8(0x80, 6, 0, g->w2534) && g->w2F0 >= 0x33) ||
-                func_0038CF38(&m->pos, &g->pos) >= 4.0f || (u8)Out_0041B9F0(g)) {
+                func_0038CF38(&moby->pos, &g->pos) >= 4.0f || (u8)Out_0041B9F0(g)) {
                 if (g->b1A14 != 0) {
-                    func_L40_0041B820((u8 *)m, 1);
-                    func_L01_004450F0(m, 1, -1);
+                    func_L40_0041B820((u8 *)moby, 1);
+                    func_L01_004450F0(moby, 1, -1);
                     return;
                 }
             }
-            if (0.0f < pv->f0) {
+            if (0.0f < crank_vars->f0) {
                 dir.x = g->f110;
                 dir.y = g->f114;
             }
@@ -592,124 +600,124 @@ void func_L40_0041B9F0(M_0041B9F0 *m) {
             fwd.x = func_0038D098(g->w->fF8);
             fwd.y = func_0038D0B0(g->w->fF8);
             fwd.z = 0.0f;
-            d = func_0038CE68(&pv->v40, &dir) - pv->f1C;
+            d = func_0038CE68(&crank_vars->v40, &dir) - crank_vars->f1C;
             if (0.0022f < d) {
                 d = 0.0022f;
             }
             if (d < -0.0022f) {
                 d = -0.0022f;
             }
-            pv->v40 = dir;
-            pv->f1C = pv->f1C + d;
-            if (0.07400001f < pv->f1C) {
-                pv->f1C = 0.07400001f;
+            crank_vars->v40 = dir;
+            crank_vars->f1C = crank_vars->f1C + d;
+            if (0.07400001f < crank_vars->f1C) {
+                crank_vars->f1C = 0.07400001f;
             }
-            if (pv->f1C < 0.0f) {
-                pv->f1C = 0.0f;
+            if (crank_vars->f1C < 0.0f) {
+                crank_vars->f1C = 0.0f;
             }
-            if (fabs_asm(pv->f1C) < 0.00055f) {
-                pv->f1C = 0.0f;
+            if (fabs_asm(crank_vars->f1C) < 0.00055f) {
+                crank_vars->f1C = 0.0f;
             }
-            func_0038CF68(&step, &fwd, pv->f1C);
+            func_0038CF68(&step, &fwd, crank_vars->f1C);
             if (g->w618 & 2) {
                 if (g->w->b43 == 0x33) {
                     func_L39_0062B4A8(g, 0x2F, 0, 0, 6.0f);
                 }
             }
             if (g->w->b43 != 0x33 && g->w61C == 0) {
-                if (g->w->b42 == 0x30 && fabs_asm(pv->f1C) == 0.0f) {
+                if (g->w->b42 == 0x30 && fabs_asm(crank_vars->f1C) == 0.0f) {
                     func_L39_0062B4A8(g, 0x2F, 0, 0, 12.0f);
                 } else if (g->w->b42 == 0x2F) {
-                    if (0.0f < pv->f1C && 0.0f < pv->f0) {
+                    if (0.0f < crank_vars->f1C && 0.0f < crank_vars->f0) {
                         func_L39_0062B4A8(g, 0x30, 0, 0, 12.0f);
                     }
-                } else if (g->w->b42 == 0x30 && 0.044400007f < pv->f1C) {
+                } else if (g->w->b42 == 0x30 && 0.044400007f < crank_vars->f1C) {
                     func_L39_0062B4A8(g, 0x31, 0, 0, 12.0f);
-                } else if (g->w->b42 == 0x31 && pv->f1C < 0.029600004f) {
+                } else if (g->w->b42 == 0x31 && crank_vars->f1C < 0.029600004f) {
                     func_L39_0062B4A8(g, 0x30, 0, 0, 13.0f);
-                } else if (pv->f0 == 0.0f) {
+                } else if (crank_vars->f0 == 0.0f) {
                     func_L39_0062B4A8(g, 0x2F, 0, 0, 12.0f);
                 }
             }
             z = g->pos.z;
             vec_add_ba(&g->pos, &g->pos, &step);
-            ang = func_0038DAB8(func_0038D160(m->pos.x - g->pos.x, m->pos.y - g->pos.y), 3.1415927f);
+            ang = func_0038DAB8(func_0038D160(moby->pos.x - g->pos.x, moby->pos.y - g->pos.y), 3.1415927f);
             step.x = func_0038D098(ang) * 1.05f;
             step.y = func_0038D0B0(ang) * 1.05f;
             step.z = 0.0f;
             {
                 vu0_v4 tgt;
                 vu0_v4 off;
-                vec_add_ab(&tgt, &m->pos, &step);
+                vec_add_ab(&tgt, &moby->pos, &step);
                 vec_sub_ab(&off, &tgt, &g->pos);
                 off.z = 0.0f;
                 sp = -func_0038CED8(&off);
-                func_L01_004482A0(&sp, 0.0f, 0.0216f, 0.43200004f, 0.14000002f, &pv->f54);
-                func_0038CF68(&off, &off, pv->f54);
+                func_L01_004482A0(&sp, 0.0f, 0.0216f, 0.43200004f, 0.14000002f, &crank_vars->f54);
+                func_0038CF68(&off, &off, crank_vars->f54);
                 vec_add_ba(&g->pos, &g->pos, &off);
             }
             g->pos.z = z;
             g->fFD0 = func_0038DAB8(1.5707964f, ang);
             func_L01_00448690(&g->fB8, g->fFD0, 0.12566371f, 0);
-            pv->f24 = pv->f24 + 0.00392f;
-            g->pos.z = g->pos.z - (pv->f24 - 2.0f);
+            crank_vars->f24 = crank_vars->f24 + 0.00392f;
+            g->pos.z = g->pos.z - (crank_vars->f24 - 2.0f);
             {
                 f32 fl = func_003C3D30(&g->pos, 0, 0, 0.5f);
                 g->pos.z = g->pos.z - 2.0f;
                 if (g->pos.z < fl) {
                     g->pos.z = fl;
-                    pv->f24 = 0.0f;
+                    crank_vars->f24 = 0.0f;
                 }
             }
             if (g->w->b43 != 0x33) {
                 t = func_0038DAB8(0.2617994f, ang);
-                func_L01_00448690(&m->fF8, t, 0.06283186f, 0);
-                if (1.0471976f < func_0038DB00(m->fF8, t)) {
-                    m->fF8 = func_0038DB00(m->fF8, 1.0471976f);
-                } else if (func_0038DB00(m->fF8, t) < -1.0471976f) {
-                    m->fF8 = func_0038DAB8(m->fF8, 1.0471976f);
+                func_L01_00448690(&moby->fF8, t, 0.06283186f, 0);
+                if (1.0471976f < func_0038DB00(moby->fF8, t)) {
+                    moby->fF8 = func_0038DB00(moby->fF8, 1.0471976f);
+                } else if (func_0038DB00(moby->fF8, t) < -1.0471976f) {
+                    moby->fF8 = func_0038DAB8(moby->fF8, 1.0471976f);
                 }
             }
-            pv->f18 = pv->f18 - func_0038DBA0(ang, yaw);
-            pv->f0 = pv->f18 / (pv->f30 * 6.2831855f);
-            if (1.0f < pv->f0) {
-                pv->f0 = 1.0f;
+            crank_vars->f18 = crank_vars->f18 - func_0038DBA0(ang, yaw);
+            crank_vars->f0 = crank_vars->f18 / (crank_vars->f30 * 6.2831855f);
+            if (1.0f < crank_vars->f0) {
+                crank_vars->f0 = 1.0f;
             }
-            if (pv->f0 < 0.0f) {
-                pv->f0 = 0.0f;
+            if (crank_vars->f0 < 0.0f) {
+                crank_vars->f0 = 0.0f;
             }
             if (g->b1A14 == 0) {
-                if (pv->f0 == 1.0f) {
-                    pv->f0 = 0.999f;
-                } else if (pv->f0 == 0.0f) {
-                    pv->f0 = 0.001f;
+                if (crank_vars->f0 == 1.0f) {
+                    crank_vars->f0 = 0.999f;
+                } else if (crank_vars->f0 == 0.0f) {
+                    crank_vars->f0 = 0.001f;
                 }
             }
             g->vt->fn30(g);
-            if (pv->f0 == 0.0f) {
-                m->h96++;
+            if (crank_vars->f0 == 0.0f) {
+                moby->h96++;
                 k = 0x78;
-                if (pv->w34 == 0) {
+                if (crank_vars->w34 == 0) {
                     k = 0;
                 }
-                pv->w5C = pv->w50;
-                if (m->h96 >= ((k + 0x3C) * 5 + 2) / 6 && g->b1A14 != 0) {
-                    func_L40_0041B820((u8 *)m, 1);
-                    func_L01_004450F0(m, 1, -1);
+                crank_vars->w5C = crank_vars->w50;
+                if (moby->h96 >= ((k + 0x3C) * 5 + 2) / 6 && g->b1A14 != 0) {
+                    func_L40_0041B820((u8 *)moby, 1);
+                    func_L01_004450F0(moby, 1, -1);
                 }
             }
         }
         break;
     }
     case 5: {
-        f32 lo = pv->f3C - 0.5f;
-        if (lo < m->pos.z) {
-            m->pos.z = m->pos.z - 0.060000002f;
+        f32 lo = crank_vars->f3C - 0.5f;
+        if (lo < moby->pos.z) {
+            moby->pos.z = moby->pos.z - 0.060000002f;
         }
-        if (m->pos.z < lo) {
-            m->pos.z = lo;
+        if (moby->pos.z < lo) {
+            moby->pos.z = lo;
         }
-        func_L40_0041B820((u8 *)m, 0);
+        func_L40_0041B820((u8 *)moby, 0);
         break;
     }
     }

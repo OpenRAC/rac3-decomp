@@ -16,7 +16,9 @@ extern s32 D_001D6D18_sda;
 extern E_00449B20 D_L40_00257CC0[];
 extern s32 func_L40_00449A38(void *, s32 *, s32 *, u16 *, u8 *);
 
-s32 func_L40_00449B20(void *a0) {
+/* ring_entry_add: adds an entry to the 16-slot ring D_L40_00257CC0: reads two words, a short and a byte from the source (func_L40_00449A38), stores them and returns the 16-bit id (slot | counter << 6), or 0 when the source gives nothing.
+ * @return the entry id, or 0 */
+s32 func_L40_00449B20(void *source) {
     u16 c0;
     u8 c2;
     s32 s4;
@@ -24,7 +26,7 @@ s32 func_L40_00449B20(void *a0) {
     s32 i;
     s16 id;
 
-    if (a0 != 0 && func_L40_00449A38(a0, &s4, &s8, &c0, &c2) != 0) {
+    if (source != 0 && func_L40_00449A38(source, &s4, &s8, &c0, &c2) != 0) {
         i = D_001D6D14_sda;
         id = (u16)D_001D6D14_sda | ((u16)D_001D6D18_sda << 6);
         D_L40_00257CC0[i].b1 = c2;
@@ -56,6 +58,8 @@ extern S_00449C10 D_001A6A80;
 extern s32 D_001D6D24_sda;
 extern s32 func_L39_005B4398(s32);
 
+/* ring_entry_pick_random: picks a random entry from the 0xC0-word list D_001A6A80 (+0xC): counts down a random number below D_001D6D24 over the non-zero words and returns the one it lands on, or 0.
+ * @return the entry word, or 0 */
 s32 func_L40_00449C10(void) {
     s32 n = func_L39_005B4398(D_001D6D24_sda);
     s32 i;

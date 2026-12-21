@@ -1,10 +1,15 @@
 #include "common.h"
 
 /* localdecomp:start func_L40_0041D9E0 */
-s32 func_L40_0041D9E0(u8 *a0, u8 **a1, s32 *a2) {
-    u8 *p = *(u8 **)(a0 + 104);
-    *a2 = 8;
-    *a1 = p + 32;
+/* moby_data_block_get: Class interface lookup that returns the 8-byte block at pVar +0x20 and its size.
+ * @param a0 the moby.
+ * @param a1 receives the pointer.
+ * @param a2 receives the size 8.
+ */
+s32 func_L40_0041D9E0(u8 *moby, u8 **data_out, s32 *size_out) {
+    u8 *pvar = *(u8 **)(moby + 104);
+    *size_out = 8;
+    *data_out = pvar + 32;
     return 0;
 }
 /* localdecomp:end func_L40_0041D9E0 */
@@ -32,49 +37,53 @@ extern s32 func_L39_0066C828(void *, s32, s32);
 extern void func_L40_0041DC00(void *, s32);
 extern void func_L40_00489BC0(void *, void *, s32);
 
+/* node_update: Moby update of a node (control point). State 0: when the game setting at D_L40_00241640 +0x18F is 0 the node and its listed decoration mobys (D_L40_0028EA20) are removed; otherwise it becomes a guber,
+ * finds its index among the 8 node mobys (pVar +0x2C) and sets its start colour. Every frame it updates its colour (node_update_colour) and runs func_L40_00489BC0.
+ * @param moby the node moby.
+ */
 void func_L40_0041DA00(u8 *moby) {
-    V_0041DA00 *v;
-    u16 *p;
-    u8 *q;
+    V_0041DA00 *pvar;
+    u16 *decor;
+    u8 *decor_moby;
     s32 i;
 
-    v = *(V_0041DA00 **)(moby + 0x68);
+    pvar = *(V_0041DA00 **)(moby + 0x68);
     if (moby[0x20] == 0) {
         D_L40_00249840 = 0;
         D_L40_00249844 = 0;
         if (((s8 *)D_L40_00241640)[0x18F] == 0) {
             func_L40_004897A8(moby, -1);
-            if (v->f3C >= 0) {
-                func_003C2880(D_L40_0024845C_0041DA00 + (v->f3C << 8));
+            if (pvar->f3C >= 0) {
+                func_003C2880(D_L40_0024845C_0041DA00 + (pvar->f3C << 8));
             }
-            p = D_L40_0028EA20[v->f34];
-            while ((v->f34 & 0xFF) != 0xFF && v->f34 <= D_L40_00248498 && p != 0
-                   && ((s16)p[-1] >= 0 || p == D_L40_0028EA20[v->f34])) {
-                q = D_L40_0024845C + ((*p & 0x7FFF) << 8);
-                if (q == 0) {
+            decor = D_L40_0028EA20[pvar->f34];
+            while ((pvar->f34 & 0xFF) != 0xFF && pvar->f34 <= D_L40_00248498 && decor != 0
+                   && ((s16)decor[-1] >= 0 || decor == D_L40_0028EA20[pvar->f34])) {
+                decor_moby = D_L40_0024845C + ((*decor & 0x7FFF) << 8);
+                if (decor_moby == 0) {
                     break;
                 }
-                func_003C2880(q);
-                p++;
+                func_003C2880(decor_moby);
+                decor++;
             }
             func_L40_0041D4B8(moby, -1, 1);
             func_003C2880(moby);
             return;
         }
         func_L39_0066C828(moby, -1, 1);
-        v->f2C = -1;
-        v->f20 = 0;
-        v->f24 = 0;
+        pvar->f2C = -1;
+        pvar->f20 = 0;
+        pvar->f24 = 0;
         for (i = 0; i < 8; i++) {
             if (D_L40_0024845C + (D_L40_00357260.p20C->a60[i] << 8) == moby) {
-                v->f2C = i;
+                pvar->f2C = i;
                 break;
             }
         }
         moby[0x20] = 1;
-        v->f30 = 0x80FFFFFF;
+        pvar->f30 = 0x80FFFFFF;
     }
     func_L40_0041DC00(moby, 0);
-    func_L40_00489BC0(moby, v->f40, -1);
+    func_L40_00489BC0(moby, pvar->f40, -1);
 }
 /* localdecomp:end func_L40_0041DA00 */

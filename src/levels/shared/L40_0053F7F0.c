@@ -13,16 +13,18 @@ extern S_0053F7F0 D_001A5CD0;
 extern s32 func_L39_0061CF78(s32);
 extern s32 func_L39_0066C4D8(s32);
 
-s32 func_L40_0053F7F0(s32 arg0) {
-    s32 r = arg0 % D_001A5CD0.w12C;
+/* moby_owned_by_console: 1 when this console owns the moby (the index modulo the client count is the own client index); for another client's moby, 0 if func_L39_0061CF78 says that client is present, else the answer of func_L39_0066C4D8.
+ * @return 1 or 0 */
+s32 func_L40_0053F7F0(s32 moby_index) {
+    s32 client = moby_index % D_001A5CD0.w12C;
 
-    if (r == D_001A5CD0.w8) {
+    if (client == D_001A5CD0.w8) {
         return 1;
     }
-    if (func_L39_0061CF78(r) != 0) {
+    if (func_L39_0061CF78(client) != 0) {
         return 0;
     }
-    return func_L39_0066C4D8(r);
+    return func_L39_0066C4D8(client);
 }
 /* localdecomp:end func_L40_0053F7F0 */
 
@@ -49,12 +51,18 @@ extern s32 func_003C56E0(void *, void *, void *, s32, s32);
 extern void func_L01_004450F0(void *, s32, s32);
 extern void func_L39_0067FAA8_0053F850(void);
 
-s32 func_L40_0053F850(u8 *obj, u8 *r, s32 flag) {
+/* unit_take_hit_mp: the multiplayer form of a unit's hit handler: applies the queued hit (mask 0x10000; a same-team shooter is ignored through the guber interface), takes the damage off the health block's float, breaks bangles,
+ * records the attacker in params +0x70, adds the damage to the per-player stat table (D_L40_002905F8), and picks a hit level (0 none, 1..4 flinch, stagger, big hit, dead; 6 for a strong hit) that picks the reaction state (moby_set_state with params +0x10 / +0x48).
+ * @param moby the unit
+ * @param params the class hit parameters
+ * @param strong non-zero for a strong attack
+ * @return the hit level (0 for none) */
+s32 func_L40_0053F850(u8 *moby, u8 *params, s32 strong) {
     s32 lvl = 0;
-    u8 *a = *(u8 **)(obj + 0x90);
+    u8 *guber = *(u8 **)(moby + 0x90);
     u8 *s;
-    u8 *h;
-    u8 *t21;
+    u8 *health_block;
+    u8 *bangle_block;
     u8 *hit;
     f32 dmg;
     f32 base;
@@ -63,127 +71,127 @@ s32 func_L40_0053F850(u8 *obj, u8 *r, s32 flag) {
     s32 i;
     f32 dir[4];
 
-    if (!(*(u16 *)(obj + 0x34) & 0x20)) {
+    if (!(*(u16 *)(moby + 0x34) & 0x20)) {
         return 0;
     }
-    s = *(u8 **)(obj + 0x68);
-    h = *(u8 **)s;
-    t21 = *(u8 **)(s + 0x20);
-    if (r == 0) {
+    s = *(u8 **)(moby + 0x68);
+    health_block = *(u8 **)s;
+    bangle_block = *(u8 **)(s + 0x20);
+    if (params == 0) {
         return 0;
     }
-    if (h == 0) {
+    if (health_block == 0) {
         return 0;
     }
-    func_L01_0044ABD0(obj, r);
+    func_L01_0044ABD0(moby, params);
     base = 0.0f;
-    func_L01_00452E60(obj, r);
-    hit = func_L01_00447490(obj, 0x10000, 0);
-    if (func_0038CB00(h + 6) == 0) {
+    func_L01_00452E60(moby, params);
+    hit = func_L01_00447490(moby, 0x10000, 0);
+    if (func_0038CB00(health_block + 6) == 0) {
         hit = 0;
     }
     if (hit != 0) {
         u8 *p = *(u8 **)(hit + 0x20);
-        if (p != 0 && a != 0) {
+        if (p != 0 && guber != 0) {
             u8 *q = p;
             u8 *x;
             while (*(u8 **)(q + 0xB8) != 0) {
                 q = *(u8 **)(q + 0xB8);
             }
             x = (*(u8 *(**)(void *))((u8 *)func_L39_005C1018(q) + 4))(q);
-            if (x != 0 && (*(s32 (**)(void *, s32))(*(u8 **)(x + 0x14) + 0x1C))(x, *(s32 *)(a + 0x18)) != 0) {
+            if (x != 0 && (*(s32 (**)(void *, s32))(*(u8 **)(x + 0x14) + 0x1C))(x, *(s32 *)(guber + 0x18)) != 0) {
                 hit = 0;
-                obj[0xA8] = 0xFF;
+                moby[0xA8] = 0xFF;
             }
         }
     }
     if (hit != 0) {
         base = *(f32 *)(hit + 0x2C);
-        if (*(f32 *)(r + 0xA8) != 0.0f && *(u8 **)(hit + 0x20) != 0
-            && *(s16 *)(obj + 0xAA) == *(s16 *)(*(u8 **)(hit + 0x20) + 0xAA)) {
-            *(f32 *)(hit + 0x2C) = base * *(f32 *)(r + 0xA8);
+        if (*(f32 *)(params + 0xA8) != 0.0f && *(u8 **)(hit + 0x20) != 0
+            && *(s16 *)(moby + 0xAA) == *(s16 *)(*(u8 **)(hit + 0x20) + 0xAA)) {
+            *(f32 *)(hit + 0x2C) = base * *(f32 *)(params + 0xA8);
         }
-        if (flag != 0) {
-            *(f32 *)(hit + 0x2C) = *(f32 *)(hit + 0x2C) * *(f32 *)(r + 0xAC);
+        if (strong != 0) {
+            *(f32 *)(hit + 0x2C) = *(f32 *)(hit + 0x2C) * *(f32 *)(params + 0xAC);
         }
     }
-    if (*(s16 *)(h + 0x1C) == 8) {
-        *(s16 *)(h + 0x1C) = 10;
+    if (*(s16 *)(health_block + 0x1C) == 8) {
+        *(s16 *)(health_block + 0x1C) = 10;
     }
-    dmg = func_L01_004474E8(obj, hit);
-    obj[0xA8] = 0xFF;
-    if (func_L01_00452F30(obj, r) != 0 || *(f32 *)(obj + 0x18) < *(f32 *)(r + 0x40)) {
-        dmg = *(f32 *)h;
+    dmg = func_L01_004474E8(moby, hit);
+    moby[0xA8] = 0xFF;
+    if (func_L01_00452F30(moby, params) != 0 || *(f32 *)(moby + 0x18) < *(f32 *)(params + 0x40)) {
+        dmg = *(f32 *)health_block;
         hit = 0;
     }
-    *(f32 *)h = *(f32 *)h - dmg;
-    if (t21 != 0) {
-        func_L01_00455E18(obj, t21, h);
+    *(f32 *)health_block = *(f32 *)health_block - dmg;
+    if (bangle_block != 0) {
+        func_L01_00455E18(moby, bangle_block, health_block);
     }
     if (dmg == 0.0f) {
         return 0;
     }
     for (i = 0; i < 2; i++) {
-        if ((&D_L40_00248600)[i] == obj) {
-            D_L40_002905F8[i][h[0x17]] += (s32)(dmg * 32.0f);
+        if ((&D_L40_00248600)[i] == moby) {
+            D_L40_002905F8[i][health_block[0x17]] += (s32)(dmg * 32.0f);
         }
     }
-    *(s16 *)(r + 0x70) = -1;
+    *(s16 *)(params + 0x70) = -1;
     if (hit != 0 && *(u8 **)(hit + 0x20) != 0) {
-        *(s16 *)(r + 0x70) = (*(u8 **)(hit + 0x20) - D_L40_0024845C) >> 8;
+        *(s16 *)(params + 0x70) = (*(u8 **)(hit + 0x20) - D_L40_0024845C) >> 8;
     }
     thr = 300;
-    hp = (f32)*(s16 *)(h + 4) * *(f32 *)(r + 0x58);
+    hp = (f32)*(s16 *)(health_block + 4) * *(f32 *)(params + 0x58);
     if (hp <= 0.0f) {
         thr = 90;
     }
-    if (r[0x77] == 0 && (thr * 5 + 2) / 6 < abs_asm(D_L40_0024112C - *(s32 *)(r + 0x44)) && dmg < hp) {
+    if (params[0x77] == 0 && (thr * 5 + 2) / 6 < abs_asm(D_L40_0024112C - *(s32 *)(params + 0x44)) && dmg < hp) {
         dmg = hp;
     }
-    if (*(f32 *)h <= 0.0f) {
+    if (*(f32 *)health_block <= 0.0f) {
         lvl = 4;
-    } else if ((f32)(s16)*(u16 *)(h + 4) * *(f32 *)(r + 0x5C) <= dmg) {
+    } else if ((f32)(s16)*(u16 *)(health_block + 4) * *(f32 *)(params + 0x5C) <= dmg) {
         lvl = 3;
-    } else if ((f32)(s16)*(u16 *)(h + 4) * *(f32 *)(r + 0x58) <= dmg) {
+    } else if ((f32)(s16)*(u16 *)(health_block + 4) * *(f32 *)(params + 0x58) <= dmg) {
         lvl = 2;
-    } else if (dmg != 0.0f && r[0x77] == 0 && hit != 0 && *(u8 **)(hit + 0x20) != 0
+    } else if (dmg != 0.0f && params[0x77] == 0 && hit != 0 && *(u8 **)(hit + 0x20) != 0
                && *(s16 *)(*(u8 **)(hit + 0x20) + 0xAA) == 0x47) {
         lvl = 2;
     } else if (base != 0.0f) {
         lvl = 1;
     }
-    if (flag != 0 && (u32)(lvl - 1) <= 2) {
+    if (strong != 0 && (u32)(lvl - 1) <= 2) {
         lvl = 6;
     }
     if (lvl == 0) {
         return 0;
     }
-    if (*(u16 *)(r + 0x38) & 3) {
+    if (*(u16 *)(params + 0x38) & 3) {
         return 0;
     }
-    if (obj[0x95] == r[0x48] && lvl < 4) {
-        if (r[0x75] != 0) {
+    if (moby[0x95] == params[0x48] && lvl < 4) {
+        if (params[0x75] != 0) {
             return 0;
         }
-        if (r[0x1A] < 2) {
+        if (params[0x1A] < 2) {
             return 0;
         }
     }
     if (hit != 0 && (*(s32 *)(hit + 0x30) & 1)) {
         *(vu0_q *)dir = *(vu0_q *)(hit + 0x10);
     } else {
-        func_0038CE20(dir, obj + 0xC0, -1.0f);
+        func_0038CE20(dir, moby + 0xC0, -1.0f);
         dir[2] = 1.0f;
         dir[3] = 5627.925f;
     }
-    if (func_003C56E0(obj, r, dir, lvl, -1) != 0) {
-        *(s32 *)(r + 0x44) = D_001D5A1C_sda;
-        if (r[0x48] != 0xFF && r[0x48] != 0) {
-            func_L01_004450F0(obj, r[0x10], r[0x48]);
-        } else if (r[0x10] != 0xFF && r[0x10] != 0) {
-            func_L01_004450F0(obj, r[0x10], -1);
+    if (func_003C56E0(moby, params, dir, lvl, -1) != 0) {
+        *(s32 *)(params + 0x44) = D_001D5A1C_sda;
+        if (params[0x48] != 0xFF && params[0x48] != 0) {
+            func_L01_004450F0(moby, params[0x10], params[0x48]);
+        } else if (params[0x10] != 0xFF && params[0x10] != 0) {
+            func_L01_004450F0(moby, params[0x10], -1);
         }
-        r[0x1A] = 0;
+        params[0x1A] = 0;
     }
     func_L39_0067FAA8_0053F850();
     return lvl;

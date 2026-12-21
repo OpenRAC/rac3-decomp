@@ -20,37 +20,40 @@ __asm__(".extern D_L40_00247744, 4");
 __asm__(".extern D_L40_00247748, 4");
 __asm__(".extern D_L40_0024774C, 4");
 
-void func_L40_00424920(u8 *a0) {
-    u8 *p = *(u8 **)(a0 + 0x68);
-    vu0_v4 v;
-    vu0_v4 w;
+/* structure_draw_sparkles: draw callback for the four rotating sparkles around a structure (a family of classes such as 0x1F1E, or one with an attachment, picks the colour row in D_L40_003A33F0 from pVar +0x7C or +0x80):
+ * like ammo_pickup_draw_sparkles, but the centre is the attached glow's position (pVar +0x78) or 0.75 along the moby's up axis.
+ * @param moby the structure */
+void func_L40_00424920(u8 *moby) {
+    u8 *vars = *(u8 **)(moby + 0x68);
+    vu0_v4 centre;
+    vu0_v4 offset;
     s32 i;
     s32 x;
     s32 a;
     f32 d;
-    E_424920 *tbl;
+    E_424920 *colour_row;
 
-    if (func_L40_004224E0(a0)) {
-        tbl = &D_L40_003A33F0[*(s32 *)(p + 0x7C)];
+    if (func_L40_004224E0(moby)) {
+        colour_row = &D_L40_003A33F0[*(s32 *)(vars + 0x7C)];
     } else {
-        if (!func_L40_00422540(a0)) {
+        if (!func_L40_00422540(moby)) {
             return;
         }
-        tbl = &D_L40_003A33F0[*(s32 *)(p + 0x80)];
+        colour_row = &D_L40_003A33F0[*(s32 *)(vars + 0x80)];
     }
-    if (*(void **)(p + 0x78) != 0) {
-        func_0038CE20(&v, *(void **)(p + 0x78), 0.0009765625f);
+    if (*(void **)(vars + 0x78) != 0) {
+        func_0038CE20(&centre, *(void **)(vars + 0x78), 0.0009765625f);
     } else {
-        w = *(vu0_v4 *)(a0 + 0xE0);
-        func_0038CF68(&w, &w, 0.75f);
-        vec_add_ba(&v, a0 + 0x10, &w);
+        offset = *(vu0_v4 *)(moby + 0xE0);
+        func_0038CF68(&offset, &offset, 0.75f);
+        vec_add_ba(&centre, moby + 0x10, &offset);
     }
     for (i = 0; i < 4; i++) {
         s32 col;
         x = (D_L40_0024112C + i * 0x14) & 0xFF;
         d = 0.5f - (f32)(0xD4 - (x * 5 + 2) / 6) / 212.0f;
         d = fabs_asm(d);
-        col = func_0038DBD8(d, tbl->a, tbl->b);
+        col = func_0038DBD8(d, colour_row->a, colour_row->b);
         a = (u8)D_L40_0024112C;
         if (i & 2) {
             a = a << 1;
@@ -58,8 +61,8 @@ void func_L40_00424920(u8 *a0) {
         if (i & 1) {
             a = 0xFF - a;
         }
-        func_L39_005CDCF0(&v, col, a, D_L40_0024774C, D_L40_00247748, 2, 0, 0,
-                          (D_L40_00247740 + (f32)i * D_L40_00247744) * (*(f32 *)(a0 + 0x2C) / *(f32 *)(*(u8 **)(a0 + 0x24) + 0x24)));
+        func_L39_005CDCF0(&centre, col, a, D_L40_0024774C, D_L40_00247748, 2, 0, 0,
+                          (D_L40_00247740 + (f32)i * D_L40_00247744) * (*(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24)));
     }
 }
 /* localdecomp:end func_L40_00424920 */

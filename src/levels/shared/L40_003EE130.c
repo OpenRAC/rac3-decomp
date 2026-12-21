@@ -38,8 +38,13 @@ extern s32 func_L39_005B43C8(s32, s32);
 extern void func_L40_003EE008(u8 *);
 extern void func_L40_003F19E0(V_003EE130 *);
 
-void func_L40_003EE130(u8 *a0) {
-    u8 *v;
+/* ranger_bot_net_think: the think step of a computer-controlled unit (class 0x109D family): a small state machine in pVar +0x300 that decides, then sends type-1 messages (kind in the header word).
+ * Bot mode (+0x33D set): 1 picks the nearest player (kind 0) within 400, 2 follows a given UID, 0x17 scans for an enemy with target_find (range 43) and sends kind 1 (set target) and goes to 0xC,
+ * 0xC re-checks the target every 26 frames and keeps line of sight, 0x1B (kind 5) is a random walk spot near the player, 7 and 0x18 return to 0x17. Non-bot mode: 1 looks for a target (kind 1) or random wander (kind 7);
+ * 0xC follows the path table D_L40_0028FD80 towards the target and sends kind 3 with the path index. Several fields are scrambled values read through the same decode as the pickups.
+ * @param moby the unit moby */
+void func_L40_003EE130(u8 *moby) {
+    u8 *vars;
     s32 uid;
     f32 best;
     s32 idx;
@@ -49,20 +54,20 @@ void func_L40_003EE130(u8 *a0) {
     V_003EE130 out;
     V_003EE130 pos;
 
-    if (a0 == 0) {
+    if (moby == 0) {
         return;
     }
-    v = *(u8 **)(a0 + 0x68);
-    uid = **(s32 **)(a0 + 0x90);
-    if (v[0x33D] == 0) {
+    vars = *(u8 **)(moby + 0x68);
+    uid = **(s32 **)(moby + 0x90);
+    if (vars[0x33D] == 0) {
         best = 99999.0f;
         idx = -1;
-        if (*(s32 *)(v + 0x300) == 0) {
-            *(s32 *)(v + 0x304) = -1;
-            *(s32 *)(v + 0x300) = 1;
-            *(s32 *)(v + 0x308) = -1;
+        if (*(s32 *)(vars + 0x300) == 0) {
+            *(s32 *)(vars + 0x304) = -1;
+            *(s32 *)(vars + 0x300) = 1;
+            *(s32 *)(vars + 0x308) = -1;
         }
-        switch (*(s32 *)(v + 0x300)) {
+        switch (*(s32 *)(vars + 0x300)) {
         case 1: {
             P_003EE130 *e;
             u8 *p;
@@ -85,10 +90,10 @@ void func_L40_003EE130(u8 *a0) {
                 } else {
                     out = *(V_003EE130 *)(*(u8 **)(pl + 0x2524) + 0x10);
                 }
-                d = func_L01_0040E570(a0 + 0x10, &out);
+                d = func_L01_0040E570(moby + 0x10, &out);
                 if (d <= best) {
-                    if (*(s32 *)(v + 0x2C0) == -1 ||
-                        *(s32 *)(D_L40_0022F3D0[i].ent + 0x40) == *(s32 *)(v + 0x2C0)) {
+                    if (*(s32 *)(vars + 0x2C0) == -1 ||
+                        *(s32 *)(D_L40_0022F3D0[i].ent + 0x40) == *(s32 *)(vars + 0x2C0)) {
                         best = d;
                         idx = i;
                     }
@@ -105,9 +110,9 @@ void func_L40_003EE130(u8 *a0) {
             e = &D_L40_0022F3D0[idx];
             *(s32 *)q = *(s32 *)(e->ent + 0x38);
             q += 4;
-            *(s32 *)(v + 0x304) = *(s32 *)(e->ent + 0x38);
+            *(s32 *)(vars + 0x304) = *(s32 *)(e->ent + 0x38);
             *(s32 *)p = q - p;
-            *(s32 *)(v + 0x300) = 0x17;
+            *(s32 *)(vars + 0x300) = 0x17;
             break;
         }
         case 2: {
@@ -118,11 +123,11 @@ void func_L40_003EE130(u8 *a0) {
                 return;
             }
             q = p + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, 0, p);
-            *(s32 *)q = *(s32 *)(v + 0x26C);
+            *(s32 *)q = *(s32 *)(vars + 0x26C);
             q += 4;
-            *(s32 *)(v + 0x304) = *(s32 *)(v + 0x26C);
+            *(s32 *)(vars + 0x304) = *(s32 *)(vars + 0x26C);
             *(s32 *)p = q - p;
-            *(s32 *)(v + 0x300) = 0x17;
+            *(s32 *)(vars + 0x300) = 0x17;
             break;
         }
         case 23: {
@@ -130,26 +135,26 @@ void func_L40_003EE130(u8 *a0) {
             u8 *m;
             u8 *p;
             u8 *q;
-            if (a0[0x20] == 0x18) {
-                *(s32 *)(v + 0x300) = 0x18;
+            if (moby[0x20] == 0x18) {
+                *(s32 *)(vars + 0x300) = 0x18;
             }
             target = -1;
-            pl = func_L39_0061BFB0(*(s32 *)(v + 0x304));
+            pl = func_L39_0061BFB0(*(s32 *)(vars + 0x304));
             if (pl != 0 && *(u8 **)(pl + 0x2558) != 0) {
-                target = func_L40_0053E1A8(a0, *(s32 *)(*(u8 **)(*(u8 **)(pl + 0x2558) + 4) + 0x40), 1, 0,
+                target = func_L40_0053E1A8(moby, *(s32 *)(*(u8 **)(*(u8 **)(pl + 0x2558) + 4) + 0x40), 1, 0,
                                            43.0f, -1.0f, 30.0f);
             }
-            if (++*(s32 *)(v + 0x2F8) >= 61) {
-                *(s32 *)(v + 0x2F8) = 0;
+            if (++*(s32 *)(vars + 0x2F8) >= 61) {
+                *(s32 *)(vars + 0x2F8) = 0;
             }
             found = 0;
             if (target != -1) {
                 m = func_L40_0053E760(target, &out, -1, 1);
                 if (m != 0) {
-                    pos = *(V_003EE130 *)(a0 + 0x10);
+                    pos = *(V_003EE130 *)(moby + 0x10);
                     pos.z += 0.5f;
                     out.z += 0.1f;
-                    if (func_003D3CB0(&pos, &out, 0x10, a0, 0) == 0 ||
+                    if (func_003D3CB0(&pos, &out, 0x10, moby, 0) == 0 ||
                         (D_L40_0025B998[0] != 0 && D_L40_0025B998[0] == m)) {
                         found = 1;
                     } else {
@@ -166,11 +171,11 @@ void func_L40_003EE130(u8 *a0) {
                 *(s32 *)q = target;
                 q += 4;
                 *(s32 *)p = q - p;
-                *(s32 *)(v + 0x2A4) = target;
-                *(s32 *)(v + 0x300) = 0xC;
+                *(s32 *)(vars + 0x2A4) = target;
+                *(s32 *)(vars + 0x300) = 0xC;
                 return;
             }
-            pl = func_L39_0061BFB0(*(s32 *)(v + 0x304));
+            pl = func_L39_0061BFB0(*(s32 *)(vars + 0x304));
             if (pl == 0) {
                 return;
             }
@@ -188,7 +193,7 @@ void func_L40_003EE130(u8 *a0) {
                 return;
             }
             *(s32 *)p = func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)4, p);
-            *(s32 *)(v + 0x300) = 0x1B;
+            *(s32 *)(vars + 0x300) = 0x1B;
             break;
         }
         case 12: {
@@ -196,26 +201,26 @@ void func_L40_003EE130(u8 *a0) {
             u8 *m;
             u8 *p;
             u8 *q;
-            if (++*(s32 *)(v + 0x2F0) >= 26) {
-                *(s32 *)(v + 0x2F0) = 0;
+            if (++*(s32 *)(vars + 0x2F0) >= 26) {
+                *(s32 *)(vars + 0x2F0) = 0;
                 target = -1;
-                pl = func_L39_0061BFB0(*(s32 *)(v + 0x304));
+                pl = func_L39_0061BFB0(*(s32 *)(vars + 0x304));
                 if (pl != 0 && *(u8 **)(pl + 0x2558) != 0) {
-                    target = func_L40_0053E1A8(a0, *(s32 *)(*(u8 **)(*(u8 **)(pl + 0x2558) + 4) + 0x40), 1, 0,
+                    target = func_L40_0053E1A8(moby, *(s32 *)(*(u8 **)(*(u8 **)(pl + 0x2558) + 4) + 0x40), 1, 0,
                                                48.0f, -1.0f, 30.0f);
                 }
-                if (++*(s32 *)(v + 0x2F8) >= 61) {
-                    *(s32 *)(v + 0x2F8) = 0;
+                if (++*(s32 *)(vars + 0x2F8) >= 61) {
+                    *(s32 *)(vars + 0x2F8) = 0;
                 }
-                if (*(s32 *)(v + 0x2A4) != target) {
+                if (*(s32 *)(vars + 0x2A4) != target) {
                     found = 0;
                     if (target != -1) {
                         m = func_L40_0053E760(target, &out, -1, 1);
                         if (m != 0) {
-                            pos = *(V_003EE130 *)(a0 + 0x10);
+                            pos = *(V_003EE130 *)(moby + 0x10);
                             pos.z += 0.5f;
                             out.z += 0.1f;
-                            if (func_003D3CB0(&pos, &out, 0x10, a0, 0) == 0 ||
+                            if (func_003D3CB0(&pos, &out, 0x10, moby, 0) == 0 ||
                                 (D_L40_0025B998[0] != 0 && D_L40_0025B998[0] == m)) {
                                 found = 1;
                             } else {
@@ -232,13 +237,13 @@ void func_L40_003EE130(u8 *a0) {
                         *(s32 *)q = target;
                         q += 4;
                         *(s32 *)p = q - p;
-                        *(s32 *)(v + 0x300) = 0xC;
-                        *(s32 *)(v + 0x2A4) = target;
+                        *(s32 *)(vars + 0x300) = 0xC;
+                        *(s32 *)(vars + 0x2A4) = target;
                     }
                 } else {
-                    if ((D_L40_0024112C & 0x3F) == (((s32)a0 >> 8) & 0x3F) &&
+                    if ((D_L40_0024112C & 0x3F) == (((s32)moby >> 8) & 0x3F) &&
                         func_L40_0053E760(target, &out, -1, 1) != 0 &&
-                        func_L39_005BEAF8(a0 + 0x10, &out, 0) == 0) {
+                        func_L39_005BEAF8(moby + 0x10, &out, 0) == 0) {
                         target = -1;
                         p = func_L39_0066C2B8();
                         if (p == 0) {
@@ -248,15 +253,15 @@ void func_L40_003EE130(u8 *a0) {
                         *(s32 *)q = target;
                         q += 4;
                         *(s32 *)p = q - p;
-                        *(s32 *)(v + 0x300) = 0xC;
-                        *(s32 *)(v + 0x2A4) = target;
+                        *(s32 *)(vars + 0x300) = 0xC;
+                        *(s32 *)(vars + 0x2A4) = target;
                     }
                 }
                 if (target == -1) {
-                    *(s32 *)(v + 0x300) = 0x17;
+                    *(s32 *)(vars + 0x300) = 0x17;
                 }
             }
-            pl = func_L39_0061BFB0(*(s32 *)(v + 0x304));
+            pl = func_L39_0061BFB0(*(s32 *)(vars + 0x304));
             if (pl == 0) {
                 return;
             }
@@ -274,7 +279,7 @@ void func_L40_003EE130(u8 *a0) {
                 return;
             }
             *(s32 *)p = func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)4, p);
-            *(s32 *)(v + 0x300) = 0x1B;
+            *(s32 *)(vars + 0x300) = 0x1B;
             break;
         }
         case 27: {
@@ -289,7 +294,7 @@ void func_L40_003EE130(u8 *a0) {
             f32 fr;
             u8 *src;
 
-            pl = func_L39_0061BFB0(*(s32 *)(v + 0x304));
+            pl = func_L39_0061BFB0(*(s32 *)(vars + 0x304));
             if (pl == 0) {
                 return;
             }
@@ -365,30 +370,30 @@ void func_L40_003EE130(u8 *a0) {
                 q += 4;
             }
             *(s32 *)p = q - p;
-            *(s32 *)(v + 0x300) = 7;
+            *(s32 *)(vars + 0x300) = 7;
             break;
         }
         case 24:
-            if (a0[0x20] == 0x18) {
+            if (moby[0x20] == 0x18) {
                 return;
             }
             /* fallthrough */
         case 7:
-            *(s32 *)(v + 0x300) = 0x17;
+            *(s32 *)(vars + 0x300) = 0x17;
             break;
         }
     } else {
         s32 st;
-        if (*(s32 *)(v + 0x300) == 0) {
-            *(s32 *)(v + 0x300) = 1;
+        if (*(s32 *)(vars + 0x300) == 0) {
+            *(s32 *)(vars + 0x300) = 1;
         }
-        st = *(s32 *)(v + 0x300);
+        st = *(s32 *)(vars + 0x300);
         switch (st) {
         case 1:
-            if (*(s32 *)(v + 0x2C0) != -1) {
+            if (*(s32 *)(vars + 0x2C0) != -1) {
                 u8 *p;
                 u8 *q;
-                target = func_L40_0053E1A8(a0, *(s32 *)(v + 0x2C0), 1, 0, 35.0f, -1.0f, 30.0f);
+                target = func_L40_0053E1A8(moby, *(s32 *)(vars + 0x2C0), 1, 0, 35.0f, -1.0f, 30.0f);
                 if (target == -1) {
                     return;
                 }
@@ -400,27 +405,27 @@ void func_L40_003EE130(u8 *a0) {
                 *(s32 *)q = target;
                 q += 4;
                 *(s32 *)p = q - p;
-                *(s32 *)(v + 0x2A4) = target;
-                *(s32 *)(v + 0x300) = 0xC;
+                *(s32 *)(vars + 0x2A4) = target;
+                *(s32 *)(vars + 0x300) = 0xC;
             } else {
                 u8 *p;
                 u8 *q;
                 if (func_L39_005B4398(2500000 - 1) == 0) {
-                    func_L40_003EE008(a0);
+                    func_L40_003EE008(moby);
                 }
-                if (*(s32 *)(v + 0x2B0) == 0) {
+                if (*(s32 *)(vars + 0x2B0) == 0) {
                     return;
                 }
-                *(s32 *)(v + 0x2B0) = 0;
+                *(s32 *)(vars + 0x2B0) = 0;
                 p = func_L39_0066C2B8();
                 if (p == 0) {
                     return;
                 }
                 q = p + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)7, p);
-                *(B_003EE130 *)q = *(B_003EE130 *)(v + 0x390);
+                *(B_003EE130 *)q = *(B_003EE130 *)(vars + 0x390);
                 q += 0x10;
                 *(s32 *)p = q - p;
-                out = *(V_003EE130 *)(v + 0x390);
+                out = *(V_003EE130 *)(vars + 0x390);
                 func_L40_003F19E0(&out);
             }
             break;
@@ -430,11 +435,11 @@ void func_L40_003EE130(u8 *a0) {
             u8 *q;
             s32 tg;
             path = 0;
-            if (*(s32 *)(v + 0x2B8) != -1) {
-                path = D_L40_0028FD80[*(s32 *)(v + 0x2B8)];
+            if (*(s32 *)(vars + 0x2B8) != -1) {
+                path = D_L40_0028FD80[*(s32 *)(vars + 0x2B8)];
             }
-            tg = func_L40_0053E1A8(a0, *(s32 *)(v + 0x2C0), 1, 0, 42.0f, -1.0f, 30.0f);
-            if (*(s32 *)(v + 0x2A4) != tg) {
+            tg = func_L40_0053E1A8(moby, *(s32 *)(vars + 0x2C0), 1, 0, 42.0f, -1.0f, 30.0f);
+            if (*(s32 *)(vars + 0x2A4) != tg) {
                 p = func_L39_0066C2B8();
                 if (p == 0) {
                     return;
@@ -443,21 +448,21 @@ void func_L40_003EE130(u8 *a0) {
                 *(s32 *)q = tg;
                 q += 4;
                 *(s32 *)p = q - p;
-                *(s32 *)(v + 0x300) = st;
-                *(s32 *)(v + 0x2A4) = tg;
+                *(s32 *)(vars + 0x300) = st;
+                *(s32 *)(vars + 0x2A4) = tg;
             }
             if (tg == -1) {
-                *(s32 *)(v + 0x300) = 1;
+                *(s32 *)(vars + 0x300) = 1;
                 return;
             }
-            idx = *(s32 *)(v + 0x30C);
-            if (*(s32 *)(v + 0x2B8) == -1) {
+            idx = *(s32 *)(vars + 0x30C);
+            if (*(s32 *)(vars + 0x2B8) == -1) {
                 return;
             }
-            if (func_0038CF38(a0 + 0x10, (u8 *)path + (idx * 16 + 16)) < 0.5f) {
+            if (func_0038CF38(moby + 0x10, (u8 *)path + (idx * 16 + 16)) < 0.5f) {
                 s32 j;
                 best = 99999.0f;
-                if (func_L40_0053E760(*(s32 *)(v + 0x2A4), &out, -1, 1) == 0) {
+                if (func_L40_0053E760(*(s32 *)(vars + 0x2A4), &out, -1, 1) == 0) {
                     return;
                 }
                 for (j = 0; j < path[0]; j++) {
@@ -468,13 +473,13 @@ void func_L40_003EE130(u8 *a0) {
                     }
                 }
             }
-            if (*(s32 *)(v + 0x2B8) == -1) {
+            if (*(s32 *)(vars + 0x2B8) == -1) {
                 return;
             }
-            if (idx == *(s32 *)(v + 0x30C)) {
+            if (idx == *(s32 *)(vars + 0x30C)) {
                 return;
             }
-            *(s32 *)(v + 0x30C) = idx;
+            *(s32 *)(vars + 0x30C) = idx;
             p = func_L39_0066C2B8();
             if (p == 0) {
                 return;

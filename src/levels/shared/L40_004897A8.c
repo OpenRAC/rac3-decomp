@@ -10,27 +10,31 @@ extern s32 *D_L40_00241120;
 extern E_004897A8 *D_L40_00248EF4;
 extern E_004897A8 *D_L40_00248F48[];
 
-void func_L40_004897A8(void *a, void *b) {
-    s32 idx;
+/* effect_entry_mark_active: Finds the table entry for a pair of values (func_L40_00489900, else func_L03_0043C438), sets bit 4 of its flags and its value (+0x10) to 0x7F80, in the main table and in every extra local player's copy. What the entries are is not known.
+ * @param a first key.
+ * @param b second key.
+ */
+void func_L40_004897A8(void *key_a, void *key_b) {
+    s32 entry;
     s32 i, j;
-    s32 *cnt;
+    s32 *players;
 
-    idx = func_L40_00489900(a, b);
-    if (idx == -1) {
-        idx = func_L03_0043C438(a, b);
+    entry = func_L40_00489900(key_a, key_b);
+    if (entry == -1) {
+        entry = func_L03_0043C438(key_a, key_b);
     }
-    if (idx >= 0) {
-        D_L40_00248EF4[idx].b1E |= 4;
+    if (entry >= 0) {
+        D_L40_00248EF4[entry].b1E |= 4;
         if (*D_L40_00241120 >= 2) {
             for (i = 1; i < *D_L40_00241120; i++) {
-                D_L40_00248F48[i][idx].b1E = D_L40_00248EF4[idx].b1E;
+                D_L40_00248F48[i][entry].b1E = D_L40_00248EF4[entry].b1E;
             }
         }
-        D_L40_00248EF4[idx].h10 = 0x7F80;
-        cnt = D_L40_00241120;
-        if (*cnt >= 2) {
-            for (j = 1; j < *cnt; j++) {
-                D_L40_00248F48[j][idx].h10 = 0x7F80;
+        D_L40_00248EF4[entry].h10 = 0x7F80;
+        players = D_L40_00241120;
+        if (*players >= 2) {
+            for (j = 1; j < *players; j++) {
+                D_L40_00248F48[j][entry].h10 = 0x7F80;
             }
         }
     }

@@ -80,40 +80,46 @@ static __inline__ void hide_00434418(u8 *slot, B_00434418 *buf, u32 v, s32 size,
     }
 }
 
-void func_L40_00434418(u8 *m, s32 *msg) {
+/* check_event_handler: Handles a network event of the consistency check. Consistency check between consoles (the consoles ask each other for the value at a random place in the game data and compare the answers; it reads like a tamper check). Kind 0 is a request (reads the place code and kind, remembers it for the sender's slot and, when it is not this console's own request, resolves it); kind 1 is an answer (stores the value for its sender);
+ * kind 2 is a mismatch report: it raises two scrambled counters (D_L40_00240410 and 00240418), asks for a player report and optionally shows a message.
+ * The static helpers read and write the scrambled bytes.
+ * @param m the check moby.
+ * @param msg the event.
+ */
+void func_L40_00434418(u8 *moby, s32 *event) {
     u8 b[16];
     B_00434418 sb;
     s32 item, value;
-    P_00434418 *p=*(P_00434418 **)(m+0x68);
-    s32 state=msg[0]&15;
+    P_00434418 *rec=*(P_00434418 **)(moby+0x68);
+    s32 state=event[0]&15;
     s32 index, result;
     if(state==1) goto one;
     if(state==0) goto zero;
     if(state==2) goto two;
     return;
 zero:
-        index=(u32)msg[0]>>10;
-        func_L39_00662B18(msg,&item,4);
+        index=(u32)event[0]>>10;
+        func_L39_00662B18(event,&item,4);
         index &= 7;
-        func_L39_00662B18(msg,b,1);
-        p->stamp=msg[1]+((u32)msg[0]>>13);
+        func_L39_00662B18(event,b,1);
+        rec->stamp=event[1]+((u32)event[0]>>13);
         if(index==D_001A5CD0[2]) goto end;
         if(!b[0]) result=func_L40_00449B20(item);
         else result=func_L40_0044A430(item);
         if(result) {
-            func_0011D534(&p->entries[index],0,12);
-            p->entries[index].a=0;
-            p->entries[index].valid=1;
-            p->entries[index].item=result;
-            p->entries[index].kind=b[0];
+            func_0011D534(&rec->entries[index],0,12);
+            rec->entries[index].a=0;
+            rec->entries[index].valid=1;
+            rec->entries[index].item=result;
+            rec->entries[index].kind=b[0];
         }
-        p->player=index;
-        p->last=D_001A5CD0[0x128/4];
+        rec->player=index;
+        rec->last=D_001A5CD0[0x128/4];
         goto end;
     one:
-        func_L39_00662B18(msg,&value,4);
-        p->values[((u32)msg[0]>>10)&7]=value;
-        p->flags[((u32)msg[0]>>10)&7]=1;
+        func_L39_00662B18(event,&value,4);
+        rec->values[((u32)event[0]>>10)&7]=value;
+        rec->flags[((u32)event[0]>>10)&7]=1;
         goto end;
     two:
         hide_00434418(&D_L40_00240410,&sb,get_00434418(&D_L40_00240410,&sb)+1,4,5);

@@ -11,25 +11,28 @@ typedef union {
 extern u8 *D_L40_002497F8[];
 extern void func_L01_00446BC8(u8 *, s32, s32, Vec4 *, f32);
 
-void func_L40_00413158(s32 id)
+/* unit_hit_linked_moby: finds the moby in the 16-entry table D_L40_002497F8 whose pVar +0x160 is the unit moby (the callers pass the new unit and its class, but the definition only declares the first)
+ * and queues a 5.0 hit on it with flag 0x10000 and a white colour (damage_queue_add_unpushed). Called by the class create callbacks.
+ * @param unit_moby the unit just created */
+void func_L40_00413158(s32 unit_moby)
 {
-    s32 i;
-    u8 *p;
+    s32 index;
+    u8 *linked;
 
-    if (id == 0) {
+    if (unit_moby == 0) {
         return;
     }
-    for (i = 0; i < 16; i++) {
-        p = D_L40_002497F8[i];
-        if (p != 0 && *(s32 *)(*(u8 **)(p + 104) + 352) == id) {
-            Vec4 c;
+    for (index = 0; index < 16; index++) {
+        linked = D_L40_002497F8[index];
+        if (linked != 0 && *(s32 *)(*(u8 **)(linked + 104) + 352) == unit_moby) {
+            Vec4 colour;
 
-            c.q = 0;
-            c.v[0] = 1.0f;
-            c.v[1] = 1.0f;
-            c.v[2] = 1.0f;
-            c.v[3] = 1.0f;
-            func_L01_00446BC8(p, id, 0x10000, &c, 5.0f);
+            colour.q = 0;
+            colour.v[0] = 1.0f;
+            colour.v[1] = 1.0f;
+            colour.v[2] = 1.0f;
+            colour.v[3] = 1.0f;
+            func_L01_00446BC8(linked, unit_moby, 0x10000, &colour, 5.0f);
             return;
         }
     }

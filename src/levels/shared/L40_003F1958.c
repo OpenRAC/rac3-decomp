@@ -38,16 +38,17 @@ __asm__(".extern D_L40_00246E74, 4");
 extern void func_L01_004482A0(f32 *, f32 *, f32, f32, f32, f32);
 extern s32 func_L40_003F1908(u8 *a0, u128_3F1460 *a1);
 
-void func_L40_003F1958(Moby *self) {
-    u8 *v = self->pVar;
-    f32 z = self->pos.z;
-    f32 g = D_L40_00246E70 * 0.00040000002f;
+/* ranger_bot_height_spring: springs the unit's height (pos.z) towards the target height at pVar +0x268 (rate +0x2E8); undoes it when the new position is blocked (func_L40_003F1908). */
+void func_L40_003F1958(Moby *moby) {
+    u8 *vars = moby->pVar;
+    f32 old_z = moby->pos.z;
+    f32 gain = D_L40_00246E70 * 0.00040000002f;
     u128_3F1460 tmp;
 
-    func_L01_004482A0(&self->pos.z, (f32 *)(v + 0x268), *(f32 *)(v + 0x2E8), g, g, D_L40_00246E74 * 0.020000001f);
-    tmp = *(u128_3F1460 *)&self->pos;
-    if (func_L40_003F1908((u8 *)self, &tmp) == 0) {
-        self->pos.z = z;
+    func_L01_004482A0(&moby->pos.z, (f32 *)(vars + 0x268), *(f32 *)(vars + 0x2E8), gain, gain, D_L40_00246E74 * 0.020000001f);
+    tmp = *(u128_3F1460 *)&moby->pos;
+    if (func_L40_003F1908((u8 *)moby, &tmp) == 0) {
+        moby->pos.z = old_z;
     }
 }
 /* localdecomp:end func_L40_003F1958 */

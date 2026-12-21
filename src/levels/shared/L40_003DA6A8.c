@@ -19,7 +19,12 @@ typedef struct {
     s16 t1;
 } S_003DA6A8;
 
-void func_L40_003DA6A8(s32 arg0, u8 *a1) {
+/* orb_trail_init: Starts a trail orb on a target player: stores the target, sets state 3 and a 250 frame timer and gives each of the four particles a
+ * curve end point on a circle around the line to the target and a random life of 20 to 80 ticks (scaled by 5/6).
+ * @param arg0 the orb moby, passed as an integer.
+ * @param a1 the target object (position at +0xA0, up vector at +0x250).
+ */
+void func_L40_003DA6A8(s32 arg0, u8 *target) {
     u8 *a0 = (u8 *)arg0;
     vu0_v4 side;
     vu0_v4 off;
@@ -28,7 +33,7 @@ void func_L40_003DA6A8(s32 arg0, u8 *a1) {
     vu0_v4 up;
     vu0_v4 half;
     vu0_v4 pos;
-    u8 *vars;
+    u8 *pvar;
     u8 **pp;
     u8 *p;
     S_003DA6A8 *q;
@@ -38,13 +43,13 @@ void func_L40_003DA6A8(s32 arg0, u8 *a1) {
     s32 i;
     s32 r;
 
-    vars = *(u8 **)(a0 + 0x68);
-    *(u8 **)(vars + 0x4C) = a1;
+    pvar = *(u8 **)(a0 + 0x68);
+    *(u8 **)(pvar + 0x4C) = target;
     a0[0x20] = 3;
-    *(s16 *)(vars + 0x40) = 250;
-    func_0038CE20(&base, a1 + 0x250, -0.75f);
-    vec_add_ba(&base, a1 + 0xA0, &base);
-    func_0038CE20(&side, a1 + 0x250, -5.0f);
+    *(s16 *)(pvar + 0x40) = 250;
+    func_0038CE20(&base, target + 0x250, -0.75f);
+    vec_add_ba(&base, target + 0xA0, &base);
+    func_0038CE20(&side, target + 0x250, -5.0f);
     vec_sub_ab(&dir, &base, a0 + 0x10);
     func_003C5278(a0 + 0x10, &dir, &dir, 0.5f);
     func_0038CE90(&up, &dir, &side);
@@ -53,7 +58,7 @@ void func_L40_003DA6A8(s32 arg0, u8 *a1) {
     func_0038CF68(&side, &side, 5.0f);
     func_0038CE20(&half, &dir, 0.5f);
     a0[0x30] = 0xFF;
-    pp = (u8 **)(vars + 0x30);
+    pp = (u8 **)(pvar + 0x30);
     for (i = 0; i < 4; i++, pp++) {
         p = *pp;
         if (p != 0) {

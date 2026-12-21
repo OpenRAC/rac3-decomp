@@ -25,16 +25,20 @@ extern void func_0038D890(void *, void *, void *, f32);
 extern s32 func_L39_005B4398(s32);
 extern void func_L39_005CDE78(vu0_v4 *pos, vu0_v4 *vel, u32 colour, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 f);
 
-void func_L40_003D9D28(u8 *a0, Obj_003D9D28 *a1) {
+/* orb_trail_emit_sparks: Emits two coloured sparks from a trail orb. The direction is the vector from D_L40_00249F40 to the orb, scaled and rotated by a random angle.
+ * @param a0 the orb moby.
+ * @param a1 the owner object (the player), whose vtable slot 0x10 gives its moby.
+ */
+void func_L40_003D9D28(u8 *orb, Obj_003D9D28 *owner) {
     vu0_v4 diff;
     vu0_v4 dir;
     vu0_v4 out;
 
-    vec_sub_ab(&diff, &D_L40_00249F40, a0 + 0x10);
-    func_0038CE20(&dir, &a1->dir, func_L39_005B4410(0.020000001f, 0.040000003f));
+    vec_sub_ab(&diff, &D_L40_00249F40, orb + 0x10);
+    func_0038CE20(&dir, &owner->dir, func_L39_005B4410(0.020000001f, 0.040000003f));
     func_0038D890(&out, &dir, &diff, func_L39_005B44C8());
-    func_L39_005CDE78((vu0_v4 *)(a0 + 0x10), &out, 0x50804040, 0x3C, func_L39_005B4398(0xFF) & 0xFF, 1, 0x40, a1->vt->get(a1), 0.4f);
-    func_L39_005CDE78((vu0_v4 *)(a0 + 0x10), &out, 0x407F7F7F, 0x3C, func_L39_005B4398(0xFF) & 0xFF, 1, 0x40, a1->vt->get(a1), 0.2f);
+    func_L39_005CDE78((vu0_v4 *)(orb + 0x10), &out, 0x50804040, 0x3C, func_L39_005B4398(0xFF) & 0xFF, 1, 0x40, owner->vt->get(owner), 0.4f);
+    func_L39_005CDE78((vu0_v4 *)(orb + 0x10), &out, 0x407F7F7F, 0x3C, func_L39_005B4398(0xFF) & 0xFF, 1, 0x40, owner->vt->get(owner), 0.2f);
 }
 /* localdecomp:end func_L40_003D9D28 */
 
@@ -56,10 +60,15 @@ typedef struct {
     u8 pad4C[4];
     f32 angle[4];
 } M_003D9E78;
-s32 func_L40_003D9E78(u8 *self, Obj_003D9D28 *a1) {
+/* orb_trail_flares_update: Updates the four flare sprites of a trail orb: ticks their timers, spins their angles, fades their colour and draws two billboards each.
+ * @param self the orb moby; pVar +0x44 holds four s16 timers and +0x50 four f32 angles.
+ * @param a1 the owner object.
+ * @return 1 when at least one flare still has 0x29 or more ticks left.
+ */
+s32 func_L40_003D9E78(u8 *self, Obj_003D9D28 *owner) {
     vu0_v4 v;
     vu0_v4 step;
-    M_003D9E78 *m = *(M_003D9E78 **)(self + 0x68);
+    M_003D9E78 *flares = *(M_003D9E78 **)(self + 0x68);
     s32 k;
     s32 result = 0;
     f32 z;
@@ -77,30 +86,30 @@ s32 func_L40_003D9E78(u8 *self, Obj_003D9D28 *a1) {
     for (k = 0; k < 4; k++) {
         u8 *tbl = D_L40_0029AF58;
 
-        if (func_0038CB00(&m->timer[k]) != 0) {
+        if (func_0038CB00(&flares->timer[k]) != 0) {
             continue;
         }
-        if (m->timer[k] >= 0x29) {
+        if (flares->timer[k] >= 0x29) {
             result = 1;
         }
-        m->angle[k] += D_L40_002469C0[k];
-        if (m->angle[k] >= 255.0f) {
-            m->angle[k] -= 255.0f;
-        } else if (m->angle[k] <= 0.0f) {
-            m->angle[k] += 255.0f;
+        flares->angle[k] += D_L40_002469C0[k];
+        if (flares->angle[k] >= 255.0f) {
+            flares->angle[k] -= 255.0f;
+        } else if (flares->angle[k] <= 0.0f) {
+            flares->angle[k] += 255.0f;
         }
-        c = func_0038DBD8(0x407F2020, 0x107F2020, fabs_asm(0.5f - (f32)(0xD4 - m->timer[k]) / 212.0f));
-        t = 1.0f - (f32)m->timer[k] / 75.0f;
+        c = func_0038DBD8(0x407F2020, 0x107F2020, fabs_asm(0.5f - (f32)(0xD4 - flares->timer[k]) / 212.0f));
+        t = 1.0f - (f32)flares->timer[k] / 75.0f;
         v.z = z + D_L40_002469E0[k];
         size = D_L40_002469D0[k];
         alpha = c >> 24;
         alpha = (s32)((f32)alpha * (1.0f - t));
         c = (alpha << 24) | (c & 0xFFFFFF);
-        p = func_L39_005CDCF0(&v, c, (s32)m->angle[k], 0x35, 0, 2, 1, size * t, a1->vt->get(a1));
+        p = func_L39_005CDCF0(&v, c, (s32)flares->angle[k], 0x35, 0, 2, 1, size * t, owner->vt->get(owner));
         if (p != 0) {
             p[2] = **(u8 **)(tbl + 0xF8);
         }
-        p = func_L39_005CDCF0(&v, (alpha << 24) | 0xFFFFFF, (s32)m->angle[k], 0x35, 0, 2, 1, size * (t * 0.7f), a1->vt->get(a1));
+        p = func_L39_005CDCF0(&v, (alpha << 24) | 0xFFFFFF, (s32)flares->angle[k], 0x35, 0, 2, 1, size * (t * 0.7f), owner->vt->get(owner));
         if (p != 0) {
             p[2] = **(u8 **)(tbl + 0xF8);
         }

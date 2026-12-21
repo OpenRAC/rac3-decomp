@@ -12,8 +12,10 @@ typedef int u128_00421FE0 __attribute__((mode(TI)));
 extern u8 *func_003C24B0(s32, s32);
 extern void func_003C6FB0(u8 *, s32 *, s32 *, s32 *);
 
-void *func_L40_00421FE0(void *p0, void *p1, void *p2, void *p3, void *p4, void *p5, s32 n, s32 x7, s32 x8) {
-    u8 *a0 = p0;
+/* trail_effect_spawn: spawns a trail effect moby (class 0x1C5E) tied to the parent moby: copies the parent's position, four corner vectors (start0, start1, end0, end1), 1/steps as its step (+0x5C) and the parent's packed colour (+0x54).
+ * @return the new moby, or 0 */
+void *func_L40_00421FE0(void *parent, void *start0, void *start1, void *end0, void *end1, void *p5, s32 steps, s32 x7, s32 x8) {
+    u8 *a0 = parent;
     u8 *o = func_003C24B0(0x1C5E, 0x80);
     u8 *v;
     s32 r, g, b;
@@ -24,12 +26,12 @@ void *func_L40_00421FE0(void *p0, void *p1, void *p2, void *p3, void *p4, void *
         v = *(u8 **)(o + 0x68);
         *(u128_00421FE0 *)(o + 0x10) = *(u128_00421FE0 *)(a0 + 0x10);
         *(u8 **)(v + 0x48) = a0;
-        *(u128_00421FE0 *)(v + 0x00) = *(u128_00421FE0 *)p1;
-        *(u128_00421FE0 *)(v + 0x20) = *(u128_00421FE0 *)p3;
-        *(u128_00421FE0 *)(v + 0x10) = *(u128_00421FE0 *)p2;
-        *(u128_00421FE0 *)(v + 0x30) = *(u128_00421FE0 *)p4;
+        *(u128_00421FE0 *)(v + 0x00) = *(u128_00421FE0 *)start0;
+        *(u128_00421FE0 *)(v + 0x20) = *(u128_00421FE0 *)end0;
+        *(u128_00421FE0 *)(v + 0x10) = *(u128_00421FE0 *)start1;
+        *(u128_00421FE0 *)(v + 0x30) = *(u128_00421FE0 *)end1;
         *(u8 **)(v + 0x40) = a0;
-        *(f32 *)(v + 0x5C) = 1.0f / (f32)n;
+        *(f32 *)(v + 0x5C) = 1.0f / (f32)steps;
         func_003C6FB0(a0, &r, &g, &b);
         *(s32 *)(v + 0x54) = 0x80000000 + (b << 16) + (g << 8) + r;
     }

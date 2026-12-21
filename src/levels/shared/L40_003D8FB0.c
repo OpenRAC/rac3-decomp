@@ -23,39 +23,46 @@ extern s32 func_L40_0053DC18(s32 id);
 extern void func_L39_005F2FF8(void *, s32);
 extern s32 *func_L39_0066C3C8(s32 *n, s32 **head);
 
-void func_L40_003D8FB0(s32 a0, u8 *a1) {
-    u8 *r;
-    s32 *p;
-    s32 *q;
+/* ball_bot_spawner_handle_messages: Handles the network messages that have arrived for a Ball Bot spawner.
+ * It walks the guber's message list (+0x38) and skips messages that are not due yet (the frame in word 2 is later than the frame counter).
+ * Message type 1 sets the moby to state 2 (unless word 3 is set). Type 2 destroys the spawner: debris, a sound, moby_guber_destroy,
+ * removal from the target registry and state 0x25. Each handled message is freed.
+ * @param uid the spawner guber's UID, as given to the target registry.
+ * @param moby the spawner moby.
+ */
+void func_L40_003D8FB0(s32 uid, u8 *moby) {
+    u8 *guber;
+    s32 *msg;
+    s32 *body;
 
-    r = *(u8 **)(a1 + 0x90);
-    p = *(s32 **)(r + 0x38);
-    while (p != 0) {
+    guber = *(u8 **)(moby + 0x90);
+    msg = *(s32 **)(guber + 0x38);
+    while (msg != 0) {
         u8 *g = D_1A5CD0;
-        q = p + 2;
-        if (*(s32 *)(g + 0x128) < q[2]) {
-            p = (s32 *)p[0x21];
+        body = msg + 2;
+        if (*(s32 *)(g + 0x128) < body[2]) {
+            msg = (s32 *)msg[0x21];
             continue;
         }
-        switch (q[0]) {
+        switch (body[0]) {
         case 1:
-            if (q[3] != 0) {
+            if (body[3] != 0) {
                 continue;
             }
-            func_L01_004450F0(a1, 2, -1);
+            func_L01_004450F0(moby, 2, -1);
             break;
         case 2:
-            func_L01_00451FE0(a1, 0xF, (u8 *)&D_L40_00242930, 0xFF, 0xB4, 0, 0, 0x23, 3.0f, 7.0f, 4.0f, 7.0f, -1.0f, -1.0f, 1.0f, 1.0f, 0, 3);
-            func_L39_005F33E0(2, 0, a1);
-            func_L40_0053F6E0(a1);
-            func_L40_0053DC18(a0);
-            *(s32 *)(a1 + 0x98) = 0;
-            *(u16 *)(a1 + 0x34) = (*(u16 *)(a1 + 0x34) | 0x41) & 0xEFFF;
-            func_L39_005F2FF8(a1, 1);
-            func_L01_004450F0(a1, 0x25, -1);
+            func_L01_00451FE0(moby, 0xF, (u8 *)&D_L40_00242930, 0xFF, 0xB4, 0, 0, 0x23, 3.0f, 7.0f, 4.0f, 7.0f, -1.0f, -1.0f, 1.0f, 1.0f, 0, 3);
+            func_L39_005F33E0(2, 0, moby);
+            func_L40_0053F6E0(moby);
+            func_L40_0053DC18(uid);
+            *(s32 *)(moby + 0x98) = 0;
+            *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+            func_L39_005F2FF8(moby, 1);
+            func_L01_004450F0(moby, 0x25, -1);
             return;
         }
-        p = func_L39_0066C3C8(p, (s32 **)(r + 0x38));
+        msg = func_L39_0066C3C8(msg, (s32 **)(guber + 0x38));
     }
 }
 /* localdecomp:end func_L40_003D8FB0 */
@@ -72,8 +79,11 @@ extern s32 *func_L39_0066C2B8(void);
 extern s32 func_L39_0066C280(s32, void *, s32, void *, void *);
 extern s32 func_L39_0066C1F0(s32);
 
-void func_L40_003D9160(u8 *a0) {
-    u8 *r;
+/* ball_bot_spawner_net_think: Think callback of the Ball Bot spawner (class 0x19F6). State 1 looks for a target (target_find, skipping players in the vehicle class 0x107E) and, when it has one, asks for a Ball Bot (func_L40_003EBBE0) and sends a type-1 message; state 2 counts the frames until the next try (5/6 of the delay in pVar +0x1CC).
+ * @param a0 the spawner moby.
+ */
+void func_L40_003D9160(u8 *moby) {
+    u8 *pvar;
     s32 w;
     s32 id;
     u8 *t;
@@ -83,20 +93,20 @@ void func_L40_003D9160(u8 *a0) {
     s32 v;
     f32 buf[4] __attribute__((aligned(16)));
 
-    r = *(u8 **)(a0 + 0x68);
-    w = **(s32 **)(a0 + 0x90);
-    switch (*(s32 *)(r + 0x1B4)) {
+    pvar = *(u8 **)(moby + 0x68);
+    w = **(s32 **)(moby + 0x90);
+    switch (*(s32 *)(pvar + 0x1B4)) {
     case 0:
-        *(s32 *)(r + 0x1B4) = 1;
+        *(s32 *)(pvar + 0x1B4) = 1;
         break;
     case 1:
-        t = *(u8 **)(r + 0x1A8);
+        t = *(u8 **)(pvar + 0x1A8);
         id = -1;
         if (t == 0 || t[0x31] == 0 || *(s16 *)(*(u8 **)(t + 0x1C) + 0xAA) != 0x109A) {
             id = -1;
-            if (++*(s32 *)(r + 0x1D4) >= 9) {
-                id = func_L40_0053E1A8(a0, ((S_003D9160 *)D_L40_0035746C[0])->a[*(s32 *)(r + 0x1A0)], 0,
-                                       *(f32 *)(r + 0x1C8), -1.0f, 10.0f, 0);
+            if (++*(s32 *)(pvar + 0x1D4) >= 9) {
+                id = func_L40_0053E1A8(moby, ((S_003D9160 *)D_L40_0035746C[0])->a[*(s32 *)(pvar + 0x1A0)], 0,
+                                       *(f32 *)(pvar + 0x1C8), -1.0f, 10.0f, 0);
                 if (id == -1) {
                     return;
                 }
@@ -108,15 +118,15 @@ void func_L40_003D9160(u8 *a0) {
                 if (id == -1) {
                     return;
                 }
-                *(s32 *)(r + 0x1D4) = 0;
+                *(s32 *)(pvar + 0x1D4) = 0;
             }
         }
         if (id != -1) {
-            func_003C2F58(a0, 0, buf);
-            v = func_L40_003EBBE0(buf, *(s32 *)(r + 0x1A0), *(s32 *)(r + 0x1D0), -1);
-            *(s32 *)(r + 0x1B8) = 0;
-            *(s32 *)(r + 0x1B4) = 2;
-            *(s32 *)(r + 0x1AC) = v;
+            func_003C2F58(moby, 0, buf);
+            v = func_L40_003EBBE0(buf, *(s32 *)(pvar + 0x1A0), *(s32 *)(pvar + 0x1D0), -1);
+            *(s32 *)(pvar + 0x1B8) = 0;
+            *(s32 *)(pvar + 0x1B4) = 2;
+            *(s32 *)(pvar + 0x1AC) = v;
             n = func_L39_0066C2B8();
             if (n != 0) {
                 *n = func_L39_0066C280(1, (void *)w, *(s32 *)(D_1A5CD0 + 0x128) + 500, 0, n);
@@ -124,9 +134,9 @@ void func_L40_003D9160(u8 *a0) {
         }
         break;
     case 2:
-        if ((*(s32 *)(r + 0x1CC) * 5 + 2) / 6 < ++*(s32 *)(r + 0x1B8)) {
-            *(s32 *)(r + 0x1B4) = 1;
-            *(s32 *)(r + 0x1A8) = func_L39_0066C1F0(*(s32 *)(r + 0x1AC));
+        if ((*(s32 *)(pvar + 0x1CC) * 5 + 2) / 6 < ++*(s32 *)(pvar + 0x1B8)) {
+            *(s32 *)(pvar + 0x1B4) = 1;
+            *(s32 *)(pvar + 0x1A8) = func_L39_0066C1F0(*(s32 *)(pvar + 0x1AC));
         }
         break;
     }
@@ -152,35 +162,43 @@ extern void func_L40_003D8FB0(s32 a0, u8 *a1);
 extern f32 func_L01_0040E548(void *, void *);
 extern void func_L01_004472C0(void *);
 
-void func_L40_003D9370(u8 *m, u8 *r, s32 a2) {
+/* ball_bot_spawner_tick: One frame of a Ball Bot spawner, called by ball_bot_spawner_net_update.
+ * In state 0 it adds the spawner to the target registry (with the team of its slot), fills its target variables (health from pVar +0x1C4) and starts state 1.
+ * Then it takes hits (func_L40_0053F850); when it died (result 4 or health at 0) and still has its guber, it sends the destroy message.
+ * It then handles queued messages.
+ * @param m the spawner moby.
+ * @param r its pVar.
+ * @param a2 its guber UID.
+ */
+void func_L40_003D9370(u8 *moby, u8 *pvar, s32 uid) {
     V_003D9370 pos;
     s32 v;
 
-    if (m[0x20] == 0) {
-        func_L40_0053DAE8(a2, ((S_003D9370 *)D_L40_0035746C[0])->a[*(s32 *)(r + 0x1A0)]);
-        *(u16 *)(r + 0x118) &= 0xFFFC;
-        r[0xF0] = 3;
-        r[0xF1] = 3;
-        r[0x128] = 0xFF;
-        r[0xF2] = 3;
-        *(f32 *)(r + 0x13C) = 0.0005f;
-        *(f32 *)(r + 0x138) = 0.0001f;
-        *(f32 *)(r + 0x30) = *(f32 *)(r + 0x1C4);
-        r[0x3E] = 1;
-        *(s32 *)(r + 0x1A8) = 0;
-        pos.q = *(u128_003D9370 *)(m + 0x10);
+    if (moby[0x20] == 0) {
+        func_L40_0053DAE8(uid, ((S_003D9370 *)D_L40_0035746C[0])->a[*(s32 *)(pvar + 0x1A0)]);
+        *(u16 *)(pvar + 0x118) &= 0xFFFC;
+        pvar[0xF0] = 3;
+        pvar[0xF1] = 3;
+        pvar[0x128] = 0xFF;
+        pvar[0xF2] = 3;
+        *(f32 *)(pvar + 0x13C) = 0.0005f;
+        *(f32 *)(pvar + 0x138) = 0.0001f;
+        *(f32 *)(pvar + 0x30) = *(f32 *)(pvar + 0x1C4);
+        pvar[0x3E] = 1;
+        *(s32 *)(pvar + 0x1A8) = 0;
+        pos.q = *(u128_003D9370 *)(moby + 0x10);
         pos.f[2] += 1.0f;
-        *(f32 *)(m + 0x18) = func_003C3D30(&pos, 0, 0, 0.5f);
-        func_L01_004450F0(m, 1, -1);
+        *(f32 *)(moby + 0x18) = func_003C3D30(&pos, 0, 0, 0.5f);
+        func_L01_004450F0(moby, 1, -1);
     }
-    v = func_L40_0053F850(m, r + 0xE0, 0);
-    if (((v == 4 || *(f32 *)(r + 0x30) <= 0.0f) && func_L40_0053F018(m) != 0) || *(f32 *)(r + 0x30) < 0.0f) {
-        func_L39_0066C470(a2);
+    v = func_L40_0053F850(moby, pvar + 0xE0, 0);
+    if (((v == 4 || *(f32 *)(pvar + 0x30) <= 0.0f) && func_L40_0053F018(moby) != 0) || *(f32 *)(pvar + 0x30) < 0.0f) {
+        func_L39_0066C470(uid);
     }
-    func_L40_003D8FB0(a2, m);
-    if (m[0x31] != 0 && func_L01_0040E548(D_L40_00249FC0, m + 0x10) < 256.0f) {
-        func_L01_004472C0(m);
-        m[0x6F] = 0xF;
+    func_L40_003D8FB0(uid, moby);
+    if (moby[0x31] != 0 && func_L01_0040E548(D_L40_00249FC0, moby + 0x10) < 256.0f) {
+        func_L01_004472C0(moby);
+        moby[0x6F] = 0xF;
     }
 }
 /* localdecomp:end func_L40_003D9370 */
@@ -197,44 +215,47 @@ extern s32 func_L01_004561B8(void *);
 extern void func_003C3A10(void *, s32, s32, s32);
 extern s32 func_L01_00454370(void *, void *);
 
-void func_L40_003D9530(u8 *a0) {
-    u8 *r;
-    u8 *m;
+/* ball_bot_spawner_net_update: Guber update of the Ball Bot spawner: copies the team, runs ball_bot_spawner_tick, shuts the spawner down when its target state is 2 (dead), and plays the animation of its moby state (1 idle, 2 spawn, 3 hit).
+ * @param a0 the spawner moby.
+ */
+void func_L40_003D9530(u8 *moby) {
+    u8 *pvar;
+    u8 *guber;
     s32 v;
 
-    r = *(u8 **)(a0 + 0x68);
-    m = *(u8 **)(a0 + 0x90);
-    v = *(s32 *)m;
-    *(s32 *)(m + 0x18) = ((S_003D9530 *)D_L40_0035746C[0])->a[*(s32 *)(r + 0x1A0)];
-    func_L40_003D9370(a0, r, v);
-    if (r[0x3E] == 2) {
-        func_L40_0053F6E0(a0);
+    pvar = *(u8 **)(moby + 0x68);
+    guber = *(u8 **)(moby + 0x90);
+    v = *(s32 *)guber;
+    *(s32 *)(guber + 0x18) = ((S_003D9530 *)D_L40_0035746C[0])->a[*(s32 *)(pvar + 0x1A0)];
+    func_L40_003D9370(moby, pvar, v);
+    if (pvar[0x3E] == 2) {
+        func_L40_0053F6E0(moby);
         func_L39_0066C470(v);
-        *(s32 *)(a0 + 0x98) = 0;
-        *(u16 *)(a0 + 0x34) = (*(u16 *)(a0 + 0x34) | 0x41) & 0xEFFF;
-        func_L39_005F2FF8(a0, 1);
-        func_L01_004450F0(a0, 0x25, -1);
+        *(s32 *)(moby + 0x98) = 0;
+        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+        func_L39_005F2FF8(moby, 1);
+        func_L01_004450F0(moby, 0x25, -1);
     }
-    switch (a0[0x20]) {
+    switch (moby[0x20]) {
     case 2:
-        if (func_L01_004561B8(a0) != 0 && a0[0x43] != 2) {
-            func_003C3A10(a0, 2, 0, 8);
+        if (func_L01_004561B8(moby) != 0 && moby[0x43] != 2) {
+            func_003C3A10(moby, 2, 0, 8);
         }
-        if (a0[0x60] & 2) {
-            func_L01_004450F0(a0, 1, -1);
+        if (moby[0x60] & 2) {
+            func_L01_004450F0(moby, 1, -1);
         }
         break;
     case 1:
-        if (func_L01_004561B8(a0) != 0 && a0[0x43] != 0) {
-            func_003C3A10(a0, 0, 0, 8);
+        if (func_L01_004561B8(moby) != 0 && moby[0x43] != 0) {
+            func_003C3A10(moby, 0, 0, 8);
         }
         break;
     case 3:
-        if (func_L01_004561B8(a0) != 0 && a0[0x43] != 3) {
-            func_003C3A10(a0, 3, 0, 8);
+        if (func_L01_004561B8(moby) != 0 && moby[0x43] != 3) {
+            func_003C3A10(moby, 3, 0, 8);
         }
-        if (func_L01_00454370(a0, r + 0xE0) & 2) {
-            func_L01_004450F0(a0, 1, -1);
+        if (func_L01_00454370(moby, pvar + 0xE0) & 2) {
+            func_L01_004450F0(moby, 1, -1);
         }
         break;
     }

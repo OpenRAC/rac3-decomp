@@ -34,12 +34,17 @@ extern f32 func_L39_005B4410(f32, f32);
 extern f32 func_L39_005B4468(f32, f32);
 extern void func_0038D000(void *, void *, void *);
 extern S_00491978 *func_L01_003F79D8(void *, s32, s32, s32, void *, void *, void *, s32, f32, f32, s32, s32, s32);
-void func_L41_00491978(void *mv, void *bv, void *cv, void *dv, s32 maskA, s32 id, s32 skip, s32 flags,
-                       s32 maskB, u8 e, s32 f) {
-    M_00491978 *m = mv;
-    f32 *b = bv;
-    f32 *c = cv;
-    f32 *d = dv;
+/* moby_burst_debris: throws the pieces (bangles) of a moby apart: for each piece of the class (func_L01_00439880) whose bit is set in piece_mask (and not skip_piece) it throws a drop (drop_spawn) with a random speed in the six-float range (the x and y components may be negative with flags 2 and 4, flags 8 keeps the world frame),
+ * size and life from the two ranges; pieces in big_mask become the second kind. Plays sound_id first when it is not -1; the 10th argument is a colour byte and the last, when set, goes into the drop (+0x64).
+ * @param moby_arg the moby that breaks
+ * @param speed_range six floats: minimum x,y,z then maximum x,y,z (with a stride of four)
+ * @param sound_id class sound or -1 */
+void func_L41_00491978(void *moby_arg, void *speed_range, void *size_range, void *life_range, s32 big_mask, s32 sound_id, s32 skip_piece, s32 flags,
+                       s32 piece_mask, u8 colour_byte, s32 extra) {
+    M_00491978 *m = moby_arg;
+    f32 *b = speed_range;
+    f32 *c = size_range;
+    f32 *d = life_range;
     s32 i;
     s32 n;
     s32 cnt;
@@ -59,14 +64,14 @@ void func_L41_00491978(void *mv, void *bv, void *cv, void *dv, s32 maskA, s32 id
     m->x7C = 0;
     m->x98 = 0;
     func_L01_00439880(m, &n, &cnt);
-    if (id != -1) {
-        func_L39_005F33E0(id, 0, m);
+    if (sound_id != -1) {
+        func_L39_005F33E0(sound_id, 0, m);
     }
     for (i = 0; i < cnt; i++) {
-        if (skip == i) {
+        if (skip_piece == i) {
             continue;
         }
-        if (((maskB >> i) ^ 1) & 1) {
+        if (((piece_mask >> i) ^ 1) & 1) {
             continue;
         }
         r1 = func_L39_005B4410(d[0], d[1]);
@@ -85,13 +90,13 @@ void func_L41_00491978(void *mv, void *bv, void *cv, void *dv, s32 maskA, s32 id
         if (!(flags & 8)) {
             func_0038D000(&v, &v, &m->xC0);
         }
-        if ((maskA >> i) & 1) {
-            s = func_L01_003F79D8(m, 2, m->xAA, i, &m->x10, &m->xF0, &v, e, r2, r1, 0xB4, 0, 0x80);
+        if ((big_mask >> i) & 1) {
+            s = func_L01_003F79D8(m, 2, m->xAA, i, &m->x10, &m->xF0, &v, colour_byte, r2, r1, 0xB4, 0, 0x80);
         } else {
-            s = func_L01_003F79D8(m, 1, m->xAA, i, &m->x10, &m->xF0, &v, e, r2, r1, 0xB4, 0, 0x80);
+            s = func_L01_003F79D8(m, 1, m->xAA, i, &m->x10, &m->xF0, &v, colour_byte, r2, r1, 0xB4, 0, 0x80);
         }
-        if (s != 0 && f != 0) {
-            s->x64 = f;
+        if (s != 0 && extra != 0) {
+            s->x64 = extra;
         }
     }
 }

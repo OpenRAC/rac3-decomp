@@ -9,15 +9,22 @@ typedef struct {
 } VT_005164F0;
 extern u8 D_L40_003BFE20[];
 
-void func_L40_005164F0(u8 *g, u128_t *pos, s32 a2, s32 a3, f32 f) {
+/* player_start_vehicle_board: starts a player boarding a vehicle: stores the spot (+0x13C0) and heading (+0x13CC), clears +0x13D0, and, unless the scrambled state byte at +0x19E4 already says state 100, 0x65 or 0x66,
+ * switches the player to state 0x66 through its vtable (+0x34), sets +0x13D4 and records the vehicle moby (+0x13DC) and the kind (+0x13D8, 0x32).
+ * @param player the player record
+ * @param position where it stood
+ * @param vehicle the vehicle moby
+ * @param board_kind 0x32 from the pad
+ * @param facing heading */
+void func_L40_005164F0(u8 *player, u128_t *position, s32 vehicle, s32 board_kind, f32 facing) {
     s32 x;
 
-    *(u128_t *)(g + 0x13C0) = *pos;
-    *(f32 *)(g + 0x13CC) = f;
-    *(s32 *)(g + 0x13D0) = 0;
-    *(s32 *)(g + 0x13D4) = 0;
+    *(u128_t *)(player + 0x13C0) = *position;
+    *(f32 *)(player + 0x13CC) = facing;
+    *(s32 *)(player + 0x13D0) = 0;
+    *(s32 *)(player + 0x13D4) = 0;
     {
-        u8 *p = g + 0x19E4;
+        u8 *p = player + 0x19E4;
         if (*p == 0) {
             x = 0;
         } else {
@@ -40,7 +47,7 @@ void func_L40_005164F0(u8 *g, u128_t *pos, s32 a2, s32 a3, f32 f) {
         return;
     }
     {
-        u8 *p = g + 0x19E4;
+        u8 *p = player + 0x19E4;
         if (*p == 0) {
             x = 0;
         } else {
@@ -63,7 +70,7 @@ void func_L40_005164F0(u8 *g, u128_t *pos, s32 a2, s32 a3, f32 f) {
         return;
     }
     {
-        u8 *p = g + 0x19E4;
+        u8 *p = player + 0x19E4;
         if (*p == 0) {
             x = 0;
         } else {
@@ -85,9 +92,9 @@ void func_L40_005164F0(u8 *g, u128_t *pos, s32 a2, s32 a3, f32 f) {
     if ((x ^ 0x66) == 0) {
         return;
     }
-    (*(VT_005164F0 **)(g + 0x14))->f34(g, 0x66, 2, 0, 1);
-    *(s32 *)(g + 0x13D4) = 1;
-    *(s32 *)(g + 0x13DC) = a2;
-    *(s32 *)(g + 0x13D8) = a3;
+    (*(VT_005164F0 **)(player + 0x14))->f34(player, 0x66, 2, 0, 1);
+    *(s32 *)(player + 0x13D4) = 1;
+    *(s32 *)(player + 0x13DC) = vehicle;
+    *(s32 *)(player + 0x13D8) = board_kind;
 }
 /* localdecomp:end func_L40_005164F0 */

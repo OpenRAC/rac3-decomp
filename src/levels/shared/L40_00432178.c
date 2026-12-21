@@ -39,8 +39,10 @@ extern void func_003D9508(void *, s32, s32, s32, f32, f32, f32);
 extern void func_003C2F58(s32, s32, void *);
 extern void func_L01_0040A8C0(void *, void *, s32, s32, f32, f32, f32, s32, s32, s32, s32);
 
-void func_L40_00432178(u8 *a0) {
-    S_00432178 *s = *(S_00432178 **)(a0 + 0x68);
+/* lightning_arc_draw: draw callback of an electric arc: eases between two control points (pVar +0x00..+0x30, weight sin(pi * +0x4C)), draws four flickering sprites (textures 0x31 and 0xB, random colours and spins) and a beam from the first point to the joint of the moby at pVar +0x40.
+ * @param moby the arc moby */
+void func_L40_00432178(u8 *moby) {
+    S_00432178 *arc = *(S_00432178 **)(moby + 0x68);
     vu0_v4 v0;
     vu0_v4 v1;
     vu0_v4 v2;
@@ -48,12 +50,12 @@ void func_L40_00432178(u8 *a0) {
     f32 c;
     s32 col;
 
-    c = func_0038D0B0(s->f4C * 3.1415927f);
-    vec_add_ba(&v0, &s->p0, &s->p10);
-    func_0038CDF8((f32 *)&v0, (f32 *)&s->p0, (f32 *)&v0, c);
-    vec_add_ba(&v1, &s->p20, &s->p30);
-    func_0038CDF8((f32 *)&v1, (f32 *)&s->p20, (f32 *)&v1, c);
-    func_0038CDF8((f32 *)&v2, (f32 *)&v0, (f32 *)&v1, s->f4C);
+    c = func_0038D0B0(arc->f4C * 3.1415927f);
+    vec_add_ba(&v0, &arc->p0, &arc->p10);
+    func_0038CDF8((f32 *)&v0, (f32 *)&arc->p0, (f32 *)&v0, c);
+    vec_add_ba(&v1, &arc->p20, &arc->p30);
+    func_0038CDF8((f32 *)&v1, (f32 *)&arc->p20, (f32 *)&v1, c);
+    func_0038CDF8((f32 *)&v2, (f32 *)&v0, (f32 *)&v1, arc->f4C);
     col = func_0038DBD8(D_L40_00247A60, D_L40_00247A64[0], func_L39_005B4410(0.0f, 1.0f));
     func_003D9508(&v2, 0x31, col, 1, 1.0f, 0.0f, func_L39_005B44C8());
     col = func_0038DBD8(D_L40_00247A68[0], D_L40_00247A6C[0], func_L39_005B4410(0.0f, 1.0f));
@@ -62,7 +64,7 @@ void func_L40_00432178(u8 *a0) {
     func_003D9508(&v2, 0xB, col, 1, 1.4f, 0.0f, func_L39_005B44C8());
     col = func_0038DBD8(D_L40_00247A78[0], D_L40_00247A7C[0], func_L39_005B4410(0.0f, 1.0f));
     func_003D9508(&v2, 0xB, col, 1, 0.9f, 0.0f, func_L39_005B44C8());
-    func_003C2F58(s->i40, 0, &v3);
+    func_003C2F58(arc->i40, 0, &v3);
     func_L01_0040A8C0(&v3, &v2, D_L40_00247A90, 1, 0.05f, 0.5f, 0.0f,
                       D_L40_00247A80, D_L40_00247A84, D_L40_00247A88, D_L40_00247A8C);
 }

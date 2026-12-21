@@ -28,29 +28,32 @@ extern Slot_0048B8C0 *D_L41_00249148[];
 __asm__(".extern D_L41_00241120, 16");
 extern s32 *D_L41_00241120;
 
-void func_L41_0048B8C0(Obj_0048B8C0 *o)
+/* effect_entry_place_at_moby: Finds the table entry of a moby (func_L03_0043C438), makes the moby visible, copies its position into the entry, sets the entry's value to 0x7F80 for every local player and starts sound 1 for it (func_L39_005F62A0). The twin of effect_entry_mark_active.
+ * @param o the moby.
+ */
+void func_L41_0048B8C0(Obj_0048B8C0 *moby)
 {
-    s32 idx;
+    s32 entry;
     s32 i;
-    Ent_0048B8C0 *e;
-    s32 *cnt;
+    Ent_0048B8C0 *position_row;
+    s32 *players;
 
-    idx = func_L03_0043C438(o);
-    if (idx == -1) {
+    entry = func_L03_0043C438(moby);
+    if (entry == -1) {
         return;
     }
-    o->flags |= 0x41;
-    e = &D_L41_002490FC[idx];
-    e->x = o->x;
-    e->y = o->y;
-    e->z = o->z;
-    D_L41_002490F4[idx].w = 0x7F80;
-    cnt = D_L41_00241120;
-    if (*cnt >= 2) {
-        for (i = 1; i < *cnt; i++) {
-            D_L41_00249148[i][idx].w = 0x7F80;
+    moby->flags |= 0x41;
+    position_row = &D_L41_002490FC[entry];
+    position_row->x = moby->x;
+    position_row->y = moby->y;
+    position_row->z = moby->z;
+    D_L41_002490F4[entry].w = 0x7F80;
+    players = D_L41_00241120;
+    if (*players >= 2) {
+        for (i = 1; i < *players; i++) {
+            D_L41_00249148[i][entry].w = 0x7F80;
         }
     }
-    func_L39_005F62A0(idx, 1);
+    func_L39_005F62A0(entry, 1);
 }
 /* localdecomp:end func_L41_0048B8C0 */

@@ -39,8 +39,11 @@ typedef struct {
     s32 fC0;
 } O_0041F848;
 
-void func_L43_0041F848(u8 *a0) {
-    O_0041F848 *obj = *(O_0041F848 **)(a0 + 0x68);
+/* crank_platform_update: update of a moving platform driven by a crank: state 0 sets its two end points (its start, and a point pVar +0xBC away along its heading, turned 90 or 270 degrees) and the starting fraction from the crank moby's progress (the crank's pVar +0x4);
+ * state 1 moves it with limited acceleration (+0xB0), speed (+0xB8) and a stopping distance test (quadratic_solve) towards the target fraction of the crank, plays its moving sound while it travels and stops it at rest.
+ * @param moby the platform */
+void func_L43_0041F848(u8 *moby) {
+    O_0041F848 *vars = *(O_0041F848 **)(moby + 0x68);
     vu0_v4 v;
     f32 r0;
     f32 r1;
@@ -56,84 +59,84 @@ void func_L43_0041F848(u8 *a0) {
     u8 *dst;
     u8 *prev;
 
-    switch (*(u8 *)(a0 + 0x20)) {
+    switch (*(u8 *)(moby + 0x20)) {
     case 0:
-        obj->fB4 = 0.0f;
-        obj->fC0 = -1;
-        dst = (u8 *)&obj->qA0;
-        pos = a0 + 0x10;
+        vars->fB4 = 0.0f;
+        vars->fC0 = -1;
+        dst = (u8 *)&vars->qA0;
+        pos = moby + 0x10;
         *(vu0_q *)dst = *(vu0_q *)pos;
-        ang = func_0038DAB8(*(f32 *)(a0 + 0xF8), obj->f80 != 0 ? 4.712389f : 1.5707964f);
-        v.x = func_0038D098(ang) * obj->fBC;
-        v.y = func_0038D0B0(ang) * obj->fBC;
+        ang = func_0038DAB8(*(f32 *)(moby + 0xF8), vars->f80 != 0 ? 4.712389f : 1.5707964f);
+        v.x = func_0038D098(ang) * vars->fBC;
+        v.y = func_0038D0B0(ang) * vars->fBC;
         v.z = 0.0f;
-        prev = (u8 *)&obj->q90;
-        vec_add_ab(a0 + 0x10, a0 + 0x10, &v);
-        *(vu0_q *)prev = *(vu0_q *)(a0 + 0x10);
-        obj->fB8 = obj->fB8 * 0.020000001f;
-        obj->fB0 = obj->fB0 * 0.020000001f;
-        *(u8 *)(a0 + 0x30) = 0xFF;
-        obj->f88 = 0.0f;
-        if (obj->f8C >= 0) {
-            obj->f88 = *(f32 *)(D_001DCCCC_sda[obj->f8C].p68 + 4) * obj->fBC;
+        prev = (u8 *)&vars->q90;
+        vec_add_ab(moby + 0x10, moby + 0x10, &v);
+        *(vu0_q *)prev = *(vu0_q *)(moby + 0x10);
+        vars->fB8 = vars->fB8 * 0.020000001f;
+        vars->fB0 = vars->fB0 * 0.020000001f;
+        *(u8 *)(moby + 0x30) = 0xFF;
+        vars->f88 = 0.0f;
+        if (vars->f8C >= 0) {
+            vars->f88 = *(f32 *)(D_001DCCCC_sda[vars->f8C].p68 + 4) * vars->fBC;
         }
-        func_L01_00445438(pos, prev, dst, obj->f88 / obj->fBC);
-        func_L01_004450F0(a0, 1, -1);
+        func_L01_00445438(pos, prev, dst, vars->f88 / vars->fBC);
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        if (obj->f8C == -1) {
+        if (vars->f8C == -1) {
             break;
         }
-        target = *(f32 *)(D_001DCCCC_sda[obj->f8C].p68 + 4) * obj->fBC;
-        if (obj->f88 != target) {
+        target = *(f32 *)(D_001DCCCC_sda[vars->f8C].p68 + 4) * vars->fBC;
+        if (vars->f88 != target) {
         {
-        s32 snd = obj->fC0;
-        if (snd == -1 || ((Slot_0041F848 *)(D_001FE020 + (snd << 7)))->wDC != a0 || ((Slot_0041F848 *)(D_001FE020 + (snd << 7)))->bD0 == 0) {
-            obj->fC0 = func_L39_005F33E0(0, 4, a0);
+        s32 snd = vars->fC0;
+        if (snd == -1 || ((Slot_0041F848 *)(D_001FE020 + (snd << 7)))->wDC != moby || ((Slot_0041F848 *)(D_001FE020 + (snd << 7)))->bD0 == 0) {
+            vars->fC0 = func_L39_005F33E0(0, 4, moby);
         }
         }
-        step = obj->fB0;
-        if (target < obj->f88) {
+        step = vars->fB0;
+        if (target < vars->f88) {
             step = -step;
         }
-        if (obj->fB4 != 0.0f) {
-            a = fabs_asm(target - obj->f88);
-            b = fabs_asm(obj->fB4);
+        if (vars->fB4 != 0.0f) {
+            a = fabs_asm(target - vars->f88);
+            b = fabs_asm(vars->fB4);
             ratio = a / b;
             r0 = 0.0f;
             r1 = 0.0f;
-            if (func_L01_004461B8(&r0, &r1, obj->fB0 * -0.5f, b, -a) > 0) {
+            if (func_L01_004461B8(&r0, &r1, vars->fB0 * -0.5f, b, -a) > 0) {
                 if (r0 > 0.0f && ratio < r0) {
                     step = -step;
                 }
             }
         }
-        obj->fB4 = obj->fB4 + step;
-        if (obj->fB4 > obj->fB8) {
-            obj->fB4 = obj->fB8;
+        vars->fB4 = vars->fB4 + step;
+        if (vars->fB4 > vars->fB8) {
+            vars->fB4 = vars->fB8;
         }
-        if (obj->fB4 < -obj->fB8) {
-            obj->fB4 = -obj->fB8;
+        if (vars->fB4 < -vars->fB8) {
+            vars->fB4 = -vars->fB8;
         }
-        obj->f88 = obj->f88 + obj->fB4;
-        if (obj->f88 > obj->fBC) {
-            obj->f88 = obj->fBC;
+        vars->f88 = vars->f88 + vars->fB4;
+        if (vars->f88 > vars->fBC) {
+            vars->f88 = vars->fBC;
         }
-        if (obj->f88 < 0.0f) {
-            obj->f88 = 0.0f;
+        if (vars->f88 < 0.0f) {
+            vars->f88 = 0.0f;
         }
-        if ((obj->fB4 < 0.0f && obj->f88 < target) ||
-            (obj->fB4 > 0.0f && obj->f88 > target)) {
-            obj->f88 = target;
+        if ((vars->fB4 < 0.0f && vars->f88 < target) ||
+            (vars->fB4 > 0.0f && vars->f88 > target)) {
+            vars->f88 = target;
         }
-        func_L01_00445438(a0 + 0x10, &obj->q90, &obj->qA0, obj->f88 / obj->fBC);
+        func_L01_00445438(moby + 0x10, &vars->q90, &vars->qA0, vars->f88 / vars->fBC);
         } else {
-            obj->fB4 = 0.0f;
-            idx = obj->fC0;
-            if (idx != -1 && ((Slot_0041F848 *)(D_001FE020 + (idx << 7)))->wDC == a0 && ((Slot_0041F848 *)(D_001FE020 + (idx << 7)))->bD0 != 0) {
+            vars->fB4 = 0.0f;
+            idx = vars->fC0;
+            if (idx != -1 && ((Slot_0041F848 *)(D_001FE020 + (idx << 7)))->wDC == moby && ((Slot_0041F848 *)(D_001FE020 + (idx << 7)))->bD0 != 0) {
                 func_L39_005F3088(idx);
             }
-            obj->fC0 = -1;
+            vars->fC0 = -1;
         }
         break;
     }

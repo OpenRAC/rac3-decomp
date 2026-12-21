@@ -27,18 +27,22 @@ extern s32 D_L41_002405D4;
 __asm__(".extern D_L41_002405D4, 16");
 extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
 
-void func_L41_0041C170(void * a0_, s32 a1) {
-    u8 * a0 = a0_;
+/* unit_send_timer_message: Stores a time (the network frame plus a delay) in the unit's pVar and, unless the console is a client of another (w170 is 0), sends it to every console as a DME application message with the unit's moby index.
+ * @param a0_ the unit moby.
+ * @param a1 the delay in frames.
+ */
+void func_L41_0041C170(void * moby_, s32 a1) {
+    u8 * moby = moby_;
 
-    s32 buf[2];
-    s32 *p;
+    s32 msg[2];
+    s32 *pvar;
 
-    p = *(s32 **)(a0 + 0x68);
-    *p = D_001A5CD0.w128 + a1;
-    buf[0] = ((M_0041C328 *)a0 - D_L41_0024865C) & 0xFF;
-    buf[1] = *p;
+    pvar = *(s32 **)(moby + 0x68);
+    *pvar = D_001A5CD0.w128 + a1;
+    msg[0] = ((M_0041C328 *)moby - D_L41_0024865C) & 0xFF;
+    msg[1] = *pvar;
     if (D_001A5CD0.w170 == 0) {
-        func_0014AD08(D_001A5CD0.b7D4 | 0x40, D_001A5CD0.w4, -1, D_L41_002405D4, 8, buf);
+        func_0014AD08(D_001A5CD0.b7D4 | 0x40, D_001A5CD0.w4, -1, D_L41_002405D4, 8, msg);
     }
 }
 /* localdecomp:end func_L41_0041C170 */

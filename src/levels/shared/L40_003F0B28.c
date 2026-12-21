@@ -40,16 +40,20 @@ typedef struct {
 
 extern u8 *D_L40_00249450[];
 
-void func_L40_003F0B28(s32 a0, s32 id) {
+/* squad_table_add_member: Adds a squad bot to the squad whose id (the followed player's UID) is given. The 8 squads are the mobys at D_L40_00249450; each pVar holds count, id and a list of 8 members.
+ * @param a0 the bot moby.
+ * @param id the squad id.
+ */
+void func_L40_003F0B28(s32 unit, s32 id) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        u8 *m = D_L40_00249450[i];
-        if (m != 0) {
-            S_003F0B28 *v = *(S_003F0B28 **)(m + 104);
-            if (v->id == id) {
-                if (v->count < 8) {
-                    v->items[v->count] = a0;
-                    v->count++;
+        u8 *squad = D_L40_00249450[i];
+        if (squad != 0) {
+            S_003F0B28 *rec = *(S_003F0B28 **)(squad + 104);
+            if (rec->id == id) {
+                if (rec->count < 8) {
+                    rec->items[rec->count] = unit;
+                    rec->count++;
                 }
                 return;
             }
@@ -62,44 +66,51 @@ void func_L40_003F0B28(s32 a0, s32 id) {
 extern u8 *D_L40_00249450[];
 extern void func_L40_003EDAB8(Moby *);
 
-void func_L40_003F0B90(Moby *m, s32 id) {
+/* squad_table_remove_member: Removes a squad bot from its squad and shifts the list down, then runs func_L40_003EDAB8 on the bot (also when no squad had it).
+ * @param m the bot moby.
+ * @param id the squad id.
+ */
+void func_L40_003F0B90(Moby *unit, s32 id) {
     s32 i;
     s32 j;
 
     for (i = 0; i < 8; i++) {
-        u8 *p = D_L40_00249450[i];
-        if (p != 0) {
-            s32 *s = *(s32 **)(p + 0x68);
-            if (s[1] == id) {
-                for (j = 0; j < s[0]; j++) {
-                    Moby **list = (Moby **)(s + 4);
-                    if (list[j] == m) {
+        u8 *squad_moby = D_L40_00249450[i];
+        if (squad_moby != 0) {
+            s32 *rec = *(s32 **)(squad_moby + 0x68);
+            if (rec[1] == id) {
+                for (j = 0; j < rec[0]; j++) {
+                    Moby **members = (Moby **)(rec + 4);
+                    if (members[j] == unit) {
                         s32 k;
-                        for (k = j + 1; k < s[0]; k++) {
-                            list[k - 1] = list[k];
+                        for (k = j + 1; k < rec[0]; k++) {
+                            members[k - 1] = members[k];
                         }
-                        s[0]--;
-                        func_L40_003EDAB8(m);
+                        rec[0]--;
+                        func_L40_003EDAB8(unit);
                         return;
                     }
                 }
             }
         }
     }
-    func_L40_003EDAB8(m);
+    func_L40_003EDAB8(unit);
 }
 /* localdecomp:end func_L40_003F0B90 */
 
 /* localdecomp:start func_L40_003F0C68 */
 extern u8 *D_L40_00249450[];
+/* squad_table_member_count: @param id the squad id.
+ * @return the member count of that squad, or 0.
+ */
 s32 func_L40_003F0C68(s32 id) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        u8 *m = D_L40_00249450[i];
-        if (m != 0) {
-            s32 *v = *(s32 **)(m + 104);
-            if (v[1] == id) {
-                return v[0];
+        u8 *squad_moby = D_L40_00249450[i];
+        if (squad_moby != 0) {
+            s32 *rec = *(s32 **)(squad_moby + 104);
+            if (rec[1] == id) {
+                return rec[0];
             }
         }
     }
@@ -110,12 +121,15 @@ s32 func_L40_003F0C68(s32 id) {
 /* localdecomp:start func_L40_003F0CB0 */
 extern u8 *D_L40_00249450[];
 extern s32 func_L40_004167D0(u8 *a0);
-s32 func_L40_003F0CB0(s32 a0) {
+/* squad_table_call_for_id: Looks up the squad moby with this id and returns what func_L40_004167D0 gives for it.
+ * @param a0 the squad id.
+ */
+s32 func_L40_003F0CB0(s32 id) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        u8 *p = D_L40_00249450[i];
-        if (p != 0 && *(s32 *)(*(u8 **)(p + 104) + 4) == a0) {
-            return func_L40_004167D0(p);
+        u8 *squad_moby = D_L40_00249450[i];
+        if (squad_moby != 0 && *(s32 *)(*(u8 **)(squad_moby + 104) + 4) == id) {
+            return func_L40_004167D0(squad_moby);
         }
     }
     return 0;
@@ -123,14 +137,18 @@ s32 func_L40_003F0CB0(s32 a0) {
 /* localdecomp:end func_L40_003F0CB0 */
 
 /* localdecomp:start func_L40_003F0D10 */
-void func_L40_003F0D10(char *a0, int a1)
+/* squad_leader_set_followers_value: Sets pVar +0x26C of each follower of a squad leader to the given value and marks them (+0x33E = 1).
+ * @param a0 the leader moby.
+ * @param a1 the value.
+ */
+void func_L40_003F0D10(char *leader, int value)
 {
-    char *s = *(char **)(a0 + 0x68);
+    char *pvar = *(char **)(leader + 0x68);
     int i;
-    for (i = 0; i < *(int *)(s + 0x2FC); i++) {
-        char *e = *(char **)(*(char **)(s + 0x310 + i * 4) + 0x68);
-        *(int *)(e + 0x26C) = a1;
-        *(char *)(e + 0x33E) = 1;
+    for (i = 0; i < *(int *)(pvar + 0x2FC); i++) {
+        char *follower_pvar = *(char **)(*(char **)(pvar + 0x310 + i * 4) + 0x68);
+        *(int *)(follower_pvar + 0x26C) = value;
+        *(char *)(follower_pvar + 0x33E) = 1;
     }
 }
 /* localdecomp:end func_L40_003F0D10 */
@@ -144,22 +162,26 @@ void func_L40_003F0D10(char *a0, int a1)
 extern s32 func_L39_0061BFB0(s32);
 extern void func_L40_003F0B90(Moby *, s32);
 
+/* squad_leader_release_followers: Releases all followers of a squad leader. Each follower leaves the squad table, forgets the player it followed (+0x304, +0x29C), gets flag +0x33D set,
+ * goes to state 1 and takes its current position as its destination.
+ * @param self the leader moby.
+ */
 void func_L40_003F0D58(Moby *self) {
-    Vars *v = self->pVar;
+    Vars *pvar = self->pVar;
     s32 i;
 
-    func_L39_0061BFB0(v->field_304);
-    for (i = 0; i < v->count; i++) {
-        Vars *w = v->items[i]->pVar;
-        func_L40_003F0B90(v->items[i], w->field_304);
-        ((u8 *)w)[829] = 1;
-        w->field_304 = 0;
-        w->field_29C = 0;
-        w->field_300 = 1;
-        ((u8 *)w)[828] = 0;
-        v->items[i]->field_20 = 1;
-        ((VarsB *)w)->pos = v->items[i]->pos;
-        ((VarsB *)w)->field_354 = 0;
+    func_L39_0061BFB0(pvar->field_304);
+    for (i = 0; i < pvar->count; i++) {
+        Vars *follower_pvar = pvar->items[i]->pVar;
+        func_L40_003F0B90(pvar->items[i], follower_pvar->field_304);
+        ((u8 *)follower_pvar)[829] = 1;
+        follower_pvar->field_304 = 0;
+        follower_pvar->field_29C = 0;
+        follower_pvar->field_300 = 1;
+        ((u8 *)follower_pvar)[828] = 0;
+        pvar->items[i]->field_20 = 1;
+        ((VarsB *)follower_pvar)->pos = pvar->items[i]->pos;
+        ((VarsB *)follower_pvar)->field_354 = 0;
     }
 }
 /* localdecomp:end func_L40_003F0D58 */

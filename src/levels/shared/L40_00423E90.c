@@ -54,17 +54,24 @@ extern void func_L40_003DA6A8(s32, u8 *);
 extern s32 func_L39_00648840(void *, s32);
 extern void func_L39_00648960(void *, s32);
 
-s32 func_L40_00423E90(u8 *a0, u8 *r) {
-    V_00423E90 *s = *(V_00423E90 **)(a0 + 0x68);
+/* pickup_give_to_player: Gives a pickup's content to a player. For a weapon pickup it adds the weapon's ammo (func_L39_00673540) and writes the new count in the scrambled field; for the health pickup it raises health to the maximum and shows a hint;
+ * it plays the pickup sound for the local console. Returns 0 when the player is dead or cannot take it.
+ * The static decoders read values the game keeps scrambled in the player struct (+0x19E4, +0x19E6, +0x2476, +0x2554).
+ * @param a0 the pickup moby.
+ * @param r the player.
+ * @return 1 when given.
+ */
+s32 func_L40_00423E90(u8 *pickup, u8 *player) {
+    V_00423E90 *pvar = *(V_00423E90 **)(pickup + 0x68);
     f32 f;
     f32 g;
     u32 x;
     s16 ok;
 
-    if (r != 0) {
+    if (player != 0) {
     f32 zero = 0.0f;
     {
-        u8 *q = r + 0x2476;
+        u8 *q = player + 0x2476;
         Buf_00423E90 buf;
         s32 n, k, m, i;
         u8 *d;
@@ -86,7 +93,7 @@ s32 func_L40_00423E90(u8 *a0, u8 *r) {
     ok = zero < f;
     if ((u8)ok) {
     {
-        u8 *q = r + 0x19E6;
+        u8 *q = player + 0x19E6;
         Buf_00423E90 buf;
         s32 n, k, m, i;
         u8 *d;
@@ -106,8 +113,8 @@ s32 func_L40_00423E90(u8 *a0, u8 *r) {
         }
     }
     if ((x ^ 20) != 0) {
-    if ((*(u32 *)r >> 28) == D_001A5CD0.w8) {
-        s32 h = func_L39_005F3488(1, 0, a0, 0x1ABA);
+    if ((*(u32 *)player >> 28) == D_001A5CD0.w8) {
+        s32 h = func_L39_005F3488(1, 0, pickup, 0x1ABA);
         {
             Buf_00423E90 fx;
             fx.q = 0;
@@ -115,15 +122,15 @@ s32 func_L40_00423E90(u8 *a0, u8 *r) {
             func_L39_005F3718(h, &fx);
         }
     }
-    if (func_L40_004224E0(a0)) {
-        Ent_00423E90 *e;
+    if (func_L40_004224E0(pickup)) {
+        Ent_00423E90 *weapon_row;
         s32 i;
-        func_L39_00673540(r + 0x1A40, s->w7C, 0);
-        i = s->w7C;
-        if (func_L39_00648AE0(r, i)) {
-            e = D_L40_003C2ED0 + D_L40_003C2ED0[i].b21;
+        func_L39_00673540(player + 0x1A40, pvar->w7C, 0);
+        i = pvar->w7C;
+        if (func_L39_00648AE0(player, i)) {
+            weapon_row = D_L40_003C2ED0 + D_L40_003C2ED0[i].b21;
         } else {
-            e = &D_L40_003C2ED0[i];
+            weapon_row = &D_L40_003C2ED0[i];
         }
         {
             u8 *q;
@@ -134,8 +141,8 @@ s32 func_L40_00423E90(u8 *a0, u8 *r) {
             s32 k, m, j, tt;
             u8 *dp;
 
-            q = (u8 *)(s->w7C + (u32)r); q += 0x1A52;
-            vv = e->h1E;
+            q = (u8 *)(pvar->w7C + (u32)player); q += 0x1A52;
+            vv = weapon_row->h1E;
             hk = q;
             if (*q == 0) {
                 *q = ++D_L40_003AA040[0];
@@ -155,25 +162,25 @@ s32 func_L40_00423E90(u8 *a0, u8 *r) {
                 D_L40_003AA040[((k + j) & 7) * 209 + m] = *dp++;
             }
         }
-        if (r[0x1A14] != 0) {
-            Ent_00423E90 *e2;
-            i = s->w7C;
-            if (func_L39_00648AE0(r, i)) {
-                e2 = D_L40_003C2ED0 + D_L40_003C2ED0[i].b21;
+        if (player[0x1A14] != 0) {
+            Ent_00423E90 *weapon_row2;
+            i = pvar->w7C;
+            if (func_L39_00648AE0(player, i)) {
+                weapon_row2 = D_L40_003C2ED0 + D_L40_003C2ED0[i].b21;
             } else {
-                e2 = &D_L40_003C2ED0[i];
+                weapon_row2 = &D_L40_003C2ED0[i];
             }
-            func_L01_00451F60(e2->h0, -1, r[0x24C9]);
+            func_L01_00451F60(weapon_row2->h0, -1, player[0x24C9]);
         }
-    } else if (func_L40_00422540(a0)) {
-        Ent_00423E90 *e;
+    } else if (func_L40_00422540(pickup)) {
+        Ent_00423E90 *weapon_row;
         s32 i;
-        func_L39_00673540(r + 0x1A40, s->w80, 0);
-        i = s->w80;
-        if (func_L39_00648AE0(r, i)) {
-            e = D_L40_003C2ED0 + D_L40_003C2ED0[i].b21;
+        func_L39_00673540(player + 0x1A40, pvar->w80, 0);
+        i = pvar->w80;
+        if (func_L39_00648AE0(player, i)) {
+            weapon_row = D_L40_003C2ED0 + D_L40_003C2ED0[i].b21;
         } else {
-            e = &D_L40_003C2ED0[i];
+            weapon_row = &D_L40_003C2ED0[i];
         }
         {
             u8 *q;
@@ -184,8 +191,8 @@ s32 func_L40_00423E90(u8 *a0, u8 *r) {
             s32 k, m, j, tt;
             u8 *dp;
 
-            q = (u8 *)(s->w80 + (u32)r); q += 0x1A52;
-            vv = e->h1E;
+            q = (u8 *)(pvar->w80 + (u32)player); q += 0x1A52;
+            vv = weapon_row->h1E;
             hk = q;
             if (*q == 0) {
                 *q = ++D_L40_003AA040[0];
@@ -205,23 +212,23 @@ s32 func_L40_00423E90(u8 *a0, u8 *r) {
                 D_L40_003AA040[((k + j) & 7) * 209 + m] = *dp++;
             }
         }
-        if (r[0x1A14] != 0) {
-            Ent_00423E90 *e2;
-            i = s->w80;
-            if (func_L39_00648AE0(r, i)) {
-                e2 = D_L40_003C2ED0 + D_L40_003C2ED0[i].b21;
+        if (player[0x1A14] != 0) {
+            Ent_00423E90 *weapon_row2;
+            i = pvar->w80;
+            if (func_L39_00648AE0(player, i)) {
+                weapon_row2 = D_L40_003C2ED0 + D_L40_003C2ED0[i].b21;
             } else {
-                e2 = &D_L40_003C2ED0[i];
+                weapon_row2 = &D_L40_003C2ED0[i];
             }
-            func_L01_00451F60(e2->h0, -1, r[0x24C9]);
+            func_L01_00451F60(weapon_row2->h0, -1, player[0x24C9]);
         }
-    } else if (func_L40_00422550(a0)) {
-        if (s->w78 != 0) {
-            func_L40_003DA6A8(s->w78, r);
-            s->w78 = 0;
+    } else if (func_L40_00422550(pickup)) {
+        if (pvar->w78 != 0) {
+            func_L40_003DA6A8(pvar->w78, player);
+            pvar->w78 = 0;
         }
         {
-            u8 *q = r + 0x2554;
+            u8 *q = player + 0x2554;
             Buf_00423E90 buf;
             s32 n, k, m, i;
             u8 *d;
@@ -241,7 +248,7 @@ s32 func_L40_00423E90(u8 *a0, u8 *r) {
             }
         }
         {
-            u8 *q = r + 0x2476;
+            u8 *q = player + 0x2476;
             u8 *hk = q;
             Buf_00423E90 buf;
             u32 key;
@@ -265,16 +272,16 @@ s32 func_L40_00423E90(u8 *a0, u8 *r) {
                 D_L40_003BFE20[m + ((k + i) & 7) * 255] = *d++;
             }
         }
-        if (r[0x1A14] != 0) {
-            *(s32 *)(r + 0x2514) = 300;
-            if (func_L39_00648840(r, 15) == 0) {
-                func_L39_00648960(r, 15);
+        if (player[0x1A14] != 0) {
+            *(s32 *)(player + 0x2514) = 300;
+            if (func_L39_00648840(player, 15) == 0) {
+                func_L39_00648960(player, 15);
             } else {
-                func_L01_00451F60(0x1250, -1, r[0x24C9]);
+                func_L01_00451F60(0x1250, -1, player[0x24C9]);
             }
         }
     } else {
-        func_L40_00422560(a0);
+        func_L40_00422560(pickup);
     }
     return 1;
     }
@@ -302,7 +309,12 @@ struct L40_00424540_obj {
     s16 type;
 };
 
-void func_L40_00424540(u8 *obj, s32 unused, u8 *src) {
+/* pickup_collect_effects: Effects of a pickup being broken or taken: a sound, expanding rings and, depending on how many were used recently (counters D_L40_00247714 and D_L40_00248380), debris pieces; then state 3 and hidden (+0x98 = 0).
+ * @param obj the pickup moby.
+ * @param unused not used.
+ * @param src the hitting moby, or 0.
+ */
+void func_L40_00424540(u8 *moby, s32 unused, u8 *source) {
     extern s32 func_L39_005F33E0(s32, s32, void *);
     extern u8 *func_L01_004653B8(void *, s32, s32, f32, f32, f32, f32, f32);
     extern f32 func_L01_00448248(s32 *, s32, s32);
@@ -312,13 +324,13 @@ void func_L40_00424540(u8 *obj, s32 unused, u8 *src) {
     vu0_v4 dir;
     vu0_v4 zero;
     s32 i;
-    s32 c;
-    s32 mask;
+    s32 amount;
+    s32 debris_mask;
     s32 d;
     s32 r;
 
     if (abs_asm(D_L40_0024112C - D_L40_00249848) >= 2) {
-        r = func_L39_005F33E0(0, 0, obj);
+        r = func_L39_005F33E0(0, 0, moby);
         *(vu0_q *)&dir = 0;
         dir.z = 0.5f;
         func_L39_005F3718(r, &dir);
@@ -327,14 +339,14 @@ void func_L40_00424540(u8 *obj, s32 unused, u8 *src) {
     if (abs_asm(D_L40_0024112C - D_L40_0024984C) >= 2) {
         D_L40_0024984C = D_L40_0024112C;
     }
-    *(vu0_q *)&pos = *(vu0_q *)(obj + 0x10);
+    *(vu0_q *)&pos = *(vu0_q *)(moby + 0x10);
     pos.z = pos.z + 0.3f;
     func_L01_004653B8(&pos, 1, 0x40808080, 0.3f, 1.01f, 1.075f, 0.05f, 50000.0f);
     for (i = 0; i < 5; i++) {
         func_L01_004653B8(&pos, 1, 0x40808080, 0.3f, 1.01f, 1.07f, 0.05f, 50000.0f);
     }
-    if (src != 0) {
-        *(vu0_q *)&dir = *(vu0_q *)(src + 0x10);
+    if (source != 0) {
+        *(vu0_q *)&dir = *(vu0_q *)(source + 0x10);
     } else {
         qzero(&dir);
         dir.z = 1.0f;
@@ -348,21 +360,21 @@ void func_L40_00424540(u8 *obj, s32 unused, u8 *src) {
         D_L40_00247710 = D_L40_0024112C;
     }
     if (D_L40_00248380 >= 0xFB && D_L40_00247714 < 5) {
-        c = 4;
+        amount = 4;
     } else if (D_L40_00248380 >= 0xC9 && D_L40_00247714 < 10) {
-        c = 3;
+        amount = 3;
     } else if (D_L40_00248380 >= 0x97 && D_L40_00247714 < 15) {
-        c = 2;
+        amount = 2;
     } else {
-        c = 0;
+        amount = 0;
         if (D_L40_00248380 >= 0x65) {
-            c = D_L40_00247714 < 20;
+            amount = D_L40_00247714 < 20;
         }
     }
-    if (c != 0) {
-        mask = 0;
-        D_L40_00247714 = D_L40_00247714 + c;
-        switch (((struct L40_00424540_obj *)obj)->type) {
+    if (amount != 0) {
+        debris_mask = 0;
+        D_L40_00247714 = D_L40_00247714 + amount;
+        switch (((struct L40_00424540_obj *)moby)->type) {
         case 0x1FF:
         case 0x1ABA:
         case 0x1ABB:
@@ -377,35 +389,35 @@ void func_L40_00424540(u8 *obj, s32 unused, u8 *src) {
         case 0x1B0A:
         case 0x1B0B:
         case 0x1B4B:
-            switch (c) {
+            switch (amount) {
             case 1:
-                mask = 1;
+                debris_mask = 1;
                 break;
             case 2:
-                mask = 5;
+                debris_mask = 5;
                 break;
             case 3:
             default:
-                mask = 0x25;
+                debris_mask = 0x25;
                 break;
             }
             break;
         case 0x1F5:
         case 0x200:
-            mask = (1 << (c - 1)) - 1;
-            if (!(mask < 0x10)) {
-                mask = 0xF;
+            debris_mask = (1 << (amount - 1)) - 1;
+            if (!(debris_mask < 0x10)) {
+                debris_mask = 0xF;
             }
             break;
         }
-        if (mask != 0) {
+        if (debris_mask != 0) {
             qzero(&zero);
-            func_L01_00451FE0(obj, mask, (u8 *)&zero, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+            func_L01_00451FE0(moby, debris_mask, (u8 *)&zero, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
         }
     }
-    *(u16 *)(obj + 0x34) = *(u16 *)(obj + 0x34) | 1;
-    func_L01_004450F0(obj, 3, -1);
-    *(s32 *)(obj + 0x98) = 0;
-    obj[0xBC] = 0xC;
+    *(u16 *)(moby + 0x34) = *(u16 *)(moby + 0x34) | 1;
+    func_L01_004450F0(moby, 3, -1);
+    *(s32 *)(moby + 0x98) = 0;
+    moby[0xBC] = 0xC;
 }
 /* localdecomp:end func_L40_00424540 */

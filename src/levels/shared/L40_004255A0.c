@@ -73,9 +73,13 @@ extern f32 func_L40_00424E00(s32 a0, void *a1);
 extern s32 func_L40_00425078(s32 a0);
 extern void func_L40_00424FD0(s32 id, s32 value);
 
-s32 func_L40_004255A0(u8 *m, s32 msg) {
-    V_004255A0 *v = *(V_004255A0 **)(m + 0x68);
-    S220_004255A0 *s = &v->s220;
+/* gatling_turret_think: the gatling turret's think (it does nothing when skip is set). In state 0, every few frames, it re-checks its target (gatling_recheck_target) or chooses one (gatling_choose_target) and sends gatling_event_send_set_target when it changed;
+ * it then takes the damage queued on it (hit mask 0x10000), reduced by the team's node share (D_L40_00357260 +0x1F8), credits the attacking player, and when the health reaches 0 explodes and sends gatling_event_send_destroyed.
+ * @param turret the turret moby
+ * @return 0 */
+s32 func_L40_004255A0(u8 *turret, s32 skip) {
+    V_004255A0 *vars = *(V_004255A0 **)(turret + 0x68);
+    S220_004255A0 *net_vars = &vars->s220;
     s32 p;
     s32 r;
     s32 t;
@@ -83,90 +87,90 @@ s32 func_L40_004255A0(u8 *m, s32 msg) {
     f32 extra;
     f32 d;
     f32 c;
-    O_004255A0 *o;
-    O_004255A0 *q;
+    O_004255A0 *attacker_guber;
+    O_004255A0 *attacker_player;
     u8 buf[8];
     Vec4 pos;
     u8 ok;
     u8 *pp;
 
-    if (msg != 0) {
+    if (skip != 0) {
         return 0;
     }
-    switch (s->state) {
+    switch (net_vars->state) {
     case 0:
         t = D_L40_0024112C[0];
-        if (v->f234 < t && (t & 7) == (((s32)m >> 8) & 7)) {
-            v->f234 = D_L40_0024112C[0] + 30 + func_L39_005B4398(15);
-            if (func_L40_00425050((s32)m) == 0) {
-                if (v->s220.target != 0xFFFFFFFF) {
-                    r = func_L40_00426F68(m);
-                    if (r != v->s220.target) {
-                        func_L40_00424F88((s32)m, r);
+        if (vars->f234 < t && (t & 7) == (((s32)turret >> 8) & 7)) {
+            vars->f234 = D_L40_0024112C[0] + 30 + func_L39_005B4398(15);
+            if (func_L40_00425050((s32)turret) == 0) {
+                if (vars->s220.target != 0xFFFFFFFF) {
+                    r = func_L40_00426F68(turret);
+                    if (r != vars->s220.target) {
+                        func_L40_00424F88((s32)turret, r);
                     }
                 } else {
-                    r = func_L40_00426CC0(m, 0);
-                    if (r != v->s220.target) {
-                        func_L40_00424F88((s32)m, r);
+                    r = func_L40_00426CC0(turret, 0);
+                    if (r != vars->s220.target) {
+                        func_L40_00424F88((s32)turret, r);
                     }
                 }
             }
         }
-        p = func_L01_00447490(m, 0x10000, 0);
-        h = func_L01_004474E8(m, p);
-        h = h - h * (D_L40_00357260.f1F8[v->f27C] * 0.5f);
+        p = func_L01_00447490(turret, 0x10000, 0);
+        h = func_L01_004474E8(turret, p);
+        h = h - h * (D_L40_00357260.f1F8[vars->f27C] * 0.5f);
         if (p != 0 && *(void **)(p + 0x20) != 0 && D_001D5F30_sda[0x18E] == 0) {
-            q = 0;
-            o = func_L39_0061CEA0(*(void **)(p + 0x20));
-            ok = v->f230 != 0 && v->f2A0 == 0;
+            attacker_player = 0;
+            attacker_guber = func_L39_0061CEA0(*(void **)(p + 0x20));
+            ok = vars->f230 != 0 && vars->f2A0 == 0;
             if (ok) {
-                if (o != 0) {
-                    ok = o->vt->f1C(o, v->f27C) ^ 1;
+                if (attacker_guber != 0) {
+                    ok = attacker_guber->vt->f1C(attacker_guber, vars->f27C) ^ 1;
                 }
             }
             if (ok) {
-                if (o != 0 && (o->type & 0xF) == 0) {
-                    q = o;
+                if (attacker_guber != 0 && (attacker_guber->type & 0xF) == 0) {
+                    attacker_player = attacker_guber;
                 }
                 func_0038CB78(buf, 0, 8);
-                extra = func_L40_00424E00((s32)m, buf);
-                func_003C4A40(m, v->f70);
-                if (q != 0) {
-                    buf[q->f2544] += (s32)h;
+                extra = func_L40_00424E00((s32)turret, buf);
+                func_003C4A40(turret, vars->f70);
+                if (attacker_player != 0) {
+                    buf[attacker_player->f2544] += (s32)h;
                 }
                 h = h + extra;
-                d = v->f30 - h;
+                d = vars->f30 - h;
                 if (d > 0.0f) {
                     c = d;
                 } else {
                     c = 0.0f;
                 }
                 if (c == 0.0f) {
-                    func_L01_004450F0((S_424328 *)m, 5, -1);
-                    pp = m + 0x10;
-                    v->s220.state = 1;
-                    pos.q = *(u128_t *)(m + 0x10);
+                    func_L01_004450F0((S_424328 *)turret, 5, -1);
+                    pp = turret + 0x10;
+                    vars->s220.state = 1;
+                    pos.q = *(u128_t *)(turret + 0x10);
                     pos.f[3] = 3.5f;
-                    if (func_L39_005BE900(&pos, 0, (f32)m[0x30]) != -1) {
-                        func_L39_005F33E0(1, 0, m);
+                    if (func_L39_005BE900(&pos, 0, (f32)turret[0x30]) != -1) {
+                        func_L39_005F33E0(1, 0, turret);
                         func_L01_003303B8(pp, 1, 25, 20, 20, 20, 45, 2, 2.0f, 0.0f, 0.0f, 2.0f,
                                           1, 1, 1, 0, 1, 1, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF,
                                           0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-                        func_L01_00452310(m, 0x1FF, D_L40_00242930, 1, 0x23, -1.0f, 3.0f, 7.0f, 6.0f, 12.0f,
+                        func_L01_00452310(turret, 0x1FF, D_L40_00242930, 1, 0x23, -1.0f, 3.0f, 7.0f, 6.0f, 12.0f,
                                           0xFF, -1.0f, -1.0f, 0xB4, 0);
                     }
-                    if (func_L40_00425078((s32)m) == 0) {
-                        func_L40_00424FD0((s32)m, (s32)buf);
+                    if (func_L40_00425078((s32)turret) == 0) {
+                        func_L40_00424FD0((s32)turret, (s32)buf);
                     }
                 } else {
-                    func_L40_00424E68(m, buf, h);
+                    func_L40_00424E68(turret, buf, h);
                 }
             }
         }
-        m[0xA8] = 0xFF;
+        turret[0xA8] = 0xFF;
         break;
     case 1:
-        func_L40_00424B10(D_L40_0024845C + (v->f238 << 8));
+        func_L40_00424B10(D_L40_0024845C + (vars->f238 << 8));
         break;
     }
     return 0;

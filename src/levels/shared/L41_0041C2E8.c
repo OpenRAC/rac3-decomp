@@ -11,12 +11,15 @@ extern void func_L41_0041C170(void *, s32);
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_0041C2E8;
 extern s32 func_L39_005BE900(void *, s32, f32);
 
-s32 func_L41_0041C2E8(V4_0041C2E8 *p) {
-    V4_0041C2E8 v = *p;
+/* point_in_view: Tells whether a point is inside the view (sphere_in_view_mp with w = 1).
+ * @param p the point.
+ */
+s32 func_L41_0041C2E8(V4_0041C2E8 *point) {
+    V4_0041C2E8 sphere = *point;
     s32 r;
 
-    v.w = 1.0f;
-    r = ((s32 (*)(void *, s32))func_L39_005BE900)(&v, 0);
+    sphere.w = 1.0f;
+    r = ((s32 (*)(void *, s32))func_L39_005BE900)(&sphere, 0);
     return ~r >> 31 != 0;
 }
 /* localdecomp:end func_L41_0041C2E8 */
@@ -24,36 +27,40 @@ s32 func_L41_0041C2E8(V4_0041C2E8 *p) {
 /* localdecomp:start func_L41_0041C328 */
 extern M_0041C328 *D_L41_0024865C;
 extern void func_L41_0041C170(void *, s32);
-void func_L41_0041C328(M_0041C328 *m, s32 a1) {
-    V_0041C328 *v = m->vars;
-    M_0041C328 *a;
-    M_0041C328 *b;
-    M_0041C328 *r;
+/* linked_pair_trigger_ready: Chooses between the two units this one is linked to (pVar +0x8 and +0xC): the one with the smaller positive timer (+0x4), or the only one set; sends it a timer message (unit_send_timer_message) and clears its timer.
+ * @param m the unit moby.
+ * @param a1 the delay passed on.
+ */
+void func_L41_0041C328(M_0041C328 *moby, s32 a1) {
+    V_0041C328 *pvar = moby->vars;
+    M_0041C328 *first;
+    M_0041C328 *second;
+    M_0041C328 *chosen;
 
-    a = v->f8 >= 0 ? &D_L41_0024865C[v->f8] : 0;
-    b = v->fC >= 0 ? &D_L41_0024865C[v->fC] : 0;
-    r = 0;
-    if (a == 0 || b == 0) {
-        if (a != 0) {
-            r = a;
-        } else if (b != 0) {
-            r = b;
+    first = pvar->f8 >= 0 ? &D_L41_0024865C[pvar->f8] : 0;
+    second = pvar->fC >= 0 ? &D_L41_0024865C[pvar->fC] : 0;
+    chosen = 0;
+    if (first == 0 || second == 0) {
+        if (first != 0) {
+            chosen = first;
+        } else if (second != 0) {
+            chosen = second;
         }
     } else {
-        V_0041C328 *av = a->vars;
-        V_0041C328 *bv = b->vars;
-        if (av->f4 > 0.0f && bv->f4 > 0.0f) {
-            r = av->f4 < bv->f4 ? a : b;
-        } else if (av->f4 > 0.0f) {
-            r = a;
-        } else if (bv->f4 > 0.0f) {
-            r = b;
+        V_0041C328 *first_pvar = first->vars;
+        V_0041C328 *second_pvar = second->vars;
+        if (first_pvar->f4 > 0.0f && second_pvar->f4 > 0.0f) {
+            chosen = first_pvar->f4 < second_pvar->f4 ? first : second;
+        } else if (first_pvar->f4 > 0.0f) {
+            chosen = first;
+        } else if (second_pvar->f4 > 0.0f) {
+            chosen = second;
         }
     }
-    if (r != 0) {
-        V_0041C328 *rv = r->vars;
-        func_L41_0041C170(r, a1);
-        rv->f4 = 0;
+    if (chosen != 0) {
+        V_0041C328 *chosen_pvar = chosen->vars;
+        func_L41_0041C170(chosen, a1);
+        chosen_pvar->f4 = 0;
     }
 }
 /* localdecomp:end func_L41_0041C328 */

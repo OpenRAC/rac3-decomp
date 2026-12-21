@@ -3,6 +3,7 @@
 /* localdecomp:start func_L40_003EDAB8 */
 extern u8 *D_L40_00249450[];
 
+/* players_scan_unused: an empty loop over the eight players (D_L40_00249450) and the entries of their +0x68 block; compiled code with no effect. */
 void func_L40_003EDAB8(void) {
     s32 i;
     s32 j;

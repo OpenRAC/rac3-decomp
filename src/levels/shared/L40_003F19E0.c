@@ -36,8 +36,11 @@ extern u8 *func_L39_0066B870(s32 a0);
 extern u8 *func_L39_0066B8A8(u8 *a0, s32 *a1);
 
 /* localdecomp:start func_L40_003F19E0 */
-void func_L40_003F19E0(Vec4_003F1538 *a) {
-    Vec4_003F1538 v = *a;
+/* vec4_copy_discard: Empty hook: copies the vector into a local and returns. Callers pass the new destination of a squad bot, probably for a debug or marker call the shipped game compiled away.
+ * @param a the vector.
+ */
+void func_L40_003F19E0(Vec4_003F1538 *pos) {
+    Vec4_003F1538 copy = *pos;
 }
 /* localdecomp:end func_L40_003F19E0 */
 
@@ -46,29 +49,32 @@ extern u8 *func_L39_0066B870(s32 a0);
 extern u8 *func_L39_0066B8A8(u8 *a0, s32 *a1);
 extern void func_L39_00557EF0(Moby *, s32);
 
-void func_L40_003F19F8(Moby *self) {
-    u8 *v = self->pVar;
-    u8 *it;
-    u8 *n;
-    Moby *e;
+/* squad_promote_next_leader: Called when a squad leader ends: the first other member of the group that is not dead or hidden (states 0xFE, 0xFD) becomes the leader.
+ * @param self the old leader moby.
+ */
+void func_L40_003F19F8(Moby *old_leader) {
+    u8 *pvar = old_leader->pVar;
+    u8 *group_iter;
+    u8 *entry;
+    Moby *member;
     s32 i;
 
-    if (*(s32 *)(v + 0x2AC) == 0xFF) {
+    if (*(s32 *)(pvar + 0x2AC) == 0xFF) {
         return;
     }
-    it = func_L39_0066B870(*(s32 *)(v + 0x2AC));
-    for (i = 0; (n = func_L39_0066B8A8(it, &i)) != 0 && (e = *(Moby **)(n + 0x1C)) != 0; i++) {
-        if (e == self || e == 0) {
+    group_iter = func_L39_0066B870(*(s32 *)(pvar + 0x2AC));
+    for (i = 0; (entry = func_L39_0066B8A8(group_iter, &i)) != 0 && (member = *(Moby **)(entry + 0x1C)) != 0; i++) {
+        if (member == old_leader || member == 0) {
             continue;
         }
-        if (e->field_20 == 0xFE) {
+        if (member->field_20 == 0xFE) {
             continue;
         }
-        if (e->field_20 == 0xFD) {
+        if (member->field_20 == 0xFD) {
             continue;
         }
-        *(s32 *)((u8 *)e->pVar + 0x264) = 0x539;
-        func_L39_00557EF0(e, 1);
+        *(s32 *)((u8 *)member->pVar + 0x264) = 0x539;
+        func_L39_00557EF0(member, 1);
         return;
     }
 }
@@ -138,44 +144,55 @@ extern s32 func_L40_0053F018(void *);
 extern void func_L01_004450F0(void *, s32, s32);
 extern void func_L01_00455E18(void *, void *, void *);
 
-s32 func_L40_003F1AD0(O_3F1AD0 *a, B_3F1AD0 *b, void *c, s32 unused, s32 d) {
-    S_3F1AD0 *s;
-    P_3F1AD0 *p;
+/* unit_take_damage_common: Shared hit handling for a network unit, called each frame by squad_bot_pre_update.
+ * It runs the colour pulse, counts frames at 0 health (past 200 the destroy message goes out), takes the queued hit (damage_queue_get, mask 0x10000, or 1 when flag is set),
+ * drops hits from the unit's own team (the owner check at +0x2C0 and the class interface's slot 0x1C), flashes the unit, applies the damage and its health loss,
+ * switches to the death state of the class data (b) or to state 0x16 for a heavy hit, and records the attacker's moby index (b +0x70).
+ * @param a the unit moby.
+ * @param b the class data (state to die in, health factors).
+ * @param c the unit's guber UID.
+ * @param unused not used.
+ * @param d 1 to read the smaller damage mask.
+ * @return always 0.
+ */
+s32 func_L40_003F1AD0(O_3F1AD0 *unit, B_3F1AD0 *cls, void *uid, s32 unused, s32 flag) {
+    S_3F1AD0 *pvar;
+    P_3F1AD0 *health;
     u8 *w20;
-    T_3F1AD0 *t;
+    T_3F1AD0 *hit;
     u8 *obj;
-    f32 dist;
+    f32 damage;
     f32 f2;
     Res_3F1AD0 *r;
 
-    s = a->p68;
-    p = s->p0;
-    w20 = s->w20;
-    func_L01_0044ABD0(a);
-    if (s->f30 <= 0.0f) {
-        s->w2BC = s->w2BC + 1;
+    pvar = unit->p68;
+    health = pvar->p0;
+    w20 = pvar->w20;
+    func_L01_0044ABD0(unit);
+    if (pvar->f30 <= 0.0f) {
+        pvar->w2BC = pvar->w2BC + 1;
     }
-    if (s->w2BC >= 0xC9 && a->b20 != 0x1C) {
-        func_L39_0066C470(c);
+    if (pvar->w2BC >= 0xC9 && unit->b20 != 0x1C) {
+        func_L39_0066C470(uid);
     }
-    if (d != 0) {
-        t = func_L01_00447490(a, 1, 0);
+    if (flag != 0) {
+        hit = func_L01_00447490(unit, 1, 0);
     } else {
-        t = func_L01_00447490(a, 0x10000, 0);
+        hit = func_L01_00447490(unit, 0x10000, 0);
     }
-    if (func_0038CB00((u8 *)p + 6) == 0) {
-        t = 0;
+    if (func_0038CB00((u8 *)health + 6) == 0) {
+        hit = 0;
     }
-    if (t != 0) {
-        obj = t->w20;
+    if (hit != 0) {
+        obj = hit->w20;
         if (obj != 0 && *(s16 *)(obj + 0xAA) == 0x1849 && *(u8 **)(obj + 0x68) != 0) {
-            if (*(s32 *)(*(u8 **)(obj + 0x68) + 0x2C) == s->w2C0) {
-                t = 0;
+            if (*(s32 *)(*(u8 **)(obj + 0x68) + 0x2C) == pvar->w2C0) {
+                hit = 0;
             }
         }
     }
-    if (t != 0) {
-        obj = t->w20;
+    if (hit != 0) {
+        obj = hit->w20;
         if (obj != 0) {
             u8 *q = obj;
             while (*(u8 **)(q + 0xB8) != 0) {
@@ -183,56 +200,56 @@ s32 func_L40_003F1AD0(O_3F1AD0 *a, B_3F1AD0 *b, void *c, s32 unused, s32 d) {
             }
             r = func_L39_005C1018(q)->fn4(q);
             if (r != 0) {
-                if (r->p14->fn1C(r, s->w2C0) != 0) {
-                    t = 0;
-                    *(u8 *)((u8 *)a + 0xA8) = 0xFF;
+                if (r->p14->fn1C(r, pvar->w2C0) != 0) {
+                    hit = 0;
+                    *(u8 *)((u8 *)unit + 0xA8) = 0xFF;
                 }
             }
         }
-        if (t != 0) {
-            s->b167 = 0xC8;
-            func_003C4A40(a, s->b160);
-            f2 = t->f2C;
-            if (b->fA8 != 0.0f) {
-                if (t->w20 == 0 || a->hAA != *(s16 *)(t->w20 + 0xAA)) {
+        if (hit != 0) {
+            pvar->b167 = 0xC8;
+            func_003C4A40(unit, pvar->b160);
+            f2 = hit->f2C;
+            if (cls->fA8 != 0.0f) {
+                if (hit->w20 == 0 || unit->hAA != *(s16 *)(hit->w20 + 0xAA)) {
                     goto after;
                 }
-                t->f2C = f2 * b->fA8;
+                hit->f2C = f2 * cls->fA8;
             }
         }
     }
 after:
-    dist = func_L01_004474E8(a, t);
-    *(u8 *)((u8 *)a + 0xA8) = 0xFF;
-    p->f0 = p->f0 - dist;
-    if (s->f30 <= 0.0f) {
-        if (func_L40_0053F018(a) != 0 && a->b20 != b->b10) {
-            func_L01_004450F0(a, b->b10, b->b48);
+    damage = func_L01_004474E8(unit, hit);
+    *(u8 *)((u8 *)unit + 0xA8) = 0xFF;
+    health->f0 = health->f0 - damage;
+    if (pvar->f30 <= 0.0f) {
+        if (func_L40_0053F018(unit) != 0 && unit->b20 != cls->b10) {
+            func_L01_004450F0(unit, cls->b10, cls->b48);
             goto tail;
         }
     }
-    if (t != 0) {
-        if (s->f30 * 0.01f < dist && a->b20 != 0x16) {
-            func_L01_004450F0(a, 0x16, -1);
+    if (hit != 0) {
+        if (pvar->f30 * 0.01f < damage && unit->b20 != 0x16) {
+            func_L01_004450F0(unit, 0x16, -1);
         }
     }
 tail:
     if (w20 != 0) {
-        func_L01_00455E18(a, (void *)w20, p);
+        func_L01_00455E18(unit, (void *)w20, health);
     }
-    if (dist != 0.0f) {
-        b->h70 = -1;
-        if (t != 0 && t->w20 != 0) {
-            b->h70 = (t->w20 - D_L40_0024845C) >> 8;
+    if (damage != 0.0f) {
+        cls->h70 = -1;
+        if (hit != 0 && hit->w20 != 0) {
+            cls->h70 = (hit->w20 - D_L40_0024845C) >> 8;
         }
         {
             s32 x;
-            if ((f32)p->h4 * b->f58 <= 0.0f) {
+            if ((f32)health->h4 * cls->f58 <= 0.0f) {
                 x = 0x5A;
             } else {
                 x = 0x12C;
             }
-            if (b->b77 || (x * 5 + 2) / 6 < abs_asm(D_L40_0024112C - b->w44)) return 0;
+            if (cls->b77 || (x * 5 + 2) / 6 < abs_asm(D_L40_0024112C - cls->w44)) return 0;
         }
     }
     return 0;

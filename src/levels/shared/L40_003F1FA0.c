@@ -54,53 +54,60 @@ extern f32 func_0038CED8(void *);
 extern void func_0038CFB8(void *, void *, f32);
 extern s32 func_0038CAD0(void *);
 
-void func_L40_003F1FA0(Moby *self, S_003F1FA0 *m, Vec4 *dst) {
-    Vec4 old;
+/* walker_move_and_collide: Moves a walking unit by its velocity and slides it along level collision.
+ * It runs up to 8 passes of the two collision tests, then clamps the corrected move to the speed budget (m +0xB0), lifts the unit to the start height when it is under the ground limit
+ * and counts the frames the unit was blocked (m +0x80).
+ * @param self the unit moby.
+ * @param m its walker variables.
+ * @param dst the position it started the frame at.
+ */
+void func_L40_003F1FA0(Moby *unit, S_003F1FA0 *walker, Vec4 *start) {
+    Vec4 before;
     s32 any;
     s32 i;
     s32 r;
     f32 len;
 
-    if ((m->x38 & 0x404) == 4) {
-        m->xA0.z = 0.0f;
+    if ((walker->x38 & 0x404) == 4) {
+        walker->xA0.z = 0.0f;
     }
-    vec_add_ab(&self->pos, &self->pos, &m->xA0);
+    vec_add_ab(&unit->pos, &unit->pos, &walker->xA0);
     any = 0;
-    old = self->pos;
-    m->x84 = 0;
-    qzero(&m->x60);
+    before = unit->pos;
+    walker->x84 = 0;
+    qzero(&walker->x60);
     for (i = 0; i < 8; i++) {
-        r = func_L01_0045B968(self, m);
-        r |= func_L01_0045BAC0(self, m);
+        r = func_L01_0045B968(unit, walker);
+        r |= func_L01_0045BAC0(unit, walker);
         any |= r;
         if (r == 0) {
             break;
         }
     }
     if (any) {
-        vec_sub_ab(&m->xA0, &self->pos, dst);
-        len = func_0038CED8(&m->xA0);
-        if (m->xB0 < len) {
-            func_0038CFB8(&m->xA0, &m->xA0, m->xB0);
+        vec_sub_ab(&walker->xA0, &unit->pos, start);
+        len = func_0038CED8(&walker->xA0);
+        if (walker->xB0 < len) {
+            func_0038CFB8(&walker->xA0, &walker->xA0, walker->xB0);
         } else {
-            m->xB0 = len;
+            walker->xB0 = len;
         }
-        if (self->pos.z <= m->x90) {
-            if (self->pos.z < dst->z) {
-                self->pos.z = dst->z;
+        if (unit->pos.z <= walker->x90) {
+            if (unit->pos.z < start->z) {
+                unit->pos.z = start->z;
             }
-            if (m->xA0.z < 0.0f) {
-                m->xA0.z = 0.0f;
+            if (walker->xA0.z < 0.0f) {
+                walker->xA0.z = 0.0f;
             }
         }
-        if (m->xB0 < m->x28 * 0.5f) {
-            m->x80++;
+        if (walker->xB0 < walker->x28 * 0.5f) {
+            walker->x80++;
         } else {
-            func_0038CAD0(&m->x80);
+            func_0038CAD0(&walker->x80);
         }
     } else {
-        func_0038CAD0(&m->x80);
+        func_0038CAD0(&walker->x80);
     }
-    vec_sub_ab(&m->x70, &self->pos, &old);
+    vec_sub_ab(&walker->x70, &unit->pos, &before);
 }
 /* localdecomp:end func_L40_003F1FA0 */

@@ -20,22 +20,27 @@ extern s32 func_L40_00491588(void *, s32);
 extern s32 func_L40_00491620(void *, s32);
 extern s32 func_L40_004916B0(void *, s32);
 
-s32 func_L40_00490D80(void *a0, s32 a1) {
-    S_00490D80 *e = &D_L40_002996E0[a1];
+/* nav_region_contains_point: Tests whether a point is inside any shape of a navigation region: its boxes, cylinders and spheres (nav_box_contains, nav_cylinder_contains, nav_sphere_contains).
+ * @param a0 the point.
+ * @param a1 the region index in D_L40_002996E0.
+ * @return 1 when inside.
+ */
+s32 func_L40_00490D80(void *point, s32 region) {
+    S_00490D80 *rec = &D_L40_002996E0[region];
     s32 i;
 
-    for (i = 0; i < e->n0; i++) {
-        if (func_L40_00491588(a0, e->l0[i])) {
+    for (i = 0; i < rec->n0; i++) {
+        if (func_L40_00491588(point, rec->l0[i])) {
             return 1;
         }
     }
-    for (i = 0; i < e->n1; i++) {
-        if (func_L40_00491620(a0, e->l1[i])) {
+    for (i = 0; i < rec->n1; i++) {
+        if (func_L40_00491620(point, rec->l1[i])) {
             return 1;
         }
     }
-    for (i = 0; i < e->n2; i++) {
-        if (func_L40_004916B0(a0, e->l2[i])) {
+    for (i = 0; i < rec->n2; i++) {
+        if (func_L40_004916B0(point, rec->l2[i])) {
             return 1;
         }
     }

@@ -92,8 +92,12 @@ extern void func_0038CE20(void *, void *, f32);
 extern void func_003D3A24(s32, void *, void *, void *, s32);
 extern f32 func_0038CED8(void *);
 
-void func_L40_003F2E88(u8 *m) {
-    S_003F2E88 *s;
+/* water_plane_draw: draw callback of a large scrolling liquid plane (a flat water or lava surface around the arena): first a gradient strip of 6 quads in front of the camera
+ * (colours pVar +0x00/+0x04, offset +0x28), then two layers of a 4 x 4 tile grid (tile size +0x18, textures +0x1C + 100 and +101) whose UVs scroll with D_L40_00249770 and whose
+ * vertex colours fade from +0x0C to +0x10 with the distance from the camera. It builds the quads in the arrays D_L40_0038E9E0 to D_L40_0038F3E0 and sends them with fx_strip.
+ * @param moby the plane moby */
+void func_L40_003F2E88(u8 *moby) {
+    S_003F2E88 *vars;
     vu0_v4 t0;
     vu0_v4 t1;
     vu0_v4 a;
@@ -115,13 +119,13 @@ void func_L40_003F2E88(u8 *m) {
     f32 x;
     f32 y;
 
-    s = *(S_003F2E88 **)(m + 0x68);
+    vars = *(S_003F2E88 **)(moby + 0x68);
     save238 = D_L40_00259900.f238;
     save23C = D_L40_00259900.f23C;
     func_003A9440(0x42, 0x3200000044UL);
     func_003A9440(8, 0);
     func_003A9440(0x14, 0xFF9000000260UL);
-    if (s->w38 != 0) {
+    if (vars->w38 != 0) {
         func_003A9440(0x47, 0x5310B);
     } else {
         func_003A9440(0x47, 0x513F1);
@@ -159,7 +163,7 @@ void func_L40_003F2E88(u8 *m) {
     vec_add_ba(&v[0], &t0, &t1);
     func_0038CF68(&t1, &b, 87.0f);
     vec_add_ba(&v[2], &t0, &t1);
-    func_0038CF68(&t0, &a, s->f28);
+    func_0038CF68(&t0, &a, vars->f28);
     func_0038CF68(&t1, &b, -750.0f);
     vec_add_ba(&v[1], &t0, &t1);
     func_0038CF68(&t1, &b, 750.0f);
@@ -173,7 +177,7 @@ void func_L40_003F2E88(u8 *m) {
     for (i = 0; i < 12; i += 2) {
         f = i;
         f /= 10.0f;
-        col = func_0038DBD8(s->c0, s->c4, f);
+        col = func_0038DBD8(vars->c0, vars->c4, f);
         func_0038CE20(&t0, &d0, f);
         vec_add_ab(&t0, &t0, &v[0]);
         D_L40_0038ECE0[i] = col;
@@ -201,15 +205,15 @@ void func_L40_003F2E88(u8 *m) {
     func_003A9440(8, 0);
     func_003A9440(0x14, 0xFF9000000260UL);
     func_003A9440(0x47, 0x513F1);
-    c0 = s->cC;
-    c1 = s->c10;
+    c0 = vars->cC;
+    c1 = vars->c10;
     c0 = func_0038DBD8(0, c0, 1.0f);
     c1 = func_0038DBD8(0, c1, 1.0f);
     for (j = 0; j < 2; j++) {
-        func_003A9440(6, func_L39_00589890(s->tex1C + 100 + j));
-        for (y = s->f18 * -2.0f; y < s->f18 + s->f18; y += s->f18) {
+        func_003A9440(6, func_L39_00589890(vars->tex1C + 100 + j));
+        for (y = vars->f18 * -2.0f; y < vars->f18 + vars->f18; y += vars->f18) {
             n = 0;
-            for (x = s->f18 * -2.0f; x < s->f18 + s->f18; x += s->f18) {
+            for (x = vars->f18 * -2.0f; x < vars->f18 + vars->f18; x += vars->f18) {
                 f32 h = (f32)(j + 1);
                 f32 t;
                 f32 sc = D_001DB7B0_sda[j];
@@ -217,37 +221,37 @@ void func_L40_003F2E88(u8 *m) {
                 f32 ov = D_L40_00249770_003F2E88[j].y;
 
                 i = n;
-                D_L40_0038F3E0[i].u = x / (s->f18 + s->f18) * sc + ou;
-                D_L40_0038F3E0[i].v = y / (s->f18 + s->f18) * sc + ov;
+                D_L40_0038F3E0[i].u = x / (vars->f18 + vars->f18) * sc + ou;
+                D_L40_0038F3E0[i].v = y / (vars->f18 + vars->f18) * sc + ov;
                 D_L40_0038EDE0[i].x = x + D_L40_00249E00.pos.x + 1.0f;
                 D_L40_0038EDE0[i].y = y + D_L40_00249E00.pos.y + 1.0f;
                 t = h;
                 t *= 0.05f;
                 D_L40_0038EDE0[i].z = D_L40_00249780 + t;
                 i++;
-                D_L40_0038F3E0[i].u = x / (s->f18 + s->f18) * sc + ou;
-                D_L40_0038F3E0[i].v = (y + s->f18) / (s->f18 + s->f18) * sc + ov;
+                D_L40_0038F3E0[i].u = x / (vars->f18 + vars->f18) * sc + ou;
+                D_L40_0038F3E0[i].v = (y + vars->f18) / (vars->f18 + vars->f18) * sc + ov;
                 D_L40_0038EDE0[i].x = x + D_L40_00249E00.pos.x + 1.0f;
-                D_L40_0038EDE0[i].y = (y + s->f18) + D_L40_00249E00.pos.y + 1.0f;
+                D_L40_0038EDE0[i].y = (y + vars->f18) + D_L40_00249E00.pos.y + 1.0f;
                 D_L40_0038EDE0[i].z = D_L40_00249780 + t;
                 i++;
-                D_L40_0038F3E0[i].u = (x + s->f18) / (s->f18 + s->f18) * sc + ou;
-                D_L40_0038F3E0[i].v = y / (s->f18 + s->f18) * sc + ov;
-                D_L40_0038EDE0[i].x = (x + s->f18) + D_L40_00249E00.pos.x + 1.0f;
+                D_L40_0038F3E0[i].u = (x + vars->f18) / (vars->f18 + vars->f18) * sc + ou;
+                D_L40_0038F3E0[i].v = y / (vars->f18 + vars->f18) * sc + ov;
+                D_L40_0038EDE0[i].x = (x + vars->f18) + D_L40_00249E00.pos.x + 1.0f;
                 D_L40_0038EDE0[i].y = y + D_L40_00249E00.pos.y + 1.0f;
                 D_L40_0038EDE0[i].z = D_L40_00249780 + t;
                 i++;
-                D_L40_0038F3E0[i].u = (x + s->f18) / (s->f18 + s->f18) * sc + ou;
-                D_L40_0038F3E0[i].v = (y + s->f18) / (s->f18 + s->f18) * sc + ov;
-                D_L40_0038EDE0[i].x = (x + s->f18) + D_L40_00249E00.pos.x + 1.0f;
-                D_L40_0038EDE0[i].y = (y + s->f18) + D_L40_00249E00.pos.y + 1.0f;
+                D_L40_0038F3E0[i].u = (x + vars->f18) / (vars->f18 + vars->f18) * sc + ou;
+                D_L40_0038F3E0[i].v = (y + vars->f18) / (vars->f18 + vars->f18) * sc + ov;
+                D_L40_0038EDE0[i].x = (x + vars->f18) + D_L40_00249E00.pos.x + 1.0f;
+                D_L40_0038EDE0[i].y = (y + vars->f18) + D_L40_00249E00.pos.y + 1.0f;
                 D_L40_0038EDE0[i].z = D_L40_00249780 + t;
                 for (i = n; i < n + 4; i++) {
                     t0.x = D_L40_0038EDE0[i].x - D_L40_00249E00.pos.x;
                     t0.y = D_L40_0038EDE0[i].y - D_L40_00249E00.pos.y;
                     t0.z = D_L40_0038EDE0[i].z - D_L40_00249E00.pos.z;
                     t0.w = 1.0f;
-                    f = func_0038CED8(&t0) / (s->f18 + s->f18);
+                    f = func_0038CED8(&t0) / (vars->f18 + vars->f18);
                     if (f > 1.0f) {
                         f = 1.0f;
                     }
@@ -304,8 +308,12 @@ extern f32 func_0038D0B0(f32);
 extern void func_L01_004048D0(void *, void *);
 extern void func_L01_00404808(void *, void *);
 
-void func_L40_003F3828(u8 *m) {
-    S_003F3828 *s;
+/* water_plane_update: update of the liquid plane: on the first frame sets it up; later it moves the two scroll offsets (D_L40_00249770) with the camera's movement and a constant drift,
+ * bobs the plane height D_L40_00249780 with a sine of the frame counter, and queues water_plane_draw as a draw callback (the third list when pVar +0x38 is set).
+ * Only runs for the plane whose id (pVar +0x30) is the current one, D_L40_00264E00.
+ * @param moby the plane moby */
+void func_L40_003F3828(u8 *moby) {
+    S_003F3828 *vars;
     vu0_v4 d;
     vu0_v4 v;
     f32 *a;
@@ -313,32 +321,32 @@ void func_L40_003F3828(u8 *m) {
     s32 i;
     f32 t;
 
-    s = *(S_003F3828 **)(m + 0x68);
-    if (D_L40_00264E00 != s->w30) {
+    vars = *(S_003F3828 **)(moby + 0x68);
+    if (D_L40_00264E00 != vars->w30) {
         return;
     }
-    if (m[0x20] == 0) {
-        m[0x20] = 1;
-        m[0x30] = 0xFF;
+    if (moby[0x20] == 0) {
+        moby[0x20] = 1;
+        moby[0x30] = 0xFF;
         for (i = 0; i < 2; i++) {
             D_L40_00249770[i].x = 0.0f;
             D_L40_00249770[i].y = 0.0f;
         }
         D_001DE050_sda = D_L40_00249F40;
-        D_001DE074_sda = s->f14;
+        D_001DE074_sda = vars->f14;
         return;
     }
-    t = s->f14;
+    t = vars->f14;
     vec_sub_ab(&d, &D_L40_00249F40, &D_001DE050_sda);
     D_001DE050_sda = D_L40_00249F40;
     D_001DE074_sda = t;
-    if (!(s->f20 < D_L40_00249F40.z)) {
+    if (!(vars->f20 < D_L40_00249F40.z)) {
         return;
     }
     b = &D_L40_00249770[0].y;
     a = &D_L40_00249770[0].x;
     for (i = 0; i < 2; i++) {
-        func_0038CE20(&v, &d, (D_001DB7B0_sda[i] + D_001DB7B0_sda[i]) / (s->f18 * 5.0f));
+        func_0038CE20(&v, &d, (D_001DB7B0_sda[i] + D_001DB7B0_sda[i]) / (vars->f18 * 5.0f));
         if (v.x > 1.0f || v.x < 1.0f) {
             v.x = v.x - (f32)(s32)v.x;
         }
@@ -362,7 +370,7 @@ void func_L40_003F3828(u8 *m) {
     }
     t = func_0038D0B0((f32)(D_L40_0024112C % 360) * 0.017444445f - 3.14f);
     D_L40_00243264 = &D_L40_00249780;
-    D_L40_00249780 = D_L40_00249784 + t * s->f34;
+    D_L40_00249780 = D_L40_00249784 + t * vars->f34;
     for (i = 0; i < 2; i++) {
         D_L40_00249770[i].x += D_001DB7C0_sda[i].x * D_L40_0024119C;
         if (D_L40_00249770[i].x > 1.0f) {
@@ -379,10 +387,10 @@ void func_L40_003F3828(u8 *m) {
             D_L40_00249770[i].y += 1.0f;
         }
     }
-    if (s->w38 != 0) {
-        func_L01_004048D0(func_L40_003F2E88, m);
+    if (vars->w38 != 0) {
+        func_L01_004048D0(func_L40_003F2E88, moby);
     } else {
-        func_L01_00404808(func_L40_003F2E88, m);
+        func_L01_00404808(func_L40_003F2E88, moby);
     }
 }
 /* localdecomp:end func_L40_003F3828 */
@@ -405,43 +413,46 @@ extern s32 func_L01_0044E1B8(void *, f32);
 extern s32 func_L40_0053E1A8(void *, s32, s32, s32, f32, f32, f32);
 extern u8 *func_L40_0053E760(s32, void *, s32, s32);
 
-void func_L40_003F3C60(u8 *m) {
-    u8 *v = *(u8 **)(m + 0x68);
-    s32 uid = **(s32 **)(m + 0x90);
-    s32 st;
+/* shock_droid_net_think: the Shock Droid's network think: mode 1 picks a wander spot every 0xA8 frames (a random point within 3 of home, sent as kind 0) and looks for a target (target_find, range 28; kind 1 and mode 4);
+ * mode 4 keeps it, re-searching when the target is gone, and sends kind 2 (give up) when the target is out of range (35) or after its shot animation; mode 10 is a cooldown of 0xA8 frames.
+ * @param moby the droid */
+void func_L40_003F3C60(u8 *moby) {
+    u8 *vars = *(u8 **)(moby + 0x68);
+    s32 uid = **(s32 **)(moby + 0x90);
+    s32 mode;
     u8 *p;
     u8 *q;
-    s32 tg;
+    s32 target;
     vu0_v4 buf;
 
-    if (*(s32 *)(v + 0x2A4) == 0) {
-        *(s32 *)(v + 0x2A4) = 1;
+    if (*(s32 *)(vars + 0x2A4) == 0) {
+        *(s32 *)(vars + 0x2A4) = 1;
     }
-    st = *(s32 *)(v + 0x2A4);
-    switch (st) {
+    mode = *(s32 *)(vars + 0x2A4);
+    switch (mode) {
     case 1: {
-        if (++*(s32 *)(v + 0x2A8) >= 0xA8) {
+        if (++*(s32 *)(vars + 0x2A8) >= 0xA8) {
             f32 zero = 0.0f;
             f32 ang;
             f32 r;
-            *(s32 *)(v + 0x2A8) = 0;
+            *(s32 *)(vars + 0x2A8) = 0;
             ang = func_L39_005B44C8();
             r = func_L39_005B4410(zero, 3.0f);
             buf.x = func_0038D098(ang) * r;
             buf.y = func_0038D0B0(ang) * r;
             buf.z = zero;
-            vec_add_ab(v + 0x220, v + 0x1F0, &buf);
+            vec_add_ab(vars + 0x220, vars + 0x1F0, &buf);
             p = func_L39_0066C2B8();
             if (p == 0) {
                 return;
             }
             q = p + func_L39_0066C280(1, uid, D_001A5DF8[0] + 0x1F4, 0, p);
-            *(B_003F3C60 *)q = *(B_003F3C60 *)(v + 0x220);
+            *(B_003F3C60 *)q = *(B_003F3C60 *)(vars + 0x220);
             q += 0x10;
             *(s32 *)p = q - p;
         }
-        *(s32 *)(v + 0x2C0) = func_L40_0053E1A8(m, D_L40_0035746C->tbl[*(s32 *)(v + 0x2AC)], 0, 0, 28.0f, -1.0f, 3.0f);
-        if (*(s32 *)(v + 0x2C0) == -1) {
+        *(s32 *)(vars + 0x2C0) = func_L40_0053E1A8(moby, D_L40_0035746C->tbl[*(s32 *)(vars + 0x2AC)], 0, 0, 28.0f, -1.0f, 3.0f);
+        if (*(s32 *)(vars + 0x2C0) == -1) {
             return;
         }
         p = func_L39_0066C2B8();
@@ -449,62 +460,62 @@ void func_L40_003F3C60(u8 *m) {
             return;
         }
         q = p + func_L39_0066C280(1, uid, D_001A5DF8[0] + 0x1F4, 1, p);
-        *(s32 *)q = *(s32 *)(v + 0x2C0);
+        *(s32 *)q = *(s32 *)(vars + 0x2C0);
         q += 4;
         *(s32 *)p = q - p;
-        *(s32 *)(v + 0x2A4) = 4;
+        *(s32 *)(vars + 0x2A4) = 4;
         break;
     }
     case 4:
-        if (func_L40_0053E760(*(s32 *)(v + 0x2C0), &buf, -1, 0) == 0 &&
-            (D_L40_0024112C & 0x3F) == (((s32)m >> 8) & 0x3F)) {
-            tg = func_L40_0053E1A8(m, D_L40_0035746C->tbl[*(s32 *)(v + 0x2AC)], 0, 0, 28.0f, -1.0f, 3.0f);
-            *(s32 *)(v + 0x2C0) = tg;
-            if (tg != -1) {
+        if (func_L40_0053E760(*(s32 *)(vars + 0x2C0), &buf, -1, 0) == 0 &&
+            (D_L40_0024112C & 0x3F) == (((s32)moby >> 8) & 0x3F)) {
+            target = func_L40_0053E1A8(moby, D_L40_0035746C->tbl[*(s32 *)(vars + 0x2AC)], 0, 0, 28.0f, -1.0f, 3.0f);
+            *(s32 *)(vars + 0x2C0) = target;
+            if (target != -1) {
                 p = func_L39_0066C2B8();
                 if (p == 0) {
                     return;
                 }
                 q = p + func_L39_0066C280(1, uid, D_001A5DF8[0] + 0x1F4, 1, p);
-                *(s32 *)q = *(s32 *)(v + 0x2C0);
+                *(s32 *)q = *(s32 *)(vars + 0x2C0);
                 q += 4;
                 *(s32 *)p = q - p;
-                *(s32 *)(v + 0x2A4) = st;
+                *(s32 *)(vars + 0x2A4) = mode;
             } else {
                 p = func_L39_0066C2B8();
                 if (p == 0) {
                     return;
                 }
                 *(s32 *)p = func_L39_0066C280(1, uid, D_001A5DF8[0] + 0x1F4, 2, p);
-                *(s32 *)(v + 0x2A4) = 1;
+                *(s32 *)(vars + 0x2A4) = 1;
             }
             return;
         }
-        if (m[0x20] == 4 && func_L01_0044E1B8(m, 14.0f) != 0) {
+        if (moby[0x20] == 4 && func_L01_0044E1B8(moby, 14.0f) != 0) {
             p = func_L39_0066C2B8();
             if (p == 0) {
                 return;
             }
             *(s32 *)p = func_L39_0066C280(1, uid, D_001A5DF8[0] + 0x1F4, 2, p);
-            *(s32 *)(v + 0x2A4) = 10;
+            *(s32 *)(vars + 0x2A4) = 10;
             return;
         }
-        if (func_0038CF38(&buf, v + 0x1F0) > 35.0f) {
+        if (func_0038CF38(&buf, vars + 0x1F0) > 35.0f) {
             p = func_L39_0066C2B8();
             if (p == 0) {
                 return;
             }
-            tg = func_L39_0066C280(1, uid, D_001A5DF8[0] + 0x1F4, 2, p);
-            *(s32 *)(v + 0x2A4) = 10;
-            *(s32 *)p = tg;
+            target = func_L39_0066C280(1, uid, D_001A5DF8[0] + 0x1F4, 2, p);
+            *(s32 *)(vars + 0x2A4) = 10;
+            *(s32 *)p = target;
         }
         break;
     case 10:
-        if (*(s32 *)(v + 0x2C4) >= 0xA8) {
-            *(s32 *)(v + 0x2C4) = 0;
-            *(s32 *)(v + 0x2A4) = 1;
+        if (*(s32 *)(vars + 0x2C4) >= 0xA8) {
+            *(s32 *)(vars + 0x2C4) = 0;
+            *(s32 *)(vars + 0x2A4) = 1;
         } else {
-            *(s32 *)(v + 0x2C4) = *(s32 *)(v + 0x2C4) + 1;
+            *(s32 *)(vars + 0x2C4) = *(s32 *)(vars + 0x2C4) + 1;
         }
         break;
     }
@@ -533,107 +544,111 @@ extern void func_L01_00451FE0(void *m, s32 a, void *b, f32 x1, f32 x2, f32 x3, f
                               f32 x5, f32 x6, s32 f, s32 g, s32 c, s32 d, f32 x0, f32 one,
                               s32 h, s32 k);
 
-void func_L40_003F4080(s32 a0, u8 *self) {
-    u8 *mv = *(u8 **)(self + 0x90);
-    N_003F4080 *p = *(N_003F4080 **)(mv + 0x38);
-    u8 *v = *(u8 **)(self + 0x68);
+/* shock_droid_net_messages: processes the Shock Droid's queued network messages once they are due. Type 1: kind 0 walk to a spot (state 7), kind 1 attack a target UID (state 2), kind 2 hover (state 3),
+ * kind 3 fire (state 4). Type 2: destroy it with an explosion and debris, stop its sound slot and remove it. Finally resolves the target's position into pVar +0x2D0.
+ * @param unit unused first argument
+ * @param moby the droid */
+void func_L40_003F4080(s32 unit, u8 *moby) {
+    u8 *guber = *(u8 **)(moby + 0x90);
+    N_003F4080 *msg = *(N_003F4080 **)(guber + 0x38);
+    u8 *vars = *(u8 **)(moby + 0x68);
     s32 *q;
     s32 i;
     u8 *e;
 
-    while (p != 0) {
-        q = &p->type;
+    while (msg != 0) {
+        q = &msg->type;
         if (q[2] > D_1A5CD0.w128) {
-            p = p->next;
+            msg = msg->next;
             continue;
         }
-        switch (p->type) {
+        switch (msg->type) {
         case 1:
             switch (q[3]) {
             case 0:
-                func_L01_004450F0(self, 7, -1);
-                if (self[0x43] != 2) {
-                    func_003C3A10(self, 2, 0, 6);
+                func_L01_004450F0(moby, 7, -1);
+                if (moby[0x43] != 2) {
+                    func_003C3A10(moby, 2, 0, 6);
                 }
-                *(B_003F4080 *)(v + 0x220) = *(B_003F4080 *)p->data;
-                p = func_L39_0066C3C8(p, (N_003F4080 **)(mv + 0x38));
+                *(B_003F4080 *)(vars + 0x220) = *(B_003F4080 *)msg->data;
+                msg = func_L39_0066C3C8(msg, (N_003F4080 **)(guber + 0x38));
                 continue;
             case 2:
-                *(f32 *)(v + 0x230) = 0.8f;
-                *(f32 *)(v + 0x238) = 0.5f;
-                if (self[0x43] != 2) {
-                    func_003C3A10(self, 2, 0, 3);
+                *(f32 *)(vars + 0x230) = 0.8f;
+                *(f32 *)(vars + 0x238) = 0.5f;
+                if (moby[0x43] != 2) {
+                    func_003C3A10(moby, 2, 0, 3);
                 }
-                func_L01_004450F0(self, 3, -1);
-                if (func_L40_0053F018(self) == 0) {
-                    *(s32 *)(v + 0x2A4) = 1;
+                func_L01_004450F0(moby, 3, -1);
+                if (func_L40_0053F018(moby) == 0) {
+                    *(s32 *)(vars + 0x2A4) = 1;
                 }
-                p = func_L39_0066C3C8(p, (N_003F4080 **)(mv + 0x38));
+                msg = func_L39_0066C3C8(msg, (N_003F4080 **)(guber + 0x38));
                 continue;
             case 3:
-                func_L01_004450F0(self, 4, -1);
-                if (self[0x43] != 3) {
-                    func_003C3A10(self, 3, 0, 3);
+                func_L01_004450F0(moby, 4, -1);
+                if (moby[0x43] != 3) {
+                    func_003C3A10(moby, 3, 0, 3);
                 }
-                if (func_L40_0053F018(self) == 0) {
-                    *(s32 *)(v + 0x2A4) = 10;
+                if (func_L40_0053F018(moby) == 0) {
+                    *(s32 *)(vars + 0x2A4) = 10;
                 }
-                p = func_L39_0066C3C8(p, (N_003F4080 **)(mv + 0x38));
+                msg = func_L39_0066C3C8(msg, (N_003F4080 **)(guber + 0x38));
                 continue;
             case 1:
-                func_L01_004450F0(self, 2, -1);
-                *(f32 *)(v + 0x230) = 0.8f;
-                *(f32 *)(v + 0x238) = 0.1f;
-                if (self[0x43] != 2) {
-                    func_003C3A10(self, 2, 0, 6);
+                func_L01_004450F0(moby, 2, -1);
+                *(f32 *)(vars + 0x230) = 0.8f;
+                *(f32 *)(vars + 0x238) = 0.1f;
+                if (moby[0x43] != 2) {
+                    func_003C3A10(moby, 2, 0, 6);
                 }
-                *(s32 *)(v + 0x2E0) = p->data[0];
-                if (func_L40_0053F018(self) == 0) {
-                    *(s32 *)(v + 0x2A4) = 4;
-                    *(s32 *)(v + 0x2C0) = *(s32 *)(v + 0x2E0);
+                *(s32 *)(vars + 0x2E0) = msg->data[0];
+                if (func_L40_0053F018(moby) == 0) {
+                    *(s32 *)(vars + 0x2A4) = 4;
+                    *(s32 *)(vars + 0x2C0) = *(s32 *)(vars + 0x2E0);
                 }
-                p = func_L39_0066C3C8(p, (N_003F4080 **)(mv + 0x38));
-                if (*(s32 *)(v + 0x2E0) != -1) {
+                msg = func_L39_0066C3C8(msg, (N_003F4080 **)(guber + 0x38));
+                if (*(s32 *)(vars + 0x2E0) != -1) {
                     for (i = 0; i < 4; i++) {
                         e = func_L39_0061BF38(i);
-                        if (*(s32 *)e == *(s32 *)(v + 0x2E0)) {
-                            func_L40_0053F038(self, q[2]);
+                        if (*(s32 *)e == *(s32 *)(vars + 0x2E0)) {
+                            func_L40_0053F038(moby, q[2]);
                         }
                     }
                     if (i == 8) {
-                        func_L40_0053F068(self, **(s32 **)(e + 0x2558), q[2]);
+                        func_L40_0053F068(moby, **(s32 **)(e + 0x2558), q[2]);
                     }
                 }
                 continue;
             default:
-                p = func_L39_0066C3C8(p, (N_003F4080 **)(mv + 0x38));
+                msg = func_L39_0066C3C8(msg, (N_003F4080 **)(guber + 0x38));
                 continue;
             }
             break;
         case 2: {
-            s32 idx = *(s32 *)(v + 0x2CC);
+            s32 idx = *(s32 *)(vars + 0x2CC);
             if (idx != -1) {
-                if (((S_1FE020 *)&D_1FE020[idx])->owner == self && ((S_1FE020 *)&D_1FE020[idx])->on) {
+                if (((S_1FE020 *)&D_1FE020[idx])->owner == moby && ((S_1FE020 *)&D_1FE020[idx])->on) {
                     func_L39_005F3088(idx);
                 }
             }
-            *(s32 *)(v + 0x2CC) = -1;
-            func_L39_005B8978(self, v + 0x2B0, self + 0x10, 5, 2, 4, 2.0f, 0.0f, 2.0f, 1.0f, 9.0f, 1.0f, 0.0f, -1, 0, 1, -1, 0, 0x1010001);
-            func_L01_00451FE0(self, 15, &D_L40_00242930, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-            func_L40_0053F6E0(self);
-            func_L01_004450F0(self, 0x25, -1);
-            *(s32 *)(self + 0x98) = 0;
-            *(u16 *)(self + 0x34) = (*(u16 *)(self + 0x34) | 0x41) & 0xEFFF;
-            func_L39_005F2FF8(self, 1);
+            *(s32 *)(vars + 0x2CC) = -1;
+            func_L39_005B8978(moby, vars + 0x2B0, moby + 0x10, 5, 2, 4, 2.0f, 0.0f, 2.0f, 1.0f, 9.0f, 1.0f, 0.0f, -1, 0, 1, -1, 0, 0x1010001);
+            func_L01_00451FE0(moby, 15, &D_L40_00242930, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+            func_L40_0053F6E0(moby);
+            func_L01_004450F0(moby, 0x25, -1);
+            *(s32 *)(moby + 0x98) = 0;
+            *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+            func_L39_005F2FF8(moby, 1);
             return;
         }
         default:
             break;
         }
-        p = func_L39_0066C3C8(p, (N_003F4080 **)(mv + 0x38));
+        msg = func_L39_0066C3C8(msg, (N_003F4080 **)(guber + 0x38));
     }
-    if (*(s32 *)(v + 0x2E0) != 0) {
-        func_L40_0053E760(*(s32 *)(v + 0x2E0), v + 0x2D0, -1, 0);
+    if (*(s32 *)(vars + 0x2E0) != 0) {
+        func_L40_0053E760(*(s32 *)(vars + 0x2E0), vars + 0x2D0, -1, 0);
     }
 }
 /* localdecomp:end func_L40_003F4080 */

@@ -11,15 +11,20 @@ extern f32 func_0038CEA8(void *);
 extern f32 func_L40_003F2158(s32, f32, f32);
 extern void func_0038CF68(void *, void *, f32);
 
-void func_L40_003EDBC0(u8 *a0, vu0_v4 *out, f32 angle) {
-    u8 *vars = *(u8 **)(a0 + 0x68);
-    vu0_v4 *dir = (vu0_v4 *)(vars + 0x110);
+/* squad_bot_hop_target: Computes the point a squad bot would hop to next: its velocity direction (pVar +0x110), turned by angle, with the length chosen by func_L40_003F2158, on the ground plane, offset by the body height.
+ * @param a0 the bot moby.
+ * @param out receives the point.
+ * @param angle the turn in radians (0 for straight on).
+ */
+void func_L40_003EDBC0(u8 *moby, vu0_v4 *out, f32 angle) {
+    u8 *pvar = *(u8 **)(moby + 0x68);
+    vu0_v4 *velocity = (vu0_v4 *)(pvar + 0x110);
 
-    *(f32 *)(vars + 0x118) = 0.0f;
-    func_0038CF68(out, dir, func_L40_003F2158(*(s32 *)(vars + 0x250), func_0038CEA8(dir), angle));
+    *(f32 *)(pvar + 0x118) = 0.0f;
+    func_0038CF68(out, velocity, func_L40_003F2158(*(s32 *)(pvar + 0x250), func_0038CEA8(velocity), angle));
     out->z = 0.0f;
-    vec_add_ba(out, out, a0 + 0x10);
-    out->z += *(f32 *)(vars + 0x70) + *(f32 *)(vars + 0x74);
+    vec_add_ba(out, out, moby + 0x10);
+    out->z += *(f32 *)(pvar + 0x70) + *(f32 *)(pvar + 0x74);
 }
 /* localdecomp:end func_L40_003EDBC0 */
 
@@ -80,76 +85,84 @@ extern void func_L40_003F1758(void *);
 extern void *func_L39_0066C2B8(void);
 extern s32 func_L39_0066C280(s32, void *, s32, void *, void *);
 
-void func_L40_003EDC68(Mo_003EDC68 *a0, s32 uid, s32 send) {
+/* squad_bot_plan_hop: Plans a squad bot's next hop. It tries the straight-on point, then a straight retry, then a turned point (func_L40_003F2198) and keeps the first that
+ * passes the line test (func_L40_003F21B8) and the ground test (func_L39_005BEAF8). When none fits, the bot goes to state 0x17 once and is stood still on the second failure.
+ * The result goes to pVar +0x2D0 (destination), +0x370 and +0x380. When send is 1 and the bot is in state 0x18, it queues a type-1 message (channel 2) holding
+ * the destination, the direction, the velocity and the frame, so the other consoles follow the same hop.
+ * @param a0 the bot moby.
+ * @param uid the bot's guber UID.
+ * @param send 1 on the owning console (moby_guber_kind), else 0.
+ */
+void func_L40_003EDC68(Mo_003EDC68 *moby, s32 uid, s32 send) {
     vu0_v4 out;
     vu0_v4 pos;
     vu0_v4 tmp;
-    St_003EDC68 *state = a0->vars;
-    s32 n;
+    St_003EDC68 *pvar = moby->vars;
+    s32 frames_left;
     f32 dist;
     f32 t;
     s32 hit;
     u8 *msg;
-    u8 *p;
+    u8 *wp;
 
-    n = (f32)(state->i2B4 + (s32)D_L40_00246D94 - D_001A5CD0.time) * 0.06f;
-    state->i250 = n;
-    dist = func_0038CEA8(&state->v110);
-    if (n <= 0) {
+    frames_left = (f32)(pvar->i2B4 + (s32)D_L40_00246D94 - D_001A5CD0.time) * 0.06f;
+    pvar->i250 = frames_left;
+    dist = func_0038CEA8(&pvar->v110);
+    if (frames_left <= 0) {
         return;
     }
-    func_L40_003F16A8(a0);
-    pos = a0->pos;
-    pos.z += state->f70 + state->f74;
-    func_L40_003EDBC0((u8 *)a0, &out, 0.0f);
-    t = func_L40_003F21B8(&pos, &out, 0, a0, state->f70);
+    func_L40_003F16A8(moby);
+    pos = moby->pos;
+    pos.z += pvar->f70 + pvar->f74;
+    func_L40_003EDBC0((u8 *)moby, &out, 0.0f);
+    t = func_L40_003F21B8(&pos, &out, 0, moby, pvar->f70);
     hit = func_L39_005BEAF8(&pos, &out, 0);
     if (t != 1.0f || hit == 0) {
-        func_L40_003EDBC0((u8 *)a0, &out, 0.0f);
-        t = func_L40_003F21B8(&pos, &out, 0, a0, state->f70);
+        func_L40_003EDBC0((u8 *)moby, &out, 0.0f);
+        t = func_L40_003F21B8(&pos, &out, 0, moby, pvar->f70);
         hit = func_L39_005BEAF8(&pos, &out, 0);
-        if ((t != 1.0f || hit == 0) && state->i258 == 1) {
-            func_L40_003EDBC0((u8 *)a0, &out, func_L40_003F2198(dist, n));
-            t = func_L40_003F21B8(&pos, &out, 0, a0, state->f70);
+        if ((t != 1.0f || hit == 0) && pvar->i258 == 1) {
+            func_L40_003EDBC0((u8 *)moby, &out, func_L40_003F2198(dist, frames_left));
+            t = func_L40_003F21B8(&pos, &out, 0, moby, pvar->f70);
             hit = func_L39_005BEAF8(&pos, &out, 0);
         }
     }
     if (t == 1.0f && hit == 1) {
-        out.z = a0->pos.z;
-        state->v2D0 = out;
-        state->v370 = a0->vF0;
-        state->v380 = state->v110;
-        state->i258 = 0;
-    } else if (state->i258 <= 0) {
-        a0->state = 0x17;
-        state->v2D0 = state->v2E0;
-        state->v370 = a0->vF0;
-        state->v380 = state->v110;
-        state->i258++;
+        out.z = moby->pos.z;
+        pvar->v2D0 = out;
+        pvar->v370 = moby->vF0;
+        pvar->v380 = pvar->v110;
+        pvar->i258 = 0;
+    } else if (pvar->i258 <= 0) {
+        moby->state = 0x17;
+        pvar->v2D0 = pvar->v2E0;
+        pvar->v370 = moby->vF0;
+        pvar->v380 = pvar->v110;
+        pvar->i258++;
     } else {
-        state->v2D0 = a0->pos;
-        state->v370 = a0->vF0;
-        out = state->v2D0;
-        qzero(&state->v110);
-        qzero(&state->v380);
-        tmp = a0->pos;
+        pvar->v2D0 = moby->pos;
+        pvar->v370 = moby->vF0;
+        out = pvar->v2D0;
+        qzero(&pvar->v110);
+        qzero(&pvar->v380);
+        tmp = moby->pos;
         func_L40_003F19E0(&tmp);
-        state->i258 = 0;
+        pvar->i258 = 0;
     }
-    func_L40_003F1758(a0);
-    if (send == 1 && a0->state == 0x18) {
+    func_L40_003F1758(moby);
+    if (send == 1 && moby->state == 0x18) {
         msg = func_L39_0066C2B8();
         if (msg != 0) {
-            p = msg + ((s32 (*)(s32, s32, s32, s32, void *))func_L39_0066C280)(1, uid, D_001A5CD0.time + 100, 2, msg);
-            *(B16_003EDC68 *)p = *(B16_003EDC68 *)&out;
-            p += 16;
-            *(B16_003EDC68 *)p = *(B16_003EDC68 *)&a0->vF0;
-            p += 16;
-            *(B16_003EDC68 *)p = *(B16_003EDC68 *)&state->v110;
-            p += 16;
-            *(s32 *)p = D_001A5CD0.time;
-            p += 4;
-            *(s32 *)msg = p - msg;
+            wp = msg + ((s32 (*)(s32, s32, s32, s32, void *))func_L39_0066C280)(1, uid, D_001A5CD0.time + 100, 2, msg);
+            *(B16_003EDC68 *)wp = *(B16_003EDC68 *)&out;
+            wp += 16;
+            *(B16_003EDC68 *)wp = *(B16_003EDC68 *)&moby->vF0;
+            wp += 16;
+            *(B16_003EDC68 *)wp = *(B16_003EDC68 *)&pvar->v110;
+            wp += 16;
+            *(s32 *)wp = D_001A5CD0.time;
+            wp += 4;
+            *(s32 *)msg = wp - msg;
         }
     }
 }
@@ -163,26 +176,30 @@ extern f32 func_003C3D30(void *, s32, f32, void *);
 extern f32 func_0038CF00(void *, void *);
 extern f32 func_L40_003F21B8(vu0_v4 *, vu0_v4 *, s32, void *, f32);
 
-s32 func_L40_003EE008(u8 *a0) {
-    vu0_v4 off;
-    u8 *vars = *(u8 **)(a0 + 0x68);
-    vu0_v4 *pos = (vu0_v4 *)(a0 + 0x10);
-    vu0_v4 *aim = (vu0_v4 *)(vars + 0x390);
+/* squad_bot_pick_aim_point: Picks a random aim point around the bot's target (pVar +0x360) and checks it.
+ * @param a0 the bot moby.
+ * @return 1 when the point is close (7 or less) and the line to it is clear, else 0.
+ */
+s32 func_L40_003EE008(u8 *moby) {
+    vu0_v4 jitter;
+    u8 *pvar = *(u8 **)(moby + 0x68);
+    vu0_v4 *pos = (vu0_v4 *)(moby + 0x10);
+    vu0_v4 *aim_point = (vu0_v4 *)(pvar + 0x390);
 
-    func_L01_00443B88(&off.x, 1.5f, 2.5f);
-    off.z = 0.0f;
-    vec_add_ab(aim, &off, vars + 0x360);
-    *(f32 *)(vars + 0x398) += 1.0f;
-    *(f32 *)(vars + 0x398) = func_003C3D30(aim, 0, 0.5f, 0) + 0.5f;
-    if (func_0038CF00(aim, pos) > 7.0f) {
-        *(s32 *)(vars + 0x2B0) = 0;
+    func_L01_00443B88(&jitter.x, 1.5f, 2.5f);
+    jitter.z = 0.0f;
+    vec_add_ab(aim_point, &jitter, pvar + 0x360);
+    *(f32 *)(pvar + 0x398) += 1.0f;
+    *(f32 *)(pvar + 0x398) = func_003C3D30(aim_point, 0, 0.5f, 0) + 0.5f;
+    if (func_0038CF00(aim_point, pos) > 7.0f) {
+        *(s32 *)(pvar + 0x2B0) = 0;
         return 0;
     }
-    if (func_L40_003F21B8(pos, aim, 0, a0, *(f32 *)(vars + 0x70)) > 0.9f) {
-        *(s32 *)(vars + 0x2B0) = 1;
+    if (func_L40_003F21B8(pos, aim_point, 0, moby, *(f32 *)(pvar + 0x70)) > 0.9f) {
+        *(s32 *)(pvar + 0x2B0) = 1;
         return 1;
     }
-    *(s32 *)(vars + 0x2B0) = 0;
+    *(s32 *)(pvar + 0x2B0) = 0;
     return 0;
 }
 /* localdecomp:end func_L40_003EE008 */

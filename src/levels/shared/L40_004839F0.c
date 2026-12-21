@@ -16,7 +16,15 @@ extern f32 func_0038D0B0(f32);
 extern void func_0013D590(void *, void *, f32);
 
 /* from rac2-decomp's func_002A99A0 */
-s32 func_L40_004839F0(f32 density, u8 *object, s32 limit, vu0_v4 *output, s32 mask)
+/* moby_random_points_in_shapes: Picks random points inside the collision shapes (spheres, capsules and boxes, up to 20) of a moby's class, weighted by their volume, for effects such as sparks. A copy of rac2's func_002A99A0.
+ * @param density points per unit of volume.
+ * @param object the moby.
+ * @param limit the most points to make.
+ * @param output receives the points.
+ * @param mask which shapes may be used (bit per shape).
+ * @return how many points were made.
+ */
+s32 func_L40_004839F0(f32 density, u8 *moby, s32 limit, vu0_v4 *output, s32 mask)
 {
     f32 volumes[20];
     u8 *shapes[20];
@@ -26,10 +34,10 @@ s32 func_L40_004839F0(f32 density, u8 *object, s32 limit, vu0_v4 *output, s32 ma
     s32 count, index, last, n, i, kind;
     f32 value;
     {
-        u8 *shape = *(u8 **)(*(u8 **)(object + 0x24) + 0x10);
+        u8 *shape = *(u8 **)(*(u8 **)(moby + 0x24) + 0x10);
         if (shape == 0) return 0;
         if (*(s16 *)(shape + 2))
-            func_003C97F0(object, *(s16 *)(shape + 2), 0);
+            func_003C97F0(moby, *(s16 *)(shape + 2), 0);
         if (*(s32 *)(shape + 4) <= 0) return 0;
         shape += 16;
         total = 0.0f;
@@ -51,14 +59,14 @@ s32 func_L40_004839F0(f32 density, u8 *object, s32 limit, vu0_v4 *output, s32 ma
                         f32 radius;
                         if (kind < 2) {
                             center = *(vu0_v4 *)(shape + 16);
-                            func_0038CE50(&center, &center, *(f32 *)(object + 0x2C) * (1.0f / 1024.0f));
+                            func_0038CE50(&center, &center, *(f32 *)(moby + 0x2C) * (1.0f / 1024.0f));
                             radius = center.w;
                         } else {
                             center = *(vu0_v4 *)(0x70000000 + (*(s32 *)(data) << 4));
                             random = *(vu0_v4 *)(shape + 16);
                             vec_add_ab(&center, &center, &random);
-                            func_0038CE20(&center, &center, *(f32 *)(object + 0x2C) * (1.0f / 1024.0f));
-                            radius = *(f32 *)(object + 0x2C);
+                            func_0038CE20(&center, &center, *(f32 *)(moby + 0x2C) * (1.0f / 1024.0f));
+                            radius = *(f32 *)(moby + 0x2C);
                             radius = *(f32 *)(data + 8) * radius * (1.0f / 1024.0f);
                         }
                         volumes[count] = radius * 4.188790321350098f * radius * radius;
@@ -67,19 +75,19 @@ s32 func_L40_004839F0(f32 density, u8 *object, s32 limit, vu0_v4 *output, s32 ma
                     case 3: {
                         f32 radius, height;
                         center = *(vu0_v4 *)(shape + 16);
-                        func_0038CE20(&center, &center, *(f32 *)(object + 0x2C));
-                        radius = center.w * *(f32 *)(object + 0x2C) * (1.0f / 1024.0f);
-                        height = *(f32 *)(data) * (*(f32 *)(object + 0x2C) * (1.0f / 1024.0f));
+                        func_0038CE20(&center, &center, *(f32 *)(moby + 0x2C));
+                        radius = center.w * *(f32 *)(moby + 0x2C) * (1.0f / 1024.0f);
+                        height = *(f32 *)(data) * (*(f32 *)(moby + 0x2C) * (1.0f / 1024.0f));
                         volumes[count] = radius * 4.187743186950684f * radius * radius + radius * 1.5707963705062866f * radius * height;
                         break;
                     }
                     case 4: {
                         f32 radius, height;
-                        func_0013D590(&center, (void *)(0x70000000 + (*(s16 *)(data) << 4)), *(f32 *)(object + 0x2C) * (1.0f / 1024.0f));
-                        func_0013D590(&random, (void *)(0x70000000 + (*(s16 *)(data + 2) << 4)), *(f32 *)(object + 0x2C) * (1.0f / 1024.0f));
+                        func_0013D590(&center, (void *)(0x70000000 + (*(s16 *)(data) << 4)), *(f32 *)(moby + 0x2C) * (1.0f / 1024.0f));
+                        func_0013D590(&random, (void *)(0x70000000 + (*(s16 *)(data + 2) << 4)), *(f32 *)(moby + 0x2C) * (1.0f / 1024.0f));
                         vec_sub_ab(&delta, &center, &random);
                         radius = func_0038CEA8(&delta);
-                        height = *(f32 *)(data + 8) * *(f32 *)(object + 0x2C) * (1.0f / 1024.0f);
+                        height = *(f32 *)(data + 8) * *(f32 *)(moby + 0x2C) * (1.0f / 1024.0f);
                         volumes[count] = height * 1.5707963705062866f * height * radius;
                         break;
                     }
@@ -110,14 +118,14 @@ s32 func_L40_004839F0(f32 density, u8 *object, s32 limit, vu0_v4 *output, s32 ma
             f32 radius, negative;
             if (kind < 2) {
                 center = *(vu0_v4 *)(shape + 16);
-                func_0038CE20(&center, &center, *(f32 *)(object + 0x2C));
-                radius = center.w * *(f32 *)(object + 0x2C);
+                func_0038CE20(&center, &center, *(f32 *)(moby + 0x2C));
+                radius = center.w * *(f32 *)(moby + 0x2C);
             } else {
                 center = *(vu0_v4 *)(0x70000000 + (*(s32 *)(shape + 4) << 4));
                 random = *(vu0_v4 *)(shape + 16);
                 vec_add_ab(&center, &center, &random);
-                func_0038CE20(&center, &center, *(f32 *)(object + 0x2C));
-                radius = *(f32 *)(shape + 12) * *(f32 *)(object + 0x2C);
+                func_0038CE20(&center, &center, *(f32 *)(moby + 0x2C));
+                radius = *(f32 *)(shape + 12) * *(f32 *)(moby + 0x2C);
             }
             radius = radius * (1.0f / 1024.0f);
             negative = -radius;
@@ -128,8 +136,8 @@ s32 func_L40_004839F0(f32 density, u8 *object, s32 limit, vu0_v4 *output, s32 ma
                 random.z = func_L39_005B4410(negative, radius);
                 if (func_0038CEA8(&random) <= radius) {
                     vec_add_ab(&random, &random, &center);
-                    func_0038D000(&random, &random, object + 0xC0);
-                    vec_add_ba(&output[i], &random, object + 0x10);
+                    func_0038D000(&random, &random, moby + 0xC0);
+                    vec_add_ba(&output[i], &random, moby + 0x10);
                     break;
                 }
             }
@@ -138,9 +146,9 @@ s32 func_L40_004839F0(f32 density, u8 *object, s32 limit, vu0_v4 *output, s32 ma
         case 3: {
             f32 radius, height, a, b, angle;
             center = *(vu0_v4 *)(shape + 16);
-            func_0038CE20(&center, &center, *(f32 *)(object + 0x2C));
-            radius = center.w * *(f32 *)(object + 0x2C);
-            height = *(f32 *)(shape + 4) * *(f32 *)(object + 0x2C);
+            func_0038CE20(&center, &center, *(f32 *)(moby + 0x2C));
+            radius = center.w * *(f32 *)(moby + 0x2C);
+            height = *(f32 *)(shape + 4) * *(f32 *)(moby + 0x2C);
             func_L01_0040E408(&center, &center, 1024.0f);
             radius *= 1.0f / 1024.0f;
             height *= 1.0f / 1024.0f;
@@ -150,20 +158,20 @@ s32 func_L40_004839F0(f32 density, u8 *object, s32 limit, vu0_v4 *output, s32 ma
             random.x = func_0038D098(angle) * a;
             random.y = func_0038D0B0(angle) * a;
             random.z = b;
-            vec_add_ba(&random, &random, object + 0x10);
+            vec_add_ba(&random, &random, moby + 0x10);
             vec_add_ab(&output[i], &center, &random);
             break;
         }
         case 4: {
             f32 radius, negative;
             u8 *data = shape + 4;
-            func_0013D590(&center, (void *)(0x70000000 + (*(s16 *)(data) << 4)), *(f32 *)(object + 0x2C));
-            func_0013D590(&random, (void *)(0x70000000 + (*(s16 *)(data + 2) << 4)), *(f32 *)(object + 0x2C));
+            func_0013D590(&center, (void *)(0x70000000 + (*(s16 *)(data) << 4)), *(f32 *)(moby + 0x2C));
+            func_0013D590(&random, (void *)(0x70000000 + (*(s16 *)(data + 2) << 4)), *(f32 *)(moby + 0x2C));
             vec_sub_ab(&delta, &random, &center);
             func_0038CE20(&delta, &delta, func_L39_005B4410(0.0f, 1.0f));
             vec_add_ab(&point, &delta, &center);
             func_L01_0040E408(&point, &point, 1024.0f);
-            radius = *(f32 *)(shape + 12) * *(f32 *)(object + 0x2C);
+            radius = *(f32 *)(shape + 12) * *(f32 *)(moby + 0x2C);
             radius *= 1.0f / 1024.0f;
             negative = -radius;
             for (;;) {
@@ -172,8 +180,8 @@ s32 func_L40_004839F0(f32 density, u8 *object, s32 limit, vu0_v4 *output, s32 ma
                 jitter.z = func_L39_005B4410(negative, radius);
                 if (func_0038CEA8(&jitter) <= radius) {
                     vec_add_ab(&jitter, &jitter, &point);
-                    func_0038D000(&jitter, &jitter, object + 0xC0);
-                    vec_add_ba(&output[i], &jitter, object + 0x10);
+                    func_0038D000(&jitter, &jitter, moby + 0xC0);
+                    vec_add_ba(&output[i], &jitter, moby + 0x10);
                     break;
                 }
             }

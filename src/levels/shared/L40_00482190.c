@@ -21,6 +21,16 @@ extern f32 func_0038CED8(void *);
 extern f32 func_0038D160(f32, f32);
 
 
+/* moby_move_and_collide: Moves an object by a movement vector and resolves collisions: a line test ahead of the move, up to 6 sphere pushes (radius, raised by height), and a ground line test below it that lifts it by 0.3 of the gap.
+ * Fills the movement with what really happened. flags bit 0 selects the collision mask (flags << 1 & 0x20).
+ * @param object the moby (position at +0x10).
+ * @param movement the wanted move; replaced by the real one.
+ * @param flags collision flags.
+ * @param height the height of the body's centre above its feet.
+ * @param radius the body radius.
+ * @param offset the ground offset of the feet.
+ * @return bit 0 hit a wall, bit 1 on the ground, bit 2 on a steep slope.
+ */
 s32 func_L40_00482190(Obj_00482190 *object, f32 *movement, s32 flags, f32 height, f32 radius, f32 offset) {
     vu0_v4 previous;
     vu0_v4 from;

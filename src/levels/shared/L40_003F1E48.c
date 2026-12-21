@@ -40,44 +40,48 @@ extern void func_L01_0045B110(u8 *, u8 *, void *);
 extern void func_L01_0045BB60(u8 *, u8 *, f32);
 extern void func_L01_0045C240(void);
 
-s32 func_L40_003F1E48(u8 *a0, void *a1, f32 a2) {
-    u8 *s;
+/* walker_follow_goal: one walk step towards a goal: returns 0 when within the walker's arrival distance (+0x34), 8 for a moby without a walker; else, once a frame, runs the walker (func_L40_003F1FA0, steering, speed, collision) and returns its state (+0x94).
+ * @param moby the walking moby
+ * @param goal point to walk to
+ * @param speed speed factor */
+s32 func_L40_003F1E48(u8 *moby, void *goal, f32 speed) {
+    u8 *walker;
     Vec4 pos;
     Vec4 out;
     s32 flags;
     s32 t;
     s32 g;
 
-    s = func_L01_0045B958(a0);
-    if (func_0038CF38(a0 + 0x10, a1) < *(f32 *)(s + 0x34)) {
+    walker = func_L01_0045B958(moby);
+    if (func_0038CF38(moby + 0x10, goal) < *(f32 *)(walker + 0x34)) {
         return 0;
     }
-    if (s == 0) {
+    if (walker == 0) {
         return 8;
     }
     g = D_L40_0024112C;
-    if (g != *(s32 *)(s + 0xBC)) {
-        flags = *(s32 *)(s + 0x38);
-        *(s32 *)(s + 0x38) = flags | 4;
-        *(s32 *)(s + 0xA8) = 0;
-        *(s32 *)(s + 0x98) = *(s32 *)(s + 0x94);
-        *(s32 *)(s + 0x94) = 0;
-        pos = *(Vec4 *)(a0 + 0x10);
-        t = *(s32 *)(s + 0xBC);
+    if (g != *(s32 *)(walker + 0xBC)) {
+        flags = *(s32 *)(walker + 0x38);
+        *(s32 *)(walker + 0x38) = flags | 4;
+        *(s32 *)(walker + 0xA8) = 0;
+        *(s32 *)(walker + 0x98) = *(s32 *)(walker + 0x94);
+        *(s32 *)(walker + 0x94) = 0;
+        pos = *(Vec4 *)(moby + 0x10);
+        t = *(s32 *)(walker + 0xBC);
         if (g - t >= 2 || t == 0) {
-            func_L01_0045B6C8(a0, s, 0.0f);
-            *(f32 *)(s + 0xB4) = 0.0f;
-            *(u8 *)(s + 0xEA) = 0xFF;
-            *(s32 *)(s + 0x9C) &= ~2;
-            *(s32 *)(s + 0x80) = 0;
+            func_L01_0045B6C8(moby, walker, 0.0f);
+            *(f32 *)(walker + 0xB4) = 0.0f;
+            *(u8 *)(walker + 0xEA) = 0xFF;
+            *(s32 *)(walker + 0x9C) &= ~2;
+            *(s32 *)(walker + 0x80) = 0;
         }
-        *(s32 *)(s + 0xBC) = D_L40_0024112C;
-        func_L40_003F1FA0(a0, s, &pos, &out);
-        func_L01_0045B110(a0, s, a1);
-        func_L01_0045BB60(a0, s, a2);
+        *(s32 *)(walker + 0xBC) = D_L40_0024112C;
+        func_L40_003F1FA0(moby, walker, &pos, &out);
+        func_L01_0045B110(moby, walker, goal);
+        func_L01_0045BB60(moby, walker, speed);
         func_L01_0045C240();
-        *(s32 *)(s + 0x38) = flags;
+        *(s32 *)(walker + 0x38) = flags;
     }
-    return *(s32 *)(s + 0x94);
+    return *(s32 *)(walker + 0x94);
 }
 /* localdecomp:end func_L40_003F1E48 */

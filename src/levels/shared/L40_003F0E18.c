@@ -80,81 +80,85 @@ static __inline__ u32 decode_003F0E18(u8 *q) {
     return buf.w[1];
 }
 
-void func_L40_003F0E18(u8 *self, void *a1) {
-    u8 *v = *(u8 **)(self + 0x68);
-    u8 *p;
-    s32 i;
+/* ranger_bot_check_players_near: for each local player (hero_local_get) of the unit's team that stands within 3 (xy) and 5 (z) of the unit and is not at the decoded value 20 at +0x19E6,
+ * flags the player's entry in D_L40_003AA6E0 (value 6), queues a draw callback, shows help messages 0x15 and 0x10, plays class sound 10 and marks vars +0x33E; then sends unit_net_send_value.
+ * @param moby the unit moby (class 0x109D)
+ * @param uid the unit's UID */
+void func_L40_003F0E18(u8 *moby, void *uid) {
+    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *player;
+    s32 player_index;
     u8 flag;
     u8 *r;
 
-    if (*(s32 *)(v + 0x304) != 0) {
+    if (*(s32 *)(vars + 0x304) != 0) {
         return;
     }
-    for (i = 0; i < *D_L40_00241120; i++) {
-        p = func_L39_0061BF38(i);
-        if (*(s32 *)(v + 0x264) != 0x539) {
+    for (player_index = 0; player_index < *D_L40_00241120; player_index++) {
+        player = func_L39_0061BF38(player_index);
+        if (*(s32 *)(vars + 0x264) != 0x539) {
             continue;
         }
-        if (*(u8 **)(p + 0x2558) == 0) {
+        if (*(u8 **)(player + 0x2558) == 0) {
             continue;
         }
-        if (*(s32 *)(p + 0x254C) != 0) {
+        if (*(s32 *)(player + 0x254C) != 0) {
             continue;
         }
-        if (func_L40_003F0C68(*(s32 *)(*(u8 **)(*(u8 **)(p + 0x2558) + 4) + 0x38)) != 0) {
+        if (func_L40_003F0C68(*(s32 *)(*(u8 **)(*(u8 **)(player + 0x2558) + 4) + 0x38)) != 0) {
             continue;
         }
-        if (*(s32 *)(v + 0x2C0) != -1) {
-            if (p == 0) {
+        if (*(s32 *)(vars + 0x2C0) != -1) {
+            if (player == 0) {
                 continue;
             }
-            if (*(u8 **)(p + 0x2558) == 0) {
+            if (*(u8 **)(player + 0x2558) == 0) {
                 continue;
             }
-            if (*(s32 *)(*(u8 **)(*(u8 **)(p + 0x2558) + 4) + 0x40) != *(s32 *)(v + 0x2C0)) {
+            if (*(s32 *)(*(u8 **)(*(u8 **)(player + 0x2558) + 4) + 0x40) != *(s32 *)(vars + 0x2C0)) {
                 continue;
             }
         }
-        if (!(func_L01_0040E570(self + 0x10, *(u8 **)(p + 0x2524) + 0x10) < 9.0f)) {
+        if (!(func_L01_0040E570(moby + 0x10, *(u8 **)(player + 0x2524) + 0x10) < 9.0f)) {
             continue;
         }
-        if (!(fabs_asm(*(f32 *)(self + 0x18) - *(f32 *)(*(u8 **)(p + 0x2524) + 0x18)) < 5.0f)) {
+        if (!(fabs_asm(*(f32 *)(moby + 0x18) - *(f32 *)(*(u8 **)(player + 0x2524) + 0x18)) < 5.0f)) {
             continue;
         }
-        if ((decode_003F0E18(p + 0x19E6) ^ 20) == 0) {
+        if ((decode_003F0E18(player + 0x19E6) ^ 20) == 0) {
             continue;
         }
-        r = *(u8 **)(p + 0x2530);
-        if ((flag = r != 0 ? (r[0x27B] != 0 && (decode_003F0E18(p + 0x19E4) ^ 0x31) == 0) : 0)) {
+        r = *(u8 **)(player + 0x2530);
+        if ((flag = r != 0 ? (r[0x27B] != 0 && (decode_003F0E18(player + 0x19E4) ^ 0x31) == 0) : 0)) {
             continue;
         }
-        if (func_L39_00648840(p, 0x15) == 0) {
-            func_L39_00648960(p, 0x15);
+        if (func_L39_00648840(player, 0x15) == 0) {
+            func_L39_00648960(player, 0x15);
         }
-        if ((u32)(D_L40_003AA6E0[*(s32 *)(p + 0x2544)].f0 - 4) < 2) {
+        if ((u32)(D_L40_003AA6E0[*(s32 *)(player + 0x2544)].f0 - 4) < 2) {
             continue;
         }
-        D_L40_003AA6E0[*(s32 *)(p + 0x2544)].f0 = 6;
-        D_L40_003AA6E0[*(s32 *)(p + 0x2544)].f8 = 10;
-        D_L40_003AA6E0[*(s32 *)(p + 0x2544)].f4 = 0;
-        func_L01_00404AD8(func_L01_00353880, *(s32 *)(p + 0x2524));
-        if ((*(s32 *)(*(u8 **)(p + 0x2534) + 0x1A4) & 0x10) == 0) {
+        D_L40_003AA6E0[*(s32 *)(player + 0x2544)].f0 = 6;
+        D_L40_003AA6E0[*(s32 *)(player + 0x2544)].f8 = 10;
+        D_L40_003AA6E0[*(s32 *)(player + 0x2544)].f4 = 0;
+        func_L01_00404AD8(func_L01_00353880, *(s32 *)(player + 0x2524));
+        if ((*(s32 *)(*(u8 **)(player + 0x2534) + 0x1A4) & 0x10) == 0) {
             continue;
         }
-        if (func_L40_003F0CB0(*(s32 *)(*(u8 **)(*(u8 **)(p + 0x2558) + 4) + 0x38)) == 0) {
+        if (func_L40_003F0CB0(*(s32 *)(*(u8 **)(*(u8 **)(player + 0x2558) + 4) + 0x38)) == 0) {
             continue;
         }
-        if (func_L39_00648840(p, 0x10) == 0) {
-            func_L39_00648960(p, 0x10);
+        if (func_L39_00648840(player, 0x10) == 0) {
+            func_L39_00648960(player, 0x10);
         }
-        func_L39_005F3488(10, 0, self, 0x109D);
-        v[0x33E] = 1;
-        func_L40_003F0D10((char *)self, *(s32 *)p);
+        func_L39_005F3488(10, 0, moby, 0x109D);
+        vars[0x33E] = 1;
+        func_L40_003F0D10((char *)moby, *(s32 *)player);
         break;
     }
-    if (v[0x33E] != 0) {
-        func_L40_003EDB38(a1, (void *)D_001A5CD8[0], self);
-        v[0x33E] = 0;
+    if (vars[0x33E] != 0) {
+        func_L40_003EDB38(uid, (void *)D_001A5CD8[0], moby);
+        vars[0x33E] = 0;
     }
 }
 /* localdecomp:end func_L40_003F0E18 */

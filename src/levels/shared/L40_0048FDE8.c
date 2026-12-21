@@ -44,28 +44,32 @@ extern G_0048FDE8 D_L40_002986E0[];
 extern void func_L01_004A0A78_0048FDE8(u8 *);
 extern void func_L40_004904B8(u8 *a0, s32 a1, u8 *a2, f32 *a3, f32 *a4);
 
-void func_L40_0048FDE8(V_0048FDE8 **paths, s32 *counts, s32 n) {
+/* path_table_init: sets up the level's path table D_L40_00290EE0: for each of the path_count paths stores the point list and its length, sets every point's w to 5.0, and computes the path's highest and lowest z (func_L40_004904B8). Numbers the marker and node tables and clears the counters.
+ * @param point_lists the paths' point arrays
+ * @param point_counts their lengths
+ * @param path_count how many paths */
+void func_L40_0048FDE8(V_0048FDE8 **point_lists, s32 *point_counts, s32 path_count) {
     s32 i;
     s32 j;
     s32 k;
-    f32 *zmax;
-    f32 *zmin;
+    f32 *z_max;
+    f32 *z_min;
 
     D_L40_00248620 = 0;
     D_L40_00248624 = 0;
     D_L40_00248628_0048FDE8 = 0;
-    if (n >= 64) {
+    if (path_count >= 64) {
         func_L01_004A0A78_0048FDE8(D_L40_00243390);
     }
-    for (i = 0; i < n; i++) {
-        D_L40_00290EE0[i].pts = paths[i];
-        D_L40_00290EE0[i].n = counts[i];
+    for (i = 0; i < path_count; i++) {
+        D_L40_00290EE0[i].pts = point_lists[i];
+        D_L40_00290EE0[i].n = point_counts[i];
         for (j = 0; j < D_L40_00290EE0[i].n; j++) {
             D_L40_00290EE0[i].pts[j].f[3] = 5.0f;
         }
-        zmax = &D_L40_00290EE0[i].x18;
-        zmin = &D_L40_00290EE0[i].x1C;
-        func_L40_004904B8((u8 *)paths[i], counts[i], (u8 *)&D_L40_00290EE0[i], zmax, zmin);
+        z_max = &D_L40_00290EE0[i].x18;
+        z_min = &D_L40_00290EE0[i].x1C;
+        func_L40_004904B8((u8 *)point_lists[i], point_counts[i], (u8 *)&D_L40_00290EE0[i], z_max, z_min);
         D_L40_00248620_0048FDE8 = D_L40_00248620 + 1;
     }
     for (k = 127; k >= 0; k--) {
@@ -97,22 +101,26 @@ extern char D_L40_002433B8[];
 extern S_0048FF90 D_L40_002926E0[];
 extern void func_L01_004A0A78_0048FF90(char *);
 
-int func_L40_0048FF90(Q_0048FF90 *pos, int tag, float below, float above) {
-    S_0048FF90 *e;
+/* path_marker_add: adds a marker to the table D_L40_002926E0 (256 entries): the position, a tag, and a z range of z_below under and z_above over it, with its eight link slots cleared to -1.
+ * @param pos the marker position
+ * @param marker_tag a tag word
+ * @return the marker's index */
+int func_L40_0048FF90(Q_0048FF90 *pos, int marker_tag, float z_below, float z_above) {
+    S_0048FF90 *marker;
     int i;
 
     if (D_L40_00248628 >= 0x100) {
         func_L01_004A0A78_0048FF90(D_L40_002433B8);
     }
-    e = &D_L40_002926E0[D_L40_00248628];
-    e->pos = *pos;
-    e->i1C = tag;
-    e->f10 = -1.0f;
-    e->f14 = *(float *)((char *)e + 8) - below;
-    e->f18 = *(float *)((char *)e + 8) + above;
+    marker = &D_L40_002926E0[D_L40_00248628];
+    marker->pos = *pos;
+    marker->i1C = marker_tag;
+    marker->f10 = -1.0f;
+    marker->f14 = *(float *)((char *)marker + 8) - z_below;
+    marker->f18 = *(float *)((char *)marker + 8) + z_above;
     for (i = 0; i < 8; i++) {
-        e->h20[i] = -1;
-        e->b50[i] = 0;
+        marker->h20[i] = -1;
+        marker->b50[i] = 0;
     }
     return D_L40_00248628++;
 }

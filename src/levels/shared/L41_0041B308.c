@@ -18,10 +18,12 @@ typedef struct { u8 p0[0x20]; u8 b20; } M_41AA50;
 extern void func_L41_0048B8C0(M_41AA50 *, s32);
 extern void func_L01_004450F0(M_41AA50 *, s32, s32);
 
-void func_L41_0041B308(M_41AA50 *m) {
-    if (m->b20 == 0) {
-        func_L41_0048B8C0(m, -1);
-        func_L01_004450F0(m, 1, -1);
+/* light_prop_update: update of a light prop: on the first frame hooks the light (func_L41_0048B8C0) and goes to state 1.
+ * @param moby the prop */
+void func_L41_0041B308(M_41AA50 *moby) {
+    if (moby->b20 == 0) {
+        func_L41_0048B8C0(moby, -1);
+        func_L01_004450F0(moby, 1, -1);
     }
 }
 /* localdecomp:end func_L41_0041B308 */

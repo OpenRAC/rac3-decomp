@@ -33,51 +33,54 @@ extern void func_L41_00491978(void *, void *, void *, void *, s32, s32, s32, s32
 extern void func_L40_004897A8(void *, s32);
 extern void func_003C2880(void *);
 
-void func_L41_0041BDD0(M_0041BDD0 *m) {
-    V_0041BDD0 *v = m->vars;
-    M_0041BDD0 *t;
+/* destructible_part_update: update of one destructible machine part: state 0 sets it up (state 1, hidden flags, health at pVar +0x4) and hooks its light. While alive it reads the hits it takes (destructible_hit_get): damage taken off the health, a spark burst for big hits and puffs, and at 0 health func_L41_0041C170 destroys it.
+ * Once the timer in pVar +0x0 is due it plays the level's break sound (0x11 to 0x13 by level), puffs smoke at three of its points, throws debris (func_L41_00491978), clears its light and removes itself.
+ * @param moby the machine part */
+void func_L41_0041BDD0(M_0041BDD0 *moby) {
+    V_0041BDD0 *vars = moby->vars;
+    M_0041BDD0 *hit;
     s32 flag;
     s32 id;
     B8_0041BDD0 a;
     B8_0041BDD0 b;
     V4_0041BDD0 pts[2];
-    V4_0041BDD0 w;
+    V4_0041BDD0 point;
 
-    if (m->b20 == 0) {
-        v->f0 = -1;
-        m->b20 = 1;
-        m->b30 = 0xFF;
-        m->h32 = 0xFF;
-        m->h34 |= 0x4041;
-        v->f8 = 0;
-        func_L41_0048B4B8(m, v->fC);
+    if (moby->b20 == 0) {
+        vars->f0 = -1;
+        moby->b20 = 1;
+        moby->b30 = 0xFF;
+        moby->h32 = 0xFF;
+        moby->h34 |= 0x4041;
+        vars->f8 = 0;
+        func_L41_0048B4B8(moby, vars->fC);
     }
-    if (v->f0 == -1) {
+    if (vars->f0 == -1) {
         flag = 0;
-        t = func_L41_0041C1E8(m);
-        if (v->f8 > 0) {
-            v->f8--;
+        hit = func_L41_0041C1E8(moby);
+        if (vars->f8 > 0) {
+            vars->f8--;
         }
-        if (t != 0 && v->f8 == 0) {
-            v->f8 = 0x19;
-            v->f4 = v->f4 - t->f2C;
-            if (func_L03_003FB6C8(&D_L41_00242930, t, 0x10) == 0) {
-                if (t->f2C >= 8.0f) {
-                    func_L41_0041B858(m);
+        if (hit != 0 && vars->f8 == 0) {
+            vars->f8 = 0x19;
+            vars->f4 = vars->f4 - hit->f2C;
+            if (func_L03_003FB6C8(&D_L41_00242930, hit, 0x10) == 0) {
+                if (hit->f2C >= 8.0f) {
+                    func_L41_0041B858(moby);
                 }
-                func_L41_0041BAF8(t, 0x14, 0x80555E6A, 1.0f);
+                func_L41_0041BAF8(hit, 0x14, 0x80555E6A, 1.0f);
             }
-            if (v->f4 <= 0.0f) {
-                v->f4 = 0.0f;
+            if (vars->f4 <= 0.0f) {
+                vars->f4 = 0.0f;
                 flag = 1;
             }
         }
-        m->bA8 = 0xFF;
+        moby->bA8 = 0xFF;
         if (flag) {
-            func_L41_0041C170(m, 0xFA);
+            func_L41_0041C170(moby, 0xFA);
         }
     }
-    if (v->f0 >= 0 && v->f0 < D_001A5DF8[0]) {
+    if (vars->f0 >= 0 && vars->f0 < D_001A5DF8[0]) {
         a = D_L41_00247778[0];
         b = D_L41_00247780[0];
         id = -1;
@@ -96,22 +99,22 @@ void func_L41_0041BDD0(M_0041BDD0 *m) {
             break;
         }
         if (id != -1) {
-            func_L40_004C5C78(id, 0, m, 0);
+            func_L40_004C5C78(id, 0, moby, 0);
         }
-        func_0038CE20(&pts[0], m->fC0, -3.0f);
-        func_0038CE20(&pts[1], m->fC0, -6.0f);
-        func_L01_004398C8(m, 0, &w);
-        func_L41_0041B9C8(&w, 5, 1.0f, 4.0f, 12.0f);
-        func_L41_0041BAF8(&w, 0x14, 0x80555E6A, 1.5f);
-        func_L01_004398C8(m, 1, &w);
-        func_L41_0041B9C8(&w, 5, 1.0f, 8.0f, 12.0f);
-        func_L41_0041BAF8(&w, 0x14, 0x80555E6A, 1.5f);
-        func_L01_004398C8(m, 2, &w);
-        func_L41_0041B9C8(&w, 5, 1.0f, 4.0f, 12.0f);
-        func_L41_0041BAF8(&w, 0x14, 0x80555E6A, 1.5f);
-        func_L41_00491978(m, pts, &b, &a, 0xFFFF, -1, -1, 1, 0xFFFF, 0xFF, 0);
-        func_L40_004897A8(m, v->fC);
-        func_003C2880(m);
+        func_0038CE20(&pts[0], moby->fC0, -3.0f);
+        func_0038CE20(&pts[1], moby->fC0, -6.0f);
+        func_L01_004398C8(moby, 0, &point);
+        func_L41_0041B9C8(&point, 5, 1.0f, 4.0f, 12.0f);
+        func_L41_0041BAF8(&point, 0x14, 0x80555E6A, 1.5f);
+        func_L01_004398C8(moby, 1, &point);
+        func_L41_0041B9C8(&point, 5, 1.0f, 8.0f, 12.0f);
+        func_L41_0041BAF8(&point, 0x14, 0x80555E6A, 1.5f);
+        func_L01_004398C8(moby, 2, &point);
+        func_L41_0041B9C8(&point, 5, 1.0f, 4.0f, 12.0f);
+        func_L41_0041BAF8(&point, 0x14, 0x80555E6A, 1.5f);
+        func_L41_00491978(moby, pts, &b, &a, 0xFFFF, -1, -1, 1, 0xFFFF, 0xFF, 0);
+        func_L40_004897A8(moby, vars->fC);
+        func_003C2880(moby);
     }
 }
 /* localdecomp:end func_L41_0041BDD0 */

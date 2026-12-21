@@ -31,14 +31,16 @@ typedef int u128_3F1460 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) Vec4_003F1538;
 
 /* localdecomp:start func_L40_003F2158 */
-float func_L40_003F2158(int n, float a, float b)
+/* arithmetic_series_sum: sum of count terms of an arithmetic series: count * first + (count-1) * count * step / 2. */
+float func_L40_003F2158(int count, float first, float step)
 {
-    return (float)n * a + (float)((n - 1) * n) * b * 0.5f;
+    return (float)count * first + (float)((count - 1) * count) * step * 0.5f;
 }
 /* localdecomp:end func_L40_003F2158 */
 
 /* localdecomp:start func_L40_003F2198 */
-f32 func_L40_003F2198(s32 arg0, f32 fparg0) {
-    return -fparg0 / (f32) (arg0 - 1);
+/* arithmetic_series_step: the step that makes a count-term series fall by total over its terms: -total / (count - 1). */
+f32 func_L40_003F2198(s32 count, f32 total) {
+    return -total / (f32) (count - 1);
 }
 /* localdecomp:end func_L40_003F2198 */

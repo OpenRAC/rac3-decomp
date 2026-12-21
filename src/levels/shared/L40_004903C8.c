@@ -10,30 +10,35 @@ typedef struct {
 
 extern S_004903C8 D_L40_002926E0[];
 
-void func_L40_004903C8(s32 a, s32 b, f32 v) {
-    S_004903C8 *ea = &D_L40_002926E0[a];
-    S_004903C8 *eb = &D_L40_002926E0[b];
-    s32 ra = -1;
-    s32 rb = -1;
+/* nav_node_link: Links two navigation nodes both ways in the first free neighbour slot (8 per node) with their distance. Nothing happens when either is full.
+ * @param a first node index.
+ * @param b second node index.
+ * @param v the distance.
+ */
+void func_L40_004903C8(s32 index_a, s32 index_b, f32 distance) {
+    S_004903C8 *node_a = &D_L40_002926E0[index_a];
+    S_004903C8 *node_b = &D_L40_002926E0[index_b];
+    s32 slot_a = -1;
+    s32 slot_b = -1;
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        if (ea->h20[i] == -1) {
-            ra = i;
+        if (node_a->h20[i] == -1) {
+            slot_a = i;
             break;
         }
     }
     for (i = 0; i < 8; i++) {
-        if (eb->h20[i] == -1) {
-            rb = i;
+        if (node_b->h20[i] == -1) {
+            slot_b = i;
             break;
         }
     }
-    if (ra != -1 && rb != -1) {
-        ea->h20[ra] = b;
-        ea->f30[ra] = v;
-        eb->h20[rb] = a;
-        eb->f30[rb] = v;
+    if (slot_a != -1 && slot_b != -1) {
+        node_a->h20[slot_a] = index_b;
+        node_a->f30[slot_a] = distance;
+        node_b->h20[slot_b] = index_a;
+        node_b->f30[slot_b] = distance;
     }
 }
 /* localdecomp:end func_L40_004903C8 */
@@ -44,52 +49,60 @@ void func_L40_004903C8(s32 a, s32 b, f32 v) {
 extern void func_0038CE20(void *, void *, f32);
 extern f32 func_0038CF00(void *, void *);
 
-void func_L40_004904B8(u8 *a0, s32 a1, u8 *a2, f32 *a3, f32 *a4)
+/* points_bounding_sphere: Finds the centre and radius of a set of points: the average is the centre, the radius the farthest point from it (the centre goes to out, the radius to out +0xC).
+ * Also returns the highest and lowest z.
+ * @param a0 the points (16 bytes each).
+ * @param a1 how many.
+ * @param a2 the output (centre and radius).
+ * @param a3 receives the highest z.
+ * @param a4 receives the lowest z.
+ */
+void func_L40_004904B8(u8 *points, s32 count, u8 *out, f32 *z_max, f32 *z_min)
 {
     vu0_v4 sum;
     u8 *pa;
-    f32 m;
+    f32 radius;
     f32 z;
     f32 r;
     s32 i;
 
     {
-        f32 z0 = *(f32 *)(a0 + 8);
-        *a3 = z0;
+        f32 z0 = *(f32 *)(points + 8);
+        *z_max = z0;
         qzero(&sum);
-        *a4 = z0;
+        *z_min = z0;
     }
-    m = 0.0f;
-    if (a1 > 0) {
-        u8 *q = a0;
-        s32 k = a1;
+    radius = 0.0f;
+    if (count > 0) {
+        u8 *q = points;
+        s32 k = count;
         do {
             vec_add_ab(&sum, &sum, q);
             q += 16;
             k--;
         } while (k != 0);
     }
-    func_0038CE20(&sum, &sum, 1.0f / (f32)a1);
-    if (a1 > 0) {
-        pa = a0;
-        i = a1;
+    func_0038CE20(&sum, &sum, 1.0f / (f32)count);
+    if (count > 0) {
+        pa = points;
+        i = count;
         do {
             r = func_0038CF00(&sum, pa);
             z = *(f32 *)(pa + 8);
-            if (m < r) {
-                m = r;
+            if (radius < r) {
+                radius = r;
             }
-            if (*a3 < z) {
-                *a3 = z;
+            if (*z_max < z) {
+                *z_max = z;
             }
-            if (z < *a4) {
-                *a4 = z;
+            if (z < *z_min) {
+                *z_min = z;
             }
             pa += 16;
             i--;
         } while (i != 0);
     }
-    *(vu0_q *)a2 = *(vu0_q *)&sum;
-    *(f32 *)(a2 + 0xC) = m;
+    *(vu0_q *)out = *(vu0_q *)&sum;
+    *(f32 *)(out + 0xC) = radius;
 }
 /* localdecomp:end func_L40_004904B8 */

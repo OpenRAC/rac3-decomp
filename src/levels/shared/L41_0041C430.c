@@ -35,34 +35,37 @@ extern f32 func_L39_005B4410(f32, f32);
 extern void func_0038CF68(void *, void *, f32);
 extern void *func_L39_005C5FC8(void *, void *, s32, s32, s32, s32, s32, s32);
 
-void func_L41_0041C430(void *o) {
+/* spark_burst_emit_fixed: Like spark_burst_emit but with the map's own constants (D_L41_00247798 to D_L41_002477B8) and no thinning for many players: emits sparks in the map's colour pair; on map 0x2D every other one is skipped.
+ * @param o the moby.
+ */
+void func_L41_0041C430(void *moby) {
     V_0041BB30 v;
-    V_0041BB30 t;
+    V_0041BB30 raw;
     s32 flag;
-    s32 c1;
-    s32 c2;
+    s32 colour_a;
+    s32 colour_b;
     s32 i;
 
     flag = 0;
     if (D_L41_002412DC == 0x2D) {
-        c1 = 0x7FE9D09F;
-        c2 = 0x00E9D09F;
+        colour_a = 0x7FE9D09F;
+        colour_b = 0x00E9D09F;
         flag = 1;
     } else {
-        c1 = 0x7F325C66;
-        c2 = 0x004C6C74;
+        colour_a = 0x7F325C66;
+        colour_b = 0x004C6C74;
     }
     for (i = 0; i < D_L41_002477A4; i++) {
         if (flag != 0 && (i & 1) == 0) {
             continue;
         }
-        *(u128_t *)&t = 0;
-        t.x = func_L39_005B4410(D_L41_002477AC, D_L41_002477B0);
-        t.y = func_L39_005B4410(D_L41_002477AC, D_L41_002477B0);
-        t.z = func_L39_005B4410(D_L41_002477B4, D_L41_002477B8);
-        *(u128_t *)&v = *(u128_t *)&t;
+        *(u128_t *)&raw = 0;
+        raw.x = func_L39_005B4410(D_L41_002477AC, D_L41_002477B0);
+        raw.y = func_L39_005B4410(D_L41_002477AC, D_L41_002477B0);
+        raw.z = func_L39_005B4410(D_L41_002477B4, D_L41_002477B8);
+        *(u128_t *)&v = *(u128_t *)&raw;
         func_0038CF68(&v, &v, D_L41_002477A8 * 0.020000001f);
-        func_L39_005C5FC8(o, &v, c1, c2, D_L41_00247798, D_L41_0024779C, D_L41_002477A0, 0);
+        func_L39_005C5FC8(moby, &v, colour_a, colour_b, D_L41_00247798, D_L41_0024779C, D_L41_002477A0, 0);
     }
 }
 /* localdecomp:end func_L41_0041C430 */

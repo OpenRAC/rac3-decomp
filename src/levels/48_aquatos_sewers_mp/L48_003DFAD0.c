@@ -53,8 +53,11 @@ extern void func_003D3A24(s32, void *, void *, void *, s32);
 extern s32 func_0038DBD8(u32, u32, f32);
 
 /* from func_L02_00327038 (src/levels/shared/L02_00326C90.c), the same routine in 18 single-player levels */
-void func_L48_003DFAD0(M_3DFAD0 *m) {
-    S_3DFAD0 *s;
+/* water_plane_draw_sewers: draw callback of the sewers' water plane (from func_L02_00327038, shared by 18 single-player levels): a strip of 6 quads in front of the camera, then up to pVar +0x14 layers of a 60-vertex disc around the camera,
+ * textured by layer (+0x1C + 100 + j) and scrolled by D_L48_00249310, fading with the camera's height above the plane. Does nothing in level 5.
+ * @param moby the plane */
+void func_L48_003DFAD0(M_3DFAD0 *moby) {
+    S_3DFAD0 *vars;
     vu0_v4 t;
     vu0_v4 a;
     vu0_v4 b;
@@ -85,7 +88,7 @@ void func_L48_003DFAD0(M_3DFAD0 *m) {
     if (D_L48_002412DC == 5) return;
     save238 = D_L48_00259500.f238;
     save23C = D_L48_00259500.f23C;
-    s = m->s;
+    vars = moby->s;
     if (D_L48_002424A8 == 0) {
         D_L48_00259500.f238 = 255.0f;
         D_L48_00259500.f23C = 249.9f;
@@ -93,7 +96,7 @@ void func_L48_003DFAD0(M_3DFAD0 *m) {
     func_003A9440(0x42, 0x3200000044UL);
     func_003A9440(8, 0);
     func_003A9440(0x14, 0xFF9000000260UL);
-    if (s->b3 & 0x80) {
+    if (vars->b3 & 0x80) {
         func_003A9440(0x47, 0x5310B);
     } else {
         func_003A9440(0x47, 0x513F1);
@@ -102,21 +105,21 @@ void func_L48_003DFAD0(M_3DFAD0 *m) {
     func_0038C750();
     func_L02_00326FC0(&a, &b);
     tbl = D_L48_00246A40;
-    if (D_L48_00249A00.z - s->f20 > 200.0f) {
+    if (D_L48_00249A00.z - vars->f20 > 200.0f) {
         tbl = D_L48_00246A60;
     }
     for (i = 0; i < 4; i++) {
         func_0038CE20(&v[i], &a, tbl[i].x);
         func_0038CE20(&t, &b, tbl[i].y);
         if (i & 1) {
-            func_0038CE20(&u, &a, s->f28);
+            func_0038CE20(&u, &a, vars->f28);
             vec_add_ab(&t, &u, &t);
         }
         vec_add_ab(&v[i], &v[i], &t);
     }
     for (i = 0; i < 4; i++) {
         vec_add_ab(&v[i], &v[i], &D_L48_00249B40);
-        v[i].z = s->f2C;
+        v[i].z = vars->f2C;
     }
     vec_sub_ba(&d0, &v[1], &v[0]);
     vec_sub_ab(&d1, &v[3], &v[2]);
@@ -131,38 +134,38 @@ void func_L48_003DFAD0(M_3DFAD0 *m) {
         func_0038CC88(&D_L48_003973A0[i + 1], &t, 12);
     }
     func_003D3A24(12, D_L48_003973A0, D_L48_00249330, D_L48_00397B30, 1);
-    ca = (s->col0[3] << 24) | (s->col0[2] << 16) | (s->col0[1] << 8) | s->col0[0];
-    cb = (s->col1[3] << 24) | (s->col1[2] << 16) | (s->col1[1] << 8) | s->col1[0];
-    if (s->w10 != 0 && s->w14 >= 3) {
+    ca = (vars->col0[3] << 24) | (vars->col0[2] << 16) | (vars->col0[1] << 8) | vars->col0[0];
+    cb = (vars->col1[3] << 24) | (vars->col1[2] << 16) | (vars->col1[1] << 8) | vars->col1[0];
+    if (vars->w10 != 0 && vars->w14 >= 3) {
         sc = D_L48_002469C0;
     } else {
         sc = D_L48_002469B0;
     }
-    if (s->w10 != 0) {
-        func_003A9440(6, func_L39_00589890(s->tex1C + 100));
+    if (vars->w10 != 0) {
+        func_003A9440(6, func_L39_00589890(vars->tex1C + 100));
     } else {
         func_003A9440(0x42, 0x8000000048UL);
     }
     func_003A9440(8, 0);
     func_003A9440(0x14, 0xFF9000000260UL);
     func_003A9440(0x47, 0x513F1);
-    dist = fabs_asm(D_L48_00249A00.z - s->f2C);
-    r = s->f18;
+    dist = fabs_asm(D_L48_00249A00.z - vars->f2C);
+    r = vars->f18;
     size = r * 2.5f;
     if (dist < 10.0f) {
         dist = 10.0f;
     }
-    if (s->b3 & 0x80) {
+    if (vars->b3 & 0x80) {
         h = dist * r * 2e-5f * 1.05f;
         if (h < 0.15f) h = 0.15f;
     } else {
         h = dist * r * 2e-5f;
         if (h < 0.125f) h = 0.125f;
     }
-    if (D_L48_00249A00.z < s->f2C) {
+    if (D_L48_00249A00.z < vars->f2C) {
         h = -h;
     }
-    for (j = 0; j < s->w14; j++) {
+    for (j = 0; j < vars->w14; j++) {
         if (D_L48_00246A10[j] < dist) continue;
         k = (1.0f - dist / D_L48_00246A10[j]) * D_L48_00246A20[j];
         if (1.0f < k) {
@@ -170,18 +173,18 @@ void func_L48_003DFAD0(M_3DFAD0 *m) {
         } else if (k < 0.0f) {
             k = 0.0f;
         }
-        cb = (cb & 0xFFFFFF) | ((s32)(s->col1[3] * k) << 24);
-        if (s->w10 != 0 && (j & 1)) {
+        cb = (cb & 0xFFFFFF) | ((s32)(vars->col1[3] * k) << 24);
+        if (vars->w10 != 0 && (j & 1)) {
             ((u8 *)&ca)[3] = 0;
             ((u8 *)&cb)[3] = 0;
         } else {
-            ((u8 *)&ca)[3] = s->col0[3];
-            ((u8 *)&cb)[3] = s->col1[3];
+            ((u8 *)&ca)[3] = vars->col0[3];
+            ((u8 *)&cb)[3] = vars->col1[3];
         }
-        if (s->w10 != 0) {
-            if ((s->w14 & 1) && j == s->w14 - 1) continue;
+        if (vars->w10 != 0) {
+            if ((vars->w14 & 1) && j == vars->w14 - 1) continue;
             if (j & 1) {
-                if (s->w50 != 0) {
+                if (vars->w50 != 0) {
                     func_003A9440(0x42, 0x8000000051UL);
                 } else {
                     func_003A9440(0x42, 0x8000000058UL);
@@ -190,7 +193,7 @@ void func_L48_003DFAD0(M_3DFAD0 *m) {
                 func_003A9440(0x42, 0x800000006AUL);
             }
         } else {
-            func_003A9440(6, func_L39_00589890(s->tex1C + 100 + j));
+            func_003A9440(6, func_L39_00589890(vars->tex1C + 100 + j));
         }
         uvs = sc[j] / size;
         xys = D_L48_00246A30[j];
@@ -205,7 +208,7 @@ void func_L48_003DFAD0(M_3DFAD0 *m) {
             D_L48_00397BB0[n].y = y * uvs + o->y;
             D_L48_00397730[n].x = x * xys + D_L48_00249A00.x;
             D_L48_00397730[n].y = y * xys + D_L48_00249A00.y;
-            D_L48_00397730[n].z = s->f2C + h;
+            D_L48_00397730[n].z = vars->f2C + h;
         }
         func_003D3A24(60, D_L48_00397730, D_L48_00397A30, D_L48_00397BB0, 1);
     }

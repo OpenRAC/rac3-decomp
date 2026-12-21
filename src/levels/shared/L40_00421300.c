@@ -29,30 +29,35 @@ extern s32 func_L40_0053DC18(s32);
 extern void func_L39_005F2FF8(void *, s32);
 extern N_00421300 *func_L39_0066C3C8(N_00421300 *, N_00421300 **);
 
-void func_L40_00421300(s32 a0, u8 *self) {
-    u8 *mv = *(u8 **)(self + 0x90);
-    N_00421300 *p = *(N_00421300 **)(mv + 0x38);
-    u8 *v = *(u8 **)(self + 0x68);
-    s32 *q;
+/* droid_spawner_handle_messages: Handles the messages queued on a Shock Droid spawner's guber (list at +0x38) that are due: type 1 with argument 0 goes to state 2 and stores the target position (pVar +0x2D0),
+ * argument 1 stores the path point (+0x450); type 2 destroys the spawner (debris, sounds, moby_guber_destroy, target_registry_remove, state 0x25).
+ * @param a0 the spawner's guber UID.
+ * @param self the spawner moby.
+ */
+void func_L40_00421300(s32 uid, u8 *self) {
+    u8 *guber = *(u8 **)(self + 0x90);
+    N_00421300 *msg = *(N_00421300 **)(guber + 0x38);
+    u8 *pvar = *(u8 **)(self + 0x68);
+    s32 *hdr;
     s32 idx;
     u8 *slot;
 
-    while (p != 0) {
-        q = &p->type;
-        if (q[2] > D_001A5CD0.w128) {
-            p = p->next;
+    while (msg != 0) {
+        hdr = &msg->type;
+        if (hdr[2] > D_001A5CD0.w128) {
+            msg = msg->next;
             continue;
         }
-        switch (p->type) {
+        switch (msg->type) {
         case 1:
-            switch (q[3]) {
+            switch (hdr[3]) {
             case 0:
                 func_L01_004450F0(self, 2, -1);
-                *(B_00421300 *)(v + 0x2D0) = *(B_00421300 *)p->data;
+                *(B_00421300 *)(pvar + 0x2D0) = *(B_00421300 *)msg->data;
                 break;
             case 1:
-                *(s32 *)(v + 0x450) = p->data[0];
-                p = func_L39_0066C3C8(p, (N_00421300 **)(mv + 0x38));
+                *(s32 *)(pvar + 0x450) = msg->data[0];
+                msg = func_L39_0066C3C8(msg, (N_00421300 **)(guber + 0x38));
                 continue;
             default:
                 continue;
@@ -61,26 +66,26 @@ void func_L40_00421300(s32 a0, u8 *self) {
         case 2:
             func_L01_00451FE0(self, 15, &D_L40_00242930, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
             func_L39_005F33E0(2, 0, self);
-            idx = *(s32 *)(v + 0x2AC);
+            idx = *(s32 *)(pvar + 0x2AC);
             if (idx != -1) {
                 slot = D_001FE020 + (idx << 7);
                 if (*(u8 **)(slot + 0xDC) == self && slot[0xD0]) {
                     func_L39_005F3088(idx);
                 }
             }
-            *(s32 *)(v + 0x2AC) = -1;
+            *(s32 *)(pvar + 0x2AC) = -1;
             func_L40_0053F6E0(self);
-            func_L40_0053DC18(a0);
+            func_L40_0053DC18(uid);
             *(s32 *)(self + 0x98) = 0;
             *(u16 *)(self + 0x34) = (*(u16 *)(self + 0x34) | 0x41) & 0xEFFF;
             func_L39_005F2FF8(self, 1);
             func_L01_004450F0(self, 0x25, -1);
             return;
         default:
-            p = func_L39_0066C3C8(p, (N_00421300 **)(mv + 0x38));
+            msg = func_L39_0066C3C8(msg, (N_00421300 **)(guber + 0x38));
             continue;
         }
-        p = func_L39_0066C3C8(p, (N_00421300 **)(mv + 0x38));
+        msg = func_L39_0066C3C8(msg, (N_00421300 **)(guber + 0x38));
     }
 }
 /* localdecomp:end func_L40_00421300 */

@@ -763,6 +763,11 @@
 #define mp_skin_text_ids D_L39_004B1710
 #define mp_stats_definitions D_L39_004B1768
 #define mp_skill_setting_table D_L39_004B2258
+#define moby_array_base D_L40_0024845C
+#define mp_player_table D_L40_00249330
+#define unit_table D_L40_0033F2E0
+#define net_class_table D_L40_00340030
+#define target_registry D_L40_003478D0
 #define libc_atoi func_00117070
 #define libc_memchr func_00119F3C
 #define _Bfree func_0011A4A0
@@ -3911,12 +3916,26 @@
 #define mp_block_pool_initialize func_L39_006E1558
 #define block_pool_create func_L39_006E1648
 #define block_pool_bytes_needed func_L39_006E16A0
+#define mp_class_table_find func_L40_003D61D8
+#define ball_bot_spawner_moby_update func_L40_003D88A8
 #define ball_bot_spawner_net_create func_L40_003D8E88
+#define ball_bot_spawner_handle_messages func_L40_003D8FB0
 #define ball_bot_spawner_net_think func_L40_003D9160
+#define ball_bot_spawner_tick func_L40_003D9370
 #define ball_bot_spawner_net_update func_L40_003D9530
+#define guber_unit_uid_of_moby func_L40_003EBB98
+#define ball_bot_net_send_create func_L40_003EBBE0
 #define ball_bot_net_create func_L40_003EBCD8
 #define ball_bot_net_think func_L40_003EBEA0
+#define ball_bot_net_messages func_L40_003EC050
 #define ball_bot_net_update func_L40_003EC320
+#define ball_bot_update_prelude func_L40_003ECFA0
+#define ball_bot_init_state func_L40_003ED0C8
+#define ball_bot_explode_effects func_L40_003ED268
+#define ball_bot_tick_timers func_L40_003ED308
+#define squad_bot_update func_L40_003EFDE0
+#define moby_anim_blend_if_changed func_L40_003F1660
+#define moby_state_age_tick func_L40_003F1688
 #define shock_droid_net_think func_L40_003F3C60
 #define shock_droid_net_create func_L40_003F4638
 #define shock_droid_net_update func_L40_003F47B0
@@ -3928,7 +3947,11 @@
 #define ranger_update_prelude func_L40_0040C6F0
 #define ranger_arrival_sparks func_L40_0040C878
 #define ranger_state0_init func_L40_0040CA88
+#define ranger_die_effects func_L40_0040CD80
+#define ranger_anim_blend_both func_L40_0040CEF8
+#define ranger_state_age_tick func_L40_0040CF68
 #define ranger_take_damage func_L40_0040CF88
+#define ranger_walker_move_and_collide func_L40_0040D4C0
 #define droid_spawner_net_create func_L40_00421148
 #define droid_spawner_net_think func_L40_00421550
 #define droid_spawner_net_update func_L40_00421C08
@@ -3939,6 +3962,8 @@
 #define gatling_scan_players func_L40_00426B60
 #define gatling_choose_target func_L40_00426CC0
 #define gatling_recheck_target func_L40_00426F68
+#define moby_move_and_collide func_L40_00482190
+#define moby_take_hit_classify func_L40_0048C560
 #define net_class_register func_L40_0053D8C8
 #define target_registry_add func_L40_0053DAE8
 #define target_registry_remove func_L40_0053DC18
@@ -3948,5 +3973,7 @@
 #define moby_guber_attach func_L40_0053F570
 #define moby_guber_destroy func_L40_0053F6E0
 #define moby_owned_by_console func_L40_0053F7F0
+#define guber_unit_moby func_L40_0053FFD8
+#define squad_bot_net_create func_L41_003EDA60
 
 #endif /* NAMES_H */

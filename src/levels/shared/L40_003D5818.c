@@ -8,8 +8,10 @@ typedef union Buf_003D5840 {
 /* localdecomp:start func_L40_003D5818 */
 extern void func_L39_0066DCC8(s32, s32, s32, s32);
 
-void func_L40_003D5818(s32 a0) {
-    func_L39_0066DCC8(a0, 1, 0, 250);
+/* pickup_event_send_take: sends the pickup moby a network event (moby_guber_event_new, kind 1, delay 0, 250 ticks) that tells every console it was taken.
+ * @param moby the pickup moby */
+void func_L40_003D5818(s32 moby) {
+    func_L39_0066DCC8(moby, 1, 0, 250);
 }
 /* localdecomp:end func_L40_003D5818 */
 
@@ -46,23 +48,29 @@ static __inline__ u32 Dec_003D5840(u8 *q) {
     return b;
 }
 
-s32 func_L40_003D5840(u8 *a0, u8 *a1) {
+/* pickup_player_can_take: decides whether a player may take the pickup: the pickup must not be blocked (func_L39_0055DC90 is 0), and a protected (scrambled)
+ * player state value at +0x19E6 must not be 0x14 (the dead state; the turrets and the flag test it too), unless the player is in a vehicle (+0x2530) that has +0x27B set, where +0x19E4 xor 0x31 is tested first.
+ * Dec_003D5840 is the game's value decoder: the bytes sit scattered in the table D_L40_003BFE20 and are mixed with the value's own address.
+ * @param player the player record (guber_find_player)
+ * @param pickup the pickup moby
+ * @return 1 when the player can take it */
+s32 func_L40_003D5840(u8 *player, u8 *pickup) {
     s32 r = 0;
-    u8 *e;
+    u8 *vehicle;
     u16 hit;
 
-    if (func_L39_0055DC90(a1) == 0) {
-        e = *(u8 **)(a0 + 0x2530);
-        if (e != 0 && e[0x27B] != 0) {
+    if (func_L39_0055DC90(pickup) == 0) {
+        vehicle = *(u8 **)(player + 0x2530);
+        if (vehicle != 0 && vehicle[0x27B] != 0) {
             hit = 0;
-            if ((Dec_003D5840(a0 + 0x19E4) ^ 0x31) == 0) {
+            if ((Dec_003D5840(player + 0x19E4) ^ 0x31) == 0) {
                 hit++;
             }
         } else {
             hit = 0;
         }
         if ((u8)hit == 0) {
-            r = (Dec_003D5840(a0 + 0x19E6) != 0x14);
+            r = (Dec_003D5840(player + 0x19E6) != 0x14);
         }
     }
     return r;
@@ -126,25 +134,32 @@ extern void func_L39_00648960(void *, s32);
 extern void func_L01_00423000(s32, s32, s32, s32);
 extern void func_L01_004450F0(void *, s32, s32);
 
-void func_L40_003D59B0(u8 *a0, s32 *a1) {
-    St_003D59B0 *s = *(St_003D59B0 **)(a0 + 0x68);
-    u32 id;
-    u8 *r;
+/* ammo_pickup_net_event: handles a pickup's network event: event kind 0 reads the taker's UID (guber_event_read), finds the player (guber_find_player) and adds the
+ * amount in pVar +0x1C (0 = fill to the maximum) to the weapon ammo counter number pVar +0x10. The counter is a scrambled s16 at player +0x1A52 + weapon,
+ * read and rewritten through the same decode and encode as hero_weapon_upgraded_mp's; the weapon table D_L40_003C2ED0 (0x80 bytes a row, +0x1E the
+ * maximum, +0x14 the icon) gives the limit, and the upgraded row (byte +0x21) when the weapon is upgraded. A local taker gets the HUD popup
+ * (func_L01_00423000). Then the pickup goes to state 3. Event kind 1 sends it to state 1 (available again).
+ * @param pickup the pickup moby
+ * @param event the event being read */
+void func_L40_003D59B0(u8 *pickup, s32 *event) {
+    St_003D59B0 *vars = *(St_003D59B0 **)(pickup + 0x68);
+    u32 player_uid;
+    u8 *player;
     s32 v;
     s16 h;
 
-    switch (*a1 & 0xF) {
+    switch (*event & 0xF) {
     case 0:
-        func_L39_00662B18(a1, &id, 4);
-        r = func_L39_0061BFB0(id);
-        if (r != 0) {
-            if ((*(u32 *)r >> 28) == D_L40_001A5CD0.w8) {
-                func_L39_005F3488(0, 0, a0, 0x189C);
+        func_L39_00662B18(event, &player_uid, 4);
+        player = func_L39_0061BFB0(player_uid);
+        if (player != 0) {
+            if ((*(u32 *)player >> 28) == D_L40_001A5CD0.w8) {
+                func_L39_005F3488(0, 0, pickup, 0x189C);
             }
-            if (func_L01_0051D4A8(a0) == 0) {
-                func_L39_00673540(r + 0x1A40, s->w10, 0);
+            if (func_L01_0051D4A8(pickup) == 0) {
+                func_L39_00673540(player + 0x1A40, vars->w10, 0);
             }
-            if (s->w1C == 0) {
+            if (vars->w1C == 0) {
                 Ent_003D59B0 *e;
                 Ent_003D59B0 *e2;
                 u16 cur;
@@ -152,8 +167,8 @@ void func_L40_003D59B0(u8 *a0, s32 *a1) {
                 s32 i2;
 
                 /* item lookup */
-                i = s->w10;
-                if (func_L39_00648AE0(r, i)) {
+                i = vars->w10;
+                if (func_L39_00648AE0(player, i)) {
                     e = D_L40_003C2ED0 + D_L40_003C2ED0[i].b21;
                 } else {
                     e = &D_L40_003C2ED0[i];
@@ -171,7 +186,7 @@ void func_L40_003D59B0(u8 *a0, s32 *a1) {
                     s32 j;
                     u8 *dp;
 
-                    p = (u8 *)(s->w10 + (u32)r);
+                    p = (u8 *)(vars->w10 + (u32)player);
                     p += 0x1A52;
                     q = p;
 
@@ -193,8 +208,8 @@ void func_L40_003D59B0(u8 *a0, s32 *a1) {
                     }
                 }
                 v = e->h1E - (s16)cur;
-                i2 = s->w10;
-                if (func_L39_00648AE0(r, i2)) {
+                i2 = vars->w10;
+                if (func_L39_00648AE0(player, i2)) {
                     e2 = D_L40_003C2ED0 + D_L40_003C2ED0[i2].b21;
                 } else {
                     e2 = &D_L40_003C2ED0[i2];
@@ -212,7 +227,7 @@ void func_L40_003D59B0(u8 *a0, s32 *a1) {
                     s32 tt;
                     u8 *dp;
 
-                    q = (u8 *)(s->w10 + (u32)r); q += 0x1A52;
+                    q = (u8 *)(vars->w10 + (u32)player); q += 0x1A52;
                     vv = e2->h1E;
                     hk = q;
 
@@ -235,7 +250,7 @@ void func_L40_003D59B0(u8 *a0, s32 *a1) {
                     }
                 }
             } else {
-                s16 d = s->w1C;
+                s16 d = vars->w1C;
                 s32 nv;
                 s16 t;
                 s32 cur;
@@ -256,7 +271,7 @@ void func_L40_003D59B0(u8 *a0, s32 *a1) {
                     s32 j;
                     u8 *dp;
 
-                    q = (u8 *)(s->w10 + (u32)r); q += 0x1A52;
+                    q = (u8 *)(vars->w10 + (u32)player); q += 0x1A52;
 
                     if (*q == 0) {
                         ret = 0;
@@ -277,16 +292,16 @@ void func_L40_003D59B0(u8 *a0, s32 *a1) {
                 }
                 cur = (s16)ret;
                 nv = (s16)(d + cur);
-                i = s->w10;
-                if (func_L39_00648AE0(r, i)) {
+                i = vars->w10;
+                if (func_L39_00648AE0(player, i)) {
                     e = D_L40_003C2ED0 + D_L40_003C2ED0[i].b21;
                 } else {
                     e = &D_L40_003C2ED0[i];
                 }
                 if (e->h1E < nv) {
-                    s32 i3 = s->w10;
+                    s32 i3 = vars->w10;
                     Ent_003D59B0 *e3;
-                    if (func_L39_00648AE0(r, i3)) {
+                    if (func_L39_00648AE0(player, i3)) {
                         e3 = D_L40_003C2ED0 + D_L40_003C2ED0[i3].b21;
                     } else {
                         e3 = &D_L40_003C2ED0[i3];
@@ -305,7 +320,7 @@ void func_L40_003D59B0(u8 *a0, s32 *a1) {
                     s32 j;
                     u8 *dp;
 
-                    q = (u8 *)(s->w10 + (u32)r); q += 0x1A52;
+                    q = (u8 *)(vars->w10 + (u32)player); q += 0x1A52;
 
                     if (*q == 0) {
                         ret2 = 0;
@@ -338,7 +353,7 @@ void func_L40_003D59B0(u8 *a0, s32 *a1) {
                     s32 tt;
                     u8 *dp;
 
-                    q = (u8 *)(s->w10 + (u32)r); q += 0x1A52;
+                    q = (u8 *)(vars->w10 + (u32)player); q += 0x1A52;
                     vv = nv;
                     hk = q;
 
@@ -361,28 +376,28 @@ void func_L40_003D59B0(u8 *a0, s32 *a1) {
                     }
                 }
             }
-            if (r[0x1A14] != 0) {
+            if (player[0x1A14] != 0) {
                 Ent_003D59B0 *e;
-                s32 i = s->w10;
-                if (func_L39_00648AE0(r, i)) {
+                s32 i = vars->w10;
+                if (func_L39_00648AE0(player, i)) {
                     e = D_L40_003C2ED0 + D_L40_003C2ED0[i].b21;
                 } else {
                     e = &D_L40_003C2ED0[i];
                 }
                 h = e->h14;
-                if (func_L39_00648840(r, 0x16) == 0) {
-                    func_L39_00648960(r, 0x16);
+                if (func_L39_00648840(player, 0x16) == 0) {
+                    func_L39_00648960(player, 0x16);
                 } else {
-                    func_L01_00423000(h, v, -1, r[0x24C9]);
+                    func_L01_00423000(h, v, -1, player[0x24C9]);
                 }
             }
         }
-        s->w18 = D_L40_001A5CD0.w128;
-        s->w4 = id;
-        func_L01_004450F0(a0, 3, -1);
+        vars->w18 = D_L40_001A5CD0.w128;
+        vars->w4 = player_uid;
+        func_L01_004450F0(pickup, 3, -1);
         break;
     case 1:
-        func_L01_004450F0(a0, 1, -1);
+        func_L01_004450F0(pickup, 1, -1);
         break;
     }
 }
@@ -404,36 +419,42 @@ extern s32 func_L39_0055DCB8(s32);
 extern s32 *D_L40_00249330[] __attribute__((section(".sdata")));
 extern f32 D_L40_00246984;
 extern s32 D_001A5DF8[];
-s32 func_L40_003D6070(u8 *p, s32 a1) {
-    S_003D6070 *q = *(S_003D6070 **)(p + 0x68);
-    s32 *e;
+/* pickup_check_collect: the pickup's per-frame collect check; with a1 set it only resets the pVar's two ids to -1. By state (+0x20): 1 and 2 test the eight
+ * local players (D_L40_00249330) for one in range (dist2 under D_L40_00246984) that pickup_player_can_take accepts, and send the take event;
+ * 3 counts the respawn timers (+0x14, +0x18) down and re-sends it when due.
+ * @param moby the pickup moby
+ * @param a1 non-zero to reset
+ * @return always 0 */
+s32 func_L40_003D6070(u8 *moby, s32 a1) {
+    S_003D6070 *vars = *(S_003D6070 **)(moby + 0x68);
+    s32 *player;
     s32 i;
 
     if (a1 != 0) {
-        q->a = -1;
-        q->b = 0xFFFFFFFF;
+        vars->a = -1;
+        vars->b = 0xFFFFFFFF;
         return 0;
     }
-    switch (p[0x20]) {
+    switch (moby[0x20]) {
     case 0:
         break;
     case 1:
     case 2:
         for (i = 0; i < 8; i++) {
-            e = D_L40_00249330[i];
-            if (e != 0 && func_L01_0040E548((u8 *)e + 0xA0, p + 0x10) < D_L40_00246984 && func_L40_003D5840((u8 *)e, p) != 0) {
+            player = D_L40_00249330[i];
+            if (player != 0 && func_L01_0040E548((u8 *)player + 0xA0, moby + 0x10) < D_L40_00246984 && func_L40_003D5840((u8 *)player, moby) != 0) {
                 break;
             }
         }
         if (i < 8) {
-            func_L39_00560248((s32)p, *e);
+            func_L39_00560248((s32)moby, *player);
         }
         break;
     case 3:
-        if (q->t0 > 0 && q->t1 > 0) {
-            if (q->t0 < D_001A5DF8[0] - q->t1) {
-                if (func_L39_0055DCB8((s32)p) == 0) {
-                    func_L40_003D5818((s32)p);
+        if (vars->t0 > 0 && vars->t1 > 0) {
+            if (vars->t0 < D_001A5DF8[0] - vars->t1) {
+                if (func_L39_0055DCB8((s32)moby) == 0) {
+                    func_L40_003D5818((s32)moby);
                 }
             }
         }
@@ -444,10 +465,12 @@ s32 func_L40_003D6070(u8 *p, s32 a1) {
 /* localdecomp:end func_L40_003D6070 */
 
 /* localdecomp:start func_L40_003D61B8 */
-s32 func_L40_003D61B8(u8 *p, s32 *a1, s32 *a2) {
-    s32 v = *(s32 *)(p + 104);
-    *a2 = 12;
-    *a1 = v;
+/* pickup_net_vars: a net-sync callback: returns the moby's pVar (+0x68) in *out_vars and its size 12 in *out_size.
+ * @return 0 */
+s32 func_L40_003D61B8(u8 *moby, s32 *out_vars, s32 *out_size) {
+    s32 v = *(s32 *)(moby + 104);
+    *out_size = 12;
+    *out_vars = v;
     return 0;
 }
 /* localdecomp:end func_L40_003D61B8 */

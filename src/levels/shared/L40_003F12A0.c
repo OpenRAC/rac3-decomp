@@ -39,26 +39,31 @@ extern void func_L01_004472C0(void *);
 extern void func_L40_003F1AD0(Moby *, void *, s32, s32, s32);
 extern void func_L40_003EEE80(s32, Moby *);
 
-s32 func_L40_003F12A0(Moby *self, s32 a1) {
-    u8 *v = self->pVar;
+/* squad_bot_pre_update: First part of the squad bot's frame: boot in state 0, set the draw flag, probe the ground when the bot is within 16 of D_L40_00249FC0, take damage and handle messages.
+ * @param self the bot moby.
+ * @param a1 its guber UID.
+ * @return 1 when squad_bot_update must stop for this frame.
+ */
+s32 func_L40_003F12A0(Moby *moby, s32 uid) {
+    u8 *pvar = moby->pVar;
 
-    if (self->field_20 == 0) {
-        if (func_L40_003F1388(self, a1) != 0) {
+    if (moby->field_20 == 0) {
+        if (func_L40_003F1388(moby, uid) != 0) {
             return 1;
         }
-        if (*(s32 *)(v + 0x264) == 0x539) {
-            func_L39_00557EF0(self, 0);
+        if (*(s32 *)(pvar + 0x264) == 0x539) {
+            func_L39_00557EF0(moby, 0);
         }
     }
-    *(u16 *)((u8 *)self + 0x34) |= 0x1000;
-    if (((u8 *)self)[0x31] != 0) {
-        if (func_L01_0040E548(D_L40_00249FC0, &self->pos) < 256.0f) {
-            func_L01_004472C0(self);
-            ((u8 *)self)[0x6F] = 0xF;
+    *(u16 *)((u8 *)moby + 0x34) |= 0x1000;
+    if (((u8 *)moby)[0x31] != 0) {
+        if (func_L01_0040E548(D_L40_00249FC0, &moby->pos) < 256.0f) {
+            func_L01_004472C0(moby);
+            ((u8 *)moby)[0x6F] = 0xF;
         }
     }
-    func_L40_003F1AD0(self, v + 0x160, a1, 0, 0);
-    func_L40_003EEE80(a1, self);
+    func_L40_003F1AD0(moby, pvar + 0x160, uid, 0, 0);
+    func_L40_003EEE80(uid, moby);
     return 0;
 }
 /* localdecomp:end func_L40_003F12A0 */

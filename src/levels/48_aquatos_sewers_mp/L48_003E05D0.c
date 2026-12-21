@@ -13,23 +13,27 @@ extern void func_L01_004450F0(void *, s32, s32);
 extern f32 func_L39_005B4410(f32, f32);
 extern void func_L02_00327960(void *, void *);
 
-void func_L48_003E05D0(O_3E05D0 *o, S_3E05D0 *s) {
+/* water_plane_init_sewers: first-frame set-up of the sewers' water plane: state 1, draw distance 0xFF, doubles the layer count (pVar +0x14, capped at 4; 1 in level 0x30 with 3 or more players), limits the tile size to 32, gives each layer a random scroll offset,
+ * clears +0x4C and remembers the camera position (+0x60).
+ * @param moby the plane
+ * @param vars its var block */
+void func_L48_003E05D0(O_3E05D0 *moby, S_3E05D0 *vars) {
     s32 i;
-    func_L01_004450F0(o, 1, -1);
-    o->b30 = 0xFF;
-    s->f14 = s->f14 << 1;
+    func_L01_004450F0(moby, 1, -1);
+    moby->b30 = 0xFF;
+    vars->f14 = vars->f14 << 1;
     if (D_L48_002412DC == 0x30) {
-        if (D_L48_00241120[0] >= 3) s->f14 = 1;
+        if (D_L48_00241120[0] >= 3) vars->f14 = 1;
     }
-    if (s->f14 > 4) s->f14 = 4;
-    else if (s->f14 < 0) s->f14 = 0;
-    if (32.0f < s->f18) s->f18 = 32.0f;
-    for (i = 0; i < s->f14; i++) {
+    if (vars->f14 > 4) vars->f14 = 4;
+    else if (vars->f14 < 0) vars->f14 = 0;
+    if (32.0f < vars->f18) vars->f18 = 32.0f;
+    for (i = 0; i < vars->f14; i++) {
         D_L48_00249310[i].x = func_L39_005B4410(0.0f, 1.0f);
         D_L48_00249310[i].y = func_L39_005B4410(0.0f, 1.0f);
     }
-    s->f4C = 0;
-    func_L02_00327960(o, s);
-    s->v60 = D_L48_00249B40;
+    vars->f4C = 0;
+    func_L02_00327960(moby, vars);
+    vars->v60 = D_L48_00249B40;
 }
 /* localdecomp:end func_L48_003E05D0 */

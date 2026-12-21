@@ -24,15 +24,19 @@ extern M_003D8E88 *func_L40_0053F570(s32 cls, s32 uid, s32 sender, s32 a3, s32 i
 extern void func_003C7C38(void *m);
 extern void func_0038CB78(void *, s32, s32);
 
-M_003D8E88 *func_L40_003D8E88(s32 a0, s32 a1, u8 *msg) {
+/* ball_bot_spawner_net_create: the Ball Bot spawner class's (0x19F6) network create callback: attaches the moby (moby_guber_attach with the message's index), then sets it up,
+ * keeping the pVar's +0x1C4/+0x1C8/+0x1CC/+0x1D0 values across a clear of +0x1A4.. (0x48 bytes) and a minimum of 0xFA in +0x1CC.
+ * @param create_msg the create message
+ * @return the moby, or 0 */
+M_003D8E88 *func_L40_003D8E88(s32 unused0, s32 unused1, u8 *create_msg) {
     M_003D8E88 *m;
     u8 *v;
     f32 f20, f21;
     s32 sc, s17;
 
-    s32 index = *(s32 *)(msg + 0x18);
-    s32 *h = (s32 *)(msg + 8);
-    m = func_L40_0053F570(0x19F6, h[1], *(s32 *)(msg + 4), func_L40_0053F2D8(msg), index);
+    s32 index = *(s32 *)(create_msg + 0x18);
+    s32 *h = (s32 *)(create_msg + 8);
+    m = func_L40_0053F570(0x19F6, h[1], *(s32 *)(create_msg + 4), func_L40_0053F2D8(create_msg), index);
     if (m != 0) {
         m->f30 = 0x7F;
         m->f32 = 0x7F;

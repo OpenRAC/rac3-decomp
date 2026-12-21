@@ -4,19 +4,26 @@
 extern s32 func_L39_0066DCC8(s32, s32, s32, s32);
 extern void func_L39_00662AA0(s32, void *, s32);
 
-void func_L40_00413200(s32 a0, s32 a1, void *a2, s32 a3, f32 f) {
-    s32 h;
+/* vehicle_pad_event_send_board: sends a vehicle pad's "board" event (moby_guber_event_new with the player index as its kind) carrying the player index, a 16-byte position, the facing angle and the has_vehicle word.
+ * vehicle_pad_net_event reads it back on every console.
+ * @param pad the pad moby
+ * @param player_index local player slot
+ * @param position where the player stands
+ * @param has_vehicle 1 when a vehicle is linked
+ * @param facing the player's heading */
+void func_L40_00413200(s32 pad, s32 player_index, void *position, s32 has_vehicle, f32 facing) {
+    s32 event;
     s32 x;
     f32 y;
     s32 z;
 
-    h = func_L39_0066DCC8(a0, a1, 0, -1);
-    x = a1;
-    func_L39_00662AA0(h, &x, 4);
-    func_L39_00662AA0(h, a2, 16);
-    y = f;
-    func_L39_00662AA0(h, &y, 4);
-    z = a3;
-    func_L39_00662AA0(h, &z, 4);
+    event = func_L39_0066DCC8(pad, player_index, 0, -1);
+    x = player_index;
+    func_L39_00662AA0(event, &x, 4);
+    func_L39_00662AA0(event, position, 16);
+    y = facing;
+    func_L39_00662AA0(event, &y, 4);
+    z = has_vehicle;
+    func_L39_00662AA0(event, &z, 4);
 }
 /* localdecomp:end func_L40_00413200 */

@@ -37,33 +37,38 @@ extern u8 *func_L39_0061BF38(s32);
 extern s32 *func_L39_0066C2B8(void);
 extern s32 func_L39_0066C280(s32, s32, s32, s32, void *);
 
-void func_L40_003F11C8(Moby *self, s32 a1) {
-    u8 *v = self->pVar;
-    u8 *p = 0;
-    s32 *n;
+/* squad_leader_send_release: When this console holds the player a squad leader follows, and that player is in state 2 (+0x1A11), sends the type-1 update with argument 6, which
+ * makes every console release the squad (see squad_bot_handle_messages). Only leaders (0x539) with a followed player (+0x304 above 0) send it.
+ * @param self the leader moby.
+ * @param a1 the leader's guber UID.
+ */
+void func_L40_003F11C8(Moby *moby, s32 uid) {
+    u8 *pvar = moby->pVar;
+    u8 *hero = 0;
+    s32 *msg;
     s32 i;
 
-    if (*(s32 *)(v + 0x264) != 0x539) {
+    if (*(s32 *)(pvar + 0x264) != 0x539) {
         return;
     }
-    if (*(s32 *)(v + 0x304) <= 0) {
+    if (*(s32 *)(pvar + 0x304) <= 0) {
         return;
     }
     for (i = 0; i < *D_00241120; i++) {
-        p = func_L39_0061BF38(i);
-        if (*(s32 *)p == *(s32 *)(v + 0x304)) {
+        hero = func_L39_0061BF38(i);
+        if (*(s32 *)hero == *(s32 *)(pvar + 0x304)) {
             break;
         }
     }
     if (i == *D_00241120) {
         return;
     }
-    if (p[0x1A11] != 2) {
+    if (hero[0x1A11] != 2) {
         return;
     }
-    n = func_L39_0066C2B8();
-    if (n != 0) {
-        *n = func_L39_0066C280(1, a1, D_001A5DF8[0], 6, n);
+    msg = func_L39_0066C2B8();
+    if (msg != 0) {
+        *msg = func_L39_0066C280(1, uid, D_001A5DF8[0], 6, msg);
     }
 }
 /* localdecomp:end func_L40_003F11C8 */

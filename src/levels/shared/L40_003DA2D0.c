@@ -11,6 +11,7 @@ extern void func_0038CF68(void *, void *, f32);
 extern u8 D_L40_00249650[8];
 extern u8 D_L40_00249690[8];
 
+/* orb_trail_rotate_directions: Turns the four shared flare directions at D_L40_00249650 by 4 degrees around their axes (D_L40_00249690) and sets their length to 0.25. */
 void func_L40_003DA2D0(void)
 {
     u8 *p = D_L40_00249650;
@@ -29,11 +30,16 @@ void func_L40_003DA2D0(void)
 /* localdecomp:start func_L40_003DA350 */
 extern s32 func_L39_005BE900(void *, s32, f32);
 
-s32 func_L40_003DA350(V_003DA350 *a0, f32 radius) {
+/* sphere_visible_mp: Tests whether a sphere is in view.
+ * @param a0 the centre (w is set to 1).
+ * @param radius the radius.
+ * @return 1 when visible, else 0.
+ */
+s32 func_L40_003DA350(V_003DA350 *centre, f32 radius) {
     V_003DA350 v;
     s32 r;
 
-    v.q = a0->q;
+    v.q = centre->q;
     v.f[3] = 1.0f;
     r = func_L39_005BE900(&v, 0, radius);
     if (~r < 0) {
@@ -61,14 +67,18 @@ extern u8 *func_L01_0046CA28(void *, s32, s32, s32);
 extern void func_L40_003DA2D0(void);
 extern s32 func_L40_003DA350(V_003DA350 *a0, f32 radius);
 
+/* orb_trail_update: Per-frame update of a trail orb: four particles (pVar +0x30) fly along cubic curves from their start points to a spot just behind the target player.
+ * They are freed when their timers run out. The orb itself ends when its own timer (pVar +0x40) runs out.
+ * @param self the orb moby; pVar +0x4C is its target.
+ */
 void func_L40_003DA390(u8 *self) {
     vu0_v4 vB;
     vu0_v4 vA;
     vu0_v4 v20;
     vu0_v4 vC;
     vu0_v4 v40;
-    u8 *m;
-    u8 *t;
+    u8 *pvar;
+    u8 *target;
     u8 *c;
     u8 *d;
     u8 **slot;
@@ -77,32 +87,32 @@ void func_L40_003DA390(u8 *self) {
     f32 ratio;
     f32 *src;
 
-    m = *(u8 **)(self + 0x68);
-    t = *(u8 **)(m + 0x4C);
-    if (t == 0) {
+    pvar = *(u8 **)(self + 0x68);
+    target = *(u8 **)(pvar + 0x4C);
+    if (target == 0) {
         return;
     }
-    if (func_L40_003DA350((V_003DA350 *)(t + 0xA0), 48.0f) == 0) {
+    if (func_L40_003DA350((V_003DA350 *)(target + 0xA0), 48.0f) == 0) {
         return;
     }
     if (D_L40_00249640 == self) {
         func_L40_003DA2D0();
     }
-    if (m[0x42] != 0) {
-        func_0038CE20(self + 0x10, t + 0x250, -0.75f);
-        vec_add_ab(self + 0x10, t + 0xA0, self + 0x10);
+    if (pvar[0x42] != 0) {
+        func_0038CE20(self + 0x10, target + 0x250, -0.75f);
+        vec_add_ab(self + 0x10, target + 0xA0, self + 0x10);
         *(f32 *)(self + 0xFC) = 0.5235988f;
-        if (func_L40_003D9E78(self, t) != 0 && func_L39_005B4398(5) == 0) {
-            func_L40_003D9D28(self, t);
+        if (func_L40_003D9E78(self, target) != 0 && func_L39_005B4398(5) == 0) {
+            func_L40_003D9D28(self, target);
         }
     }
-    if (func_0038CB00(m + 0x40) != 0) {
+    if (func_0038CB00(pvar + 0x40) != 0) {
         func_L40_003DB068(self);
         return;
     }
-    func_0038CE20(&v20, t + 0x250, -0.75f);
-    vec_add_ab(&v20, t + 0xA0, &v20);
-    slot = (u8 **)(m + 0x30);
+    func_0038CE20(&v20, target + 0x250, -0.75f);
+    vec_add_ab(&v20, target + 0xA0, &v20);
+    slot = (u8 **)(pvar + 0x30);
     for (i = 3; i >= 0; i--, slot++) {
         c = *slot;
         if (c == 0) {
@@ -110,8 +120,8 @@ void func_L40_003DA390(u8 *self) {
         }
         d = c + 0x20;
         if (func_0038CB00(d + 0x1E) != 0) {
-            if (m[0x42] == 0 && D_L40_00249640 != 0) {
-                m[0x42] = 1;
+            if (pvar[0x42] == 0 && D_L40_00249640 != 0) {
+                pvar[0x42] = 1;
             }
             func_003CD250(c);
             *slot = 0;

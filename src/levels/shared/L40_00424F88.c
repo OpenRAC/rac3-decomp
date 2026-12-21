@@ -6,11 +6,14 @@ extern u8 *func_L39_0066DD30(s32, s32, s32);
 /* localdecomp:start func_L40_00424F88 */
 extern s32 func_L39_0066DCC8(s32 a0, s32 a1, s32 a2, s32 a3);
 extern void func_L39_00662AA0(s32 a0, void *a1, s32 a2);
-void func_L40_00424F88(s32 a0, s32 a1) {
+/* gatling_event_send_set_target: sends the gatling turret's "set target" event (kind 0, delay 250) with the target UID (-1 for none). gatling_turret_event reads it.
+ * @param turret the turret moby
+ * @param target_uid the new target */
+void func_L40_00424F88(s32 turret, s32 target_uid) {
     s32 x;
-    s32 r = func_L39_0066DCC8(a0, 0, 0, 250);
-    x = a1;
-    func_L39_00662AA0(r, &x, 4);
+    s32 event = func_L39_0066DCC8(turret, 0, 0, 250);
+    x = target_uid;
+    func_L39_00662AA0(event, &x, 4);
 }
 /* localdecomp:end func_L40_00424F88 */
 
@@ -20,28 +23,35 @@ extern s32 func_L39_0066DCC8(s32 a0, s32 a1, s32 a2, s32 a3);
 extern u8 *func_L39_0066DD30(s32 a0, s32 a1, s32 a2);
 extern void func_L39_006626E8(u8 *a0);
 
-void func_L40_00424FD0(s32 id, s32 value) {
-    u8 *p;
+/* gatling_event_send_destroyed: sends the turret's "destroyed" event (kind 1, delay 250) with the 8 bytes of damage each player did; a pending kind-2 (damage) event, when it has data, is then handled and dropped (func_L39_006626E8).
+ * @param turret the turret moby
+ * @param damage_by_player pointer to 8 bytes */
+void func_L40_00424FD0(s32 turret, s32 damage_by_player) {
+    u8 *damage_event;
 
-    ((void (*)(u8 *a0, s32 a1, s32 a2))func_L39_00662AA0)(((u8 * (*)(s32 a0, s32 a1, s32 a2, s32 a3))func_L39_0066DCC8)(id, 1, 0, 250), value, 8);
-    p = func_L39_0066DD30(id, 2, 0);
-    if (p != 0 && p[85] != 0) {
-        func_L39_006626E8(p);
+    ((void (*)(u8 *a0, s32 a1, s32 a2))func_L39_00662AA0)(((u8 * (*)(s32 a0, s32 a1, s32 a2, s32 a3))func_L39_0066DCC8)(turret, 1, 0, 250), damage_by_player, 8);
+    damage_event = func_L39_0066DD30(turret, 2, 0);
+    if (damage_event != 0 && damage_event[85] != 0) {
+        func_L39_006626E8(damage_event);
     }
 }
 /* localdecomp:end func_L40_00424FD0 */
 
 /* localdecomp:start func_L40_00425050 */
 extern u8 *func_L39_0066DD30(s32 a0, s32 a1, s32 a2);
-s32 func_L40_00425050(s32 a0) {
-    return ((s32 (*)(s32, s32, s32))func_L39_0066DD30)(a0, 0, 0) != 0;
+/* gatling_event_pending_kind0: 1 when the turret has a queued event of kind 0 (set target).
+ * @return 1 or 0 */
+s32 func_L40_00425050(s32 turret) {
+    return ((s32 (*)(s32, s32, s32))func_L39_0066DD30)(turret, 0, 0) != 0;
 }
 /* localdecomp:end func_L40_00425050 */
 
 /* localdecomp:start func_L40_00425078 */
 extern u8 *func_L39_0066DD30(s32 a0, s32 a1, s32 a2);
-s32 func_L40_00425078(s32 a0) {
-    return ((s32 (*)(s32, s32, s32))func_L39_0066DD30)(a0, 1, 0) != 0;
+/* gatling_event_pending_kind1: 1 when the turret has a queued event of kind 1 (destroyed).
+ * @return 1 or 0 */
+s32 func_L40_00425078(s32 turret) {
+    return ((s32 (*)(s32, s32, s32))func_L39_0066DD30)(turret, 1, 0) != 0;
 }
 /* localdecomp:end func_L40_00425078 */
 
@@ -73,9 +83,14 @@ static inline void acc8(u8 *b) {
     }
 }
 
-void func_L40_004250A0(u8 *m, u32 *msg) {
-    u8 *pv = *(u8 **)(m + 0x68);
-    u8 *s = pv + 0x220;
+/* gatling_turret_event: the gatling turret's guber event handler. Kind 0: the target UID (pVar +0x220) with the event's time, ignoring an older one; resolves it to a moby and aims there, or goes to state 4 (retract) for none.
+ * Kind 1: destroyed: adds the 8 damage bytes to the per-player damage totals (D_L40_00357260 +0x58), explodes (when in view), clears its health and goes to state 5 and hides its three linked parts.
+ * Kind 2: takes the damage float off its health and adds the damage bytes. (The dead clamp at the end of kind 2 is a FAKEMATCH, see its comment.)
+ * @param turret the turret moby
+ * @param event the event */
+void func_L40_004250A0(u8 *turret, u32 *event) {
+    u8 *pvars = *(u8 **)(turret + 0x68);
+    u8 *net_vars = pvars + 0x220;
     u8 *p;
     u8 *x;
     u8 *pos;
@@ -88,106 +103,106 @@ void func_L40_004250A0(u8 *m, u32 *msg) {
     vu0_v4 sph;
     f32 dt;
 
-    *(s32 *)(pv + 0x2A0) = 0;
-    switch (msg[0] & 0xF) {
+    *(s32 *)(pvars + 0x2A0) = 0;
+    switch (event[0] & 0xF) {
     case 0:
-        if (*(s32 *)(s + 8) != 0) {
+        if (*(s32 *)(net_vars + 8) != 0) {
             return;
         }
-        nv = msg[1] + (msg[0] >> 13);
-        if (*(s32 *)(s + 4) >= (s32)nv) {
+        nv = event[1] + (event[0] >> 13);
+        if (*(s32 *)(net_vars + 4) >= (s32)nv) {
             return;
         }
-        *(s32 *)(s + 4) = nv;
-        func_L39_00662B18(msg, s, 4);
-        if (*(u32 *)(pv + 0x220) != -1) {
-            if ((*(s32 *)(pv + 0x230) = func_L40_00424D98(*(s32 *)(pv + 0x220))) != 0) {
-                if (m[0x20] == 1 || m[0x20] == 4) {
-                    func_L01_004450F0(m, 2, -1);
+        *(s32 *)(net_vars + 4) = nv;
+        func_L39_00662B18(event, net_vars, 4);
+        if (*(u32 *)(pvars + 0x220) != -1) {
+            if ((*(s32 *)(pvars + 0x230) = func_L40_00424D98(*(s32 *)(pvars + 0x220))) != 0) {
+                if (turret[0x20] == 1 || turret[0x20] == 4) {
+                    func_L01_004450F0(turret, 2, -1);
                 }
-                p = *(u8 **)(pv + 0x230);
-                *(u128_t *)(pv + 0x200) = *(u128_t *)(p + 0x10);
+                p = *(u8 **)(pvars + 0x230);
+                *(u128_t *)(pvars + 0x200) = *(u128_t *)(p + 0x10);
                 x = func_00382348(p);
                 if (x != 0) {
-                    func_0038CE20(&v, *(u8 **)(pv + 0x230) + 0xE0, *(f32 *)(x + 0x10) * -0.5f);
-                    vec_add_ab(pv + 0x200, pv + 0x200, &v);
+                    func_0038CE20(&v, *(u8 **)(pvars + 0x230) + 0xE0, *(f32 *)(x + 0x10) * -0.5f);
+                    vec_add_ab(pvars + 0x200, pvars + 0x200, &v);
                 }
-                *(u128_t *)(pv + 0x210) = *(u128_t *)(pv + 0x200);
+                *(u128_t *)(pvars + 0x210) = *(u128_t *)(pvars + 0x200);
                 return;
             }
-            if (m[0x20] == 1) {
+            if (turret[0x20] == 1) {
                 return;
             }
-            func_L01_004450F0(m, 4, -1);
+            func_L01_004450F0(turret, 4, -1);
             return;
         } else {
-            *(s32 *)(pv + 0x230) = 0;
-            if (m[0x20] == 1) {
+            *(s32 *)(pvars + 0x230) = 0;
+            if (turret[0x20] == 1) {
                 return;
             }
-            func_L01_004450F0(m, 4, -1);
+            func_L01_004450F0(turret, 4, -1);
             return;
         }
     case 1:
-        func_L39_00662B18(msg, &v, 8);
+        func_L39_00662B18(event, &v, 8);
         acc8((u8 *)&v);
-        if (m[0x20] != 5) {
-            pos = m + 0x10;
+        if (turret[0x20] != 5) {
+            pos = turret + 0x10;
             sph = *(vu0_v4 *)pos;
             sph.w = 3.5f;
-            if (func_L39_005BE900(&sph, 0, m[0x30]) != -1) {
-                func_L39_005F33E0(1, 0, m);
+            if (func_L39_005BE900(&sph, 0, turret[0x30]) != -1) {
+                func_L39_005F33E0(1, 0, turret);
                 func_L01_003303B8(pos, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.0f, 0.0f, 0.0f, 2.0f,
                                   1, 1, 1, 0, 1, 1, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                                   0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-                func_L01_00452310(m, 0x1FF, D_L40_00242930, 1, 0x23, -1.0f, 3.0f, 7.0f, 6.0f, 12.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0);
+                func_L01_00452310(turret, 0x1FF, D_L40_00242930, 1, 0x23, -1.0f, 3.0f, 7.0f, 6.0f, 12.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0);
             }
-            func_L01_004450F0(m, 5, -1);
+            func_L01_004450F0(turret, 5, -1);
         }
-        *(s32 *)(s + 8) = 1;
-        *(s32 *)(s + 0xC) = msg[1];
-        *(u32 *)(s + 0) = -1;
-        *(f32 *)(pv + 0x30) = 0.0f;
-        *(s32 *)(pv + 0x230) = 0;
-        *(s32 *)(m + 0x98) = 0;
-        *(u16 *)(m + 0x34) = (*(u16 *)(m + 0x34) | 0x41) & ~0x1000;
-        func_L39_005F2FF8(m, 1);
-        idx = *(s32 *)(pv + 0x284);
+        *(s32 *)(net_vars + 8) = 1;
+        *(s32 *)(net_vars + 0xC) = event[1];
+        *(u32 *)(net_vars + 0) = -1;
+        *(f32 *)(pvars + 0x30) = 0.0f;
+        *(s32 *)(pvars + 0x230) = 0;
+        *(s32 *)(turret + 0x98) = 0;
+        *(u16 *)(turret + 0x34) = (*(u16 *)(turret + 0x34) | 0x41) & ~0x1000;
+        func_L39_005F2FF8(turret, 1);
+        idx = *(s32 *)(pvars + 0x284);
         if (idx >= 0) {
             e = D_L40_0024845C;
             e += idx << 8;
             *(s32 *)(e + 0x98) = 0;
             *(u16 *)(e + 0x34) = (*(u16 *)(e + 0x34) | 0x41) & ~0x1000;
             func_L39_005F2FF8(e, 1);
-            func_L40_004897A8(e, *(s32 *)(pv + 0x290));
+            func_L40_004897A8(e, *(s32 *)(pvars + 0x290));
         }
-        idx = *(s32 *)(pv + 0x288);
+        idx = *(s32 *)(pvars + 0x288);
         if (idx >= 0) {
             e2 = D_L40_0024845C;
             e2 += idx << 8;
             *(s32 *)(e2 + 0x98) = 0;
             *(u16 *)(e2 + 0x34) = (*(u16 *)(e2 + 0x34) | 0x41) & ~0x1000;
             func_L39_005F2FF8(e2, 1);
-            func_L40_004897A8(e2, *(s32 *)(pv + 0x294));
+            func_L40_004897A8(e2, *(s32 *)(pvars + 0x294));
         }
-        idx = *(s32 *)(pv + 0x28C);
+        idx = *(s32 *)(pvars + 0x28C);
         if (idx >= 0) {
             e3 = D_L40_0024845C;
             e3 += idx << 8;
             *(s32 *)(e3 + 0x98) = 0;
             *(u16 *)(e3 + 0x34) = (*(u16 *)(e3 + 0x34) | 0x41) & ~0x1000;
             func_L39_005F2FF8(e3, 1);
-            func_L40_004897A8(e3, *(s32 *)(pv + 0x298));
+            func_L40_004897A8(e3, *(s32 *)(pvars + 0x298));
         }
         break;
     case 2:
-        func_L39_00662B18(msg, &dt, 4);
-        func_L39_00662B18(msg, &v, 8);
+        func_L39_00662B18(event, &dt, 4);
+        func_L39_00662B18(event, &v, 8);
         acc8((u8 *)&v);
-        if (*(s32 *)(s + 8) == 0) {
-            if ((s32)msg[1] > *(s32 *)(s + 0xC)) {
-                f32 hp = *(f32 *)(pv + 0x30);
-                f32 cap = (f32)*(s16 *)(pv + 0x34);
+        if (*(s32 *)(net_vars + 8) == 0) {
+            if ((s32)event[1] > *(s32 *)(net_vars + 0xC)) {
+                f32 hp = *(f32 *)(pvars + 0x30);
+                f32 cap = (f32)*(s16 *)(pvars + 0x34);
                 f32 left = hp - dt;
                 f32 res;
                 if (0.0f < left) {
@@ -195,7 +210,7 @@ void func_L40_004250A0(u8 *m, u32 *msg) {
                 } else {
                     res = 0.0f;
                 }
-                *(f32 *)(pv + 0x30) = res;
+                *(f32 *)(pvars + 0x30) = res;
                 /* Dead store (hp is not read again), and the only use of cap, the s16 at vars + 0x34
                  * (func_L40_00424E68 compares the damage it sends with 0.05 of it). flow deletes `hp = cap`;
                  * the emptied branch, its compare and cap's lh/cvt stay until after allocation. In global-alloc

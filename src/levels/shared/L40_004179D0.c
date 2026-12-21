@@ -23,55 +23,59 @@ extern void func_003C2880(void *);
 void func_L40_00417CC0(u8 *, vu0_v4 *, vu0_v4 *);
 
 /* from this repository's func_L01_0035B710 (the same shot, story version) */
-void func_L40_004179D0(M_004179D0 *m) {
-    s32 st = m->b20;
-    P_004179D0 *p = (P_004179D0 *)m->p68;
+/* ember_shot_update: Update of a fiery shot moby (a copy of the campaign's shot, func_L01_0035B710): state 1 moves it by its velocity, frees it past the map edge (2 to 1021) or when its curve ends, and on a hit
+ * (coll_line) moves it to the hit point, sets state 2 and applies area damage (ball_damage, 0.3 against units, 0.6 otherwise). State 2 spawns the explosion and removes it. Each frame it also leaves the ember trail.
+ * @param m the shot moby.
+ */
+void func_L40_004179D0(M_004179D0 *moby) {
+    s32 state = moby->b20;
+    P_004179D0 *pvar = (P_004179D0 *)moby->p68;
     vu0_v4 v90;
     vu0_v4 vA0;
     S_004179D0 sB0;
 
-    switch (st) {
+    switch (state) {
     case 1: {
         vu0_v4 *pv = &v90;
-        *pv = m->pos;
-        vec_add_ba(&m->pos, &p->vel, &m->pos);
-        func_L19_003B1A70(p->w30, p, 0);
-        if (m->pos.x < 2.0f || 1021.0f < m->pos.x || m->pos.y < 2.0f || 1021.0f < m->pos.y ||
-            m->pos.z < 2.0f || 1021.0f < m->pos.z) {
-            func_L01_004C8668(p->w30);
-            func_003C2880(m);
+        *pv = moby->pos;
+        vec_add_ba(&moby->pos, &pvar->vel, &moby->pos);
+        func_L19_003B1A70(pvar->w30, pvar, 0);
+        if (moby->pos.x < 2.0f || 1021.0f < moby->pos.x || moby->pos.y < 2.0f || 1021.0f < moby->pos.y ||
+            moby->pos.z < 2.0f || 1021.0f < moby->pos.z) {
+            func_L01_004C8668(pvar->w30);
+            func_003C2880(moby);
             return;
         }
-        if (func_003D3CB0(pv, &m->pos, 0, m, 0)) {
+        if (func_003D3CB0(pv, &moby->pos, 0, moby, 0)) {
             vu0_v4 *tv = &D_L40_0025B980.v20;
 
-            m->pos = *tv;
-            m->b20 = 2;
-            vA0 = p->vel;
+            moby->pos = *tv;
+            moby->b20 = 2;
+            vA0 = pvar->vel;
             func_0038CE20(&vA0, &vA0, 0.5f);
             vA0.w = 5627.925f;
-            func_L01_00446760(&sB0, m, 0x10001, p->f34, &vA0);
-            sB0.b19 = st;
-            sB0.h1A = m->hAA;
+            func_L01_00446760(&sB0, moby, 0x10001, pvar->f34, &vA0);
+            sB0.b19 = state;
+            sB0.h1A = moby->hAA;
             sB0.b18 = 0;
             if (D_L40_0025B980.w18 != 0) {
-                if (D_L40_0025B980.w18 != p->w2C) func_003D4D00(tv, 0, m, &sB0, 0.3f);
+                if (D_L40_0025B980.w18 != pvar->w2C) func_003D4D00(tv, 0, moby, &sB0, 0.3f);
             } else {
-                func_003D4D00(tv, 0, m, &sB0, 0.6f);
+                func_003D4D00(tv, 0, moby, &sB0, 0.6f);
             }
         }
         break;
     }
     case 2:
-        func_L01_003303B8((u8 *)&m->pos, 0, 0x19, 0x14, 0x14, 0x14, 0, 0, 0.25f, 0.0f, 0.0f, 0.0f,
+        func_L01_003303B8((u8 *)&moby->pos, 0, 0x19, 0x14, 0x14, 0x14, 0, 0, 0.25f, 0.0f, 0.0f, 0.0f,
                           0, 1, 0, 0, 1, 0, 1, 0, 0xF78E38, 0xF76300, 0xFF7F40, 0xFF2000, 0x8FFF,
                           0xFF6430, 0x7FFFA060, 0x280000FF, 0xFF6430, 0);
-        func_L01_004C8668(p->w30);
-        func_003C2880(m);
+        func_L01_004C8668(pvar->w30);
+        func_003C2880(moby);
         return;
     }
-    vA0 = m->pos;
-    func_L40_00417CC0((u8 *)m, &vA0, &v90);
+    vA0 = moby->pos;
+    func_L40_00417CC0((u8 *)moby, &vA0, &v90);
 }
 /* localdecomp:end func_L40_004179D0 */
 
@@ -97,7 +101,12 @@ extern u8 D_L40_00242930[1];
 #define JITTER(c, r) ({ f32 _c = (c), _r = (r); func_L39_005B4468(_c, _r); })
 #define RANDI(lo, hi) ({ s32 _lo = (lo), _hi = (hi); func_L39_005B43C8(_lo, _hi); })
 
-void func_L40_00417CC0(u8 *self, vu0_v4 *a1, vu0_v4 *a2) {
+/* ember_shot_trail_emit: Emits the trail of an ember shot: ember particles every 0.1 along the segment from the previous to the current position, and 50 flame particles round the shot.
+ * @param self the shot moby.
+ * @param a1 the current position.
+ * @param a2 the previous position.
+ */
+void func_L40_00417CC0(u8 *moby, vu0_v4 *now, vu0_v4 *before) {
     vu0_v4 v0;
     vu0_v4 v10;
     vu0_v4 v20;
@@ -105,21 +114,21 @@ void func_L40_00417CC0(u8 *self, vu0_v4 *a1, vu0_v4 *a2) {
     vu0_v4 v40;
     vu0_v4 v50;
     vu0_v4 v60;
-    u8 *s;
+    u8 *pvar;
     s32 n;
     s32 i;
     s32 j;
     f32 f;
 
-    v0 = *a1;
-    s = *(u8 **)(self + 0x68);
-    v10 = *a2;
-    f = func_0038CEA8(s);
+    v0 = *now;
+    pvar = *(u8 **)(moby + 0x68);
+    v10 = *before;
+    f = func_0038CEA8(pvar);
     v30 = v10;
     vec_sub_ab(&v40, &v0, &v10);
     n = (s32)(f / 0.1f);
     func_0038CF68(&v40, &v40, f / (f32)n);
-    func_L39_005BC330(self + 0x10, &v50, 1);
+    func_L39_005BC330(moby + 0x10, &v50, 1);
     for (i = 0; i < n; i++) {
         s32 spin;
         s32 k;
@@ -156,7 +165,7 @@ void func_L40_00417CC0(u8 *self, vu0_v4 *a1, vu0_v4 *a2) {
         u8 *p;
         u8 *d = D_L40_0029AF58;
         vu0_v4 *q = &v60;
-        func_0038CDF8(q, s + 0x10, self + 0x10, RANDF(0.0f, 1.0f));
+        func_0038CDF8(q, pvar + 0x10, moby + 0x10, RANDF(0.0f, 1.0f));
         k = func_L39_005B4398(0xFF);
         g = RANDF(0.2f, 0.35f);
         v60.x += JITTER(0.0f, 0.02f);

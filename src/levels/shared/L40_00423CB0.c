@@ -55,52 +55,55 @@ extern s32 func_L40_00422530(void *);
 extern void func_003C3A10(void *, s32, s32, s32);
 extern void func_003C7C38(void *);
 
-void func_L40_00423CB0(void *arg) {
-    Moby_00423CB0 *obj = arg;
-    S2_00423CB0 *s2 = obj->f68;
-    s32 snd;
-    Moby_00423CB0 *m;
+/* moby_spawn_attached_child: spawns the child moby (glow or fitting) of a structure: does nothing when pVar +0x78 already has one. A class 0x1AF2 parent gets a glow (func_L40_003D9CA0) offset 0.75 along its up axis; classes 0x1F1E, 0x1B0B
+ * or one with an attachment spawn the class func_L40_00422C30 names at the parent's position plus the same offset, copy its colour and flags, and tilt it (-1.57 for the 1ABA family or 0x1F1E, plus the parent's own tilt). The child is stored in pVar +0x78.
+ * @param parent_arg the parent moby */
+void func_L40_00423CB0(void *parent_arg) {
+    Moby_00423CB0 *parent = parent_arg;
+    S2_00423CB0 *parent_vars = parent->f68;
+    s32 child_class;
+    Moby_00423CB0 *child;
     V4_00423CB0 tmp;
 
-    if (s2->f78 != 0) {
+    if (parent_vars->f78 != 0) {
         return;
     }
-    snd = func_L40_00422C30(obj);
-    tmp = obj->fE0;
+    child_class = func_L40_00422C30(parent);
+    tmp = parent->fE0;
     func_0038CF68(&tmp, &tmp, 0.75f);
-    if (func_L40_00422550(obj) != 0) {
-        Moby_00423CB0 *n = (Moby_00423CB0 *)func_L40_003D9CA0((u8 *)obj, 0);
+    if (func_L40_00422550(parent) != 0) {
+        Moby_00423CB0 *n = (Moby_00423CB0 *)func_L40_003D9CA0((u8 *)parent, 0);
         vec_add_ba(&n->pos, &n->pos, &tmp);
-        s2->f78 = n;
+        parent_vars->f78 = n;
         return;
     }
-    if (func_L40_004224E0(obj) == 0 && func_L40_00422560(obj) == 0 && func_L40_00422540(obj) == 0) {
+    if (func_L40_004224E0(parent) == 0 && func_L40_00422560(parent) == 0 && func_L40_00422540(parent) == 0) {
         return;
     }
-    m = (Moby_00423CB0 *)func_003C24B0(snd, 0);
-    m->f64 = 0;
-    m->f34 &= 0xFFFD;
-    m->f30 = obj->f30;
-    m->f32 = obj->f32;
-    m->pos = obj->pos;
-    vec_add_ab(&m->pos, &m->pos, &tmp);
-    m->fF0 = 0.0f;
-    m->fF8 = 0.0f;
-    if (func_L40_00422530(obj) != 0 || func_L40_00422540(obj) != 0) {
-        m->fF4 = -1.57f;
+    child = (Moby_00423CB0 *)func_003C24B0(child_class, 0);
+    child->f64 = 0;
+    child->f34 &= 0xFFFD;
+    child->f30 = parent->f30;
+    child->f32 = parent->f32;
+    child->pos = parent->pos;
+    vec_add_ab(&child->pos, &child->pos, &tmp);
+    child->fF0 = 0.0f;
+    child->fF8 = 0.0f;
+    if (func_L40_00422530(parent) != 0 || func_L40_00422540(parent) != 0) {
+        child->fF4 = -1.57f;
     }
-    if (obj->fF0 != 0.0f) {
-        m->fF4 += obj->fF0;
-    } else if (obj->fF4 != 0.0f) {
-        m->fF4 += obj->fF4;
+    if (parent->fF0 != 0.0f) {
+        child->fF4 += parent->fF0;
+    } else if (parent->fF4 != 0.0f) {
+        child->fF4 += parent->fF4;
     }
-    m->f34 &= 0xFFBE;
-    m->f34 |= m->f24->f44 & 0x1000;
-    m->f98 = m->f24->f10;
-    if (m->f24->fC >= 2) {
-        func_003C3A10(m, 1, 0, 0);
+    child->f34 &= 0xFFBE;
+    child->f34 |= child->f24->f44 & 0x1000;
+    child->f98 = child->f24->f10;
+    if (child->f24->fC >= 2) {
+        func_003C3A10(child, 1, 0, 0);
     }
-    func_003C7C38(m);
-    s2->f78 = m;
+    func_003C7C38(child);
+    parent_vars->f78 = child;
 }
 /* localdecomp:end func_L40_00423CB0 */

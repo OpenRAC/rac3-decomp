@@ -25,85 +25,90 @@ extern u8 D_L40_002462CB[];
 extern f32 func_L39_005B4410(f32, f32);
 extern s32 func_0038DBD8(s32, s32, f32);
 
+/* node_update_colour: Colours a node and the mobys linked to it from its owner value. The source moby's first float (0 to 1) is the capture state: below 0.5 the first team colour (D_L40_002462C8), above it the second (D_L40_002462CB), 0.5 neutral white.
+ * The target colour flickers while the node is changing hands, and the moby's colour fades to it by 0.084 per frame. The result is copied to the 8 linked mobys.
+ * @param moby the node moby.
+ * @param reset 1 to set the colour at once.
+ */
 void func_L40_0041DC00(SMoby_0041DC00 *moby, s32 reset) {
-    SVars_0041DC00 *vars = moby->vars;
+    SVars_0041DC00 *pvar = moby->vars;
     u8 *lo = D_L40_002462C8;
     u8 *hi = D_L40_002462CB;
-    u8 *c;
-    f32 t = 0.5f;
+    u8 *team_rgb;
+    f32 capture = 0.5f;
     s32 col;
     s32 i;
     SMoby_0041DC00 *mobys;
-    f32 u;
+    f32 flicker;
 
-    c = lo;
-    if (vars->active < 0) {
+    team_rgb = lo;
+    if (pvar->active < 0) {
         return;
     }
-    if (vars->src >= 0) {
-        SMoby_0041DC00 *src = &D_L40_0024845C[vars->src];
-        t = *(f32 *)src->vars;
-        if (0.5f < t) {
-            t += 0.0001f;
+    if (pvar->src >= 0) {
+        SMoby_0041DC00 *src = &D_L40_0024845C[pvar->src];
+        capture = *(f32 *)src->vars;
+        if (0.5f < capture) {
+            capture += 0.0001f;
         }
-        if (1.0f < t) {
-            t = 1.0f;
+        if (1.0f < capture) {
+            capture = 1.0f;
         }
-        if (t < 0.0f) {
-            t = 0.0f;
+        if (capture < 0.0f) {
+            capture = 0.0f;
         }
     }
     col = 0x80FFFFFF;
-    if (t < 0.5f) {
-        c = lo;
+    if (capture < 0.5f) {
+        team_rgb = lo;
         col = (0x80 << 24) | (lo[2] << 16) | (lo[1] << 8) | lo[0];
-    } else if (0.5f < t) {
-        c = hi;
+    } else if (0.5f < capture) {
+        team_rgb = hi;
         col = (0x80 << 24) | (hi[2] << 16) | (hi[1] << 8) | hi[0];
     }
     if (reset) {
-        vars->target = col;
+        pvar->target = col;
         moby->color = col;
     }
-    if (vars->target == moby->color && (t == 0.0f || t == 0.5f || t == 1.0f)) {
-        vars->target = col;
+    if (pvar->target == moby->color && (capture == 0.0f || capture == 0.5f || capture == 1.0f)) {
+        pvar->target = col;
         if (col == moby->color) {
-            if (t != 0.5f) {
-                vars->target = (0x80 << 24) | ((c[2] >> 2) << 16) | ((c[1] >> 2) << 8) | (c[0] >> 2);
+            if (capture != 0.5f) {
+                pvar->target = (0x80 << 24) | ((team_rgb[2] >> 2) << 16) | ((team_rgb[1] >> 2) << 8) | (team_rgb[0] >> 2);
             } else {
-                vars->target = 0x803F3F3F;
+                pvar->target = 0x803F3F3F;
             }
         }
-    } else if (t < 0.5f && 0.0f < t) {
-        u = t + 0.5f + func_L39_005B4410(-D_L40_00247658, D_L40_00247658);
-        if (1.0f < u) {
-            u = 1.0f;
+    } else if (capture < 0.5f && 0.0f < capture) {
+        flicker = capture + 0.5f + func_L39_005B4410(-D_L40_00247658, D_L40_00247658);
+        if (1.0f < flicker) {
+            flicker = 1.0f;
         }
-        if (u < 0.5f) {
-            u = 0.5f;
+        if (flicker < 0.5f) {
+            flicker = 0.5f;
         }
-        vars->target = func_0038DBD8((0x80 << 24) | (lo[2] << 16) | (lo[1] << 8) | lo[0], 0x80FFFFFF, u);
-    } else if (0.5f < t) {
-        if (t < 1.0f) {
-            u = (1.0f - t) + 0.5f + func_L39_005B4410(-D_L40_00247658, D_L40_00247658);
-            if (1.0f < u) {
-                u = 1.0f;
+        pvar->target = func_0038DBD8((0x80 << 24) | (lo[2] << 16) | (lo[1] << 8) | lo[0], 0x80FFFFFF, flicker);
+    } else if (0.5f < capture) {
+        if (capture < 1.0f) {
+            flicker = (1.0f - capture) + 0.5f + func_L39_005B4410(-D_L40_00247658, D_L40_00247658);
+            if (1.0f < flicker) {
+                flicker = 1.0f;
             }
-            if (u < 0.5f) {
-                u = 0.5f;
+            if (flicker < 0.5f) {
+                flicker = 0.5f;
             }
-            vars->target = func_0038DBD8((0x80 << 24) | (hi[2] << 16) | (hi[1] << 8) | hi[0], 0x80FFFFFF, u);
+            pvar->target = func_0038DBD8((0x80 << 24) | (hi[2] << 16) | (hi[1] << 8) | hi[0], 0x80FFFFFF, flicker);
         }
     }
-    col = func_0038DBD8(moby->color, vars->target, 0.0840000063f);
+    col = func_0038DBD8(moby->color, pvar->target, 0.0840000063f);
     if (col == moby->color) {
-        col = vars->target;
+        col = pvar->target;
     }
     moby->color = col;
     mobys = D_L40_0024845C;
     for (i = 0; i < 8; i++) {
-        if (vars->links[i] >= 0) {
-            mobys[vars->links[i]].color = col;
+        if (pvar->links[i] >= 0) {
+            mobys[pvar->links[i]].color = col;
         }
     }
 }

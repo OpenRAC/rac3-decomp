@@ -1,10 +1,13 @@
 #include "common.h"
 
 /* localdecomp:start func_L40_0053F018 */
-u32 func_L40_0053F018(u8 *p) {
-    u8 *q = *(u8 **)(p + 144);
-    if (q != 0) {
-        return *(u8 *)(q + 48);
+/* moby_guber_kind: Gives the kind byte (+0x30) of the unit-table entry at moby +0x90: 1 when this console owns the unit, 0 without an entry or when it does not.
+ * @param p the moby.
+ */
+u32 func_L40_0053F018(u8 *moby) {
+    u8 *entry = *(u8 **)(moby + 144);
+    if (entry != 0) {
+        return *(u8 *)(entry + 48);
     }
     return 0;
 }
@@ -12,12 +15,17 @@ u32 func_L40_0053F018(u8 *p) {
 
 /* localdecomp:start func_L40_0053F038 */
 extern s32 D_001A5CD8[];
-s32 func_L40_0053F038(s32 a0, s32 a1) {
-    s32 p = *(s32 *)(a0 + 144);
-    if (p != 0) {
-        *(u8 *)(p + 48) = 1;
-        *(s32 *)(p + 60) = D_001A5CD8[0];
-        *(s32 *)(p + 64) = a1;
+/* moby_guber_take_ownership: Makes this console the owner of a unit: kind 1, the time of the change (D_001A5CD8[0]) and the second value stored.
+ * @param a0 the moby.
+ * @param a1 the value for +0x40.
+ * @return 1 when the moby has an entry, else 0.
+ */
+s32 func_L40_0053F038(s32 moby, s32 value2) {
+    s32 entry = *(s32 *)(moby + 144);
+    if (entry != 0) {
+        *(u8 *)(entry + 48) = 1;
+        *(s32 *)(entry + 60) = D_001A5CD8[0];
+        *(s32 *)(entry + 64) = value2;
         return 1;
     }
     return 0;
@@ -25,12 +33,18 @@ s32 func_L40_0053F038(s32 a0, s32 a1) {
 /* localdecomp:end func_L40_0053F038 */
 
 /* localdecomp:start func_L40_0053F068 */
-s32 func_L40_0053F068(s32 a0, s32 a1, s32 a2) {
-    s32 p = *(s32 *)(a0 + 144);
-    if (p != 0) {
-        *(s32 *)(p + 64) = a2;
-        *(s32 *)(p + 60) = a1;
-        *(u8 *)(p + 48) = 0;
+/* moby_guber_give_away: Marks a unit as owned by another console from a time on: kind 0, the time and a value stored (the hand-over's due time and the new owner).
+ * @param a0 the moby.
+ * @param a1 the time.
+ * @param a2 the value.
+ * @return 1 when the moby has an entry, else 0.
+ */
+s32 func_L40_0053F068(s32 moby, s32 time, s32 value2) {
+    s32 entry = *(s32 *)(moby + 144);
+    if (entry != 0) {
+        *(s32 *)(entry + 64) = value2;
+        *(s32 *)(entry + 60) = time;
+        *(u8 *)(entry + 48) = 0;
         return 1;
     }
     return 0;

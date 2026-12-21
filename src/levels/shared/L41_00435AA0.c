@@ -21,26 +21,28 @@ extern void func_L01_00451FE0(void *, s32, void *, f32, f32, f32, f32, s32, f32,
 extern void *func_L01_00452460(void *, s32, s32);
 extern void func_003C2880(void *);
 
-void func_L41_00435AA0(u8 *a0) {
-    u8 *p;
-    V_00435AA0 tmp;
+/* breakable_prop_update: update of a small breakable prop: on its first frame sets the draw distance from D_001DC5F8; a hit of at least 5 damage, when it is on screen, plays a sound and throws pieces (crate_debris_spawn), then spawns class 0x1E43 at its place (moby_spawn_at_moby) and removes the prop; other hits are cleared.
+ * @param moby the prop */
+void func_L41_00435AA0(u8 *moby) {
+    u8 *hit;
+    V_00435AA0 centre;
 
-    if (func_L01_004561B8(a0)) {
-        a0[0x30] = D_001DC5F8_sda;
+    if (func_L01_004561B8(moby)) {
+        moby[0x30] = D_001DC5F8_sda;
     }
-    p = func_L01_00447490(a0, -1, 0);
-    if (p != 0 && 5.0f <= *(f32 *)(p + 0x2C)) {
-        tmp.q = *(u128_00435AA0 *)(a0 + 0x10);
-        tmp.f[3] = D_001DC5FC_sda;
-        if (func_L39_005BE900(&tmp, 0, (f32)D_001DC5F8_sda) >= 0) {
-            func_L39_005F33E0(0, 0, a0);
-            func_L01_00451FE0(a0, 0x3FFF, &D_L41_00242930, 2.0f, 4.0f, 2.0f, 4.0f, 255, 22.0f, -1.0f,
+    hit = func_L01_00447490(moby, -1, 0);
+    if (hit != 0 && 5.0f <= *(f32 *)(hit + 0x2C)) {
+        centre.q = *(u128_00435AA0 *)(moby + 0x10);
+        centre.f[3] = D_001DC5FC_sda;
+        if (func_L39_005BE900(&centre, 0, (f32)D_001DC5F8_sda) >= 0) {
+            func_L39_005F33E0(0, 0, moby);
+            func_L01_00451FE0(moby, 0x3FFF, &D_L41_00242930, 2.0f, 4.0f, 2.0f, 4.0f, 255, 22.0f, -1.0f,
                               180, 0, 0, 35, 1.0f, 1.0f, 0, 3);
         }
-        func_L01_00452460(a0, 0x1E43, 0);
-        func_003C2880(a0);
+        func_L01_00452460(moby, 0x1E43, 0);
+        func_003C2880(moby);
     } else {
-        a0[0xA8] = 0xFF;
+        moby[0xA8] = 0xFF;
     }
 }
 /* localdecomp:end func_L41_00435AA0 */

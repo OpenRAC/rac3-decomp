@@ -11,15 +11,19 @@ typedef struct {
 } E_0053CC58;
 extern E_0053CC58 D_L40_0033F2E0[];
 extern void func_L39_0066C470(s32);
-s32 func_L40_0053F508(s32 a0) {
-    E_0053CC58 *e;
+/* moby_guber_release: Switches off the active unit-table entry of a moby slot (50 entries) and sends its destroy message.
+ * @param a0 the moby's address.
+ * @return the unit's UID, or -1.
+ */
+s32 func_L40_0053F508(s32 moby) {
+    E_0053CC58 *entry;
     s32 i;
     for (i = 0; i < 50; i++) {
-        e = &D_L40_0033F2E0[i];
-        if (e->b49 == 1 && e->w28 == a0) {
-            e->b49 = 0;
-            func_L39_0066C470(e->w0);
-            return e->w0;
+        entry = &D_L40_0033F2E0[i];
+        if (entry->b49 == 1 && entry->w28 == moby) {
+            entry->b49 = 0;
+            func_L39_0066C470(entry->w0);
+            return entry->w0;
         }
     }
     return -1;
@@ -75,7 +79,15 @@ static __inline__ void init_0053F570(Entry_0053F570 *e) {
     e->callback = D_L40_00246250;
 }
 
-u8 *func_L40_0053F570(s32 type, s32 value, s32 value2, s32 kind, u8 *obj) {
+/* moby_guber_attach: A class's network create step: reserves a unit-table entry, takes the moby slot the message names (or spawns the class when the index is -1), releases an older entry for it, and fills the entry (callbacks from the class table, kind, time, values).
+ * @param type the class id.
+ * @param value the UID.
+ * @param value2 the create message's sender.
+ * @param kind the creator's kind byte.
+ * @param obj the moby slot index, or -1 to spawn.
+ * @return the moby, or 0.
+ */
+u8 *func_L40_0053F570(s32 class_id, s32 value, s32 value2, s32 kind, u8 *moby) {
     s32 i;
     s32 j;
 
@@ -83,24 +95,24 @@ u8 *func_L40_0053F570(s32 type, s32 value, s32 value2, s32 kind, u8 *obj) {
     if (i < 0) {
         return 0;
     }
-    j = func_L39_0066C428(type);
+    j = func_L39_0066C428(class_id);
     if (j < 0) {
         return 0;
     }
-    if ((s32)obj == -1) {
-        obj = func_003C24B0(type, 0x400);
-        if (obj == 0) {
+    if ((s32)moby == -1) {
+        moby = func_003C24B0(class_id, 0x400);
+        if (moby == 0) {
             return 0;
         }
     } else {
-        obj = (u8 *)((s32)obj << 8);
-        func_L40_0053F508((s32)(D_L40_0024845C_0053F570 + (s32)obj));
-        obj = obj + (s32)D_L40_0024845C;
-        obj[0x20] = 0;
+        moby = (u8 *)((s32)moby << 8);
+        func_L40_0053F508((s32)(D_L40_0024845C_0053F570 + (s32)moby));
+        moby = moby + (s32)D_L40_0024845C;
+        moby[0x20] = 0;
     }
     init_0053F570(&D_L40_0033F2E0_0053F570[i]);
     D_L40_0033F2E0_0053F570[i].kind = kind;
-    D_L40_0033F2E0_0053F570[i].moby = obj;
+    D_L40_0033F2E0_0053F570[i].moby = moby;
     D_L40_0033F2E0_0053F570[i].state = 1;
     D_L40_0033F2E0_0053F570[i].time = D_001A5DF8[0];
     D_L40_0033F2E0_0053F570[i].value = value;
@@ -109,9 +121,9 @@ u8 *func_L40_0053F570(s32 type, s32 value, s32 value2, s32 kind, u8 *obj) {
     D_L40_0033F2E0_0053F570[i].value2 = value2;
     D_L40_0033F2E0_0053F570[i].time2 = D_001A5DF8[0];
     D_L40_0033F2E0_0053F570[i].zero = 0;
-    *(Entry_0053F570 **)(obj + 0x90) = &D_L40_0033F2E0_0053F570[i];
+    *(Entry_0053F570 **)(moby + 0x90) = &D_L40_0033F2E0_0053F570[i];
     func_L39_0067FAA8_0053F570();
-    return obj;
+    return moby;
 }
 /* localdecomp:end func_L40_0053F570 */
 
@@ -126,27 +138,30 @@ extern s32 func_L40_0053DC18(s32 id);
 extern void func_L39_0067FAA8_0053F6E0(void);
 extern s32 D_001A5DF8[];
 
-void func_L40_0053F6E0(u8 *m) {
-    u8 *e = *(u8 **)(m + 0x90);
-    s32 id = *(s32 *)e;
+/* moby_guber_destroy: Ends the network unit of a moby: when this console owns it, queues a destroy message (type 2); then frees the entry's queued messages, clears its active byte (+0x31) and removes its UID from the target registry.
+ * @param m the moby.
+ */
+void func_L40_0053F6E0(u8 *moby) {
+    u8 *entry = *(u8 **)(moby + 0x90);
+    s32 uid = *(s32 *)entry;
     void *n;
     void *p;
 
-    if (func_L40_0053F018(m) != 0) {
+    if (func_L40_0053F018(moby) != 0) {
         n = func_L39_0066C2B8();
         if (n == 0) {
             return;
         }
-        *(s32 *)n = func_L39_0066C280(2, id, D_001A5DF8[0], id, n);
+        *(s32 *)n = func_L39_0066C280(2, uid, D_001A5DF8[0], uid, n);
     }
-    if (e != 0) {
-        p = *(void **)(e + 0x38);
+    if (entry != 0) {
+        p = *(void **)(entry + 0x38);
         while (p != 0) {
-            p = func_L39_0066C3C8(p, (void **)(e + 0x38));
+            p = func_L39_0066C3C8(p, (void **)(entry + 0x38));
         }
-        e[0x31] = 0;
+        entry[0x31] = 0;
     }
-    func_L40_0053DC18(id);
+    func_L40_0053DC18(uid);
     func_L39_0067FAA8_0053F6E0();
 }
 /* localdecomp:end func_L40_0053F6E0 */
