@@ -47,8 +47,10 @@ environment stay in the cache. pixi has nothing 32-bit, so this step does not us
 
 ## Discs
 
-An agent without discs builds nothing and `build` passes. `checks` and `progress` never need a
-disc. To build, put the images on the agent, one name each, as in OpenRAC's CI:
+`build` runs only on an agent labelled `discs-rac3=yes` (in its `CROW_AGENT_LABELS`), and fails
+when that agent lacks the PAL image, so a pass always means the discs were checked. `checks` and
+`progress` never need a disc. To build, put the images on the agent, one name each, as in OpenRAC's
+CI, and give it the label:
 
 | File | Release |
 |---|---|

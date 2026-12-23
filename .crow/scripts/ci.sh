@@ -4,7 +4,7 @@
 #   .crow/scripts/ci.sh checks     unit tests, sources and tables, tools compile
 #   .crow/scripts/ci.sh progress   the committed progress reports are current and valid
 #   .crow/scripts/ci.sh publish    progress, then the reports go to the progress branch
-#   .crow/scripts/ci.sh build      the game built from the agent's discs (none: nothing to do)
+#   .crow/scripts/ci.sh build      the game built from the agent's discs (none: it fails)
 #
 # A pull request is checked as it will land: merged into its target. checks, progress and
 # publish take their tools from pixi (lib.sh); build has them in its image.
@@ -116,6 +116,8 @@ make_toolchains() {
     checkout "$sdk_url" "$sdk_commit" "$work/src/sdk"
     mkdir -p "$work/sn-prodg-24-ee"
     mv "$work/src/sdk/local/sce/ee/gcc" "$work/sn-prodg-24-ee/gcc"
+    # The mirror keeps no execute bits: its i386 Linux programs (ee-as, ee-cpp, cc1...) run natively.
+    find "$work/sn-prodg-24-ee/gcc/bin" "$work/sn-prodg-24-ee/gcc/lib/gcc-lib" -type f -exec chmod a+x {} +
     # Sony's ee-as 2.10-ee with its overlapping copy fixed (docs/wiki/Toolchain-and-Build.md).
     python3 tools/eeas.py --patch "$work/sn-prodg-24-ee/gcc/bin/ee-as"
     # The -01 back end needs MinGW (debian_packages) and Bison 1.28.
@@ -134,12 +136,13 @@ make_toolchains() {
     mv "$work" "$dir"
 }
 
-# The toolchains, kept in the cache under a key of everything that makes them. A pull request
-# only reads them: without them, it makes them in the workspace.
+# The toolchains, kept in the cache under a key of everything that makes them, make_toolchains
+# itself included. A pull request only reads them: without them, it makes them in the workspace.
 toolchains() {
     local key
     key=$(printf '%s\n' "$sn_sha256" "$sdk_commit" "$ee296_sha256" "$wibo_sha256" "$gnu_ee_commit" \
-        "$bison_sha256" "$(git rev-parse HEAD:tools/compiler HEAD:tools/eeas.py)" | sha256sum | cut -c1-16)
+        "$bison_sha256" "$(git rev-parse HEAD:tools/compiler HEAD:tools/eeas.py)" \
+        "$(declare -f make_toolchains)" | sha256sum | cut -c1-16)
     toolchain=$cache/toolchains/$key
     if [ -d "$toolchain" ]; then
         echo "toolchains $key: from the cache"
@@ -178,13 +181,29 @@ job_build() {
         found+=("$version")
     done
     if [ ! -e "baserom/${baserom[pal]}" ]; then
-        echo "no PAL disc on this agent: nothing was built"
-        return 0
+        echo "no PAL disc on this agent: nothing was built (.crow/README.md, Discs)" >&2
+        exit 1
     fi
     say "Tools"
     bootstrap_download_tools
     toolchains
-    tc=(--toolchain "$toolchain/eegcc_2.95.3_sn_v1.36" --runner "$toolchain/wibo"
+    # wibo sometimes hangs, in Ps2EeAs or in the ee-gcc driver, most often on a busy machine
+    # (docs/wiki/Setup.md), and the build has no time limit of its own: queue runs #171 and #172
+    # waited on a hung assembler until Crow's limit. Each program it runs gets ten minutes, and
+    # runs again, three times at most, when it does not answer (timeout ends its children too).
+    cat > "$out/wibo" << EOF
+#!/bin/sh
+for try in 1 2 3; do
+    timeout -k 30 600 "$toolchain/wibo" "\$@"
+    rc=\$?
+    [ \$rc -eq 124 ] || [ \$rc -eq 137 ] || exit \$rc
+    echo "wibo: no answer in ten minutes (try \$try of 3): \$*" >&2
+done
+exit 124
+EOF
+    chmod +x "$out/wibo"
+    export UYA_RUNNER=$out/wibo
+    tc=(--toolchain "$toolchain/eegcc_2.95.3_sn_v1.36" --runner "$out/wibo"
         --ee29 "$toolchain/sn-prodg-24-ee/gcc" --ee296 "$toolchain/ee296"
         --eeas "$toolchain/sn-prodg-24-ee/gcc/bin/ee-as")
     export UYA_BINUTILS=$toolchain/sn-prodg-24-ee/gcc/bin
@@ -206,7 +225,21 @@ job_build() {
     if [ "${#found[@]}" = 2 ]; then
         say "NTSC-U: PAL's C carried (tools/carry_us.sh)"
         quiet version-map python3 tools/version_map.py --write -j "$jobs" "${tc[@]}"
-        quiet c-objects python3 tools/c_objects.py -j "$jobs" "${tc[@]}"
+        # A check lost to the machine (timed out, killed, no verdict: a busy agent) is not stored,
+        # but leaves its function as assembly in this run's tables: queue runs #178 and a test
+        # made config/us/built.tsv one line off that way. Run it again, three times at most, until
+        # every check has a verdict; each run reuses the results stored before (tools/c_objects.py).
+        local try
+        for try in 1 2 3; do
+            quiet c-objects python3 tools/c_objects.py -j "$jobs" "${tc[@]}"
+            grep -q "; not stored: " "$out/c-objects.log" || break
+            grep "; not stored: " "$out/c-objects.log" >&2
+            if [ "$try" = 3 ]; then
+                echo "c_objects.py: checks still without a verdict after three runs" >&2
+                exit 1
+            fi
+            echo "c_objects.py: checks without a verdict; again ($try of 3)"
+        done
         python3 tools/asm_build.py --version us --c -P "$jobs"
         quiet c-collect python3 tools/c_objects.py --collect
         quiet progress-us python3 tools/progress.py --version us --write
